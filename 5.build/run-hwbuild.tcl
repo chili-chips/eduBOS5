@@ -11,8 +11,11 @@
 #
 # Sources: hw_build/filelist.f, the RTL files of eduSOC_top in compile order,
 # from sources.sh (the same list as the lint and the bench). The firmware
-# image sw_build/imem.INIT.vh is IMEM's initial value. Pins: eduSOC.cst;
-# timing: eduSOC.sdc, checked by check-timing.tcl. Output: hw_build/impl/pnr/eduSOC.fs (and .bin); the
+# image sw_build/imem.INIT.vh is IMEM's initial value, sw_build/font.INIT.vh
+# the video glyphs'. Pins and timing: hw_build/eduSOC.cst and .sdc,
+# eduSOC.cst and .sdc with the video output's pins and clocks
+# (eduSOC.video_<hdmi|lcd>.*, by make filelist VIDEO_OUT=...); timing
+# checked by check-timing.tcl. Output: hw_build/impl/pnr/eduSOC.fs (and .bin); the
 # timing report: hw_build/impl/pnr/eduSOC_tr_content.html.
 #==========================================================================
 
@@ -33,8 +36,10 @@ foreach f [split [read $fh] "\n"] {
    add_file [file normalize [file join $BLD $f]]
 }
 close $fh
-add_file [file join $BLD eduSOC.cst]
-add_file [file join $BLD eduSOC.sdc]
+# the pins and the timing, each with the video output's (make filelist
+# VIDEO_OUT=HDMI or LCD): one file each, as Gowin takes one .cst
+add_file [file join $BLD hw_build eduSOC.cst]
+add_file [file join $BLD hw_build eduSOC.sdc]
 
 #--- synthesis
 set_option -top_module            eduSOC_top
@@ -54,8 +59,8 @@ set_option -ioreg_in_iob          1
 set_option -correct_hold_violation 1
 set_option -rpt_auto_place_io_info 1
 
-#--- dual-purpose pins: MSPI (the SPI flash: spi_master, planned) and SSPI
-# (pins 52, 53: the HDMI DDC lines, i2c_master, planned) are user I/O
+#--- dual-purpose pins: MSPI (the SPI flash: spi_master) and SSPI (pins 52,
+# 53: the HDMI DDC lines, i2c_master) are user I/O
 set_option -use_mspi_as_gpio      1
 set_option -use_sspi_as_gpio      1
 

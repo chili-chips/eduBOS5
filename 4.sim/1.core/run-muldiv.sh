@@ -20,7 +20,7 @@
 #   SEED         Verilator: the random start values of the registers (a missing
 #                reset shows) and the random operands; JanusHDL: the operands
 #                (default: a random seed, printed); off: the registers start at 0
-#   SIMS         the simulators to run (default "verilator icarus janushdl");
+#   SIMS         the simulators to run (default "verilator janushdl icarus");
 #                one listed but not on PATH is skipped, said so; Verilator must be
 #   UNISIMS      holds unisims/DSP48E1.v and glbl.v; default: from XILINX_VIVADO
 #   SIM_TIMEOUT  seconds a simulation may take (1200)
@@ -34,7 +34,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 C=$HERE/../../2.rtl/2.eduBOS5
 SRC=("$C"/edubos5_pkg.sv "$C"/edubos5_rf.sv "$C"/edubos5_alu.sv "$C"/edubos5.sv "$HERE"/tb_muldiv.sv)
 N_RAND=${N_RAND:-20000}
-SIMS=${SIMS:-verilator icarus janushdl}
+SIMS=${SIMS:-verilator janushdl icarus}
 JHDL=${JHDL:-jhdl}
 SEED=${SEED:-$((RANDOM + 1))}
 VSEED=(+verilator+rand+reset+2 "+verilator+seed+$SEED")

@@ -46,6 +46,9 @@ __pycache__/
 
 # Firmware build output (make -C 5.build sw_all); imem.INIT.vh is tracked
 5.build/sw_build/main.*
+# an example's build: only its IMEM image (imem.hex, for the bench) is tracked
+5.build/sw_build/*/*
+!5.build/sw_build/*/imem.hex
 # Word temporary files
 ~WRL*.tmp
 

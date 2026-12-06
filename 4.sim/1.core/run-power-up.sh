@@ -14,14 +14,14 @@
 #   SEED  Verilator: the random start values of the registers (default: a
 #         random seed, printed); off: they start at 0. main() is vmain.cpp:
 #         the assertions stay off, the run ends before the reset acts.
-#   SIMS  the simulators to run (default "verilator icarus janushdl"); one
+#   SIMS  the simulators to run (default "verilator janushdl icarus"); one
 #         listed but not on PATH is skipped, said so; Verilator must be
 # Exits 1 if a run fails to build or run, or its last line is not as above.
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 C=$HERE/../../2.rtl/2.eduBOS5
 SRC=("$C"/edubos5_pkg.sv "$C"/edubos5_rf.sv "$C"/edubos5_alu.sv "$C"/edubos5.sv "$HERE"/tb_power_up.sv)
-SIMS=${SIMS:-verilator icarus janushdl}
+SIMS=${SIMS:-verilator janushdl icarus}
 JHDL=${JHDL:-jhdl}
 SEED=${SEED:-$((RANDOM + 1))}
 VSEED=(+verilator+rand+reset+2 "+verilator+seed+$SEED")

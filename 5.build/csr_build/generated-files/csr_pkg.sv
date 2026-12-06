@@ -4,8 +4,8 @@
 package csr_pkg;
 
     localparam CSR_DATA_WIDTH = 32;
-    localparam CSR_MIN_ADDR_WIDTH = 10;
-    localparam CSR_SIZE = 'h31c;
+    localparam CSR_MIN_ADDR_WIDTH = 12;
+    localparam CSR_SIZE = 'hb10;
 
     typedef struct {
         logic [7:0] next;
@@ -86,9 +86,356 @@ package csr_pkg;
     } csr__rtc__in_t;
 
     typedef struct {
+        logic next;
+    } csr__i2c__status__cmd_ready__in_t;
+
+    typedef struct {
+        logic next;
+    } csr__i2c__status__tx_ready__in_t;
+
+    typedef struct {
+        logic next;
+    } csr__i2c__status__rx_valid__in_t;
+
+    typedef struct {
+        logic next;
+    } csr__i2c__status__busy__in_t;
+
+    typedef struct {
+        logic next;
+    } csr__i2c__status__bus_active__in_t;
+
+    typedef struct {
+        logic next;
+    } csr__i2c__status__missed_ack__in_t;
+
+    typedef struct {
+        csr__i2c__status__cmd_ready__in_t cmd_ready;
+        csr__i2c__status__tx_ready__in_t tx_ready;
+        csr__i2c__status__rx_valid__in_t rx_valid;
+        csr__i2c__status__busy__in_t busy;
+        csr__i2c__status__bus_active__in_t bus_active;
+        csr__i2c__status__missed_ack__in_t missed_ack;
+    } csr__i2c__status__in_t;
+
+    typedef struct {
+        logic [7:0] next;
+    } csr__i2c__rx__data__in_t;
+
+    typedef struct {
+        logic next;
+    } csr__i2c__rx__last__in_t;
+
+    typedef struct {
+        logic next;
+    } csr__i2c__rx__valid__in_t;
+
+    typedef struct {
+        csr__i2c__rx__data__in_t data;
+        csr__i2c__rx__last__in_t last;
+        csr__i2c__rx__valid__in_t valid;
+    } csr__i2c__rx__in_t;
+
+    typedef struct {
+        logic [15:0] next;
+    } csr__i2c__info__khz__in_t;
+
+    typedef struct {
+        csr__i2c__info__khz__in_t khz;
+    } csr__i2c__info__in_t;
+
+    typedef struct {
+        csr__i2c__status__in_t status;
+        csr__i2c__rx__in_t rx;
+        csr__i2c__info__in_t info;
+    } csr__i2c__in_t;
+
+    typedef struct {
+        logic [7:0] next;
+    } csr__spi__rx__data__in_t;
+
+    typedef struct {
+        logic next;
+    } csr__spi__rx__busy__in_t;
+
+    typedef struct {
+        csr__spi__rx__data__in_t data;
+        csr__spi__rx__busy__in_t busy;
+    } csr__spi__rx__in_t;
+
+    typedef struct {
+        csr__spi__rx__in_t rx;
+    } csr__spi__in_t;
+
+    typedef struct {
+        logic [7:0] next;
+    } csr__sd__rx__data__in_t;
+
+    typedef struct {
+        logic next;
+    } csr__sd__rx__busy__in_t;
+
+    typedef struct {
+        csr__sd__rx__data__in_t data;
+        csr__sd__rx__busy__in_t busy;
+    } csr__sd__rx__in_t;
+
+    typedef struct {
+        logic next;
+    } csr__sd__status__busy__in_t;
+
+    typedef struct {
+        logic next;
+    } csr__sd__status__cmd_timeout__in_t;
+
+    typedef struct {
+        logic next;
+    } csr__sd__status__cmd_crc_err__in_t;
+
+    typedef struct {
+        logic next;
+    } csr__sd__status__data_timeout__in_t;
+
+    typedef struct {
+        logic next;
+    } csr__sd__status__data_crc_err__in_t;
+
+    typedef struct {
+        logic next;
+    } csr__sd__status__data_ready__in_t;
+
+    typedef struct {
+        logic next;
+    } csr__sd__status__dat0__in_t;
+
+    typedef struct {
+        logic next;
+    } csr__sd__status__sd_bus__in_t;
+
+    typedef struct {
+        csr__sd__status__busy__in_t busy;
+        csr__sd__status__cmd_timeout__in_t cmd_timeout;
+        csr__sd__status__cmd_crc_err__in_t cmd_crc_err;
+        csr__sd__status__data_timeout__in_t data_timeout;
+        csr__sd__status__data_crc_err__in_t data_crc_err;
+        csr__sd__status__data_ready__in_t data_ready;
+        csr__sd__status__dat0__in_t dat0;
+        csr__sd__status__sd_bus__in_t sd_bus;
+    } csr__sd__status__in_t;
+
+    typedef struct {
+        logic [31:0] next;
+    } csr__sd__resp0__bits__in_t;
+
+    typedef struct {
+        csr__sd__resp0__bits__in_t bits;
+    } csr__sd__resp0__in_t;
+
+    typedef struct {
+        logic [31:0] next;
+    } csr__sd__resp1__bits__in_t;
+
+    typedef struct {
+        csr__sd__resp1__bits__in_t bits;
+    } csr__sd__resp1__in_t;
+
+    typedef struct {
+        logic [31:0] next;
+    } csr__sd__resp2__bits__in_t;
+
+    typedef struct {
+        csr__sd__resp2__bits__in_t bits;
+    } csr__sd__resp2__in_t;
+
+    typedef struct {
+        logic [31:0] next;
+    } csr__sd__resp3__bits__in_t;
+
+    typedef struct {
+        csr__sd__resp3__bits__in_t bits;
+    } csr__sd__resp3__in_t;
+
+    typedef struct {
+        logic [31:0] next;
+    } csr__sd__data__data__in_t;
+
+    typedef struct {
+        csr__sd__data__data__in_t data;
+    } csr__sd__data__in_t;
+
+    typedef struct {
+        csr__sd__rx__in_t rx;
+        csr__sd__status__in_t status;
+        csr__sd__resp0__in_t resp0;
+        csr__sd__resp1__in_t resp1;
+        csr__sd__resp2__in_t resp2;
+        csr__sd__resp3__in_t resp3;
+        csr__sd__data__in_t data;
+    } csr__sd__in_t;
+
+    typedef struct {
+        logic next;
+    } csr__ws2812__status__busy__in_t;
+
+    typedef struct {
+        logic next;
+    } csr__ws2812__status__full__in_t;
+
+    typedef struct {
+        csr__ws2812__status__busy__in_t busy;
+        csr__ws2812__status__full__in_t full;
+    } csr__ws2812__status__in_t;
+
+    typedef struct {
+        csr__ws2812__status__in_t status;
+    } csr__ws2812__in_t;
+
+    typedef struct {
+        logic [8:0] next;
+    } csr__i2s__status__count__in_t;
+
+    typedef struct {
+        logic next;
+    } csr__i2s__status__full__in_t;
+
+    typedef struct {
+        logic next;
+    } csr__i2s__status__underrun__in_t;
+
+    typedef struct {
+        csr__i2s__status__count__in_t count;
+        csr__i2s__status__full__in_t full;
+        csr__i2s__status__underrun__in_t underrun;
+    } csr__i2s__status__in_t;
+
+    typedef struct {
+        logic [31:0] next;
+    } csr__i2s__rate__hz__in_t;
+
+    typedef struct {
+        csr__i2s__rate__hz__in_t hz;
+    } csr__i2s__rate__in_t;
+
+    typedef struct {
+        csr__i2s__status__in_t status;
+        csr__i2s__rate__in_t rate;
+    } csr__i2s__in_t;
+
+    typedef struct {
+        logic [7:0] next;
+    } csr__gamepad__rx__data__in_t;
+
+    typedef struct {
+        logic next;
+    } csr__gamepad__rx__busy__in_t;
+
+    typedef struct {
+        csr__gamepad__rx__data__in_t data;
+        csr__gamepad__rx__busy__in_t busy;
+    } csr__gamepad__rx__in_t;
+
+    typedef struct {
+        csr__gamepad__rx__in_t rx;
+    } csr__gamepad__in_t;
+
+    typedef struct {
+        logic [7:0] next;
+    } csr__hspi__rx__data__in_t;
+
+    typedef struct {
+        logic next;
+    } csr__hspi__rx__valid__in_t;
+
+    typedef struct {
+        csr__hspi__rx__data__in_t data;
+        csr__hspi__rx__valid__in_t valid;
+    } csr__hspi__rx__in_t;
+
+    typedef struct {
+        logic next;
+    } csr__hspi__status__tx_full__in_t;
+
+    typedef struct {
+        logic next;
+    } csr__hspi__status__tx_empty__in_t;
+
+    typedef struct {
+        logic next;
+    } csr__hspi__status__rx_oflow__in_t;
+
+    typedef struct {
+        logic next;
+    } csr__hspi__status__tx_uflow__in_t;
+
+    typedef struct {
+        logic next;
+    } csr__hspi__status__active__in_t;
+
+    typedef struct {
+        csr__hspi__status__tx_full__in_t tx_full;
+        csr__hspi__status__tx_empty__in_t tx_empty;
+        csr__hspi__status__rx_oflow__in_t rx_oflow;
+        csr__hspi__status__tx_uflow__in_t tx_uflow;
+        csr__hspi__status__active__in_t active;
+    } csr__hspi__status__in_t;
+
+    typedef struct {
+        csr__hspi__rx__in_t rx;
+        csr__hspi__status__in_t status;
+    } csr__hspi__in_t;
+
+    typedef struct {
+        logic [7:0] next;
+    } csr__video__info__cols__in_t;
+
+    typedef struct {
+        logic [7:0] next;
+    } csr__video__info__rows__in_t;
+
+    typedef struct {
+        logic next;
+    } csr__video__info__hdmi__in_t;
+
+    typedef struct {
+        csr__video__info__cols__in_t cols;
+        csr__video__info__rows__in_t rows;
+        csr__video__info__hdmi__in_t hdmi;
+    } csr__video__info__in_t;
+
+    typedef struct {
+        logic [31:0] next;
+    } csr__video__frame__count__in_t;
+
+    typedef struct {
+        csr__video__frame__count__in_t count;
+    } csr__video__frame__in_t;
+
+    typedef struct {
+        logic next;
+    } csr__video__status__hpd__in_t;
+
+    typedef struct {
+        csr__video__status__hpd__in_t hpd;
+    } csr__video__status__in_t;
+
+    typedef struct {
+        csr__video__info__in_t info;
+        csr__video__frame__in_t frame;
+        csr__video__status__in_t status;
+    } csr__video__in_t;
+
+    typedef struct {
         csr__uart__in_t uart;
         csr__gpio__in_t gpio;
         csr__rtc__in_t rtc;
+        csr__i2c__in_t i2c;
+        csr__spi__in_t spi;
+        csr__sd__in_t sd;
+        csr__ws2812__in_t ws2812;
+        csr__i2s__in_t i2s;
+        csr__gamepad__in_t gamepad;
+        csr__hspi__in_t hspi;
+        csr__video__in_t video;
     } csr__in_t;
 
     typedef struct {
@@ -188,8 +535,395 @@ package csr_pkg;
     } csr__rtc__out_t;
 
     typedef struct {
+        logic [6:0] value;
+        logic swmod;
+    } csr__i2c__cmd__addr__out_t;
+
+    typedef struct {
+        logic value;
+    } csr__i2c__cmd__start__out_t;
+
+    typedef struct {
+        logic value;
+    } csr__i2c__cmd__read__out_t;
+
+    typedef struct {
+        logic value;
+    } csr__i2c__cmd__write__out_t;
+
+    typedef struct {
+        logic value;
+    } csr__i2c__cmd__write_multiple__out_t;
+
+    typedef struct {
+        logic value;
+    } csr__i2c__cmd__stop__out_t;
+
+    typedef struct {
+        csr__i2c__cmd__addr__out_t addr;
+        csr__i2c__cmd__start__out_t start;
+        csr__i2c__cmd__read__out_t read;
+        csr__i2c__cmd__write__out_t write;
+        csr__i2c__cmd__write_multiple__out_t write_multiple;
+        csr__i2c__cmd__stop__out_t stop;
+    } csr__i2c__cmd__out_t;
+
+    typedef struct {
+        logic value;
+    } csr__i2c__cmd_trigger_write_87feb3e1__write_next_1f707037__out_t;
+
+    typedef struct {
+        csr__i2c__cmd_trigger_write_87feb3e1__write_next_1f707037__out_t write;
+    } csr__i2c__cmd_trigger_write_87feb3e1__out_t;
+
+    typedef struct {
+        logic [7:0] value;
+        logic swmod;
+    } csr__i2c__tx__data__out_t;
+
+    typedef struct {
+        logic value;
+    } csr__i2c__tx__last__out_t;
+
+    typedef struct {
+        csr__i2c__tx__data__out_t data;
+        csr__i2c__tx__last__out_t last;
+    } csr__i2c__tx__out_t;
+
+    typedef struct {
+        logic value;
+    } csr__i2c__tx_trigger_write_d2a2fe0e__write_next_c7fe028d__out_t;
+
+    typedef struct {
+        csr__i2c__tx_trigger_write_d2a2fe0e__write_next_c7fe028d__out_t write;
+    } csr__i2c__tx_trigger_write_d2a2fe0e__out_t;
+
+    typedef struct {
+        logic swacc;
+    } csr__i2c__rx__data__out_t;
+
+    typedef struct {
+        csr__i2c__rx__data__out_t data;
+    } csr__i2c__rx__out_t;
+
+    typedef struct {
+        csr__i2c__cmd__out_t cmd;
+        csr__i2c__cmd_trigger_write_87feb3e1__out_t cmd_trigger;
+        csr__i2c__tx__out_t tx;
+        csr__i2c__tx_trigger_write_d2a2fe0e__out_t tx_trigger;
+        csr__i2c__rx__out_t rx;
+    } csr__i2c__out_t;
+
+    typedef struct {
+        logic [7:0] value;
+    } csr__spi__ctrl__div__out_t;
+
+    typedef struct {
+        logic value;
+    } csr__spi__ctrl__cs__out_t;
+
+    typedef struct {
+        csr__spi__ctrl__div__out_t div;
+        csr__spi__ctrl__cs__out_t cs;
+    } csr__spi__ctrl__out_t;
+
+    typedef struct {
+        logic [7:0] value;
+        logic swmod;
+    } csr__spi__tx__data__out_t;
+
+    typedef struct {
+        csr__spi__tx__data__out_t data;
+    } csr__spi__tx__out_t;
+
+    typedef struct {
+        logic value;
+    } csr__spi__tx_trigger_write_d2a2fe0e__write_next_c7fe028d__out_t;
+
+    typedef struct {
+        csr__spi__tx_trigger_write_d2a2fe0e__write_next_c7fe028d__out_t write;
+    } csr__spi__tx_trigger_write_d2a2fe0e__out_t;
+
+    typedef struct {
+        csr__spi__ctrl__out_t ctrl;
+        csr__spi__tx__out_t tx;
+        csr__spi__tx_trigger_write_d2a2fe0e__out_t tx_trigger;
+    } csr__spi__out_t;
+
+    typedef struct {
+        logic [7:0] value;
+    } csr__sd__ctrl__div__out_t;
+
+    typedef struct {
+        logic value;
+    } csr__sd__ctrl__cs__out_t;
+
+    typedef struct {
+        logic value;
+    } csr__sd__ctrl__width4__out_t;
+
+    typedef struct {
+        csr__sd__ctrl__div__out_t div;
+        csr__sd__ctrl__cs__out_t cs;
+        csr__sd__ctrl__width4__out_t width4;
+    } csr__sd__ctrl__out_t;
+
+    typedef struct {
+        logic [7:0] value;
+        logic swmod;
+    } csr__sd__tx__data__out_t;
+
+    typedef struct {
+        csr__sd__tx__data__out_t data;
+    } csr__sd__tx__out_t;
+
+    typedef struct {
+        logic value;
+    } csr__sd__tx_trigger_write_d2a2fe0e__write_next_c7fe028d__out_t;
+
+    typedef struct {
+        csr__sd__tx_trigger_write_d2a2fe0e__write_next_c7fe028d__out_t write;
+    } csr__sd__tx_trigger_write_d2a2fe0e__out_t;
+
+    typedef struct {
+        logic [31:0] value;
+    } csr__sd__arg__arg__out_t;
+
+    typedef struct {
+        csr__sd__arg__arg__out_t arg;
+    } csr__sd__arg__out_t;
+
+    typedef struct {
+        logic [5:0] value;
+        logic swmod;
+    } csr__sd__cmd__index__out_t;
+
+    typedef struct {
+        logic [1:0] value;
+    } csr__sd__cmd__resp__out_t;
+
+    typedef struct {
+        logic value;
+    } csr__sd__cmd__crc__out_t;
+
+    typedef struct {
+        logic value;
+    } csr__sd__cmd__data__out_t;
+
+    typedef struct {
+        csr__sd__cmd__index__out_t index;
+        csr__sd__cmd__resp__out_t resp;
+        csr__sd__cmd__crc__out_t crc;
+        csr__sd__cmd__data__out_t data;
+    } csr__sd__cmd__out_t;
+
+    typedef struct {
+        logic value;
+    } csr__sd__cmd_trigger_write_e7a6ff15__write_next_486b89b6__out_t;
+
+    typedef struct {
+        csr__sd__cmd_trigger_write_e7a6ff15__write_next_486b89b6__out_t write;
+    } csr__sd__cmd_trigger_write_e7a6ff15__out_t;
+
+    typedef struct {
+        logic swacc;
+    } csr__sd__data__data__out_t;
+
+    typedef struct {
+        csr__sd__data__data__out_t data;
+    } csr__sd__data__out_t;
+
+    typedef struct {
+        csr__sd__ctrl__out_t ctrl;
+        csr__sd__tx__out_t tx;
+        csr__sd__tx_trigger_write_d2a2fe0e__out_t tx_trigger;
+        csr__sd__arg__out_t arg;
+        csr__sd__cmd__out_t cmd;
+        csr__sd__cmd_trigger_write_e7a6ff15__out_t cmd_trigger;
+        csr__sd__data__out_t data;
+    } csr__sd__out_t;
+
+    typedef struct {
+        logic [7:0] value;
+        logic swmod;
+    } csr__ws2812__rgb__blue__out_t;
+
+    typedef struct {
+        logic [7:0] value;
+    } csr__ws2812__rgb__green__out_t;
+
+    typedef struct {
+        logic [7:0] value;
+    } csr__ws2812__rgb__red__out_t;
+
+    typedef struct {
+        csr__ws2812__rgb__blue__out_t blue;
+        csr__ws2812__rgb__green__out_t green;
+        csr__ws2812__rgb__red__out_t red;
+    } csr__ws2812__rgb__out_t;
+
+    typedef struct {
+        logic value;
+    } csr__ws2812__rgb_trigger_write_1ff0b04a__write_next_6e857875__out_t;
+
+    typedef struct {
+        csr__ws2812__rgb_trigger_write_1ff0b04a__write_next_6e857875__out_t write;
+    } csr__ws2812__rgb_trigger_write_1ff0b04a__out_t;
+
+    typedef struct {
+        csr__ws2812__rgb__out_t rgb;
+        csr__ws2812__rgb_trigger_write_1ff0b04a__out_t rgb_trigger;
+    } csr__ws2812__out_t;
+
+    typedef struct {
+        logic [15:0] value;
+        logic swmod;
+    } csr__i2s__data__right__out_t;
+
+    typedef struct {
+        logic [15:0] value;
+    } csr__i2s__data__left__out_t;
+
+    typedef struct {
+        csr__i2s__data__right__out_t right;
+        csr__i2s__data__left__out_t left;
+    } csr__i2s__data__out_t;
+
+    typedef struct {
+        logic value;
+    } csr__i2s__data_trigger_write_bf0dec4e__write_next_eb80c0c4__out_t;
+
+    typedef struct {
+        csr__i2s__data_trigger_write_bf0dec4e__write_next_eb80c0c4__out_t write;
+    } csr__i2s__data_trigger_write_bf0dec4e__out_t;
+
+    typedef struct {
+        logic swacc;
+    } csr__i2s__status__count__out_t;
+
+    typedef struct {
+        csr__i2s__status__count__out_t count;
+    } csr__i2s__status__out_t;
+
+    typedef struct {
+        logic value;
+    } csr__i2s__ctrl__enable__out_t;
+
+    typedef struct {
+        csr__i2s__ctrl__enable__out_t enable;
+    } csr__i2s__ctrl__out_t;
+
+    typedef struct {
+        csr__i2s__data__out_t data;
+        csr__i2s__data_trigger_write_bf0dec4e__out_t data_trigger;
+        csr__i2s__status__out_t status;
+        csr__i2s__ctrl__out_t ctrl;
+    } csr__i2s__out_t;
+
+    typedef struct {
+        logic [7:0] value;
+    } csr__gamepad__ctrl__div__out_t;
+
+    typedef struct {
+        logic value;
+    } csr__gamepad__ctrl__cs__out_t;
+
+    typedef struct {
+        csr__gamepad__ctrl__div__out_t div;
+        csr__gamepad__ctrl__cs__out_t cs;
+    } csr__gamepad__ctrl__out_t;
+
+    typedef struct {
+        logic [7:0] value;
+        logic swmod;
+    } csr__gamepad__tx__data__out_t;
+
+    typedef struct {
+        csr__gamepad__tx__data__out_t data;
+    } csr__gamepad__tx__out_t;
+
+    typedef struct {
+        logic value;
+    } csr__gamepad__tx_trigger_write_d2a2fe0e__write_next_c7fe028d__out_t;
+
+    typedef struct {
+        csr__gamepad__tx_trigger_write_d2a2fe0e__write_next_c7fe028d__out_t write;
+    } csr__gamepad__tx_trigger_write_d2a2fe0e__out_t;
+
+    typedef struct {
+        csr__gamepad__ctrl__out_t ctrl;
+        csr__gamepad__tx__out_t tx;
+        csr__gamepad__tx_trigger_write_d2a2fe0e__out_t tx_trigger;
+    } csr__gamepad__out_t;
+
+    typedef struct {
+        logic [7:0] value;
+        logic swmod;
+    } csr__hspi__tx__data__out_t;
+
+    typedef struct {
+        csr__hspi__tx__data__out_t data;
+    } csr__hspi__tx__out_t;
+
+    typedef struct {
+        logic value;
+    } csr__hspi__tx_trigger_write_d2a2fe0e__write_next_c7fe028d__out_t;
+
+    typedef struct {
+        csr__hspi__tx_trigger_write_d2a2fe0e__write_next_c7fe028d__out_t write;
+    } csr__hspi__tx_trigger_write_d2a2fe0e__out_t;
+
+    typedef struct {
+        logic swacc;
+    } csr__hspi__rx__data__out_t;
+
+    typedef struct {
+        csr__hspi__rx__data__out_t data;
+    } csr__hspi__rx__out_t;
+
+    typedef struct {
+        logic swacc;
+    } csr__hspi__status__tx_full__out_t;
+
+    typedef struct {
+        csr__hspi__status__tx_full__out_t tx_full;
+    } csr__hspi__status__out_t;
+
+    typedef struct {
+        csr__hspi__tx__out_t tx;
+        csr__hspi__tx_trigger_write_d2a2fe0e__out_t tx_trigger;
+        csr__hspi__rx__out_t rx;
+        csr__hspi__status__out_t status;
+    } csr__hspi__out_t;
+
+    typedef struct {
+        logic value;
+    } csr__video__ctrl__enable__out_t;
+
+    typedef struct {
+        logic value;
+    } csr__video__ctrl__backlight__out_t;
+
+    typedef struct {
+        csr__video__ctrl__enable__out_t enable;
+        csr__video__ctrl__backlight__out_t backlight;
+    } csr__video__ctrl__out_t;
+
+    typedef struct {
+        csr__video__ctrl__out_t ctrl;
+    } csr__video__out_t;
+
+    typedef struct {
         csr__uart__out_t uart;
         csr__gpio__out_t gpio;
         csr__rtc__out_t rtc;
+        csr__i2c__out_t i2c;
+        csr__spi__out_t spi;
+        csr__sd__out_t sd;
+        csr__ws2812__out_t ws2812;
+        csr__i2s__out_t i2s;
+        csr__gamepad__out_t gamepad;
+        csr__hspi__out_t hspi;
+        csr__video__out_t video;
     } csr__out_t;
 endpackage

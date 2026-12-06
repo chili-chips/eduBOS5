@@ -1,0 +1,19 @@
+// SPDX-FileCopyrightText: 2026 Chili.CHIPS
+//
+// SPDX-License-Identifier: BSD-3-Clause
+
+//==========================================================================
+// eduSOC video on HDMI (VIDEO_OUT = VIDEO_HDMI, the default): the four
+// TMDS pairs, emulated LVDS (ELVDS_OBUF) on pins 33-40. make filelist
+// appends it to eduSOC.cst, in hw_build/eduSOC.cst. vid_p/vid_n [0] the
+// clock, [1] blue, [2] green, [3] red (DVI channels 0-2).
+//==========================================================================
+
+IO_LOC  "vid_p[0]" 33,34;
+IO_PORT "vid_p[0]" IO_TYPE=LVCMOS33D PULL_MODE=NONE DRIVE=8;
+IO_LOC  "vid_p[1]" 35,36;
+IO_PORT "vid_p[1]" IO_TYPE=LVCMOS33D PULL_MODE=NONE DRIVE=8;
+IO_LOC  "vid_p[2]" 37,38;
+IO_PORT "vid_p[2]" IO_TYPE=LVCMOS33D PULL_MODE=NONE DRIVE=8;
+IO_LOC  "vid_p[3]" 39,40;
+IO_PORT "vid_p[3]" IO_TYPE=LVCMOS33D PULL_MODE=NONE DRIVE=8;

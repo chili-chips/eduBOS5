@@ -13,6 +13,11 @@
 //
 //   An atomic read: reading csr.rtc.nsec latches the seconds of the same
 //   clock into csr.rtc.sec_lo and sec_hi, which the firmware reads after.
+//
+//   For 108 MHz: the wrap of nsec is found by comparing nsec with two
+//   constants (with or without the leftover's carry), not from the sum, and
+//   sec + 1 waits ready in sec_inc. So the carry only selects: no adder
+//   chain runs from frac through nsec into the 64-bit seconds.
 //==========================================================================
 
 module rtc
@@ -33,37 +38,48 @@ module rtc
   localparam logic [29:0] NS_PER_S = 30'd1_000_000_000;
 
   logic [  63:0] sec;
+  logic [  63:0] sec_inc;  // sec + 1, always
   logic [  29:0] nsec;
   logic [FW-1:0] frac;  // the leftover, in 1/CLK_MHZ ns
   logic [  63:0] sec_rd;  // sec at the last read of csr.rtc.nsec
 
   logic [  FW:0] frac_sum;
   logic          frac_carry;
-  logic [  30:0] ns_sum;
+  logic [  29:0] ns_sum;  // nsec + the step
+  logic [  29:0] ns_wrap;  // nsec + the step - 1 s
   logic          ns_carry;
 
-  assign frac_sum   = FW1'(frac) + FW1'(NS_FRAC);
+  assign frac_sum = FW1'(frac) + FW1'(NS_FRAC);
   assign frac_carry = (frac_sum >= FW1'(CLK_MHZ));
-  assign ns_sum     = 31'(nsec) + 31'(NS_STEP) + 31'(frac_carry);
-  assign ns_carry   = (ns_sum >= 31'(NS_PER_S));
+  assign ns_sum = nsec + 30'(NS_STEP) + 30'(frac_carry);
+  assign ns_wrap = nsec + 30'(NS_STEP) + 30'(frac_carry) - NS_PER_S;
+  // nsec + the step reaches 1 s
+  assign ns_carry   = frac_carry
+                    ? (nsec >= NS_PER_S - 30'(NS_STEP + 1))
+                    : (nsec >= NS_PER_S - 30'(NS_STEP));
 
   always_ff @(negedge arst_n or posedge clk) begin
     if (arst_n == 1'b0) begin
-      sec    <= '0;
-      nsec   <= '0;
-      frac   <= '0;
-      sec_rd <= '0;
+      sec     <= '0;
+      sec_inc <= 64'd1;
+      nsec    <= '0;
+      frac    <= '0;
+      sec_rd  <= '0;
     end
     else begin
       if (from_csr.rtc.ctrl.load.value == 1'b1) begin
-        sec  <= {from_csr.rtc.set_sec_hi.sec.value, from_csr.rtc.set_sec_lo.sec.value};
-        nsec <= from_csr.rtc.set_nsec.nsec.value;
-        frac <= '0;
+        sec     <= {from_csr.rtc.set_sec_hi.sec.value, from_csr.rtc.set_sec_lo.sec.value};
+        sec_inc <= {from_csr.rtc.set_sec_hi.sec.value, from_csr.rtc.set_sec_lo.sec.value} + 64'd1;
+        nsec    <= from_csr.rtc.set_nsec.nsec.value;
+        frac    <= '0;
       end
       else begin
         frac <= frac_carry ? FW'(frac_sum - FW1'(CLK_MHZ)) : frac_sum[FW-1:0];
-        nsec <= ns_carry ? 30'(ns_sum - 31'(NS_PER_S)) : ns_sum[29:0];
-        sec  <= sec + 64'(ns_carry);
+        nsec <= ns_carry ? ns_wrap : ns_sum;
+        if (ns_carry == 1'b1) begin
+          sec     <= sec_inc;
+          sec_inc <= sec_inc + 64'd1;
+        end
       end
 
       if (from_csr.rtc.nsec.nsec.swacc == 1'b1) begin

@@ -3,9 +3,11 @@
 # SPDX-License-Identifier: BSD-3-Clause
 #
 # Simulation gate: the three core benches of 4.sim/1.core, each in its own
-# job, in Verilator and Icarus (after sv2v), and the eduSOC bench
-# (4.sim/2.soc-rtl, Verilator: the SoC runs the hello firmware); a random SEED, printed in the
-# log (rerun one locally with SEED=<n>). JanusHDL runs locally only: its
+# job, in Verilator (the primary simulator) and Icarus (after sv2v; for
+# learning and completeness), and the eduSOC bench (4.sim/2.soc-rtl,
+# Verilator: the SoC runs its base firmware and every peripheral example
+# against device models); a random SEED, printed in the
+# log (rerun one locally with SEED=<n>). JanusHDL, the backup simulator, runs locally only: its
 # download takes a manual step (README.md, Tools). Tools: Verilator built
 # from master at VERILATOR_REV (cached), as in lint.yml; Icarus from the OSS
 # CAD Suite; sv2v at SV2V_VERSION.

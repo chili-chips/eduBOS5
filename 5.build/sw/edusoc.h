@@ -30,11 +30,25 @@
 // the SDRAM, as words
 #define SDRAM ((volatile uint32_t *)(uintptr_t)offsetof(eduSOC_t, sdram))
 
+// the video frame buffer: cells and glyphs, a word each (video.h)
+#define VCELL  ((volatile uint32_t *)(uintptr_t)offsetof(eduSOC_t, vcell))
+#define VGLYPH ((volatile uint32_t *)(uintptr_t)offsetof(eduSOC_t, vglyph))
+
+// the system clock in MHz
+#define CLK_MHZ CSR__SYS__CLK_MHZ__MHZ_reset
+
 // the cycle counter (Zicntr), low word: wraps every 2**32 clocks
 static inline uint32_t cycles(void) {
   uint32_t c;
   __asm__ volatile("rdcycle %0" : "=r"(c));
   return c;
+}
+
+// wait us microseconds (up to about 39 s)
+static inline void delay_us(uint32_t us) {
+  uint32_t t0 = cycles();
+  while (cycles() - t0 < us * CLK_MHZ) {
+  }
 }
 
 // the console
@@ -57,6 +71,12 @@ static inline void uart_puthex(uint32_t v) {
   for (int i = 28; i >= 0; i -= 4) {
     uart_putc("0123456789abcdef"[(v >> i) & 0xf]);
   }
+}
+
+// a byte as two hex digits
+static inline void uart_puthex8(uint32_t v) {
+  uart_putc("0123456789abcdef"[(v >> 4) & 0xf]);
+  uart_putc("0123456789abcdef"[v & 0xf]);
 }
 
 static inline void uart_putdec(uint32_t v) {

@@ -27,3 +27,5 @@ set_multicycle_path -through [get_pins {u_cpu/u_cpu_0/u_rf/*rf_*/DO*}] -hold -en
 
 report_timing -setup -through [get_pins {u_cpu/u_imem/mem_mem_0_*_s/DOB*}] -max_paths 2000 -max_common_paths 1
 report_timing -setup -through [get_pins {u_cpu/u_cpu_0/u_rf/*rf_*/DO*}] -max_paths 2000 -max_common_paths 1
+// the worst paths of every clock, for the record (check-timing.tcl reads the slack summary)
+report_timing -setup -max_paths 25 -max_common_paths 1

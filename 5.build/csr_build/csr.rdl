@@ -10,22 +10,25 @@
 // Never edit the generated files: edit this one and run make.
 //
 // The CSR block sits at 0x2000_0000 (soc_pkg.sv). One page of 0x100 bytes
-// for each peripheral; the pages after rtc are kept free for the
-// peripherals still to come, in this order:
+// for each peripheral:
 //
 //   0x000 sys      id, version, clock, scratch
 //   0x100 uart     the console: 115200 baud, 8N1
 //   0x200 gpio     LED0, LED1; buttons S1, S2 (debounced)
 //   0x300 rtc      seconds and nanoseconds
-//   0x400 i2c      planned: i2c_master (HDMI DDC/EDID lines)
-//   0x500 spi      planned: spi_master (the SPI flash)
-//   0x600 sd       planned: microSD, SPI or 4-bit SD bus
-//   0x700 ws2812   planned: the RGB LED
-//   0x800 i2s      planned: audio, MAX98357A
-//   0x900 gamepad  planned: DS2 gamepad
-//   0xA00 hspi     planned: the fast link to the BL616
-//   0xB00 video    planned: HDMI or the RGB LCD (the frame buffer itself
-//                  is on its own bus page, 0x3000_0000)
+//   0x400 i2c      i2c_master (the HDMI DDC/EDID lines)
+//   0x500 spi      spi_master (the SPI flash)
+//   0x600 sd       microSD: SPI mode, or the 4-bit SD bus (sd_card)
+//   0x700 ws2812   the RGB LED
+//   0x800 i2s      audio: the MAX98357A amplifier
+//   0x900 gamepad  a DS2 gamepad
+//   0xA00 hspi     the link to the BL616
+//   0xB00 video    HDMI or the RGB LCD (the frame buffer itself is on its
+//                  own bus page, 0x3000_0000)
+//
+// A register that starts something (a byte to send, a command) has a
+// trigger register after it, "<reg>_trigger": its write, a clock later,
+// when the new value is in the register. Firmware never uses the triggers.
 //==========================================================================
 
 addrmap csr {
@@ -193,7 +196,377 @@ addrmap csr {
       } ctrl;
    } rtc @ 0x300;
 
-   // 0x400 to 0xBFF: the pages of the peripherals still to come (above)
+   //-----------------------------------------------------------------------
+   regfile i2c {
+      name = "csr.i2c";
+      desc = "I2C master on the HDMI DDC lines (EDID); 100 or 400 kHz, by the i2c_master parameter I2C_KHZ (info). One command (an address and what to do), then the data bytes one by one";
+
+      reg {
+         name = "csr.i2c.cmd";
+         desc = "A command: write it while status.cmd_ready is 1";
+         field { desc = "7-bit device address"; sw = rw; hw = r; swmod = true; } addr[6:0] = 0;
+         field { desc = "1: a (repeated) start first, also on the same address"; sw = rw; hw = r; } start[8:8] = 0;
+         field { desc = "1: read bytes (rx)"; sw = rw; hw = r; } read[9:9] = 0;
+         field { desc = "1: write one byte (tx)"; sw = rw; hw = r; } write[10:10] = 0;
+         field { desc = "1: write bytes (tx) until one with tx.last"; sw = rw; hw = r; } write_multiple[11:11] = 0;
+         field { desc = "1: a stop after this command"; sw = rw; hw = r; } stop[12:12] = 0;
+      } cmd;
+
+      reg {
+         name = "csr.i2c.cmd_trigger";
+         desc = "Internal: the write of cmd, a clock later. Do not use";
+         field { } write = 0;
+      } cmd_trigger;
+
+      reg {
+         name = "csr.i2c.status";
+         desc = "Status";
+         field { desc = "1: cmd takes a command now"; sw = r; hw = w; } cmd_ready[0:0] = 0;
+         field { desc = "1: tx takes a byte now"; sw = r; hw = w; } tx_ready[1:1] = 0;
+         field { desc = "1: rx holds a received byte"; sw = r; hw = w; } rx_valid[2:2] = 0;
+         field { desc = "1: the master is busy on the bus"; sw = r; hw = w; } busy[3:3] = 0;
+         field { desc = "1: the bus is between a start and a stop (any master)"; sw = r; hw = w; } bus_active[4:4] = 0;
+         field { desc = "1: a device did not acknowledge, since the last cmd"; sw = r; hw = w; } missed_ack[5:5] = 0;
+      } status;
+
+      reg {
+         name = "csr.i2c.tx";
+         desc = "A byte to write: write it while status.tx_ready is 1";
+         field { desc = "The byte"; sw = rw; hw = r; swmod = true; } data[7:0] = 0;
+         field { desc = "1: the last byte of a write_multiple"; sw = rw; hw = r; } last[8:8] = 0;
+      } tx;
+
+      reg {
+         name = "csr.i2c.tx_trigger";
+         desc = "Internal: the write of tx, a clock later. Do not use";
+         field { } write = 0;
+      } tx_trigger;
+
+      reg {
+         name = "csr.i2c.rx";
+         desc = "A received byte: read it to take it";
+         field { desc = "1: data holds a byte"; sw = r; hw = w; } valid[31:31] = 0;
+         field { desc = "1: the last byte of a read with stop"; sw = r; hw = w; } last[8:8] = 0;
+         field { desc = "The byte"; sw = r; hw = w; swacc = true; } data[7:0] = 0;
+      } rx;
+
+      reg {
+         name = "csr.i2c.info";
+         desc = "The bus clock in kHz (I2C_KHZ)";
+         field { sw = r; hw = w; } khz[15:0] = 0;
+      } info;
+
+      cmd_trigger.write->next = cmd.addr->swmod;
+      tx_trigger.write->next  = tx.data->swmod;
+   } i2c @ 0x400;
+
+   //-----------------------------------------------------------------------
+   regfile spi {
+      name = "csr.spi";
+      desc = "SPI master (mode 0, MSB first) on the configuration flash (MSPI pins as user I/O). One byte each way per transfer; the firmware drives CS";
+
+      reg {
+         name = "csr.spi.ctrl";
+         desc = "Clock and chip select";
+         field { desc = "SCK = clock / (2 x (div + 1)): 3 gives 13.5 MHz at 108 MHz"; sw = rw; hw = r; } div[7:0] = 3;
+         field { desc = "1: CS_n low (the flash selected)"; sw = rw; hw = r; } cs[8:8] = 0;
+      } ctrl;
+
+      reg {
+         name = "csr.spi.tx";
+         desc = "Write a byte: it goes out on MOSI while the byte on MISO comes in (rx)";
+         field { sw = rw; hw = r; swmod = true; } data[7:0] = 0;
+      } tx;
+
+      reg {
+         name = "csr.spi.tx_trigger";
+         desc = "Internal: the write of tx, a clock later. Do not use";
+         field { } write = 0;
+      } tx_trigger;
+
+      reg {
+         name = "csr.spi.rx";
+         desc = "The byte of the last transfer";
+         field { desc = "1: a transfer is on; data is not ready yet"; sw = r; hw = w; } busy[31:31] = 0;
+         field { sw = r; hw = w; } data[7:0] = 0;
+      } rx;
+
+      tx_trigger.write->next = tx.data->swmod;
+   } spi @ 0x500;
+
+   //-----------------------------------------------------------------------
+   regfile sd {
+      name = "csr.sd";
+      desc = "microSD card: SPI mode (sd_card SD_BUS = 0) or the native SD bus, 1 or 4 bits (SD_BUS = 1); status.sd_bus tells which. SPI mode: ctrl, tx, rx, as csr.spi. SD bus: arg, cmd, resp0-3, a 512-byte block buffer (data)";
+
+      reg {
+         name = "csr.sd.ctrl";
+         desc = "Clock, chip select, bus width";
+         field { desc = "Card clock = clock / (2 x (div + 1)): 134 gives 400 kHz (card start), 2 gives 18 MHz"; sw = rw; hw = r; } div[7:0] = 134;
+         field { desc = "SPI mode: 1 drives CS (D3) low"; sw = rw; hw = r; } cs[8:8] = 0;
+         field { desc = "SD bus: 1 reads data on D0-D3 (after ACMD6), 0 on D0"; sw = rw; hw = r; } width4[9:9] = 0;
+      } ctrl;
+
+      reg {
+         name = "csr.sd.tx";
+         desc = "SPI mode: write a byte, it goes out while a byte comes in (rx)";
+         field { sw = rw; hw = r; swmod = true; } data[7:0] = 0;
+      } tx;
+
+      reg {
+         name = "csr.sd.tx_trigger";
+         desc = "Internal: the write of tx, a clock later. Do not use";
+         field { } write = 0;
+      } tx_trigger;
+
+      reg {
+         name = "csr.sd.rx";
+         desc = "SPI mode: the byte of the last transfer";
+         field { desc = "1: a transfer is on"; sw = r; hw = w; } busy[31:31] = 0;
+         field { sw = r; hw = w; } data[7:0] = 0;
+      } rx;
+
+      reg {
+         name = "csr.sd.status";
+         desc = "SD bus: the state of the last command and block";
+         field { desc = "1: built with the SD bus (SD_BUS = 1); 0: SPI mode"; sw = r; hw = w; } sd_bus[31:31] = 0;
+         field { desc = "The level of D0: 0 while the card is busy (R1b)"; sw = r; hw = w; } dat0[8:8] = 0;
+         field { desc = "1: a command or a block is on"; sw = r; hw = w; } busy[0:0] = 0;
+         field { desc = "1: no response came"; sw = r; hw = w; } cmd_timeout[1:1] = 0;
+         field { desc = "1: the response had a bad CRC7 or end bit"; sw = r; hw = w; } cmd_crc_err[2:2] = 0;
+         field { desc = "1: no data block came"; sw = r; hw = w; } data_timeout[3:3] = 0;
+         field { desc = "1: the block had a bad CRC16 or end bit"; sw = r; hw = w; } data_crc_err[4:4] = 0;
+         field { desc = "1: a block is in the buffer (data)"; sw = r; hw = w; } data_ready[5:5] = 0;
+      } status;
+
+      reg {
+         name = "csr.sd.arg";
+         desc = "SD bus: the argument of the next command";
+         field { sw = rw; hw = r; } arg[31:0] = 0;
+      } arg;
+
+      reg {
+         name = "csr.sd.cmd";
+         desc = "SD bus: write it to send a command (arg first)";
+         field { desc = "Command index"; sw = rw; hw = r; swmod = true; } index[5:0] = 0;
+         field { desc = "Response: 0 none, 1 48 bits (R1, R3, R6, R7), 2 136 bits (R2)"; sw = rw; hw = r; } resp[9:8] = 0;
+         field { desc = "1: check the response's CRC7 (0 for R2, R3)"; sw = rw; hw = r; } crc[10:10] = 0;
+         field { desc = "1: a 512-byte block follows (CMD17)"; sw = rw; hw = r; } data[11:11] = 0;
+      } cmd;
+
+      reg {
+         name = "csr.sd.cmd_trigger";
+         desc = "Internal: the write of cmd, a clock later. Do not use";
+         field { } write = 0;
+      } cmd_trigger;
+
+      reg {
+         name = "csr.sd.resp0";
+         desc = "SD bus: response bits [39:8] (48 bits: the card status or OCR), or [31:0] of the 128 (R2)";
+         field { sw = r; hw = w; } bits[31:0] = 0;
+      } resp0;
+
+      reg {
+         name = "csr.sd.resp1";
+         desc = "SD bus: R2 bits [63:32]";
+         field { sw = r; hw = w; } bits[31:0] = 0;
+      } resp1;
+
+      reg {
+         name = "csr.sd.resp2";
+         desc = "SD bus: R2 bits [95:64]";
+         field { sw = r; hw = w; } bits[31:0] = 0;
+      } resp2;
+
+      reg {
+         name = "csr.sd.resp3";
+         desc = "SD bus: R2 bits [127:96]";
+         field { sw = r; hw = w; } bits[31:0] = 0;
+      } resp3;
+
+      reg {
+         name = "csr.sd.data";
+         desc = "SD bus: the block, 4 bytes a read (the first byte in [7:0]); each read gives the next word, 128 in all";
+         field { sw = r; hw = w; swacc = true; } data[31:0] = 0;
+      } data;
+
+      tx_trigger.write->next  = tx.data->swmod;
+      cmd_trigger.write->next = cmd.index->swmod;
+   } sd @ 0x600;
+
+   //-----------------------------------------------------------------------
+   regfile ws2812 {
+      name = "csr.ws2812";
+      desc = "WS2812 RGB LEDs (one on the board): each write of rgb sends one LED's colour; a pause after the last latches them all";
+
+      reg {
+         name = "csr.ws2812.rgb";
+         desc = "The next LED's colour: write it while status.full is 0";
+         field { sw = rw; hw = r; swmod = true; } blue[7:0] = 0;
+         field { sw = rw; hw = r; } green[15:8] = 0;
+         field { sw = rw; hw = r; } red[23:16] = 0;
+      } rgb;
+
+      reg {
+         name = "csr.ws2812.rgb_trigger";
+         desc = "Internal: the write of rgb, a clock later. Do not use";
+         field { } write = 0;
+      } rgb_trigger;
+
+      reg {
+         name = "csr.ws2812.status";
+         desc = "Status";
+         field { desc = "1: sending, or in the latch pause after"; sw = r; hw = w; } busy[0:0] = 0;
+         field { desc = "1: the colour FIFO is full"; sw = r; hw = w; } full[1:1] = 0;
+      } status;
+
+      rgb_trigger.write->next = rgb.blue->swmod;
+   } ws2812 @ 0x700;
+
+   //-----------------------------------------------------------------------
+   regfile i2s {
+      name = "csr.i2s";
+      desc = "I2S audio to the MAX98357A amplifier (it plays the left channel): 16-bit stereo samples through a 256-sample FIFO, at the rate in rate";
+
+      reg {
+         name = "csr.i2s.data";
+         desc = "A sample: write it while status.full is 0";
+         field { desc = "Right, signed"; sw = rw; hw = r; swmod = true; } right[15:0] = 0;
+         field { desc = "Left, signed (the speaker)"; sw = rw; hw = r; } left[31:16] = 0;
+      } data;
+
+      reg {
+         name = "csr.i2s.data_trigger";
+         desc = "Internal: the write of data, a clock later. Do not use";
+         field { } write = 0;
+      } data_trigger;
+
+      reg {
+         name = "csr.i2s.status";
+         desc = "The FIFO. A read clears underrun";
+         field { desc = "Samples in the FIFO"; sw = r; hw = w; swacc = true; } count[8:0] = 0;
+         field { desc = "1: the FIFO is full"; sw = r; hw = w; } full[16:16] = 0;
+         field { desc = "1: the FIFO ran empty while enabled, since the last read"; sw = r; hw = w; } underrun[17:17] = 0;
+      } status;
+
+      reg {
+         name = "csr.i2s.ctrl";
+         desc = "Control";
+         field { desc = "1: the amplifier on (PA_EN) and the samples play"; sw = rw; hw = r; } enable[0:0] = 0;
+      } ctrl;
+
+      reg {
+         name = "csr.i2s.rate";
+         desc = "The sample rate in Hz";
+         field { sw = r; hw = w; } hz[31:0] = 0;
+      } rate;
+
+      data_trigger.write->next = data.right->swmod;
+   } i2s @ 0x800;
+
+   //-----------------------------------------------------------------------
+   regfile gamepad {
+      name = "csr.gamepad";
+      desc = "DS2 gamepad port: SPI mode 3, LSB first, one byte each way per transfer; the firmware drives CS (ATT) and speaks the DS2 protocol";
+
+      reg {
+         name = "csr.gamepad.ctrl";
+         desc = "Clock and chip select";
+         field { desc = "CLK = clock / (2 x (div + 1)): 215 gives 250 kHz"; sw = rw; hw = r; } div[7:0] = 215;
+         field { desc = "1: ATT (CS) low"; sw = rw; hw = r; } cs[8:8] = 0;
+      } ctrl;
+
+      reg {
+         name = "csr.gamepad.tx";
+         desc = "Write a byte (CMD) to send; the byte from the pad (DAT) comes in rx";
+         field { sw = rw; hw = r; swmod = true; } data[7:0] = 0;
+      } tx;
+
+      reg {
+         name = "csr.gamepad.tx_trigger";
+         desc = "Internal: the write of tx, a clock later. Do not use";
+         field { } write = 0;
+      } tx_trigger;
+
+      reg {
+         name = "csr.gamepad.rx";
+         desc = "The byte of the last transfer";
+         field { desc = "1: a transfer is on"; sw = r; hw = w; } busy[31:31] = 0;
+         field { sw = r; hw = w; } data[7:0] = 0;
+      } rx;
+
+      tx_trigger.write->next = tx.data->swmod;
+   } gamepad @ 0x900;
+
+   //-----------------------------------------------------------------------
+   regfile hspi {
+      name = "csr.hspi";
+      desc = "Link to the BL616 (it is the master: SCLK, CSN, DIR; DAT both ways). Bytes from the BL616 land in rx; bytes in tx go to it when it reads. 16-byte FIFOs";
+
+      reg {
+         name = "csr.hspi.tx";
+         desc = "A byte for the BL616: write it while status.tx_full is 0";
+         field { sw = rw; hw = r; swmod = true; } data[7:0] = 0;
+      } tx;
+
+      reg {
+         name = "csr.hspi.tx_trigger";
+         desc = "Internal: the write of tx, a clock later. Do not use";
+         field { } write = 0;
+      } tx_trigger;
+
+      reg {
+         name = "csr.hspi.rx";
+         desc = "A byte from the BL616: read it to take it";
+         field { desc = "1: data holds a byte"; sw = r; hw = w; } valid[31:31] = 0;
+         field { sw = r; hw = w; swacc = true; } data[7:0] = 0;
+      } rx;
+
+      reg {
+         name = "csr.hspi.status";
+         desc = "Status. A read clears rx_oflow and tx_uflow";
+         field { desc = "1: the tx FIFO is full"; sw = r; hw = w; swacc = true; } tx_full[0:0] = 0;
+         field { desc = "1: the tx FIFO is empty"; sw = r; hw = w; } tx_empty[1:1] = 0;
+         field { desc = "1: bytes from the BL616 were lost (rx full)"; sw = r; hw = w; } rx_oflow[2:2] = 0;
+         field { desc = "1: the BL616 read with tx empty (it got 0x00)"; sw = r; hw = w; } tx_uflow[3:3] = 0;
+         field { desc = "1: CSN is low now"; sw = r; hw = w; } active[4:4] = 0;
+      } status;
+
+      tx_trigger.write->next = tx.data->swmod;
+   } hspi @ 0xA00;
+
+   //-----------------------------------------------------------------------
+   regfile video {
+      name = "csr.video";
+      desc = "Video: HDMI 1280x720p60 or the 5\" RGB LCD 800x480, one per build (VIDEO_OUT). Text and tiles of 8x16 pixels from the frame buffer at 0x3000_0000 (cells) and 0x3001_0000 (glyphs)";
+
+      reg {
+         name = "csr.video.info";
+         desc = "The screen in cells of 8x16 pixels";
+         field { desc = "Cells a row"; sw = r; hw = w; } cols[7:0] = 0;
+         field { desc = "Rows"; sw = r; hw = w; } rows[15:8] = 0;
+         field { desc = "1: HDMI 1280x720; 0: LCD 800x480"; sw = r; hw = w; } hdmi[16:16] = 0;
+      } info;
+
+      reg {
+         name = "csr.video.ctrl";
+         desc = "Control";
+         field { desc = "1: show the frame buffer; 0: black"; sw = rw; hw = r; } enable[0:0] = 1;
+         field { desc = "LCD: 1 lights the backlight"; sw = rw; hw = r; } backlight[1:1] = 1;
+      } ctrl;
+
+      reg {
+         name = "csr.video.frame";
+         desc = "Frames shown since reset: it counts at the start of each vertical blank";
+         field { sw = r; hw = w; } count[31:0] = 0;
+      } frame;
+
+      reg {
+         name = "csr.video.status";
+         desc = "Status";
+         field { desc = "HDMI: 1 while a monitor is plugged in (hot plug detect)"; sw = r; hw = w; } hpd[0:0] = 0;
+      } status;
+   } video @ 0xB00;
 };
 
 //==========================================================================
@@ -225,7 +598,19 @@ addrmap eduSOC {
 
    csr csr @ 0x2000_0000;
 
-   // 0x3000_0000: the video frame buffer, planned
+   external mem vcell {
+      name = "vcell";
+      desc = "The video frame buffer: one word a cell, row by row (csr.video.info.cols a row): [7:0] the glyph, [11:8] its colour, [15:12] the background colour (16 colours, video_pkg.sv)";
+      mementries = 8192;
+      memwidth = 32;
+   } vcell @ 0x3000_0000;
+
+   external mem vglyph {
+      name = "vglyph";
+      desc = "The glyphs (text and tiles): 256 of 8x16 pixels, a word a pixel row, glyph g row y at word g x 16 + y: [7:0] its pixels, bit 7 the leftmost";
+      mementries = 4096;
+      memwidth = 32;
+   } vglyph @ 0x3001_0000;
 
    external mem sdram {
       name = "sdram";

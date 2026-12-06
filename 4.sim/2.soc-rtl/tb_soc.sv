@@ -3,23 +3,34 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 //==========================================================================
-// The eduSOC bench: the whole SoC (eduSOC_top) runs the firmware of
-// 5.build/sw (its image: 5.build/sw_build/imem.INIT.vh), with models of
-// the Gowin PLL and buffers and of the SDRAM (4.sim/0.models). The bench is
-// the PC on the other end of the UART and the finger on the buttons:
-//   1. it reads the console until the firmware's prompt, and checks the
-//      lines before it: the hello, "CSR: pass", "SDRAM: pass"
-//   2. it types a line, which must come back (the echo)
-//   3. it presses S1, and "[S1]" must come
-//   4. it is the UART bus master (uart.sv): reads the CSR id, writes and
-//      reads the scratch register and the SDRAM, reads the reserved video
-//      page (the fabric's answer), each with its checksum; then writes the
-//      last IMEM word (IMWR): the CPU restarts, and says hello again
+// The eduSOC bench: the whole SoC (eduSOC_top) runs a program, with models
+// of the Gowin primitives, the SDRAM and every device on the board
+// (4.sim/0.models). The bench is the PC on the other end of the UART, the
+// finger on the buttons, the monitor, the card, the pad, the BL616.
+//
+// +APP=<name> picks the program (default main):
+//   main     5.build/sw/main.c (IMEM's initial value, imem.INIT.vh):
+//            1. the console until the prompt: hello, "CSR: pass", "SDRAM:
+//               pass"  2. a typed line comes back (the echo)  3. S1 gives
+//               "[S1]"  4. the UART bus master: the CSR id, the scratch
+//               register, the SDRAM, the video frame buffer, an unmapped
+//               page, a free CSR page, each with its checksum; an IMEM
+//               write (IMWR): the CPU restarts
+//   edid, flash, rainbow, gamepad, melody, sdcard, hspi, video, rtc: the
+//            example 5.build/sw/examples/<name>.c, loaded from
+//            5.build/sw_build/<name>/imem.hex at time 0; its console and
+//            its device are checked (check_<name> below)
+// Parameters: VIDEO_OUT (the bench's default: the LCD, the faster to
+// simulate; 1: HDMI), SD_BUS (sd_card's mode), I2C_KHZ (i2c_master's bus
+// clock, 100 or 400), TIMEOUT_US.
 // PASS or FAIL at the end; FAIL also when the time runs out (TIMEOUT).
 //==========================================================================
 
 module tb_soc #(
-    parameter int TIMEOUT_US = 40000
+    parameter int TIMEOUT_US = 40000,
+    parameter int VIDEO_OUT  = 0,      // 0: the RGB LCD, 1: HDMI
+    parameter bit SD_BUS     = 1'b0,
+    parameter int I2C_KHZ    = 100
 );
   localparam realtime BIT = 1s / 115200;
   localparam string   ECHO = "eduSOC 123";
@@ -36,16 +47,75 @@ module tb_soc #(
   logic [ 3:0] sdram_dqm;
   wire  [31:0] sdram_dq;
 
+  wire edid_scl, edid_sda, sd_cmd, hspi_dat, lcd_hs, lcd_vs;
+  wire  [3:0] sd_dat;
+  logic flash_sck, flash_cs_n, flash_mosi, flash_miso, sd_clk, ws2812;
+  logic i2s_bclk, i2s_lrck, i2s_din, pa_en;
+  logic pad_clk, pad_att_n, pad_cmd, pad_dat;
+  logic hspi_sclk, hspi_csn, hspi_dir;
+  logic [3:0] vid_p, vid_n;
+  logic [1:0] lcd_r_lo;
+  logic [4:0] lcd_b;
+  logic lcd_g7, lcd_de, lcd_clk, lcd_bl;
+
+  // the board's pull-ups: DDC, microSD, the BL616 link; HDMI's hot plug
+  // detect (pin 26, an input with HDMI: a monitor is there)
+  pullup (edid_scl);
+  pullup (edid_sda);
+  pullup (sd_cmd);
+  pullup (sd_dat[0]);
+  pullup (sd_dat[1]);
+  pullup (sd_dat[2]);
+  pullup (sd_dat[3]);
+  pullup (hspi_dat);
+  pullup (lcd_hs);
+  pullup (lcd_vs);
+
   always #18.518ns clk_27 = ~clk_27;
 
   eduSOC_top #(
-      .KEY_SAMPLE_US (2)  // the bench's button is clean: debounce in 6 us
+      .KEY_SAMPLE_US (2),          // the bench's button is clean: debounce in 6 us
+      .VIDEO_OUT     (VIDEO_OUT),
+      .SD_BUS        (SD_BUS),
+      .I2C_KHZ       (I2C_KHZ)
   ) dut (
       .clk_27        (clk_27),
       .btn           (btn),
       .led_n         (led_n),
       .uart_rx       (uart_rx),
       .uart_tx       (uart_tx),
+      .edid_scl      (edid_scl),
+      .edid_sda      (edid_sda),
+      .flash_sck     (flash_sck),
+      .flash_cs_n    (flash_cs_n),
+      .flash_mosi    (flash_mosi),
+      .flash_miso    (flash_miso),
+      .sd_clk        (sd_clk),
+      .sd_cmd        (sd_cmd),
+      .sd_dat        (sd_dat),
+      .ws2812        (ws2812),
+      .i2s_bclk      (i2s_bclk),
+      .i2s_lrck      (i2s_lrck),
+      .i2s_din       (i2s_din),
+      .pa_en         (pa_en),
+      .pad_clk       (pad_clk),
+      .pad_att_n     (pad_att_n),
+      .pad_cmd       (pad_cmd),
+      .pad_dat       (pad_dat),
+      .hspi_sclk     (hspi_sclk),
+      .hspi_csn      (hspi_csn),
+      .hspi_dir      (hspi_dir),
+      .hspi_dat      (hspi_dat),
+      .vid_p         (vid_p),
+      .vid_n         (vid_n),
+      .lcd_r_lo      (lcd_r_lo),
+      .lcd_g7        (lcd_g7),
+      .lcd_b         (lcd_b),
+      .lcd_de        (lcd_de),
+      .lcd_clk       (lcd_clk),
+      .lcd_bl        (lcd_bl),
+      .lcd_hs        (lcd_hs),
+      .lcd_vs        (lcd_vs),
       .O_sdram_clk   (sdram_clk),
       .O_sdram_cke   (sdram_cke),
       .O_sdram_cs_n  (sdram_cs_n),
@@ -58,6 +128,9 @@ module tb_soc #(
       .IO_sdram_dq   (sdram_dq)
   );
 
+  //--------------------------------------------------------
+  // the devices
+  //--------------------------------------------------------
   sdram_model u_sdram (
       .clk   (sdram_clk),
       .cke   (sdram_cke),
@@ -71,10 +144,79 @@ module tb_soc #(
       .dq    (sdram_dq)
   );
 
+  edid_model #(
+      .KHZ (I2C_KHZ)
+  ) u_edid (
+      .scl (edid_scl),
+      .sda (edid_sda)
+  );
+
+  spi_flash_model u_flash (
+      .sck  (flash_sck),
+      .cs_n (flash_cs_n),
+      .mosi (flash_mosi),
+      .miso (flash_miso)
+  );
+
+  sd_card_model #(
+      .FAT32 (SD_BUS)  // SPI mode with FAT16 (and an MBR), the SD bus with FAT32
+  ) u_card (
+      .clk (sd_clk),
+      .cmd (sd_cmd),
+      .dat (sd_dat)
+  );
+
+  ws2812_rx u_led (.din (ws2812));
+
+  i2s_rx u_amp (
+      .bclk  (i2s_bclk),
+      .lrclk (i2s_lrck),
+      .din   (i2s_din),
+      .pa_en (pa_en)
+  );
+
+  ds2_model u_pad (
+      .clk   (pad_clk),
+      .att_n (pad_att_n),
+      .cmd   (pad_cmd),
+      .dat   (pad_dat)
+  );
+
+  bl616_hspi_model u_bl616 (
+      .sclk (hspi_sclk),
+      .csn  (hspi_csn),
+      .dir  (hspi_dir),
+      .dat  (hspi_dat)
+  );
+
+  //--------------------------------------------------------
+  // the program: main.c, or an example's image
+  //--------------------------------------------------------
+  string app = "main";
+
+  // The image is kept and written back once the reset is on: until the
+  // reset's first clock the registers hold their random start values (SEED),
+  // and the UART loader's IMEM write enable may be one of them. A board
+  // starts its registers at their reset values (Gowin GSR)
+  logic [31:0] imem_img[soc_pkg::IMEM_WORDS];
+
+  initial begin
+    #1ns;  // after imem's initial block; the CPU is in reset (the PLL locks at 1 us)
+    if ($value$plusargs("APP=%s", app) && app != "main") begin
+      $readmemh({"5.build/sw_build/", app, "/imem.hex"}, dut.u_cpu.u_imem.mem);
+    end
+    imem_img = dut.u_cpu.u_imem.mem;
+    wait (dut.srst_n === 1'b0);
+    #1ns;
+    dut.u_cpu.u_imem.mem = imem_img;
+    $display("tb_soc: APP=%s VIDEO_OUT=%0d SD_BUS=%0d I2C_KHZ=%0d", app, VIDEO_OUT, SD_BUS,
+             I2C_KHZ);
+  end
+
   //--------------------------------------------------------
   // the console: what the FPGA sends, line by line
   //--------------------------------------------------------
-  string line = "", text = "";
+  string line = "", text = "", all = "";
   byte   rx_q   [$];  // every byte, for the bus master's answers
   int    n_lines = 0;
 
@@ -91,6 +233,7 @@ module tb_soc #(
         $display("%t FAIL: no stop bit", $realtime);
       end
       text = {text, string'(c)};
+      all  = {all, string'(c)};
       rx_q.push_back(c);
       if (c == 8'h0a) begin
         $display("%t UART| %s", $realtime, line);
@@ -122,6 +265,33 @@ module tb_soc #(
     end
     return 1'b0;
   endfunction
+
+  // the decimal number in s right after key; -1 if key is not there
+  function automatic int num_after(input string s, input string key);
+    for (int i = 0; i + key.len() <= s.len(); i++) begin
+      if (s.substr(i, i + key.len() - 1) == key) begin
+        int n = 0, k = i + key.len();
+        if (k >= s.len() || s[k] < "0" || s[k] > "9") begin
+          return -1;
+        end
+        while (k < s.len() && s[k] >= "0" && s[k] <= "9") begin
+          n = n * 10 + (s[k] - "0");
+          k++;
+        end
+        return n;
+      end
+    end
+    return -1;
+  endfunction
+
+  // wait until the console has said what, or for ms milliseconds
+  task automatic wait_for(input string what, input int ms);
+    fork
+      wait (has(all, what));
+      #(ms * 1ms);
+    join_any
+    disable fork;
+  endtask
 
   //--------------------------------------------------------
   // the UART bus master: BUSR, BUSW (in a session: SOP ... EOP)
@@ -178,7 +348,7 @@ module tb_soc #(
   endtask
 
   //--------------------------------------------------------
-  // the test
+  // checks
   //--------------------------------------------------------
   int fails = 0;
 
@@ -189,9 +359,15 @@ module tb_soc #(
     end
   endtask
 
-  initial begin
+  task automatic check_says(input string what);
+    check(has(all, what), $sformatf("console: \"%s\"", what));
+  endtask
+
+  //--------------------------------------------------------
+  // main.c: the base system
+  //--------------------------------------------------------
+  task automatic check_main();
     wait (has(text, {"echoes.", 8'h0d, 8'h0a}));
-    $asserton;
     check(has(text, "eduSOC: hello from eduBOS5"), "hello");
     check(has(text, "id 65534f43, version 0.1.0, 108 MHz"), "id, version, clock");
     check(has(text, "CSR: pass"), "CSR scratch register");
@@ -226,8 +402,13 @@ module tb_soc #(
       check(ok, "UART bus: write SDRAM");
       bus_read(32'h4000_1000, d, ok);
       check(ok && d == 32'hCAFE_F00D, $sformatf("UART bus: read SDRAM = %08h", d));
-      bus_read(32'h3000_0000, d, ok);
-      check(ok && d == 32'hDEAD_BEEF, $sformatf("UART bus: read the video page = %08h", d));
+      bus_write(32'h3000_0008, 32'h0000_F241, ok);
+      bus_read(32'h3000_0008, d, ok);
+      check(ok && d == 32'h0000_F241, $sformatf("UART bus: a video cell = %08h", d));
+      bus_read(32'h3001_1058, d, ok);  // glyph 'A' (0x41), row 6: word 0x416
+      check(ok && d == 32'h0000_00c6, $sformatf("UART bus: a glyph row of 'A' = %08h", d));
+      bus_read(32'h5000_0000, d, ok);
+      check(ok && d == 32'hDEAD_BEEF, $sformatf("UART bus: read an unmapped page = %08h", d));
       bus_read(32'h2000_0F00, d, ok);
       check(ok && d == 32'h0, $sformatf("UART bus: read a free CSR page = %08h", d));
 
@@ -257,14 +438,420 @@ module tb_soc #(
       check(has(text, "eduSOC: hello from eduBOS5") && has(text, "SDRAM: pass"),
             "the CPU restarted after IMWR");
     end
+  endtask
 
-    $display("%s: tb_soc, %0d check(s) failed", fails == 0 ? "PASS" : "FAIL", fails);
+  //--------------------------------------------------------
+  // edid: the monitor's EDID, 1280x720 preferred
+  //--------------------------------------------------------
+  task automatic load_edid();
+    logic [7:0] e  [128];
+    logic [7:0] sum;
+    string      name = "eduSOC-MON";
+    for (int i = 0; i < 128; i++) begin
+      e[i] = (i >= 1 && i <= 6) ? 8'hff : 8'h00;  // the header
+    end
+    e[8]  = 8'h14;  // "EDU": 5, 4, 21
+    e[9]  = 8'h95;
+    e[10] = 8'h34;  // product 1234
+    e[11] = 8'h12;
+    e[18] = 8'h01;  // EDID 1.3
+    e[19] = 8'h03;
+    e[35] = 8'h21;  // 640x480@60, 800x600@60
+    e[36] = 8'h08;  // 1024x768@60
+    for (int i = 38; i < 54; i++) begin
+      e[i] = 8'h01;  // unused standard timings
+    end
+    e[38] = 8'h81;  // 1280x1024@60
+    e[39] = 8'h80;
+    e[40] = 8'hd1;  // 1920x1080@60
+    e[41] = 8'hc0;
+    // the preferred mode: 1280x720, 74.25 MHz, blanking 370 x 30
+    e[54] = 8'h01;
+    e[55] = 8'h1d;
+    e[56] = 8'h00;
+    e[57] = 8'h72;
+    e[58] = 8'h51;
+    e[59] = 8'hd0;
+    e[60] = 8'h1e;
+    e[61] = 8'h20;
+    // the name
+    e[75] = 8'hfc;
+    for (int i = 0; i < 13; i++) begin
+      e[77+i] = (i < name.len()) ? name[i] : (i == name.len()) ? 8'h0a : 8'h20;
+    end
+    sum = 0;
+    for (int i = 0; i < 127; i++) begin
+      sum += e[i];
+    end
+    e[127] = -sum;
+    for (int i = 0; i < 128; i++) begin
+      u_edid.mem[i] = e[i];
+    end
+  endtask
+
+  task automatic check_edid();
+    wait_for("edid: done", 60);
+    check_says($sformatf("(I2C %0d kHz)", I2C_KHZ));
+    check_says("edid: header and checksum ok");
+    check_says("maker: EDU, product 1234");
+    check_says("name: eduSOC-MON");
+    check_says("preferred: 1280x720 @ 60 Hz, pixel clock 74 MHz");
+    check_says("established: 640x480@60 800x600@60 1024x768@60");
+    check_says("standard: 1280x1024@60 1920x1080@60");
+    check(u_edid.n_reads == 128, $sformatf("EDID: %0d bytes read", u_edid.n_reads));
+    check(u_edid.bad_timing == 0, $sformatf("I2C at %0d kHz: %0d timing violations", I2C_KHZ,
+                                            u_edid.bad_timing));
+  endtask
+
+  //--------------------------------------------------------
+  // flash: the ID, the protected bitstream, a sector of the user area
+  //--------------------------------------------------------
+  task automatic check_flash();
+    string b0 = "";
+    wait_for("flash: done", 60);
+    for (int i = 0; i < 16; i++) begin
+      b0 = {b0, $sformatf(" %02x", 8'(8'ha5 ^ (i * 8'h11)))};
+    end
+    check_says("flash ID: 0b 40 17");
+    check_says({"bytes at 0x000000:", b0});
+    check_says("erase at 0x000000: refused");
+    check_says("erase, program, read back: pass");
+    check(u_flash.bad_writes == 0 && u_flash.erases == 1 && u_flash.programs == 1,
+          $sformatf("flash: %0d erase, %0d program, %0d below the bitstream's end",
+                    u_flash.erases, u_flash.programs, u_flash.bad_writes));
+  endtask
+
+  //--------------------------------------------------------
+  // rtc: the carry into sec_hi, against the cycle counter, never backwards
+  //--------------------------------------------------------
+  // The firmware sets the clock 10 us before the carry, reads it, waits
+  // 20 us (cycle counter) and reads it again: the RTC itself must show
+  // those times (the bench's windows allow the reads' own clocks)
+  task automatic check_rtc();
+    int before_ns, after_ns, rtc_ns, cyc_ns;
+    wait_for("rtc: done", 30);
+    before_ns = num_after(all, "before: 00000000:ffffffff s ");
+    after_ns  = num_after(all, "after:  00000001:00000000 s ");
+    rtc_ns    = num_after(all, "20 us: rtc ");
+    cyc_ns    = num_after(all, " ns, cycle counter ");
+    check(before_ns >= 999_990_000 && before_ns < 999_991_000,
+          $sformatf("rtc: set 10 us before the carry, read at %0d ns", before_ns));
+    check(after_ns >= 10_000 && after_ns < 12_000,
+          $sformatf("rtc: the carry into sec_hi, then %0d ns", after_ns));
+    check(rtc_ns >= 20_000 && rtc_ns < 21_500 && cyc_ns >= rtc_ns && cyc_ns - rtc_ns < 1000,
+          $sformatf("rtc: 20 us, rtc %0d ns, cycle counter %0d ns", rtc_ns, cyc_ns));
+    check_says("rtc: pass");
+  endtask
+
+  //--------------------------------------------------------
+  // rainbow: the first colours of the wheel on the LED
+  //--------------------------------------------------------
+  function automatic logic [23:0] wheel(logic [7:0] pos);
+    logic [7:0] r, g, b;
+    if (pos < 85) begin
+      r = 8'(255 - pos * 3);
+      g = 8'(pos * 3);
+      b = 0;
+    end
+    else if (pos < 170) begin
+      pos -= 85;
+      r = 0;
+      g = 8'(255 - pos * 3);
+      b = 8'(pos * 3);
+    end
+    else begin
+      pos -= 170;
+      r = 8'(pos * 3);
+      g = 0;
+      b = 8'(255 - pos * 3);
+    end
+    return {r >> 3, g >> 3, b >> 3};
+  endfunction
+
+  task automatic check_rainbow();
+    fork
+      wait (u_led.rgb.size() >= 4);
+      #30ms;
+    join_any
+    disable fork;
+    check(u_led.rgb.size() >= 4, $sformatf("WS2812: %0d colours", u_led.rgb.size()));
+    for (int k = 0; k < 4 && k < u_led.rgb.size(); k++) begin
+      check(u_led.rgb[k] == wheel(8'(2 * k)),
+            $sformatf("WS2812: colour %0d = %06h (%06h)", k, u_led.rgb[k], wheel(8'(2 * k))));
+    end
+    check(u_led.bad_bits == 0, "WS2812: every bit 0.35 or 0.8 us");
+  endtask
+
+  //--------------------------------------------------------
+  // gamepad: analog mode, two button states
+  //--------------------------------------------------------
+  task automatic check_gamepad();
+    u_pad.buttons = ~16'h4010;  // CROSS, UP
+    u_pad.lx      = 8'h20;
+    u_pad.ly      = 8'he0;
+    u_pad.rx      = 8'h80;
+    u_pad.ry      = 8'h7f;
+    wait_for("buttons: UP CROSS; left 20,e0 right 80,7f", 40);
+    check_says("gamepad: analog");
+    check_says("buttons: UP CROSS; left 20,e0 right 80,7f");
+    u_pad.buttons = ~16'h0008;  // START
+    wait_for("buttons: START; left 20,e0 right 80,7f", 40);
+    check_says("buttons: START; left 20,e0 right 80,7f");
+  endtask
+
+  //--------------------------------------------------------
+  // melody: the first note, E5 (659 Hz), as a square wave
+  //--------------------------------------------------------
+  task automatic check_melody();
+    int first, n, runs, len, sum_len, bad;
+    logic signed [15:0] s, last;
+    wait_for("melody: playing at 48214 Hz", 20);
+    check_says("melody: playing at 48214 Hz");
+    fork
+      wait (u_amp.left.size() >= 900);
+      #25ms;
+    join_any
+    disable fork;
+    // from the first sample that is not silence: the half periods
+    first = 0;
+    while (first < u_amp.left.size() && u_amp.left[first] == 0) begin
+      first++;
+    end
+    n       = u_amp.left.size();
+    runs    = 0;
+    len     = 0;
+    sum_len = 0;
+    bad     = 0;
+    last    = (first < n) ? u_amp.left[first] : 0;
+    for (int i = first; i < n; i++) begin
+      s = u_amp.left[i];
+      if (s != 4000 && s != -4000) begin
+        bad++;
+      end
+      if (s != last) begin
+        if (runs > 0) begin  // the first run may be cut
+          sum_len += len;
+        end
+        runs++;
+        len = 0;
+      end
+      len++;
+      last = s;
+    end
+    check(n - first >= 600 && bad == 0, $sformatf("I2S: %0d samples, %0d not +-4000", n - first, bad));
+    // 48214 / (2 x 659) = 36.6 samples a half period
+    check(runs > 10 && sum_len * 10 >= 355 * (runs - 1) && sum_len * 10 <= 377 * (runs - 1),
+          $sformatf("I2S: %0d half periods, %0d samples each (36.6)", runs - 1,
+                    (runs > 1) ? sum_len / (runs - 1) : 0));
+  endtask
+
+  //--------------------------------------------------------
+  // sdcard: the FAT volume on the card
+  //--------------------------------------------------------
+  task automatic check_sdcard();
+    wait_for("sdcard: done", 120);
+    check_says(SD_BUS ? "sdcard: SD bus, 4 bits, SDHC" : "sdcard: SPI mode, SDHC");
+    check_says(SD_BUS ? "FAT32, the root directory:" : "FAT16, the root directory:");
+    check_says("  HELLO.TXT  24");
+    check_says("  DATA.BIN  5000");
+    check_says("  DOCS/  0");
+    check(!has(all, "EDUSOC") && !has(all, "DELETED"), "sdcard: no volume label, no deleted file");
+    check_says("Hello from the SD card!");
+    check_says($sformatf("DATA.BIN: 5000 bytes, sum %0d", u_card.sum_data));
+    check(u_card.bad_cmds == 0, $sformatf("sdcard: %0d bad commands", u_card.bad_cmds));
+  endtask
+
+  //--------------------------------------------------------
+  // hspi: bytes to the FPGA, and back + 1
+  //--------------------------------------------------------
+  task automatic check_hspi();
+    byte b[];
+    wait_for("hspi: ready", 10);
+    u_bl616.write('{8'h61, 8'h62, 8'h63, 8'h64});
+    wait_for("hspi: got 64", 10);
+    check_says("hspi: got 61");
+    check_says("hspi: got 64");
+    u_bl616.read(4, b);
+    check(b[0] == 8'h62 && b[1] == 8'h63 && b[2] == 8'h64 && b[3] == 8'h65,
+          $sformatf("hspi: read back %02x %02x %02x %02x", b[0], b[1], b[2], b[3]));
+    u_bl616.read(1, b);
+    check(b[0] == 8'h00, $sformatf("hspi: a read with nothing to send: %02x", b[0]));
+  endtask
+
+  //--------------------------------------------------------
+  // video: the screen's top left, pixel by pixel, against the cells the
+  // example writes and the font (font.INIT.vh)
+  //--------------------------------------------------------
+  localparam int VW = 320, VH = 112;  // the part checked: 40 cells x 7 rows
+  logic [ 7:0] glyph_mem[4096];
+  logic [23:0] seen     [  VH] [VW];
+  int vx = 0, vy = -1, vlines = 0;
+  bit capture = 0;
+
+  initial begin
+    `include "font.INIT.vh"
+  end
+
+  localparam logic [23:0] PAL[16] = '{
+      24'h000000, 24'h0000AA, 24'h00AA00, 24'h00AAAA, 24'hAA0000, 24'hAA00AA, 24'hAA5500,
+      24'hAAAAAA, 24'h555555, 24'h5555FF, 24'h55FF55, 24'h55FFFF, 24'hFF5555, 24'hFF55FF,
+      24'hFFFF55, 24'hFFFFFF};
+
+  // a pixel as it comes out: RGB888 (HDMI) or RGB565 on 8 bits (the LCD)
+  function automatic logic [23:0] as_out(logic [23:0] c);
+    return (VIDEO_OUT != 0) ? c : {c[23:19], 3'b000, c[15:10], 2'b00, c[7:3], 3'b000};
+  endfunction
+
+  // one pixel of the screen; the scan restarts at each vertical sync
+  task automatic pixel(input bit de, input bit vs, input logic [23:0] c);
+    if (vs) begin
+      vy = -1;
+      vx = 0;
+      return;
+    end
+    if (de) begin
+      if (vx == 0) begin
+        vy++;
+      end
+      if (capture && vy >= 0 && vy < VH && vx < VW) begin
+        seen[vy][vx] = c;
+      end
+      vx++;
+    end
+    else if (vx != 0) begin
+      vx = 0;
+      if (capture && vy >= 0) begin
+        vlines++;
+      end
+    end
+  endtask
+
+  if (VIDEO_OUT == 0) begin : g_lcd_scan
+    // the panel takes the pins on the clock's falling edge
+    always @(negedge lcd_clk) begin
+      pixel(lcd_de, lcd_vs === 1'b0,
+            {vid_n[2], vid_p[3], vid_n[3], lcd_r_lo, 3'b000,
+             lcd_g7, vid_p[0], vid_n[0], vid_p[1], vid_n[1], vid_p[2], 2'b00, lcd_b, 3'b000});
+    end
+  end : g_lcd_scan
+  else begin : g_hdmi_scan
+    // the TMDS symbols into the serializers, decoded (DVI 1.0, 3.3.3)
+    function automatic logic [7:0] tmds_dec(logic [9:0] s);
+      logic [7:0] d = s[9] ? ~s[7:0] : s[7:0];
+      logic [7:0] o;
+      o[0] = d[0];
+      for (int i = 1; i < 8; i++) begin
+        o[i] = s[8] ? (d[i] ^ d[i-1]) : ~(d[i] ^ d[i-1]);
+      end
+      return o;
+    endfunction
+
+    function automatic bit is_ctl(logic [9:0] s);
+      return s inside {10'h354, 10'h0ab, 10'h154, 10'h2ab};
+    endfunction
+
+    always @(posedge dut.u_video.clk_pix) begin
+      logic [9:0] b, g, r;
+      b = dut.u_video.g_hdmi.enc[0];
+      g = dut.u_video.g_hdmi.enc[1];
+      r = dut.u_video.g_hdmi.enc[2];
+      pixel(!is_ctl(b), is_ctl(b) && (b == 10'h154 || b == 10'h2ab),
+            {tmds_dec(r), tmds_dec(g), tmds_dec(b)});
+    end
+  end : g_hdmi_scan
+
+  task automatic check_video();
+    int          cols = (VIDEO_OUT != 0) ? 160 : 100;
+    int          rows = (VIDEO_OUT != 0) ? 45 : 30;
+    string       out = (VIDEO_OUT != 0) ? "HDMI" : "LCD";
+    string       title = $sformatf("eduSOC video: %0dx%0d cells, %s", cols, rows, out);
+    string       row6 = "A ball bounces along row 8:";
+    logic [15:0] cells[7][40];  // {bg, fg, glyph} of the cells checked
+    int          bad = 0;
+
+    wait_for("video: done", 30);
+    check_says({"video: ", title});
+    // what the example drew: video.c
+    for (int y = 0; y < 7; y++) begin
+      for (int x = 0; x < 40; x++) begin
+        cells[y][x] = {4'd1, 4'd15, 8'h00};  // blank, on blue
+      end
+    end
+    for (int x = 0; x < title.len(); x++) begin
+      cells[0][x] = {4'd1, 4'd15, 8'(title[x])};
+    end
+    for (int c = 0; c < 16; c++) begin
+      cells[2][2+2*c] = {4'(c), 4'd15, 8'h20};
+      cells[2][3+2*c] = {4'(c), 4'd15, 8'h20};
+    end
+    for (int g = 1; g < 16; g++) begin
+      cells[4][1+2*g] = {4'd0, 4'd14, 8'(g)};
+    end
+    for (int x = 0; x < row6.len(); x++) begin
+      cells[6][x] = {4'd1, 4'd11, 8'(row6[x])};
+    end
+    // the next frame, from its vertical sync on (vy is -1 from the sync to
+    // the first line of the picture)
+    capture = 0;
+    wait (vy != -1);
+    wait (vy == -1);
+    capture = 1;
+    vlines  = 0;
+    fork
+      wait (vlines >= VH);
+      #40ms;
+    join_any
+    disable fork;
+    check(vlines >= VH, $sformatf("video: %0d lines seen", vlines));
+    for (int y = 0; y < VH; y++) begin
+      for (int x = 0; x < VW; x++) begin
+        logic [15:0] c = cells[y/16][x/8];
+        logic [ 7:0] row = glyph_mem[c[7:0]*16+y%16];
+        logic [23:0] want = as_out(PAL[row[7-x%8] ? c[11:8] : c[15:12]]);
+        if (seen[y][x] !== want) begin
+          if (bad < 5) begin
+            $display("video: pixel (%0d,%0d) = %06h, want %06h", x, y, seen[y][x], want);
+          end
+          bad++;
+        end
+      end
+    end
+    check(bad == 0, $sformatf("video: %0d x %0d pixels as drawn, %0d wrong", VW, VH, bad));
+    if (VIDEO_OUT != 0) begin
+      check(dut.u_video.hpd_s[1] === 1'b1, "video: HDMI hot plug detect");
+    end
+    else begin
+      check(lcd_bl === 1'b1, "video: the LCD backlight on");
+    end
+  endtask
+
+  //--------------------------------------------------------
+  // the test
+  //--------------------------------------------------------
+  initial begin
+    load_edid();
+    #2ns;
+    unique case (app)
+      "main":    check_main();
+      "edid":    check_edid();
+      "flash":   check_flash();
+      "rainbow": check_rainbow();
+      "gamepad": check_gamepad();
+      "melody":  check_melody();
+      "sdcard":  check_sdcard();
+      "hspi":    check_hspi();
+      "video":   check_video();
+      "rtc":     check_rtc();
+      default:   check(0, {"no checks for APP=", app});
+    endcase
+    $display("%s: tb_soc APP=%s, %0d check(s) failed", fails == 0 ? "PASS" : "FAIL", app, fails);
     $finish;
   end
 
   initial begin
     #(TIMEOUT_US * 1us);
-    $display("FAIL: tb_soc, timeout after %0d us; the console so far:\n%s", TIMEOUT_US, text);
+    $display("FAIL: tb_soc APP=%s, timeout after %0d us; the console so far:\n%s", app, TIMEOUT_US,
+             all);
     $finish;
   end
 

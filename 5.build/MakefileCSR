@@ -6,7 +6,10 @@
 #   generated-files/csr.sv, csr_pkg.sv   the register file (peakrdl regblock)
 #   generated-files/csr.h                the firmware's C header (peakrdl c-header)
 #   generated-files/html/                the register map (peakrdl html; not tracked)
-# The memory sizes and the clock come from 2.rtl/3.eduSOC/soc_pkg.sv.
+# The memory sizes and the clock come from 2.rtl/3.eduSOC/soc_pkg.sv. The read
+# fan-in and response are retimed (--rt-read-fanin, --rt-read-response): two
+# flop stages in the readback mux, so a read answers two clocks later and the
+# mux is no long path from the fabric.
 #
 # usage:  make -f MakefileCSR            (in 5.build)
 #         make -f MakefileCSR clean-all  also deletes the tracked generated files
@@ -35,7 +38,7 @@ hdr: $(GEN)/csr.h
 html: $(GEN)/html/index.html
 
 $(GEN)/csr.sv: $(RDL) $(SOC_PKG) MakefileCSR
-	peakrdl regblock $< $(DEFS) --top csr --cpuif passthrough -o $(GEN)/
+	peakrdl regblock $< $(DEFS) --top csr --cpuif passthrough --rt-read-fanin --rt-read-response -o $(GEN)/
 
 $(GEN)/csr.h: $(RDL) $(SOC_PKG) MakefileCSR
 	peakrdl c-header $< $(DEFS) --top eduSOC -b ltoh -o $@

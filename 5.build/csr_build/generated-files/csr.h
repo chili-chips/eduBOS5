@@ -289,6 +289,869 @@ typedef struct __attribute__ ((__packed__)) {
     csr__rtc__ctrl_t ctrl;
 } csr__rtc_t;
 
+// reg - csr::i2c::cmd
+#define CSR__I2C__CMD__ADDR_bm 0x7f
+#define CSR__I2C__CMD__ADDR_bp 0
+#define CSR__I2C__CMD__ADDR_bw 7
+#define CSR__I2C__CMD__ADDR_reset 0x0
+#define CSR__I2C__CMD__START_bm 0x100
+#define CSR__I2C__CMD__START_bp 8
+#define CSR__I2C__CMD__START_bw 1
+#define CSR__I2C__CMD__START_reset 0x0
+#define CSR__I2C__CMD__READ_bm 0x200
+#define CSR__I2C__CMD__READ_bp 9
+#define CSR__I2C__CMD__READ_bw 1
+#define CSR__I2C__CMD__READ_reset 0x0
+#define CSR__I2C__CMD__WRITE_bm 0x400
+#define CSR__I2C__CMD__WRITE_bp 10
+#define CSR__I2C__CMD__WRITE_bw 1
+#define CSR__I2C__CMD__WRITE_reset 0x0
+#define CSR__I2C__CMD__WRITE_MULTIPLE_bm 0x800
+#define CSR__I2C__CMD__WRITE_MULTIPLE_bp 11
+#define CSR__I2C__CMD__WRITE_MULTIPLE_bw 1
+#define CSR__I2C__CMD__WRITE_MULTIPLE_reset 0x0
+#define CSR__I2C__CMD__STOP_bm 0x1000
+#define CSR__I2C__CMD__STOP_bp 12
+#define CSR__I2C__CMD__STOP_bw 1
+#define CSR__I2C__CMD__STOP_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t addr :7;
+        uint32_t :1;
+        uint32_t start :1;
+        uint32_t read :1;
+        uint32_t write :1;
+        uint32_t write_multiple :1;
+        uint32_t stop :1;
+        uint32_t :19;
+    } f;
+    uint32_t w;
+} csr__i2c__cmd_t;
+
+// reg - csr::i2c::cmd_trigger_write_87feb3e1
+#define CSR__I2C__CMD_TRIGGER_WRITE_87FEB3E1__WRITE_bm 0x1
+#define CSR__I2C__CMD_TRIGGER_WRITE_87FEB3E1__WRITE_bp 0
+#define CSR__I2C__CMD_TRIGGER_WRITE_87FEB3E1__WRITE_bw 1
+#define CSR__I2C__CMD_TRIGGER_WRITE_87FEB3E1__WRITE_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t write :1;
+        uint32_t :31;
+    } f;
+    uint32_t w;
+} csr__i2c__cmd_trigger_write_87feb3e1_t;
+
+// reg - csr::i2c::status
+#define CSR__I2C__STATUS__CMD_READY_bm 0x1
+#define CSR__I2C__STATUS__CMD_READY_bp 0
+#define CSR__I2C__STATUS__CMD_READY_bw 1
+#define CSR__I2C__STATUS__CMD_READY_reset 0x0
+#define CSR__I2C__STATUS__TX_READY_bm 0x2
+#define CSR__I2C__STATUS__TX_READY_bp 1
+#define CSR__I2C__STATUS__TX_READY_bw 1
+#define CSR__I2C__STATUS__TX_READY_reset 0x0
+#define CSR__I2C__STATUS__RX_VALID_bm 0x4
+#define CSR__I2C__STATUS__RX_VALID_bp 2
+#define CSR__I2C__STATUS__RX_VALID_bw 1
+#define CSR__I2C__STATUS__RX_VALID_reset 0x0
+#define CSR__I2C__STATUS__BUSY_bm 0x8
+#define CSR__I2C__STATUS__BUSY_bp 3
+#define CSR__I2C__STATUS__BUSY_bw 1
+#define CSR__I2C__STATUS__BUSY_reset 0x0
+#define CSR__I2C__STATUS__BUS_ACTIVE_bm 0x10
+#define CSR__I2C__STATUS__BUS_ACTIVE_bp 4
+#define CSR__I2C__STATUS__BUS_ACTIVE_bw 1
+#define CSR__I2C__STATUS__BUS_ACTIVE_reset 0x0
+#define CSR__I2C__STATUS__MISSED_ACK_bm 0x20
+#define CSR__I2C__STATUS__MISSED_ACK_bp 5
+#define CSR__I2C__STATUS__MISSED_ACK_bw 1
+#define CSR__I2C__STATUS__MISSED_ACK_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t cmd_ready :1;
+        uint32_t tx_ready :1;
+        uint32_t rx_valid :1;
+        uint32_t busy :1;
+        uint32_t bus_active :1;
+        uint32_t missed_ack :1;
+        uint32_t :26;
+    } f;
+    uint32_t w;
+} csr__i2c__status_t;
+
+// reg - csr::i2c::tx
+#define CSR__I2C__TX__DATA_bm 0xff
+#define CSR__I2C__TX__DATA_bp 0
+#define CSR__I2C__TX__DATA_bw 8
+#define CSR__I2C__TX__DATA_reset 0x0
+#define CSR__I2C__TX__LAST_bm 0x100
+#define CSR__I2C__TX__LAST_bp 8
+#define CSR__I2C__TX__LAST_bw 1
+#define CSR__I2C__TX__LAST_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t data :8;
+        uint32_t last :1;
+        uint32_t :23;
+    } f;
+    uint32_t w;
+} csr__i2c__tx_t;
+
+// reg - csr::i2c::tx_trigger_write_d2a2fe0e
+#define CSR__I2C__TX_TRIGGER_WRITE_D2A2FE0E__WRITE_bm 0x1
+#define CSR__I2C__TX_TRIGGER_WRITE_D2A2FE0E__WRITE_bp 0
+#define CSR__I2C__TX_TRIGGER_WRITE_D2A2FE0E__WRITE_bw 1
+#define CSR__I2C__TX_TRIGGER_WRITE_D2A2FE0E__WRITE_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t write :1;
+        uint32_t :31;
+    } f;
+    uint32_t w;
+} csr__i2c__tx_trigger_write_d2a2fe0e_t;
+
+// reg - csr::i2c::rx
+#define CSR__I2C__RX__DATA_bm 0xff
+#define CSR__I2C__RX__DATA_bp 0
+#define CSR__I2C__RX__DATA_bw 8
+#define CSR__I2C__RX__DATA_reset 0x0
+#define CSR__I2C__RX__LAST_bm 0x100
+#define CSR__I2C__RX__LAST_bp 8
+#define CSR__I2C__RX__LAST_bw 1
+#define CSR__I2C__RX__LAST_reset 0x0
+#define CSR__I2C__RX__VALID_bm 0x80000000
+#define CSR__I2C__RX__VALID_bp 31
+#define CSR__I2C__RX__VALID_bw 1
+#define CSR__I2C__RX__VALID_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t data :8;
+        uint32_t last :1;
+        uint32_t :22;
+        uint32_t valid :1;
+    } f;
+    uint32_t w;
+} csr__i2c__rx_t;
+
+// reg - csr::i2c::info
+#define CSR__I2C__INFO__KHZ_bm 0xffff
+#define CSR__I2C__INFO__KHZ_bp 0
+#define CSR__I2C__INFO__KHZ_bw 16
+#define CSR__I2C__INFO__KHZ_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t khz :16;
+        uint32_t :16;
+    } f;
+    uint32_t w;
+} csr__i2c__info_t;
+
+// regfile - csr::i2c
+typedef struct __attribute__ ((__packed__)) {
+    csr__i2c__cmd_t cmd;
+    csr__i2c__cmd_trigger_write_87feb3e1_t cmd_trigger;
+    csr__i2c__status_t status;
+    csr__i2c__tx_t tx;
+    csr__i2c__tx_trigger_write_d2a2fe0e_t tx_trigger;
+    csr__i2c__rx_t rx;
+    csr__i2c__info_t info;
+} csr__i2c_t;
+
+// reg - csr::spi::ctrl
+#define CSR__SPI__CTRL__DIV_bm 0xff
+#define CSR__SPI__CTRL__DIV_bp 0
+#define CSR__SPI__CTRL__DIV_bw 8
+#define CSR__SPI__CTRL__DIV_reset 0x3
+#define CSR__SPI__CTRL__CS_bm 0x100
+#define CSR__SPI__CTRL__CS_bp 8
+#define CSR__SPI__CTRL__CS_bw 1
+#define CSR__SPI__CTRL__CS_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t div :8;
+        uint32_t cs :1;
+        uint32_t :23;
+    } f;
+    uint32_t w;
+} csr__spi__ctrl_t;
+
+// reg - csr::spi::tx
+#define CSR__SPI__TX__DATA_bm 0xff
+#define CSR__SPI__TX__DATA_bp 0
+#define CSR__SPI__TX__DATA_bw 8
+#define CSR__SPI__TX__DATA_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t data :8;
+        uint32_t :24;
+    } f;
+    uint32_t w;
+} csr__spi__tx_t;
+
+// reg - csr::spi::tx_trigger_write_d2a2fe0e
+#define CSR__SPI__TX_TRIGGER_WRITE_D2A2FE0E__WRITE_bm 0x1
+#define CSR__SPI__TX_TRIGGER_WRITE_D2A2FE0E__WRITE_bp 0
+#define CSR__SPI__TX_TRIGGER_WRITE_D2A2FE0E__WRITE_bw 1
+#define CSR__SPI__TX_TRIGGER_WRITE_D2A2FE0E__WRITE_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t write :1;
+        uint32_t :31;
+    } f;
+    uint32_t w;
+} csr__spi__tx_trigger_write_d2a2fe0e_t;
+
+// reg - csr::spi::rx
+#define CSR__SPI__RX__DATA_bm 0xff
+#define CSR__SPI__RX__DATA_bp 0
+#define CSR__SPI__RX__DATA_bw 8
+#define CSR__SPI__RX__DATA_reset 0x0
+#define CSR__SPI__RX__BUSY_bm 0x80000000
+#define CSR__SPI__RX__BUSY_bp 31
+#define CSR__SPI__RX__BUSY_bw 1
+#define CSR__SPI__RX__BUSY_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t data :8;
+        uint32_t :23;
+        uint32_t busy :1;
+    } f;
+    uint32_t w;
+} csr__spi__rx_t;
+
+// regfile - csr::spi
+typedef struct __attribute__ ((__packed__)) {
+    csr__spi__ctrl_t ctrl;
+    csr__spi__tx_t tx;
+    csr__spi__tx_trigger_write_d2a2fe0e_t tx_trigger;
+    csr__spi__rx_t rx;
+} csr__spi_t;
+
+// reg - csr::sd::ctrl
+#define CSR__SD__CTRL__DIV_bm 0xff
+#define CSR__SD__CTRL__DIV_bp 0
+#define CSR__SD__CTRL__DIV_bw 8
+#define CSR__SD__CTRL__DIV_reset 0x86
+#define CSR__SD__CTRL__CS_bm 0x100
+#define CSR__SD__CTRL__CS_bp 8
+#define CSR__SD__CTRL__CS_bw 1
+#define CSR__SD__CTRL__CS_reset 0x0
+#define CSR__SD__CTRL__WIDTH4_bm 0x200
+#define CSR__SD__CTRL__WIDTH4_bp 9
+#define CSR__SD__CTRL__WIDTH4_bw 1
+#define CSR__SD__CTRL__WIDTH4_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t div :8;
+        uint32_t cs :1;
+        uint32_t width4 :1;
+        uint32_t :22;
+    } f;
+    uint32_t w;
+} csr__sd__ctrl_t;
+
+// reg - csr::sd::tx
+#define CSR__SD__TX__DATA_bm 0xff
+#define CSR__SD__TX__DATA_bp 0
+#define CSR__SD__TX__DATA_bw 8
+#define CSR__SD__TX__DATA_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t data :8;
+        uint32_t :24;
+    } f;
+    uint32_t w;
+} csr__sd__tx_t;
+
+// reg - csr::sd::tx_trigger_write_d2a2fe0e
+#define CSR__SD__TX_TRIGGER_WRITE_D2A2FE0E__WRITE_bm 0x1
+#define CSR__SD__TX_TRIGGER_WRITE_D2A2FE0E__WRITE_bp 0
+#define CSR__SD__TX_TRIGGER_WRITE_D2A2FE0E__WRITE_bw 1
+#define CSR__SD__TX_TRIGGER_WRITE_D2A2FE0E__WRITE_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t write :1;
+        uint32_t :31;
+    } f;
+    uint32_t w;
+} csr__sd__tx_trigger_write_d2a2fe0e_t;
+
+// reg - csr::sd::rx
+#define CSR__SD__RX__DATA_bm 0xff
+#define CSR__SD__RX__DATA_bp 0
+#define CSR__SD__RX__DATA_bw 8
+#define CSR__SD__RX__DATA_reset 0x0
+#define CSR__SD__RX__BUSY_bm 0x80000000
+#define CSR__SD__RX__BUSY_bp 31
+#define CSR__SD__RX__BUSY_bw 1
+#define CSR__SD__RX__BUSY_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t data :8;
+        uint32_t :23;
+        uint32_t busy :1;
+    } f;
+    uint32_t w;
+} csr__sd__rx_t;
+
+// reg - csr::sd::status
+#define CSR__SD__STATUS__BUSY_bm 0x1
+#define CSR__SD__STATUS__BUSY_bp 0
+#define CSR__SD__STATUS__BUSY_bw 1
+#define CSR__SD__STATUS__BUSY_reset 0x0
+#define CSR__SD__STATUS__CMD_TIMEOUT_bm 0x2
+#define CSR__SD__STATUS__CMD_TIMEOUT_bp 1
+#define CSR__SD__STATUS__CMD_TIMEOUT_bw 1
+#define CSR__SD__STATUS__CMD_TIMEOUT_reset 0x0
+#define CSR__SD__STATUS__CMD_CRC_ERR_bm 0x4
+#define CSR__SD__STATUS__CMD_CRC_ERR_bp 2
+#define CSR__SD__STATUS__CMD_CRC_ERR_bw 1
+#define CSR__SD__STATUS__CMD_CRC_ERR_reset 0x0
+#define CSR__SD__STATUS__DATA_TIMEOUT_bm 0x8
+#define CSR__SD__STATUS__DATA_TIMEOUT_bp 3
+#define CSR__SD__STATUS__DATA_TIMEOUT_bw 1
+#define CSR__SD__STATUS__DATA_TIMEOUT_reset 0x0
+#define CSR__SD__STATUS__DATA_CRC_ERR_bm 0x10
+#define CSR__SD__STATUS__DATA_CRC_ERR_bp 4
+#define CSR__SD__STATUS__DATA_CRC_ERR_bw 1
+#define CSR__SD__STATUS__DATA_CRC_ERR_reset 0x0
+#define CSR__SD__STATUS__DATA_READY_bm 0x20
+#define CSR__SD__STATUS__DATA_READY_bp 5
+#define CSR__SD__STATUS__DATA_READY_bw 1
+#define CSR__SD__STATUS__DATA_READY_reset 0x0
+#define CSR__SD__STATUS__DAT0_bm 0x100
+#define CSR__SD__STATUS__DAT0_bp 8
+#define CSR__SD__STATUS__DAT0_bw 1
+#define CSR__SD__STATUS__DAT0_reset 0x0
+#define CSR__SD__STATUS__SD_BUS_bm 0x80000000
+#define CSR__SD__STATUS__SD_BUS_bp 31
+#define CSR__SD__STATUS__SD_BUS_bw 1
+#define CSR__SD__STATUS__SD_BUS_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t busy :1;
+        uint32_t cmd_timeout :1;
+        uint32_t cmd_crc_err :1;
+        uint32_t data_timeout :1;
+        uint32_t data_crc_err :1;
+        uint32_t data_ready :1;
+        uint32_t :2;
+        uint32_t dat0 :1;
+        uint32_t :22;
+        uint32_t sd_bus :1;
+    } f;
+    uint32_t w;
+} csr__sd__status_t;
+
+// reg - csr::sd::arg
+#define CSR__SD__ARG__ARG_bm 0xffffffff
+#define CSR__SD__ARG__ARG_bp 0
+#define CSR__SD__ARG__ARG_bw 32
+#define CSR__SD__ARG__ARG_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t arg :32;
+    } f;
+    uint32_t w;
+} csr__sd__arg_t;
+
+// reg - csr::sd::cmd
+#define CSR__SD__CMD__INDEX_bm 0x3f
+#define CSR__SD__CMD__INDEX_bp 0
+#define CSR__SD__CMD__INDEX_bw 6
+#define CSR__SD__CMD__INDEX_reset 0x0
+#define CSR__SD__CMD__RESP_bm 0x300
+#define CSR__SD__CMD__RESP_bp 8
+#define CSR__SD__CMD__RESP_bw 2
+#define CSR__SD__CMD__RESP_reset 0x0
+#define CSR__SD__CMD__CRC_bm 0x400
+#define CSR__SD__CMD__CRC_bp 10
+#define CSR__SD__CMD__CRC_bw 1
+#define CSR__SD__CMD__CRC_reset 0x0
+#define CSR__SD__CMD__DATA_bm 0x800
+#define CSR__SD__CMD__DATA_bp 11
+#define CSR__SD__CMD__DATA_bw 1
+#define CSR__SD__CMD__DATA_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t index :6;
+        uint32_t :2;
+        uint32_t resp :2;
+        uint32_t crc :1;
+        uint32_t data :1;
+        uint32_t :20;
+    } f;
+    uint32_t w;
+} csr__sd__cmd_t;
+
+// reg - csr::sd::cmd_trigger_write_e7a6ff15
+#define CSR__SD__CMD_TRIGGER_WRITE_E7A6FF15__WRITE_bm 0x1
+#define CSR__SD__CMD_TRIGGER_WRITE_E7A6FF15__WRITE_bp 0
+#define CSR__SD__CMD_TRIGGER_WRITE_E7A6FF15__WRITE_bw 1
+#define CSR__SD__CMD_TRIGGER_WRITE_E7A6FF15__WRITE_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t write :1;
+        uint32_t :31;
+    } f;
+    uint32_t w;
+} csr__sd__cmd_trigger_write_e7a6ff15_t;
+
+// reg - csr::sd::resp0
+#define CSR__SD__RESP0__BITS_bm 0xffffffff
+#define CSR__SD__RESP0__BITS_bp 0
+#define CSR__SD__RESP0__BITS_bw 32
+#define CSR__SD__RESP0__BITS_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t bits :32;
+    } f;
+    uint32_t w;
+} csr__sd__resp0_t;
+
+// reg - csr::sd::resp1
+#define CSR__SD__RESP1__BITS_bm 0xffffffff
+#define CSR__SD__RESP1__BITS_bp 0
+#define CSR__SD__RESP1__BITS_bw 32
+#define CSR__SD__RESP1__BITS_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t bits :32;
+    } f;
+    uint32_t w;
+} csr__sd__resp1_t;
+
+// reg - csr::sd::resp2
+#define CSR__SD__RESP2__BITS_bm 0xffffffff
+#define CSR__SD__RESP2__BITS_bp 0
+#define CSR__SD__RESP2__BITS_bw 32
+#define CSR__SD__RESP2__BITS_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t bits :32;
+    } f;
+    uint32_t w;
+} csr__sd__resp2_t;
+
+// reg - csr::sd::resp3
+#define CSR__SD__RESP3__BITS_bm 0xffffffff
+#define CSR__SD__RESP3__BITS_bp 0
+#define CSR__SD__RESP3__BITS_bw 32
+#define CSR__SD__RESP3__BITS_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t bits :32;
+    } f;
+    uint32_t w;
+} csr__sd__resp3_t;
+
+// reg - csr::sd::data
+#define CSR__SD__DATA__DATA_bm 0xffffffff
+#define CSR__SD__DATA__DATA_bp 0
+#define CSR__SD__DATA__DATA_bw 32
+#define CSR__SD__DATA__DATA_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t data :32;
+    } f;
+    uint32_t w;
+} csr__sd__data_t;
+
+// regfile - csr::sd
+typedef struct __attribute__ ((__packed__)) {
+    csr__sd__ctrl_t ctrl;
+    csr__sd__tx_t tx;
+    csr__sd__tx_trigger_write_d2a2fe0e_t tx_trigger;
+    csr__sd__rx_t rx;
+    csr__sd__status_t status;
+    csr__sd__arg_t arg;
+    csr__sd__cmd_t cmd;
+    csr__sd__cmd_trigger_write_e7a6ff15_t cmd_trigger;
+    csr__sd__resp0_t resp0;
+    csr__sd__resp1_t resp1;
+    csr__sd__resp2_t resp2;
+    csr__sd__resp3_t resp3;
+    csr__sd__data_t data;
+} csr__sd_t;
+
+// reg - csr::ws2812::rgb
+#define CSR__WS2812__RGB__BLUE_bm 0xff
+#define CSR__WS2812__RGB__BLUE_bp 0
+#define CSR__WS2812__RGB__BLUE_bw 8
+#define CSR__WS2812__RGB__BLUE_reset 0x0
+#define CSR__WS2812__RGB__GREEN_bm 0xff00
+#define CSR__WS2812__RGB__GREEN_bp 8
+#define CSR__WS2812__RGB__GREEN_bw 8
+#define CSR__WS2812__RGB__GREEN_reset 0x0
+#define CSR__WS2812__RGB__RED_bm 0xff0000
+#define CSR__WS2812__RGB__RED_bp 16
+#define CSR__WS2812__RGB__RED_bw 8
+#define CSR__WS2812__RGB__RED_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t blue :8;
+        uint32_t green :8;
+        uint32_t red :8;
+        uint32_t :8;
+    } f;
+    uint32_t w;
+} csr__ws2812__rgb_t;
+
+// reg - csr::ws2812::rgb_trigger_write_1ff0b04a
+#define CSR__WS2812__RGB_TRIGGER_WRITE_1FF0B04A__WRITE_bm 0x1
+#define CSR__WS2812__RGB_TRIGGER_WRITE_1FF0B04A__WRITE_bp 0
+#define CSR__WS2812__RGB_TRIGGER_WRITE_1FF0B04A__WRITE_bw 1
+#define CSR__WS2812__RGB_TRIGGER_WRITE_1FF0B04A__WRITE_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t write :1;
+        uint32_t :31;
+    } f;
+    uint32_t w;
+} csr__ws2812__rgb_trigger_write_1ff0b04a_t;
+
+// reg - csr::ws2812::status
+#define CSR__WS2812__STATUS__BUSY_bm 0x1
+#define CSR__WS2812__STATUS__BUSY_bp 0
+#define CSR__WS2812__STATUS__BUSY_bw 1
+#define CSR__WS2812__STATUS__BUSY_reset 0x0
+#define CSR__WS2812__STATUS__FULL_bm 0x2
+#define CSR__WS2812__STATUS__FULL_bp 1
+#define CSR__WS2812__STATUS__FULL_bw 1
+#define CSR__WS2812__STATUS__FULL_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t busy :1;
+        uint32_t full :1;
+        uint32_t :30;
+    } f;
+    uint32_t w;
+} csr__ws2812__status_t;
+
+// regfile - csr::ws2812
+typedef struct __attribute__ ((__packed__)) {
+    csr__ws2812__rgb_t rgb;
+    csr__ws2812__rgb_trigger_write_1ff0b04a_t rgb_trigger;
+    csr__ws2812__status_t status;
+} csr__ws2812_t;
+
+// reg - csr::i2s::data
+#define CSR__I2S__DATA__RIGHT_bm 0xffff
+#define CSR__I2S__DATA__RIGHT_bp 0
+#define CSR__I2S__DATA__RIGHT_bw 16
+#define CSR__I2S__DATA__RIGHT_reset 0x0
+#define CSR__I2S__DATA__LEFT_bm 0xffff0000
+#define CSR__I2S__DATA__LEFT_bp 16
+#define CSR__I2S__DATA__LEFT_bw 16
+#define CSR__I2S__DATA__LEFT_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t right :16;
+        uint32_t left :16;
+    } f;
+    uint32_t w;
+} csr__i2s__data_t;
+
+// reg - csr::i2s::data_trigger_write_bf0dec4e
+#define CSR__I2S__DATA_TRIGGER_WRITE_BF0DEC4E__WRITE_bm 0x1
+#define CSR__I2S__DATA_TRIGGER_WRITE_BF0DEC4E__WRITE_bp 0
+#define CSR__I2S__DATA_TRIGGER_WRITE_BF0DEC4E__WRITE_bw 1
+#define CSR__I2S__DATA_TRIGGER_WRITE_BF0DEC4E__WRITE_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t write :1;
+        uint32_t :31;
+    } f;
+    uint32_t w;
+} csr__i2s__data_trigger_write_bf0dec4e_t;
+
+// reg - csr::i2s::status
+#define CSR__I2S__STATUS__COUNT_bm 0x1ff
+#define CSR__I2S__STATUS__COUNT_bp 0
+#define CSR__I2S__STATUS__COUNT_bw 9
+#define CSR__I2S__STATUS__COUNT_reset 0x0
+#define CSR__I2S__STATUS__FULL_bm 0x10000
+#define CSR__I2S__STATUS__FULL_bp 16
+#define CSR__I2S__STATUS__FULL_bw 1
+#define CSR__I2S__STATUS__FULL_reset 0x0
+#define CSR__I2S__STATUS__UNDERRUN_bm 0x20000
+#define CSR__I2S__STATUS__UNDERRUN_bp 17
+#define CSR__I2S__STATUS__UNDERRUN_bw 1
+#define CSR__I2S__STATUS__UNDERRUN_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t count :9;
+        uint32_t :7;
+        uint32_t full :1;
+        uint32_t underrun :1;
+        uint32_t :14;
+    } f;
+    uint32_t w;
+} csr__i2s__status_t;
+
+// reg - csr::i2s::ctrl
+#define CSR__I2S__CTRL__ENABLE_bm 0x1
+#define CSR__I2S__CTRL__ENABLE_bp 0
+#define CSR__I2S__CTRL__ENABLE_bw 1
+#define CSR__I2S__CTRL__ENABLE_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t enable :1;
+        uint32_t :31;
+    } f;
+    uint32_t w;
+} csr__i2s__ctrl_t;
+
+// reg - csr::i2s::rate
+#define CSR__I2S__RATE__HZ_bm 0xffffffff
+#define CSR__I2S__RATE__HZ_bp 0
+#define CSR__I2S__RATE__HZ_bw 32
+#define CSR__I2S__RATE__HZ_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t hz :32;
+    } f;
+    uint32_t w;
+} csr__i2s__rate_t;
+
+// regfile - csr::i2s
+typedef struct __attribute__ ((__packed__)) {
+    csr__i2s__data_t data;
+    csr__i2s__data_trigger_write_bf0dec4e_t data_trigger;
+    csr__i2s__status_t status;
+    csr__i2s__ctrl_t ctrl;
+    csr__i2s__rate_t rate;
+} csr__i2s_t;
+
+// reg - csr::gamepad::ctrl
+#define CSR__GAMEPAD__CTRL__DIV_bm 0xff
+#define CSR__GAMEPAD__CTRL__DIV_bp 0
+#define CSR__GAMEPAD__CTRL__DIV_bw 8
+#define CSR__GAMEPAD__CTRL__DIV_reset 0xd7
+#define CSR__GAMEPAD__CTRL__CS_bm 0x100
+#define CSR__GAMEPAD__CTRL__CS_bp 8
+#define CSR__GAMEPAD__CTRL__CS_bw 1
+#define CSR__GAMEPAD__CTRL__CS_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t div :8;
+        uint32_t cs :1;
+        uint32_t :23;
+    } f;
+    uint32_t w;
+} csr__gamepad__ctrl_t;
+
+// reg - csr::gamepad::tx
+#define CSR__GAMEPAD__TX__DATA_bm 0xff
+#define CSR__GAMEPAD__TX__DATA_bp 0
+#define CSR__GAMEPAD__TX__DATA_bw 8
+#define CSR__GAMEPAD__TX__DATA_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t data :8;
+        uint32_t :24;
+    } f;
+    uint32_t w;
+} csr__gamepad__tx_t;
+
+// reg - csr::gamepad::tx_trigger_write_d2a2fe0e
+#define CSR__GAMEPAD__TX_TRIGGER_WRITE_D2A2FE0E__WRITE_bm 0x1
+#define CSR__GAMEPAD__TX_TRIGGER_WRITE_D2A2FE0E__WRITE_bp 0
+#define CSR__GAMEPAD__TX_TRIGGER_WRITE_D2A2FE0E__WRITE_bw 1
+#define CSR__GAMEPAD__TX_TRIGGER_WRITE_D2A2FE0E__WRITE_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t write :1;
+        uint32_t :31;
+    } f;
+    uint32_t w;
+} csr__gamepad__tx_trigger_write_d2a2fe0e_t;
+
+// reg - csr::gamepad::rx
+#define CSR__GAMEPAD__RX__DATA_bm 0xff
+#define CSR__GAMEPAD__RX__DATA_bp 0
+#define CSR__GAMEPAD__RX__DATA_bw 8
+#define CSR__GAMEPAD__RX__DATA_reset 0x0
+#define CSR__GAMEPAD__RX__BUSY_bm 0x80000000
+#define CSR__GAMEPAD__RX__BUSY_bp 31
+#define CSR__GAMEPAD__RX__BUSY_bw 1
+#define CSR__GAMEPAD__RX__BUSY_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t data :8;
+        uint32_t :23;
+        uint32_t busy :1;
+    } f;
+    uint32_t w;
+} csr__gamepad__rx_t;
+
+// regfile - csr::gamepad
+typedef struct __attribute__ ((__packed__)) {
+    csr__gamepad__ctrl_t ctrl;
+    csr__gamepad__tx_t tx;
+    csr__gamepad__tx_trigger_write_d2a2fe0e_t tx_trigger;
+    csr__gamepad__rx_t rx;
+} csr__gamepad_t;
+
+// reg - csr::hspi::tx
+#define CSR__HSPI__TX__DATA_bm 0xff
+#define CSR__HSPI__TX__DATA_bp 0
+#define CSR__HSPI__TX__DATA_bw 8
+#define CSR__HSPI__TX__DATA_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t data :8;
+        uint32_t :24;
+    } f;
+    uint32_t w;
+} csr__hspi__tx_t;
+
+// reg - csr::hspi::tx_trigger_write_d2a2fe0e
+#define CSR__HSPI__TX_TRIGGER_WRITE_D2A2FE0E__WRITE_bm 0x1
+#define CSR__HSPI__TX_TRIGGER_WRITE_D2A2FE0E__WRITE_bp 0
+#define CSR__HSPI__TX_TRIGGER_WRITE_D2A2FE0E__WRITE_bw 1
+#define CSR__HSPI__TX_TRIGGER_WRITE_D2A2FE0E__WRITE_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t write :1;
+        uint32_t :31;
+    } f;
+    uint32_t w;
+} csr__hspi__tx_trigger_write_d2a2fe0e_t;
+
+// reg - csr::hspi::rx
+#define CSR__HSPI__RX__DATA_bm 0xff
+#define CSR__HSPI__RX__DATA_bp 0
+#define CSR__HSPI__RX__DATA_bw 8
+#define CSR__HSPI__RX__DATA_reset 0x0
+#define CSR__HSPI__RX__VALID_bm 0x80000000
+#define CSR__HSPI__RX__VALID_bp 31
+#define CSR__HSPI__RX__VALID_bw 1
+#define CSR__HSPI__RX__VALID_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t data :8;
+        uint32_t :23;
+        uint32_t valid :1;
+    } f;
+    uint32_t w;
+} csr__hspi__rx_t;
+
+// reg - csr::hspi::status
+#define CSR__HSPI__STATUS__TX_FULL_bm 0x1
+#define CSR__HSPI__STATUS__TX_FULL_bp 0
+#define CSR__HSPI__STATUS__TX_FULL_bw 1
+#define CSR__HSPI__STATUS__TX_FULL_reset 0x0
+#define CSR__HSPI__STATUS__TX_EMPTY_bm 0x2
+#define CSR__HSPI__STATUS__TX_EMPTY_bp 1
+#define CSR__HSPI__STATUS__TX_EMPTY_bw 1
+#define CSR__HSPI__STATUS__TX_EMPTY_reset 0x0
+#define CSR__HSPI__STATUS__RX_OFLOW_bm 0x4
+#define CSR__HSPI__STATUS__RX_OFLOW_bp 2
+#define CSR__HSPI__STATUS__RX_OFLOW_bw 1
+#define CSR__HSPI__STATUS__RX_OFLOW_reset 0x0
+#define CSR__HSPI__STATUS__TX_UFLOW_bm 0x8
+#define CSR__HSPI__STATUS__TX_UFLOW_bp 3
+#define CSR__HSPI__STATUS__TX_UFLOW_bw 1
+#define CSR__HSPI__STATUS__TX_UFLOW_reset 0x0
+#define CSR__HSPI__STATUS__ACTIVE_bm 0x10
+#define CSR__HSPI__STATUS__ACTIVE_bp 4
+#define CSR__HSPI__STATUS__ACTIVE_bw 1
+#define CSR__HSPI__STATUS__ACTIVE_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t tx_full :1;
+        uint32_t tx_empty :1;
+        uint32_t rx_oflow :1;
+        uint32_t tx_uflow :1;
+        uint32_t active :1;
+        uint32_t :27;
+    } f;
+    uint32_t w;
+} csr__hspi__status_t;
+
+// regfile - csr::hspi
+typedef struct __attribute__ ((__packed__)) {
+    csr__hspi__tx_t tx;
+    csr__hspi__tx_trigger_write_d2a2fe0e_t tx_trigger;
+    csr__hspi__rx_t rx;
+    csr__hspi__status_t status;
+} csr__hspi_t;
+
+// reg - csr::video::info
+#define CSR__VIDEO__INFO__COLS_bm 0xff
+#define CSR__VIDEO__INFO__COLS_bp 0
+#define CSR__VIDEO__INFO__COLS_bw 8
+#define CSR__VIDEO__INFO__COLS_reset 0x0
+#define CSR__VIDEO__INFO__ROWS_bm 0xff00
+#define CSR__VIDEO__INFO__ROWS_bp 8
+#define CSR__VIDEO__INFO__ROWS_bw 8
+#define CSR__VIDEO__INFO__ROWS_reset 0x0
+#define CSR__VIDEO__INFO__HDMI_bm 0x10000
+#define CSR__VIDEO__INFO__HDMI_bp 16
+#define CSR__VIDEO__INFO__HDMI_bw 1
+#define CSR__VIDEO__INFO__HDMI_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t cols :8;
+        uint32_t rows :8;
+        uint32_t hdmi :1;
+        uint32_t :15;
+    } f;
+    uint32_t w;
+} csr__video__info_t;
+
+// reg - csr::video::ctrl
+#define CSR__VIDEO__CTRL__ENABLE_bm 0x1
+#define CSR__VIDEO__CTRL__ENABLE_bp 0
+#define CSR__VIDEO__CTRL__ENABLE_bw 1
+#define CSR__VIDEO__CTRL__ENABLE_reset 0x1
+#define CSR__VIDEO__CTRL__BACKLIGHT_bm 0x2
+#define CSR__VIDEO__CTRL__BACKLIGHT_bp 1
+#define CSR__VIDEO__CTRL__BACKLIGHT_bw 1
+#define CSR__VIDEO__CTRL__BACKLIGHT_reset 0x1
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t enable :1;
+        uint32_t backlight :1;
+        uint32_t :30;
+    } f;
+    uint32_t w;
+} csr__video__ctrl_t;
+
+// reg - csr::video::frame
+#define CSR__VIDEO__FRAME__COUNT_bm 0xffffffff
+#define CSR__VIDEO__FRAME__COUNT_bp 0
+#define CSR__VIDEO__FRAME__COUNT_bw 32
+#define CSR__VIDEO__FRAME__COUNT_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t count :32;
+    } f;
+    uint32_t w;
+} csr__video__frame_t;
+
+// reg - csr::video::status
+#define CSR__VIDEO__STATUS__HPD_bm 0x1
+#define CSR__VIDEO__STATUS__HPD_bp 0
+#define CSR__VIDEO__STATUS__HPD_bw 1
+#define CSR__VIDEO__STATUS__HPD_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t hpd :1;
+        uint32_t :31;
+    } f;
+    uint32_t w;
+} csr__video__status_t;
+
+// regfile - csr::video
+typedef struct __attribute__ ((__packed__)) {
+    csr__video__info_t info;
+    csr__video__ctrl_t ctrl;
+    csr__video__frame_t frame;
+    csr__video__status_t status;
+} csr__video_t;
+
 // addrmap - csr
 typedef struct __attribute__ ((__packed__)) {
     csr__sys_t sys;
@@ -298,7 +1161,33 @@ typedef struct __attribute__ ((__packed__)) {
     csr__gpio_t gpio;
     uint8_t RESERVED_208_2ff[0xf8];
     csr__rtc_t rtc;
+    uint8_t RESERVED_31c_3ff[0xe4];
+    csr__i2c_t i2c;
+    uint8_t RESERVED_41c_4ff[0xe4];
+    csr__spi_t spi;
+    uint8_t RESERVED_510_5ff[0xf0];
+    csr__sd_t sd;
+    uint8_t RESERVED_634_6ff[0xcc];
+    csr__ws2812_t ws2812;
+    uint8_t RESERVED_70c_7ff[0xf4];
+    csr__i2s_t i2s;
+    uint8_t RESERVED_814_8ff[0xec];
+    csr__gamepad_t gamepad;
+    uint8_t RESERVED_910_9ff[0xf0];
+    csr__hspi_t hspi;
+    uint8_t RESERVED_a10_aff[0xf0];
+    csr__video_t video;
 } csr_t;
+
+// mem - eduSOC::vcell
+typedef struct __attribute__ ((__packed__)) {
+    uint32_t mem[8192];
+} eduSOC__vcell_t;
+
+// mem - eduSOC::vglyph
+typedef struct __attribute__ ((__packed__)) {
+    uint32_t mem[4096];
+} eduSOC__vglyph_t;
 
 // mem - eduSOC::sdram
 typedef struct __attribute__ ((__packed__)) {
@@ -312,7 +1201,11 @@ typedef struct __attribute__ ((__packed__)) {
     eduSOC__dmem_t dmem;
     uint8_t RESERVED_10001000_1fffffff[0xffff000];
     csr_t csr;
-    uint8_t RESERVED_2000031c_3fffffff[0x1ffffce4];
+    uint8_t RESERVED_20000b10_2fffffff[0xffff4f0];
+    eduSOC__vcell_t vcell;
+    uint8_t RESERVED_30008000_3000ffff[0x8000];
+    eduSOC__vglyph_t vglyph;
+    uint8_t RESERVED_30014000_3fffffff[0xffec000];
     eduSOC__sdram_t sdram;
 } eduSOC_t;
 

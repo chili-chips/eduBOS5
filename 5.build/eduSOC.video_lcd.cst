@@ -1,0 +1,27 @@
+// SPDX-FileCopyrightText: 2026 Chili.CHIPS
+//
+// SPDX-License-Identifier: BSD-3-Clause
+
+//==========================================================================
+// eduSOC video on the 5" RGB LCD (VIDEO_OUT = VIDEO_LCD, make hw_all
+// VIDEO_OUT=LCD): pins 33-40 single ended, the LCD's R5-R7 and G2-G6
+// (video.sv). make filelist appends it to eduSOC.cst, in
+// hw_build/eduSOC.cst.
+//==========================================================================
+
+IO_LOC  "vid_p[0]" 33;  // G6
+IO_PORT "vid_p[0]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_LOC  "vid_n[0]" 34;  // G5
+IO_PORT "vid_n[0]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_LOC  "vid_p[1]" 35;  // G4
+IO_PORT "vid_p[1]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_LOC  "vid_n[1]" 36;  // G3
+IO_PORT "vid_n[1]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_LOC  "vid_p[2]" 37;  // G2
+IO_PORT "vid_p[2]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_LOC  "vid_n[2]" 38;  // R7
+IO_PORT "vid_n[2]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_LOC  "vid_p[3]" 39;  // R6
+IO_PORT "vid_p[3]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_LOC  "vid_n[3]" 40;  // R5
+IO_PORT "vid_n[3]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;

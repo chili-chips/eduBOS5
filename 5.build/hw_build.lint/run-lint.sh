@@ -174,23 +174,38 @@ clean_outputs() {
 # reset's netlist when both run)
 rm -rf "$W/2.rtl" "$W/bb.sv" "$W"/reset*.json "$W"/ram*.json || exit 2
 cp -r "$REPO/2.rtl" "$W/" || { echo "run-lint.sh: cannot copy the RTL sources" >&2; exit 2; }
+# the HDMI labs: their core (eduSOC's video uses it too) and their tops
+rm -rf "$W/1.labs" || exit 2
+mkdir -p "$W/1.labs/2.HDMI123" &&
+  cp -r "$REPO/1.labs/2.HDMI123/0.hdmi-core" "$W/1.labs/2.HDMI123/" &&
+  for d in "$REPO"/1.labs/2.HDMI123/LAB_*/; do
+    mkdir -p "$W/1.labs/2.HDMI123/$(basename "$d")/1.gowin" &&
+      cp -r "$d/1.gowin/src" "$W/1.labs/2.HDMI123/$(basename "$d")/1.gowin/" || exit 2
+  done || { echo "run-lint.sh: cannot copy the HDMI labs" >&2; exit 2; }
+# lab 3, the fake frame buffer: its IP core and its top
+mkdir -p "$W/1.labs/3.fake-frame-buffer/1.gowin" &&
+  cp -r "$REPO/1.labs/3.fake-frame-buffer/0.ffb-core" "$W/1.labs/3.fake-frame-buffer/" &&
+  cp -r "$REPO/1.labs/3.fake-frame-buffer/1.gowin/src" "$W/1.labs/3.fake-frame-buffer/1.gowin/" ||
+  { echo "run-lint.sh: cannot copy lab 3 (fake frame buffer)" >&2; exit 2; }
 # eduSOC_top's generated files: the PeakRDL CSR and the firmware image (INC_DIRS)
 rm -rf "$W/5.build" || exit 2
 mkdir -p "$W/5.build/csr_build/generated-files" "$W/5.build/sw_build" &&
   cp "$REPO"/5.build/csr_build/generated-files/{csr_pkg,csr}.sv "$W/5.build/csr_build/generated-files/" &&
-  cp "$REPO/5.build/sw_build/imem.INIT.vh" "$W/5.build/sw_build/" ||
+  cp "$REPO"/5.build/sw_build/{imem,font}.INIT.vh "$W/5.build/sw_build/" ||
   { echo "run-lint.sh: cannot copy the generated CSR and firmware image (5.build)" >&2; exit 2; }
 cd "$W"
 clean_outputs
 
-# A top is "module" or "module@NAME=VALUE,NAME=VALUE": its module, its
-# parameters (each tool its own way) and a name for its logs
-t_mod() { echo "${1%%@*}"; }
+# A top is "module" or "module@NAME=VALUE,NAME=VALUE", with an optional
+# "label:" first (its file list, when several tops share a module name): its
+# module, its parameters (each tool its own way) and a name for its logs
+t_lab() { echo "${1%%@*}"; }
+t_mod() { local m=${1%%@*}; echo "${m##*:}"; }
 t_par() { [[ $1 == *@* ]] && echo "${1#*@}" | tr ',' ' '; }
 t_tag() { echo "$1" | tr -c 'A-Za-z0-9_\n' '_'; }
 vl_par() { local p; for p in $(t_par "$1"); do echo -n "-G$p "; done; }
 sl_par() { local p; for p in $(t_par "$1"); do echo -n "-G $p "; done; }
-top_sv() { top_rtl 2.rtl "$(t_mod "$1")" | tr '\n' ' '; }
+top_sv() { local l; l=$(t_lab "$1"); top_rtl 2.rtl "${l%%:*}" | tr '\n' ' '; }
 for t in $TOPS; do
   top_sv "$t" > /dev/null || { echo "run-lint.sh: no file list for top $t" >&2; exit 2; }
 done

@@ -4,7 +4,8 @@
 # SPDX-License-Identifier: BSD-3-Clause
 #
 # Regression, before a push (README.md, Simulation): the three core benches
-# in full and the eduSOC bench, in every simulator on PATH, with the registers at 0 (SEED=off)
+# in full, the eduSOC bench and the RTC block bench, in every simulator on
+# PATH, with the registers at 0 (SEED=off)
 # and at SEEDS random seeds; the multicycle proofs (3-stage, also with
 # RF_SYNC_READ; the 2-stage must fail); riscv-formal with legal code on both
 # pipelines, RV32I and RV32IM (needs RISCV_FORMAL, a riscv-formal clone:
@@ -52,6 +53,7 @@ for s in $seeds; do
   run muldiv.$s   env SEED=$s bash 1.core/run-muldiv.sh
   run halt.$s     env SEED=$s bash 1.core/run-halt.sh
   run soc.$s      env SEED=$s bash 2.soc-rtl/run-soc.sh
+  run rtc.$s      env SEED=$s bash 3.blocks/run-rtc.sh
 done
 
 run mcp.3stg          bash $R/3.formal/run-mcp-formal.sh source 1

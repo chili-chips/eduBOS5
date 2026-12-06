@@ -6,7 +6,9 @@
 // Description:
 //   The CSR block on the bus: the PeakRDL-generated register file (csr.sv,
 //   from 5.build/csr_build/csr.rdl) behind soc_if. The fabric gives it vld
-//   for one clock an access; it answers with rd_ack or wr_ack.
+//   for one clock an access; it answers with rd_ack or wr_ack. A write
+//   answers at once, a read two clocks later: its readback mux is retimed,
+//   two flop stages (5.build/MakefileCSR).
 //
 //   The register file decodes the low CSR_MIN_ADDR_WIDTH address bits
 //   only. An address above them in the CSR page (a page kept for a later
@@ -66,8 +68,9 @@ module soc_csr
       .s_cpuif_addr         (cpuif_addr),
       .s_cpuif_wr_data      (bus.wdat),
       .s_cpuif_wr_biten     (wr_biten),
-      .s_cpuif_req_stall_wr (  /*LINT:OK*/),  // never stalls: no retiming
-      .s_cpuif_req_stall_rd (  /*LINT:OK*/),  // never stalls: no retiming
+      .s_cpuif_req_stall_wr (  /*LINT:OK*/),  // a write within 2 clocks of a read: the fabric's
+                                              // next access comes 4 clocks later at least
+      .s_cpuif_req_stall_rd (  /*LINT:OK*/),  // never stalls
       .s_cpuif_rd_ack       (rd_ack),
       .s_cpuif_rd_err       (  /*LINT:OK*/),  // soc_if has no error path
       .s_cpuif_rd_data      (rd_data),

@@ -7,20 +7,24 @@ eduSOC's builds: the CSR, the firmware, the Gowin bitstream. Also the lint, form
 ```sh
 cd 5.build
 make csr_all        # csr_build/csr.rdl -> generated-files/ (PeakRDL)
-make sw_all         # sw/ -> sw_build/main.elf, .bin, .dump; sw_build/imem.INIT.vh
-make hw_all         # Gowin EDA, batch: hw_build/impl/pnr/eduSOC.fs
+make sw_all         # sw/main.c -> sw_build/main.elf, .bin, .dump; sw_build/imem.INIT.vh
+make apps           # sw/examples/*.c -> sw_build/<name>/: .elf, .bin, .dump; imem.hex (the bench)
+make hw_all         # Gowin EDA, batch: hw_build/impl/pnr/eduSOC.fs (HDMI; VIDEO_OUT=LCD: the LCD)
 make load           # sw_build/main.bin into a running board, over the UART
+make load APP=edid  # an example instead
 ```
 
 | File | What |
 |---|---|
 | [`csr_build/csr.rdl`](csr_build/csr.rdl) | the registers, SystemRDL. `make csr_all` writes `generated-files/`: `csr.sv`, `csr_pkg.sv` (RTL), `csr.h` (firmware), `html/` (the map; not tracked). Never edit them by hand |
 | [`MakefileCSR`](MakefileCSR) | the PeakRDL steps; clock and memory sizes from [`soc_pkg.sv`](../2.rtl/3.eduSOC/soc_pkg.sv) |
-| [`sw/`](sw) | the firmware: `boot.s` (start-up), `link.lds` (IMEM, DMEM), `edusoc.h` (register access, console), `main.c` |
-| [`imem.INIT.py`](imem.INIT.py) | `main.bin` to `sw_build/imem.INIT.vh`, IMEM's initial value (tracked: lint, bench and bitstream use it) |
+| [`sw/`](sw) | the firmware: `boot.s` (start-up), `link.lds` (IMEM, DMEM), `edusoc.h` (register access, console, delays), `main.c`; `drivers/` (one per peripheral, FAT), `examples/` (one program per peripheral) |
+| [`imem.INIT.py`](imem.INIT.py) | `main.bin` to `sw_build/imem.INIT.vh`, IMEM's initial value (tracked: lint, bench and bitstream use it); an example's `.bin` to `sw_build/<name>/imem.hex` (tracked: the bench loads it) |
+| [`font.INIT.py`](font.INIT.py) | `sw_build/font.INIT.vh`, the video glyphs: ASCII from the console font Lat15-VGA16 (its notice: `LICENSES/LicenseRef-u-vga16.txt`), our tiles (tracked) |
 | [`imem.UART.py`](imem.UART.py) | loads a program over the UART, no new bitstream |
 | [`run-hwbuild.tcl`](run-hwbuild.tcl) | the Gowin batch flow, GW2AR-LV18QN88C8/I7 |
 | [`eduSOC.cst`](eduSOC.cst), [`eduSOC.sdc`](eduSOC.sdc) | pins of the Tang Nano 20K; clocks and the 3-stage multicycle paths |
+| `eduSOC.video_hdmi.*`, `eduSOC.video_lcd.*` | pins 33-40 and the pixel clocks of each video output; `make filelist VIDEO_OUT=...` copies one pair to `hw_build/video.*` |
 | [`check-timing.tcl`](check-timing.tcl) | after place and route: the multicycle paths hit what they should, timing passes |
 
 ## CSR map
@@ -33,11 +37,35 @@ At `0x2000_0000`, a page of `0x100` bytes per peripheral:
 | `0x100` | uart | `rx` (valid, oflow, data; a read takes the byte), `tx` (busy, data) |
 | `0x200` | gpio | `led` (led0, led1), `btn` (s1, s2, debounced) |
 | `0x300` | rtc | `nsec` (a read latches the seconds), `sec_lo`, `sec_hi`, `set_*`, `ctrl.load` |
-| `0x400`-`0xB00` | planned | i2c, spi, sd, ws2812, i2s, gamepad, hspi, video |
+| `0x400` | i2c | `cmd` (addr, start, read, write, write_multiple, stop), `status` (cmd_ready, tx_ready, rx_valid, busy, bus_active, missed_ack), `tx` (data, last), `rx` (valid, last, data; a read takes it), `info.khz` |
+| `0x500` | spi | `ctrl` (div, cs), `tx` (a write sends a byte), `rx` (busy, data) |
+| `0x600` | sd | SPI mode: `ctrl` (div, cs), `tx`, `rx`. SD bus: `ctrl` (div, width4), `arg`, `cmd` (index, resp, crc, data), `resp0`-`resp3`, `status` (sd_bus, dat0, busy, timeouts, CRC errors, data_ready), `data` (the block, a word a read) |
+| `0x700` | ws2812 | `rgb` (red, green, blue; a write sends a colour), `status` (busy, full) |
+| `0x800` | i2s | `data` (left, right; a write queues a sample), `status` (count, full, underrun), `ctrl.enable`, `rate.hz` |
+| `0x900` | gamepad | `ctrl` (div, cs), `tx`, `rx`: SPI mode 3, LSB first |
+| `0xA00` | hspi | `tx`, `rx` (valid, data), `status` (tx_full, tx_empty, rx_oflow, tx_uflow, active) |
+| `0xB00` | video | `info` (cols, rows, hdmi), `ctrl` (enable, backlight), `frame.count`, `status.hpd` |
+
+The video frame buffer is on its own page: `0x3000_0000` the cells (a word each, row by row: glyph `[7:0]`, colour `[11:8]`, background `[15:12]`), `0x3001_0000` the glyphs (a word a pixel row, 16 a glyph). The register triggers (`*_trigger`) are internal: the write of their register, a clock later. A CSR read answers two clocks after its request, a write at once: the readback mux is retimed (`MakefileCSR`), or it would not meet 108 MHz.
 
 ## Firmware
 
 RV32IM with Zicntr, the xPack `riscv-none-elf-gcc` (`CROSS=` for another). The program in `sw/main.c` says hello, checks the CSR and the SDRAM, then blinks LED0, shows S1 on LED1, reports button presses and echoes the console. Console: 115200 baud, 8N1, on the BL616's UART port (Linux: usually `/dev/ttyUSB1`).
+
+The examples (`sw/examples`, `make load APP=<name>` into a running board), each on a driver of `sw/drivers`:
+
+| APP | Driver | What it does |
+|---|---|---|
+| `edid` | `i2c` | reads the monitor's EDID over the HDMI DDC lines: maker, name, preferred mode, standard and established modes |
+| `flash` | `flash` | the SPI flash: JEDEC ID, the first bytes; erase and program are refused below `FLASH_USER_START` (the end of the bitstream, `flash.h`); erases, programs and reads back a sector above it |
+| `rainbow` | `ws2812` | the RGB LED walks the colour wheel |
+| `gamepad` | `gamepad` | a DS2 pad in analog mode: buttons and sticks, printed when they change |
+| `melody` | `audio` | a square-wave melody on the speaker |
+| `sdcard` | `sd`, `fat` | starts the card (SPI mode or the SD bus, the same calls), mounts FAT16 or FAT32, lists the root, prints `HELLO.TXT`, adds up `DATA.BIN` |
+| `hspi` | `hspi` | echoes each byte from the BL616, plus one (needs BL616 firmware: below) |
+| `video` | `video` | a title, the 16 colours, the tiles, a bouncing ball |
+
+The BL616 link (`hspi`): the FPGA side is done and simulated against a model of the BL616 as master. The BL616's stock firmware (the board's USB debugger and UART) does not drive these lines; the link needs BL616 firmware of its own (Bouffalo SDK, SPI master on GPIO0-3: CSN, SCLK, DIR, DAT), not in this repo. GPIO2 (DIR) is the BL616's boot strap: the FPGA never drives it.
 
 Register access only through `CSR()` (`edusoc.h`): one 32-bit load or store. The generated structs are packed; a dereference through them becomes byte accesses on RV32.
 
@@ -49,12 +77,20 @@ Gowin EDA 1.9.12 (Windows or Linux), `gw_sh` in batch mode. On Windows from WSL,
 
 ```sh
 make sw_all filelist
-GW_SH=<Gowin>/IDE/bin/gw_sh.exe make hw_all
+GW_SH=<Gowin>/IDE/bin/gw_sh.exe make hw_all                 # HDMI
+GW_SH=<Gowin>/IDE/bin/gw_sh.exe make hw_all VIDEO_OUT=LCD   # the RGB LCD
 ```
 
-`check-timing.tcl` fails the build unless the 3-stage multicycle paths of `eduSOC.sdc` match the core's paths and every clock meets timing. Gowin EDA 1.9.12.04, 2026-12-05: Fmax 111.6 MHz (108 needed); 4120 LUT (20%), 1580 FF, 12 of 46 BSRAM, 1 MULT36X36.
+`make filelist` writes `hw_build/eduSOC.cst` and `.sdc`: `eduSOC.cst`, `.sdc` and those of the video output in one file each (Gowin takes one `.cst` a project). `check-timing.tcl` fails the build unless the 3-stage multicycle paths of `eduSOC.sdc` match the core's paths and every clock meets timing. Gowin EDA 1.9.12.04, 2026-12-06:
 
-Options: the MSPI and SSPI pins are user I/O (`-use_mspi_as_gpio`, `-use_sspi_as_gpio`), for the SPI flash and the HDMI DDC lines of the planned peripherals. Program `hw_build/impl/pnr/eduSOC.fs` with openFPGALoader (`-b tangnano20k`) or the Gowin Programmer.
+| Build | clk_108 Fmax (108 needed) | Pixel clock Fmax | LUT | FF | BSRAM (of 46) | DSP |
+|---|---|---|---|---|---|---|
+| HDMI 1280x720 | 109.5 MHz | 169.9 MHz (74.25 needed) | 5954 (29%) | 2626 | 23 | 1 MULT36X36 |
+| LCD 800x480 | 112.9 MHz | 169.4 MHz (33.75 needed) | 5803 (28%) | 2606 | 23 | 1 MULT36X36 |
+
+Phase A (the base, no peripherals): Fmax 111.6 MHz, 4120 LUT, 1580 FF, 12 BSRAM.
+
+Options: the MSPI and SSPI pins are user I/O (`-use_mspi_as_gpio`, `-use_sspi_as_gpio`), for the SPI flash (`spi_master`) and the HDMI DDC lines (`i2c_master`). Program `hw_build/impl/pnr/eduSOC.fs` with openFPGALoader (`-b tangnano20k`) or the Gowin Programmer.
 
 **Bitstream compression: a poor man's one.** Gowin's `-bit_compress 1` only shrinks runs of zero bytes (8, 4 or 2), each into a one-byte code, and the three codes must be byte values that occur nowhere in the configuration frames. eduSOC's frames use all 256 byte values, so no code is free and Gowin silently writes the full bitstream (7.26 MB `.fs`, header `//Compress: OFF`, no warning in any log). Small designs such as the [HDMI labs](../1.labs/2.HDMI123) leave bytes free and compress to about 2/3 (lab 0: 4.62 MB to 3.33 MB). The option stays on: it costs nothing and takes effect whenever a build qualifies.
 

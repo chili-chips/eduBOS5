@@ -10,6 +10,11 @@
 //          from time 0; LOCK after 1 us. CLKIN only names the input
 //   IOBUF  tri-state buffer: IO driven from I while OEN is 0
 //   OBUF   output buffer
+//   CLKDIV CLKOUT = HCLKIN / DIV_MODE (2, 4 or 5), from RESETN high
+//   ODDR   Q0 is D0 while CLK is high, D1 while it is low
+//   OSER10 the 10 bits taken at PCLK go out on Q, D0 first, one at each
+//          edge of FCLK (5 x PCLK)
+//   ELVDS_OBUF  O = I, OB = ~I
 //==========================================================================
 
 module rPLL #(
@@ -85,6 +90,106 @@ module OBUF (
 );
   assign O = I;
 endmodule : OBUF
+
+module CLKDIV #(
+    parameter string DIV_MODE = "2",
+    parameter string GSREN    = "false"
+) (
+    output logic CLKOUT,
+    input  logic HCLKIN,
+    input  logic RESETN,
+    input  logic CALIB
+);
+  localparam int DIV = (DIV_MODE == "5") ? 5 : (DIV_MODE == "4") ? 4 : 2;
+  int edges = 0;  // HCLKIN edges since the last CLKOUT edge
+
+  initial CLKOUT = 1'b0;
+
+  always @(HCLKIN) begin
+    if (RESETN !== 1'b1) begin
+      CLKOUT = 1'b0;
+      edges  = 0;
+    end
+    else if (++edges == DIV) begin
+      CLKOUT = ~CLKOUT;
+      edges  = 0;
+    end
+  end
+endmodule : CLKDIV
+
+module ODDR #(
+    parameter bit INIT      = 1'b0,
+    parameter bit TXCLK_POL = 1'b0
+) (
+    output logic Q0,
+    output logic Q1,
+    input  logic D0,
+    input  logic D1,
+    input  logic TX,
+    input  logic CLK
+);
+  logic d0 = INIT, d1 = INIT;
+
+  always @(posedge CLK) begin
+    d0 <= D0;
+    d1 <= D1;
+  end
+
+  assign Q0 = CLK ? d0 : d1;
+  assign Q1 = 1'b0;
+endmodule : ODDR
+
+module OSER10 #(
+    parameter string GSREN = "false",
+    parameter string LSREN = "true"
+) (
+    output logic Q,
+    input  logic D0,
+    input  logic D1,
+    input  logic D2,
+    input  logic D3,
+    input  logic D4,
+    input  logic D5,
+    input  logic D6,
+    input  logic D7,
+    input  logic D8,
+    input  logic D9,
+    input  logic PCLK,
+    input  logic FCLK,
+    input  logic RESET
+);
+  logic [9:0] word = '0, sh = '0;
+  int n = 0;
+
+  always @(posedge PCLK) begin
+    word <= {D9, D8, D7, D6, D5, D4, D3, D2, D1, D0};
+  end
+
+  // a bit at each FCLK edge; a new word every 10 of them
+  always @(FCLK) begin
+    if (RESET === 1'b1) begin
+      Q = 1'b0;
+      n = 0;
+    end
+    else begin
+      if (n == 0) begin
+        sh = word;
+      end
+      Q  = sh[0];
+      sh = sh >> 1;
+      n  = (n == 9) ? 0 : n + 1;
+    end
+  end
+endmodule : OSER10
+
+module ELVDS_OBUF (
+    output logic O,
+    output logic OB,
+    input  logic I
+);
+  assign O  = I;
+  assign OB = ~I;
+endmodule : ELVDS_OBUF
 
 // -----------------------------------------------------------------------------
 // Project:     eduSOC

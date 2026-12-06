@@ -7,7 +7,7 @@ module csr (
 
         input wire s_cpuif_req,
         input wire s_cpuif_req_is_wr,
-        input wire [9:0] s_cpuif_addr,
+        input wire [11:0] s_cpuif_addr,
         input wire [31:0] s_cpuif_wr_data,
         input wire [31:0] s_cpuif_wr_biten,
         output wire s_cpuif_req_stall_wr,
@@ -27,7 +27,7 @@ module csr (
     //--------------------------------------------------------------------------
     logic cpuif_req;
     logic cpuif_req_is_wr;
-    logic [9:0] cpuif_addr;
+    logic [11:0] cpuif_addr;
     logic [31:0] cpuif_wr_data;
     logic [31:0] cpuif_wr_biten;
     logic cpuif_req_stall_wr;
@@ -55,9 +55,19 @@ module csr (
 
     logic cpuif_req_masked;
 
-    // Read & write latencies are balanced. Stalls not required
+    // Read latency > write latency. May need to delay next write that follows a read
+    logic [1:0] cpuif_req_stall_sr;
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            cpuif_req_stall_sr <= '0;
+        end else if(cpuif_req && !cpuif_req_is_wr) begin
+            cpuif_req_stall_sr <= '1;
+        end else begin
+            cpuif_req_stall_sr <= (cpuif_req_stall_sr >> 'd1);
+        end
+    end
     assign cpuif_req_stall_rd = '0;
-    assign cpuif_req_stall_wr = '0;
+    assign cpuif_req_stall_wr = cpuif_req_stall_sr[0];
     assign cpuif_req_masked = cpuif_req
                             & !(!cpuif_req_is_wr & cpuif_req_stall_rd)
                             & !(cpuif_req_is_wr & cpuif_req_stall_wr);
@@ -90,10 +100,70 @@ module csr (
             logic set_sec_hi;
             logic ctrl;
         } rtc;
+        struct {
+            logic cmd;
+            logic cmd_trigger;
+            logic status;
+            logic tx;
+            logic tx_trigger;
+            logic rx;
+            logic info;
+        } i2c;
+        struct {
+            logic ctrl;
+            logic tx;
+            logic tx_trigger;
+            logic rx;
+        } spi;
+        struct {
+            logic ctrl;
+            logic tx;
+            logic tx_trigger;
+            logic rx;
+            logic status;
+            logic arg;
+            logic cmd;
+            logic cmd_trigger;
+            logic resp0;
+            logic resp1;
+            logic resp2;
+            logic resp3;
+            logic data;
+        } sd;
+        struct {
+            logic rgb;
+            logic rgb_trigger;
+            logic status;
+        } ws2812;
+        struct {
+            logic data;
+            logic data_trigger;
+            logic status;
+            logic ctrl;
+            logic rate;
+        } i2s;
+        struct {
+            logic ctrl;
+            logic tx;
+            logic tx_trigger;
+            logic rx;
+        } gamepad;
+        struct {
+            logic tx;
+            logic tx_trigger;
+            logic rx;
+            logic status;
+        } hspi;
+        struct {
+            logic info;
+            logic ctrl;
+            logic frame;
+            logic status;
+        } video;
     } decoded_reg_strb_t;
     decoded_reg_strb_t decoded_reg_strb;
     logic decoded_err;
-    logic [9:0] decoded_addr;
+    logic [11:0] decoded_addr;
     logic decoded_req;
     logic decoded_req_is_wr;
     logic [31:0] decoded_wr_data;
@@ -104,22 +174,66 @@ module csr (
         automatic logic is_valid_rw;
         is_valid_addr = '1; // No valid address check
         is_valid_rw = '1; // No valid RW check
-        decoded_reg_strb.sys.id = cpuif_req_masked & (cpuif_addr == 10'h0) & !cpuif_req_is_wr;
-        decoded_reg_strb.sys.version = cpuif_req_masked & (cpuif_addr == 10'h4) & !cpuif_req_is_wr;
-        decoded_reg_strb.sys.clk_mhz = cpuif_req_masked & (cpuif_addr == 10'h8) & !cpuif_req_is_wr;
-        decoded_reg_strb.sys.scratch = cpuif_req_masked & (cpuif_addr == 10'hc);
-        decoded_reg_strb.uart.rx = cpuif_req_masked & (cpuif_addr == 10'h100) & !cpuif_req_is_wr;
-        decoded_reg_strb.uart.tx = cpuif_req_masked & (cpuif_addr == 10'h104);
-        decoded_reg_strb.uart.tx_trigger = cpuif_req_masked & (cpuif_addr == 10'h108);
-        decoded_reg_strb.gpio.led = cpuif_req_masked & (cpuif_addr == 10'h200);
-        decoded_reg_strb.gpio.btn = cpuif_req_masked & (cpuif_addr == 10'h204) & !cpuif_req_is_wr;
-        decoded_reg_strb.rtc.nsec = cpuif_req_masked & (cpuif_addr == 10'h300) & !cpuif_req_is_wr;
-        decoded_reg_strb.rtc.sec_lo = cpuif_req_masked & (cpuif_addr == 10'h304) & !cpuif_req_is_wr;
-        decoded_reg_strb.rtc.sec_hi = cpuif_req_masked & (cpuif_addr == 10'h308) & !cpuif_req_is_wr;
-        decoded_reg_strb.rtc.set_nsec = cpuif_req_masked & (cpuif_addr == 10'h30c);
-        decoded_reg_strb.rtc.set_sec_lo = cpuif_req_masked & (cpuif_addr == 10'h310);
-        decoded_reg_strb.rtc.set_sec_hi = cpuif_req_masked & (cpuif_addr == 10'h314);
-        decoded_reg_strb.rtc.ctrl = cpuif_req_masked & (cpuif_addr == 10'h318);
+        decoded_reg_strb.sys.id = cpuif_req_masked & (cpuif_addr == 12'h0) & !cpuif_req_is_wr;
+        decoded_reg_strb.sys.version = cpuif_req_masked & (cpuif_addr == 12'h4) & !cpuif_req_is_wr;
+        decoded_reg_strb.sys.clk_mhz = cpuif_req_masked & (cpuif_addr == 12'h8) & !cpuif_req_is_wr;
+        decoded_reg_strb.sys.scratch = cpuif_req_masked & (cpuif_addr == 12'hc);
+        decoded_reg_strb.uart.rx = cpuif_req_masked & (cpuif_addr == 12'h100) & !cpuif_req_is_wr;
+        decoded_reg_strb.uart.tx = cpuif_req_masked & (cpuif_addr == 12'h104);
+        decoded_reg_strb.uart.tx_trigger = cpuif_req_masked & (cpuif_addr == 12'h108);
+        decoded_reg_strb.gpio.led = cpuif_req_masked & (cpuif_addr == 12'h200);
+        decoded_reg_strb.gpio.btn = cpuif_req_masked & (cpuif_addr == 12'h204) & !cpuif_req_is_wr;
+        decoded_reg_strb.rtc.nsec = cpuif_req_masked & (cpuif_addr == 12'h300) & !cpuif_req_is_wr;
+        decoded_reg_strb.rtc.sec_lo = cpuif_req_masked & (cpuif_addr == 12'h304) & !cpuif_req_is_wr;
+        decoded_reg_strb.rtc.sec_hi = cpuif_req_masked & (cpuif_addr == 12'h308) & !cpuif_req_is_wr;
+        decoded_reg_strb.rtc.set_nsec = cpuif_req_masked & (cpuif_addr == 12'h30c);
+        decoded_reg_strb.rtc.set_sec_lo = cpuif_req_masked & (cpuif_addr == 12'h310);
+        decoded_reg_strb.rtc.set_sec_hi = cpuif_req_masked & (cpuif_addr == 12'h314);
+        decoded_reg_strb.rtc.ctrl = cpuif_req_masked & (cpuif_addr == 12'h318);
+        decoded_reg_strb.i2c.cmd = cpuif_req_masked & (cpuif_addr == 12'h400);
+        decoded_reg_strb.i2c.cmd_trigger = cpuif_req_masked & (cpuif_addr == 12'h404);
+        decoded_reg_strb.i2c.status = cpuif_req_masked & (cpuif_addr == 12'h408) & !cpuif_req_is_wr;
+        decoded_reg_strb.i2c.tx = cpuif_req_masked & (cpuif_addr == 12'h40c);
+        decoded_reg_strb.i2c.tx_trigger = cpuif_req_masked & (cpuif_addr == 12'h410);
+        decoded_reg_strb.i2c.rx = cpuif_req_masked & (cpuif_addr == 12'h414) & !cpuif_req_is_wr;
+        decoded_reg_strb.i2c.info = cpuif_req_masked & (cpuif_addr == 12'h418) & !cpuif_req_is_wr;
+        decoded_reg_strb.spi.ctrl = cpuif_req_masked & (cpuif_addr == 12'h500);
+        decoded_reg_strb.spi.tx = cpuif_req_masked & (cpuif_addr == 12'h504);
+        decoded_reg_strb.spi.tx_trigger = cpuif_req_masked & (cpuif_addr == 12'h508);
+        decoded_reg_strb.spi.rx = cpuif_req_masked & (cpuif_addr == 12'h50c) & !cpuif_req_is_wr;
+        decoded_reg_strb.sd.ctrl = cpuif_req_masked & (cpuif_addr == 12'h600);
+        decoded_reg_strb.sd.tx = cpuif_req_masked & (cpuif_addr == 12'h604);
+        decoded_reg_strb.sd.tx_trigger = cpuif_req_masked & (cpuif_addr == 12'h608);
+        decoded_reg_strb.sd.rx = cpuif_req_masked & (cpuif_addr == 12'h60c) & !cpuif_req_is_wr;
+        decoded_reg_strb.sd.status = cpuif_req_masked & (cpuif_addr == 12'h610) & !cpuif_req_is_wr;
+        decoded_reg_strb.sd.arg = cpuif_req_masked & (cpuif_addr == 12'h614);
+        decoded_reg_strb.sd.cmd = cpuif_req_masked & (cpuif_addr == 12'h618);
+        decoded_reg_strb.sd.cmd_trigger = cpuif_req_masked & (cpuif_addr == 12'h61c);
+        decoded_reg_strb.sd.resp0 = cpuif_req_masked & (cpuif_addr == 12'h620) & !cpuif_req_is_wr;
+        decoded_reg_strb.sd.resp1 = cpuif_req_masked & (cpuif_addr == 12'h624) & !cpuif_req_is_wr;
+        decoded_reg_strb.sd.resp2 = cpuif_req_masked & (cpuif_addr == 12'h628) & !cpuif_req_is_wr;
+        decoded_reg_strb.sd.resp3 = cpuif_req_masked & (cpuif_addr == 12'h62c) & !cpuif_req_is_wr;
+        decoded_reg_strb.sd.data = cpuif_req_masked & (cpuif_addr == 12'h630) & !cpuif_req_is_wr;
+        decoded_reg_strb.ws2812.rgb = cpuif_req_masked & (cpuif_addr == 12'h700);
+        decoded_reg_strb.ws2812.rgb_trigger = cpuif_req_masked & (cpuif_addr == 12'h704);
+        decoded_reg_strb.ws2812.status = cpuif_req_masked & (cpuif_addr == 12'h708) & !cpuif_req_is_wr;
+        decoded_reg_strb.i2s.data = cpuif_req_masked & (cpuif_addr == 12'h800);
+        decoded_reg_strb.i2s.data_trigger = cpuif_req_masked & (cpuif_addr == 12'h804);
+        decoded_reg_strb.i2s.status = cpuif_req_masked & (cpuif_addr == 12'h808) & !cpuif_req_is_wr;
+        decoded_reg_strb.i2s.ctrl = cpuif_req_masked & (cpuif_addr == 12'h80c);
+        decoded_reg_strb.i2s.rate = cpuif_req_masked & (cpuif_addr == 12'h810) & !cpuif_req_is_wr;
+        decoded_reg_strb.gamepad.ctrl = cpuif_req_masked & (cpuif_addr == 12'h900);
+        decoded_reg_strb.gamepad.tx = cpuif_req_masked & (cpuif_addr == 12'h904);
+        decoded_reg_strb.gamepad.tx_trigger = cpuif_req_masked & (cpuif_addr == 12'h908);
+        decoded_reg_strb.gamepad.rx = cpuif_req_masked & (cpuif_addr == 12'h90c) & !cpuif_req_is_wr;
+        decoded_reg_strb.hspi.tx = cpuif_req_masked & (cpuif_addr == 12'ha00);
+        decoded_reg_strb.hspi.tx_trigger = cpuif_req_masked & (cpuif_addr == 12'ha04);
+        decoded_reg_strb.hspi.rx = cpuif_req_masked & (cpuif_addr == 12'ha08) & !cpuif_req_is_wr;
+        decoded_reg_strb.hspi.status = cpuif_req_masked & (cpuif_addr == 12'ha0c) & !cpuif_req_is_wr;
+        decoded_reg_strb.video.info = cpuif_req_masked & (cpuif_addr == 12'hb00) & !cpuif_req_is_wr;
+        decoded_reg_strb.video.ctrl = cpuif_req_masked & (cpuif_addr == 12'hb04);
+        decoded_reg_strb.video.frame = cpuif_req_masked & (cpuif_addr == 12'hb08) & !cpuif_req_is_wr;
+        decoded_reg_strb.video.status = cpuif_req_masked & (cpuif_addr == 12'hb0c) & !cpuif_req_is_wr;
         decoded_err = '0;
     end
 
@@ -194,6 +308,234 @@ module csr (
                 } load;
             } ctrl;
         } rtc;
+        struct {
+            struct {
+                struct {
+                    logic [6:0] next;
+                    logic load_next;
+                } addr;
+                struct {
+                    logic next;
+                    logic load_next;
+                } start;
+                struct {
+                    logic next;
+                    logic load_next;
+                } read;
+                struct {
+                    logic next;
+                    logic load_next;
+                } write;
+                struct {
+                    logic next;
+                    logic load_next;
+                } write_multiple;
+                struct {
+                    logic next;
+                    logic load_next;
+                } stop;
+            } cmd;
+            struct {
+                struct {
+                    logic next;
+                    logic load_next;
+                } write;
+            } cmd_trigger;
+            struct {
+                struct {
+                    logic [7:0] next;
+                    logic load_next;
+                } data;
+                struct {
+                    logic next;
+                    logic load_next;
+                } last;
+            } tx;
+            struct {
+                struct {
+                    logic next;
+                    logic load_next;
+                } write;
+            } tx_trigger;
+        } i2c;
+        struct {
+            struct {
+                struct {
+                    logic [7:0] next;
+                    logic load_next;
+                } div;
+                struct {
+                    logic next;
+                    logic load_next;
+                } cs;
+            } ctrl;
+            struct {
+                struct {
+                    logic [7:0] next;
+                    logic load_next;
+                } data;
+            } tx;
+            struct {
+                struct {
+                    logic next;
+                    logic load_next;
+                } write;
+            } tx_trigger;
+        } spi;
+        struct {
+            struct {
+                struct {
+                    logic [7:0] next;
+                    logic load_next;
+                } div;
+                struct {
+                    logic next;
+                    logic load_next;
+                } cs;
+                struct {
+                    logic next;
+                    logic load_next;
+                } width4;
+            } ctrl;
+            struct {
+                struct {
+                    logic [7:0] next;
+                    logic load_next;
+                } data;
+            } tx;
+            struct {
+                struct {
+                    logic next;
+                    logic load_next;
+                } write;
+            } tx_trigger;
+            struct {
+                struct {
+                    logic [31:0] next;
+                    logic load_next;
+                } arg;
+            } arg;
+            struct {
+                struct {
+                    logic [5:0] next;
+                    logic load_next;
+                } index;
+                struct {
+                    logic [1:0] next;
+                    logic load_next;
+                } resp;
+                struct {
+                    logic next;
+                    logic load_next;
+                } crc;
+                struct {
+                    logic next;
+                    logic load_next;
+                } data;
+            } cmd;
+            struct {
+                struct {
+                    logic next;
+                    logic load_next;
+                } write;
+            } cmd_trigger;
+        } sd;
+        struct {
+            struct {
+                struct {
+                    logic [7:0] next;
+                    logic load_next;
+                } blue;
+                struct {
+                    logic [7:0] next;
+                    logic load_next;
+                } green;
+                struct {
+                    logic [7:0] next;
+                    logic load_next;
+                } red;
+            } rgb;
+            struct {
+                struct {
+                    logic next;
+                    logic load_next;
+                } write;
+            } rgb_trigger;
+        } ws2812;
+        struct {
+            struct {
+                struct {
+                    logic [15:0] next;
+                    logic load_next;
+                } right;
+                struct {
+                    logic [15:0] next;
+                    logic load_next;
+                } left;
+            } data;
+            struct {
+                struct {
+                    logic next;
+                    logic load_next;
+                } write;
+            } data_trigger;
+            struct {
+                struct {
+                    logic next;
+                    logic load_next;
+                } enable;
+            } ctrl;
+        } i2s;
+        struct {
+            struct {
+                struct {
+                    logic [7:0] next;
+                    logic load_next;
+                } div;
+                struct {
+                    logic next;
+                    logic load_next;
+                } cs;
+            } ctrl;
+            struct {
+                struct {
+                    logic [7:0] next;
+                    logic load_next;
+                } data;
+            } tx;
+            struct {
+                struct {
+                    logic next;
+                    logic load_next;
+                } write;
+            } tx_trigger;
+        } gamepad;
+        struct {
+            struct {
+                struct {
+                    logic [7:0] next;
+                    logic load_next;
+                } data;
+            } tx;
+            struct {
+                struct {
+                    logic next;
+                    logic load_next;
+                } write;
+            } tx_trigger;
+        } hspi;
+        struct {
+            struct {
+                struct {
+                    logic next;
+                    logic load_next;
+                } enable;
+                struct {
+                    logic next;
+                    logic load_next;
+                } backlight;
+            } ctrl;
+        } video;
     } field_combo_t;
     field_combo_t field_combo;
 
@@ -249,6 +591,193 @@ module csr (
                 } load;
             } ctrl;
         } rtc;
+        struct {
+            struct {
+                struct {
+                    logic [6:0] value;
+                } addr;
+                struct {
+                    logic value;
+                } start;
+                struct {
+                    logic value;
+                } read;
+                struct {
+                    logic value;
+                } write;
+                struct {
+                    logic value;
+                } write_multiple;
+                struct {
+                    logic value;
+                } stop;
+            } cmd;
+            struct {
+                struct {
+                    logic value;
+                } write;
+            } cmd_trigger;
+            struct {
+                struct {
+                    logic [7:0] value;
+                } data;
+                struct {
+                    logic value;
+                } last;
+            } tx;
+            struct {
+                struct {
+                    logic value;
+                } write;
+            } tx_trigger;
+        } i2c;
+        struct {
+            struct {
+                struct {
+                    logic [7:0] value;
+                } div;
+                struct {
+                    logic value;
+                } cs;
+            } ctrl;
+            struct {
+                struct {
+                    logic [7:0] value;
+                } data;
+            } tx;
+            struct {
+                struct {
+                    logic value;
+                } write;
+            } tx_trigger;
+        } spi;
+        struct {
+            struct {
+                struct {
+                    logic [7:0] value;
+                } div;
+                struct {
+                    logic value;
+                } cs;
+                struct {
+                    logic value;
+                } width4;
+            } ctrl;
+            struct {
+                struct {
+                    logic [7:0] value;
+                } data;
+            } tx;
+            struct {
+                struct {
+                    logic value;
+                } write;
+            } tx_trigger;
+            struct {
+                struct {
+                    logic [31:0] value;
+                } arg;
+            } arg;
+            struct {
+                struct {
+                    logic [5:0] value;
+                } index;
+                struct {
+                    logic [1:0] value;
+                } resp;
+                struct {
+                    logic value;
+                } crc;
+                struct {
+                    logic value;
+                } data;
+            } cmd;
+            struct {
+                struct {
+                    logic value;
+                } write;
+            } cmd_trigger;
+        } sd;
+        struct {
+            struct {
+                struct {
+                    logic [7:0] value;
+                } blue;
+                struct {
+                    logic [7:0] value;
+                } green;
+                struct {
+                    logic [7:0] value;
+                } red;
+            } rgb;
+            struct {
+                struct {
+                    logic value;
+                } write;
+            } rgb_trigger;
+        } ws2812;
+        struct {
+            struct {
+                struct {
+                    logic [15:0] value;
+                } right;
+                struct {
+                    logic [15:0] value;
+                } left;
+            } data;
+            struct {
+                struct {
+                    logic value;
+                } write;
+            } data_trigger;
+            struct {
+                struct {
+                    logic value;
+                } enable;
+            } ctrl;
+        } i2s;
+        struct {
+            struct {
+                struct {
+                    logic [7:0] value;
+                } div;
+                struct {
+                    logic value;
+                } cs;
+            } ctrl;
+            struct {
+                struct {
+                    logic [7:0] value;
+                } data;
+            } tx;
+            struct {
+                struct {
+                    logic value;
+                } write;
+            } tx_trigger;
+        } gamepad;
+        struct {
+            struct {
+                struct {
+                    logic [7:0] value;
+                } data;
+            } tx;
+            struct {
+                struct {
+                    logic value;
+                } write;
+            } tx_trigger;
+        } hspi;
+        struct {
+            struct {
+                struct {
+                    logic value;
+                } enable;
+                struct {
+                    logic value;
+                } backlight;
+            } ctrl;
+        } video;
     } field_storage_t;
     field_storage_t field_storage;
 
@@ -467,6 +996,990 @@ module csr (
         end
     end
     assign hwif_out.rtc.ctrl.load.value = field_storage.rtc.ctrl.load.value;
+    // Field: csr.i2c.cmd.addr
+    always_comb begin
+        automatic logic [6:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.i2c.cmd.addr.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.i2c.cmd && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.i2c.cmd.addr.value & ~decoded_wr_biten[6:0]) | (decoded_wr_data[6:0] & decoded_wr_biten[6:0]);
+            load_next_c = '1;
+        end
+        field_combo.i2c.cmd.addr.next = next_c;
+        field_combo.i2c.cmd.addr.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.i2c.cmd.addr.value <= 7'h0;
+        end else begin
+            if(field_combo.i2c.cmd.addr.load_next) begin
+                field_storage.i2c.cmd.addr.value <= field_combo.i2c.cmd.addr.next;
+            end
+        end
+    end
+    assign hwif_out.i2c.cmd.addr.value = field_storage.i2c.cmd.addr.value;
+    assign hwif_out.i2c.cmd.addr.swmod = decoded_reg_strb.i2c.cmd && decoded_req_is_wr && |(decoded_wr_biten[6:0]);
+    // Field: csr.i2c.cmd.start
+    always_comb begin
+        automatic logic [0:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.i2c.cmd.start.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.i2c.cmd && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.i2c.cmd.start.value & ~decoded_wr_biten[8:8]) | (decoded_wr_data[8:8] & decoded_wr_biten[8:8]);
+            load_next_c = '1;
+        end
+        field_combo.i2c.cmd.start.next = next_c;
+        field_combo.i2c.cmd.start.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.i2c.cmd.start.value <= 1'h0;
+        end else begin
+            if(field_combo.i2c.cmd.start.load_next) begin
+                field_storage.i2c.cmd.start.value <= field_combo.i2c.cmd.start.next;
+            end
+        end
+    end
+    assign hwif_out.i2c.cmd.start.value = field_storage.i2c.cmd.start.value;
+    // Field: csr.i2c.cmd.read
+    always_comb begin
+        automatic logic [0:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.i2c.cmd.read.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.i2c.cmd && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.i2c.cmd.read.value & ~decoded_wr_biten[9:9]) | (decoded_wr_data[9:9] & decoded_wr_biten[9:9]);
+            load_next_c = '1;
+        end
+        field_combo.i2c.cmd.read.next = next_c;
+        field_combo.i2c.cmd.read.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.i2c.cmd.read.value <= 1'h0;
+        end else begin
+            if(field_combo.i2c.cmd.read.load_next) begin
+                field_storage.i2c.cmd.read.value <= field_combo.i2c.cmd.read.next;
+            end
+        end
+    end
+    assign hwif_out.i2c.cmd.read.value = field_storage.i2c.cmd.read.value;
+    // Field: csr.i2c.cmd.write
+    always_comb begin
+        automatic logic [0:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.i2c.cmd.write.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.i2c.cmd && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.i2c.cmd.write.value & ~decoded_wr_biten[10:10]) | (decoded_wr_data[10:10] & decoded_wr_biten[10:10]);
+            load_next_c = '1;
+        end
+        field_combo.i2c.cmd.write.next = next_c;
+        field_combo.i2c.cmd.write.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.i2c.cmd.write.value <= 1'h0;
+        end else begin
+            if(field_combo.i2c.cmd.write.load_next) begin
+                field_storage.i2c.cmd.write.value <= field_combo.i2c.cmd.write.next;
+            end
+        end
+    end
+    assign hwif_out.i2c.cmd.write.value = field_storage.i2c.cmd.write.value;
+    // Field: csr.i2c.cmd.write_multiple
+    always_comb begin
+        automatic logic [0:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.i2c.cmd.write_multiple.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.i2c.cmd && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.i2c.cmd.write_multiple.value & ~decoded_wr_biten[11:11]) | (decoded_wr_data[11:11] & decoded_wr_biten[11:11]);
+            load_next_c = '1;
+        end
+        field_combo.i2c.cmd.write_multiple.next = next_c;
+        field_combo.i2c.cmd.write_multiple.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.i2c.cmd.write_multiple.value <= 1'h0;
+        end else begin
+            if(field_combo.i2c.cmd.write_multiple.load_next) begin
+                field_storage.i2c.cmd.write_multiple.value <= field_combo.i2c.cmd.write_multiple.next;
+            end
+        end
+    end
+    assign hwif_out.i2c.cmd.write_multiple.value = field_storage.i2c.cmd.write_multiple.value;
+    // Field: csr.i2c.cmd.stop
+    always_comb begin
+        automatic logic [0:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.i2c.cmd.stop.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.i2c.cmd && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.i2c.cmd.stop.value & ~decoded_wr_biten[12:12]) | (decoded_wr_data[12:12] & decoded_wr_biten[12:12]);
+            load_next_c = '1;
+        end
+        field_combo.i2c.cmd.stop.next = next_c;
+        field_combo.i2c.cmd.stop.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.i2c.cmd.stop.value <= 1'h0;
+        end else begin
+            if(field_combo.i2c.cmd.stop.load_next) begin
+                field_storage.i2c.cmd.stop.value <= field_combo.i2c.cmd.stop.next;
+            end
+        end
+    end
+    assign hwif_out.i2c.cmd.stop.value = field_storage.i2c.cmd.stop.value;
+    // Field: csr.i2c.cmd_trigger.write
+    always_comb begin
+        automatic logic [0:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.i2c.cmd_trigger.write.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.i2c.cmd_trigger && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.i2c.cmd_trigger.write.value & ~decoded_wr_biten[0:0]) | (decoded_wr_data[0:0] & decoded_wr_biten[0:0]);
+            load_next_c = '1;
+        end else begin // HW Write
+            next_c = decoded_reg_strb.i2c.cmd && decoded_req_is_wr && |(decoded_wr_biten[6:0]);
+            load_next_c = '1;
+        end
+        field_combo.i2c.cmd_trigger.write.next = next_c;
+        field_combo.i2c.cmd_trigger.write.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.i2c.cmd_trigger.write.value <= 1'h0;
+        end else begin
+            if(field_combo.i2c.cmd_trigger.write.load_next) begin
+                field_storage.i2c.cmd_trigger.write.value <= field_combo.i2c.cmd_trigger.write.next;
+            end
+        end
+    end
+    assign hwif_out.i2c.cmd_trigger.write.value = field_storage.i2c.cmd_trigger.write.value;
+    // Field: csr.i2c.tx.data
+    always_comb begin
+        automatic logic [7:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.i2c.tx.data.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.i2c.tx && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.i2c.tx.data.value & ~decoded_wr_biten[7:0]) | (decoded_wr_data[7:0] & decoded_wr_biten[7:0]);
+            load_next_c = '1;
+        end
+        field_combo.i2c.tx.data.next = next_c;
+        field_combo.i2c.tx.data.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.i2c.tx.data.value <= 8'h0;
+        end else begin
+            if(field_combo.i2c.tx.data.load_next) begin
+                field_storage.i2c.tx.data.value <= field_combo.i2c.tx.data.next;
+            end
+        end
+    end
+    assign hwif_out.i2c.tx.data.value = field_storage.i2c.tx.data.value;
+    assign hwif_out.i2c.tx.data.swmod = decoded_reg_strb.i2c.tx && decoded_req_is_wr && |(decoded_wr_biten[7:0]);
+    // Field: csr.i2c.tx.last
+    always_comb begin
+        automatic logic [0:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.i2c.tx.last.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.i2c.tx && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.i2c.tx.last.value & ~decoded_wr_biten[8:8]) | (decoded_wr_data[8:8] & decoded_wr_biten[8:8]);
+            load_next_c = '1;
+        end
+        field_combo.i2c.tx.last.next = next_c;
+        field_combo.i2c.tx.last.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.i2c.tx.last.value <= 1'h0;
+        end else begin
+            if(field_combo.i2c.tx.last.load_next) begin
+                field_storage.i2c.tx.last.value <= field_combo.i2c.tx.last.next;
+            end
+        end
+    end
+    assign hwif_out.i2c.tx.last.value = field_storage.i2c.tx.last.value;
+    // Field: csr.i2c.tx_trigger.write
+    always_comb begin
+        automatic logic [0:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.i2c.tx_trigger.write.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.i2c.tx_trigger && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.i2c.tx_trigger.write.value & ~decoded_wr_biten[0:0]) | (decoded_wr_data[0:0] & decoded_wr_biten[0:0]);
+            load_next_c = '1;
+        end else begin // HW Write
+            next_c = decoded_reg_strb.i2c.tx && decoded_req_is_wr && |(decoded_wr_biten[7:0]);
+            load_next_c = '1;
+        end
+        field_combo.i2c.tx_trigger.write.next = next_c;
+        field_combo.i2c.tx_trigger.write.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.i2c.tx_trigger.write.value <= 1'h0;
+        end else begin
+            if(field_combo.i2c.tx_trigger.write.load_next) begin
+                field_storage.i2c.tx_trigger.write.value <= field_combo.i2c.tx_trigger.write.next;
+            end
+        end
+    end
+    assign hwif_out.i2c.tx_trigger.write.value = field_storage.i2c.tx_trigger.write.value;
+    assign hwif_out.i2c.rx.data.swacc = decoded_reg_strb.i2c.rx;
+    // Field: csr.spi.ctrl.div
+    always_comb begin
+        automatic logic [7:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.spi.ctrl.div.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.spi.ctrl && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.spi.ctrl.div.value & ~decoded_wr_biten[7:0]) | (decoded_wr_data[7:0] & decoded_wr_biten[7:0]);
+            load_next_c = '1;
+        end
+        field_combo.spi.ctrl.div.next = next_c;
+        field_combo.spi.ctrl.div.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.spi.ctrl.div.value <= 8'h3;
+        end else begin
+            if(field_combo.spi.ctrl.div.load_next) begin
+                field_storage.spi.ctrl.div.value <= field_combo.spi.ctrl.div.next;
+            end
+        end
+    end
+    assign hwif_out.spi.ctrl.div.value = field_storage.spi.ctrl.div.value;
+    // Field: csr.spi.ctrl.cs
+    always_comb begin
+        automatic logic [0:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.spi.ctrl.cs.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.spi.ctrl && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.spi.ctrl.cs.value & ~decoded_wr_biten[8:8]) | (decoded_wr_data[8:8] & decoded_wr_biten[8:8]);
+            load_next_c = '1;
+        end
+        field_combo.spi.ctrl.cs.next = next_c;
+        field_combo.spi.ctrl.cs.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.spi.ctrl.cs.value <= 1'h0;
+        end else begin
+            if(field_combo.spi.ctrl.cs.load_next) begin
+                field_storage.spi.ctrl.cs.value <= field_combo.spi.ctrl.cs.next;
+            end
+        end
+    end
+    assign hwif_out.spi.ctrl.cs.value = field_storage.spi.ctrl.cs.value;
+    // Field: csr.spi.tx.data
+    always_comb begin
+        automatic logic [7:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.spi.tx.data.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.spi.tx && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.spi.tx.data.value & ~decoded_wr_biten[7:0]) | (decoded_wr_data[7:0] & decoded_wr_biten[7:0]);
+            load_next_c = '1;
+        end
+        field_combo.spi.tx.data.next = next_c;
+        field_combo.spi.tx.data.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.spi.tx.data.value <= 8'h0;
+        end else begin
+            if(field_combo.spi.tx.data.load_next) begin
+                field_storage.spi.tx.data.value <= field_combo.spi.tx.data.next;
+            end
+        end
+    end
+    assign hwif_out.spi.tx.data.value = field_storage.spi.tx.data.value;
+    assign hwif_out.spi.tx.data.swmod = decoded_reg_strb.spi.tx && decoded_req_is_wr && |(decoded_wr_biten[7:0]);
+    // Field: csr.spi.tx_trigger.write
+    always_comb begin
+        automatic logic [0:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.spi.tx_trigger.write.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.spi.tx_trigger && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.spi.tx_trigger.write.value & ~decoded_wr_biten[0:0]) | (decoded_wr_data[0:0] & decoded_wr_biten[0:0]);
+            load_next_c = '1;
+        end else begin // HW Write
+            next_c = decoded_reg_strb.spi.tx && decoded_req_is_wr && |(decoded_wr_biten[7:0]);
+            load_next_c = '1;
+        end
+        field_combo.spi.tx_trigger.write.next = next_c;
+        field_combo.spi.tx_trigger.write.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.spi.tx_trigger.write.value <= 1'h0;
+        end else begin
+            if(field_combo.spi.tx_trigger.write.load_next) begin
+                field_storage.spi.tx_trigger.write.value <= field_combo.spi.tx_trigger.write.next;
+            end
+        end
+    end
+    assign hwif_out.spi.tx_trigger.write.value = field_storage.spi.tx_trigger.write.value;
+    // Field: csr.sd.ctrl.div
+    always_comb begin
+        automatic logic [7:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.sd.ctrl.div.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.sd.ctrl && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.sd.ctrl.div.value & ~decoded_wr_biten[7:0]) | (decoded_wr_data[7:0] & decoded_wr_biten[7:0]);
+            load_next_c = '1;
+        end
+        field_combo.sd.ctrl.div.next = next_c;
+        field_combo.sd.ctrl.div.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.sd.ctrl.div.value <= 8'h86;
+        end else begin
+            if(field_combo.sd.ctrl.div.load_next) begin
+                field_storage.sd.ctrl.div.value <= field_combo.sd.ctrl.div.next;
+            end
+        end
+    end
+    assign hwif_out.sd.ctrl.div.value = field_storage.sd.ctrl.div.value;
+    // Field: csr.sd.ctrl.cs
+    always_comb begin
+        automatic logic [0:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.sd.ctrl.cs.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.sd.ctrl && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.sd.ctrl.cs.value & ~decoded_wr_biten[8:8]) | (decoded_wr_data[8:8] & decoded_wr_biten[8:8]);
+            load_next_c = '1;
+        end
+        field_combo.sd.ctrl.cs.next = next_c;
+        field_combo.sd.ctrl.cs.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.sd.ctrl.cs.value <= 1'h0;
+        end else begin
+            if(field_combo.sd.ctrl.cs.load_next) begin
+                field_storage.sd.ctrl.cs.value <= field_combo.sd.ctrl.cs.next;
+            end
+        end
+    end
+    assign hwif_out.sd.ctrl.cs.value = field_storage.sd.ctrl.cs.value;
+    // Field: csr.sd.ctrl.width4
+    always_comb begin
+        automatic logic [0:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.sd.ctrl.width4.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.sd.ctrl && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.sd.ctrl.width4.value & ~decoded_wr_biten[9:9]) | (decoded_wr_data[9:9] & decoded_wr_biten[9:9]);
+            load_next_c = '1;
+        end
+        field_combo.sd.ctrl.width4.next = next_c;
+        field_combo.sd.ctrl.width4.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.sd.ctrl.width4.value <= 1'h0;
+        end else begin
+            if(field_combo.sd.ctrl.width4.load_next) begin
+                field_storage.sd.ctrl.width4.value <= field_combo.sd.ctrl.width4.next;
+            end
+        end
+    end
+    assign hwif_out.sd.ctrl.width4.value = field_storage.sd.ctrl.width4.value;
+    // Field: csr.sd.tx.data
+    always_comb begin
+        automatic logic [7:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.sd.tx.data.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.sd.tx && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.sd.tx.data.value & ~decoded_wr_biten[7:0]) | (decoded_wr_data[7:0] & decoded_wr_biten[7:0]);
+            load_next_c = '1;
+        end
+        field_combo.sd.tx.data.next = next_c;
+        field_combo.sd.tx.data.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.sd.tx.data.value <= 8'h0;
+        end else begin
+            if(field_combo.sd.tx.data.load_next) begin
+                field_storage.sd.tx.data.value <= field_combo.sd.tx.data.next;
+            end
+        end
+    end
+    assign hwif_out.sd.tx.data.value = field_storage.sd.tx.data.value;
+    assign hwif_out.sd.tx.data.swmod = decoded_reg_strb.sd.tx && decoded_req_is_wr && |(decoded_wr_biten[7:0]);
+    // Field: csr.sd.tx_trigger.write
+    always_comb begin
+        automatic logic [0:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.sd.tx_trigger.write.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.sd.tx_trigger && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.sd.tx_trigger.write.value & ~decoded_wr_biten[0:0]) | (decoded_wr_data[0:0] & decoded_wr_biten[0:0]);
+            load_next_c = '1;
+        end else begin // HW Write
+            next_c = decoded_reg_strb.sd.tx && decoded_req_is_wr && |(decoded_wr_biten[7:0]);
+            load_next_c = '1;
+        end
+        field_combo.sd.tx_trigger.write.next = next_c;
+        field_combo.sd.tx_trigger.write.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.sd.tx_trigger.write.value <= 1'h0;
+        end else begin
+            if(field_combo.sd.tx_trigger.write.load_next) begin
+                field_storage.sd.tx_trigger.write.value <= field_combo.sd.tx_trigger.write.next;
+            end
+        end
+    end
+    assign hwif_out.sd.tx_trigger.write.value = field_storage.sd.tx_trigger.write.value;
+    // Field: csr.sd.arg.arg
+    always_comb begin
+        automatic logic [31:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.sd.arg.arg.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.sd.arg && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.sd.arg.arg.value & ~decoded_wr_biten[31:0]) | (decoded_wr_data[31:0] & decoded_wr_biten[31:0]);
+            load_next_c = '1;
+        end
+        field_combo.sd.arg.arg.next = next_c;
+        field_combo.sd.arg.arg.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.sd.arg.arg.value <= 32'h0;
+        end else begin
+            if(field_combo.sd.arg.arg.load_next) begin
+                field_storage.sd.arg.arg.value <= field_combo.sd.arg.arg.next;
+            end
+        end
+    end
+    assign hwif_out.sd.arg.arg.value = field_storage.sd.arg.arg.value;
+    // Field: csr.sd.cmd.index
+    always_comb begin
+        automatic logic [5:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.sd.cmd.index.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.sd.cmd && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.sd.cmd.index.value & ~decoded_wr_biten[5:0]) | (decoded_wr_data[5:0] & decoded_wr_biten[5:0]);
+            load_next_c = '1;
+        end
+        field_combo.sd.cmd.index.next = next_c;
+        field_combo.sd.cmd.index.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.sd.cmd.index.value <= 6'h0;
+        end else begin
+            if(field_combo.sd.cmd.index.load_next) begin
+                field_storage.sd.cmd.index.value <= field_combo.sd.cmd.index.next;
+            end
+        end
+    end
+    assign hwif_out.sd.cmd.index.value = field_storage.sd.cmd.index.value;
+    assign hwif_out.sd.cmd.index.swmod = decoded_reg_strb.sd.cmd && decoded_req_is_wr && |(decoded_wr_biten[5:0]);
+    // Field: csr.sd.cmd.resp
+    always_comb begin
+        automatic logic [1:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.sd.cmd.resp.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.sd.cmd && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.sd.cmd.resp.value & ~decoded_wr_biten[9:8]) | (decoded_wr_data[9:8] & decoded_wr_biten[9:8]);
+            load_next_c = '1;
+        end
+        field_combo.sd.cmd.resp.next = next_c;
+        field_combo.sd.cmd.resp.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.sd.cmd.resp.value <= 2'h0;
+        end else begin
+            if(field_combo.sd.cmd.resp.load_next) begin
+                field_storage.sd.cmd.resp.value <= field_combo.sd.cmd.resp.next;
+            end
+        end
+    end
+    assign hwif_out.sd.cmd.resp.value = field_storage.sd.cmd.resp.value;
+    // Field: csr.sd.cmd.crc
+    always_comb begin
+        automatic logic [0:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.sd.cmd.crc.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.sd.cmd && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.sd.cmd.crc.value & ~decoded_wr_biten[10:10]) | (decoded_wr_data[10:10] & decoded_wr_biten[10:10]);
+            load_next_c = '1;
+        end
+        field_combo.sd.cmd.crc.next = next_c;
+        field_combo.sd.cmd.crc.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.sd.cmd.crc.value <= 1'h0;
+        end else begin
+            if(field_combo.sd.cmd.crc.load_next) begin
+                field_storage.sd.cmd.crc.value <= field_combo.sd.cmd.crc.next;
+            end
+        end
+    end
+    assign hwif_out.sd.cmd.crc.value = field_storage.sd.cmd.crc.value;
+    // Field: csr.sd.cmd.data
+    always_comb begin
+        automatic logic [0:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.sd.cmd.data.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.sd.cmd && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.sd.cmd.data.value & ~decoded_wr_biten[11:11]) | (decoded_wr_data[11:11] & decoded_wr_biten[11:11]);
+            load_next_c = '1;
+        end
+        field_combo.sd.cmd.data.next = next_c;
+        field_combo.sd.cmd.data.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.sd.cmd.data.value <= 1'h0;
+        end else begin
+            if(field_combo.sd.cmd.data.load_next) begin
+                field_storage.sd.cmd.data.value <= field_combo.sd.cmd.data.next;
+            end
+        end
+    end
+    assign hwif_out.sd.cmd.data.value = field_storage.sd.cmd.data.value;
+    // Field: csr.sd.cmd_trigger.write
+    always_comb begin
+        automatic logic [0:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.sd.cmd_trigger.write.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.sd.cmd_trigger && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.sd.cmd_trigger.write.value & ~decoded_wr_biten[0:0]) | (decoded_wr_data[0:0] & decoded_wr_biten[0:0]);
+            load_next_c = '1;
+        end else begin // HW Write
+            next_c = decoded_reg_strb.sd.cmd && decoded_req_is_wr && |(decoded_wr_biten[5:0]);
+            load_next_c = '1;
+        end
+        field_combo.sd.cmd_trigger.write.next = next_c;
+        field_combo.sd.cmd_trigger.write.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.sd.cmd_trigger.write.value <= 1'h0;
+        end else begin
+            if(field_combo.sd.cmd_trigger.write.load_next) begin
+                field_storage.sd.cmd_trigger.write.value <= field_combo.sd.cmd_trigger.write.next;
+            end
+        end
+    end
+    assign hwif_out.sd.cmd_trigger.write.value = field_storage.sd.cmd_trigger.write.value;
+    assign hwif_out.sd.data.data.swacc = decoded_reg_strb.sd.data;
+    // Field: csr.ws2812.rgb.blue
+    always_comb begin
+        automatic logic [7:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.ws2812.rgb.blue.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.ws2812.rgb && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.ws2812.rgb.blue.value & ~decoded_wr_biten[7:0]) | (decoded_wr_data[7:0] & decoded_wr_biten[7:0]);
+            load_next_c = '1;
+        end
+        field_combo.ws2812.rgb.blue.next = next_c;
+        field_combo.ws2812.rgb.blue.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.ws2812.rgb.blue.value <= 8'h0;
+        end else begin
+            if(field_combo.ws2812.rgb.blue.load_next) begin
+                field_storage.ws2812.rgb.blue.value <= field_combo.ws2812.rgb.blue.next;
+            end
+        end
+    end
+    assign hwif_out.ws2812.rgb.blue.value = field_storage.ws2812.rgb.blue.value;
+    assign hwif_out.ws2812.rgb.blue.swmod = decoded_reg_strb.ws2812.rgb && decoded_req_is_wr && |(decoded_wr_biten[7:0]);
+    // Field: csr.ws2812.rgb.green
+    always_comb begin
+        automatic logic [7:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.ws2812.rgb.green.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.ws2812.rgb && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.ws2812.rgb.green.value & ~decoded_wr_biten[15:8]) | (decoded_wr_data[15:8] & decoded_wr_biten[15:8]);
+            load_next_c = '1;
+        end
+        field_combo.ws2812.rgb.green.next = next_c;
+        field_combo.ws2812.rgb.green.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.ws2812.rgb.green.value <= 8'h0;
+        end else begin
+            if(field_combo.ws2812.rgb.green.load_next) begin
+                field_storage.ws2812.rgb.green.value <= field_combo.ws2812.rgb.green.next;
+            end
+        end
+    end
+    assign hwif_out.ws2812.rgb.green.value = field_storage.ws2812.rgb.green.value;
+    // Field: csr.ws2812.rgb.red
+    always_comb begin
+        automatic logic [7:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.ws2812.rgb.red.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.ws2812.rgb && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.ws2812.rgb.red.value & ~decoded_wr_biten[23:16]) | (decoded_wr_data[23:16] & decoded_wr_biten[23:16]);
+            load_next_c = '1;
+        end
+        field_combo.ws2812.rgb.red.next = next_c;
+        field_combo.ws2812.rgb.red.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.ws2812.rgb.red.value <= 8'h0;
+        end else begin
+            if(field_combo.ws2812.rgb.red.load_next) begin
+                field_storage.ws2812.rgb.red.value <= field_combo.ws2812.rgb.red.next;
+            end
+        end
+    end
+    assign hwif_out.ws2812.rgb.red.value = field_storage.ws2812.rgb.red.value;
+    // Field: csr.ws2812.rgb_trigger.write
+    always_comb begin
+        automatic logic [0:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.ws2812.rgb_trigger.write.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.ws2812.rgb_trigger && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.ws2812.rgb_trigger.write.value & ~decoded_wr_biten[0:0]) | (decoded_wr_data[0:0] & decoded_wr_biten[0:0]);
+            load_next_c = '1;
+        end else begin // HW Write
+            next_c = decoded_reg_strb.ws2812.rgb && decoded_req_is_wr && |(decoded_wr_biten[7:0]);
+            load_next_c = '1;
+        end
+        field_combo.ws2812.rgb_trigger.write.next = next_c;
+        field_combo.ws2812.rgb_trigger.write.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.ws2812.rgb_trigger.write.value <= 1'h0;
+        end else begin
+            if(field_combo.ws2812.rgb_trigger.write.load_next) begin
+                field_storage.ws2812.rgb_trigger.write.value <= field_combo.ws2812.rgb_trigger.write.next;
+            end
+        end
+    end
+    assign hwif_out.ws2812.rgb_trigger.write.value = field_storage.ws2812.rgb_trigger.write.value;
+    // Field: csr.i2s.data.right
+    always_comb begin
+        automatic logic [15:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.i2s.data.right.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.i2s.data && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.i2s.data.right.value & ~decoded_wr_biten[15:0]) | (decoded_wr_data[15:0] & decoded_wr_biten[15:0]);
+            load_next_c = '1;
+        end
+        field_combo.i2s.data.right.next = next_c;
+        field_combo.i2s.data.right.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.i2s.data.right.value <= 16'h0;
+        end else begin
+            if(field_combo.i2s.data.right.load_next) begin
+                field_storage.i2s.data.right.value <= field_combo.i2s.data.right.next;
+            end
+        end
+    end
+    assign hwif_out.i2s.data.right.value = field_storage.i2s.data.right.value;
+    assign hwif_out.i2s.data.right.swmod = decoded_reg_strb.i2s.data && decoded_req_is_wr && |(decoded_wr_biten[15:0]);
+    // Field: csr.i2s.data.left
+    always_comb begin
+        automatic logic [15:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.i2s.data.left.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.i2s.data && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.i2s.data.left.value & ~decoded_wr_biten[31:16]) | (decoded_wr_data[31:16] & decoded_wr_biten[31:16]);
+            load_next_c = '1;
+        end
+        field_combo.i2s.data.left.next = next_c;
+        field_combo.i2s.data.left.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.i2s.data.left.value <= 16'h0;
+        end else begin
+            if(field_combo.i2s.data.left.load_next) begin
+                field_storage.i2s.data.left.value <= field_combo.i2s.data.left.next;
+            end
+        end
+    end
+    assign hwif_out.i2s.data.left.value = field_storage.i2s.data.left.value;
+    // Field: csr.i2s.data_trigger.write
+    always_comb begin
+        automatic logic [0:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.i2s.data_trigger.write.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.i2s.data_trigger && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.i2s.data_trigger.write.value & ~decoded_wr_biten[0:0]) | (decoded_wr_data[0:0] & decoded_wr_biten[0:0]);
+            load_next_c = '1;
+        end else begin // HW Write
+            next_c = decoded_reg_strb.i2s.data && decoded_req_is_wr && |(decoded_wr_biten[15:0]);
+            load_next_c = '1;
+        end
+        field_combo.i2s.data_trigger.write.next = next_c;
+        field_combo.i2s.data_trigger.write.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.i2s.data_trigger.write.value <= 1'h0;
+        end else begin
+            if(field_combo.i2s.data_trigger.write.load_next) begin
+                field_storage.i2s.data_trigger.write.value <= field_combo.i2s.data_trigger.write.next;
+            end
+        end
+    end
+    assign hwif_out.i2s.data_trigger.write.value = field_storage.i2s.data_trigger.write.value;
+    assign hwif_out.i2s.status.count.swacc = decoded_reg_strb.i2s.status;
+    // Field: csr.i2s.ctrl.enable
+    always_comb begin
+        automatic logic [0:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.i2s.ctrl.enable.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.i2s.ctrl && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.i2s.ctrl.enable.value & ~decoded_wr_biten[0:0]) | (decoded_wr_data[0:0] & decoded_wr_biten[0:0]);
+            load_next_c = '1;
+        end
+        field_combo.i2s.ctrl.enable.next = next_c;
+        field_combo.i2s.ctrl.enable.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.i2s.ctrl.enable.value <= 1'h0;
+        end else begin
+            if(field_combo.i2s.ctrl.enable.load_next) begin
+                field_storage.i2s.ctrl.enable.value <= field_combo.i2s.ctrl.enable.next;
+            end
+        end
+    end
+    assign hwif_out.i2s.ctrl.enable.value = field_storage.i2s.ctrl.enable.value;
+    // Field: csr.gamepad.ctrl.div
+    always_comb begin
+        automatic logic [7:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.gamepad.ctrl.div.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.gamepad.ctrl && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.gamepad.ctrl.div.value & ~decoded_wr_biten[7:0]) | (decoded_wr_data[7:0] & decoded_wr_biten[7:0]);
+            load_next_c = '1;
+        end
+        field_combo.gamepad.ctrl.div.next = next_c;
+        field_combo.gamepad.ctrl.div.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.gamepad.ctrl.div.value <= 8'hd7;
+        end else begin
+            if(field_combo.gamepad.ctrl.div.load_next) begin
+                field_storage.gamepad.ctrl.div.value <= field_combo.gamepad.ctrl.div.next;
+            end
+        end
+    end
+    assign hwif_out.gamepad.ctrl.div.value = field_storage.gamepad.ctrl.div.value;
+    // Field: csr.gamepad.ctrl.cs
+    always_comb begin
+        automatic logic [0:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.gamepad.ctrl.cs.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.gamepad.ctrl && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.gamepad.ctrl.cs.value & ~decoded_wr_biten[8:8]) | (decoded_wr_data[8:8] & decoded_wr_biten[8:8]);
+            load_next_c = '1;
+        end
+        field_combo.gamepad.ctrl.cs.next = next_c;
+        field_combo.gamepad.ctrl.cs.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.gamepad.ctrl.cs.value <= 1'h0;
+        end else begin
+            if(field_combo.gamepad.ctrl.cs.load_next) begin
+                field_storage.gamepad.ctrl.cs.value <= field_combo.gamepad.ctrl.cs.next;
+            end
+        end
+    end
+    assign hwif_out.gamepad.ctrl.cs.value = field_storage.gamepad.ctrl.cs.value;
+    // Field: csr.gamepad.tx.data
+    always_comb begin
+        automatic logic [7:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.gamepad.tx.data.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.gamepad.tx && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.gamepad.tx.data.value & ~decoded_wr_biten[7:0]) | (decoded_wr_data[7:0] & decoded_wr_biten[7:0]);
+            load_next_c = '1;
+        end
+        field_combo.gamepad.tx.data.next = next_c;
+        field_combo.gamepad.tx.data.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.gamepad.tx.data.value <= 8'h0;
+        end else begin
+            if(field_combo.gamepad.tx.data.load_next) begin
+                field_storage.gamepad.tx.data.value <= field_combo.gamepad.tx.data.next;
+            end
+        end
+    end
+    assign hwif_out.gamepad.tx.data.value = field_storage.gamepad.tx.data.value;
+    assign hwif_out.gamepad.tx.data.swmod = decoded_reg_strb.gamepad.tx && decoded_req_is_wr && |(decoded_wr_biten[7:0]);
+    // Field: csr.gamepad.tx_trigger.write
+    always_comb begin
+        automatic logic [0:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.gamepad.tx_trigger.write.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.gamepad.tx_trigger && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.gamepad.tx_trigger.write.value & ~decoded_wr_biten[0:0]) | (decoded_wr_data[0:0] & decoded_wr_biten[0:0]);
+            load_next_c = '1;
+        end else begin // HW Write
+            next_c = decoded_reg_strb.gamepad.tx && decoded_req_is_wr && |(decoded_wr_biten[7:0]);
+            load_next_c = '1;
+        end
+        field_combo.gamepad.tx_trigger.write.next = next_c;
+        field_combo.gamepad.tx_trigger.write.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.gamepad.tx_trigger.write.value <= 1'h0;
+        end else begin
+            if(field_combo.gamepad.tx_trigger.write.load_next) begin
+                field_storage.gamepad.tx_trigger.write.value <= field_combo.gamepad.tx_trigger.write.next;
+            end
+        end
+    end
+    assign hwif_out.gamepad.tx_trigger.write.value = field_storage.gamepad.tx_trigger.write.value;
+    // Field: csr.hspi.tx.data
+    always_comb begin
+        automatic logic [7:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.hspi.tx.data.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.hspi.tx && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.hspi.tx.data.value & ~decoded_wr_biten[7:0]) | (decoded_wr_data[7:0] & decoded_wr_biten[7:0]);
+            load_next_c = '1;
+        end
+        field_combo.hspi.tx.data.next = next_c;
+        field_combo.hspi.tx.data.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.hspi.tx.data.value <= 8'h0;
+        end else begin
+            if(field_combo.hspi.tx.data.load_next) begin
+                field_storage.hspi.tx.data.value <= field_combo.hspi.tx.data.next;
+            end
+        end
+    end
+    assign hwif_out.hspi.tx.data.value = field_storage.hspi.tx.data.value;
+    assign hwif_out.hspi.tx.data.swmod = decoded_reg_strb.hspi.tx && decoded_req_is_wr && |(decoded_wr_biten[7:0]);
+    // Field: csr.hspi.tx_trigger.write
+    always_comb begin
+        automatic logic [0:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.hspi.tx_trigger.write.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.hspi.tx_trigger && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.hspi.tx_trigger.write.value & ~decoded_wr_biten[0:0]) | (decoded_wr_data[0:0] & decoded_wr_biten[0:0]);
+            load_next_c = '1;
+        end else begin // HW Write
+            next_c = decoded_reg_strb.hspi.tx && decoded_req_is_wr && |(decoded_wr_biten[7:0]);
+            load_next_c = '1;
+        end
+        field_combo.hspi.tx_trigger.write.next = next_c;
+        field_combo.hspi.tx_trigger.write.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.hspi.tx_trigger.write.value <= 1'h0;
+        end else begin
+            if(field_combo.hspi.tx_trigger.write.load_next) begin
+                field_storage.hspi.tx_trigger.write.value <= field_combo.hspi.tx_trigger.write.next;
+            end
+        end
+    end
+    assign hwif_out.hspi.tx_trigger.write.value = field_storage.hspi.tx_trigger.write.value;
+    assign hwif_out.hspi.rx.data.swacc = decoded_reg_strb.hspi.rx;
+    assign hwif_out.hspi.status.tx_full.swacc = decoded_reg_strb.hspi.status;
+    // Field: csr.video.ctrl.enable
+    always_comb begin
+        automatic logic [0:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.video.ctrl.enable.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.video.ctrl && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.video.ctrl.enable.value & ~decoded_wr_biten[0:0]) | (decoded_wr_data[0:0] & decoded_wr_biten[0:0]);
+            load_next_c = '1;
+        end
+        field_combo.video.ctrl.enable.next = next_c;
+        field_combo.video.ctrl.enable.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.video.ctrl.enable.value <= 1'h1;
+        end else begin
+            if(field_combo.video.ctrl.enable.load_next) begin
+                field_storage.video.ctrl.enable.value <= field_combo.video.ctrl.enable.next;
+            end
+        end
+    end
+    assign hwif_out.video.ctrl.enable.value = field_storage.video.ctrl.enable.value;
+    // Field: csr.video.ctrl.backlight
+    always_comb begin
+        automatic logic [0:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.video.ctrl.backlight.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.video.ctrl && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.video.ctrl.backlight.value & ~decoded_wr_biten[1:1]) | (decoded_wr_data[1:1] & decoded_wr_biten[1:1]);
+            load_next_c = '1;
+        end
+        field_combo.video.ctrl.backlight.next = next_c;
+        field_combo.video.ctrl.backlight.load_next = load_next_c;
+    end
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            field_storage.video.ctrl.backlight.value <= 1'h1;
+        end else begin
+            if(field_combo.video.ctrl.backlight.load_next) begin
+                field_storage.video.ctrl.backlight.value <= field_combo.video.ctrl.backlight.next;
+            end
+        end
+    end
+    assign hwif_out.video.ctrl.backlight.value = field_storage.video.ctrl.backlight.value;
 
     //--------------------------------------------------------------------------
     // Write response
@@ -479,76 +1992,295 @@ module csr (
     // Readback
     //--------------------------------------------------------------------------
 
-    logic [9:0] rd_mux_addr;
+    logic [11:0] rd_mux_addr;
     assign rd_mux_addr = decoded_addr;
 
     logic readback_err;
     logic readback_done;
     logic [31:0] readback_data;
+    function automatic bit [6:0] ad_low(bit [11:0] addr);
+        return addr[6:0];
+    endfunction
+    function automatic bit [4:0] ad_hi(bit [11:0] addr);
+        return addr[11:7];
+    endfunction
+
+    // readback stage 1
+    logic [31:0] readback_data_rt_c[32];
     always_comb begin
-        automatic logic [31:0] readback_data_var;
-        readback_data_var = '0;
-        if(rd_mux_addr == 10'h0) begin
-            readback_data_var[31:0] = 32'h65534f43;
+        automatic logic [31:0] readback_data_var[32];
+        for(int i=0; i<32; i++) readback_data_var[i] = '0;
+        if(ad_low(rd_mux_addr) == ad_low(12'h0)) begin
+            readback_data_var[ad_hi(12'h0)][31:0] = 32'h65534f43;
         end
-        if(rd_mux_addr == 10'h4) begin
-            readback_data_var[7:0] = 8'h0;
-            readback_data_var[15:8] = 8'h1;
-            readback_data_var[23:16] = 8'h0;
+        if(ad_low(rd_mux_addr) == ad_low(12'h4)) begin
+            readback_data_var[ad_hi(12'h4)][7:0] = 8'h0;
+            readback_data_var[ad_hi(12'h4)][15:8] = 8'h1;
+            readback_data_var[ad_hi(12'h4)][23:16] = 8'h0;
         end
-        if(rd_mux_addr == 10'h8) begin
-            readback_data_var[15:0] = 16'h6c;
+        if(ad_low(rd_mux_addr) == ad_low(12'h8)) begin
+            readback_data_var[ad_hi(12'h8)][15:0] = 16'h6c;
         end
-        if(rd_mux_addr == 10'hc) begin
-            readback_data_var[31:0] = field_storage.sys.scratch.data.value;
+        if(ad_low(rd_mux_addr) == ad_low(12'hc)) begin
+            readback_data_var[ad_hi(12'hc)][31:0] = field_storage.sys.scratch.data.value;
         end
-        if(rd_mux_addr == 10'h100) begin
-            readback_data_var[7:0] = hwif_in.uart.rx.data.next;
-            readback_data_var[30] = hwif_in.uart.rx.oflow.next;
-            readback_data_var[31] = hwif_in.uart.rx.valid.next;
+        if(ad_low(rd_mux_addr) == ad_low(12'h100)) begin
+            readback_data_var[ad_hi(12'h100)][7:0] = hwif_in.uart.rx.data.next;
+            readback_data_var[ad_hi(12'h100)][30] = hwif_in.uart.rx.oflow.next;
+            readback_data_var[ad_hi(12'h100)][31] = hwif_in.uart.rx.valid.next;
         end
-        if(rd_mux_addr == 10'h104) begin
-            readback_data_var[7:0] = field_storage.uart.tx.data.value;
-            readback_data_var[31] = hwif_in.uart.tx.busy.next;
+        if(ad_low(rd_mux_addr) == ad_low(12'h104)) begin
+            readback_data_var[ad_hi(12'h104)][7:0] = field_storage.uart.tx.data.value;
+            readback_data_var[ad_hi(12'h104)][31] = hwif_in.uart.tx.busy.next;
         end
-        if(rd_mux_addr == 10'h108) begin
-            readback_data_var[0] = field_storage.uart.tx_trigger.write.value;
+        if(ad_low(rd_mux_addr) == ad_low(12'h108)) begin
+            readback_data_var[ad_hi(12'h108)][0] = field_storage.uart.tx_trigger.write.value;
         end
-        if(rd_mux_addr == 10'h200) begin
-            readback_data_var[0] = field_storage.gpio.led.led0.value;
-            readback_data_var[1] = field_storage.gpio.led.led1.value;
+        if(ad_low(rd_mux_addr) == ad_low(12'h200)) begin
+            readback_data_var[ad_hi(12'h200)][0] = field_storage.gpio.led.led0.value;
+            readback_data_var[ad_hi(12'h200)][1] = field_storage.gpio.led.led1.value;
         end
-        if(rd_mux_addr == 10'h204) begin
-            readback_data_var[0] = hwif_in.gpio.btn.s1.next;
-            readback_data_var[1] = hwif_in.gpio.btn.s2.next;
+        if(ad_low(rd_mux_addr) == ad_low(12'h204)) begin
+            readback_data_var[ad_hi(12'h204)][0] = hwif_in.gpio.btn.s1.next;
+            readback_data_var[ad_hi(12'h204)][1] = hwif_in.gpio.btn.s2.next;
         end
-        if(rd_mux_addr == 10'h300) begin
-            readback_data_var[29:0] = hwif_in.rtc.nsec.nsec.next;
+        if(ad_low(rd_mux_addr) == ad_low(12'h300)) begin
+            readback_data_var[ad_hi(12'h300)][29:0] = hwif_in.rtc.nsec.nsec.next;
         end
-        if(rd_mux_addr == 10'h304) begin
-            readback_data_var[31:0] = hwif_in.rtc.sec_lo.sec.next;
+        if(ad_low(rd_mux_addr) == ad_low(12'h304)) begin
+            readback_data_var[ad_hi(12'h304)][31:0] = hwif_in.rtc.sec_lo.sec.next;
         end
-        if(rd_mux_addr == 10'h308) begin
-            readback_data_var[31:0] = hwif_in.rtc.sec_hi.sec.next;
+        if(ad_low(rd_mux_addr) == ad_low(12'h308)) begin
+            readback_data_var[ad_hi(12'h308)][31:0] = hwif_in.rtc.sec_hi.sec.next;
         end
-        if(rd_mux_addr == 10'h30c) begin
-            readback_data_var[29:0] = field_storage.rtc.set_nsec.nsec.value;
+        if(ad_low(rd_mux_addr) == ad_low(12'h30c)) begin
+            readback_data_var[ad_hi(12'h30c)][29:0] = field_storage.rtc.set_nsec.nsec.value;
         end
-        if(rd_mux_addr == 10'h310) begin
-            readback_data_var[31:0] = field_storage.rtc.set_sec_lo.sec.value;
+        if(ad_low(rd_mux_addr) == ad_low(12'h310)) begin
+            readback_data_var[ad_hi(12'h310)][31:0] = field_storage.rtc.set_sec_lo.sec.value;
         end
-        if(rd_mux_addr == 10'h314) begin
-            readback_data_var[31:0] = field_storage.rtc.set_sec_hi.sec.value;
+        if(ad_low(rd_mux_addr) == ad_low(12'h314)) begin
+            readback_data_var[ad_hi(12'h314)][31:0] = field_storage.rtc.set_sec_hi.sec.value;
         end
-        if(rd_mux_addr == 10'h318) begin
-            readback_data_var[0] = field_storage.rtc.ctrl.load.value;
+        if(ad_low(rd_mux_addr) == ad_low(12'h318)) begin
+            readback_data_var[ad_hi(12'h318)][0] = field_storage.rtc.ctrl.load.value;
         end
-        readback_data = readback_data_var;
-        readback_done = decoded_req & ~decoded_req_is_wr;
+        if(ad_low(rd_mux_addr) == ad_low(12'h400)) begin
+            readback_data_var[ad_hi(12'h400)][6:0] = field_storage.i2c.cmd.addr.value;
+            readback_data_var[ad_hi(12'h400)][8] = field_storage.i2c.cmd.start.value;
+            readback_data_var[ad_hi(12'h400)][9] = field_storage.i2c.cmd.read.value;
+            readback_data_var[ad_hi(12'h400)][10] = field_storage.i2c.cmd.write.value;
+            readback_data_var[ad_hi(12'h400)][11] = field_storage.i2c.cmd.write_multiple.value;
+            readback_data_var[ad_hi(12'h400)][12] = field_storage.i2c.cmd.stop.value;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h404)) begin
+            readback_data_var[ad_hi(12'h404)][0] = field_storage.i2c.cmd_trigger.write.value;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h408)) begin
+            readback_data_var[ad_hi(12'h408)][0] = hwif_in.i2c.status.cmd_ready.next;
+            readback_data_var[ad_hi(12'h408)][1] = hwif_in.i2c.status.tx_ready.next;
+            readback_data_var[ad_hi(12'h408)][2] = hwif_in.i2c.status.rx_valid.next;
+            readback_data_var[ad_hi(12'h408)][3] = hwif_in.i2c.status.busy.next;
+            readback_data_var[ad_hi(12'h408)][4] = hwif_in.i2c.status.bus_active.next;
+            readback_data_var[ad_hi(12'h408)][5] = hwif_in.i2c.status.missed_ack.next;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h40c)) begin
+            readback_data_var[ad_hi(12'h40c)][7:0] = field_storage.i2c.tx.data.value;
+            readback_data_var[ad_hi(12'h40c)][8] = field_storage.i2c.tx.last.value;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h410)) begin
+            readback_data_var[ad_hi(12'h410)][0] = field_storage.i2c.tx_trigger.write.value;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h414)) begin
+            readback_data_var[ad_hi(12'h414)][7:0] = hwif_in.i2c.rx.data.next;
+            readback_data_var[ad_hi(12'h414)][8] = hwif_in.i2c.rx.last.next;
+            readback_data_var[ad_hi(12'h414)][31] = hwif_in.i2c.rx.valid.next;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h418)) begin
+            readback_data_var[ad_hi(12'h418)][15:0] = hwif_in.i2c.info.khz.next;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h500)) begin
+            readback_data_var[ad_hi(12'h500)][7:0] = field_storage.spi.ctrl.div.value;
+            readback_data_var[ad_hi(12'h500)][8] = field_storage.spi.ctrl.cs.value;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h504)) begin
+            readback_data_var[ad_hi(12'h504)][7:0] = field_storage.spi.tx.data.value;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h508)) begin
+            readback_data_var[ad_hi(12'h508)][0] = field_storage.spi.tx_trigger.write.value;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h50c)) begin
+            readback_data_var[ad_hi(12'h50c)][7:0] = hwif_in.spi.rx.data.next;
+            readback_data_var[ad_hi(12'h50c)][31] = hwif_in.spi.rx.busy.next;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h600)) begin
+            readback_data_var[ad_hi(12'h600)][7:0] = field_storage.sd.ctrl.div.value;
+            readback_data_var[ad_hi(12'h600)][8] = field_storage.sd.ctrl.cs.value;
+            readback_data_var[ad_hi(12'h600)][9] = field_storage.sd.ctrl.width4.value;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h604)) begin
+            readback_data_var[ad_hi(12'h604)][7:0] = field_storage.sd.tx.data.value;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h608)) begin
+            readback_data_var[ad_hi(12'h608)][0] = field_storage.sd.tx_trigger.write.value;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h60c)) begin
+            readback_data_var[ad_hi(12'h60c)][7:0] = hwif_in.sd.rx.data.next;
+            readback_data_var[ad_hi(12'h60c)][31] = hwif_in.sd.rx.busy.next;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h610)) begin
+            readback_data_var[ad_hi(12'h610)][0] = hwif_in.sd.status.busy.next;
+            readback_data_var[ad_hi(12'h610)][1] = hwif_in.sd.status.cmd_timeout.next;
+            readback_data_var[ad_hi(12'h610)][2] = hwif_in.sd.status.cmd_crc_err.next;
+            readback_data_var[ad_hi(12'h610)][3] = hwif_in.sd.status.data_timeout.next;
+            readback_data_var[ad_hi(12'h610)][4] = hwif_in.sd.status.data_crc_err.next;
+            readback_data_var[ad_hi(12'h610)][5] = hwif_in.sd.status.data_ready.next;
+            readback_data_var[ad_hi(12'h610)][8] = hwif_in.sd.status.dat0.next;
+            readback_data_var[ad_hi(12'h610)][31] = hwif_in.sd.status.sd_bus.next;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h614)) begin
+            readback_data_var[ad_hi(12'h614)][31:0] = field_storage.sd.arg.arg.value;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h618)) begin
+            readback_data_var[ad_hi(12'h618)][5:0] = field_storage.sd.cmd.index.value;
+            readback_data_var[ad_hi(12'h618)][9:8] = field_storage.sd.cmd.resp.value;
+            readback_data_var[ad_hi(12'h618)][10] = field_storage.sd.cmd.crc.value;
+            readback_data_var[ad_hi(12'h618)][11] = field_storage.sd.cmd.data.value;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h61c)) begin
+            readback_data_var[ad_hi(12'h61c)][0] = field_storage.sd.cmd_trigger.write.value;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h620)) begin
+            readback_data_var[ad_hi(12'h620)][31:0] = hwif_in.sd.resp0.bits.next;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h624)) begin
+            readback_data_var[ad_hi(12'h624)][31:0] = hwif_in.sd.resp1.bits.next;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h628)) begin
+            readback_data_var[ad_hi(12'h628)][31:0] = hwif_in.sd.resp2.bits.next;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h62c)) begin
+            readback_data_var[ad_hi(12'h62c)][31:0] = hwif_in.sd.resp3.bits.next;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h630)) begin
+            readback_data_var[ad_hi(12'h630)][31:0] = hwif_in.sd.data.data.next;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h700)) begin
+            readback_data_var[ad_hi(12'h700)][7:0] = field_storage.ws2812.rgb.blue.value;
+            readback_data_var[ad_hi(12'h700)][15:8] = field_storage.ws2812.rgb.green.value;
+            readback_data_var[ad_hi(12'h700)][23:16] = field_storage.ws2812.rgb.red.value;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h704)) begin
+            readback_data_var[ad_hi(12'h704)][0] = field_storage.ws2812.rgb_trigger.write.value;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h708)) begin
+            readback_data_var[ad_hi(12'h708)][0] = hwif_in.ws2812.status.busy.next;
+            readback_data_var[ad_hi(12'h708)][1] = hwif_in.ws2812.status.full.next;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h800)) begin
+            readback_data_var[ad_hi(12'h800)][15:0] = field_storage.i2s.data.right.value;
+            readback_data_var[ad_hi(12'h800)][31:16] = field_storage.i2s.data.left.value;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h804)) begin
+            readback_data_var[ad_hi(12'h804)][0] = field_storage.i2s.data_trigger.write.value;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h808)) begin
+            readback_data_var[ad_hi(12'h808)][8:0] = hwif_in.i2s.status.count.next;
+            readback_data_var[ad_hi(12'h808)][16] = hwif_in.i2s.status.full.next;
+            readback_data_var[ad_hi(12'h808)][17] = hwif_in.i2s.status.underrun.next;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h80c)) begin
+            readback_data_var[ad_hi(12'h80c)][0] = field_storage.i2s.ctrl.enable.value;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h810)) begin
+            readback_data_var[ad_hi(12'h810)][31:0] = hwif_in.i2s.rate.hz.next;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h900)) begin
+            readback_data_var[ad_hi(12'h900)][7:0] = field_storage.gamepad.ctrl.div.value;
+            readback_data_var[ad_hi(12'h900)][8] = field_storage.gamepad.ctrl.cs.value;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h904)) begin
+            readback_data_var[ad_hi(12'h904)][7:0] = field_storage.gamepad.tx.data.value;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h908)) begin
+            readback_data_var[ad_hi(12'h908)][0] = field_storage.gamepad.tx_trigger.write.value;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h90c)) begin
+            readback_data_var[ad_hi(12'h90c)][7:0] = hwif_in.gamepad.rx.data.next;
+            readback_data_var[ad_hi(12'h90c)][31] = hwif_in.gamepad.rx.busy.next;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'ha00)) begin
+            readback_data_var[ad_hi(12'ha00)][7:0] = field_storage.hspi.tx.data.value;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'ha04)) begin
+            readback_data_var[ad_hi(12'ha04)][0] = field_storage.hspi.tx_trigger.write.value;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'ha08)) begin
+            readback_data_var[ad_hi(12'ha08)][7:0] = hwif_in.hspi.rx.data.next;
+            readback_data_var[ad_hi(12'ha08)][31] = hwif_in.hspi.rx.valid.next;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'ha0c)) begin
+            readback_data_var[ad_hi(12'ha0c)][0] = hwif_in.hspi.status.tx_full.next;
+            readback_data_var[ad_hi(12'ha0c)][1] = hwif_in.hspi.status.tx_empty.next;
+            readback_data_var[ad_hi(12'ha0c)][2] = hwif_in.hspi.status.rx_oflow.next;
+            readback_data_var[ad_hi(12'ha0c)][3] = hwif_in.hspi.status.tx_uflow.next;
+            readback_data_var[ad_hi(12'ha0c)][4] = hwif_in.hspi.status.active.next;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'hb00)) begin
+            readback_data_var[ad_hi(12'hb00)][7:0] = hwif_in.video.info.cols.next;
+            readback_data_var[ad_hi(12'hb00)][15:8] = hwif_in.video.info.rows.next;
+            readback_data_var[ad_hi(12'hb00)][16] = hwif_in.video.info.hdmi.next;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'hb04)) begin
+            readback_data_var[ad_hi(12'hb04)][0] = field_storage.video.ctrl.enable.value;
+            readback_data_var[ad_hi(12'hb04)][1] = field_storage.video.ctrl.backlight.value;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'hb08)) begin
+            readback_data_var[ad_hi(12'hb08)][31:0] = hwif_in.video.frame.count.next;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'hb0c)) begin
+            readback_data_var[ad_hi(12'hb0c)][0] = hwif_in.video.status.hpd.next;
+        end
+        readback_data_rt_c = readback_data_var;
+    end
+
+    logic [31:0] readback_data_rt[32];
+    logic readback_done_rt;
+    logic readback_err_rt;
+    logic [11:0] readback_addr_rt;
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            for(int i=0; i<32; i++) readback_data_rt[i] <= '0;
+            readback_done_rt <= '0;
+            readback_err_rt <= '0;
+            readback_addr_rt <= '0;
+        end else begin
+            readback_data_rt <= readback_data_rt_c;
+            readback_err_rt <= decoded_err;
+            readback_done_rt <= decoded_req & ~decoded_req_is_wr;
+            readback_addr_rt <= rd_mux_addr;
+        end
+    end
+
+
+
+    // readback stage 2
+    always_comb begin
+        readback_data = readback_data_rt[readback_addr_rt[11:7]];
+        readback_done = readback_done_rt;
         readback_err = '0;
     end
 
-    assign cpuif_rd_ack = readback_done;
-    assign cpuif_rd_data = readback_data;
-    assign cpuif_rd_err = readback_err;
+    always_ff @(posedge clk) begin
+        if(rst) begin
+            cpuif_rd_ack <= '0;
+            cpuif_rd_data <= '0;
+            cpuif_rd_err <= '0;
+        end else begin
+            cpuif_rd_ack <= readback_done;
+            cpuif_rd_data <= readback_data;
+            cpuif_rd_err <= readback_err;
+        end
+    end
+
 endmodule

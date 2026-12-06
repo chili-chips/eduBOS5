@@ -4,30 +4,41 @@
 
 //==========================================================================
 // Description:
-//   eduSOC on the Sipeed Tang Nano 20K (GW2AR-18): the base system.
+//   eduSOC on the Sipeed Tang Nano 20K (GW2AR-18).
 //
 //     clk_rst_gen  27 MHz -> 108 MHz, the reset, strobe_54, tick_1us
 //     soc_cpu      eduBOS5 (RV32IM, Zicntr, 3-stage) and IMEM (16 KB)
 //     soc_ram      DMEM (4 KB): port A the CPU, port B the fabric
 //     soc_fabric   masters: the UART (first), the CPU;
-//                  slaves: DMEM, the CSR, the SDRAM
+//                  slaves: DMEM, the CSR, the video frame buffer, the SDRAM
 //     soc_csr      the registers (5.build/csr_build/csr.rdl)
 //     uart         the console, the IMEM loader, the bus master of a PC
 //     soc_sdram    the 8 MB SDRAM in the package
 //     gpio         LED0, LED1; buttons S1, S2, debounced
 //     rtc          seconds and nanoseconds
+//     i2c_master   I2C on the HDMI DDC lines: the monitor's EDID
+//     spi_master   the SPI flash (u_spi), the DS2 gamepad (u_gamepad)
+//     sd_card      microSD: SPI mode or the native 4-bit SD bus (SD_BUS)
+//     ws2812       the RGB LED
+//     i2s_audio    the MAX98357A amplifier and its speaker
+//     hspi         the link to the BL616
+//     video        HDMI 1280x720p60 or the 5" RGB LCD (VIDEO_OUT): text and
+//                  tiles from a frame buffer, on its own pixel clock
 //
-//   The pins are in 5.build/eduSOC.cst. The SDRAM ports keep the names
-//   Gowin gives the SDRAM inside the package (O_sdram_*, IO_sdram_dq).
-//   The planned peripherals (README.md) join as CSR clients and pins.
+//   The pins are in 5.build/eduSOC.cst (and eduSOC.video_*.cst, by
+//   VIDEO_OUT). The SDRAM ports keep the names Gowin gives the SDRAM
+//   inside the package (O_sdram_*, IO_sdram_dq).
 //==========================================================================
 
 module eduSOC_top
   import soc_pkg::*;
   import csr_pkg::*;
 #(
-    parameter int KEY_SAMPLE_US     = 5000,  // gpio: between two button samples
-    parameter int UART_TIMEOUT_LOG2 = 21     // uart: the bus-master timeout, 2**N us
+    parameter int KEY_SAMPLE_US     = 5000,            // gpio: between two button samples
+    parameter int UART_TIMEOUT_LOG2 = 21,              // uart: the bus-master timeout, 2**N us
+    parameter int I2C_KHZ           = 100,             // i2c_master: 100 or 400 kHz
+    parameter bit SD_BUS            = 1'b0,            // sd_card: 0 SPI mode, 1 the SD bus
+    parameter int VIDEO_OUT         = VIDEO_OUT_BUILD  // VIDEO_HDMI or VIDEO_LCD
 ) (
     input  logic        clk_27,         // 27 MHz oscillator
 
@@ -36,6 +47,46 @@ module eduSOC_top
 
     input  logic        uart_rx,        // from the BL616 USB-UART
     output logic        uart_tx,        // to the BL616 USB-UART
+
+    inout  wire         edid_scl,       // HDMI DDC (I2C), open drain
+    inout  wire         edid_sda,
+
+    output logic        flash_sck,      // the SPI flash (MSPI pins)
+    output logic        flash_cs_n,
+    output logic        flash_mosi,
+    input  logic        flash_miso,
+
+    output logic        sd_clk,         // microSD
+    inout  wire         sd_cmd,
+    inout  wire  [3:0]  sd_dat,
+
+    output logic        ws2812,         // the RGB LED's DIN
+
+    output logic        i2s_bclk,       // the MAX98357A amplifier
+    output logic        i2s_lrck,
+    output logic        i2s_din,
+    output logic        pa_en,
+
+    output logic        pad_clk,        // DS2 gamepad (on LED2-LED5's pins)
+    output logic        pad_att_n,
+    output logic        pad_cmd,
+    input  logic        pad_dat,
+
+    input  logic        hspi_sclk,      // the BL616 link
+    input  logic        hspi_csn,
+    input  logic        hspi_dir,
+    inout  wire         hspi_dat,
+
+    output logic [3:0]  vid_p,          // HDMI pairs, or LCD bits (video.sv)
+    output logic [3:0]  vid_n,
+    output logic [1:0]  lcd_r_lo,       // the LCD: R4, R3
+    output logic        lcd_g7,
+    output logic [4:0]  lcd_b,          // B7 to B3
+    output logic        lcd_de,
+    output logic        lcd_clk,
+    output logic        lcd_bl,
+    inout  wire         lcd_hs,         // HDMI: CEC
+    inout  wire         lcd_vs,         // HDMI: hot plug detect
 
     output logic        O_sdram_clk,
     output logic        O_sdram_cke,
@@ -86,6 +137,10 @@ module eduSOC_top
       .arst_n (srst_n),
       .clk    (clk)
   );
+  soc_if bus_video (
+      .arst_n (srst_n),
+      .clk    (clk)
+  );
   soc_if bus_sdram (
       .arst_n (srst_n),
       .clk    (clk)
@@ -118,6 +173,7 @@ module eduSOC_top
       .cpu   (bus_cpu),
       .dmem  (bus_dmem),
       .csr   (bus_csr),
+      .video (bus_video),
       .sdram (bus_sdram)
   );
 
@@ -128,7 +184,7 @@ module eduSOC_top
   );
 
   //--------------------------------------------------------
-  // peripherals
+  // the base peripherals
   //--------------------------------------------------------
   uart #(
       .TIMEOUT_LOG2 (UART_TIMEOUT_LOG2)
@@ -179,6 +235,117 @@ module eduSOC_top
       .ce           (strobe_54),
       .tick_1us     (tick_1us),
       .tick_cca15us (  /*LINT:OK*/)   // the SDRAM's own refresh tick: not used outside
+  );
+
+  //--------------------------------------------------------
+  // the peripherals of the board
+  //--------------------------------------------------------
+  i2c_master #(
+      .I2C_KHZ (I2C_KHZ)
+  ) u_i2c (
+      .arst_n   (srst_n),
+      .clk      (clk),
+      .from_csr (from_csr),
+      .to_csr   (to_csr.i2c),
+      .scl      (edid_scl),
+      .sda      (edid_sda)
+  );
+
+  // the SPI flash: mode 0, MSB first
+  spi_master u_spi (
+      .arst_n  (srst_n),
+      .clk     (clk),
+      .div     (from_csr.spi.ctrl.div.value),
+      .cs      (from_csr.spi.ctrl.cs.value),
+      .start   (from_csr.spi.tx_trigger.write.value),
+      .tx_data (from_csr.spi.tx.data.value),
+      .rx_data (to_csr.spi.rx.data.next),
+      .busy    (to_csr.spi.rx.busy.next),
+      .sck     (flash_sck),
+      .mosi    (flash_mosi),
+      .cs_n    (flash_cs_n),
+      .miso    (flash_miso)
+  );
+
+  sd_card #(
+      .SD_BUS (SD_BUS)
+  ) u_sd (
+      .arst_n   (srst_n),
+      .clk      (clk),
+      .from_csr (from_csr),
+      .to_csr   (to_csr.sd),
+      .sd_clk   (sd_clk),
+      .sd_cmd   (sd_cmd),
+      .sd_dat   (sd_dat)
+  );
+
+  ws2812 u_ws2812 (
+      .arst_n   (srst_n),
+      .clk      (clk),
+      .from_csr (from_csr),
+      .to_csr   (to_csr.ws2812),
+      .dout     (ws2812)
+  );
+
+  i2s_audio u_i2s (
+      .arst_n   (srst_n),
+      .clk      (clk),
+      .from_csr (from_csr),
+      .to_csr   (to_csr.i2s),
+      .bclk     (i2s_bclk),
+      .lrclk    (i2s_lrck),
+      .din      (i2s_din),
+      .pa_en    (pa_en)
+  );
+
+  // the DS2 gamepad: SPI mode 3, LSB first
+  spi_master #(
+      .CPOL      (1'b1),
+      .CPHA      (1'b1),
+      .LSB_FIRST (1'b1)
+  ) u_gamepad (
+      .arst_n  (srst_n),
+      .clk     (clk),
+      .div     (from_csr.gamepad.ctrl.div.value),
+      .cs      (from_csr.gamepad.ctrl.cs.value),
+      .start   (from_csr.gamepad.tx_trigger.write.value),
+      .tx_data (from_csr.gamepad.tx.data.value),
+      .rx_data (to_csr.gamepad.rx.data.next),
+      .busy    (to_csr.gamepad.rx.busy.next),
+      .sck     (pad_clk),
+      .mosi    (pad_cmd),
+      .cs_n    (pad_att_n),
+      .miso    (pad_dat)
+  );
+
+  hspi u_hspi (
+      .arst_n   (srst_n),
+      .clk      (clk),
+      .from_csr (from_csr),
+      .to_csr   (to_csr.hspi),
+      .sclk     (hspi_sclk),
+      .csn      (hspi_csn),
+      .dir      (hspi_dir),
+      .dat      (hspi_dat)
+  );
+
+  video #(
+      .VIDEO_OUT (VIDEO_OUT)
+  ) u_video (
+      .clk_27   (clk_27),
+      .bus      (bus_video),
+      .from_csr (from_csr),
+      .to_csr   (to_csr.video),
+      .vid_p    (vid_p),
+      .vid_n    (vid_n),
+      .lcd_r_lo (lcd_r_lo),
+      .lcd_g7   (lcd_g7),
+      .lcd_b    (lcd_b),
+      .lcd_de   (lcd_de),
+      .lcd_clk  (lcd_clk),
+      .lcd_bl   (lcd_bl),
+      .lcd_hs   (lcd_hs),
+      .lcd_vs   (lcd_vs)
   );
 
 endmodule : eduSOC_top

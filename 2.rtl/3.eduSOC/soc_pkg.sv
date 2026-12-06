@@ -12,12 +12,16 @@
 //     0x0000_0000  IMEM   code and constants; the CPU's own port
 //     0x1000_0000  DMEM   data; the CPU direct (port A), the fabric (port B)
 //     0x2000_0000  CSR    control and status registers (csr.rdl)
-//     0x3000_0000  video  frame buffer: reserved for a later phase
+//     0x3000_0000  video  frame buffer: cells, and at 0x3001_0000 glyphs
 //     0x4000_0000  SDRAM  8 MB
 //   Any other address: the fabric answers at once, with UNMAPPED_RDAT.
 //   Inside a page only the low address bits count: IMEM repeats every
 //   IMEM_BYTES, DMEM every DMEM_BYTES, the SDRAM every 8 MB; the CSR block
 //   answers 0 above its registers (soc_csr).
+//
+//   The build's video output: VIDEO_OUT_BUILD, HDMI by default. make
+//   hw_all VIDEO_OUT=LCD builds a copy of this file with VIDEO_LCD
+//   (5.build/Makefile); a bench or the lint set eduSOC_top's VIDEO_OUT.
 //==========================================================================
 
 package soc_pkg;
@@ -55,21 +59,28 @@ package soc_pkg;
   //--------------------------------------
   // Memories: block RAM (GW2AR-18: 46 x 2 KB). Multiples of 2 KB
   //--------------------------------------
-  localparam int              IMEM_BYTES    = 16 * 1024;
-  localparam int              DMEM_BYTES    = 4 * 1024;
-  localparam int              IMEM_WORDS    = IMEM_BYTES / SOC_BYTES;
-  localparam int              DMEM_WORDS    = DMEM_BYTES / SOC_BYTES;
+  localparam int              IMEM_BYTES      = 16 * 1024;
+  localparam int              DMEM_BYTES      = 4 * 1024;
+  localparam int              IMEM_WORDS      = IMEM_BYTES / SOC_BYTES;
+  localparam int              DMEM_WORDS      = DMEM_BYTES / SOC_BYTES;
 
   //--------------------------------------
   // Address map
   //--------------------------------------
-  localparam logic      [3:0] IMEM_PAGE     = 4'h0;
-  localparam logic      [3:0] DMEM_PAGE     = 4'h1;
-  localparam logic      [3:0] CSR_PAGE      = 4'h2;
-  // 4'h3: the video frame buffer, reserved (the fabric answers UNMAPPED_RDAT)
-  localparam logic      [3:0] SDRAM_PAGE    = 4'h4;
+  localparam logic      [3:0] IMEM_PAGE       = 4'h0;
+  localparam logic      [3:0] DMEM_PAGE       = 4'h1;
+  localparam logic      [3:0] CSR_PAGE        = 4'h2;
+  localparam logic      [3:0] VIDEO_PAGE      = 4'h3;
+  localparam logic      [3:0] SDRAM_PAGE      = 4'h4;
 
-  localparam soc_data_t       UNMAPPED_RDAT = 32'hDEAD_BEEF;
+  localparam soc_data_t       UNMAPPED_RDAT   = 32'hDEAD_BEEF;
+
+  //--------------------------------------
+  // Video: HDMI or the RGB LCD, one per build (they share pins 33-40)
+  //--------------------------------------
+  localparam int              VIDEO_LCD       = 0;                       // 800x480 RGB565
+  localparam int              VIDEO_HDMI      = 1;                       // 1280x720p60
+  localparam int              VIDEO_OUT_BUILD = VIDEO_HDMI;
 
   // verilator lint_off UNUSEDSIGNAL
   function automatic logic is_page(soc_addr_t addr, logic [3:0] page);

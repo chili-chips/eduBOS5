@@ -44,10 +44,3 @@ path = ["1.labs/6.CPU123/LAB_12--Verification/2.sw/riscv-tests/**", "1.labs/6.CP
 precedence = "override"
 SPDX-FileCopyrightText = "2012-2015 The Regents of the University of California (Regents)"
 SPDX-License-Identifier = "BSD-3-Clause"
-
-# Alex Forencich's I2C master (verilog-i2c), under its own MIT notice
-[[annotations]]
-path = ["2.rtl/1.lib/i2c/i2c_master_core.v"]
-precedence = "override"
-SPDX-FileCopyrightText = "2015-2017 Alex Forencich"
-SPDX-License-Identifier = "MIT"

@@ -16,7 +16,7 @@
 # Variables, passed on to the scripts when set:
 #   SEED   1 to 2147483647, or off: the random start values of the registers
 #          (Verilator) and the random stimulus; default a random one, printed
-#   SIMS   the simulators: "verilator icarus janushdl" (default: each on PATH)
+#   SIMS   the simulators: "verilator janushdl icarus" (default: each on PATH; Verilator the primary)
 #   RISCV_FORMAL  a riscv-formal clone, for make regression
 
 SHELL := /bin/bash
