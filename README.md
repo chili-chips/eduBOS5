@@ -18,8 +18,9 @@
 # eduBOS5
 
 <div align="center">
-  <img alt="eduBOS5 logo" height="180" src="0.doc/artwork/eduBOS5.logo.png">
-  <img alt="eduSOC logo" height="180" src="0.doc/artwork/eduSOC.logo.png">
+  <img alt="eduBOS5 logo" width="20%" src="0.doc/artwork/eduBOS5.logo.png">
+  <img alt="eduSOC logo" width="17%" src="0.doc/artwork/eduSOC.logo.png">
+  <img alt="ETFPGA logo" width="22%" src="0.doc/artwork/ETFPGA.logo.png">
 </div>
 
 **eduBOS5 is a small RISC-V CPU (RV32I, optional M and Zicntr) in plain SystemVerilog, made for teaching and for FPGA SoCs.** It runs on any FPGA: no vendor primitive is needed. It is the default CPU of [openPCIE](https://github.com/chili-chips/openPCIE) and [wireguard-fpga](https://github.com/chili-chips/wireguard-fpga), and runs in [openCologne-PCIE](https://github.com/chili-chips/openCologne-PCIE).
@@ -73,21 +74,52 @@ The core in depth (options, cycles per instruction, halt, RV32M, multicycle path
 
 ### Labs
 
+The labs, in order ([`1.labs`](1.labs)):
+
+| Labs | Topic |
+|---|---|
+| [0. GPIO-LED-PushButton](1.labs/0.GPIO-LED-PushButton/README.md) | planned: LED patterns from shift registers and FSMs (moving one, moving zero, thermometer, Bang); synchronizing and debouncing the buttons |
+| [1. poor-student-RTC](1.labs/1.poor-student-RTC/README.md) | eduSOC's real-time clock: counters and carry, registers wider than the bus; an FSM reads it |
+| [2. HDMI123](1.labs/2.HDMI123/README.md) | video on HDMI: test pattern, video modes, a small game in six steps |
+| [3. fake-frame-buffer](1.labs/3.fake-frame-buffer/README.md) | a light frame buffer: 40x30 tiles, 16 characters, RAM latency; a HW FSM draws |
+| [4. wall-clock](1.labs/4.wall-clock/README.md) | planned: a big clock in mega-characters, the time from the RTC |
+| [5. debug-bringup](1.labs/5.debug-bringup/README.md) | planned: seeing inside the running chip: fCAPZ logic analyzer, virtual I/O, bring-up order |
+| [6. CPU123](#cpu123) | the CPU, step by step (below) |
+| [7. UART](1.labs/7.UART/README.md) | planned: the serial port, one bit at a time, no clock wire |
+| [8. TetriSaraj-Bare](1.labs/8.TetriSaraj-Bare/README.md) | planned: the TetriSaraj game on eduSOC, bare metal |
+| [9. TetriSaraj-RTOS](1.labs/9.TetriSaraj-RTOS/README.md) | planned: the same game on FreeRTOS |
+| [10. SPI_master](1.labs/10.SPI_master/README.md) | planned: SPI, to the SPI flash that holds the bitstream |
+| [11. I2C_master](1.labs/11.I2C_master/README.md) | planned: I2C, the monitor's EDID over the HDMI DDC lines |
+| [12. SDcard_master](1.labs/12.SDcard_master/README.md) | planned: files from a microSD card |
+| [13. I2S_master](1.labs/13.I2S_master/README.md) | planned: I2S audio to the on-board amplifier |
+| [14. DSP-sounds](1.labs/14.DSP-sounds/README.md) | planned: synthesizer blocks: oscillator, waveforms, envelope, mixer, filter |
+| [15. soundblaster](1.labs/15.soundblaster/README.md) | planned: the Sound Blaster: OPL3 FM music plus sampled sound, checked against Nuked-OPL3, heard in simulation |
+| [16. SDRAM](1.labs/16.SDRAM/README.md) | planned: 64 Mbit beside the FPGA: rows, banks, latency, refresh; the memory hierarchy |
+| [17. sprites](1.labs/17.sprites/README.md) | planned: sprites, mega-characters on steroids: any pixel, transparency, priority, collisions |
+| [18. TetriSaraj-Full](1.labs/18.TetriSaraj-Full/README.md) | planned: the full game: tiles, sprites, FM music and effects |
+
+#### CPU123
+
+The tools setup and the first blinkers (labs 0 to 2) are now part of [0. GPIO-LED-PushButton](1.labs/0.GPIO-LED-PushButton/README.md).
+
 | Lab | Topic |
 |---|---|
-| [0](1.labs/LAB_0---IntroToolsSetup) | tools setup: Gowin EDA, Verilator, Docker |
-| [1](1.labs/LAB_1---My1stCrudeVerilogBlinker) | a first Verilog blinker |
-| [2](1.labs/LAB_2---BlinkerBuster) | blinker buster |
-| [3](1.labs/LAB_3---MemoryPreloadedPatterns) | memory with preloaded patterns, PLL |
-| [4](1.labs/LAB_4---InstructionDecoder) | instruction decoder |
-| [5](1.labs/LAB_5---RegBank&Pipeline) | register bank and pipeline |
-| [6](1.labs/LAB_6---ALU) | ALU |
-| [7](1.labs/LAB_7---JUMP&BRANCH) | jumps and branches |
-| [8](1.labs/LAB_8---LUI&AUIPC&TimingAnalysis) | LUI, AUIPC, timing analysis |
-| [9](1.labs/LAB_9---SOC&Memory) | SoC and memory |
-| [10](1.labs/LAB_10---LOAD&STOREunaligned) | loads and stores, unaligned ([older version](1.labs/LAB_10---LOAD&STOREold)) |
-| [11](1.labs/LAB_11--SizeOptimization&Compiling) | size optimization, compiling C |
-| [12](1.labs/LAB_12--Verification) | verification with riscv-tests |
+| [3](1.labs/6.CPU123/LAB_3---MemoryPreloadedPatterns) | memory with preloaded patterns, PLL |
+| [4](1.labs/6.CPU123/LAB_4---InstructionDecoder) | instruction decoder |
+| [5](1.labs/6.CPU123/LAB_5---RegBank&Pipeline) | register bank and pipeline |
+| [6](1.labs/6.CPU123/LAB_6---ALU) | ALU |
+| [7](1.labs/6.CPU123/LAB_7---JUMP&BRANCH) | jumps and branches |
+| [8](1.labs/6.CPU123/LAB_8---LUI&AUIPC&TimingAnalysis) | LUI, AUIPC, timing analysis |
+| [9](1.labs/6.CPU123/LAB_9---SOC&Memory) | SoC and memory |
+| [10](1.labs/6.CPU123/LAB_10---LOAD&STOREunaligned) | loads and stores, unaligned ([older version](1.labs/6.CPU123/LAB_10---LOAD&STOREold)) |
+| [11](1.labs/6.CPU123/LAB_11--SizeOptimization&Compiling) | size optimization, compiling C |
+| [12](1.labs/6.CPU123/LAB_12--Verification) | verification with riscv-tests |
+| [13](1.labs/6.CPU123/LAB_13---ISS/README.md) | planned: the ISS: the CPU as a C program, a golden reference for the RTL |
+| [14](1.labs/6.CPU123/LAB_14---VProc/README.md) | planned: VProc: C code driving the RTL's bus; with the ISS, firmware against real peripherals |
+| [15](1.labs/6.CPU123/LAB_15---CSRs&Traps/README.md) | planned: CSRs and traps (Zicsr, `mtvec`, `mepc`, `mcause`, `mret`; `ecall` as a trap) |
+| [16](1.labs/6.CPU123/LAB_16---Interrupts/README.md) | planned: interrupts (`mstatus`, `mie`, `mip`; an external line) |
+| [17](1.labs/6.CPU123/LAB_17---Timer/README.md) | planned: the timer (`mtime`, `mtimecmp` on the RTC), a tick |
+| [18](1.labs/6.CPU123/LAB_18---ContextSwitch/README.md) | planned: a context switch: two tasks on one CPU, the step to FreeRTOS |
 
 Each lab: `0.doc` (the lab notes), `1.gowin` (Gowin EDA project, constraints, RTL), `2.sim` (Verilator bench, `run-sim.sh`).
 
@@ -216,6 +248,32 @@ eduBOS5 is made with, and checked by, open-source and free tools. Thanks to thei
 - **Lint:** Verilator, Yosys + slang, Verible, LintCrux (Ferrite Engineering) with svlint
 - **Formal:** Yosys, ABC, SymbiYosys, riscv-formal, Z3
 - **On-chip debug:** fpgacapZero (fCAPZ), planned for eduSOC
+
+# Community Outreach
+
+### Maker Faire Sarajevo
+
+We bring FPGAs, RISC-V and these labs to [Maker Faire Sarajevo](https://sarajevo.makerfaire.com): a stand where visitors try the boards, and a talk, *Računar baš po mojoj mjeri* (a computer made just to my measure): RISC-V, FPGA, Verilog, C.
+
+<div align="center">
+  <img width="38%" alt="The Chili.CHIPS stand at Maker Faire Sarajevo" src="0.doc/images/MakerFaire-Sarajevo.2.web.jpg">
+  <img width="34%" alt="Tang Nano boards, speakers and flyers on the stand" src="0.doc/images/MakerFaire-Sarajevo.1.png">
+</div>
+
+## Acknowledgments
+
+Thank you to everyone who helped eduBOS5 and its labs come to life: those who teach with them, learn with them and try them out, the communities that gave them a stage, the makers of the chips and boards they run on, and the developers of every open-source tool they are made with.
+
+<div align="center">
+  <a href="https://www.etf.unsa.ba"><img width="22%" alt="UNSA-ETF logo" src="0.doc/artwork/UNSA-ETF.logo.png"></a>
+  <a href="https://sarajevo.makerfaire.com"><img width="40%" alt="Maker Faire Sarajevo logo" src="0.doc/artwork/MakerFaire-Sarajevo.logo.png"></a>
+</div>
+
+<div align="center">
+  <a href="https://www.gowinsemi.com"><img width="16%" alt="Gowin logo" src="0.doc/artwork/GoWin.logo.png"></a>
+  <a href="https://sipeed.com"><img width="18%" alt="Sipeed logo" src="0.doc/artwork/Sipeed.logo.png"></a>
+  <a href="https://www.seeedstudio.com"><img width="18%" alt="Seeed Studio logo" src="0.doc/artwork/seed-studio.logo.png"></a>
+</div>
 
 ## References
 

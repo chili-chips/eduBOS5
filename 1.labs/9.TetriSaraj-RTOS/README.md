@@ -1,0 +1,42 @@
+[Back to **eduBOS5**](../../README.md)
+
+# TetriSaraj on an RTOS (planned)
+
+The game of [8.TetriSaraj-Bare](../8.TetriSaraj-Bare), ported to [FreeRTOS](https://www.freertos.org). Same hardware, same game. What changes is how you think about the program.
+
+## From bare metal to an RTOS
+
+| | Bare metal (lab 8) | RTOS (this lab) |
+|---|---|---|
+| structure | one `for (;;)` loop does everything, in turn | tasks, each with one job and its own loop |
+| who decides what runs | your loop's order | the scheduler, by priority |
+| waiting | busy-wait: `delay_us()`, polling a flag | block: `vTaskDelay()`, wait on a queue; the CPU runs something else |
+| timing | "fast enough" if the loop is short | a period per task, its worst case you can analyse |
+| sharing data | global variables | queues, notifications; a mutex where data must be shared |
+| an event | checked when the loop gets there | wakes the task waiting for it |
+| memory | one stack | a stack per task: size each one |
+| new bugs | a long branch slows everything | race conditions, priority inversion, a stack too small, deadlock |
+
+The mindset: stop asking "what does my loop do next?" and ask "who waits for what, and how soon must they answer?"
+
+## TetriSaraj as tasks (a first cut)
+
+| Task | Job | Wakes on |
+|---|---|---|
+| input | read the buttons (or gamepad), debounce | a 10 ms period |
+| game | move and drop the piece, clear rows, score | an input event or the drop timer |
+| render | write the changes into the [frame buffer](../3.fake-frame-buffer) | a message from the game task, or the frame's end |
+| sound (optional) | effects on the I2S amplifier | a message from the game task |
+
+## What the hardware needs
+
+FreeRTOS's RISC-V port needs traps (`ecall` for a task to yield) and a timer interrupt for its tick: both come from the last labs of [6.CPU123](../../README.md#cpu123): 15 (CSRs and traps), 16 (interrupts), 17 (the timer), 18 (a context switch). Plus RAM for the task stacks and the kernel: a few KB more in DMEM, or the SDRAM.
+
+## References
+
+- [Analysis of Performance and Verification of RTOS on RISC-V](https://github.com/delaidam/Thesis-RTOS-Analysis): a bachelor's thesis, FreeRTOS on RISC-V (QEMU, PicoRV32, Tang Nano 9K); latency, WCET and jitter measured, scripts to analyse them.
+- [FreeRTOS RISC-V port](https://github.com/FreeRTOS/FreeRTOS-Kernel/tree/main/portable/GCC/RISC-V): the kernel's port, its trap handler and tick.
+- [openXC7-TetriSaraj](https://github.com/chili-chips/openXC7-TetriSaraj): the original game.
+
+-----------
+#### End-of-Document
