@@ -1,0 +1,89 @@
+// SPDX-FileCopyrightText: 2026 Chili.CHIPS
+//
+// SPDX-License-Identifier: BSD-3-Clause
+
+//==========================================================================
+// eduSOC pins on the Sipeed Tang Nano 20K (GW2AR-LV18QN88C8/I7): the base
+// system. The planned peripherals add theirs (README.md: HDMI or the RGB
+// LCD, I2C on the HDMI DDC lines, microSD, WS2812, I2S, gamepad, HSPI).
+//==========================================================================
+
+// 27 MHz oscillator
+IO_LOC  "clk_27" 4;
+IO_PORT "clk_27" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+
+// buttons S1, S2: high while pressed
+IO_LOC  "btn[0]" 88;
+IO_PORT "btn[0]" IO_TYPE=LVCMOS33 PULL_MODE=DOWN;
+IO_LOC  "btn[1]" 87;
+IO_PORT "btn[1]" IO_TYPE=LVCMOS33 PULL_MODE=DOWN;
+
+// LED0, LED1: low lights
+IO_LOC  "led_n[0]" 15;
+IO_PORT "led_n[0]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+IO_LOC  "led_n[1]" 16;
+IO_PORT "led_n[1]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+
+// UART to the BL616 (USB-UART)
+IO_LOC  "uart_rx" 70;
+IO_PORT "uart_rx" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC  "uart_tx" 69;
+IO_PORT "uart_tx" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+
+// SDRAM inside the GW2AR-18 package: Gowin places these by their names
+// (O_sdram_*, IO_sdram_dq), no IO_LOC
+IO_PORT "O_sdram_clk"   IO_TYPE=LVCMOS33;
+IO_PORT "O_sdram_cke"   IO_TYPE=LVCMOS33;
+IO_PORT "O_sdram_cs_n"  IO_TYPE=LVCMOS33;
+IO_PORT "O_sdram_ras_n" IO_TYPE=LVCMOS33;
+IO_PORT "O_sdram_cas_n" IO_TYPE=LVCMOS33;
+IO_PORT "O_sdram_wen_n" IO_TYPE=LVCMOS33;
+IO_PORT "O_sdram_ba[0]" IO_TYPE=LVCMOS33;
+IO_PORT "O_sdram_ba[1]" IO_TYPE=LVCMOS33;
+IO_PORT "O_sdram_addr[0]"  IO_TYPE=LVCMOS33;
+IO_PORT "O_sdram_addr[1]"  IO_TYPE=LVCMOS33;
+IO_PORT "O_sdram_addr[2]"  IO_TYPE=LVCMOS33;
+IO_PORT "O_sdram_addr[3]"  IO_TYPE=LVCMOS33;
+IO_PORT "O_sdram_addr[4]"  IO_TYPE=LVCMOS33;
+IO_PORT "O_sdram_addr[5]"  IO_TYPE=LVCMOS33;
+IO_PORT "O_sdram_addr[6]"  IO_TYPE=LVCMOS33;
+IO_PORT "O_sdram_addr[7]"  IO_TYPE=LVCMOS33;
+IO_PORT "O_sdram_addr[8]"  IO_TYPE=LVCMOS33;
+IO_PORT "O_sdram_addr[9]"  IO_TYPE=LVCMOS33;
+IO_PORT "O_sdram_addr[10]" IO_TYPE=LVCMOS33;
+IO_PORT "O_sdram_dqm[0]" IO_TYPE=LVCMOS33;
+IO_PORT "O_sdram_dqm[1]" IO_TYPE=LVCMOS33;
+IO_PORT "O_sdram_dqm[2]" IO_TYPE=LVCMOS33;
+IO_PORT "O_sdram_dqm[3]" IO_TYPE=LVCMOS33;
+IO_PORT "IO_sdram_dq[0]"  IO_TYPE=LVCMOS33;
+IO_PORT "IO_sdram_dq[1]"  IO_TYPE=LVCMOS33;
+IO_PORT "IO_sdram_dq[2]"  IO_TYPE=LVCMOS33;
+IO_PORT "IO_sdram_dq[3]"  IO_TYPE=LVCMOS33;
+IO_PORT "IO_sdram_dq[4]"  IO_TYPE=LVCMOS33;
+IO_PORT "IO_sdram_dq[5]"  IO_TYPE=LVCMOS33;
+IO_PORT "IO_sdram_dq[6]"  IO_TYPE=LVCMOS33;
+IO_PORT "IO_sdram_dq[7]"  IO_TYPE=LVCMOS33;
+IO_PORT "IO_sdram_dq[8]"  IO_TYPE=LVCMOS33;
+IO_PORT "IO_sdram_dq[9]"  IO_TYPE=LVCMOS33;
+IO_PORT "IO_sdram_dq[10]" IO_TYPE=LVCMOS33;
+IO_PORT "IO_sdram_dq[11]" IO_TYPE=LVCMOS33;
+IO_PORT "IO_sdram_dq[12]" IO_TYPE=LVCMOS33;
+IO_PORT "IO_sdram_dq[13]" IO_TYPE=LVCMOS33;
+IO_PORT "IO_sdram_dq[14]" IO_TYPE=LVCMOS33;
+IO_PORT "IO_sdram_dq[15]" IO_TYPE=LVCMOS33;
+IO_PORT "IO_sdram_dq[16]" IO_TYPE=LVCMOS33;
+IO_PORT "IO_sdram_dq[17]" IO_TYPE=LVCMOS33;
+IO_PORT "IO_sdram_dq[18]" IO_TYPE=LVCMOS33;
+IO_PORT "IO_sdram_dq[19]" IO_TYPE=LVCMOS33;
+IO_PORT "IO_sdram_dq[20]" IO_TYPE=LVCMOS33;
+IO_PORT "IO_sdram_dq[21]" IO_TYPE=LVCMOS33;
+IO_PORT "IO_sdram_dq[22]" IO_TYPE=LVCMOS33;
+IO_PORT "IO_sdram_dq[23]" IO_TYPE=LVCMOS33;
+IO_PORT "IO_sdram_dq[24]" IO_TYPE=LVCMOS33;
+IO_PORT "IO_sdram_dq[25]" IO_TYPE=LVCMOS33;
+IO_PORT "IO_sdram_dq[26]" IO_TYPE=LVCMOS33;
+IO_PORT "IO_sdram_dq[27]" IO_TYPE=LVCMOS33;
+IO_PORT "IO_sdram_dq[28]" IO_TYPE=LVCMOS33;
+IO_PORT "IO_sdram_dq[29]" IO_TYPE=LVCMOS33;
+IO_PORT "IO_sdram_dq[30]" IO_TYPE=LVCMOS33;
+IO_PORT "IO_sdram_dq[31]" IO_TYPE=LVCMOS33;

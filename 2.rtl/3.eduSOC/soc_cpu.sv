@@ -1,0 +1,200 @@
+// SPDX-FileCopyrightText: 2026 Chili.CHIPS
+//
+// SPDX-License-Identifier: BSD-3-Clause
+
+//==========================================================================
+// Description:
+//   The CPU of eduSOC: eduBOS5 (RV32IM, Zicntr, 3-stage) with its program
+//   memory (IMEM). eduBOS5 is Harvard: it fetches on IMEM port A, which
+//   answers in one clock. Its loads and stores go by address (soc_pkg):
+//    - IMEM space: loads from IMEM port B (constants, the .data image);
+//      stores are dropped (IMEM is written by the UART loader only)
+//    - DMEM space: DMEM port A (soc_ram), direct, past the fabric
+//    - the rest: the fabric (CSR, SDRAM, ...), which answers every address
+//
+//   The UART loader writes IMEM (imem_wr) while it holds the CPU in reset
+//   (cpu_rst_n low); the CPU starts at address 0 when it lets go.
+//
+//   eduBOS5 options: the 3-stage pipeline (EN_WAIT4REGS: 108 MHz on the
+//   GW2AR-18; the 2-stage does not make it), RV32M with one 33x33 multiply
+//   (a Gowin DSP), the Zicntr counters, stores that wait for their rdy (the
+//   fabric takes several clocks). Firmware: -march=rv32im_zicsr_zicntr. Any
+//   other SYSTEM instruction halts the core (halted): it stops for good,
+//   until the next reset.
+//==========================================================================
+
+module soc_cpu
+  import soc_pkg::*;
+#(
+    parameter int NUM_WORDS_IMEM = IMEM_WORDS
+) (
+    soc_if.MST       bus,        // the fabric
+    soc_if.MST       dmem,       // DMEM port A
+    input  imem_wr_t imem_wr,    // the UART loader's IMEM writes
+    input  logic     cpu_rst_n,  // 0: the UART loader holds the CPU in reset
+    output logic     halted      // the core stopped (a SYSTEM instruction)
+);
+
+  //--------------------------------------------------------
+  // the core's ports
+  //--------------------------------------------------------
+  soc_addr_t        imem_addr;
+  soc_data_t        imem_rdat;
+  logic      [31:0] dmem_addr;
+  soc_we_t          dmem_we;
+  soc_data_t        dmem_wdat;
+  soc_data_t        dmem_rdat;
+  logic             dmem_vld;
+  logic             dmem_rdy;
+  logic             cpu_arst_n;  // the core's reset
+  logic      [ 1:0] NC_dmem_addr;  // the byte offset: dmem_we has it
+
+  assign NC_dmem_addr = dmem_addr[1:0];
+
+  //--------------------------------------------------------
+  // data accesses, by address
+  //--------------------------------------------------------
+  logic is_imem, is_dmem;
+  logic imem_load, imem_store;
+  logic      imem_load_rdy;  // IMEM port B answers a clock after the load
+  soc_data_t imem_load_rdat;
+
+  assign is_imem    = is_page(dmem_addr[31:2], IMEM_PAGE);
+  assign is_dmem    = is_page(dmem_addr[31:2], DMEM_PAGE);
+  assign imem_load  = dmem_vld & is_imem & ~(|dmem_we);
+  assign imem_store = dmem_vld & is_imem & (|dmem_we);  // dropped
+
+  assign dmem.vld   = dmem_vld & is_dmem;
+  assign dmem.addr  = dmem_addr[31:2];
+  assign dmem.we    = dmem_we;
+  assign dmem.wdat  = dmem_wdat;
+
+  assign bus.vld    = dmem_vld & ~is_imem & ~is_dmem;
+  assign bus.addr   = dmem_addr[31:2];
+  assign bus.we     = dmem_we;
+  assign bus.wdat   = dmem_wdat;
+
+  // the core holds a request until its rdy: a rdy counts only with it. The
+  // address flops (the core's) hold through a load and pick its data
+  assign dmem_rdy   = imem_load_rdy | imem_store | (dmem.rdy & dmem.vld) | (bus.rdy & bus.vld);
+  assign dmem_rdat  = is_imem ? imem_load_rdat : is_dmem ? dmem.rdat : bus.rdat;
+
+  always_ff @(negedge bus.arst_n or posedge bus.clk) begin : _imem_load
+    if (bus.arst_n == 1'b0) begin
+      imem_load_rdy <= 1'b0;
+    end
+    else begin
+      imem_load_rdy <= imem_load & ~imem_load_rdy;
+    end
+  end : _imem_load
+
+  //--------------------------------------------------------
+  // the core's reset: the SoC reset, or the UART loader. A flop, not an
+  // AND: logic on an asynchronous clear can glitch. It asserts at once with
+  // the SoC reset, a clock after the loader's; it releases on the clock
+  //--------------------------------------------------------
+  always_ff @(negedge bus.arst_n or posedge bus.clk) begin : _cpu_rst
+    if (bus.arst_n == 1'b0) begin
+      cpu_arst_n <= 1'b0;
+    end
+    else begin
+      cpu_arst_n <= cpu_rst_n;
+    end
+  end : _cpu_rst
+
+  //--------------------------------------------------------
+  // eduBOS5
+  //--------------------------------------------------------
+`ifdef RISCV_FORMAL
+  // RVFI: for a bench that watches the core; not used here
+  logic NC_rvfi_valid, NC_rvfi_trap, NC_rvfi_halt, NC_rvfi_intr;
+  logic [63:0] NC_rvfi_order;
+  logic [31:0] NC_rvfi_insn, NC_rvfi_rs1_rdata, NC_rvfi_rs2_rdata, NC_rvfi_rd_wdata;
+  logic [31:0] NC_rvfi_pc_rdata, NC_rvfi_pc_wdata, NC_rvfi_mem_addr;
+  logic [31:0] NC_rvfi_mem_rdata, NC_rvfi_mem_wdata;
+  logic [4:0] NC_rvfi_rs1_addr, NC_rvfi_rs2_addr, NC_rvfi_rd_addr;
+  logic [3:0] NC_rvfi_mem_rmask, NC_rvfi_mem_wmask;
+  logic [1:0] NC_rvfi_mode, NC_rvfi_ixl;
+`endif
+
+  edubos5 #(
+      .EN_WAIT4REGS    (1),     // 3-stage: makes 108 MHz
+      .TARGET_IS_ASIC  (1'b0),  // x0 = 0 from the register file RAM's initial value
+      .STORE_WAITS_RDY (1'b1),  // the fabric takes several clocks
+      .EN_COUNTERS     (1'b1),  // Zicntr: rdcycle, rdtime, rdinstret
+      .USE_HW_MUL      (1'b1),  // RV32M
+      .USE_DSP48E1     (1'b0),  // AMD only
+      .MUL_33X33       (1'b1),  // one 33x33 multiply: a Gowin MULT36X36
+      .RF_SYNC_READ    (1'b0)   // Gowin has LUT RAM
+  ) u_cpu (
+      .clk           (bus.clk),
+      .arst_n        (cpu_arst_n),
+`ifdef RISCV_FORMAL
+      .rvfi_valid     (NC_rvfi_valid),
+      .rvfi_order     (NC_rvfi_order),
+      .rvfi_insn      (NC_rvfi_insn),
+      .rvfi_trap      (NC_rvfi_trap),
+      .rvfi_halt      (NC_rvfi_halt),
+      .rvfi_intr      (NC_rvfi_intr),
+      .rvfi_mode      (NC_rvfi_mode),
+      .rvfi_ixl       (NC_rvfi_ixl),
+      .rvfi_rs1_addr  (NC_rvfi_rs1_addr),
+      .rvfi_rs2_addr  (NC_rvfi_rs2_addr),
+      .rvfi_rs1_rdata (NC_rvfi_rs1_rdata),
+      .rvfi_rs2_rdata (NC_rvfi_rs2_rdata),
+      .rvfi_rd_addr   (NC_rvfi_rd_addr),
+      .rvfi_rd_wdata  (NC_rvfi_rd_wdata),
+      .rvfi_pc_rdata  (NC_rvfi_pc_rdata),
+      .rvfi_pc_wdata  (NC_rvfi_pc_wdata),
+      .rvfi_mem_addr  (NC_rvfi_mem_addr),
+      .rvfi_mem_rmask (NC_rvfi_mem_rmask),
+      .rvfi_mem_wmask (NC_rvfi_mem_wmask),
+      .rvfi_mem_rdata (NC_rvfi_mem_rdata),
+      .rvfi_mem_wdata (NC_rvfi_mem_wdata),
+`endif
+
+      .imem_addr (imem_addr),
+      .imem_rdat (imem_rdat),
+      .imem_rdy  (1'b1),          // IMEM answers in one clock
+      .imem_vld  (  /*LINT:OK*/), // IMEM reads every clock but while halted
+
+      .dmem_addr   (dmem_addr),
+      .dmem_we     (dmem_we),
+      .dmem_strobe (  /*LINT:OK*/),  // dmem_vld is the request
+      .dmem_wdat   (dmem_wdat),
+      .dmem_rdat   (dmem_rdat),
+      .dmem_rdy    (dmem_rdy),
+      .dmem_vld    (dmem_vld),
+
+      .halt   (1'b0),   // no debugger yet
+      .halted (halted)
+  );
+
+  //--------------------------------------------------------
+  // IMEM. Port B: a UART write, else the CPU's data loads
+  //--------------------------------------------------------
+  logic      imem_re;
+  soc_addr_t imem_b_addr;
+
+  assign imem_re     = ~halted;
+  assign imem_b_addr = imem_wr.we ? imem_wr.addr : dmem_addr[31:2];
+
+  imem #(
+      .NUM_WORDS (NUM_WORDS_IMEM)
+  ) u_imem (
+      .clk   (bus.clk),
+      .rvld  (imem_re),
+      .raddr (imem_addr),
+      .rdat  (imem_rdat),
+      .we    (imem_wr.we),
+      .waddr (imem_b_addr),
+      .wdat  (imem_wr.data),
+      .wrdat (imem_load_rdat)
+  );
+
+endmodule : soc_cpu
+
+// -----------------------------------------------------------------------------
+// Project:     eduSOC
+// Description: eduBOS5 SoC for teaching, on the Sipeed Tang Nano 20K
+// -----------------------------------------------------------------------------

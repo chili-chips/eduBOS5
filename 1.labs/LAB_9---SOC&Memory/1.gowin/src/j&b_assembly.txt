@@ -1,0 +1,7 @@
+.global _boot
+.text
+
+_boot:                    /* x0  = 0    0x000 */
+    /* Test ADDI */
+    lui   x2, 1000
+    auipc x1, 250

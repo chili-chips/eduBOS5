@@ -1,0 +1,85 @@
+// SPDX-FileCopyrightText: 2026 Chili.CHIPS
+//
+// SPDX-License-Identifier: BSD-3-Clause
+
+//==========================================================================
+// Description:
+//   eduSOC's common declarations: the clock, the bus types, the memory
+//   sizes and the address map. One place for each: 5.build/Makefile reads
+//   IMEM_BYTES and DMEM_BYTES from here for the linker script.
+//
+//   Address map (soc_cpu, soc_fabric), decoded by address bits [31:28]:
+//     0x0000_0000  IMEM   code and constants; the CPU's own port
+//     0x1000_0000  DMEM   data; the CPU direct (port A), the fabric (port B)
+//     0x2000_0000  CSR    control and status registers (csr.rdl)
+//     0x3000_0000  video  frame buffer: reserved for a later phase
+//     0x4000_0000  SDRAM  8 MB
+//   Any other address: the fabric answers at once, with UNMAPPED_RDAT.
+//   Inside a page only the low address bits count: IMEM repeats every
+//   IMEM_BYTES, DMEM every DMEM_BYTES, the SDRAM every 8 MB; the CSR block
+//   answers 0 above its registers (soc_csr).
+//==========================================================================
+
+package soc_pkg;
+
+  //--------------------------------------
+  // The one system clock: 27 MHz x 4 (clk_rst_gen)
+  //--------------------------------------
+  localparam int CLK_MHZ       = 108;
+  localparam int PERIOD_PS     = 1_000_000 / CLK_MHZ;  // 9259: whole ps, for the SDRAM timing
+
+  localparam int CNT_1US_WIDTH = $clog2(CLK_MHZ);      // a counter of the clocks in 1 us
+
+  typedef logic [CNT_1US_WIDTH-1:0] cnt_1us_t;
+
+  //--------------------------------------
+  // The bus (soc_if)
+  //--------------------------------------
+  localparam int SOC_ADDRW = 32;
+  localparam int SOC_DATAW = 32;
+  localparam int SOC_BYTES = SOC_DATAW / 8;      // 4
+  localparam int SOC_ADDRL = $clog2(SOC_BYTES);  // 2
+
+  typedef logic [SOC_ADDRW-1:SOC_ADDRL] soc_addr_t;  // a word address
+  typedef logic [SOC_BYTES-1:0] soc_we_t;  // byte write enables; none: a read
+  typedef logic [SOC_DATAW-1:0] soc_data_t;
+
+  // a write into the program memory (IMEM): the UART loader's, while the CPU
+  // is held in reset
+  typedef struct packed {
+    logic      we;    // [62]
+    soc_addr_t addr;  // [61:32]
+    soc_data_t data;  // [31:0]
+  } imem_wr_t;
+
+  //--------------------------------------
+  // Memories: block RAM (GW2AR-18: 46 x 2 KB). Multiples of 2 KB
+  //--------------------------------------
+  localparam int              IMEM_BYTES    = 16 * 1024;
+  localparam int              DMEM_BYTES    = 4 * 1024;
+  localparam int              IMEM_WORDS    = IMEM_BYTES / SOC_BYTES;
+  localparam int              DMEM_WORDS    = DMEM_BYTES / SOC_BYTES;
+
+  //--------------------------------------
+  // Address map
+  //--------------------------------------
+  localparam logic      [3:0] IMEM_PAGE     = 4'h0;
+  localparam logic      [3:0] DMEM_PAGE     = 4'h1;
+  localparam logic      [3:0] CSR_PAGE      = 4'h2;
+  // 4'h3: the video frame buffer, reserved (the fabric answers UNMAPPED_RDAT)
+  localparam logic      [3:0] SDRAM_PAGE    = 4'h4;
+
+  localparam soc_data_t       UNMAPPED_RDAT = 32'hDEAD_BEEF;
+
+  // verilator lint_off UNUSEDSIGNAL
+  function automatic logic is_page(soc_addr_t addr, logic [3:0] page);
+    return addr[31:28] == page;
+  endfunction
+  // verilator lint_on UNUSEDSIGNAL
+
+endpackage : soc_pkg
+
+// -----------------------------------------------------------------------------
+// Project:     eduSOC
+// Description: eduBOS5 SoC for teaching, on the Sipeed Tang Nano 20K
+// -----------------------------------------------------------------------------

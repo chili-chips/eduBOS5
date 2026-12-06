@@ -1,0 +1,65 @@
+# SPDX-FileCopyrightText: 2026 Chili.CHIPS
+#
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# eduBOS5 simulation, formal and lint entry points (README.md, Simulation):
+#
+#   make power-up | muldiv | halt   one core bench (1.core/run-*.sh)
+#   make sims                       all three
+#   make soc                        the eduSOC bench (2.soc-rtl/run-soc.sh)
+#   make sanity                     after every change, a few minutes
+#   make regression                 before a push, about an hour
+#   make waves                      the halt bench with its RVFI view, and a
+#                                   WaveCrux session for it, in 5.wavecrux/
+#   make clean                      removes work/ and the waveform
+#
+# Variables, passed on to the scripts when set:
+#   SEED   1 to 2147483647, or off: the random start values of the registers
+#          (Verilator) and the random stimulus; default a random one, printed
+#   SIMS   the simulators: "verilator icarus janushdl" (default: each on PATH)
+#   RISCV_FORMAL  a riscv-formal clone, for make regression
+
+SHELL := /bin/bash
+.SHELLFLAGS := -o pipefail -c
+export SEED SIMS RISCV_FORMAL
+
+.PHONY: power-up muldiv halt sims soc sanity regression waves clean
+
+power-up:
+	bash 1.core/run-power-up.sh
+
+muldiv:
+	bash 1.core/run-muldiv.sh
+
+halt:
+	bash 1.core/run-halt.sh
+
+sims: power-up muldiv halt
+
+soc:
+	bash 2.soc-rtl/run-soc.sh
+
+sanity:
+	bash run-sanity.sh
+
+regression:
+	bash run-regression.sh
+
+# The halt bench, 2 programs, the 2-stage core, with WAVES=1: the reference
+# core's RVFI (5.wavecrux/soc_cpu_view.sv) to an FST, then a WaveCrux session
+# bound to it. Open 5.wavecrux/tb_halt.RISCV-ISA.wavecrux in WaveCrux.
+CORE = ../2.rtl/2.eduBOS5
+WAVES_DIR = 5.wavecrux
+waves:
+	mkdir -p work/waves
+	verilator --cc --exe --build --prefix Vtb --timing --trace-fst --timescale 1ns/10ps \
+	  -Wno-fatal -Wno-lint -Wno-style -DRISCV_FORMAL -GN_PROG=2 -GWAVES=1 \
+	  --top-module tb_halt -Mdir work/waves/obj \
+	  $(CORE)/edubos5_pkg.sv $(CORE)/edubos5_rf.sv $(CORE)/edubos5_alu.sv $(CORE)/edubos5.sv \
+	  $(WAVES_DIR)/soc_cpu_view.sv 1.core/tb_halt.sv 1.core/vmain.cpp > work/waves/build.log 2>&1
+	cd $(WAVES_DIR) && ../work/waves/obj/Vtb +verilator+seed+$(if $(filter-out off,$(SEED)),$(SEED),1) | grep -E '^(PASS|FAIL)'
+	python3 $(WAVES_DIR)/wavecrux-session.py tb_halt.g_waves.cpu_view \
+	  $(WAVES_DIR)/tb_halt.fst $(WAVES_DIR)/tb_halt.RISCV-ISA.wavecrux
+
+clean:
+	rm -rf work $(WAVES_DIR)/tb_halt.fst

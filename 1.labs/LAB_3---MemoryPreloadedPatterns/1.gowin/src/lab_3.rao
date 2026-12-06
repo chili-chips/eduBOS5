@@ -1,0 +1,40 @@
+<?xml version="1" encoding="UTF-8"?>
+<GAO_CONFIG>
+    <Version>3.0</Version>
+    <Mode>Lite</Mode>
+    <AoCore_Lite index="0" sample_clock="clk_27" trig_type="0" capture_amount="1024" implemention="0" input_register_enabled="0" capture_init_data_enabled="0" module_name="lab_3">
+        <SignalList>
+            <Bus name="dout_o[5:0]">
+                <Signal>dout_o[5]</Signal>
+                <Signal>dout_o[4]</Signal>
+                <Signal>dout_o[3]</Signal>
+                <Signal>dout_o[2]</Signal>
+                <Signal>dout_o[1]</Signal>
+                <Signal>dout_o[0]</Signal>
+            </Bus>
+            <Bus name="ad_i[4:0]">
+                <Signal>ad_i[4]</Signal>
+                <Signal>ad_i[3]</Signal>
+                <Signal>ad_i[2]</Signal>
+                <Signal>ad_i[1]</Signal>
+                <Signal>ad_i[0]</Signal>
+            </Bus>
+            <Bus name="u_patterns/ad_i[4:0]">
+                <Signal>u_patterns/ad_i[4]</Signal>
+                <Signal>u_patterns/ad_i[3]</Signal>
+                <Signal>u_patterns/ad_i[2]</Signal>
+                <Signal>u_patterns/ad_i[1]</Signal>
+                <Signal>u_patterns/ad_i[0]</Signal>
+            </Bus>
+            <Bus name="u_patterns/dout_o[5:0]">
+                <Signal>u_patterns/dout_o[5]</Signal>
+                <Signal>u_patterns/dout_o[4]</Signal>
+                <Signal>u_patterns/dout_o[3]</Signal>
+                <Signal>u_patterns/dout_o[2]</Signal>
+                <Signal>u_patterns/dout_o[1]</Signal>
+                <Signal>u_patterns/dout_o[0]</Signal>
+            </Bus>
+        </SignalList>
+    </AoCore_Lite>
+    <GAO_ID>0111011010010100</GAO_ID>
+</GAO_CONFIG>

@@ -1,0 +1,100 @@
+# SPDX-FileCopyrightText: 2026 Chili.CHIPS
+#
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# Formal gate (3.formal):
+#   - the static multicycle proof (run-mcp-formal.sh, Yosys k-induction): the
+#     3-stage core, also with RF_SYNC_READ, must be proven; the 2-stage core
+#     must fail (it has no multicycle paths: the check of the check)
+#   - riscv-formal with legal code (LEGAL=1), bound 16: RV32I and RV32IM
+#     (MUL=1) on both pipelines, and the 3-stage with RF_SYNC_READ; about a
+#     minute each on 16 cores. At bound 16 a divide does not retire, so its
+#     checks pass unexercised; the 8 M insn checks run again at DEPTH=44
+# Tools: OSS CAD Suite (Yosys with read_slang, ABC, SymbiYosys, Z3) and
+# riscv-formal at RISCV_FORMAL_SHA.
+
+name: formal
+
+on:
+  push:
+  pull_request:
+
+env:
+  OSS_CAD_SUITE_VERSION: '2026-11-26'
+  RISCV_FORMAL_SHA: c992aa61fdfe0846c5ed90324c596202a1c69b76   # YosysHQ/riscv-formal, 2026-07-16
+
+jobs:
+  mcp:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install OSS CAD Suite
+        uses: YosysHQ/setup-oss-cad-suite@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          version: ${{ env.OSS_CAD_SUITE_VERSION }}
+
+      - name: Tool versions
+        run: yosys -V
+
+      - name: 3-stage proven
+        run: bash 3.formal/run-mcp-formal.sh source 1
+
+      - name: 3-stage with RF_SYNC_READ proven
+        if: always()
+        env:
+          RF_SYNC: 1
+        run: bash 3.formal/run-mcp-formal.sh source 1
+
+      - name: 2-stage fails, as it must
+        if: always()
+        run: |
+          # a counterexample, not any failure (a parse error, a missing tool);
+          # the step's bash has pipefail, so the if sees the script's status
+          if bash 3.formal/run-mcp-formal.sh source 0 | tee "$RUNNER_TEMP/mcp0.log"; then
+            echo "::error::the 2-stage core was proven: the check no longer sees a multicycle violation"
+            exit 1
+          fi
+          grep -q "model found for base case" "$RUNNER_TEMP/mcp0.log" ||
+            { echo "::error::the 2-stage run failed without a counterexample"; exit 1; }
+
+  riscv-formal:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: RV32I 2-stage,          opts: "LEGAL=1",           en: 0 }
+          - { name: RV32I 3-stage,          opts: "LEGAL=1",           en: 1 }
+          - { name: RV32IM 2-stage,         opts: "MUL=1 LEGAL=1",     en: 0 }
+          - { name: RV32IM 3-stage,         opts: "MUL=1 LEGAL=1",     en: 1 }
+          - { name: RV32I 3-stage RF_SYNC,  opts: "RF_SYNC=1 LEGAL=1", en: 1 }
+          - { name: M insn bound 44 2-stage, opts: "MUL=1 LEGAL=1 DEPTH=44", en: 0, checks: "insn_mul_ch0 insn_mulh_ch0 insn_mulhsu_ch0 insn_mulhu_ch0 insn_div_ch0 insn_divu_ch0 insn_rem_ch0 insn_remu_ch0" }
+          - { name: M insn bound 44 3-stage, opts: "MUL=1 LEGAL=1 DEPTH=44", en: 1, checks: "insn_mul_ch0 insn_mulh_ch0 insn_mulhsu_ch0 insn_mulhu_ch0 insn_div_ch0 insn_divu_ch0 insn_rem_ch0 insn_remu_ch0" }
+    name: riscv-formal (${{ matrix.name }})
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install OSS CAD Suite
+        uses: YosysHQ/setup-oss-cad-suite@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          version: ${{ env.OSS_CAD_SUITE_VERSION }}
+
+      - name: riscv-formal ${{ env.RISCV_FORMAL_SHA }}
+        run: |
+          git clone -q --filter=blob:none https://github.com/YosysHQ/riscv-formal.git "$RUNNER_TEMP/riscv-formal"
+          git -C "$RUNNER_TEMP/riscv-formal" checkout -q "$RISCV_FORMAL_SHA"
+
+      - name: Tool versions
+        run: |
+          yosys -V
+          sby --version || true
+          z3 --version
+
+      - name: run-riscv-formal ${{ matrix.opts }} (EN_WAIT4REGS=${{ matrix.en }})
+        run: |
+          export RISCV_FORMAL="$RUNNER_TEMP/riscv-formal"
+          # checks: empty (all of them) unless the matrix entry names some
+          env ${{ matrix.opts }} bash 3.formal/run-riscv-formal.sh ${{ matrix.en }} "$(nproc)" "${{ matrix.checks }}"

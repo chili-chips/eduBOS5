@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 Chili.CHIPS
+#
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# Waivers of the slang engine in run-lintcrux.sh (slang --waiver-file), as
+# run-lint.sh has them in run-lint-waivers.txt (see the reasons there). Keep
+# the two in step.
+
+# Our RTL rule: every unique case has a default, also a full one
+# (run-lint-waivers.txt)
+[[waivers]]
+file = "**/2.rtl/**"
+diagnostic = "case-redundant-default"

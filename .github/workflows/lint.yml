@@ -1,0 +1,82 @@
+# SPDX-FileCopyrightText: 2026 Chili.CHIPS
+#
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# RTL lint gate: 5.build/hw_build.lint/run-lint.sh on eduBOS5 in each
+# configuration of LINT_TOPS (sources.sh), chip and simulation views; phases
+# tags, verilator, yosys, reset, ram, iob and slang (verible: verible.yml).
+# Tools as in the local runs (README.md, Tools): OSS CAD Suite 2026-11-26
+# for Yosys with read_slang and slang, and Verilator built from master at
+# VERILATOR_REV (cached), as its newer checks are not in the suite yet.
+
+name: lint
+
+on:
+  push:
+  pull_request:
+
+env:
+  VERILATOR_REV: v5.054-420-g1b3f232f   # git describe; built from its hash
+  VERILATOR_SHA: 1b3f232f
+  OSS_CAD_SUITE_VERSION: '2026-11-26'
+
+jobs:
+  run-lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install OSS CAD Suite (Yosys with read_slang, slang)
+        uses: YosysHQ/setup-oss-cad-suite@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          version: ${{ env.OSS_CAD_SUITE_VERSION }}
+
+      - name: Cache Verilator
+        id: verilator-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/verilator
+          key: verilator-${{ runner.os }}-${{ env.VERILATOR_REV }}
+
+      - name: Build Verilator ${{ env.VERILATOR_REV }}
+        if: steps.verilator-cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q autoconf flex bison help2man libfl-dev zlib1g-dev
+          git clone -q --filter=blob:none https://github.com/verilator/verilator.git "$RUNNER_TEMP/verilator-src"
+          cd "$RUNNER_TEMP/verilator-src"
+          git checkout -q "$VERILATOR_SHA"
+          autoconf
+          ./configure --prefix="$HOME/verilator"
+          make -j"$(nproc)"
+          make install
+
+      - name: Verilator first on PATH
+        run: echo "$HOME/verilator/bin" >> "$GITHUB_PATH"
+
+      - name: Tool versions
+        run: |
+          yosys -V
+          slang --version
+          verilator --version
+          verilator --version | grep -q -- "$VERILATOR_REV"
+
+      - name: run-lint (chip view)
+        env:
+          LINT_WORK: ${{ runner.temp }}/lint/chip
+        run: bash 5.build/hw_build.lint/run-lint.sh tags verilator yosys reset ram iob slang
+
+      - name: run-lint (simulation view)
+        if: always()
+        env:
+          LINT_WORK: ${{ runner.temp }}/lint/sim
+          VIEW: sim
+        run: bash 5.build/hw_build.lint/run-lint.sh tags verilator yosys slang
+
+      - name: Keep the lint reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lint-reports
+          path: ${{ runner.temp }}/lint

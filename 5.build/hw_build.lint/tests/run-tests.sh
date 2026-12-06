@@ -1,0 +1,210 @@
+#!/bin/bash
+# Regression tests for run-lint.sh. Run from any directory:
+#   bash 5.build/hw_build.lint/tests/run-tests.sh
+# Requires bash, awk, grep, flock, stat, readlink and python3 (run-lint uses them).
+set -u
+HERE=$(cd "$(dirname "$0")" && pwd)
+LINT="$HERE/../run-lint.sh"
+REPO=$(cd "$HERE/../../.." && pwd)
+BASE=$(mktemp -d /tmp/run-lint-tests.XXXXXX) || exit 1
+PASS=0
+FAIL=0
+SKIP=0
+REAL_AWK=$(command -v awk)
+trap 'rm -rf "$BASE"' EXIT
+
+pass() { PASS=$((PASS + 1)); echo "ok   $1"; }
+fail() { FAIL=$((FAIL + 1)); echo "FAIL $1"; shift; for line in "$@"; do echo "     $line"; done; }
+skip() { SKIP=$((SKIP + 1)); echo "skip $1 ($2)"; }
+
+new_work() { rm -rf "$1"; mkdir -p "$1"; }
+mark_work() { new_work "$1"; printf '%s\n' "run-lint.sh work directory v1" > "$1/.run-lint-work"; }
+
+# fake tools
+F="$BASE/fixtures"
+mkdir -p "$F"
+cat > "$F/verible-style" <<'EOF'
+#!/bin/bash
+printf '%s\n' "1.hw/top.sv:10:3-8: A fixture style finding [Style: test] [line-length]"
+exit 1
+EOF
+cat > "$F/verible-ok" <<'EOF'
+#!/bin/bash
+exit 0
+EOF
+cat > "$F/verible-message" <<'EOF'
+#!/bin/bash
+printf '%s\n' "startup failed"
+exit 0
+EOF
+cat > "$F/verible-rc2" <<'EOF'
+#!/bin/bash
+printf '%s\n' "1.hw/top.sv:10:3-8: A fixture style finding [Style: test] [line-length]"
+exit 2
+EOF
+cat > "$F/verible-slow" <<'EOF'
+#!/bin/bash
+sleep 2
+printf '%s\n' "1.hw/top.sv:10:3-8: A fixture style finding [Style: test] [line-length]"
+exit 1
+EOF
+cat > "$F/vl-exit3" <<'EOF'
+#!/bin/bash
+printf '%s\n' "%Warning: fixture verilator finding"
+exit 3
+EOF
+chmod +x "$F"/*
+
+mkdir -p "$BASE/bin"
+cat > "$BASE/bin/awk" <<EOF
+#!/bin/bash
+case "\$*" in
+  *'seen[\$0]'*) exit 1 ;;
+esac
+exec "$REAL_AWK" "\$@"
+EOF
+chmod +x "$BASE/bin/awk"
+
+run_case() {  # name expected work command...
+  local name=$1 expected=$2 work=$3
+  shift 3
+  ( cd "$REPO" && LINT_WORK="$work" "$@" ) > "$BASE/$name.log" 2>&1
+  local rc=$?
+  if [ "$rc" -eq "$expected" ]; then
+    pass "$name"
+  else
+    fail "$name" "expected exit $expected, got $rc" "$(tail -3 "$BASE/$name.log")"
+  fi
+}
+
+expect_log() {  # name pattern
+  if grep -qE "$2" "$BASE/$1.log"; then pass "$1-log"; else fail "$1-log" "missing /$2/"; fi
+}
+
+# D1
+W="$BASE/w/D1"; new_work "$W"
+run_case D1-skip 1 "$W" env VERIBLE=/nonexistent bash "$LINT" verible
+run_case D1-partial 0 "$W" env -u CI LINT_ALLOW_SKIP=1 VERIBLE=/nonexistent bash "$LINT" verible
+run_case D1-ci 1 "$W" env CI=true LINT_ALLOW_SKIP=1 VERIBLE=/nonexistent bash "$LINT" verible
+
+# D2a / D2b / trailing-regex
+printf 'verible   \n' > "$BASE/waiver-space"
+printf 'verible\n' > "$BASE/waiver-bare"
+printf 'verible [\n' > "$BASE/waiver-bad-regex"
+printf 'verible line-length] \n' > "$BASE/waiver-trailing-space"
+W="$BASE/w/D2a-space"; new_work "$W"
+run_case D2a-space 1 "$W" env LINT_WAIVERS="$BASE/waiver-space" VERIBLE="$F/verible-style" bash "$LINT" verible
+W="$BASE/w/D2a-bare"; new_work "$W"
+run_case D2a-bare 1 "$W" env LINT_WAIVERS="$BASE/waiver-bare" VERIBLE="$F/verible-style" bash "$LINT" verible
+W="$BASE/w/D2b"; new_work "$W"
+run_case D2b 1 "$W" env LINT_WAIVERS="$BASE/waiver-bad-regex" VERIBLE="$F/verible-style" bash "$LINT" verible
+W="$BASE/w/trailing"; new_work "$W"
+run_case D2-trailing 1 "$W" env LINT_WAIVERS="$BASE/waiver-trailing-space" VERIBLE="$F/verible-style" bash "$LINT" verible
+
+# D4
+W="$BASE/w/D4"; new_work "$W"
+run_case D4-nonfinding 1 "$W" env VERIBLE="$F/verible-message" bash "$LINT" verible
+run_case D4-rc2 1 "$W" env VERIBLE="$F/verible-rc2" bash "$LINT" verible
+
+# High: output collision / processing failure
+W="$BASE/w/all-dir"; mark_work "$W"; mkdir "$W/verible.all"
+run_case false-green-all-dir 2 "$W" env VERIBLE="$F/verible-ok" bash "$LINT" verible
+W="$BASE/w/awk-fail"; new_work "$W"
+run_case false-green-awk 1 "$W" env PATH="$BASE/bin:$PATH" VERIBLE="$F/verible-style" bash "$LINT" verible
+expect_log false-green-awk 'FAILED|cannot write'
+
+# High: symlinks / marker / input collision
+W="$BASE/w/symlink"; mark_work "$W"
+OUT="$BASE/outside-verible.log"; printf 'sentinel\n' > "$OUT"
+ln -s "$OUT" "$W/verible.log"
+run_case symlink-log 0 "$W" env VERIBLE="$F/verible-ok" bash "$LINT" verible
+if [ "$(cat "$OUT")" = "sentinel" ]; then pass "symlink-outside-preserved"; else fail "symlink-outside-preserved" "outside file changed"; fi
+
+W="$BASE/w/out-symlink"; mark_work "$W"
+for out in reset ram iob; do
+  OUT="$BASE/outside-$out.out"; printf 'sentinel\n' > "$OUT"; ln -s "$OUT" "$W/$out.out"
+done
+run_case out-symlink-cleanup 0 "$W" env VERIBLE="$F/verible-ok" bash "$LINT" verible
+for out in reset ram iob; do
+  if [ "$(cat "$BASE/outside-$out.out")" = "sentinel" ] && [ ! -e "$W/$out.out" ] && [ ! -L "$W/$out.out" ]; then
+    pass "out-symlink-$out-cleaned"
+  else
+    fail "out-symlink-$out-cleaned" "outside target changed or stale symlink remains"
+  fi
+done
+
+W="$BASE/w/marker"; new_work "$W"; printf 'foreign\n' > "$W/.run-lint-work"; printf 'keep\n' > "$W/bld"
+run_case marker-wrong 2 "$W" env VERIBLE="$F/verible-ok" bash "$LINT" verible
+if [ "$(cat "$W/bld")" = "keep" ]; then pass "marker-sentinel-preserved"; else fail "marker-sentinel-preserved" "bld sentinel changed"; fi
+
+W="$BASE/w/waiver-inside"; mark_work "$W"; printf 'keep\n' > "$W/verible.waivers"
+run_case waiver-inside 2 "$W" env LINT_WAIVERS="$W/verible.waivers" VERIBLE="$F/verible-ok" bash "$LINT" verible
+if [ "$(cat "$W/verible.waivers")" = "keep" ]; then pass "waiver-inside-preserved"; else fail "waiver-inside-preserved" "waiver file changed"; fi
+
+REAL="$BASE/w/link-real"; mark_work "$REAL"
+LINK="$BASE/w/link"; rm -f "$LINK"; ln -s "$REAL" "$LINK"
+printf 'verible line-length\n' > "$REAL/verible.waivers"
+run_case waiver-via-work-symlink 2 "$LINK" env LINT_WAIVERS="$LINK/verible.waivers" VERIBLE="$F/verible-ok" bash "$LINT" verible
+expect_log waiver-via-work-symlink 'outside LINT_WORK'
+if [ "$(cat "$REAL/verible.waivers")" = "verible line-length" ]; then
+  pass "waiver-via-work-symlink-preserved"
+else
+  fail "waiver-via-work-symlink-preserved" "selected waiver was changed"
+fi
+
+# Empty lists / missing input
+W="$BASE/w/empty-phase"; new_work "$W"
+run_case empty-phase 2 "$W" bash "$LINT" " "
+W="$BASE/w/blank-top"; new_work "$W"
+run_case blank-top 2 "$W" env LINT_TOPS=" " VERIBLE="$F/verible-ok" bash "$LINT" verible
+W="$BASE/w/missing-waiver"; new_work "$W"
+run_case missing-waiver 2 "$W" env LINT_WAIVERS="$BASE/does-not-exist" VERIBLE="$F/verible-ok" bash "$LINT" verible
+
+# Applicability precedes tool availability
+W="$BASE/w/na-missing"; new_work "$W"
+run_case na-missing-yosys 0 "$W" env VIEW=sim YOSYS=/nonexistent bash "$LINT" yosys reset ram iob
+
+# D6
+W="$BASE/w/foreign"; new_work "$W"; printf 'keep\n' > "$W/notes.txt"
+run_case D6-foreign 2 "$W" env VERIBLE="$F/verible-ok" bash "$LINT" verible
+if [ "$(cat "$W/notes.txt")" = "keep" ]; then pass "D6-foreign-preserved"; else fail "D6-foreign-preserved" "notes file changed"; fi
+
+W="$BASE/w/concurrent"; new_work "$W"
+( cd "$REPO" && LINT_WORK="$W" VERIBLE="$F/verible-slow" bash "$LINT" verible ) > "$BASE/concurrent-first.log" 2>&1 &
+FIRST=$!
+sleep 1
+( cd "$REPO" && LINT_WORK="$W" VERIBLE="$F/verible-ok" bash "$LINT" verible ) > "$BASE/concurrent-second.log" 2>&1
+SECOND=$?
+wait "$FIRST"
+if [ "$SECOND" -eq 2 ]; then pass "D6-concurrent"; else fail "D6-concurrent" "expected second exit 2, got $SECOND"; fi
+expect_log concurrent-second 'in use'
+
+# Relative waiver is resolved before cd; keep the file entirely in the temp dir.
+REL="$BASE/relative"; mkdir -p "$REL"; printf 'verible line-length\n' > "$REL/waivers.txt"
+W="$BASE/w/relative"; new_work "$W"
+( cd "$REL" && LINT_WORK="$W" LINT_WAIVERS=waivers.txt VERIBLE="$F/verible-style" bash "$LINT" verible ) > "$BASE/relative-waiver.log" 2>&1
+if [ $? -eq 0 ]; then pass "relative-waiver"; else fail "relative-waiver" "expected exit 0"; fi
+
+W="$BASE/w/reuse"; new_work "$W"
+run_case reuse-first 0 "$W" env VERIBLE="$F/verible-ok" bash "$LINT" verible
+run_case reuse-second 0 "$W" env VERIBLE="$F/verible-ok" bash "$LINT" verible
+
+# Optional: real-tool-dependent checks
+if command -v yosys-config >/dev/null 2>&1 && command -v yosys >/dev/null 2>&1; then
+  W="$BASE/w/D3"; new_work "$W"
+  run_case D3-exit3 1 "$W" env VERILATOR="$F/vl-exit3" bash "$LINT" verilator
+  expect_log D3-exit3 'FAILED.*exit 3'
+
+  G="$BASE/leq/g"; H="$BASE/leq/h"; rm -rf "$G" "$H"; mkdir -p "$G" "$H" "$BASE/tmp"
+  printf '${HW_SRC}/top.sv\n' > "$G/top.filelist"; cp "$G/top.filelist" "$H/top.filelist"
+  printf 'module top (input logic a);\nendmodule\n' > "$G/top.sv"; cp "$G/top.sv" "$H/top.sv"
+  ( cd "$REPO" && TMPDIR="$BASE/tmp" bash "$HERE/../run-leq.sh" "$G" "$H" ) > "$BASE/D7-empty-leq.log" 2>&1
+  if [ $? -eq 1 ]; then pass "D7-empty-leq"; else fail "D7-empty-leq" "expected exit 1"; fi
+  expect_log D7-empty-leq 'No .equiv cells found|LEQ: FAILED'
+else
+  skip D3-exit3 "yosys-config/yosys not on PATH"
+  skip D7-empty-leq "yosys not on PATH"
+fi
+
+echo "PASS=$PASS FAIL=$FAIL SKIP=$SKIP"
+[ "$FAIL" -eq 0 ]

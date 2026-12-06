@@ -1,0 +1,38 @@
+    /*This is the part that works*/
+    addi x1 , x0,   1000  /*set initial values into regs*/
+    
+    sw x1, 28(x0)         /*Test store instructions*/
+    sh x1, 32(x0)
+    sb x1, 36(x0)
+    
+    lw x2, 32(x0)         /*Test both load and store*/
+    lw x2, 36(x0)
+    lw x2, 28(x0)
+    lh x3, 28(x0)
+    lb x4, 28(x0)
+
+    /*New testing sequences*/
+
+    /*Fill location 40 with 4 different bytes then load them*/
+    lui x1, 0x5e72
+    addi x1, x1, 1804
+    sb x1, 40(x0)
+    sb x1, 41(x0)
+    sb x1, 42(x0)
+    sb x1, 43(x0)
+
+    lb x5, 40(x0) /*x5=00*/
+    lb x6, 41(x0) /*x6=CA*/
+    lb x7, 42(x0) /*x7=9A*/
+    lb x8, 43(x0) /*x8=3B*/
+
+    /*now lets load upper and lower halfs*/
+    lh x9, 40(x0) /*x9=CA00*/
+    lh x10, 42(x0)/*x10=3B9A*/
+
+    /*test sh upper*/
+    sh x1, 46(x0)
+    lw x11, 44(x0) /*x11=3B9A*/
+
+
+

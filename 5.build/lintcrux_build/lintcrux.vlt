@@ -1,0 +1,18 @@
+`verilator_config
+// SPDX-FileCopyrightText: 2026 Chili.CHIPS
+//
+// SPDX-License-Identifier: BSD-3-Clause
+//
+// Waivers of the verilator engine in run-lintcrux.sh, as run-lint.sh has them:
+// its waive.vlt and the verilator lines of run-lint-waivers.txt (see the
+// reasons there). Keep the two in step.
+
+// The black boxes, linted as third party
+lint_off -file "*/lintcrux_build/generated/*"
+
+// .PIN (/*LINT:OK*/) on an unused output: run-lint.sh's tags phase checks
+// that each empty pin is an output and carries the tag
+lint_off -rule PINCONNECTEMPTY
+
+// No-connect signals
+lint_off -rule UNUSEDSIGNAL -file "*" -match "*'NC_*'"

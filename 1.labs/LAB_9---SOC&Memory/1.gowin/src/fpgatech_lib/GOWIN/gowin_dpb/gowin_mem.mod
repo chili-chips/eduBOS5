@@ -1,0 +1,25 @@
+-series GW1NR
+-device GW1NR-9C
+-package QFN88P
+-part_number GW1NR-LV9QN88PC6/I5
+
+
+-mod_name Gowin_MEM
+-file_name gowin_mem
+-path src/fpgatech_lib/GOWIN/gowin_dpb/
+-type RAM_DP
+-file_type vlg
+-bram_b true
+-dev_type GW1NR-9C
+-depth_0 2048
+-depth_1 2048
+-width_0 32
+-width_1 32
+-read_mode_0 bypass
+-read_mode_1 bypass
+-write_mode_0 read-before-write
+-write_mode_1 read-before-write
+-speed false
+-reset_mode async
+-init_file src/init_instr.mi
+-init_match port_B

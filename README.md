@@ -1,1 +1,245 @@
-WIP
+[![Stars](https://badgen.net/github/stars/chili-chips/eduBOS5?label=Stars)](https://github.com/chili-chips/eduBOS5/stargazers)
+[![GitLab:Mirror](https://badgen.net/badge/GitLab/Mirror/08C)](https://gitlab.com/chili-chips/eduBOS5)
+[![License:BSD-3](https://badgen.net/badge/License/BSD-3/blue)](LICENSES)
+[![REUSE:Compliant](https://badgen.net/badge/REUSE/Compliant/green)](REUSE.toml)
+[![Lint](https://badgen.net/github/checks/chili-chips/eduBOS5/main/run-lint?label=Lint)](https://github.com/chili-chips/eduBOS5/actions/workflows/lint.yml)
+[![Verible](https://badgen.net/github/checks/chili-chips/eduBOS5/main/verible?label=Verible)](https://github.com/chili-chips/eduBOS5/actions/workflows/verible.yml)
+[![LintCrux](https://badgen.net/github/checks/chili-chips/eduBOS5/main/lintcrux?label=LintCrux)](https://github.com/chili-chips/eduBOS5/actions/workflows/lintcrux.yml)
+[![Sim](https://github.com/chili-chips/eduBOS5/actions/workflows/sim.yml/badge.svg)](https://github.com/chili-chips/eduBOS5/actions/workflows/sim.yml)
+[![Formal](https://badgen.net/github/checks/chili-chips/eduBOS5/main/mcp?label=Formal)](https://github.com/chili-chips/eduBOS5/actions/workflows/formal.yml)
+[![riscv-formal:Pass](https://badgen.net/badge/riscv-formal/Pass/green)](2.rtl/2.eduBOS5/README.md#riscv-formal-every-instruction-against-the-isa)
+[![Verilator:YES](https://badgen.net/badge/Verilator/YES/green)](#simulation)
+[![Icarus:YES](https://badgen.net/badge/Icarus/YES/green)](#simulation)
+[![JanusHDL:YES](https://badgen.net/badge/JanusHDL/YES/green)](#simulation)
+[![WaveCrux:YES](https://badgen.net/badge/WaveCrux/YES/green)](#waveforms)
+[![Verible:YES](https://badgen.net/badge/Verible/YES/green)](https://github.com/chipsalliance/verible)
+[![fCAPZ:Planned](https://badgen.net/badge/fCAPZ/Planned/orange)](https://github.com/lcapossio/fpgacapZero)
+
+# eduBOS5
+
+<div align="center">
+  <img alt="eduBOS5 logo" height="180" src="0.doc/artwork/eduBOS5.logo.png">
+  <img alt="eduSOC logo" height="180" src="0.doc/artwork/eduSOC.logo.png">
+</div>
+
+**eduBOS5 is a small RISC-V CPU (RV32I, optional M and Zicntr) in plain SystemVerilog, made for teaching and for FPGA SoCs.** It runs on any FPGA: no vendor primitive is needed. It is the default CPU of [openPCIE](https://github.com/chili-chips/openPCIE) and [wireguard-fpga](https://github.com/chili-chips/wireguard-fpga), and runs in [openCologne-PCIE](https://github.com/chili-chips/openCologne-PCIE).
+
+- **Two pipelines:** 2-stage (2 clocks per instruction) or 3-stage, built for Fmax, with a multicycle constraint proven formally.
+- **Options by parameter:** RV32M in a fixed clock count, Zicntr counters, register file in LUT RAM or block RAM, stores that wait for the bus, halt/halted for a debugger, x0 by RAM init (FPGA) or mux (ASIC).
+- **Checked against the ISA:** riscv-formal passes every instruction and the consistency checks, on both pipelines.
+- **eduSOC:** eduBOS5 with memories, CSR and peripherals, on the [Sipeed Tang Nano 20K](https://wiki.sipeed.com/hardware/en/tang/tang-nano-20k/nano-20k.html) (Gowin GW2AR-18) at 108 MHz. The base works: CPU, IMEM, DMEM, SDRAM, UART (console, program loader, bus master for a PC), LEDs and buttons, RTC; simulated with its firmware, linted, built with Gowin EDA. Planned: I2C, SPI flash, microSD, WS2812, I2S audio, gamepad, HSPI, and video on HDMI 1280x720p60 or the 5" 800x480 RGB LCD.
+- **Labs:** 13 steps from a blinker to the full CPU, on a Sipeed Tang Nano 9K (Gowin GW1NR-9), with Gowin EDA and Verilator.
+
+### Ecosystem
+
+eduBOS5 is the CPU of these open-source projects:
+
+<div align="center">
+  <a href="https://github.com/chili-chips/openPCIE"><img width="13%" alt="openPCIE Root Complex project logo" src="0.doc/artwork/pcie2rootc.hex.png"></a>
+  <a href="https://github.com/chili-chips/openCologne-PCIE"><img width="16%" alt="openCologne-PCIE project logo" src="0.doc/artwork/openCologne-PCIE.hex.png"></a>
+  <a href="https://github.com/chili-chips/wireguard-fpga"><img width="16%" alt="wireguard-fpga project logo" src="0.doc/artwork/wireguard-fpga.logo.png"></a>
+</div>
+
+| Project | FPGA | eduBOS5 there |
+|---|---|---|
+| [openPCIE](https://github.com/chili-chips/openPCIE) | AMD Artix-7 | default CPU of the PCIE Root Complex SoC: 2-stage, 3-stage at x4 Gen2 |
+| [openCologne-PCIE](https://github.com/chili-chips/openCologne-PCIE) | Cologne Chip GateMate | SoC CPU; the 3-stage with its register file in block RAM (`RF_SYNC_READ`) |
+| [wireguard-fpga](https://github.com/chili-chips/wireguard-fpga) | AMD Artix-7 | default CPU of the WireGuard control plane, RV32IM |
+
+### How is it made?!
+
+<div align="center">
+  <img alt="eduBOS5 block diagram" width="100%" src="0.doc/images/eduBOS5.block-diagram.png">
+</div>
+
+<div align="center">
+  <img alt="eduSOC block diagram" width="100%" src="0.doc/images/eduSOC.block-diagram.png">
+</div>
+
+The core in depth (options, cycles per instruction, halt, RV32M, multicycle paths, formal proving as a worked example): [eduBOS5 README](2.rtl/2.eduBOS5/README.md). RTL rules: [2.rtl](2.rtl/README.md#rtl-coding-rules).
+
+### File Structure
+
+| Path | What |
+|---|---|
+| [`0.doc/`](0.doc) | diagrams (`images/`, draw.io sources and PNGs) and logos (`artwork/`) |
+| [`1.labs/`](1.labs) | the labs: Gowin projects, constraints, RTL, Verilator benches, lab notes (.docx) |
+| [`2.rtl/`](2.rtl/README.md) | `2.eduBOS5` (the CPU), `3.eduSOC` (the SoC), `1.lib` (its peripherals and vendor wrappers) |
+| [`3.formal/`](3.formal) | multicycle proof (`run-mcp-formal.sh`) and riscv-formal (`run-riscv-formal.sh`) |
+| [`4.sim/`](4.sim) | `1.core`: the core benches; `2.soc-rtl`: the eduSOC bench; `0.models`: its models; `5.wavecrux`: the RVFI view, session generator, pictures; `make sanity`, `make regression` |
+| [`5.build/`](5.build/README.md) | eduSOC: CSR (PeakRDL), firmware, Gowin bitstream; `hw_build.lint`: lint, format, LEQ; `lintcrux_build`: LintCrux |
+| [`6.test/`](6.test/README.md) | eduSOC on the board: the console, UART scripts |
+| `.github/workflows/` | CI: lint, Verible, LintCrux, sim, formal, the GitLab mirror |
+
+### Labs
+
+| Lab | Topic |
+|---|---|
+| [0](1.labs/LAB_0---IntroToolsSetup) | tools setup: Gowin EDA, Verilator, Docker |
+| [1](1.labs/LAB_1---My1stCrudeVerilogBlinker) | a first Verilog blinker |
+| [2](1.labs/LAB_2---BlinkerBuster) | blinker buster |
+| [3](1.labs/LAB_3---MemoryPreloadedPatterns) | memory with preloaded patterns, PLL |
+| [4](1.labs/LAB_4---InstructionDecoder) | instruction decoder |
+| [5](1.labs/LAB_5---RegBank&Pipeline) | register bank and pipeline |
+| [6](1.labs/LAB_6---ALU) | ALU |
+| [7](1.labs/LAB_7---JUMP&BRANCH) | jumps and branches |
+| [8](1.labs/LAB_8---LUI&AUIPC&TimingAnalysis) | LUI, AUIPC, timing analysis |
+| [9](1.labs/LAB_9---SOC&Memory) | SoC and memory |
+| [10](1.labs/LAB_10---LOAD&STOREunaligned) | loads and stores, unaligned ([older version](1.labs/LAB_10---LOAD&STOREold)) |
+| [11](1.labs/LAB_11--SizeOptimization&Compiling) | size optimization, compiling C |
+| [12](1.labs/LAB_12--Verification) | verification with riscv-tests |
+
+Each lab: `0.doc` (the lab notes), `1.gowin` (Gowin EDA project, constraints, RTL), `2.sim` (Verilator bench, `run-sim.sh`).
+
+## Simulation
+
+Three benches of the core ([`4.sim/1.core`](4.sim/1.core)), each over both pipelines and the core's options:
+
+| Bench | What | Verilator | Icarus | JanusHDL |
+|---|---|---|---|---|
+| `run-halt.sh` | random RV32IM programs, the core halted at random, against a core that never is | yes, with SVA | no: no queue of structs (Icarus), no queues (sv2v) | yes, no SVA: no `$past` at run time (0.29) |
+| `run-muldiv.sh` | the 8 M instructions on corner and random operands, fixed clock counts | yes | yes, after sv2v; also the DSP48E1 model, given Vivado | yes |
+| `run-power-up.sh` | the core before reset acts, 2-state and 4-state | yes | yes, after sv2v | yes |
+
+The eduSOC bench ([`4.sim/2.soc-rtl`](4.sim/2.soc-rtl/README.md), Verilator): the whole SoC runs its firmware; the bench checks the console, the SDRAM, a button, and the UART bus master.
+
+```sh
+cd 4.sim
+make sims                   # the three benches, every simulator on PATH
+make soc                    # the eduSOC bench
+make halt SEED=1234         # one bench; SEED: the registers' random start values and the stimulus
+make halt SIMS=verilator    # one simulator
+make sanity                 # after every change: benches (short), eduSOC, multicycle proof, lint, format; ~4 min
+make regression             # before a push: everything, SEED=off and 2 random seeds, riscv-formal; ~1 h
+```
+
+Verilator starts the registers at random values (`SEED`, printed; `SEED=off`: 0), so a missing reset shows. JanusHDL runs 4-state with `--xprop merge`: an `if` or `case` on X runs every branch and merges the results. Logs and work folders are printed at the end of each run.
+
+### Waveforms
+
+`make waves` (in `4.sim`) runs the halt bench with the RVFI view ([`soc_cpu_view.sv`](4.sim/5.wavecrux/soc_cpu_view.sv)) and writes `4.sim/5.wavecrux/tb_halt.fst` and its [WaveCrux](https://wavecrux.app) session, [`tb_halt.RISCV-ISA.wavecrux`](4.sim/5.wavecrux/tb_halt.RISCV-ISA.wavecrux). Open the session (File > Open): the RISC-V decoder shows each retired instruction, the RVFI Commit Inspector replays and checks the run. Pictures: [Watching the CPU in WaveCrux](2.rtl/2.eduBOS5/README.md#watching-the-cpu-in-wavecrux).
+
+## Formal
+
+```sh
+bash 3.formal/run-mcp-formal.sh source 1                 # 3-stage multicycle proof, seconds
+RISCV_FORMAL=<riscv-formal clone> LEGAL=1 bash 3.formal/run-riscv-formal.sh 0   # 44 checks, 2-stage
+RISCV_FORMAL=<riscv-formal clone> MUL=1 LEGAL=1 bash 3.formal/run-riscv-formal.sh 1   # RV32IM, 3-stage
+```
+
+All options and results: [riscv-formal](2.rtl/2.eduBOS5/README.md#riscv-formal-every-instruction-against-the-isa), [formal proving, a worked example](2.rtl/2.eduBOS5/README.md#getting-started-with-formal-proving-a-worked-example).
+
+## Lint, format, LEQ
+
+```sh
+S=5.build/hw_build.lint
+bash $S/run-lint.sh                  # tags, verilator, yosys, reset, ram, iob, slang, verible
+VIEW=sim bash $S/run-lint.sh         # the simulation view: RVFI and SVA compiled in
+bash $S/run-format.sh --check        # Verible format; without --check it formats
+bash $S/run-leq.sh <gold 2.rtl> 2.rtl    # prove a cleanup keeps the logic
+bash 5.build/lintcrux_build/run-lintcrux.sh --fail-on-new-violations   # LintCrux
+```
+
+Lint runs every top in `LINT_TOPS` ([`sources.sh`](5.build/hw_build.lint/sources.sh)): eduBOS5 in each configuration (2-stage, 3-stage, block-RAM register file, RV32M with each multiplier, counters, waiting stores, ASIC x0) and `eduSOC_top`, whose pins the `iob` phase checks. The `ram` phase checks the memory mapping of AMD 7-series, Gowin GW2A and GateMate (eduSOC: Gowin). LEQ runs the eduBOS5 configurations; LintCrux lints eduBOS5. Waivers, each with its reason: [`run-lint-waivers.txt`](5.build/hw_build.lint/run-lint-waivers.txt). Format only through `run-format.sh`.
+
+## Results
+
+WSL2 Ubuntu 26.04, 2026-12-05:
+
+| Check | Result |
+|---|---|
+| `run-halt.sh`, 12 configurations x 400 programs (Verilator), 12 x 10 (JanusHDL) | PASS, `SEED=off` and random seeds |
+| `run-muldiv.sh`, 12 configurations (Verilator), 6 (Icarus), 6 (JanusHDL) | PASS, 0 errors |
+| `run-power-up.sh`, 3 configurations x 3 simulators | PASS |
+| `run-mcp-formal.sh`: 3-stage, 3-stage with `RF_SYNC_READ` | proven (k-induction, about 30 s each); the 2-stage fails, as it must |
+| riscv-formal, `LEGAL=1`, bound 16 | 44 checks pass, both pipelines, also with `RF_SYNC_READ`; RV32IM (`MUL=1`): 52 |
+| riscv-formal, the 8 M `insn` checks, `MUL=1 LEGAL=1 DEPTH=44` (a divide retires within it) | 8 pass, both pipelines |
+| `run-lint.sh`, chip and simulation views, 7 configurations and `eduSOC_top` | 0 findings |
+| eduSOC bench (`run-soc.sh`), Verilator | PASS, `SEED=off` and random seeds |
+| eduSOC, Gowin EDA 1.9.12.04, GW2AR-LV18QN88C8/I7 | timing met at 108 MHz: Fmax 111.6 MHz, with the 3-stage multicycle paths; 4120 LUT (20%), 1580 FF, 12 of 46 BSRAM, 1 MULT36X36 |
+| `run-format.sh --check`, LintCrux | clean |
+| `run-leq.sh`, the RTL against itself, 7 configurations | PASS |
+
+## Tools
+
+| Tool | Version | For |
+|---|---|---|
+| [Verilator](https://verilator.org) | 5.055 (master `1b3f232f`) | lint; the benches |
+| [Icarus Verilog](https://github.com/steveicarus/iverilog) + [sv2v](https://github.com/zachjs/sv2v) | 14.0 devel, v0.0.13 | the benches, 4-state |
+| [JanusHDL](https://que.no/janushdl/) | 0.29.0 | the benches, 4-state, `--xprop merge` (download by hand: not in CI) |
+| [Yosys](https://github.com/YosysHQ/yosys) + [slang](https://github.com/MikePopoloski/slang) | OSS CAD Suite 2026-11-26 or openXC7 main | lint, LEQ, formal |
+| [SymbiYosys](https://github.com/YosysHQ/sby), ABC, Z3, [riscv-formal](https://github.com/YosysHQ/riscv-formal) | OSS CAD Suite 2026-11-26, riscv-formal `c992aa6` | formal |
+| [Verible](https://github.com/chipsalliance/verible) | v0.0-4302-gc6b29d62 | style lint, format |
+| [LintCrux](https://lintcrux.app) + svlint | 1.2.0, v0.9.5 | four linters, one baseline |
+| [WaveCrux](https://wavecrux.app) | Pro 1.2.0 | waveforms, RISC-V decoder, RVFI inspector |
+| [PeakRDL](https://peakrdl.readthedocs.io) | 1.5.0 | eduSOC's CSR from SystemRDL |
+| [xPack RISC-V GCC](https://xpack-dev-tools.github.io/riscv-none-elf-gcc-xpack/) | 15.2.0-1 | eduSOC firmware |
+| Gowin EDA | 1.9.12.04 | labs and eduSOC bitstreams |
+| [fpgacapZero](https://github.com/lcapossio/fpgacapZero) (fCAPZ) | | on-chip debug: planned for eduSOC |
+
+CI pins the same versions (`.github/workflows`).
+
+---
+---
+# Opensource Tooling
+
+eduBOS5 is made with, and checked by, open-source and free tools. Thanks to their developers and communities.
+
+<div align="center">
+  <a href="https://verilator.org"><img width="25%" alt="Verilator logo" src="0.doc/artwork/Verilator.logo.png"></a>
+  <a href="https://github.com/steveicarus/iverilog"><img width="10%" alt="Icarus Verilog logo" src="0.doc/artwork/Icarus-Verilog.logo.png"></a>
+  <a href="https://que.no/janushdl/"><img width="25%" alt="JanusHDL logo" src="0.doc/artwork/JanusHDL.logo.png"></a>
+</div>
+
+<div align="center">
+  <a href="https://wavecrux.app"><img width="30%" alt="WaveCrux logo" src="0.doc/artwork/WaveCrux.logo.png"></a>
+  <a href="https://lintcrux.app"><img width="20%" alt="LintCrux logo" src="0.doc/artwork/lintcrux.logo.png"></a>
+  <a href="https://github.com/lcapossio/fpgacapZero"><img width="12%" alt="fpgacapZero logo" src="0.doc/artwork/fcapz.logo.png"></a>
+</div>
+
+<div align="center">
+  <a href="https://www.yosyshq.com"><img width="22%" alt="YosysHQ logo" src="0.doc/artwork/YosysHQ.logo.png"></a>
+  <a href="https://github.com/MikePopoloski/slang"><img width="20%" alt="slang logo" src="0.doc/artwork/slang.logo.png"></a>
+  <a href="https://github.com/openXC7"><img width="25%" alt="openXC7 logo" src="0.doc/artwork/openXC7.logo.png"></a>
+</div>
+
+<div align="center">
+  <a href="https://github.com/chipsalliance/verible"><img width="18%" alt="Verible logo" src="0.doc/artwork/Verible.logo.png"></a>
+  <a href="https://www.chipsalliance.org/projects"><img width="12%" alt="Chips Alliance SV Tools logo" src="0.doc/artwork/ChipsAlliance-SV-Tools.logo.png"></a>
+  <a href="https://peakrdl.readthedocs.io"><img width="12%" alt="PeakRDL logo" src="0.doc/artwork/PeakRDL.logo.png"></a>
+  <a href="https://www.drawio.com"><img width="18%" alt="draw.io logo" src="0.doc/artwork/drawio.logo.png"></a>
+  <a href="https://riscv.org"><img width="10%" alt="RISC-V logo" src="0.doc/artwork/RISC-V-logo.svg"></a>
+</div>
+
+- **Simulators:** Verilator, Icarus Verilog, JanusHDL
+- **Waveforms, protocol decoders, checkers:** WaveCrux (Ferrite Engineering)
+- **Lint:** Verilator, Yosys + slang, Verible, LintCrux (Ferrite Engineering) with svlint
+- **Formal:** Yosys, ABC, SymbiYosys, riscv-formal, Z3
+- **On-chip debug:** fpgacapZero (fCAPZ), planned for eduSOC
+
+## References
+
+- [Sipeed Tang Nano 20K wiki](https://wiki.sipeed.com/hardware/en/tang/tang-nano-20k/nano-20k.html): the eduSOC target board (GW2AR-18, 8 MB SDRAM in package, HDMI, 40-pin RGB LCD, microSD, WS2812, I2S amp, BL616 USB-UART/JTAG)
+- [RISC-V ISA specifications](https://riscv.org/technical/specifications/): RV32I, M, Zicntr
+- [riscv-formal](https://github.com/YosysHQ/riscv-formal), YosysHQ: the formal checks of RISC-V cores through RVFI
+- [riscv-tests](https://github.com/riscv-software-src/riscv-tests): the ISA tests of lab 12
+- [openPCIE](https://github.com/chili-chips/openPCIE): where eduBOS5 grew up; its SoC, co-simulation and ISS timing model of the core
+- [WaveCrux](https://wavecrux.app) and [LintCrux](https://lintcrux.app), Ferrite Engineering: waveforms with the RISC-V decoder and RVFI inspector; four linters with one baseline
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). For AI agents: [AGENTS.md](AGENTS.md).
+
+## License
+
+BSD-3-Clause ([LICENSE](LICENSE), [LICENSES](LICENSES), [REUSE.toml](REUSE.toml); `reuse lint` passes). Third-party files keep their own: riscv-tests in lab 12 (BSD-3-Clause, the Regents of the University of California), Gowin-generated IP in the labs (Gowin Semiconductor), the I2C master core (MIT, Alex Forencich), the tool logos (their owners).
+
+---
+## GenAI
+
+Our repo may contain elements of work facilitated by modern GenAI tools <img alt="Claude" height="16" src="https://cdn.simpleicons.org/claude/D97757">, used under the guidance and supervision of the blood-and-flesh developers.
+
+In the end, it is us, the human devs, who are fully responsible for any shortfalls you may uncover while tapping into repo resources.
+
+--------------------
+#### End of Document

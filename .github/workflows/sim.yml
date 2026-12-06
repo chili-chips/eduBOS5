@@ -1,0 +1,88 @@
+# SPDX-FileCopyrightText: 2026 Chili.CHIPS
+#
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# Simulation gate: the three core benches of 4.sim/1.core, each in its own
+# job, in Verilator and Icarus (after sv2v), and the eduSOC bench
+# (4.sim/2.soc-rtl, Verilator: the SoC runs the hello firmware); a random SEED, printed in the
+# log (rerun one locally with SEED=<n>). JanusHDL runs locally only: its
+# download takes a manual step (README.md, Tools). Tools: Verilator built
+# from master at VERILATOR_REV (cached), as in lint.yml; Icarus from the OSS
+# CAD Suite; sv2v at SV2V_VERSION.
+
+name: sim
+
+on:
+  push:
+  pull_request:
+
+env:
+  VERILATOR_REV: v5.054-420-g1b3f232f   # git describe; built from its hash
+  VERILATOR_SHA: 1b3f232f
+  OSS_CAD_SUITE_VERSION: '2026-11-26'
+  SV2V_VERSION: v0.0.13
+
+jobs:
+  bench:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        bench: [power-up, muldiv, halt, soc]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install OSS CAD Suite (Icarus Verilog)
+        uses: YosysHQ/setup-oss-cad-suite@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          version: ${{ env.OSS_CAD_SUITE_VERSION }}
+
+      - name: Cache Verilator
+        id: verilator-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/verilator
+          key: verilator-${{ runner.os }}-${{ env.VERILATOR_REV }}
+
+      - name: Build Verilator ${{ env.VERILATOR_REV }}
+        if: steps.verilator-cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q autoconf flex bison help2man libfl-dev zlib1g-dev
+          git clone -q --filter=blob:none https://github.com/verilator/verilator.git "$RUNNER_TEMP/verilator-src"
+          cd "$RUNNER_TEMP/verilator-src"
+          git checkout -q "$VERILATOR_SHA"
+          autoconf
+          ./configure --prefix="$HOME/verilator"
+          make -j"$(nproc)"
+          make install
+
+      - name: Install sv2v ${{ env.SV2V_VERSION }}
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/sv2v.zip" \
+            "https://github.com/zachjs/sv2v/releases/download/${SV2V_VERSION}/sv2v-Linux.zip"
+          unzip -q -j -o "$RUNNER_TEMP/sv2v.zip" sv2v-Linux/sv2v -d "$HOME/sv2v"
+          chmod +x "$HOME/sv2v/sv2v"
+
+      - name: Verilator first on PATH, sv2v
+        run: |
+          echo "$HOME/sv2v" >> "$GITHUB_PATH"
+          echo "$HOME/verilator/bin" >> "$GITHUB_PATH"
+
+      - name: Tool versions
+        run: |
+          verilator --version
+          verilator --version | grep -q -- "$VERILATOR_REV"
+          iverilog -V 2>&1 | head -1
+          sv2v --version
+
+      - name: run-${{ matrix.bench }}
+        env:
+          SIMS: verilator icarus
+        run: |
+          if [ "${{ matrix.bench }}" = soc ]; then
+            bash 4.sim/2.soc-rtl/run-soc.sh
+          else
+            bash 4.sim/1.core/run-${{ matrix.bench }}.sh
+          fi

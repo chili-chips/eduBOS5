@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: 2026 Chili.CHIPS
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
+*.sv    linguist-language=SystemVerilog
+*.svh   linguist-language=SystemVerilog
+*.vh    linguist-language=SystemVerilog
+
+# third-party and tool-generated files: kept out of the language stats
+1.labs/**/gowin_*/**                          linguist-generated
+1.labs/LAB_12--Verification/2.sw/riscv-tests/**  linguist-vendored
+1.labs/LAB_12--Verification/2.sw/rv64ui/**       linguist-vendored
+5.build/csr_build/generated-files/**          linguist-generated
+5.build/sw_build/imem.INIT.vh                 linguist-generated
+
+# LF in the working copy too, whatever core.autocrlf says: our RTL, benches,
+# formal, builds and scripts (the labs keep what their tools write)
+2.rtl/2.eduBOS5/*.sv  text eol=lf
+2.rtl/3.eduSOC/*      text eol=lf
+2.rtl/1.lib/**        text eol=lf
+3.formal/*            text eol=lf
+4.sim/**              text eol=lf
+5.build/**            text eol=lf
+6.test/**             text eol=lf
+*.sh      text eol=lf
+*.py      text eol=lf
+*.md      text eol=lf
+*.toml    text eol=lf
+*.yml     text eol=lf
+Makefile* text eol=lf
+4.sim/5.wavecrux/*.png  binary

@@ -1,0 +1,42 @@
+#!/bin/bash
+# SPDX-FileCopyrightText: 2026 Chili.CHIPS
+#
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# Sanity, after every change (README.md, Simulation): the three core benches
+# with fewer programs and vectors, in every simulator on PATH (Verilator,
+# Icarus, JanusHDL), the eduSOC bench (Verilator), the static multicycle proof, the lint (chip view) and
+# the format check; a few minutes. Prints one line per run, logs in
+# work/logs/sanity/; exits 1 if any run fails.
+#
+# usage: [SEED=<n>|off] [SIMS="verilator icarus janushdl"] bash run-sanity.sh
+
+set -u
+cd "$(dirname "$0")"
+R=..
+LOG=work/logs/sanity
+mkdir -p $LOG
+fails=0
+
+run() {  # name, command...
+  local n=$1 t0=$SECONDS r
+  shift
+  if "$@" > $LOG/$n.log 2>&1; then r=PASS; else r=FAIL; fails=$((fails + 1)); fi
+  printf '%-14s %4d s  %s  %s\n' "$n" $((SECONDS - t0)) "$r" "$(grep -a -m1 '^SEED=' $LOG/$n.log)"
+}
+
+run power-up  bash 1.core/run-power-up.sh
+run muldiv    env N_RAND=2000 IVL_RAND=100 JHDL_RAND=50 bash 1.core/run-muldiv.sh
+run halt      env N_PROG=50 JHDL_PROG=3 bash 1.core/run-halt.sh
+run soc       bash 2.soc-rtl/run-soc.sh
+run mcp       bash $R/3.formal/run-mcp-formal.sh source 1
+run lint      bash $R/5.build/hw_build.lint/run-lint.sh
+run format    bash $R/5.build/hw_build.lint/run-format.sh --check
+
+echo "sanity: $fails failed (logs: $PWD/$LOG)"
+[ $fails = 0 ]
+
+# -----------------------------------------------------------------------------
+# Project:     eduBOS5
+# Description: RISC-V CPU for teaching and FPGA SoCs
+# -----------------------------------------------------------------------------

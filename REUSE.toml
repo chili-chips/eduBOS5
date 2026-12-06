@@ -1,0 +1,53 @@
+# SPDX-FileCopyrightText: 2026 Chili.CHIPS
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
+# When several annotations match a file, the LAST one in this file wins.
+#   precedence = "closest"  -> a file's own SPDX header wins; this is the fallback
+#   precedence = "override" -> this annotation wins over the file's header
+
+version = 1
+
+# Our own files: the CPU, eduSOC, labs, benches, formal, scripts, docs and
+# diagrams (0.doc). A file's own SPDX header wins.
+[[annotations]]
+path = ["**"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2022-2026 Chili.CHIPS"
+SPDX-License-Identifier = "BSD-3-Clause"
+
+# Third-party logos, shown for acknowledgment only (NOT open-licensed)
+[[annotations]]
+path = ["0.doc/artwork/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "Respective owners"
+SPDX-License-Identifier = "LicenseRef-Third-Party-Document"
+
+# ... except our own logos: eduBOS5, eduSOC, and the projects that use eduBOS5
+[[annotations]]
+path = ["0.doc/artwork/eduBOS5.logo.*", "0.doc/artwork/eduSOC.logo.*", "0.doc/artwork/pcie2rootc.hex.png", "0.doc/artwork/openCologne-PCIE.hex.png", "0.doc/artwork/wireguard-fpga.logo.png"]
+precedence = "override"
+SPDX-FileCopyrightText = "2022-2026 Chili.CHIPS"
+SPDX-License-Identifier = "BSD-3-Clause"
+
+# Gowin IP Core Generator output in the labs (PLL, clock divider, ROM, RAM):
+# Gowin's, as generated
+[[annotations]]
+path = ["1.labs/**/gowin_*/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "2014-2022 Gowin Semiconductor Corporation"
+SPDX-License-Identifier = "LicenseRef-Gowin-Generated"
+
+# riscv-tests (RISC-V International, from UC Berkeley), in lab 12
+[[annotations]]
+path = ["1.labs/LAB_12--Verification/2.sw/riscv-tests/**", "1.labs/LAB_12--Verification/2.sw/rv64ui/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "2012-2015 The Regents of the University of California (Regents)"
+SPDX-License-Identifier = "BSD-3-Clause"
+
+# Alex Forencich's I2C master (verilog-i2c), under its own MIT notice
+[[annotations]]
+path = ["2.rtl/1.lib/i2c/i2c_master_core.v"]
+precedence = "override"
+SPDX-FileCopyrightText = "2015-2017 Alex Forencich"
+SPDX-License-Identifier = "MIT"

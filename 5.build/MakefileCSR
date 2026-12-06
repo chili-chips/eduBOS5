@@ -1,0 +1,55 @@
+# SPDX-FileCopyrightText: 2026 Chili.CHIPS
+#
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# eduSOC's CSR from SystemRDL (csr_build/csr.rdl), with PeakRDL:
+#   generated-files/csr.sv, csr_pkg.sv   the register file (peakrdl regblock)
+#   generated-files/csr.h                the firmware's C header (peakrdl c-header)
+#   generated-files/html/                the register map (peakrdl html; not tracked)
+# The memory sizes and the clock come from 2.rtl/3.eduSOC/soc_pkg.sv.
+#
+# usage:  make -f MakefileCSR            (in 5.build)
+#         make -f MakefileCSR clean-all  also deletes the tracked generated files
+
+RDL     := csr_build/csr.rdl
+GEN     := csr_build/generated-files
+SOC_PKG := ../2.rtl/3.eduSOC/soc_pkg.sv
+
+# localparam int NAME = <integer expression>; from soc_pkg.sv
+soc_int = $(shell python3 -c "import re,sys; t=open('$(SOC_PKG)').read(); \
+  m=re.search(r'localparam\s+int\s+$(1)\s*=\s*([0-9_* ]+);', t); \
+  print(eval(m.group(1).replace('_','')) if m else sys.exit('$(1) not in $(SOC_PKG)'))")
+
+CLK_MHZ    := $(call soc_int,CLK_MHZ)
+IMEM_BYTES := $(call soc_int,IMEM_BYTES)
+DMEM_BYTES := $(call soc_int,DMEM_BYTES)
+DEFS       := -D CLK_MHZ=$(CLK_MHZ) -D IMEM_WORDS=$(shell echo $$(($(IMEM_BYTES) / 4))) \
+              -D DMEM_WORDS=$(shell echo $$(($(DMEM_BYTES) / 4)))
+
+.PHONY: all rtl hdr html clean clean-all
+
+all: rtl hdr html
+
+rtl: $(GEN)/csr.sv
+hdr: $(GEN)/csr.h
+html: $(GEN)/html/index.html
+
+$(GEN)/csr.sv: $(RDL) $(SOC_PKG) MakefileCSR
+	peakrdl regblock $< $(DEFS) --top csr --cpuif passthrough -o $(GEN)/
+
+$(GEN)/csr.h: $(RDL) $(SOC_PKG) MakefileCSR
+	peakrdl c-header $< $(DEFS) --top eduSOC -b ltoh -o $@
+
+$(GEN)/html/index.html: $(RDL) $(SOC_PKG) MakefileCSR
+	peakrdl html $< $(DEFS) --top eduSOC -o $(GEN)/html/
+
+clean:
+	rm -rf $(GEN)/html
+
+clean-all: clean
+	rm -f $(GEN)/csr.sv $(GEN)/csr_pkg.sv $(GEN)/csr.h
+
+# -----------------------------------------------------------------------------
+# Project:     eduSOC
+# Description: eduBOS5 SoC for teaching, on the Sipeed Tang Nano 20K
+# -----------------------------------------------------------------------------
