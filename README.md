@@ -263,9 +263,15 @@ We bring FPGAs, RISC-V and these labs to [Maker Faire Sarajevo](https://sarajevo
   <img width="34%" alt="Tang Nano boards, speakers and flyers on the stand" src="0.doc/images/MakerFaire-Sarajevo.1.png">
 </div>
 
+<div align="center">
+  <img width="73%" alt="The talk on the main stage of Maker Faire Sarajevo" src="0.doc/images/MakerFaire-Sarajevo.3.png">
+</div>
+
 ## Acknowledgments
 
-Thank you to everyone who helped eduBOS5 and its labs come to life: those who teach with them, learn with them and try them out, the communities that gave them a stage, the makers of the chips and boards they run on, and the developers of every open-source tool they are made with.
+<div align="center">
+  <img width="95%" alt="Thank you! Hvala! To everyone who helped eduBOS5 and its labs come to life: those who teach with them, learn with them and try them out, the communities that gave them a stage, the makers of the chips and boards they run on, and the developers of every open-source tool they are made with." src="0.doc/images/acknowledgments.banner.png">
+</div>
 
 <div align="center">
   <a href="https://www.etf.unsa.ba"><img width="22%" alt="UNSA-ETF logo" src="0.doc/artwork/UNSA-ETF.logo.png"></a>
@@ -277,6 +283,8 @@ Thank you to everyone who helped eduBOS5 and its labs come to life: those who te
   <a href="https://sipeed.com"><img width="18%" alt="Sipeed logo" src="0.doc/artwork/Sipeed.logo.png"></a>
   <a href="https://www.seeedstudio.com"><img width="18%" alt="Seeed Studio logo" src="0.doc/artwork/seed-studio.logo.png"></a>
 </div>
+
+-----------
 
 ## References
 
