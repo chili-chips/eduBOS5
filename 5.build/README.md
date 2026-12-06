@@ -56,5 +56,9 @@ GW_SH=<Gowin>/IDE/bin/gw_sh.exe make hw_all
 
 Options: the MSPI and SSPI pins are user I/O (`-use_mspi_as_gpio`, `-use_sspi_as_gpio`), for the SPI flash and the HDMI DDC lines of the planned peripherals. Program `hw_build/impl/pnr/eduSOC.fs` with openFPGALoader (`-b tangnano20k`) or the Gowin Programmer.
 
+**Bitstream compression: a poor man's one.** Gowin's `-bit_compress 1` only shrinks runs of zero bytes (8, 4 or 2), each into a one-byte code, and the three codes must be byte values that occur nowhere in the configuration frames. eduSOC's frames use all 256 byte values, so no code is free and Gowin silently writes the full bitstream (7.26 MB `.fs`, header `//Compress: OFF`, no warning in any log). Small designs such as the [HDMI labs](../1.labs/HDMI123) leave bytes free and compress to about 2/3 (lab 0: 4.62 MB to 3.33 MB). The option stays on: it costs nothing and takes effect whenever a build qualifies.
+
+**Load rate: the real speed-up.** `-loading_rate 25.000` makes the FPGA read its bitstream from the flash at power-up at 25 MHz instead of Gowin's default 2.5 MHz: about 0.29 s instead of 2.9 s. That is the most the Tang Nano 20K allows: above 30 MHz the GW2AR needs the flash's Fast Read, which needs FASTRD_N (pin 57) low, and the board pulls it up (it is also the flash's WP#). The `.fs` header shows both (`//Compress`, `//LoadingRate`).
+
 -----------
 #### End-of-Document

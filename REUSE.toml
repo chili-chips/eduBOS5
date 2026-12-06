@@ -40,7 +40,7 @@ SPDX-License-Identifier = "LicenseRef-Gowin-Generated"
 
 # riscv-tests (RISC-V International, from UC Berkeley), in lab 12
 [[annotations]]
-path = ["1.labs/LAB_12--Verification/2.sw/riscv-tests/**", "1.labs/LAB_12--Verification/2.sw/rv64ui/**"]
+path = ["1.labs/CPU123/LAB_12--Verification/2.sw/riscv-tests/**", "1.labs/CPU123/LAB_12--Verification/2.sw/rv64ui/**"]
 precedence = "override"
 SPDX-FileCopyrightText = "2012-2015 The Regents of the University of California (Regents)"
 SPDX-License-Identifier = "BSD-3-Clause"

@@ -62,6 +62,7 @@ set_option -use_sspi_as_gpio      1
 #--- bitstream
 set_option -bit_format            bin
 set_option -bit_compress          1
+set_option -loading_rate          25.000 ;# MHz, bitstream load from the flash at power-up (default 2.5); above 30 MHz needs FASTRD_N low, the TangNano20K pulls it up
 set_option -bit_incl_bsram_init   1
 
 run all

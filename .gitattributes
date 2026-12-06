@@ -6,10 +6,20 @@
 *.svh   linguist-language=SystemVerilog
 *.vh    linguist-language=SystemVerilog
 
+# language stats: the design (SystemVerilog) and the firmware (C) show; the
+# build, lint and simulation plumbing (shell, Python, Tcl, make, Verilator
+# C++ harnesses) is real code but not what this repo is about
+*.h     linguist-language=C
+*.sh    linguist-detectable=false
+*.py    linguist-detectable=false
+*.tcl   linguist-detectable=false
+*.cpp   linguist-detectable=false
+Makefile* linguist-detectable=false
+
 # third-party and tool-generated files: kept out of the language stats
 1.labs/**/gowin_*/**                          linguist-generated
-1.labs/LAB_12--Verification/2.sw/riscv-tests/**  linguist-vendored
-1.labs/LAB_12--Verification/2.sw/rv64ui/**       linguist-vendored
+1.labs/CPU123/LAB_12--Verification/2.sw/riscv-tests/**  linguist-vendored
+1.labs/CPU123/LAB_12--Verification/2.sw/rv64ui/**       linguist-vendored
 5.build/csr_build/generated-files/**          linguist-generated
 5.build/sw_build/imem.INIT.vh                 linguist-generated
 

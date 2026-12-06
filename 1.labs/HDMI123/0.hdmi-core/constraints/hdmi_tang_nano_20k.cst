@@ -1,0 +1,44 @@
+// SPDX-FileCopyrightText: 2026 Chili.CHIPS
+//
+// SPDX-License-Identifier: BSD-3-Clause
+
+//==========================================================================
+// HDMI labs: pins on the Sipeed Tang Nano 20K (GW2AR-LV18QN88C8/I7). The
+// names are eduSOC's (5.build/eduSOC.cst); the HDMI pins are from the
+// board's schematic (v3921): TMDS clock 33/34, data 0..2 on 35/36, 37/38,
+// 39/40, each pair P,N, emulated LVDS (ELVDS_OBUF) in bank 4.
+//==========================================================================
+
+// 27 MHz oscillator
+IO_LOC  "clk_27" 4;
+IO_PORT "clk_27" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+
+// buttons S1, S2: high while pressed
+IO_LOC  "btn[0]" 88;
+IO_PORT "btn[0]" IO_TYPE=LVCMOS33 PULL_MODE=DOWN;
+IO_LOC  "btn[1]" 87;
+IO_PORT "btn[1]" IO_TYPE=LVCMOS33 PULL_MODE=DOWN;
+
+// LED0..LED5: low lights
+IO_LOC  "led_n[0]" 15;
+IO_PORT "led_n[0]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+IO_LOC  "led_n[1]" 16;
+IO_PORT "led_n[1]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+IO_LOC  "led_n[2]" 17;
+IO_PORT "led_n[2]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+IO_LOC  "led_n[3]" 18;
+IO_PORT "led_n[3]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+IO_LOC  "led_n[4]" 19;
+IO_PORT "led_n[4]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+IO_LOC  "led_n[5]" 20;
+IO_PORT "led_n[5]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+
+// HDMI: TMDS clock and data 0 (blue, syncs), 1 (green), 2 (red)
+IO_LOC  "hdmi_clk_p"    33,34;
+IO_PORT "hdmi_clk_p"    PULL_MODE=NONE DRIVE=8;
+IO_LOC  "hdmi_dat_p[0]" 35,36;
+IO_PORT "hdmi_dat_p[0]" PULL_MODE=NONE DRIVE=8;
+IO_LOC  "hdmi_dat_p[1]" 37,38;
+IO_PORT "hdmi_dat_p[1]" PULL_MODE=NONE DRIVE=8;
+IO_LOC  "hdmi_dat_p[2]" 39,40;
+IO_PORT "hdmi_dat_p[2]" PULL_MODE=NONE DRIVE=8;

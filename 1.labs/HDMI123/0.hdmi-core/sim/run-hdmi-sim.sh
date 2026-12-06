@@ -1,0 +1,101 @@
+#!/bin/bash
+# SPDX-FileCopyrightText: 2026 Chili.CHIPS
+#
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# Lint and simulate one HDMI lab with Verilator: each lab's 2.sim/run-sim.sh
+# calls this script.
+#   1. lint: verilator --lint-only -Wall of the lab's top and the HDMI core
+#      (the Gowin primitives from gowin_hdmi_models.sv, not linted)
+#   2. sim: tb_hdmi.sv runs the top in each mode of MODES and checks the
+#      HDMI signal at its pins (tb_hdmi.sv says what)
+#
+# usage:  run-hdmi-sim.sh <lab dir> <lab top .sv> [core .sv ...]
+# env:    MODES          hdmi_pkg mode numbers, default "1" (MODE_1280X720_RB2)
+#         FRAMES         whole frames to check, default 2
+#         CHECK_PATTERN  1: check the test pattern too, default 0
+#         PRESS_S2       hold S2 from this frame on, for 5 frames; default -1
+#         WAVES          1: tb_hdmi.fst of the first mode, for WaveCrux
+#         VERILATOR      default verilator
+#
+# Output in <lab dir>/2.sim/output; exit 0 only when the lint is clean and
+# every mode passes.
+
+set -eu
+HERE=$(cd "$(dirname "$0")" && pwd)
+CORE=$(cd "$HERE/.." && pwd)
+LAB=$(cd "$1" && pwd)
+TOP_SV=$LAB/$2
+shift 2
+EXTRA=()
+for f in "$@"; do EXTRA+=("$CORE/$f"); done
+
+MODES=${MODES:-1}
+FRAMES=${FRAMES:-2}
+CHECK_PATTERN=${CHECK_PATTERN:-0}
+PRESS_S2=${PRESS_S2:--1}
+WAVES=${WAVES:-0}
+VERILATOR=${VERILATOR:-verilator}
+
+RTL=("$CORE/hdmi_pkg.sv" "$CORE/GOWIN/fpga_hdmi_pll.sv" "$CORE/GOWIN/fpga_oser10.sv"
+     "$CORE/GOWIN/fpga_olvds.sv" "$CORE/hdmi_tmds_enc.sv" "$CORE/hdmi_backend.sv"
+     "${EXTRA[@]}" "$TOP_SV")
+MODELS=$HERE/gowin_hdmi_models.sv
+
+OUT=$LAB/2.sim/output
+rm -rf "$OUT"
+mkdir -p "$OUT"
+cd "$OUT"
+
+# Verilator config: no lint of the models and the bench
+cat > models.vlt <<EOF
+\`verilator_config
+lint_off -file "$MODELS"
+lint_off -file "$HERE/tb_hdmi.sv"
+EOF
+
+# An open output on purpose, .PIN (/*LINT:OK*/), waives its PINCONNECTEMPTY
+# finding; any other finding fails, and so does Verilator ending with no
+# finding reported (it did not run).
+echo "== lint: $(basename "$LAB")"
+lrc=0
+"$VERILATOR" --lint-only -Wall --timing --top-module top models.vlt "$MODELS" \
+  "${RTL[@]}" > lint.log 2>&1 || lrc=$?
+found=0
+while IFS= read -r l; do
+  loc=$(echo "$l" | grep -oE '[^ :]+\.sv:[0-9]+' | head -1 || true)
+  if [ -n "$loc" ] && echo "$l" | grep -q 'PINCONNECTEMPTY' &&
+     sed -n "${loc##*:}p" "${loc%:*}" | grep -q 'LINT:OK'; then
+    continue
+  fi
+  echo "$l"
+  found=$((found + 1))
+done < <(grep -E '^%(Warning|Error)' lint.log | grep -v '^%Error: Exiting' || true)
+if [ $found -ne 0 ]; then
+  echo "LINT FAILED: $found finding(s), $OUT/lint.log"
+  exit 1
+fi
+if [ $lrc -ne 0 ] && ! grep -qE '^%Warning' lint.log; then
+  echo "LINT FAILED: $VERILATOR exit $lrc, $OUT/lint.log"
+  exit 1
+fi
+echo "lint: 0 findings"
+
+rc=0
+for m in $MODES; do
+  w=$WAVES
+  [ "$m" = "$(echo $MODES | cut -d' ' -f1)" ] || w=0
+  echo "== sim: $(basename "$LAB"), mode $m"
+  "$VERILATOR" --binary --timing --timescale 1ns/1ps -O2 -Wno-fatal --top-module tb_hdmi \
+    $( [ "$w" = 1 ] && echo --trace-fst ) \
+    -GMODE_SEL="$m" -GFRAMES="$FRAMES" -GCHECK_PATTERN="$CHECK_PATTERN" \
+    -GPRESS_S2="$PRESS_S2" -GWAVES="$w" \
+    --Mdir "obj_dir.$m" -o Vtb models.vlt "$MODELS" "${RTL[@]}" "$HERE/tb_hdmi.sv" \
+    > "build.$m.log" 2>&1 || { echo "build failed: $OUT/build.$m.log"; rc=1; continue; }
+  "obj_dir.$m/Vtb" 2>&1 | tee "sim.$m.log"
+  grep -q '^PASS' "sim.$m.log" || rc=1
+done
+
+[ "$WAVES" = 1 ] && [ -f tb_hdmi.fst ] && echo "waves: $OUT/tb_hdmi.fst (open it in WaveCrux)"
+[ $rc = 0 ] && echo "ALL PASS" || echo "FAILED"
+exit $rc

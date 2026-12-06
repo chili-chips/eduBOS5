@@ -1,0 +1,25 @@
+[Back to **HDMI123**](../README.md)
+
+# HDMI lab 6: constant flight (game step 5)
+
+The ball is a swallow. The board's six LEDs beat its wings all the time, until game over: they light from the middle outwards, all six, then go dark from the middle outwards, one phase every 16 frames.
+
+## What is new
+
+- `wings_n`: a function with the 8 phases of a wing beat, as a table (`unique case`). 0 lights an LED.
+- `wing_frames` counts frames, `wing_phase` steps through the table: a second clock divider, this one in frames.
+
+| Button, LED | |
+|---|---|
+| S1 | start again |
+| S2 held | fly up |
+| LED0..LED5 | the wings |
+
+## Build and simulate
+
+```sh
+cd 1.gowin && gw_sh ../../run-gowin.tcl
+bash 2.sim/run-sim.sh
+```
+
+Next: [lab 7, flight on click](../LAB_7---FlightOnClick/README.md).

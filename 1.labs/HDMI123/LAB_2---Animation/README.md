@@ -1,0 +1,29 @@
+[Back to **HDMI123**](../README.md)
+
+# HDMI lab 2: animation (game step 1)
+
+A small game, built in six steps: a bird (a yellow ball) flies through pipes. Each lab's `1.gowin/src/top.sv` is the previous one plus a few lines: compare them side by side.
+
+Here the ball flies up to the top of the screen and falls back to the ground, again and again.
+
+## What you learn
+
+- **Drawing a circle.** A pixel is in the ball when `dx*dx + dy*dy <= R*R`, with `dx`, `dy` its distance from the centre. Only inside the ball's square are the squares worked out: small numbers, small multipliers.
+- **State, once per frame.** `ball_y` and `falling` change on `frame_done`, in the blanking. 3 pixels per frame at 60 Hz is 180 pixels per second.
+- **Signed numbers.** `dx` can be negative: `spos_t` is a signed type, one bit wider than the screen position.
+- **Buttons.** S1 and S2 are synchronized to the pixel clock (two flops) before the game reads them.
+
+| Button, LED | |
+|---|---|
+| S1 | start again |
+| S2 held | pause |
+| LED0 | on while the ball rises |
+
+## Build and simulate
+
+```sh
+cd 1.gowin && gw_sh ../../run-gowin.tcl
+bash 2.sim/run-sim.sh            # lint, then the bench: the HDMI timing at the pins
+```
+
+Next: [lab 3, jumping](../LAB_3---Jumping/README.md).
