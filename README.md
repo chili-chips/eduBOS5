@@ -58,7 +58,7 @@ eduBOS5 is the CPU of these open-source projects:
   <img alt="eduSOC block diagram" width="100%" src="0.doc/images/eduSOC.block-diagram.png">
 </div>
 
-The core in depth (options, cycles per instruction, halt, RV32M, multicycle paths, formal proving as a worked example): [eduBOS5 README](2.rtl/2.eduBOS5/README.md). RTL rules: [2.rtl](2.rtl/README.md#rtl-coding-rules).
+The core in depth (options, cycles per instruction, halt, RV32M, multicycle paths, formal proving as a worked example): [eduBOS5 README](2.rtl/2.eduBOS5/README.md). RTL rules: [CONTRIBUTING.md](CONTRIBUTING.md#rtl-coding-rules).
 
 ### File Structure
 
