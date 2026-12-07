@@ -94,6 +94,21 @@ module tb_soc #(
 
   always #18.518ns clk_27 = ~clk_27;
 
+  // Power-up, as the board's GSR does it: the reset gets an edge after time
+  // 0. With LOCK low from time 0, final_rst (fpga_pll.sv) has no edge, and a
+  // register at a random start value (SEED) keeps it until the first clk_108
+  // edge. So srst_n and the CPU's reset flop (cpu_arst_n) start high, and
+  // final_rst rises at 1 ns: both fall before the first clock
+  initial begin
+    force dut.u_clk_rst_gen.u_pll.srst_n    = 1'b1;
+    force dut.u_clk_rst_gen.u_pll.final_rst = 1'b0;
+    force dut.u_cpu.cpu_arst_n              = 1'b1;
+    #1ns;
+    release dut.u_clk_rst_gen.u_pll.srst_n;  // variables: stay 1 until assigned
+    release dut.u_cpu.cpu_arst_n;
+    release dut.u_clk_rst_gen.u_pll.final_rst;
+  end
+
   eduSOC_top #(
       .KEY_SAMPLE_US (2),          // the bench's button is clean: debounce in 6 us
       .VIDEO_OUT     (VIDEO_OUT),

@@ -32,7 +32,9 @@ module tb_rtc #(
 
   localparam longint unsigned NS_PER_S = 64'd1_000_000_000;
 
-  logic          arst_n = 1'b0;
+  // the reset falls at 1 ns, not low from time 0: with random start values
+  // (SEED) an asynchronous reset needs an edge before the first clock
+  logic          arst_n = 1'b1;
   logic          clk = 1'b0;
   csr__out_t     from_csr;
   csr__rtc__in_t to_csr;
@@ -44,6 +46,7 @@ module tb_rtc #(
       .to_csr  (to_csr)
   );
 
+  initial #1ns arst_n = 1'b0;
   always #4.630ns clk = ~clk;  // about 108 MHz; only the count of clocks matters
 
   //--------------------------------------------------------

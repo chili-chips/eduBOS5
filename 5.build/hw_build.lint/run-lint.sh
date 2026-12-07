@@ -61,7 +61,9 @@
 #
 # Sources are copied into a work directory (LINT_WORK, default mktemp -d) and
 # every tool gets relative paths. Logs stay there: <phase>.log is the tool
-# output, <phase>.findings the findings left after the waivers.
+# output, <phase>.findings the findings left after the waivers. A mktemp
+# directory is removed when the run passes, and kept, its path printed, when
+# the run fails or is stopped; a LINT_WORK one is always kept.
 #
 # Accepted findings are waived in two ways, each one reviewed:
 #   - inline, on an unused output of an instance:  .PIN (/*LINT:OK*/)
@@ -132,6 +134,15 @@ fi
 # elsewhere. A non-empty directory the script did not make is refused, and a
 # second run on the same directory is refused too (flock).
 W=${LINT_WORK:-$(mktemp -d)}
+# a mktemp work directory goes when the run passes; when it fails or is
+# stopped, the work directory stays and its path is printed
+LINT_PASSED=0
+lint_leave() {
+  if [ $LINT_PASSED = 0 ]; then echo "run-lint.sh: work directory kept: $W"
+  elif [ -z "${LINT_WORK:-}" ]; then rm -rf "$W"; fi
+}
+trap lint_leave EXIT
+trap 'echo; echo "run-lint.sh: stopped"; exit 130' INT TERM
 mkdir -p "$W" || { echo "run-lint.sh: cannot create the work directory $W" >&2; exit 2; }
 W=$(cd "$W" && pwd -P) || exit 2
 MARK=.run-lint-work
@@ -280,7 +291,8 @@ found() {  # $1 phase; one finding per line on stdin (not a pipe: RESULT must st
     return 1
   fi
   if ! n=$(wc -l < "$phase.findings"); then failed "$phase" "cannot read $phase.findings"; return 1; fi
-  RESULT[$phase]="$n finding(s), $((t - w)) waived ($((t - i)) inline), see $W/$phase.findings"
+  RESULT[$phase]="$n finding(s), $((t - w)) waived ($((t - i)) inline)"
+  [ "$n" -eq 0 ] || RESULT[$phase]+=", see $W/$phase.findings"
   echo "-- $phase: $n finding(s), $((t - w)) waived ($((t - i)) inline)"
 }
 
@@ -624,7 +636,7 @@ for ph in $PHASES; do
   echo "== $ph"; run_${ph//-/_}  # names checked at start-up
 done
 
-echo; echo "== summary  ($VIEW view, $W)"
+echo; echo "== summary  ($VIEW view${LINT_WORK:+, $W})"
 FAIL=0; SKIPPED=0
 for ph in $PHASES; do
   printf '  %-14s %s\n' "$ph" "${RESULT[$ph]}"
@@ -637,6 +649,7 @@ for ph in $PHASES; do
 done
 [ $SKIPPED = 1 ] && [ $ALLOW_SKIP = 0 ] && echo "  (a skipped phase fails the run; LINT_ALLOW_SKIP=1 accepts it for a partial local check, never under CI)"
 [ $SKIPPED = 1 ] && [ $ALLOW_SKIP = 1 ] && echo "  PARTIAL: skipped phase(s) accepted by LINT_ALLOW_SKIP=1; this is not a full lint"
+[ $FAIL = 1 ] || LINT_PASSED=1
 exit $FAIL
 
 # -----------------------------------------------------------------------------
