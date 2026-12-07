@@ -32,6 +32,12 @@
 - **eduSOC:** eduBOS5 with memories, CSR and peripherals, on the [Sipeed Tang Nano 20K](https://wiki.sipeed.com/hardware/en/tang/tang-nano-20k/nano-20k.html) (Gowin GW2AR-18) at 108 MHz. CPU, IMEM, DMEM, SDRAM, UART (console, program loader, bus master for a PC), LEDs and buttons, RTC, and the peripherals of the board: I2C (the monitor's EDID), SPI flash, microSD (SPI mode or the 4-bit SD bus), WS2812, I2S audio, DS2 gamepad, the BL616 link, and video on HDMI 1280x720p60 or the 5" 800x480 RGB LCD. Each has a driver and an example program; simulated with device models, linted, built with Gowin EDA (both video outputs meet 108 MHz). Not yet tried on the board.
 - **Labs:** 13 steps from a blinker to the full CPU, on a Sipeed Tang Nano 9K (Gowin GW1NR-9), with Gowin EDA and Verilator.
 
+<div align="center">
+  <a href="0.doc/videos/HDMI-ray-chasing-game.2.mp4"><img width="70%" alt="Play the video: the ray-chasing game of the HDMI labs on a monitor, driven by a Tang Nano FPGA board" src="0.doc/images/HDMI-teaser.play.jpg"></a>
+  <br>
+  <i>Click to play: the ray-chasing game of the <a href="1.labs/02.HDMI123/README.md">HDMI labs</a>, straight from the FPGA to the monitor.</i>
+</div>
+
 ### Ecosystem
 
 eduBOS5 is the CPU of these open-source projects:
