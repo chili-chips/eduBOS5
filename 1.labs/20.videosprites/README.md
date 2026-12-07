@@ -50,6 +50,19 @@ The C64's video chip, the **VIC-II** (MOS 6567/6569, 1982), made sprites famous 
 | Amiga, Denise + Copper + Blitter (1985) | 8 sprites, 16 pixels wide, any height | the Copper reuses sprites down the screen in hardware; the Blitter draws "bobs" into the frame buffer |
 | Apple II (1977) | none | the counter-example: the CPU draws every shape into the frame buffer, and XORs it away to move it; what sprite hardware saves |
 
+### How the Apple II did without them
+
+The Apple II had a 1 MHz 6502, a high-resolution screen of 280x192 pixels in 8 KB of ordinary memory, and no help from the video hardware: every moving thing was drawn by the CPU, byte by byte. Its games still ran smoothly, with tricks that are still in use:
+
+- **XOR drawing:** draw a shape with XOR; draw it again with XOR at the same place and the background is back, without saving it. Moving = XOR at the old place, XOR at the new one.
+- **Pre-shifted shapes:** each byte held 7 pixels (the eighth bit picked the colours), so moving a shape one pixel sideways means shifting every byte of it. Too slow at 1 MHz, so games stored 7 copies of each shape, one per shift: memory spent to save time.
+- **Lookup tables:** the screen's rows are not in order in memory (row 1 is not right after row 0), so a table of 192 row addresses replaced the multiply.
+- **Page flipping:** two screens in memory; the CPU draws on the hidden one, then one access to a switch shows it. No half-drawn shape is ever seen: double buffering.
+- **Only what changed:** erase and redraw the moving shapes, never the whole screen.
+- **Collisions by hand:** the CPU compares the shapes' boxes, or checks the bytes it is about to overwrite.
+
+Each trick costs CPU time or memory that a sprite engine gives for free, and so only a few shapes could move at once. Double buffering, look-up tables and redrawing only what changed are still how software draws today.
+
 ## The same machines, in FPGAs
 
 Open-source re-implementations, good reading next to this lab: each re-creates its machine's video chip in HDL, sprites included.
