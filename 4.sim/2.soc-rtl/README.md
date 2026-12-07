@@ -21,8 +21,9 @@ APPS="edid video" bash run-soc.sh  # some programs only
 | `hspi` | bytes from the BL616, each read back plus one, and an empty read |
 | `video` | the top 320x112 pixels of the screen, pixel by pixel, on the LCD and on HDMI (TMDS decoded) |
 | `rtc` | the carry into `sec_hi`, the times read, the RTC against the cycle counter |
+| `fcapz` | `main` with `FCAPZ=1`: the bench is the PC's debugger at the JTAG pins (a `GW_JTAG` model, [`gw_jtag.sv`](../0.models/gw_jtag.sv)). It reads the IDCODE and fCAPZ's cores, captures S1 pressed through the EIO (the store to the LED register, then LED1) and the CPU halted through it (the `pc` holds, no access), and checks the samples ([lab 5](../../1.labs/5.debug-bringup/README.md)) |
 
-Four builds: the LCD with microSD in SPI mode and I2C at 100 kHz (every program), the SD bus (`sdcard`), HDMI (`video`), I2C at 400 kHz (`edid`). After a change to the firmware: `make -C 5.build sw_all apps`.
+Five builds: the LCD with microSD in SPI mode and I2C at 100 kHz (every program but `fcapz`), the SD bus (`sdcard`), HDMI (`video`), I2C at 400 kHz (`edid`), `FCAPZ=1` (`fcapz`: not in the default `APPS`; `make soc-fcapz`, eduBOS5 only). After a change to the firmware: `make -C 5.build sw_all apps`.
 
 `CPU=native` or `CPU=iss`: VProc runs the firmware in eduBOS5's place, the same checks ([`4.soc-vproc`](../4.soc-vproc/README.md)).
 

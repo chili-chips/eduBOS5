@@ -7,7 +7,8 @@
 # in full, the eduSOC bench and the RTC block bench, in every simulator on
 # PATH, with the registers at 0 (SEED=off)
 # and at SEEDS random seeds; the eduSOC bench once with VProc as the CPU
-# (native, ISS), the screen to PNG files and the melody to a .wav file;
+# (native, ISS), the screen to PNG files and the melody to a .wav file,
+# and with FCAPZ=1 (the debugger at the JTAG pins);
 # the multicycle proofs (3-stage, also with
 # RF_SYNC_READ; the 2-stage must fail); riscv-formal with legal code on both
 # pipelines, RV32I and RV32IM (needs RISCV_FORMAL, a riscv-formal clone:
@@ -62,6 +63,7 @@ run soc-native         env CPU=native bash 2.soc-rtl/run-soc.sh
 run soc-iss            env CPU=iss bash 2.soc-rtl/run-soc.sh
 run soc-video          env APPS=video PNG=2 bash 2.soc-rtl/run-soc.sh
 run soc-sound          env APPS=melody WAV=1 MELODY_MS=700 bash 2.soc-rtl/run-soc.sh
+run soc-fcapz          env APPS=fcapz bash 2.soc-rtl/run-soc.sh
 
 run mcp.3stg          bash $R/3.formal/run-mcp-formal.sh source 1
 run mcp.3stg-rfsync   env RF_SYNC=1 bash $R/3.formal/run-mcp-formal.sh source 1

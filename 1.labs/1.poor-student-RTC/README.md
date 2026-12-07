@@ -113,6 +113,25 @@ make -C 5.build load APP=rtc                    # on the board (115200 baud cons
 
 The block bench compares every clock with the exact time: 1 ms from reset, the carry from `nsec` into `sec`, from `sec_lo` into `sec_hi`, `sec` wrapping to 0, loads in the middle of a count, and random reads: about 300 000 checks in a few seconds.
 
+## See it in WaveCrux
+
+```sh
+make -C 4.sim rtc-waves     # the block bench with 6 random loads
+```
+
+It writes the RTC's signals to `4.sim/5.wavecrux/tb_rtc.fst`, and a [WaveCrux](https://wavecrux.app) session for it, [`tb_rtc.RTC.wavecrux`](../../4.sim/5.wavecrux/tb_rtc.RTC.wavecrux) (File > Open; keep the two side by side). The rows ([`rtc_view.sv`](../../4.sim/5.wavecrux/rtc_view.sv)) follow this lab: the counters and their carries, the read and its latch, the load and what it takes. The session opens at the carry into `sec_hi`. Where to look (the bench is the same every run):
+
+| Time | What happens | Rows |
+|---|---|---|
+| 0 to 2 µs | `frac` climbs by 28; when it passes 108, `rtc_frac_carry` is high and `nsec` steps 10 ns instead of 9: 28 such clocks a microsecond | `rtc_frac`, `rtc_frac_carry`, `rtc_nsec` |
+| 1000.117 µs | a load: `rtc_load` is high for one clock, `rtc_set_*` hold 41 s and 999 998 000 ns. At the next edge `sec` and `nsec` take them all, and `frac` goes to 0 | `rtc_load`, `rtc_set_*`, `rtc_sec`, `rtc_nsec` |
+| about 1002.1 µs | `nsec` passes 1 s: `rtc_ns_carry` is high, `nsec` starts again near 0, `sec` goes from 0x29 to 0x2A | `rtc_ns_carry`, `rtc_sec` |
+| 1009.396 µs | a load of `0x0000_0000_FFFF_FFFF` s, 500 ns before the second's end | `rtc_set_sec_hi`, `rtc_set_sec_lo` |
+| about 1009.9 µs | the carry from `sec_lo` into `sec_hi`: all 64 bits of `sec` change in one clock | `rtc_sec`, `rtc_sec_hi`, `rtc_sec_lo` |
+| from 1020.183 µs | random reads: `rtc_sec_lo` and `rtc_sec_hi` change only in the clock after `rtc_nsec_read`, never between two reads, even when `sec` carries | `rtc_nsec_read`, `rtc_sec`, `rtc_sec_lo` |
+
+Up to 1020 µs the bench reads every clock, so `rtc_sec_lo` follows `rtc_sec` a clock late. From there on it reads at random, and the latch shows.
+
 ## Try it yourself
 
 1. **Tear it.** In `rtc.sv`, make `sec_lo` and `sec_hi` show `sec` instead of `sec_rd`. Which bench check fails first, and at what time?

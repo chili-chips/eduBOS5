@@ -19,10 +19,13 @@
 //   6. random times, with reads at random clocks: sec_lo, sec_hi hold the
 //      seconds of the last read of nsec, never newer ones
 // PASS or FAIL at the end.
+// WAVES: the RTC's view (4.sim/5.wavecrux/rtc_view.sv) to tb_rtc.fst, for
+// WaveCrux (make rtc-waves in 4.sim).
 //==========================================================================
 
 module tb_rtc #(
-    parameter int N_RAND = 200  // random loads in step 6
+    parameter int N_RAND = 200,  // random loads in step 6
+    parameter bit WAVES  = 1'b0  // 1: rtc_view to tb_rtc.fst
 );
   import csr_pkg::*;
   import soc_pkg::*;
@@ -165,6 +168,29 @@ module tb_rtc #(
     $display("%s: tb_rtc, %0d checks, %0d failed", fails == 0 ? "PASS" : "FAIL", checks, fails);
     $finish;
   end
+
+  // WaveCrux (make rtc-waves in 4.sim): the RTC under short names
+  if (WAVES) begin : g_waves
+    rtc_view rtc_view (
+        .clk        (clk),
+        .frac       (dut.frac),
+        .frac_carry (dut.frac_carry),
+        .nsec       (to_csr.nsec.nsec.next),
+        .ns_carry   (dut.ns_carry),
+        .sec        (dut.sec),
+        .nsec_read  (from_csr.rtc.nsec.nsec.swacc),
+        .sec_lo     (to_csr.sec_lo.sec.next),
+        .sec_hi     (to_csr.sec_hi.sec.next),
+        .load       (from_csr.rtc.ctrl.load.value),
+        .set_nsec   (from_csr.rtc.set_nsec.nsec.value),
+        .set_sec_lo (from_csr.rtc.set_sec_lo.sec.value),
+        .set_sec_hi (from_csr.rtc.set_sec_hi.sec.value)
+    );
+    initial begin
+      $dumpfile("tb_rtc.fst");
+      $dumpvars(0, rtc_view);
+    end
+  end : g_waves
 
 endmodule : tb_rtc
 

@@ -21,6 +21,10 @@
 //   fabric takes several clocks). Firmware: -march=rv32im_zicsr_zicntr. Any
 //   other SYSTEM instruction halts the core (halted): it stops for good,
 //   until the next reset.
+//
+//   A debugger (fCAPZ, eduSOC_top's FCAPZ) stops the core with halt and
+//   sees halted, and watches fetch_addr, the address of the instruction
+//   being fetched (a byte address). halt tied low: the core runs.
 //==========================================================================
 
 module soc_cpu
@@ -28,11 +32,13 @@ module soc_cpu
 #(
     parameter int NUM_WORDS_IMEM = IMEM_WORDS
 ) (
-    soc_if.MST       bus,        // the fabric
-    soc_if.MST       dmem,       // DMEM port A
-    input  imem_wr_t imem_wr,    // the UART loader's IMEM writes
-    input  logic     cpu_rst_n,  // 0: the UART loader holds the CPU in reset
-    output logic     halted      // the core stopped (a SYSTEM instruction)
+    soc_if.MST        bus,        // the fabric
+    soc_if.MST        dmem,       // DMEM port A
+    input  imem_wr_t  imem_wr,    // the UART loader's IMEM writes
+    input  logic      cpu_rst_n,  // 0: the UART loader holds the CPU in reset
+    input  logic      halt,       // a debugger's request to stop (from a flop); 0: none
+    output logic      halted,     // the core stopped: halt, or a SYSTEM instruction
+    output soc_addr_t fetch_addr  // the address the core fetches, for a debugger
 );
 
   //--------------------------------------------------------
@@ -166,9 +172,11 @@ module soc_cpu
       .dmem_rdy    (dmem_rdy),
       .dmem_vld    (dmem_vld),
 
-      .halt   (1'b0),   // no debugger yet
+      .halt   (halt),
       .halted (halted)
   );
+
+  assign fetch_addr = imem_addr;
 
   //--------------------------------------------------------
   // IMEM. Port B: a UART write, else the CPU's data loads

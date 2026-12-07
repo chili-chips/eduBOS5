@@ -68,7 +68,7 @@ The core in depth (options, cycles per instruction, halt, RV32M, multicycle path
 | [`1.labs/`](1.labs) | the labs: Gowin projects, constraints, RTL, Verilator benches, lab notes (.docx) |
 | [`2.rtl/`](2.rtl/README.md) | `2.eduBOS5` (the CPU), `3.eduSOC` (the SoC), `1.lib` (its peripherals and vendor wrappers) |
 | [`3.formal/`](3.formal) | multicycle proof (`run-mcp-formal.sh`) and riscv-formal (`run-riscv-formal.sh`) |
-| [`4.sim/`](4.sim) | `1.core`: the core benches; `2.soc-rtl`: the eduSOC bench; `4.soc-vproc`: VProc and the ISS as its CPU; `0.models`: its models, the screen and speaker monitors, wyvernSemi's VProc and ISS; `5.wavecrux`: the RVFI view, session generator, pictures; `make sanity`, `make regression` |
+| [`4.sim/`](4.sim) | `1.core`: the core benches; `2.soc-rtl`: the eduSOC bench; `4.soc-vproc`: VProc and the ISS as its CPU; `0.models`: its models, the screen and speaker monitors, wyvernSemi's VProc and ISS; `5.wavecrux`: the RVFI and RTC views, session generators, pictures; `make sanity`, `make regression` |
 | [`5.build/`](5.build/README.md) | eduSOC: CSR (PeakRDL), firmware, Gowin bitstream; `hw_build.lint`: lint, format, LEQ; `lintcrux_build`: LintCrux |
 | [`6.test/`](6.test/README.md) | eduSOC on the board: the console, UART scripts |
 | `.github/workflows/` | CI: lint, Verible, LintCrux, sim, formal, the GitLab mirror |
@@ -84,7 +84,7 @@ The labs, in order ([`1.labs`](1.labs)):
 | [2. HDMI123](1.labs/2.HDMI123/README.md) | video on HDMI: test pattern, video modes, a small game in six steps |
 | [3. fake-frame-buffer](1.labs/3.fake-frame-buffer/README.md) | a light frame buffer: 40x30 tiles, 16 characters, RAM latency; a HW FSM draws |
 | [4. wall-clock](1.labs/4.wall-clock/README.md) | planned: a big clock in mega-characters, the time from the RTC |
-| [5. debug-bringup](1.labs/5.debug-bringup/README.md) | planned: seeing inside the running chip: fCAPZ logic analyzer, virtual I/O, bring-up order |
+| [5. debug-bringup](1.labs/5.debug-bringup/README.md) | seeing inside the running chip: fCAPZ logic analyzer and virtual I/O in eduSOC (simulated; the board part planned), bring-up order |
 | [6. CPU123](#cpu123) | the CPU, step by step (below) |
 | [7. UART](1.labs/7.UART/README.md) | planned: the serial port, one bit at a time, no clock wire |
 | [8. TetriSaraj-Bare](1.labs/8.TetriSaraj-Bare/README.md) | planned: the TetriSaraj game on eduSOC, bare metal |
@@ -219,7 +219,7 @@ WSL2 Ubuntu 26.04, 2026-12-05 (the eduSOC peripherals: 2026-12-06):
 | [xPack RISC-V GCC](https://xpack-dev-tools.github.io/riscv-none-elf-gcc-xpack/) | 15.2.0-1 | eduSOC firmware |
 | Gowin EDA | 1.9.12.04 | labs and eduSOC bitstreams |
 | [Yosys](https://github.com/YosysHQ/yosys) + [nextpnr](https://github.com/YosysHQ/nextpnr) + [Apicula](https://github.com/YosysHQ/apicula), [openFPGALoader](https://github.com/trabucayre/openFPGALoader) | | open-source Gowin flow and programming: planned for the labs and eduSOC |
-| [fpgacapZero](https://github.com/lcapossio/fpgacapZero) (fCAPZ) | | on-chip debug: planned for eduSOC |
+| [fpgacapZero](https://github.com/lcapossio/fpgacapZero) (fCAPZ) | | on-chip debug in eduSOC (`FCAPZ=1`): built and simulated; on the board: planned |
 
 CI pins the same versions (`.github/workflows`).
 
@@ -260,7 +260,7 @@ eduBOS5 is made with, and checked by, open-source and free tools. Thanks to thei
 - **Waveforms, protocol decoders, checkers:** WaveCrux (Ferrite Engineering), the primary viewer
 - **Lint:** Verilator, Yosys + slang, Verible, LintCrux (Ferrite Engineering) with svlint
 - **Formal:** Yosys, ABC, SymbiYosys, riscv-formal, Z3
-- **On-chip debug:** fpgacapZero (fCAPZ), planned for eduSOC
+- **On-chip debug:** fpgacapZero (fCAPZ), in eduSOC with `FCAPZ=1`; on the board: planned
 - **Bitstream:** Gowin EDA today; Yosys, nextpnr-himbaechel, Apicula and openFPGALoader planned
 
 # Community Outreach

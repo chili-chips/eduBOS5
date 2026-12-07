@@ -7,7 +7,8 @@
 # with fewer programs and vectors, in every simulator on PATH (Verilator, the
 # primary; JanusHDL, the backup; Icarus, for learning), the eduSOC bench
 # (Verilator: the base firmware and every example; with VProc as the CPU,
-# native and on the ISS: main and rtc), the RTC block bench, the
+# native and on the ISS: main and rtc; with FCAPZ=1: the debugger at the
+# JTAG pins), the RTC block bench, the
 # static multicycle proof, the lint (chip view) and
 # the format check; a few minutes. Prints one line per run, logs in
 # work/logs/sanity/; exits 1 if any run fails.
@@ -34,6 +35,7 @@ run halt      env N_PROG=50 JHDL_PROG=3 bash 1.core/run-halt.sh
 run soc       bash 2.soc-rtl/run-soc.sh
 run soc-native env CPU=native APPS="main rtc" bash 2.soc-rtl/run-soc.sh
 run soc-iss    env CPU=iss APPS="main rtc" bash 2.soc-rtl/run-soc.sh
+run soc-fcapz  env APPS=fcapz bash 2.soc-rtl/run-soc.sh
 run rtc       bash 3.blocks/run-rtc.sh
 run mcp       bash $R/3.formal/run-mcp-formal.sh source 1
 run lint      bash $R/5.build/hw_build.lint/run-lint.sh

@@ -12,6 +12,7 @@ Blackboxes loaded into Yosys with read_verilog -lib carry no parameters into
 slang (povik/sv-elab#367 would change that). So the declarations are taken
 from Yosys's own Gowin library (cells_sim.v, then cells_xtra_<family>.v) and
 reduced to header, ports and parameters: no behaviour, no specify blocks.
+A primitive the Yosys library lacks (GW_JTAG) comes from NOT_IN_YOSYS below.
 
 usage: python3 gen_gowin_bb.py <yosys datdir>/gowin <family> <out.sv> PRIMITIVE [...]
   <family>  the cells_xtra file: gw1n, gw2a or gw5a (GW2AR-18: gw2a)
@@ -24,10 +25,27 @@ usage: python3 gen_gowin_bb.py <yosys datdir>/gowin <family> <out.sv> PRIMITIVE 
 import re
 import sys
 
+# Primitives the Yosys library lacks: their ports, as Gowin EDA's prim_syn.v
+# declares them. GW_JTAG: the user side of the chip's JTAG TAP (fCAPZ,
+# eduSOC_top's FCAPZ); no parameter the RTL sets.
+NOT_IN_YOSYS = {
+    "GW_JTAG": """module GW_JTAG (tck_pad_i, tms_pad_i, tdi_pad_i, tdo_pad_o, tck_o, tdi_o,
+    test_logic_reset_o, run_test_idle_er1_o, run_test_idle_er2_o, shift_dr_capture_dr_o,
+    pause_dr_o, update_dr_o, enable_er1_o, enable_er2_o, tdo_er1_i, tdo_er2_i);
+input tck_pad_i; input tms_pad_i; input tdi_pad_i; output tdo_pad_o;
+output tck_o; output tdi_o; output test_logic_reset_o;
+output run_test_idle_er1_o; output run_test_idle_er2_o; output shift_dr_capture_dr_o;
+output pause_dr_o; output update_dr_o; output enable_er1_o; output enable_er2_o;
+input tdo_er1_i; input tdo_er2_i;
+endmodule""",
+}
+
 
 def module_text(lib, name):
     m = re.search(rf"^module\s+{name}\b.*?^endmodule\b", lib, re.S | re.M)
     if not m:
+        if name in NOT_IN_YOSYS:
+            return NOT_IN_YOSYS[name]
         raise SystemExit(f"gen_gowin_bb: {name} not found in the Yosys library")
     return m.group(0)
 

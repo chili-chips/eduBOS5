@@ -10,6 +10,8 @@
 //      through a two-flop synchronizer, then a debouncer that samples it
 //      every SAMPLE_US microseconds, on its own tick: from clk_rst_gen's
 //      tick_1us, not shared with any other block
+//    - btn_dbg: a debugger's virtual buttons (fCAPZ's EIO, on clk), ORed
+//      with the synchronized pins; tied low without one
 //   Every pin has its flop at the pin, so it can sit in the I/O block.
 //==========================================================================
 
@@ -23,6 +25,7 @@ module gpio
     input  logic                 tick_1us,
 
     input  logic           [1:0] btn,       // S2, S1: high while pressed
+    input  logic           [1:0] btn_dbg,   // S2, S1 from a debugger: 1 presses
     output logic           [1:0] led_n,     // LED1, LED0: low lights
 
     input  csr__out_t            from_csr,
@@ -70,6 +73,11 @@ module gpio
     end
   end : _pins
 
+  // a button is down on its pin or from the debugger
+  logic [1:0] btn_in;
+
+  assign btn_in = btn_sync | btn_dbg;
+
   for (genvar i = 0; i < 2; i++) begin : g_btn
     debounce #(
         .ACTIVE (1'b1)
@@ -77,7 +85,7 @@ module gpio
         .arst_n (arst_n),
         .clk    (clk),
         .tick   (tick_sample),
-        .inp    (btn_sync[i]),
+        .inp    (btn_in[i]),
         .out    (btn_deb[i])
     );
   end : g_btn

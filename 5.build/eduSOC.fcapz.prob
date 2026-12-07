@@ -1,0 +1,24 @@
+{
+  "format": "fpgacapzero.probes.v1",
+  "core": "ela",
+  "sample_width": 64,
+  "sample_clock_hz": 108000000,
+  "probes": [
+    {"name": "pc", "width": 14, "lsb": 0},
+    {"name": "halt", "width": 1, "lsb": 14},
+    {"name": "halted", "width": 1, "lsb": 15},
+    {"name": "dmem_vld", "width": 1, "lsb": 16},
+    {"name": "bus_vld", "width": 1, "lsb": 17},
+    {"name": "bus_rdy", "width": 1, "lsb": 18},
+    {"name": "write", "width": 1, "lsb": 19},
+    {"name": "uart_vld", "width": 1, "lsb": 20},
+    {"name": "led0", "width": 1, "lsb": 21},
+    {"name": "led1", "width": 1, "lsb": 22},
+    {"name": "s1", "width": 1, "lsb": 23},
+    {"name": "s2", "width": 1, "lsb": 24},
+    {"name": "cpu_rst_n", "width": 1, "lsb": 25},
+    {"name": "nsec_hi", "width": 6, "lsb": 26},
+    {"name": "addr", "width": 16, "lsb": 32},
+    {"name": "wdat", "width": 16, "lsb": 48}
+  ]
+}

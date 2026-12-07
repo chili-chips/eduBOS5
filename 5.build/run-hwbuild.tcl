@@ -14,7 +14,8 @@
 # image sw_build/imem.INIT.vh is IMEM's initial value, sw_build/font.INIT.vh
 # the video glyphs'. Pins and timing: hw_build/eduSOC.cst and .sdc,
 # eduSOC.cst and .sdc with the video output's pins and clocks
-# (eduSOC.video_<hdmi|lcd>.*, by make filelist VIDEO_OUT=...); timing
+# (eduSOC.video_<hdmi|lcd>.*, by make filelist VIDEO_OUT=...), and with
+# FCAPZ=1 fCAPZ's files and its JTAG clock (eduSOC.fcapz.sdc); timing
 # checked by check-timing.tcl. Output: hw_build/impl/pnr/eduSOC.fs (and .bin); the
 # timing report: hw_build/impl/pnr/eduSOC_tr_content.html.
 #==========================================================================
@@ -44,8 +45,10 @@ add_file [file join $BLD hw_build eduSOC.sdc]
 #--- synthesis
 set_option -top_module            eduSOC_top
 set_option -output_base_name      eduSOC
-set_option -include_path          [file join $BLD sw_build]
+# the firmware and font images; fCAPZ's version header (FCAPZ=1)
+set_option -include_path          "[file join $BLD sw_build];[file normalize [file join $BLD .. 2.rtl 1.lib fpgacapZero]]"
 set_option -verilog_std           sysv2017
+set_option -looplimit             8192 ;# FCAPZ=1: fCAPZ's sample RAM clears its 2048 words in a loop (default 2000)
 set_option -print_all_synthesis_warning 1
 set_option -opt_goal              timing
 

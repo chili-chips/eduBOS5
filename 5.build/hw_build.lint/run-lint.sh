@@ -159,7 +159,7 @@ printf '%s\n' "$MARK_TOKEN" > "$W/$MARK" || { echo "run-lint.sh: cannot write $W
 clean_outputs() {
   local f
   for f in "$W"/*.log "$W"/*.out "$W"/*.findings "$W"/*.all "$W"/*.inline "$W"/*.waivers \
-           "$W"/*.raw "$W"/*.hard "$W"/*.json "$W"/bb.sv "$W"/bb.tmp \
+           "$W"/*.raw "$W"/*.hard "$W"/*.json "$W"/*.lat "$W"/bb.sv "$W"/bb.tmp \
            "$W"/lint_ok.txt "$W"/tops_per_file.txt "$W"/waive.vlt "$W"/run-lint.verible; do
     [ -e "$f" ] || [ -L "$f" ] || continue
     if [ -d "$f" ] && [ ! -L "$f" ]; then
@@ -213,6 +213,8 @@ ALL=$(for t in $TOPS; do top_sv "$t"; done | tr ' ' '\n' | awk 'NF && !seen[$0]+
 OWN=$(own_rtl 2.rtl | tr '\n' ' ')
 [ -n "${ALL//[[:space:]]/}" ] || { echo "run-lint.sh: the design file list is empty" >&2; exit 2; }
 INC="${INC_DIRS:-2.rtl}"
+VL_INC=$(for d in $INC; do printf -- '-I%s ' "$d"; done)   # each include directory
+SL_INC=$(for d in $INC; do printf -- '-I %s ' "$d"; done)
 
 have() { command -v "$1" >/dev/null 2>&1; }
 declare -A RESULT
@@ -361,7 +363,7 @@ for f in files:
 # (no tool checks it: Verible's case-missing-default skips unique, Verilator
 # and slang only flag values no item covers); unique0 has none
 # (CASE_RTL: our own RTL, also the files no top reads)
-third_party = re.compile(r'csr_build/')
+third_party = re.compile(r"csr_build/|fpgacapZero/")
 tok = re.compile(r'\b(?:(unique0|unique|priority)\s+)?(case[zx]?|endcase|default)\b|([{}])')
 blank = re.compile(r'"(?:\\.|[^"\\\n])*"|//[^\n]*|/\*.*?\*/', re.S)
 for f in dict.fromkeys(files + os.environ.get('CASE_RTL', '').split()):
@@ -407,7 +409,7 @@ VLT
   for t in $TOPS; do
     g=$(t_tag "$t")
     "$VERILATOR" --lint-only -Wall -Wno-fatal --timing --timescale 1ns/1ns --top-module "$(t_mod "$t")" \
-      $(vl_par "$t") $VL_DEFS -I$INC waive.vlt bb.sv $(top_sv "$t") > verilator.$g.log 2>&1 || rc=$?
+      $(vl_par "$t") $VL_DEFS $VL_INC waive.vlt bb.sv $(top_sv "$t") > verilator.$g.log 2>&1 || rc=$?
   done
   for t in $TOPS; do echo "-- top $t"; cat verilator.$(t_tag "$t").log; done > verilator.log
   # A package is compiled whole by every top that reads it, and each top
@@ -428,7 +430,7 @@ VLT
 
 # read_slang of one top: its module, parameters and files
 slang_read() {  # $1 top
-  echo "read_slang --allow-toplevel-iface-ports $SL_DEFS $(sl_par "$1") --top $(t_mod "$1") -I $INC \
+  echo "read_slang --allow-toplevel-iface-ports $SL_DEFS $(sl_par "$1") --top $(t_mod "$1") $SL_INC \
         bb.sv $(top_sv "$1")"
 }
 
@@ -442,15 +444,28 @@ run_yosys() {
   for t in $TOPS; do
     g=$(t_tag "$t")
     "$YOSYS" $YOSYS_ARGS -q -l yosys.$g.log -p "$(slang_read "$t"); hierarchy -check -top $(t_mod "$t"); \
-        proc; check -nolatches -initdrv" >/dev/null 2>&1
+        proc; check -nolatches -initdrv; select -set lat t:\$dlatch t:\$adlatch t:\$dlatchsr; \
+        tee -q -o yosys.$g.lat dump @lat" >/dev/null 2>&1
     rc=$?
     cat yosys.$g.log >> yosys.log
     if [ $rc -ne 0 ] || ! grep -q 'Executing CHECK pass' yosys.$g.log; then
       failed yosys "top $t: exit $rc, CHECK pass not reached"; return
     fi
   done
-  # read_slang's own warnings are the slang phase's business; take check's
-  found yosys < <(for t in $TOPS; do awk '/Executing CHECK pass/ { c = 1 } c && /^Warning:/' yosys.$(t_tag "$t").log; done)
+  # read_slang's own warnings are the slang phase's business; take check's.
+  # check names a latch by its cell only: its source line (from a dump of the
+  # latches, "cell <type> <name>", or "... # <name>" when the name is private)
+  # follows it, so a waiver can name the file
+  found yosys < <(for t in $TOPS; do
+    g=$(t_tag "$t")
+    awk 'FILENAME != "-" { if ($1 == "attribute" && $2 == "\\src") src = $3
+                           if ($1 == "cell") { s[$(NF - 1) == "#" ? $NF : $3] = src; src = "" }
+                           next }
+         /Executing CHECK pass/ { c = 1 }
+         c && /^Warning:/ { n = $3; sub(/^.*\./, "", n)
+                            if ($0 ~ / is a latch / && (n in s)) $0 = $0 " (src " s[n] ")"
+                            print }' yosys.$g.lat - < yosys.$g.log
+  done)
 }
 
 # Our rule: every control flop and flag has a reset; data and address flops
@@ -553,8 +568,11 @@ run_slang() {
   local t g rc=0
   if [ $VIEW = sim ]; then
     have "$SLANG" || { skip slang "$SLANG not found (standalone slang, OSS CAD Suite)"; return; }
+    # --timescale: our RTL sets none, third-party RTL (fCAPZ) does, and slang
+    # wants one for all or none (as the Verilator phase)
     for t in $TOPS; do
-      "$SLANG" -q --allow-toplevel-iface-ports $SL_DEFS $(sl_par "$t") --top "$(t_mod "$t")" -I $INC -Wextra \
+      "$SLANG" -q --timescale 1ns/1ns --allow-toplevel-iface-ports $SL_DEFS $(sl_par "$t") \
+        --top "$(t_mod "$t")" $SL_INC -Wextra \
         bb.sv $(top_sv "$t") > slang.$(t_tag "$t").log 2>&1 || rc=$?
     done
   else

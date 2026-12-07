@@ -10,6 +10,7 @@ make csr_all        # csr_build/csr.rdl -> generated-files/ (PeakRDL)
 make sw_all         # sw/main.c -> sw_build/main.elf, .bin, .dump; sw_build/imem.INIT.vh
 make apps           # sw/examples/*.c -> sw_build/<name>/: .elf, .bin, .dump; imem.hex (the bench)
 make hw_all         # Gowin EDA, batch: hw_build/impl/pnr/eduSOC.fs (HDMI; VIDEO_OUT=LCD: the LCD)
+make hw_all FCAPZ=1 # the same, with on-chip debug: fCAPZ's logic analyzer and virtual I/O on JTAG
 make load           # sw_build/main.bin into a running board, over the UART
 make load APP=edid  # an example instead
 ```
@@ -25,6 +26,7 @@ make load APP=edid  # an example instead
 | [`run-hwbuild.tcl`](run-hwbuild.tcl) | the Gowin batch flow, GW2AR-LV18QN88C8/I7 |
 | [`eduSOC.cst`](eduSOC.cst), [`eduSOC.sdc`](eduSOC.sdc) | pins of the Tang Nano 20K; clocks and the 3-stage multicycle paths |
 | `eduSOC.video_hdmi.*`, `eduSOC.video_lcd.*` | pins 33-40 and the pixel clocks of each video output; `make filelist VIDEO_OUT=...` copies one pair to `hw_build/video.*` |
+| [`eduSOC.fcapz.sdc`](eduSOC.fcapz.sdc), [`eduSOC.fcapz.prob`](eduSOC.fcapz.prob) | `FCAPZ=1`: the debug clocks (fCAPZ's 27 MHz side, TCK) as asynchronous groups; the ELA's probe map, for fCAPZ's host ([lab 5](../1.labs/5.debug-bringup/README.md)) |
 | [`check-timing.tcl`](check-timing.tcl) | after place and route: the multicycle paths hit what they should, timing passes |
 
 ## CSR map
@@ -87,8 +89,14 @@ GW_SH=<Gowin>/IDE/bin/gw_sh.exe make hw_all VIDEO_OUT=LCD   # the RGB LCD
 |---|---|---|---|---|---|---|
 | HDMI 1280x720 | 109.5 MHz | 169.9 MHz (74.25 needed) | 5954 (29%) | 2626 | 23 | 1 MULT36X36 |
 | LCD 800x480 | 112.9 MHz | 169.4 MHz (33.75 needed) | 5803 (28%) | 2606 | 23 | 1 MULT36X36 |
+| HDMI, `FCAPZ=1` | 116.2 MHz | 158.8 MHz | 7510 (37%) | 3864 | 30 | 1 MULT36X36 |
+| LCD, `FCAPZ=1` | 111.1 MHz | 180.3 MHz | 7148 (35%) | 3844 | 30 | 1 MULT36X36 |
+
+`FCAPZ=1` (fCAPZ: a 64-bit x 2048-sample ELA, an EIO, the TAP): about 1350 to 1560 LUT, 1240 FF and 7 BSRAM more. Its JTAG side runs on `clk_dbg` (108 / 4 = 27 MHz; Fmax 72.6 MHz HDMI, 83.7 MHz LCD). The `FCAPZ=0` builds are as before, to the LUT (2026-12-06). Place and route moves `clk_108` by a few MHz from one build to the next: the `FCAPZ=1` HDMI build is not faster because of fCAPZ.
 
 Phase A (the base, no peripherals): Fmax 111.6 MHz, 4120 LUT, 1580 FF, 12 BSRAM.
+
+`FCAPZ=1` builds also need `-looplimit 8192`: fCAPZ's sample RAM clears its 2048 words in a loop, over Gowin's default limit of 2000. The JTAG pins (5 to 8) need no `IO_LOC`: `GW_JTAG` takes them; without `FCAPZ`, Gowin drops the `jtag_*` ports.
 
 Options: the MSPI and SSPI pins are user I/O (`-use_mspi_as_gpio`, `-use_sspi_as_gpio`), for the SPI flash (`spi_master`) and the HDMI DDC lines (`i2c_master`). Program `hw_build/impl/pnr/eduSOC.fs` with openFPGALoader (`-b tangnano20k`) or the Gowin Programmer.
 

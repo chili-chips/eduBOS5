@@ -11,11 +11,15 @@
 #                                   the firmware for the PC, or on the rv32 ISS
 #   make soc-video                  HDMI, the video program: the screen to
 #                                   PNG files (FRAMES, default 2)
+#   make soc-fcapz                  FCAPZ=1: the bench as the debugger at the
+#                                   JTAG pins (fCAPZ's ELA and EIO)
 #   make soc-sound                  the melody program: the speaker to a .wav
 #                                   file, its notes checked (MELODY_MS, default 700)
 #   make sanity                     after every change, a few minutes
 #   make regression                 before a push, about an hour
 #   make waves                      the halt bench with its RVFI view, and a
+#                                   WaveCrux session for it, in 5.wavecrux/
+#   make rtc-waves                  the RTC bench with its view, and a
 #                                   WaveCrux session for it, in 5.wavecrux/
 #   make clean                      removes work/ and the waveform
 #
@@ -30,7 +34,8 @@ SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 export SEED SIMS RISCV_FORMAL APPS
 
-.PHONY: power-up muldiv halt sims soc soc-native soc-iss soc-video soc-sound sanity regression waves clean
+.PHONY: power-up muldiv halt sims soc soc-native soc-iss soc-video soc-sound soc-fcapz sanity \
+	regression waves rtc-waves clean
 
 power-up:
 	bash 1.core/run-power-up.sh
@@ -55,6 +60,9 @@ soc-iss:
 FRAMES ?= 2
 soc-video:
 	APPS=video PNG=$(FRAMES) bash 2.soc-rtl/run-soc.sh
+
+soc-fcapz:
+	APPS=fcapz bash 2.soc-rtl/run-soc.sh
 
 MELODY_MS ?= 700
 soc-sound:
@@ -82,5 +90,20 @@ waves:
 	python3 $(WAVES_DIR)/wavecrux-session.py tb_halt.g_waves.cpu_view \
 	  $(WAVES_DIR)/tb_halt.fst $(WAVES_DIR)/tb_halt.RISCV-ISA.wavecrux
 
+# The RTC bench (3.blocks/tb_rtc.sv) with WAVES=1 and 6 random loads: its
+# view (5.wavecrux/rtc_view.sv) to an FST, then a WaveCrux session bound to
+# it. Open 5.wavecrux/tb_rtc.RTC.wavecrux in WaveCrux (lab 1)
+RTC_RTL = $(shell cd .. && . 5.build/hw_build.lint/sources.sh && \
+  for f in $$(edusoc_pkg_rtl 2.rtl) $$(csr_pkg_rtl 2.rtl) 2.rtl/1.lib/rtc.sv; do echo ../$$f; done)
+rtc-waves:
+	mkdir -p work/rtc-waves
+	verilator --cc --exe --build --prefix Vtb --timing --trace-fst --timescale 1ns/10ps \
+	  -Wno-fatal -Wno-lint -Wno-style -GWAVES=1 -GN_RAND=6 --top-module tb_rtc \
+	  -Mdir work/rtc-waves/obj $(RTC_RTL) $(WAVES_DIR)/rtc_view.sv 3.blocks/tb_rtc.sv \
+	  1.core/vmain.cpp > work/rtc-waves/build.log 2>&1
+	cd $(WAVES_DIR) && ../work/rtc-waves/obj/Vtb +SEED=1 | grep -E '^PASS'
+	python3 $(WAVES_DIR)/wavecrux-session-rtc.py tb_rtc.g_waves.rtc_view \
+	  $(WAVES_DIR)/tb_rtc.fst $(WAVES_DIR)/tb_rtc.RTC.wavecrux
+
 clean:
-	rm -rf work $(WAVES_DIR)/tb_halt.fst
+	rm -rf work $(WAVES_DIR)/tb_halt.fst $(WAVES_DIR)/tb_rtc.fst

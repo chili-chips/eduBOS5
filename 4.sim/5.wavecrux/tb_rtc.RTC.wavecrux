@@ -1,0 +1,170 @@
+{
+  "version": 4,
+  "sourceFilePath": "tb_rtc.fst",
+  "signals": [
+    {
+      "kind": "signal",
+      "id": "rtc-0",
+      "ref": "4",
+      "path": "tb_rtc.g_waves.rtc_view.rtc_clk",
+      "name": "rtc_clk",
+      "color": 4283215696,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "rtc-1",
+      "ref": "82",
+      "path": "tb_rtc.g_waves.rtc_view.rtc_frac",
+      "name": "rtc_frac",
+      "color": 4294962776,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "rtc-2",
+      "ref": "85",
+      "path": "tb_rtc.g_waves.rtc_view.rtc_frac_carry",
+      "name": "rtc_frac_carry",
+      "color": 4294962776,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "rtc-3",
+      "ref": "81",
+      "path": "tb_rtc.g_waves.rtc_view.rtc_nsec",
+      "name": "rtc_nsec",
+      "color": 4293673082,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "rtc-4",
+      "ref": "88",
+      "path": "tb_rtc.g_waves.rtc_view.rtc_ns_carry",
+      "name": "rtc_ns_carry",
+      "color": 4293673082,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "rtc-5",
+      "ref": "79",
+      "path": "tb_rtc.g_waves.rtc_view.rtc_sec",
+      "name": "rtc_sec",
+      "color": 4294944550,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "rtc-6",
+      "ref": "97",
+      "path": "tb_rtc.g_waves.rtc_view.rtc_nsec_read",
+      "name": "rtc_nsec_read",
+      "color": 4280731354,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "rtc-7",
+      "ref": "98",
+      "path": "tb_rtc.g_waves.rtc_view.rtc_sec_lo",
+      "name": "rtc_sec_lo",
+      "color": 4280731354,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "rtc-8",
+      "ref": "99",
+      "path": "tb_rtc.g_waves.rtc_view.rtc_sec_hi",
+      "name": "rtc_sec_hi",
+      "color": 4280731354,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "rtc-9",
+      "ref": "100",
+      "path": "tb_rtc.g_waves.rtc_view.rtc_load",
+      "name": "rtc_load",
+      "color": 4283417591,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "rtc-10",
+      "ref": "101",
+      "path": "tb_rtc.g_waves.rtc_view.rtc_set_nsec",
+      "name": "rtc_set_nsec",
+      "color": 4283417591,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "rtc-11",
+      "ref": "102",
+      "path": "tb_rtc.g_waves.rtc_view.rtc_set_sec_lo",
+      "name": "rtc_set_sec_lo",
+      "color": 4283417591,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "rtc-12",
+      "ref": "103",
+      "path": "tb_rtc.g_waves.rtc_view.rtc_set_sec_hi",
+      "name": "rtc_set_sec_hi",
+      "color": 4283417591,
+      "format": "hexadecimal",
+      "height": 30.0
+    }
+  ],
+  "cursor": {
+    "primary": null,
+    "secondary": null
+  },
+  "markers": {},
+  "view": {
+    "ticksPerPixel": 76.0,
+    "panOffsetTicks": 100929556.0,
+    "scrollOffset": 0.0
+  },
+  "panels": {
+    "signalTree": false,
+    "valueColumn": true,
+    "transactionView": false,
+    "stageView": false,
+    "statisticsStrip": false,
+    "cocotbLogPanel": false,
+    "rtlSource": false,
+    "bottomDockTab": "transactions",
+    "rightDockTab": "values",
+    "sizes": {
+      "left": 166.4,
+      "right": 150.0,
+      "bottom": 300.0
+    }
+  },
+  "signalTreeState": {
+    "expanded": [],
+    "selected": [],
+    "scroll": 0.0
+  },
+  "translateFilters": {},
+  "activeTheme": "wavecrux-dark",
+  "decoders": []
+}

@@ -46,7 +46,9 @@ module soc_cpu
     soc_if.MST       dmem,       // DMEM port A
     input  imem_wr_t imem_wr,    // the UART loader's IMEM writes
     input  logic     cpu_rst_n,  // 0: the UART loader holds the CPU in reset
-    output logic     halted      // VProc never halts
+    input  logic     halt,       // a debugger's request: VProc does not stop for it
+    output logic     halted,     // VProc never halts
+    output soc_addr_t fetch_addr // VProc fetches no instructions: 0
 );
 
   import "DPI-C" function void edusoc_cosim_app(input string name);
@@ -69,7 +71,11 @@ module soc_cpu
     end
   end : _cpu_rst
 
-  assign halted = 1'b0;
+  logic NC_halt;  // VProc runs on: no halt
+
+  assign NC_halt    = halt;
+  assign halted     = 1'b0;
+  assign fetch_addr = '0;
 
   //--------------------------------------------------------
   // VProc's bus, decoded by address

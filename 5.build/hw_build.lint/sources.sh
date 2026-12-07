@@ -14,7 +14,8 @@
 #               each multiplier, the counters, stores that wait, ASIC x0;
 #               and eduSOC_top, the SoC on the Tang Nano 20K: as built (HDMI,
 #               microSD in SPI mode, I2C at 100 kHz), and with the other
-#               choices (the RGB LCD, the SD bus, 400 kHz); the eight HDMI
+#               choices (the RGB LCD, the SD bus, 400 kHz), and with on-chip
+#               debug (FCAPZ=1, label edusoc_fcapz: its files); the eight HDMI
 #               labs (1.labs/2.HDMI123), each its top with the shared HDMI core;
 #               the fake frame buffer lab (1.labs/3.fake-frame-buffer, ffb_lab3)
 #   CHIP_TOPS   the tops that are a chip (FPGA pins): the iob phase checks them
@@ -22,11 +23,16 @@
 #               them to Gowin only (their I/O primitives are Gowin's)
 #   INC_DIRS    the include directories, relative to the repository: the
 #               firmware image that IMEM includes and the font of the video
-#               glyph RAM (5.build/sw_build)
+#               glyph RAM (5.build/sw_build); fCAPZ's version header
+#               (2.rtl/1.lib/fpgacapZero). One -I each
 #   top_rtl <2.rtl> <label or top>   the files of a top, in compile order;
 #               the HDMI labs by their label (hdmi_lab<n>), lab 3 as ffb_lab3
 #   top_rtl <2.rtl> <top>   the files of a top, in compile order; eduSOC_top
-#               also takes the PeakRDL CSR (5.build/csr_build/generated-files)
+#               also takes the PeakRDL CSR (5.build/csr_build/generated-files);
+#               edusoc_fcapz: eduSOC_top's files and fCAPZ's (FCAPZ=1)
+#   fcapz_rtl <2.rtl>       fCAPZ's ELA and EIO for Gowin (2.rtl/1.lib/fpgacapZero,
+#               third-party, unmodified: not in own_rtl); its RTL includes
+#               fcapz_version.vh from its own folder
 #   own_rtl <2.rtl>         our own RTL: what run-format.sh formats and the
 #                           verible phase lints (eduBOS5, eduSOC and the
 #                           1.lib blocks eduSOC uses; not the generated CSR)
@@ -35,7 +41,8 @@
 #               no file instantiates would be a second top)
 #   XILINX_PRIMS, GOWIN_PRIMS  the vendor primitives the RTL instantiates,
 #               black boxes for every tool (gen_xilinx_bb.py,
-#               gen_gowin_bb.py); GOWIN_FAMILY their Yosys library
+#               gen_gowin_bb.py); GOWIN_FAMILY their Yosys library. GW_JTAG
+#               (FCAPZ=1) is not in it: gen_gowin_bb.py has its ports
 #   RAM_FAMILIES  the FPGA families whose memory mapping the ram phase
 #               checks (synth_<family>): AMD 7-series, Gowin GW2A, GateMate
 
@@ -48,17 +55,18 @@ LINT_TOPS="edubos5
   edubos5@TARGET_IS_ASIC=1
   eduSOC_top
   eduSOC_top@VIDEO_OUT=0,SD_BUS=1,I2C_KHZ=400
+  edusoc_fcapz:eduSOC_top@FCAPZ=1
   hdmi_lab0:top hdmi_lab1:top hdmi_lab2:top hdmi_lab3:top
   hdmi_lab4:top hdmi_lab5:top hdmi_lab6:top hdmi_lab7:top
   ffb_lab3:top"
 HDMI_LABS="hdmi_lab0:top hdmi_lab1:top hdmi_lab2:top hdmi_lab3:top
   hdmi_lab4:top hdmi_lab5:top hdmi_lab6:top hdmi_lab7:top"
-CHIP_TOPS="eduSOC_top $HDMI_LABS ffb_lab3:top"
+CHIP_TOPS="eduSOC_top edusoc_fcapz:eduSOC_top@FCAPZ=1 $HDMI_LABS ffb_lab3:top"
 GOWIN_TOPS="eduSOC_top top"
-INC_DIRS="5.build/sw_build"
+INC_DIRS="5.build/sw_build 2.rtl/1.lib/fpgacapZero"
 
 XILINX_PRIMS="DSP48E1"
-GOWIN_PRIMS="rPLL CLKDIV IOBUF OBUF ODDR OSER10 ELVDS_OBUF"
+GOWIN_PRIMS="rPLL CLKDIV IOBUF OBUF ODDR OSER10 ELVDS_OBUF GW_JTAG"
 GOWIN_FAMILY=gw2a
 LINTCRUX_GOWIN_PRIMS=""
 RAM_FAMILIES="xilinx gowin gatemate"
@@ -119,12 +127,23 @@ edusoc_rtl() {
        "$s/soc_csr.sv $s/gpio.sv $s/eduSOC_top.sv"
 }
 
+# fCAPZ (fpgacapZero), the ELA with its EIO on one Gowin JTAG chain
+# (fcapz_ela_gowin): the files its GW1NR-9 example builds for it
+fcapz_rtl() {
+  local f=$1/1.lib/fpgacapZero
+  echo "$f/dff_sync.v $f/dff_reg_sync.v $f/reset_sync.v $f/jtag_tap_gowin.v" \
+       "$f/jtag_reg_iface_gowin.v $f/fcapz_regbus_mux.v $f/trig_compare.v $f/dpram.v" \
+       "$f/fcapz_ela.v $f/fcapz_eio.v $f/fcapz_ela_gowin.v"
+}
+
 top_rtl() {
   case $2 in
     edubos5) edubos5_rtl "$1" ;;
     eduSOC_top)
       echo "$(edusoc_pkg_rtl "$1") $(csr_pkg_rtl "$1") $(edubos5_rtl "$1")" \
            "$(edusoc_rtl "$1") $(csr_rtl "$1")" ;;
+    edusoc_fcapz)
+      echo "$(top_rtl "$1" eduSOC_top) $1/1.lib/0.vendor/GOWIN/fpga_clkdiv.sv $(fcapz_rtl "$1")" ;;
     hdmi_lab[0-7]) hdmi_lab_rtl "$1" "${2#hdmi_lab}" ;;
     ffb_lab3) ffb_lab_rtl "$1" ;;
     *) echo "top_rtl: no file list for top $2 (sources.sh)" >&2; return 1 ;;
@@ -136,6 +155,7 @@ own_rtl() {
   c=$(hdmi_core "$1")
   {
     echo "$(edubos5_rtl "$1") $(edusoc_pkg_rtl "$1") $(edusoc_rtl "$1")"
+    echo "$1/1.lib/0.vendor/GOWIN/fpga_clkdiv.sv"
     echo "$c/hdmi_backend.sv $c/hdmi_test_pattern.sv"
     for n in 0 1 2 3 4 5 6 7; do ls -d "$1"/../1.labs/2.HDMI123/LAB_$n---*/1.gowin/src/top.sv; done
     ffb_lab_rtl "$1"

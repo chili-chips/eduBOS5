@@ -18,10 +18,13 @@
 #                  hw_build/eduSOC.cst, eduSOC.sdc: eduSOC.cst and .sdc
 #                  with the pins and clocks of VIDEO_OUT (HDMI, the default,
 #                  or LCD), one file each (Gowin takes one .cst a project, and
-#                  reads several .sdc in an order of its own)
+#                  reads several .sdc in an order of its own). FCAPZ=1: with
+#                  on-chip debug, fCAPZ's files and eduSOC.fcapz.sdc (the
+#                  JTAG clock) too
 #   make hw_all    the bitstream, Gowin EDA in batch mode (run-hwbuild.tcl);
 #                  GW_SH: its gw_sh (gw_sh.exe on Windows). VIDEO_OUT=LCD:
-#                  the RGB LCD instead of HDMI
+#                  the RGB LCD instead of HDMI. FCAPZ=1: with fCAPZ, the logic
+#                  analyzer and virtual I/O on JTAG (eduSOC.fcapz.prob)
 #   make load      the firmware into a running board over the UART (PORT);
 #                  APP=<name>: an example instead of main.c
 #   make all       csr_all, sw_all, hw_all
@@ -35,6 +38,7 @@ GW_SH     ?= gw_sh
 PORT      ?= /dev/ttyUSB1
 APP       ?= main
 VIDEO_OUT ?= HDMI
+FCAPZ     ?= 0
 FONT      ?= /usr/share/consolefonts/Lat15-VGA16.psf.gz
 
 SW      := sw
@@ -105,22 +109,34 @@ $(SW_BLD)/$(APP)/imem.hex: $(OUT).bin imem.INIT.py
 font:
 	$(PYTHON) font.INIT.py $(FONT) $(SW_BLD)/font.INIT.vh
 
-# VIDEO_OUT=LCD: soc_pkg.sv's VIDEO_OUT_BUILD becomes VIDEO_LCD, in a copy
-# in hw_build/ that the file list names instead
+# VIDEO_OUT=LCD: soc_pkg.sv's VIDEO_OUT_BUILD becomes VIDEO_LCD, FCAPZ=1:
+# FCAPZ_BUILD becomes 1'b1, in a copy in hw_build/ that the file list names
+# instead. FCAPZ=1 lists fCAPZ's files too (edusoc_fcapz in sources.sh)
 filelist:
 	@[ "$(VIDEO_OUT)" = HDMI ] || [ "$(VIDEO_OUT)" = LCD ] || \
 	  { echo "make filelist: VIDEO_OUT=HDMI or LCD"; exit 1; }
+	@[ "$(FCAPZ)" = 0 ] || [ "$(FCAPZ)" = 1 ] || \
+	  { echo "make filelist: FCAPZ=0 or 1"; exit 1; }
 	@mkdir -p hw_build
 	cd .. && . 5.build/hw_build.lint/sources.sh && \
-	  for f in $$(top_rtl 2.rtl eduSOC_top); do echo "../$$f"; done > 5.build/hw_build/filelist.f
-	if [ "$(VIDEO_OUT)" = LCD ]; then \
-	  sed 's/VIDEO_OUT_BUILD = VIDEO_HDMI;/VIDEO_OUT_BUILD = VIDEO_LCD;/' $(SOC_PKG) > hw_build/soc_pkg.sv; \
-	  grep -q 'VIDEO_OUT_BUILD = VIDEO_LCD;' hw_build/soc_pkg.sv; \
+	  for f in $$(top_rtl 2.rtl $(if $(filter 1,$(FCAPZ)),edusoc_fcapz,eduSOC_top)); do \
+	    echo "../$$f"; done > 5.build/hw_build/filelist.f
+	if [ "$(VIDEO_OUT)" = LCD ] || [ "$(FCAPZ)" = 1 ]; then \
+	  cp $(SOC_PKG) hw_build/soc_pkg.sv; \
+	  if [ "$(VIDEO_OUT)" = LCD ]; then \
+	    sed -i 's/VIDEO_OUT_BUILD = VIDEO_HDMI;/VIDEO_OUT_BUILD = VIDEO_LCD;/' hw_build/soc_pkg.sv; \
+	    grep -q 'VIDEO_OUT_BUILD = VIDEO_LCD;' hw_build/soc_pkg.sv; \
+	  fi; \
+	  if [ "$(FCAPZ)" = 1 ]; then \
+	    sed -i "s/FCAPZ_BUILD     = 1'b0;/FCAPZ_BUILD     = 1'b1;/" hw_build/soc_pkg.sv; \
+	    grep -q "FCAPZ_BUILD     = 1'b1;" hw_build/soc_pkg.sv; \
+	  fi; \
 	  sed -i 's|^\.\./2\.rtl/3\.eduSOC/soc_pkg\.sv$$|hw_build/soc_pkg.sv|' hw_build/filelist.f; \
 	  grep -qx 'hw_build/soc_pkg.sv' hw_build/filelist.f; \
 	fi
 	cat eduSOC.cst eduSOC.video_$(shell echo $(VIDEO_OUT) | tr A-Z a-z).cst > hw_build/eduSOC.cst
-	cat eduSOC.sdc eduSOC.video_$(shell echo $(VIDEO_OUT) | tr A-Z a-z).sdc > hw_build/eduSOC.sdc
+	cat eduSOC.sdc eduSOC.video_$(shell echo $(VIDEO_OUT) | tr A-Z a-z).sdc \
+	  $(if $(filter 1,$(FCAPZ)),eduSOC.fcapz.sdc) > hw_build/eduSOC.sdc
 
 hw_all: $(SW_BLD)/imem.INIT.vh filelist
 	$(GW_SH) run-hwbuild.tcl

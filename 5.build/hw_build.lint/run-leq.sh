@@ -72,7 +72,8 @@ fi
 PYTHON=${PYTHON:-python3}
 # eduSOC_top includes the firmware image and reads the generated CSR from
 # 5.build, which copies of 2.rtl do not have: the core's tops by default
-TOPS=$(echo ${LEQ_TOPS:-$(echo $LINT_TOPS | tr ' ' '\n' | grep -v '^eduSOC_top$')})
+# (not eduSOC_top, with or without FCAPZ)
+TOPS=$(echo ${LEQ_TOPS:-$(echo $LINT_TOPS | tr ' ' '\n' | grep -v -E '^eduSOC_top$|^edusoc_fcapz:')})
 W=$(mktemp -d); cd "$W"
 
 D=$("$YOSYS_CONFIG" --datdir)

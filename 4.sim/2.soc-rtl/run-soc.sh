@@ -15,13 +15,16 @@
 #   sdbus   microSD on the 4-bit SD bus (FAT32): sdcard
 #   hdmi    HDMI 1280x720: video
 #   i2c400  I2C at 400 kHz (fast mode): edid
+#   fcapz   the LCD, FCAPZ=1 (the on-chip debug): fcapz, main.c with the
+#           bench as the debugger at the JTAG pins. Not in the default
+#           APPS: APPS=fcapz (make soc-fcapz); eduBOS5 only (CPU=rtl)
 # After a change to the firmware: make -C 5.build sw_all apps.
 #
 # usage: [SEED=<n>|off] [APPS="main video ..."] [CPU=rtl|native|iss]
 #        [PNG=<frames>] [WAV=1 [MELODY_MS=<ms>]] bash run-soc.sh
 #   SEED  the random start values of the registers (default: a random seed,
 #         printed); off: they start at 0
-#   APPS  the programs to run (default: all)
+#   APPS  the programs to run (default: all but fcapz)
 #   CPU   rtl: eduBOS5 (default); native or iss: VProc in its place, the
 #         firmware for the PC or on the rv32 ISS (4.sim/4.soc-vproc)
 #   PNG   video: that many frames of the screen to PNG files, in the work
@@ -35,6 +38,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 R=$(cd "$HERE/../.." && pwd)
 . "$R/5.build/hw_build.lint/sources.sh"
 SRC=($(cd "$R" && top_rtl 2.rtl eduSOC_top && ls 4.sim/0.models/*.sv) 4.sim/2.soc-rtl/tb_soc.sv)
+SRC_FCAPZ=($(cd "$R" && top_rtl 2.rtl edusoc_fcapz && ls 4.sim/0.models/*.sv) 4.sim/2.soc-rtl/tb_soc.sv)
 APPS=${APPS:-main edid flash rainbow gamepad melody sdcard hspi video rtc}
 SEED=${SEED:-$((RANDOM + 1))}
 CPU=${CPU:-rtl}
@@ -80,16 +84,23 @@ bench() {
     case " $APPS " in *" $a "*) progs+=("$a") ;; esac
   done
   [ ${#progs[@]} -gt 0 ] || return 0
+  # the RTL: with fCAPZ's files for the fcapz build
+  local src=("${SRC[@]}")
+  [ "$name" != fcapz ] || src=("${SRC_FCAPZ[@]}")
   # the screen to PNG files (the video program): into $W/png/<build>
   local png=()
   if [ "$PNG" -gt 0 ]; then
     mkdir -p "$W/png/$name"
     png=(-GPNG_FRAMES="$PNG" -GPNG_DIR="\"$W/png/$name\"" -GOVERSCAN="${OVERSCAN:-1}")
   fi
+  # --timescale-override: fCAPZ's files set `timescale 1ns/1ps, which would
+  # carry over to the models and the bench after them
   echo "== Verilator build $name: $params (log: $W/$name.build.log)"
   verilator --cc --exe --build -j 4 --prefix Vtb --timing --timescale 1ns/10ps -Wno-fatal -Wno-lint \
-    -Wno-style -Wno-MULTIDRIVEN -I5.build/sw_build --top-module tb_soc -Mdir "$W/$name" \
-    -GTIMEOUT_US=$TIMEOUT_US $params "${png[@]}" "${WAV_ARGS[@]}" "${COSIM[@]}" "${SRC[@]}" \
+    -Wno-style -Wno-MULTIDRIVEN --timescale-override 1ns/10ps -I5.build/sw_build \
+    -I2.rtl/1.lib/fpgacapZero --top-module tb_soc \
+    -Mdir "$W/$name" -GTIMEOUT_US=$TIMEOUT_US $params "${png[@]}" "${WAV_ARGS[@]}" "${COSIM[@]}" \
+    "${src[@]}" \
     4.sim/0.models/video_png.cpp 4.sim/0.models/i2s_wav.cpp -LDFLAGS -lz 4.sim/1.core/vmain.cpp \
     > "$W/$name.build.log" 2>&1 || { tail -30 "$W/$name.build.log"; fails=$((fails + 1)); return 0; }
   for a in "${progs[@]}"; do
@@ -110,6 +121,9 @@ bench lcd "-GVIDEO_OUT=0 -GSD_BUS=0" main edid flash rainbow gamepad melody sdca
 bench sdbus "-GVIDEO_OUT=0 -GSD_BUS=1" sdcard
 bench hdmi "-GVIDEO_OUT=1 -GSD_BUS=0" video
 bench i2c400 "-GVIDEO_OUT=0 -GSD_BUS=0 -GI2C_KHZ=400" edid
+if [ "$CPU" = rtl ]; then
+  bench fcapz "-GVIDEO_OUT=0 -GSD_BUS=0 -GFCAPZ=1" fcapz
+fi
 
 echo "work folder: $W"
 echo "run-soc: $fails failed"

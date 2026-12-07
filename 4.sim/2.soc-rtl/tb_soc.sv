@@ -20,9 +20,13 @@
 //            example 5.build/sw/examples/<name>.c, loaded from
 //            5.build/sw_build/<name>/imem.hex at time 0; its console and
 //            its device are checked (check_<name> below)
+//   fcapz    main.c, with FCAPZ = 1: the bench is the PC's debugger at the
+//            JTAG pins (GW_JTAG: 4.sim/0.models/gw_jtag.sv): fCAPZ's ELA
+//            captures S1 pressed by its EIO and the CPU halted by it, the
+//            bench reads the samples back and checks them (check_fcapz)
 // Parameters: VIDEO_OUT (the bench's default: the LCD, the faster to
 // simulate; 1: HDMI), SD_BUS (sd_card's mode), I2C_KHZ (i2c_master's bus
-// clock, 100 or 400), TIMEOUT_US.
+// clock, 100 or 400), FCAPZ (the on-chip debug), TIMEOUT_US.
 // PNG_FRAMES > 0: the monitor (4.sim/0.models/video_png.sv) writes that
 // many frames of the screen to PNG_DIR (soc_<n>.png), OVERSCAN with the
 // blanking. With HDMI it sees the TMDS pins through tmds_rx.sv, and the
@@ -38,6 +42,7 @@ module tb_soc #(
     parameter int    VIDEO_OUT  = 0,      // 0: the RGB LCD, 1: HDMI
     parameter bit    SD_BUS     = 1'b0,
     parameter int    I2C_KHZ    = 100,
+    parameter bit    FCAPZ      = 1'b0,   // fCAPZ, the on-chip debug on JTAG
     parameter int    PNG_FRAMES = 0,      // frames of the screen to PNG files; 0: none
     parameter string PNG_DIR    = ".",
     parameter bit    OVERSCAN   = 1'b1,   // the PNG files with the blanking
@@ -69,9 +74,13 @@ module tb_soc #(
   logic [1:0] lcd_r_lo;
   logic [4:0] lcd_b;
   logic lcd_g7, lcd_de, lcd_clk, lcd_bl;
+  logic jtag_tck = 1'b0, jtag_tms = 1'b1, jtag_tdi = 1'b0;  // the PC's JTAG (the BL616)
+  wire  jtag_tdo;
 
   // the board's pull-ups: DDC, microSD, the BL616 link; HDMI's hot plug
-  // detect (pin 26, an input with HDMI: a monitor is there)
+  // detect (pin 26, an input with HDMI: a monitor is there); TDO, which
+  // nothing drives without FCAPZ
+  pullup (jtag_tdo);
   pullup (edid_scl);
   pullup (edid_sda);
   pullup (sd_cmd);
@@ -89,9 +98,14 @@ module tb_soc #(
       .KEY_SAMPLE_US (2),          // the bench's button is clean: debounce in 6 us
       .VIDEO_OUT     (VIDEO_OUT),
       .SD_BUS        (SD_BUS),
-      .I2C_KHZ       (I2C_KHZ)
+      .I2C_KHZ       (I2C_KHZ),
+      .FCAPZ         (FCAPZ)
   ) dut (
       .clk_27        (clk_27),
+      .jtag_tck      (jtag_tck),
+      .jtag_tms      (jtag_tms),
+      .jtag_tdi      (jtag_tdi),
+      .jtag_tdo      (jtag_tdo),
       .btn           (btn),
       .led_n         (led_n),
       .uart_rx       (uart_rx),
@@ -228,7 +242,7 @@ module tb_soc #(
 
   initial begin
     #1ns;  // after imem's initial block; the CPU is in reset (the PLL locks at 1 us)
-    if ($value$plusargs("APP=%s", app) && app != "main") begin
+    if ($value$plusargs("APP=%s", app) && app != "main" && app != "fcapz") begin
       $readmemh({"5.build/sw_build/", app, "/imem.hex"}, dut.u_cpu.u_imem.mem);
     end
     imem_img = dut.u_cpu.u_imem.mem;
@@ -925,6 +939,212 @@ module tb_soc #(
   endtask
 
   //--------------------------------------------------------
+  // fcapz: the PC's debugger at the JTAG pins (FCAPZ = 1)
+  //--------------------------------------------------------
+  // The host's side of fCAPZ, as its Python package does it: the GW_JTAG
+  // TAP, its user chain ER1 (IR 0x42), a 49-bit register scan (fCAPZ's
+  // jtag_reg_iface_gowin): {write, addr[15:0], data[31:0]}, LSB first. A
+  // read scan sets the address; the next scan brings its data. The ELA's
+  // registers from 0x0000, the EIO's from 0x8000. The probe map:
+  // 5.build/eduSOC.fcapz.prob. TCK: 2.5 MHz (fCAPZ's Gowin TAP needs its
+  // clock, clk_dbg at 27 MHz, at 10 x TCK or more)
+  localparam realtime TCK_HALF = 200ns;
+  localparam int ELA_PRE = 24, ELA_POST = 8;  // samples before, after the trigger
+  localparam logic [15:0] ELA_CTRL = 16'h0004, ELA_STATUS = 16'h0008, ELA_SAMPLE_W = 16'h000C,
+                          ELA_DEPTH = 16'h0010, ELA_PRETRIG = 16'h0014, ELA_POSTTRIG = 16'h0018,
+                          ELA_CAPTURE_LEN = 16'h001C, ELA_TRIG_MODE = 16'h0020,
+                          ELA_TRIG_VALUE = 16'h0024, ELA_TRIG_MASK = 16'h0028,
+                          ELA_DATA = 16'h0100, EIO = 16'h8000;
+  // the probe bits (eduSOC.fcapz.prob)
+  localparam int P_HALT = 14, P_HALTED = 15, P_DMEM_VLD = 16, P_BUS_VLD = 17, P_WRITE = 19,
+                 P_LED1 = 22, P_S1 = 23;
+
+  // one TCK: TMS and TDI change while TCK is low, TDO is read before it rises
+  task automatic tck(input logic tms, input logic tdi, output logic tdo);
+    jtag_tms = tms;
+    jtag_tdi = tdi;
+    #(TCK_HALF);
+    tdo      = jtag_tdo;
+    jtag_tck = 1'b1;
+    #(TCK_HALF);
+    jtag_tck = 1'b0;
+  endtask
+
+  // from Run-Test/Idle through a scan of the IR (ir) or a DR, n bits, back
+  // to Run-Test/Idle, and two clocks there
+  task automatic scan(input bit ir, input int n, input logic [63:0] din,
+                      output logic [63:0] dout);
+    logic d;
+    dout = '0;
+    tck(1'b1, 1'b0, d);  // Select-DR-Scan
+    if (ir) begin
+      tck(1'b1, 1'b0, d);  // Select-IR-Scan
+    end
+    tck(1'b0, 1'b0, d);  // Capture
+    tck(1'b0, 1'b0, d);  // Shift
+    for (int i = 0; i < n; i++) begin
+      tck(i == n - 1, din[i], d);  // the last bit leaves for Exit1
+      dout[i] = d;
+    end
+    tck(1'b1, 1'b0, d);  // Update
+    tck(1'b0, 1'b0, d);  // Run-Test/Idle
+    tck(1'b0, 1'b0, d);
+  endtask
+
+  // a register scan of fCAPZ's chain; returns what the scan before asked for
+  task automatic reg_scan(input logic [15:0] addr, input logic [31:0] data, input bit wr,
+                          output logic [31:0] rd);
+    logic [63:0] o;
+    scan(1'b0, 49, {15'b0, wr, addr, data}, o);
+    rd = o[31:0];
+  endtask
+
+  task automatic fc_write(input logic [15:0] addr, input logic [31:0] data);
+    logic [31:0] NC_rd;
+    reg_scan(addr, data, 1'b1, NC_rd);
+  endtask
+
+  task automatic fc_read(input logic [15:0] addr, output logic [31:0] data);
+    reg_scan(addr, '0, 1'b0, data);
+    reg_scan(addr, '0, 1'b0, data);
+  endtask
+
+  // the capture, n samples of 64 bits from the DATA window, oldest first; the
+  // reads overlap (each scan brings the word the scan before asked for)
+  task automatic ela_samples(input int n, output logic [63:0] s[]);
+    logic [31:0] w;
+    s = new[n];
+    reg_scan(ELA_DATA, '0, 1'b0, w);
+    for (int i = 0; i < 2 * n; i++) begin
+      reg_scan(16'(ELA_DATA + 4 * (i + 1)), '0, 1'b0, w);
+      s[i/2][(i%2)*32+:32] = w;
+    end
+  endtask
+
+  // arm the ELA: trigger when the probe bit is 1 (a value match on it)
+  task automatic ela_arm(input int bit_i);
+    logic [31:0] st;
+    fc_write(ELA_CTRL, 32'h2);  // reset
+    fc_write(ELA_PRETRIG, ELA_PRE);
+    fc_write(ELA_POSTTRIG, ELA_POST);
+    fc_write(ELA_TRIG_MODE, 32'h1);  // value match
+    fc_write(ELA_TRIG_VALUE, 32'(1) << bit_i);
+    fc_write(ELA_TRIG_MASK, 32'(1) << bit_i);
+    fc_write(ELA_CTRL, 32'h1);  // arm
+    fc_read(ELA_STATUS, st);
+    check(st[0] == 1'b1, $sformatf("fcapz: ELA armed, trigger on probe bit %0d", bit_i));
+  endtask
+
+  // wait for the capture, read it back
+  task automatic ela_capture(output logic [63:0] s[]);
+    logic [31:0] st, len;
+    st = '0;
+    for (int i = 0; i < 100 && st[2] == 1'b0; i++) begin
+      fc_read(ELA_STATUS, st);
+    end
+    fc_read(ELA_CAPTURE_LEN, len);
+    check(st[2:1] == 2'b11 && len == ELA_PRE + ELA_POST + 1,
+          $sformatf("fcapz: ELA triggered and done, %0d samples", len));
+    ela_samples(ELA_PRE + ELA_POST + 1, s);
+  endtask
+
+  task automatic check_fcapz();
+    logic [63:0] o, s[];
+    logic [31:0] d;
+    bit ok;
+    int n;
+
+    if (!FCAPZ) begin
+      check(0, "fcapz: the bench was built without FCAPZ");
+      return;
+    end
+    wait (has(text, {"echoes.", 8'h0d, 8'h0a}));
+    check(has(text, "SDRAM: pass"), "main.c is up");
+
+    // the TAP: IDCODE after Test-Logic-Reset, then ER1, fCAPZ's chain
+    for (int i = 0; i < 5; i++) begin
+      tck(1'b1, 1'b0, o[0]);
+    end
+    tck(1'b0, 1'b0, o[0]);
+    scan(1'b0, 32, '0, o);
+    check(o[31:0] == 32'h0000_081B, $sformatf("fcapz: JTAG IDCODE %08h (GW2AR-18)", o[31:0]));
+    scan(1'b1, 8, 64'h42, o);
+    check(o[1:0] == 2'b01, "fcapz: IR scan, ER1");
+    // fCAPZ's Gowin TAP has flags no reset sets: the first scan does
+    fc_read(16'h0000, d);
+
+    // what the cores are
+    fc_read(16'h0000, d);
+    check(d == 32'h0005_4C41, $sformatf("fcapz: ELA version %08h (0.5, LA)", d));
+    fc_read(ELA_SAMPLE_W, d);
+    ok = (d == 64);
+    fc_read(ELA_DEPTH, d);
+    check(ok && d == 2048, $sformatf("fcapz: ELA 64 bits x %0d samples", d));
+    fc_read(EIO, d);
+    check(d == 32'h0005_494F, $sformatf("fcapz: EIO version %08h (0.5, IO)", d));
+    fc_read(EIO + 16'h0004, d);
+    ok = (d == 5);
+    fc_read(EIO + 16'h0008, d);
+    check(ok && d == 3, "fcapz: EIO 5 inputs, 3 outputs");
+    fc_read(EIO + 16'h0010, d);
+    check(d[0] == 1'b0, $sformatf("fcapz: EIO inputs %05b, the CPU runs", d[4:0]));
+
+    // 1. S1 pressed through the EIO: the firmware lights LED1. Trigger on
+    // LED1; before it, S1 (debounced), and the CPU's store to the LED
+    // register (0x2000_0200) with LED1's bit
+    text = "";
+    ela_arm(P_LED1);
+    fc_write(EIO + 16'h0100, 32'b010);
+    ela_capture(s);
+    check(s[ELA_PRE][P_LED1] == 1'b1 && s[ELA_PRE-1][P_LED1] == 1'b0,
+          "fcapz: the trigger sample is LED1's rise");
+    check(s[ELA_PRE-1][P_S1] == 1'b1, "fcapz: S1 pressed before it");
+    n = -1;
+    for (int i = 0; i < ELA_PRE; i++) begin
+      if (s[i][P_BUS_VLD] && s[i][P_WRITE] && s[i][47:32] == 16'h2200 && s[i][49]) begin
+        n = i;
+      end
+    end
+    check(n >= 0, $sformatf("fcapz: the store to 0x2000_0200 with LED1, %0d samples before",
+                            ELA_PRE - n));
+    ok = 1'b0;
+    for (int i = 1; i <= ELA_PRE + ELA_POST; i++) begin
+      ok |= (s[i][13:0] != s[0][13:0]);
+    end
+    check(ok, "fcapz: the pc moves, the CPU runs");
+    fc_read(EIO + 16'h0010, d);
+    check(d[3] == 1'b1 && d[2] == 1'b1, $sformatf("fcapz: EIO inputs %05b: S1, LED1", d[4:0]));
+    fc_write(EIO + 16'h0100, 32'b000);
+    wait_for("[S1]", 1);
+    check(has(text, "[S1]"), "fcapz: the firmware saw S1");
+
+    // 2. halt through the EIO: trigger on halted. Before it the request,
+    // after it the CPU stopped: the pc holds, no load or store
+    ela_arm(P_HALTED);
+    fc_write(EIO + 16'h0100, 32'b001);
+    ela_capture(s);
+    check(s[ELA_PRE][P_HALTED] == 1'b1 && s[ELA_PRE-1][P_HALTED] == 1'b0
+          && s[ELA_PRE-1][P_HALT] == 1'b1, "fcapz: halt, then halted");
+    ok = 1'b1;
+    for (int i = ELA_PRE; i <= ELA_PRE + ELA_POST; i++) begin
+      ok &= s[i][P_HALTED] && s[i][13:0] == s[ELA_PRE][13:0] && !s[i][P_BUS_VLD]
+            && !s[i][P_DMEM_VLD];
+    end
+    check(ok, $sformatf("fcapz: stopped at pc %04h, no access", s[ELA_PRE][13:0]));
+    fc_read(EIO + 16'h0010, d);
+    check(d[0] == 1'b1, "fcapz: EIO reads halted");
+    text = "";
+    send("x");
+    #(BIT * 20);
+    check(text == "", "fcapz: no echo while halted");
+    fc_write(EIO + 16'h0100, 32'b000);
+    fc_read(EIO + 16'h0010, d);
+    check(d[0] == 1'b0, "fcapz: released, EIO reads running");
+    #(BIT * 20);
+    check(text == "x", $sformatf("fcapz: the echo after the release: \"%s\"", text));
+  endtask
+
+  //--------------------------------------------------------
   // the test
   //--------------------------------------------------------
   initial begin
@@ -941,6 +1161,7 @@ module tb_soc #(
       "hspi":    check_hspi();
       "video":   check_video();
       "rtc":     check_rtc();
+      "fcapz":   check_fcapz();
       default:   check(0, {"no checks for APP=", app});
     endcase
     $display("%s: tb_soc APP=%s, %0d check(s) failed", fails == 0 ? "PASS" : "FAIL", app, fails);

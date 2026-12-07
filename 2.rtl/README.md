@@ -6,7 +6,7 @@
 |---|---|
 | [`2.eduBOS5/`](2.eduBOS5) | the eduBOS5 CPU: core, ALU, register file, package. Its options, timing, proofs and lessons: [eduBOS5 README](2.eduBOS5/README.md) |
 | [`3.eduSOC/`](3.eduSOC) | eduSOC on the Sipeed Tang Nano 20K: `eduSOC_top`, clock and reset, CPU with IMEM, DMEM, bus fabric, CSR, GPIO |
-| [`1.lib/`](1.lib) | eduSOC's building blocks: UART, FIFO, SDRAM controller, RTC, debounce, the peripherals (I2C, SPI, microSD, WS2812, I2S, HSPI, video), Gowin wrappers, a dual-port RAM |
+| [`1.lib/`](1.lib) | eduSOC's building blocks: UART, FIFO, SDRAM controller, RTC, debounce, the peripherals (I2C, SPI, microSD, WS2812, I2S, HSPI, video), Gowin wrappers, a dual-port RAM; fCAPZ, the on-chip debug ([`fpgacapZero`](1.lib/fpgacapZero/README.md), vendored) |
 
 The lint, format and LEQ scripts are in [`5.build/hw_build.lint`](../5.build/hw_build.lint): eduBOS5 and `eduSOC_top` with the `1.lib` blocks it uses (`LINT_TOPS`, `CHIP_TOPS` and `own_rtl` in [`sources.sh`](../5.build/hw_build.lint/sources.sh)).
 
@@ -29,6 +29,7 @@ The lint, format and LEQ scripts are in [`5.build/hw_build.lint`](../5.build/hw_
 | `ws2812` | the RGB LED (pin 79): a colour FIFO, 0.35/0.8 us bits, the 300 us latch |
 | `i2s_audio` | the MAX98357A amplifier: 256-sample FIFO (block RAM), 16-bit stereo at 48214 Hz, PA_EN |
 | `hspi` | the FPGA end of the BL616 link (SCLK, CSN, DIR, DAT): a slave, mode 0, rx and tx FIFOs |
+| fCAPZ | `FCAPZ=1` only: the logic analyzer (64 bits x 2048 samples on `clk`) and virtual I/O (the CPU's `halt`, buttons S1, S2) on the FPGA's JTAG (`GW_JTAG`); its JTAG side on `clk_dbg`, `clk` / 4 ([lab 5](../1.labs/5.debug-bringup/README.md)) |
 | `video` | HDMI 1280x720p60 or the 5" RGB LCD 800x480 (`VIDEO_OUT`, one per build): 8x16 text and tile cells from a frame buffer on the fabric; its own pixel clock domain (`fpga_hdmi_pll` or `fpga_lcd_pll`), dual-clock RAMs and synchronizers as the CDC points; HDMI through the HDMI labs' core (`1.labs/2.HDMI123/0.hdmi-core`: PLL, TMDS encoder, OSER10, emulated LVDS) |
 
 Address map: `0x0000_0000` IMEM, `0x1000_0000` DMEM, `0x2000_0000` CSR, `0x3000_0000` video cells (`0x3001_0000` glyphs), `0x4000_0000` SDRAM. The CSR map: [`5.build`](../5.build/README.md#csr-map).

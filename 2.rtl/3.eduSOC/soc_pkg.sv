@@ -22,6 +22,8 @@
 //   The build's video output: VIDEO_OUT_BUILD, HDMI by default. make
 //   hw_all VIDEO_OUT=LCD builds a copy of this file with VIDEO_LCD
 //   (5.build/Makefile); a bench or the lint set eduSOC_top's VIDEO_OUT.
+//   The same for on-chip debug: FCAPZ_BUILD, off by default; make hw_all
+//   FCAPZ=1 builds the copy with 1'b1 (eduSOC_top's FCAPZ).
 //==========================================================================
 
 package soc_pkg;
@@ -81,6 +83,11 @@ package soc_pkg;
   localparam int              VIDEO_LCD       = 0;                       // 800x480 RGB565
   localparam int              VIDEO_HDMI      = 1;                       // 1280x720p60
   localparam int              VIDEO_OUT_BUILD = VIDEO_HDMI;
+
+  //--------------------------------------
+  // On-chip debug: fCAPZ's logic analyzer and virtual I/O on JTAG (lab 5)
+  //--------------------------------------
+  localparam bit              FCAPZ_BUILD     = 1'b0;
 
   // verilator lint_off UNUSEDSIGNAL
   function automatic logic is_page(soc_addr_t addr, logic [3:0] page);
