@@ -44,8 +44,8 @@ eduBOS5 is the CPU of these open-source projects:
 
 <div align="center">
   <a href="https://github.com/chili-chips/openPCIE"><img width="13%" alt="openPCIE Root Complex project logo" src="0.doc/artwork/pcie2rootc.hex.png"></a>
-  <a href="https://github.com/chili-chips/openCologne-PCIE"><img width="16%" alt="openCologne-PCIE project logo" src="0.doc/artwork/openCologne-PCIE.hex.png"></a>
   <a href="https://github.com/chili-chips/wireguard-fpga"><img width="16%" alt="wireguard-fpga project logo" src="0.doc/artwork/wireguard-fpga.logo.png"></a>
+  <a href="https://github.com/chili-chips/openCologne-PCIE"><img width="16%" alt="openCologne-PCIE project logo" src="0.doc/artwork/openCologne-PCIE.hex.png"></a>
 </div>
 
 | Project | FPGA | eduBOS5 there |
