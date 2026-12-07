@@ -35,7 +35,7 @@
 https://github.com/user-attachments/assets/c8092e20-7229-4c54-b219-0ddff0bdf0af
 
 <div align="center">
-  <i>The ray-chasing game of the <a href="1.labs/02.HDMI123/README.md">HDMI labs</a>, straight from the FPGA to the monitor.</i>
+  <i>The ray-chasing game of the <a href="1.labs/02.HDMI123/README.md">HDMI labs</a>, straight from the FPGA to the monitor, without eduBOS5, just to warm up.</i>
 </div>
 
 ### Ecosystem
