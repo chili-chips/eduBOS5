@@ -333,6 +333,10 @@ Posts, newest first:
   <a href="https://www.seeedstudio.com"><img width="18%" alt="Seeed Studio logo" src="0.doc/artwork/seed-studio.logo.png"></a>
 </div>
 
+<div align="center">
+  <img width="60%" alt="Sebilj, the wooden fountain on Baščaršija square in Sarajevo, with pigeons" src="0.doc/images/Sarajevo-Sebilj.png">
+</div>
+
 -----------
 
 ## References
