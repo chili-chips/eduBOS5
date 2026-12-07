@@ -278,6 +278,30 @@ We bring FPGAs, RISC-V and these labs to [Maker Faire Sarajevo](https://sarajevo
   <img width="73%" alt="The talk on the main stage of Maker Faire Sarajevo" src="0.doc/images/MakerFaire-Sarajevo.3.png">
 </div>
 
+### In the news and on LinkedIn
+
+- [Prvi bosanski RISC-V procesor](https://www.chili-chips.xyz/news/prvi-bosanski-risc-v-procesor/) (the first Bosnian RISC-V processor)
+
+Posts, newest first:
+
+| Date | Topics |
+|---|---|
+| 2025-02-22 | [open source, FPGA](https://lnkd.in/p/gfA-PDVW) |
+| 2024-10-16 | [TetriSaraj, GateMate, open source](https://lnkd.in/p/gmPtFQf4) |
+| 2024-08-06 | [FPGA, RISC-V, eduBOS5](https://lnkd.in/p/gYxCatup) |
+| 2024-08-01 | [a student's post: RISC-V, FPGA, algorithms](https://lnkd.in/p/g_XGWTQ5) |
+| 2023-08-17 | [education, FPGA, SoC](https://lnkd.in/p/gBxTCCTF) |
+| 2023-08-05 | [FPGA, HLS, RTL](https://lnkd.in/p/g3Kwhz_F) |
+| 2023-06-19 | [FPGA, ASIC, open source](https://lnkd.in/p/ggidk2MG) |
+| 2023-06-05 | [education, FPGA, RISC-V](https://lnkd.in/p/gVuj64wF) |
+| 2023-06-03 | [FPGA, RISC-V, SoC](https://lnkd.in/p/gAiyZ8m2) |
+| 2023-05-31 | [FPGA, FOSS, Yosys](https://lnkd.in/p/gX-Pbq5B) |
+| 2023-04-19 | [education, FPGA, Tang Nano 9K](https://lnkd.in/p/gTjUXcsy) |
+| 2023-01-02 | [RISC-V, FPGA, ASIC](https://lnkd.in/p/gENgfg4w) |
+| 2022-12-30 | [education, Gowin, FPGA](https://lnkd.in/p/gc7tgarn) |
+| 2022-12-16 | [RISC-V, FPGA, Gowin](https://lnkd.in/p/g3sw5CUr) |
+| 2022-12-09 | [Gowin, education, FPGA](https://lnkd.in/p/g5iFcR5Z) |
+
 ## Acknowledgments
 
 <div align="center">
@@ -304,6 +328,7 @@ We bring FPGAs, RISC-V and these labs to [Maker Faire Sarajevo](https://sarajevo
 - [riscv-formal](https://github.com/YosysHQ/riscv-formal), YosysHQ: the formal checks of RISC-V cores through RVFI
 - [riscv-tests](https://github.com/riscv-software-src/riscv-tests): the ISA tests of lab 12
 - [NandTier](https://www.nandtier.com) ([GitHub](https://github.com/NandTier/nandtier)): "Gates to Games", a course from one logic gate to an RV32IM SoC with HDMI, SD card and games on the Tang Nano 9K
+- [HaDes-V](https://github.com/tscheipel/HaDes-V), TU Graz: an open course (MIT) in which students build a pipelined RV32 processor in SystemVerilog, stage by stage against golden models, on a Basys3
 - [openPCIE](https://github.com/chili-chips/openPCIE): where eduBOS5 grew up; its SoC, co-simulation and ISS timing model of the core
 - [openXC7-TetriSaraj](https://github.com/chili-chips/openXC7-TetriSaraj): our Tetris for two players on a RISC-V SoC with HDMI; the game eduSOC will run (phase E)
 - [openeye-CamSI](https://github.com/chili-chips/openeye-CamSI): our open-source camera-to-HDMI video pipeline (MIPI CSI-2 sensors in 720p/1080p on Artix-7)
