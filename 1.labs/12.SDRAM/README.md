@@ -2,7 +2,7 @@
 
 # SDRAM (planned)
 
-Block RAM is fast but small: 828 Kbit on the GW2AR-18. The chip package also holds 64 Mbit of SDRAM: 80 times more, but it needs a controller, and it makes you wait. The next lab's sprite images, the sound samples of [15.soundblaster](../15.soundblaster) and the RTOS's task stacks all want it.
+Block RAM is fast but small: 828 Kbit on the GW2AR-18. The chip package also holds 64 Mbit of SDRAM: 80 times more, but it needs a controller, and it makes you wait. The wave tables of [17.soundsprites](../17.soundsprites), the sound samples of [18.soundblaster](../18.soundblaster), the sprite images of [19.sprites](../19.sprites) and the RTOS's task stacks all want it.
 
 **Hardware:** eduSOC's `sdram_ctrl.sv`.
 - rows, columns, banks: open a row (ACTIVATE), read or write in it, close it (PRECHARGE);
@@ -15,7 +15,7 @@ Block RAM is fast but small: 828 Kbit on the GW2AR-18. The chip package also hol
 
 **The real-life concept:** the memory hierarchy: small and fast vs big and slow; latency vs bandwidth; why caches exist.
 
-**Next:** [17.sprites](../17.sprites): sprite images in the SDRAM, fetched ahead of the screen.
+**Next:** [13.solid-storage](../13.solid-storage): memory that keeps its data with the power off.
 
 -----------
 #### End-of-Document

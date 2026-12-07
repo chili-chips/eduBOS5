@@ -9,9 +9,9 @@ The fast, simple serial bus: a clock, data out, data in, a chip select. Here it 
 - the clock divider, clock polarity and phase (the four SPI modes);
 - chip select framing a command.
 
-**Software:** the flash driver (`flash.c`): read the JEDEC ID, read data, erase a sector, program a page; and refuse to erase the bitstream.
+**Software:** read the flash's JEDEC ID (who made it, how big it is), then read data from it. Erasing and writing come in [13.solid-storage](../13.solid-storage).
 
-**The real-life concept:** command/address/data protocols, and protecting what must not be overwritten.
+**The real-life concept:** command/address/data protocols.
 
 -----------
 #### End-of-Document

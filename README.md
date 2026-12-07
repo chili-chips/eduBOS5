@@ -91,13 +91,15 @@ The labs, in order ([`1.labs`](1.labs)):
 | [9. TetriSaraj-RTOS](1.labs/9.TetriSaraj-RTOS/README.md) | planned: the same game on FreeRTOS |
 | [10. SPI_master](1.labs/10.SPI_master/README.md) | planned: SPI, to the SPI flash that holds the bitstream |
 | [11. I2C_master](1.labs/11.I2C_master/README.md) | planned: I2C, the monitor's EDID over the HDMI DDC lines |
-| [12. SDcard_master](1.labs/12.SDcard_master/README.md) | planned: files from a microSD card |
-| [13. I2S_master](1.labs/13.I2S_master/README.md) | planned: I2S audio to the on-board amplifier |
-| [14. DSP-sounds](1.labs/14.DSP-sounds/README.md) | planned: synthesizer blocks: oscillator, waveforms, envelope, mixer, filter |
-| [15. soundblaster](1.labs/15.soundblaster/README.md) | planned: the Sound Blaster: OPL3 FM music plus sampled sound, checked against Nuked-OPL3, heard in simulation |
-| [16. SDRAM](1.labs/16.SDRAM/README.md) | planned: 64 Mbit beside the FPGA: rows, banks, latency, refresh; the memory hierarchy |
-| [17. sprites](1.labs/17.sprites/README.md) | planned: sprites, mega-characters on steroids: any pixel, transparency, priority, collisions |
-| [18. TetriSaraj-Full](1.labs/18.TetriSaraj-Full/README.md) | planned: the full game: tiles, sprites, FM music and effects |
+| [12. SDRAM](1.labs/12.SDRAM/README.md) | planned: 64 Mbit beside the FPGA: rows, banks, latency, refresh; the memory hierarchy |
+| [13. solid-storage](1.labs/13.solid-storage/README.md) | planned: data that stays with the power off: the on-board SPI flash, then files from a microSD card |
+| [14. I2S_master](1.labs/14.I2S_master/README.md) | planned: I2S audio to the on-board amplifier |
+| [15. soundmath-minus](1.labs/15.soundmath-minus/README.md) | planned: synthesizer blocks (oscillator, waveforms, envelope, mixer, filter), then subtractive synthesis, SID style |
+| [16. soundmath-plus](1.labs/16.soundmath-plus/README.md) | planned: additive synthesis: sounds built from sines, Fourier, drawbars |
+| [17. soundsprites](1.labs/17.soundsprites/README.md) | planned: wave tables in the SDRAM: recordings played at any pitch, a MOD player |
+| [18. soundblaster](1.labs/18.soundblaster/README.md) | planned: the Sound Blaster: OPL3 FM music plus sampled sound, checked against Nuked-OPL3, heard in simulation |
+| [19. sprites](1.labs/19.sprites/README.md) | planned: sprites, mega-characters on steroids: any pixel, transparency, priority, collisions |
+| [20. TetriSaraj-Full](1.labs/20.TetriSaraj-Full/README.md) | planned: the full game: tiles, sprites, FM music and effects |
 
 #### CPU123
 

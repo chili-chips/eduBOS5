@@ -22,7 +22,7 @@ Mega-characters on steroids. A tile of [3.fake-frame-buffer](../3.fake-frame-buf
 
 **The real-life concept:** compositing layers in hardware, as the arcade machines and home consoles of the '80s did: what the hardware does per pixel, so the CPU only does a few writes per frame.
 
-**Next:** [18.TetriSaraj-Full](../18.TetriSaraj-Full).
+**Next:** [20.TetriSaraj-Full](../20.TetriSaraj-Full).
 
 -----------
 #### End-of-Document
