@@ -36,7 +36,7 @@ A bench needs to know the right answer. Three ways to get it:
 
 The same three steps check the CPU with the ISS, and they will check any block that has a trusted model.
 
-**Hear it in simulation:** the bench also writes a `.wav` file, so you hear your RTL before building a bitstream, as the HDMI visualizer lets you see it.
+**Hear it in simulation:** the bench also writes a `.wav` file, so you hear your RTL before building a bitstream, as the HDMI visualizer lets you see it. The models: [`i2s_wav.sv`](../../4.sim/0.models/i2s_wav.sv), [`video_png.sv`](../../4.sim/0.models/video_png.sv).
 
 **The real-life concept:** FM synthesis; time-sharing one datapath over many channels; how 1990s chip designers saved silicon; checking hardware against a reference model.
 

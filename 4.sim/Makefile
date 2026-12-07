@@ -7,6 +7,12 @@
 #   make power-up | muldiv | halt   one core bench (1.core/run-*.sh)
 #   make sims                       all three
 #   make soc                        the eduSOC bench (2.soc-rtl/run-soc.sh)
+#   make soc-native | soc-iss       the same, VProc as the CPU (4.soc-vproc):
+#                                   the firmware for the PC, or on the rv32 ISS
+#   make soc-video                  HDMI, the video program: the screen to
+#                                   PNG files (FRAMES, default 2)
+#   make soc-sound                  the melody program: the speaker to a .wav
+#                                   file, its notes checked (MELODY_MS, default 700)
 #   make sanity                     after every change, a few minutes
 #   make regression                 before a push, about an hour
 #   make waves                      the halt bench with its RVFI view, and a
@@ -18,12 +24,13 @@
 #          (Verilator) and the random stimulus; default a random one, printed
 #   SIMS   the simulators: "verilator janushdl icarus" (default: each on PATH; Verilator the primary)
 #   RISCV_FORMAL  a riscv-formal clone, for make regression
+#   APPS   the programs of make soc*: "main rtc ..." (default: all)
 
 SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c
-export SEED SIMS RISCV_FORMAL
+export SEED SIMS RISCV_FORMAL APPS
 
-.PHONY: power-up muldiv halt sims soc sanity regression waves clean
+.PHONY: power-up muldiv halt sims soc soc-native soc-iss soc-video soc-sound sanity regression waves clean
 
 power-up:
 	bash 1.core/run-power-up.sh
@@ -38,6 +45,20 @@ sims: power-up muldiv halt
 
 soc:
 	bash 2.soc-rtl/run-soc.sh
+
+soc-native:
+	CPU=native bash 2.soc-rtl/run-soc.sh
+
+soc-iss:
+	CPU=iss bash 2.soc-rtl/run-soc.sh
+
+FRAMES ?= 2
+soc-video:
+	APPS=video PNG=$(FRAMES) bash 2.soc-rtl/run-soc.sh
+
+MELODY_MS ?= 700
+soc-sound:
+	APPS=melody WAV=1 MELODY_MS=$(MELODY_MS) bash 2.soc-rtl/run-soc.sh
 
 sanity:
 	bash run-sanity.sh

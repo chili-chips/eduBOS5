@@ -1,0 +1,58 @@
+VProc ae80e5b5, the HDL: no `timescale (the simulator command line gives it);
+the Update flag a plain non-blocking assignment; before VInit a non-blocking
+assignment whose edge calls VInit, in place of a #0 (`MINDELAY). Applied by
+cosim-build.sh (patch -p1 in vproc/).
+
+--- a/extradefs.v
++++ b/extradefs.v
+@@ -22,9 +22,9 @@
+ `ifndef external_timescale
+ 
+  `ifdef resol_10ps
+- `define VProcTimeScale  `timescale 1 ps / 10 ps
++ `define VProcTimeScale  
+  `else
+- `define VProcTimeScale  `timescale 1 ps / 1 ps
++ `define VProcTimeScale  
+  `endif
+ 
+ `define PSEC   1
+--- a/f_VProc.v
++++ b/f_VProc.v
+@@ -93,6 +93,7 @@
+ 
+ // Internal initialised flag (set after VInit called)
+ reg                   Initialised;
++reg                   InitReq;        // its rising edge calls VInit
+ 
+ // Internal state
+ integer               TickCount;
+@@ -143,9 +144,16 @@
+     BlkCount                            = 0;
+     IntSampLast                         = 0;
+ 
+-    // Don't remove delay! Needed to allow Node to be assigned
+-    // before the call to VInit
+-    `MINDELAY
++    // Node must be assigned before the call to VInit (upstream: a #0 here,
++    // `MINDELAY): a non-blocking assignment, whose update comes after every
++    // time-0 assignment, makes the edge that starts it. InitReq is set to 0
++    // first, so that a random initial value cannot hide that edge
++    InitReq                             = 1'b0;
++    InitReq                            <= 1'b1;
++end
++
++always @(posedge InitReq)
++begin
+     `VInit(Node);
+     Initialised                         = 1;
+ end
+@@ -285,7 +293,7 @@
+                 // Flag to update externally and wait for response.
+                 // The `MINDELAY ensures it's not updated until other outputs
+                 // are updated.
+-                Update              <= `MINDELAY ~Update;
++                Update              <= ~Update;
+                 if (DISABLE_DELTA == 0)
+                 begin
+                     @(UpdateResponse);

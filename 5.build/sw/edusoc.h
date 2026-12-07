@@ -16,6 +16,17 @@
 // word. The generated structs are packed, so a dereference through them
 // becomes byte accesses on rv32im, and a register whose access has an effect
 // (uart.rx pops a byte) would see four.
+//
+// The memories outside the CPU: SDRAM[i] (words), SDRAM8[i] (bytes),
+// VCELL[i], VGLYPH[i]. Use them by index, not through a pointer of your
+// own: the co-simulation (VPROC, below) sees only these. End a program with
+// idle_forever(), not an empty loop: on the PC, the simulation's time moves
+// only with these calls.
+//
+// VPROC: the co-simulation (4.sim/4.soc-vproc), this firmware compiled for
+// the PC as C++ and run by VProc in place of eduBOS5. The same names, each
+// access one bus cycle with the same address and byte enables as on
+// eduBOS5 (4.sim/4.soc-vproc/native/cosim_hal.cpp).
 //==========================================================================
 
 #ifndef EDUSOC_H
@@ -25,17 +36,17 @@
 #include <stdint.h>
 #include "csr.h"
 
+#ifndef VPROC
+
 #define CSR(member) (*(volatile uint32_t *)(uintptr_t)offsetof(eduSOC_t, member))
 
-// the SDRAM, as words
-#define SDRAM ((volatile uint32_t *)(uintptr_t)offsetof(eduSOC_t, sdram))
+// the SDRAM, as words and as bytes
+#define SDRAM  ((volatile uint32_t *)(uintptr_t)offsetof(eduSOC_t, sdram))
+#define SDRAM8 ((volatile uint8_t *)(uintptr_t)offsetof(eduSOC_t, sdram))
 
 // the video frame buffer: cells and glyphs, a word each (video.h)
 #define VCELL  ((volatile uint32_t *)(uintptr_t)offsetof(eduSOC_t, vcell))
 #define VGLYPH ((volatile uint32_t *)(uintptr_t)offsetof(eduSOC_t, vglyph))
-
-// the system clock in MHz
-#define CLK_MHZ CSR__SYS__CLK_MHZ__MHZ_reset
 
 // the cycle counter (Zicntr), low word: wraps every 2**32 clocks
 static inline uint32_t cycles(void) {
@@ -43,6 +54,77 @@ static inline uint32_t cycles(void) {
   __asm__ volatile("rdcycle %0" : "=r"(c));
   return c;
 }
+
+// the program's end: nothing more to do, for ever
+static inline void idle_forever(void) {
+  for (;;) {
+  }
+}
+
+#else  // VPROC
+
+#ifndef __cplusplus
+#error "the co-simulation compiles the firmware as C++"
+#endif
+
+// one bus read or write of 1, 2 or 4 bytes; the cycle counter
+extern "C" uint32_t edusoc_vp_read(uint32_t addr, uint32_t bytes);
+extern "C" void     edusoc_vp_write(uint32_t addr, uint32_t data, uint32_t bytes);
+extern "C" uint32_t edusoc_vp_cycles(void);
+
+// a register or a memory location of type T: read where its value is used,
+// written where one is assigned
+template <typename T>
+class edusoc_ref {
+ public:
+  explicit edusoc_ref(uint32_t a) : a_(a) {}
+  operator T() const { return (T)edusoc_vp_read(a_, sizeof(T)); }
+  edusoc_ref &operator=(T v) {
+    edusoc_vp_write(a_, v, sizeof(T));
+    return *this;
+  }
+  edusoc_ref &operator=(const edusoc_ref &r) { return *this = (T)r; }
+  edusoc_ref &operator|=(T v) { return *this = (T)(*this | v); }
+  edusoc_ref &operator&=(T v) { return *this = (T)(*this & v); }
+  edusoc_ref &operator^=(T v) { return *this = (T)(*this ^ v); }
+
+ private:
+  uint32_t a_;
+};
+
+// an array of them, from a base address
+template <typename T>
+class edusoc_array {
+ public:
+  explicit edusoc_array(uint32_t a) : a_(a) {}
+  edusoc_ref<T> operator[](uint32_t i) const { return edusoc_ref<T>(a_ + i * (uint32_t)sizeof(T)); }
+
+ private:
+  uint32_t a_;
+};
+
+#define CSR(member) edusoc_ref<uint32_t>((uint32_t)offsetof(eduSOC_t, member))
+#define SDRAM       edusoc_array<uint32_t>((uint32_t)offsetof(eduSOC_t, sdram))
+#define SDRAM8      edusoc_array<uint8_t>((uint32_t)offsetof(eduSOC_t, sdram))
+#define VCELL       edusoc_array<uint32_t>((uint32_t)offsetof(eduSOC_t, vcell))
+#define VGLYPH      edusoc_array<uint32_t>((uint32_t)offsetof(eduSOC_t, vglyph))
+
+static inline uint32_t cycles(void) {
+  return edusoc_vp_cycles();
+}
+
+// an empty loop on the PC would stop the simulation's time: this one lets
+// it run (and the CPU reset restart the program)
+extern "C" void edusoc_vp_idle(void);
+
+static inline void idle_forever(void) {
+  edusoc_vp_idle();
+}
+
+#endif  // VPROC
+
+// the system clock in MHz
+#define CLK_MHZ CSR__SYS__CLK_MHZ__MHZ_reset
 
 // wait us microseconds (up to about 39 s)
 static inline void delay_us(uint32_t us) {

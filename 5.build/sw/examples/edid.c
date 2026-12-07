@@ -55,8 +55,7 @@ int main(void) {
   uint8_t offset = 0;
   if (i2c_write(EDID_ADDR, &offset, 1, 0) || i2c_read(EDID_ADDR, edid, 128)) {
     uart_puts("edid: no monitor (no ACK at 0x50)\n");
-    for (;;) {
-    }
+    idle_forever();
   }
 
   static const uint8_t header[8] = {0x00, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x00};
@@ -119,8 +118,7 @@ int main(void) {
     print_std(&edid[i]);
   }
   uart_puts("\nedid: done\n");
-  for (;;) {
-  }
+  idle_forever();
 }
 
 // -----------------------------------------------------------------------------

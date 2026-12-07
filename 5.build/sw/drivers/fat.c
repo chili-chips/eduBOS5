@@ -173,7 +173,7 @@ typedef struct {
 } find_t;
 
 static int find_one(const fat_entry_t *e, void *arg) {
-  find_t     *q = arg;
+  find_t     *q = (find_t *)arg;
   const char *a = e->name, *b = q->name;
   while (*a && *a == *b) {
     a++;

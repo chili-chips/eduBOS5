@@ -8,7 +8,7 @@
 # with RF_SYNC_READ, each with STORE_WAITS_RDY 0 and 1 and MUL_33X33 0 and 1:
 # in Verilator, the 3-stage with the SVA checks (EDUBOS5_MCP_CHECK); in
 # JanusHDL (4-state, --xprop merge), fewer programs and no SVA ($past is not
-# supported at run time in JanusHDL 0.29). Not in Icarus: it has no queue of
+# supported at run time in JanusHDL 0.30). Not in Icarus: it has no queue of
 # structs, and sv2v no queues at all.
 #
 # usage: [N_PROG=<n>] [JHDL_PROG=<n>] [SEED=<n>|off] [SIMS="<sims>"]

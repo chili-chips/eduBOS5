@@ -24,5 +24,23 @@ APPS="edid video" bash run-soc.sh  # some programs only
 
 Four builds: the LCD with microSD in SPI mode and I2C at 100 kHz (every program), the SD bus (`sdcard`), HDMI (`video`), I2C at 400 kHz (`edid`). After a change to the firmware: `make -C 5.build sw_all apps`.
 
+`CPU=native` or `CPU=iss`: VProc runs the firmware in eduBOS5's place, the same checks ([`4.soc-vproc`](../4.soc-vproc/README.md)).
+
+## See the screen, hear the speaker
+
+```sh
+make soc-video    # in 4.sim: APPS=video PNG=2 bash run-soc.sh
+make soc-sound    # APPS=melody WAV=1 MELODY_MS=700 bash run-soc.sh
+```
+
+- **The screen:** [`tmds_rx.sv`](../0.models/tmds_rx.sv) is a monitor's receiver at the HDMI pins. It samples the TMDS pairs ten times a pixel, finds the word alignment from the blanking's control symbols, and decodes pixels and syncs. [`video_png.sv`](../0.models/video_png.sv) turns them into one PNG a frame: `png/<build>/soc_<n>.png` in the work folder. With `PNG`, the video check takes its pixels from the receiver: the picture is checked at the pins. The LCD build feeds `video_png.sv` from the LCD pins. The timing is printed once: `1280x720, line 1280+110+40+220=1650, frame 720+5+5+20=750 ..., 74.07 MHz` (74.25 MHz on the board; the bench's 10 ps time steps round the PLL's half period).
+
+<div align="center"><img alt="The video program's HDMI frame, decoded at the TMDS pins, with overscan" width="80%" src="sim-hdmi-frame.png"></div>
+
+- **Overscan:** the PNG shows the whole raster. The picture is at the top left; the porches are dark grey, the horizontal sync blue, the vertical sync magenta. `OVERSCAN=0`: the picture only.
+- **Live window:** build `video_png.cpp` with `-DVIDEO_PNG_SDL2` and SDL2, and set `video_png`'s `WINDOW` parameter. Not needed: the PNG files are the default, for CI. Untested here: no SDL2 on the build PC.
+- **The speaker:** [`i2s_wav.sv`](../0.models/i2s_wav.sv) takes the I2S pins and writes `wav/<program>.wav`: 16-bit PCM, the sample rate measured from LRCLK, mono when both channels are the same. `PLAY=1` plays it with `aplay`, if there is one. [`wav_notes.py`](../0.models/wav_notes.py) checks the melody: the pitch of each note against the table in `melody.c`.
+- **Reuse:** the HDMI labs ([`2.HDMI123`](../../1.labs/2.HDMI123), [`3.fake-frame-buffer`](../../1.labs/3.fake-frame-buffer)) and the sound labs need only their pins: `tmds_rx` and `video_png`, or `i2s_wav`, plus the `.cpp` file in their Verilator build (`-LDFLAGS -lz` for the PNG).
+
 -----------
 #### End-of-Document

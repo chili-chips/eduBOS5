@@ -23,14 +23,26 @@
 // Parameters: VIDEO_OUT (the bench's default: the LCD, the faster to
 // simulate; 1: HDMI), SD_BUS (sd_card's mode), I2C_KHZ (i2c_master's bus
 // clock, 100 or 400), TIMEOUT_US.
+// PNG_FRAMES > 0: the monitor (4.sim/0.models/video_png.sv) writes that
+// many frames of the screen to PNG_DIR (soc_<n>.png), OVERSCAN with the
+// blanking. With HDMI it sees the TMDS pins through tmds_rx.sv, and the
+// video check takes its pixels from there (not from the encoders).
+// WAV: the speaker (4.sim/0.models/i2s_wav.sv) writes what it plays to a
+// .wav file (+WAV=<file>, default soc.wav); MELODY_MS: the melody check
+// then waits that much more sound.
 // PASS or FAIL at the end; FAIL also when the time runs out (TIMEOUT).
 //==========================================================================
 
 module tb_soc #(
-    parameter int TIMEOUT_US = 40000,
-    parameter int VIDEO_OUT  = 0,      // 0: the RGB LCD, 1: HDMI
-    parameter bit SD_BUS     = 1'b0,
-    parameter int I2C_KHZ    = 100
+    parameter int    TIMEOUT_US = 40000,
+    parameter int    VIDEO_OUT  = 0,      // 0: the RGB LCD, 1: HDMI
+    parameter bit    SD_BUS     = 1'b0,
+    parameter int    I2C_KHZ    = 100,
+    parameter int    PNG_FRAMES = 0,      // frames of the screen to PNG files; 0: none
+    parameter string PNG_DIR    = ".",
+    parameter bit    OVERSCAN   = 1'b1,   // the PNG files with the blanking
+    parameter bit    WAV        = 1'b0,   // the speaker's sound to a .wav file (+WAV=<file>)
+    parameter int    MELODY_MS  = 0       // melody: this much more sound after the checks
 );
   localparam realtime BIT = 1s / 115200;
   localparam string   ECHO = "eduSOC 123";
@@ -174,6 +186,20 @@ module tb_soc #(
       .din   (i2s_din),
       .pa_en (pa_en)
   );
+
+  if (WAV) begin : g_wav
+    int NC_samples;
+
+    i2s_wav #(
+        .FILE ("soc.wav")
+    ) u_wav (
+        .bclk    (i2s_bclk),
+        .lrclk   (i2s_lrck),
+        .din     (i2s_din),
+        .en      (pa_en),
+        .samples (NC_samples)
+    );
+  end : g_wav
 
   ds2_model u_pad (
       .clk   (pad_clk),
@@ -643,6 +669,9 @@ module tb_soc #(
     check(runs > 10 && sum_len * 10 >= 355 * (runs - 1) && sum_len * 10 <= 377 * (runs - 1),
           $sformatf("I2S: %0d half periods, %0d samples each (36.6)", runs - 1,
                     (runs > 1) ? sum_len / (runs - 1) : 0));
+    if (MELODY_MS > 0) begin
+      #(MELODY_MS * 1ms);
+    end
   endtask
 
   //--------------------------------------------------------
@@ -726,14 +755,75 @@ module tb_soc #(
     end
   endtask
 
+  // the screen to PNG files: from the video check on; the frames so far
+  bit png_en = 1'b0;
+  int png_frames;
+
   if (VIDEO_OUT == 0) begin : g_lcd_scan
+    logic [23:0] lcd_rgb;
+
+    assign lcd_rgb = {vid_n[2], vid_p[3], vid_n[3], lcd_r_lo, 3'b000,
+                      lcd_g7, vid_p[0], vid_n[0], vid_p[1], vid_n[1], vid_p[2], 2'b00,
+                      lcd_b, 3'b000};
+
     // the panel takes the pins on the clock's falling edge
     always @(negedge lcd_clk) begin
-      pixel(lcd_de, lcd_vs === 1'b0,
-            {vid_n[2], vid_p[3], vid_n[3], lcd_r_lo, 3'b000,
-             lcd_g7, vid_p[0], vid_n[0], vid_p[1], vid_n[1], vid_p[2], 2'b00, lcd_b, 3'b000});
+      pixel(lcd_de, lcd_vs === 1'b0, lcd_rgb);
     end
+
+    if (PNG_FRAMES > 0) begin : g_png
+      video_png #(
+          .NAME     ("soc"),
+          .DIR      (PNG_DIR),
+          .FRAMES   (PNG_FRAMES),
+          .OVERSCAN (OVERSCAN)
+      ) u_png (
+          .en     (png_en),
+          .clk    (~lcd_clk),
+          .de     (lcd_de),
+          .hs     (lcd_hs),
+          .vs     (lcd_vs),
+          .rgb    (lcd_rgb),
+          .frames (png_frames)
+      );
+    end : g_png
   end : g_lcd_scan
+  else if (PNG_FRAMES > 0) begin : g_hdmi_rx
+    // the monitor at the pins: TMDS decoded, then PNG files; the video
+    // check sees what it sees
+    logic        rx_clk, rx_de, rx_hs, rx_vs, rx_locked;
+    logic [23:0] rx_rgb;
+
+    tmds_rx u_rx (
+        .clk_p   (vid_p[0]),
+        .dat_p   (vid_p[3:1]),
+        .pix_clk (rx_clk),
+        .de      (rx_de),
+        .hs      (rx_hs),
+        .vs      (rx_vs),
+        .rgb     (rx_rgb),
+        .locked  (rx_locked)
+    );
+
+    video_png #(
+        .NAME     ("soc"),
+        .DIR      (PNG_DIR),
+        .FRAMES   (PNG_FRAMES),
+        .OVERSCAN (OVERSCAN)
+    ) u_png (
+        .en     (png_en),
+        .clk    (rx_clk),
+        .de     (rx_de),
+        .hs     (rx_hs),
+        .vs     (rx_vs),
+        .rgb    (rx_rgb),
+        .frames (png_frames)
+    );
+
+    always @(posedge rx_clk) begin
+      pixel(rx_de, ~rx_de & rx_vs, rx_rgb);
+    end
+  end : g_hdmi_rx
   else begin : g_hdmi_scan
     // the TMDS symbols into the serializers, decoded (DVI 1.0, 3.3.3)
     function automatic logic [7:0] tmds_dec(logic [9:0] s);
@@ -796,6 +886,7 @@ module tb_soc #(
     wait (vy != -1);
     wait (vy == -1);
     capture = 1;
+    png_en  = 1'b1;
     vlines  = 0;
     fork
       wait (vlines >= VH);
@@ -822,6 +913,14 @@ module tb_soc #(
     end
     else begin
       check(lcd_bl === 1'b1, "video: the LCD backlight on");
+    end
+    if (PNG_FRAMES > 0) begin
+      fork
+        wait (png_frames >= PNG_FRAMES);
+        #((PNG_FRAMES + 3) * 20ms);
+      join_any
+      disable fork;
+      check(png_frames >= PNG_FRAMES, $sformatf("video: %0d frame(s) to PNG files", png_frames));
     end
   endtask
 

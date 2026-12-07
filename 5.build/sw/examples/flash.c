@@ -53,8 +53,7 @@ int main(void) {
   uart_puthex(FLASH_USER_START);
   uart_puts(ok ? ": erase, program, read back: pass\n" : ": erase, program, read back: FAIL\n");
   uart_puts("flash: done\n");
-  for (;;) {
-  }
+  idle_forever();
 }
 
 // -----------------------------------------------------------------------------

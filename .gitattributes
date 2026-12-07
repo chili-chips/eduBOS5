@@ -38,4 +38,4 @@ Makefile* linguist-detectable=false
 *.toml    text eol=lf
 *.yml     text eol=lf
 Makefile* text eol=lf
-4.sim/5.wavecrux/*.png  binary
+4.sim/**/*.png  binary

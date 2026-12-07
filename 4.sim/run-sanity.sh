@@ -6,7 +6,8 @@
 # Sanity, after every change (README.md, Simulation): the three core benches
 # with fewer programs and vectors, in every simulator on PATH (Verilator, the
 # primary; JanusHDL, the backup; Icarus, for learning), the eduSOC bench
-# (Verilator: the base firmware and every example), the RTC block bench, the
+# (Verilator: the base firmware and every example; with VProc as the CPU,
+# native and on the ISS: main and rtc), the RTC block bench, the
 # static multicycle proof, the lint (chip view) and
 # the format check; a few minutes. Prints one line per run, logs in
 # work/logs/sanity/; exits 1 if any run fails.
@@ -31,6 +32,8 @@ run power-up  bash 1.core/run-power-up.sh
 run muldiv    env N_RAND=2000 IVL_RAND=100 JHDL_RAND=50 bash 1.core/run-muldiv.sh
 run halt      env N_PROG=50 JHDL_PROG=3 bash 1.core/run-halt.sh
 run soc       bash 2.soc-rtl/run-soc.sh
+run soc-native env CPU=native APPS="main rtc" bash 2.soc-rtl/run-soc.sh
+run soc-iss    env CPU=iss APPS="main rtc" bash 2.soc-rtl/run-soc.sh
 run rtc       bash 3.blocks/run-rtc.sh
 run mcp       bash $R/3.formal/run-mcp-formal.sh source 1
 run lint      bash $R/5.build/hw_build.lint/run-lint.sh

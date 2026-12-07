@@ -31,7 +31,7 @@ The next lab takes the other road: [FM synthesis](../15.soundblaster), where one
 
 **Software:** a note table, playing chords and a tune by writing pitch and envelope registers; a bass line and a lead, SID style.
 
-**Hear it in simulation:** the bench writes a `.wav` file of the mixer's output: tune the envelope by ear before the board.
+**Hear it in simulation:** the bench writes a `.wav` file of the mixer's output: tune the envelope by ear before the board. The speaker model: [`i2s_wav.sv`](../../4.sim/0.models/i2s_wav.sv).
 
 **The real-life concept:** digital signal processing: sample rate, fixed-point numbers, overflow and clipping, aliasing. Oscillators and envelopes are inside the Yamaha chip of [15.soundblaster](../15.soundblaster) too, built without multipliers.
 

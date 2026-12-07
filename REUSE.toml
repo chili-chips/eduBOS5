@@ -44,3 +44,18 @@ path = ["1.labs/6.CPU123/LAB_12--Verification/2.sw/riscv-tests/**", "1.labs/6.CP
 precedence = "override"
 SPDX-FileCopyrightText = "2012-2015 The Regents of the University of California (Regents)"
 SPDX-License-Identifier = "BSD-3-Clause"
+
+# wyvernSemi VProc, mem_model and the rv32 ISS (Simon Southwell), as
+# upstream, in 4.sim/0.models/wyvernsemi; our changes to them are the
+# *.patch files there, under their licence
+[[annotations]]
+path = ["4.sim/0.models/wyvernsemi/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "2004-2025 Simon Southwell"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+[[annotations]]
+path = ["4.sim/0.models/wyvernsemi/*.patch"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2004-2025 Simon Southwell", "2026 Chili.CHIPS"]
+SPDX-License-Identifier = "GPL-3.0-or-later"

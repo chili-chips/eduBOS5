@@ -1,0 +1,66 @@
+rv32 774d84fa (1.3.3), three fixes. A store costs the store cycles (upstream:
+the load cycles), and the timer check is not charged as a memory read (both
+from openPCIE, as wireguard-fpga uses them). A reset while running keeps the
+disassembly off (upstream: reset() turns it on). Applied by cosim-build.sh
+(patch -p0 in rv32/src/).
+
+--- rv32csr_cpu.cpp
++++ rv32csr_cpu.cpp
+@@ -178,8 +178,12 @@
+     if (!use_external_timer)
+     {
+         // Check timer compare
++        // openPCIE: read_mem() charges a memory cycle per read, i.e. 2 cycles
++        // on every instruction; this is a register check, not an access
++        rv32i_time_t cycles = cycle_count;
+         uint64_t mtimcmp = (uint64_t)read_mem(RV32I_RTCLOCK_CMP_ADDRESS, MEM_RD_ACCESS_WORD, fault) |
+                           ((uint64_t)read_mem(RV32I_RTCLOCK_CMP_ADDRESS + 4, MEM_RD_ACCESS_WORD, fault) << 32);
++        cycle_count = cycles;
+         
+         // If timer greater than compare register, set the pending bit, else clear it
+         if (real_time_us() >= mtimcmp)
+--- rv32i_cpu.cpp
++++ rv32i_cpu.cpp
+@@ -1172,7 +1172,7 @@
+     if (!access_fault)
+     {
+         increment_pc();
+-        cycle_count += RV32I_LOAD_EXTRA_CYCLES;
++        cycle_count += RV32I_STORE_EXTRA_CYCLES;  // openPCIE: was LOAD
+     }
+ }
+ 
+@@ -1192,7 +1192,7 @@
+     if (!access_fault)
+     {
+         increment_pc();
+-        cycle_count += RV32I_LOAD_EXTRA_CYCLES;
++        cycle_count += RV32I_STORE_EXTRA_CYCLES;  // openPCIE: was LOAD
+     }
+ }
+ 
+--- rv32i_cpu.cpp
++++ rv32i_cpu.cpp
+@@ -70,6 +70,11 @@
+     use_cycles_for_mtime     = false;
+     use_external_timer       = false;
+ 
++    // Set disassemble default state (here, not in reset(): a reset while
++    // running keeps the settings run() made)
++    disassemble              = false;
++    rt_disassem              = true; // TODO: default to false
++
+     // Reset state
+     reset();
+ 
+@@ -240,10 +245,6 @@
+     // Set default privilege level
+     state.priv_lvl = RV32_PRIV_MACHINE;
+ 
+-    // Set disassemble default state
+-    disassemble = false;
+-    rt_disassem = true; // TODO: default to false
+-
+     str_idx = 0;
+ 
+     // Initialise register state for each supported HART

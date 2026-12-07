@@ -47,8 +47,7 @@ int main(void) {
   uart_puts("\nsdcard: starting the card\n");
   if (sd_init()) {
     uart_puts("sdcard: no card\n");
-    for (;;) {
-    }
+    idle_forever();
   }
   uart_puts(sd_is_bus() ? "sdcard: SD bus, 4 bits" : "sdcard: SPI mode");
   uart_puts(sd_is_sdhc() ? ", SDHC\n" : ", SDSC\n");
@@ -56,8 +55,7 @@ int main(void) {
   int type = fat_mount();
   if (type < 0) {
     uart_puts("sdcard: no FAT16 or FAT32 volume\n");
-    for (;;) {
-    }
+    idle_forever();
   }
   uart_puts("FAT");
   uart_putdec((uint32_t)type);
@@ -78,8 +76,7 @@ int main(void) {
     uart_puts("\n");
   }
   uart_puts("sdcard: done\n");
-  for (;;) {
-  }
+  idle_forever();
 }
 
 // -----------------------------------------------------------------------------

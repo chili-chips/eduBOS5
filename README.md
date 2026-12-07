@@ -14,6 +14,7 @@
 [![WaveCrux:Primary](https://badgen.net/badge/WaveCrux/Primary/green)](#waveforms)
 [![Verible:YES](https://badgen.net/badge/Verible/YES/green)](https://github.com/chipsalliance/verible)
 [![fCAPZ:Planned](https://badgen.net/badge/fCAPZ/Planned/orange)](https://github.com/lcapossio/fpgacapZero)
+[![Apicula:Planned](https://badgen.net/badge/Apicula/Planned/orange)](https://github.com/YosysHQ/apicula)
 
 # eduBOS5
 
@@ -67,7 +68,7 @@ The core in depth (options, cycles per instruction, halt, RV32M, multicycle path
 | [`1.labs/`](1.labs) | the labs: Gowin projects, constraints, RTL, Verilator benches, lab notes (.docx) |
 | [`2.rtl/`](2.rtl/README.md) | `2.eduBOS5` (the CPU), `3.eduSOC` (the SoC), `1.lib` (its peripherals and vendor wrappers) |
 | [`3.formal/`](3.formal) | multicycle proof (`run-mcp-formal.sh`) and riscv-formal (`run-riscv-formal.sh`) |
-| [`4.sim/`](4.sim) | `1.core`: the core benches; `2.soc-rtl`: the eduSOC bench; `0.models`: its models; `5.wavecrux`: the RVFI view, session generator, pictures; `make sanity`, `make regression` |
+| [`4.sim/`](4.sim) | `1.core`: the core benches; `2.soc-rtl`: the eduSOC bench; `4.soc-vproc`: VProc and the ISS as its CPU; `0.models`: its models, the screen and speaker monitors, wyvernSemi's VProc and ISS; `5.wavecrux`: the RVFI view, session generator, pictures; `make sanity`, `make regression` |
 | [`5.build/`](5.build/README.md) | eduSOC: CSR (PeakRDL), firmware, Gowin bitstream; `hw_build.lint`: lint, format, LEQ; `lintcrux_build`: LintCrux |
 | [`6.test/`](6.test/README.md) | eduSOC on the board: the console, UART scripts |
 | `.github/workflows/` | CI: lint, Verible, LintCrux, sim, formal, the GitLab mirror |
@@ -131,16 +132,20 @@ Three benches of the core ([`4.sim/1.core`](4.sim/1.core)), each over both pipel
 
 | Bench | What | Verilator (primary) | JanusHDL (backup) | Icarus (for learning) |
 |---|---|---|---|---|
-| `run-halt.sh` | random RV32IM programs, the core halted at random, against a core that never is | yes, with SVA | yes, no SVA: no `$past` at run time (0.29) | no: no queue of structs (Icarus), no queues (sv2v) |
+| `run-halt.sh` | random RV32IM programs, the core halted at random, against a core that never is | yes, with SVA | yes, no SVA: no `$past` at run time (0.30) | no: no queue of structs (Icarus), no queues (sv2v) |
 | `run-muldiv.sh` | the 8 M instructions on corner and random operands, fixed clock counts | yes | yes | yes, after sv2v; also the DSP48E1 model, given Vivado |
 | `run-power-up.sh` | the core before reset acts, 2-state and 4-state | yes | yes | yes, after sv2v |
 
 The eduSOC bench ([`4.sim/2.soc-rtl`](4.sim/2.soc-rtl/README.md), Verilator): the whole SoC runs its firmware and each example program against device models (EDID monitor, SPI flash, microSD card, WS2812, I2S amplifier, DS2 pad, BL616); the bench checks what reaches each device and the console. The RTC has a block bench of its own ([`4.sim/3.blocks`](4.sim/3.blocks), all three simulators).
 
+The same bench runs with a virtual CPU in eduBOS5's place ([`4.sim/4.soc-vproc`](4.sim/4.soc-vproc/README.md)): VProc running the firmware compiled for the PC, or the rv32 ISS running its RISC-V binary. And it shows what the board would: the HDMI screen as PNG files, decoded at the TMDS pins, and the speaker as a `.wav` file ([See the screen, hear the speaker](4.sim/2.soc-rtl/README.md#see-the-screen-hear-the-speaker)).
+
 ```sh
 cd 4.sim
 make sims                   # the three benches, every simulator on PATH (Verilator first)
 make soc                    # the eduSOC bench
+make soc-native             # the same, the firmware on VProc; soc-iss: on the rv32 ISS
+make soc-video              # the HDMI screen to PNG files; soc-sound: the melody to a .wav file
 make halt SEED=1234         # one bench; SEED: the registers' random start values and the stimulus
 make halt SIMS=verilator    # one simulator
 make sanity                 # after every change: benches (short), eduSOC, RTC, multicycle proof, lint, format
@@ -199,8 +204,8 @@ WSL2 Ubuntu 26.04, 2026-12-05 (the eduSOC peripherals: 2026-12-06):
 
 | Tool | Version | For |
 |---|---|---|
-| [Verilator](https://verilator.org) | 5.055 (master `1b3f232f`) | the primary simulator: every bench; lint |
-| [JanusHDL](https://que.no/janushdl/) | 0.29.0 | the backup simulator: the core benches, 4-state, `--xprop merge` (download by hand: not in CI) |
+| [Verilator](https://verilator.org) | 5.055 (master `7d00ea0d`) | the primary simulator: every bench; lint |
+| [JanusHDL](https://que.no/janushdl/) | 0.30.0 | the backup simulator: the core benches, 4-state, `--xprop merge` (download by hand: not in CI) |
 | [Icarus Verilog](https://github.com/steveicarus/iverilog) + [sv2v](https://github.com/zachjs/sv2v) | 14.0 devel, v0.0.13 | for learning and completeness: the core benches, 4-state |
 | [Yosys](https://github.com/YosysHQ/yosys) + [slang](https://github.com/MikePopoloski/slang) | OSS CAD Suite 2026-11-26 or openXC7 main | lint, LEQ, formal |
 | [SymbiYosys](https://github.com/YosysHQ/sby), ABC, Z3, [riscv-formal](https://github.com/YosysHQ/riscv-formal) | OSS CAD Suite 2026-11-26, riscv-formal `c992aa6` | formal |
@@ -210,6 +215,7 @@ WSL2 Ubuntu 26.04, 2026-12-05 (the eduSOC peripherals: 2026-12-06):
 | [PeakRDL](https://peakrdl.readthedocs.io) | 1.5.0 | eduSOC's CSR from SystemRDL |
 | [xPack RISC-V GCC](https://xpack-dev-tools.github.io/riscv-none-elf-gcc-xpack/) | 15.2.0-1 | eduSOC firmware |
 | Gowin EDA | 1.9.12.04 | labs and eduSOC bitstreams |
+| [Yosys](https://github.com/YosysHQ/yosys) + [nextpnr](https://github.com/YosysHQ/nextpnr) + [Apicula](https://github.com/YosysHQ/apicula), [openFPGALoader](https://github.com/trabucayre/openFPGALoader) | | open-source Gowin flow and programming: planned for the labs and eduSOC |
 | [fpgacapZero](https://github.com/lcapossio/fpgacapZero) (fCAPZ) | | on-chip debug: planned for eduSOC |
 
 CI pins the same versions (`.github/workflows`).
@@ -236,6 +242,7 @@ eduBOS5 is made with, and checked by, open-source and free tools. Thanks to thei
   <a href="https://www.yosyshq.com"><img width="22%" alt="YosysHQ logo" src="0.doc/artwork/YosysHQ.logo.png"></a>
   <a href="https://github.com/MikePopoloski/slang"><img width="20%" alt="slang logo" src="0.doc/artwork/slang.logo.png"></a>
   <a href="https://github.com/openXC7"><img width="25%" alt="openXC7 logo" src="0.doc/artwork/openXC7.logo.png"></a>
+  <a href="https://github.com/YosysHQ/apicula"><img width="10%" alt="Apicula logo" src="0.doc/artwork/Apicula.logo.png"></a>
 </div>
 
 <div align="center">
@@ -251,6 +258,7 @@ eduBOS5 is made with, and checked by, open-source and free tools. Thanks to thei
 - **Lint:** Verilator, Yosys + slang, Verible, LintCrux (Ferrite Engineering) with svlint
 - **Formal:** Yosys, ABC, SymbiYosys, riscv-formal, Z3
 - **On-chip debug:** fpgacapZero (fCAPZ), planned for eduSOC
+- **Bitstream:** Gowin EDA today; Yosys, nextpnr-himbaechel, Apicula and openFPGALoader planned
 
 # Community Outreach
 
@@ -292,6 +300,7 @@ We bring FPGAs, RISC-V and these labs to [Maker Faire Sarajevo](https://sarajevo
 - [RISC-V ISA specifications](https://riscv.org/technical/specifications/): RV32I, M, Zicntr
 - [riscv-formal](https://github.com/YosysHQ/riscv-formal), YosysHQ: the formal checks of RISC-V cores through RVFI
 - [riscv-tests](https://github.com/riscv-software-src/riscv-tests): the ISA tests of lab 12
+- [NandTier](https://www.nandtier.com) ([GitHub](https://github.com/NandTier/nandtier)): "Gates to Games", a course from one logic gate to an RV32IM SoC with HDMI, SD card and games on the Tang Nano 9K
 - [openPCIE](https://github.com/chili-chips/openPCIE): where eduBOS5 grew up; its SoC, co-simulation and ISS timing model of the core
 - [openXC7-TetriSaraj](https://github.com/chili-chips/openXC7-TetriSaraj): our Tetris for two players on a RISC-V SoC with HDMI; the game eduSOC will run (phase E)
 - [openeye-CamSI](https://github.com/chili-chips/openeye-CamSI): our open-source camera-to-HDMI video pipeline (MIPI CSI-2 sensors in 720p/1080p on Artix-7)

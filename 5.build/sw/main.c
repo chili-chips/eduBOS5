@@ -26,10 +26,9 @@ static int sdram_check(void) {
       ok = 0;
     }
   }
-  volatile uint8_t *b = (volatile uint8_t *)&SDRAM[7];
-  SDRAM[7] = 0;
-  b[1] = 0x5a;
-  b[3] = 0xc3;
+  SDRAM[7]          = 0;
+  SDRAM8[7 * 4 + 1] = 0x5a;
+  SDRAM8[7 * 4 + 3] = 0xc3;
   if (SDRAM[7] != 0xc3005a00u) {
     ok = 0;
   }

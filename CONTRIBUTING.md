@@ -16,6 +16,7 @@ Open an [Issue](https://github.com/chili-chips/eduBOS5/issues). For a bug, say h
    - **[run-format --check](5.build/hw_build.lint/run-format.sh)** passes. Format only through this script.
    - A mere cleanup: **[run-leq](5.build/hw_build.lint/run-leq.sh)** proves there is no functional change.
 4. Open a Pull Request against `main`.
+5. The maintainer ([@chili-chips](https://github.com/chili-chips), the code owner in [CODEOWNERS](.github/CODEOWNERS)) reviews it. Nothing merges without that approval.
 
 Observe our [RTL coding rules](2.rtl/README.md#rtl-coding-rules).
 
