@@ -28,7 +28,6 @@ module soc_csr
   logic [31:0] wr_biten;
   logic rd_ack, wr_ack;
   soc_data_t rd_data;
-  logic      csr_rst;  // PeakRDL resets on high
   logic      is_wr;
   logic      in_csr;  // the address is one the register file decodes
   logic      req;  // to the register file
@@ -38,7 +37,6 @@ module soc_csr
     assign wr_biten[i*8+:8] = {8{bus.we[i]}};
   end
 
-  assign csr_rst = ~bus.arst_n;
   assign is_wr   = |bus.we;
   assign in_csr  = ~|bus.addr[27:CSR_MIN_ADDR_WIDTH];
   assign req     = bus.vld & in_csr;
@@ -60,8 +58,8 @@ module soc_csr
   assign                         cpuif_addr = {bus.addr[CSR_MIN_ADDR_WIDTH-1:SOC_ADDRL], 2'b00};
 
   csr u_csr (
-      .clk (bus.clk),
-      .rst (csr_rst),
+      .clk    (bus.clk),
+      .arst_n (bus.arst_n),  // asynchronous (MakefileCSR --default-reset arst_n)
 
       .s_cpuif_req          (req),
       .s_cpuif_req_is_wr    (is_wr),
