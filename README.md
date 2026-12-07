@@ -33,7 +33,7 @@
 - **[Labs](#labs):** 22 of them, from LED blinkers and HDMI games to a CPU built step by step, its peripherals, sound synthesis, sprites and the TetriSaraj game, on the Sipeed Tang Nano 9K and 20K, with Gowin EDA and Verilator.
 
 <div align="center">
-  <a href="0.doc/videos/HDMI-ray-chasing-game.2.mp4"><img width="70%" alt="Play the video: the ray-chasing game of the HDMI labs on a monitor, driven by a Tang Nano FPGA board" src="0.doc/images/HDMI-teaser.play.jpg"></a>
+  <a href="https://gitlab.com/chili-chips/edubos5/-/raw/main/0.doc/videos/HDMI-ray-chasing-game.2.mp4"><img width="70%" alt="Play the video: the ray-chasing game of the HDMI labs on a monitor, driven by a Tang Nano FPGA board" src="0.doc/images/HDMI-teaser.play.jpg"></a>
   <br>
   <i>Click to play: the ray-chasing game of the <a href="1.labs/02.HDMI123/README.md">HDMI labs</a>, straight from the FPGA to the monitor.</i>
 </div>
