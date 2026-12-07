@@ -301,6 +301,7 @@ Posts, newest first:
 | 2022-12-30 | [education, Gowin, FPGA](https://lnkd.in/p/gc7tgarn) |
 | 2022-12-16 | [RISC-V, FPGA, Gowin](https://lnkd.in/p/g3sw5CUr) |
 | 2022-12-09 | [Gowin, education, FPGA](https://lnkd.in/p/g5iFcR5Z) |
+| 2022-10-11 | [FPGA, HDMI, video](https://lnkd.in/p/g-xvkvHP) |
 
 ## Acknowledgments
 
