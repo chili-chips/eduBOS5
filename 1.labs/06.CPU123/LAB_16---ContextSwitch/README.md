@@ -1,6 +1,6 @@
 [Back to **eduBOS5**](../../../README.md)
 
-# CPU123 lab 18: a context switch (planned)
+# CPU123 lab 16: a context switch (planned)
 
 The last step before an RTOS: two programs that share one CPU, switched by the timer.
 

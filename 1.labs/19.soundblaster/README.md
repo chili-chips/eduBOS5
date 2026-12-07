@@ -27,7 +27,7 @@ A bench needs to know the right answer. Three ways to get it:
 |---|---|---|
 | hand-written expected values | lab 0: "after 3 steps, LED 3 is lit" | small blocks, corner cases |
 | properties: rules that must always hold | the RTC never goes backwards; lab 3's FSM writes only in the blanking | catching what no one thought to test |
-| a **golden model**: a second, independent design of the same thing | the ISS against eduBOS5 ([06.CPU123](../06.CPU123), lab 13); Nuked-OPL3 against the OPL3 here | big designs, where no one can write the expected values by hand |
+| a **golden model**: a second, independent design of the same thing | the ISS against eduBOS5 ([06.CPU123](../06.CPU123), lab 11); Nuked-OPL3 against the OPL3 here | big designs, where no one can write the expected values by hand |
 
 **The golden model** is a trusted reference, written differently: usually in C, simpler, slower, without the hardware's tricks. The bench feeds both the same input and compares the outputs. When they differ, one of the two is wrong, and the first difference points at the spot. The model is only worth something if it is right: it has to be checked against the real thing, and it has to come from somewhere else than the RTL, or both share the same mistake.
 

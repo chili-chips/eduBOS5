@@ -13,8 +13,8 @@ CPU=iss APPS="main rtc" bash ../2.soc-rtl/run-soc.sh
 | `CPU=` | What runs the firmware | Lab |
 |---|---|---|
 | `rtl` (default) | eduBOS5, the RTL | |
-| `native` | the C firmware itself, compiled for the PC | [lab 14](../../1.labs/06.CPU123/LAB_14---VProc/README.md) |
-| `iss` | the rv32 ISS, running the RV32IM firmware that IMEM holds | [lab 13](../../1.labs/06.CPU123/LAB_13---ISS/README.md) |
+| `native` | the C firmware itself, compiled for the PC | [lab 12](../../1.labs/06.CPU123/LAB_12---VProc/README.md) |
+| `iss` | the rv32 ISS, running the RV32IM firmware that IMEM holds | [lab 11](../../1.labs/06.CPU123/LAB_11---ISS/README.md) |
 
 ## How
 

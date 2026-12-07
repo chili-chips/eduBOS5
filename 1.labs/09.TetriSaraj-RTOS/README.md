@@ -30,7 +30,7 @@ The mindset: stop asking "what does my loop do next?" and ask "who waits for wha
 
 ## What the hardware needs
 
-FreeRTOS's RISC-V port needs traps (`ecall` for a task to yield) and a timer interrupt for its tick: both come from the last labs of [06.CPU123](../../README.md#cpu123): 15 (CSRs and traps), 16 (interrupts), 17 (the timer), 18 (a context switch). Plus RAM for the task stacks and the kernel: a few KB more in DMEM, or the SDRAM.
+FreeRTOS's RISC-V port needs traps (`ecall` for a task to yield) and a timer interrupt for its tick: both come from the last labs of [06.CPU123](../../README.md#cpu123): 13 (CSRs and traps), 14 (interrupts), 15 (the timer), 16 (a context switch). Plus RAM for the task stacks and the kernel: a few KB more in DMEM, or the SDRAM.
 
 ## References
 

@@ -1,6 +1,6 @@
 [Back to **eduBOS5**](../../../README.md)
 
-# CPU123 lab 16: interrupts (planned)
+# CPU123 lab 14: interrupts (planned)
 
 So far the CPU asks: it polls a flag until something happens. With an interrupt, the hardware tells it.
 

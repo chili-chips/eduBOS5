@@ -1,6 +1,6 @@
 [Back to **eduBOS5**](../../../README.md)
 
-# CPU123 lab 15: CSRs and traps (planned)
+# CPU123 lab 13: CSRs and traps (planned)
 
 Today eduBOS5 halts on `ecall`, `ebreak` and every CSR instruction. This lab gives it the machine-mode trap system of RISC-V.
 

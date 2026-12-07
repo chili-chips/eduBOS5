@@ -108,22 +108,22 @@ The tools setup and the first blinkers (labs 0 to 2) are now part of [0. GPIO-LE
 
 | Lab | Topic |
 |---|---|
-| [3](1.labs/06.CPU123/LAB_03---MemoryPreloadedPatterns) | memory with preloaded patterns, PLL |
-| [4](1.labs/06.CPU123/LAB_04---InstructionDecoder) | instruction decoder |
-| [5](1.labs/06.CPU123/LAB_05---RegBank&Pipeline) | register bank and pipeline |
-| [6](1.labs/06.CPU123/LAB_06---ALU) | ALU |
-| [7](1.labs/06.CPU123/LAB_07---JUMP&BRANCH) | jumps and branches |
-| [8](1.labs/06.CPU123/LAB_08---LUI&AUIPC&TimingAnalysis) | LUI, AUIPC, timing analysis |
-| [9](1.labs/06.CPU123/LAB_09---SOC&Memory) | SoC and memory |
-| [10](1.labs/06.CPU123/LAB_10---LOAD&STOREunaligned) | loads and stores, unaligned ([older version](1.labs/06.CPU123/LAB_10---LOAD&STOREold)) |
-| [11](1.labs/06.CPU123/LAB_11--SizeOptimization&Compiling) | size optimization, compiling C |
-| [12](1.labs/06.CPU123/LAB_12--Verification) | verification with riscv-tests |
-| [13](1.labs/06.CPU123/LAB_13---ISS/README.md) | planned: the ISS: the CPU as a C program, a golden reference for the RTL |
-| [14](1.labs/06.CPU123/LAB_14---VProc/README.md) | planned: VProc: C code driving the RTL's bus; with the ISS, firmware against real peripherals |
-| [15](1.labs/06.CPU123/LAB_15---CSRs&Traps/README.md) | planned: CSRs and traps (Zicsr, `mtvec`, `mepc`, `mcause`, `mret`; `ecall` as a trap) |
-| [16](1.labs/06.CPU123/LAB_16---Interrupts/README.md) | planned: interrupts (`mstatus`, `mie`, `mip`; an external line) |
-| [17](1.labs/06.CPU123/LAB_17---Timer/README.md) | planned: the timer (`mtime`, `mtimecmp` on the RTC), a tick |
-| [18](1.labs/06.CPU123/LAB_18---ContextSwitch/README.md) | planned: a context switch: two tasks on one CPU, the step to FreeRTOS |
+| [1](1.labs/06.CPU123/LAB_01---MemoryPreloadedPatterns) | memory with preloaded patterns, PLL |
+| [2](1.labs/06.CPU123/LAB_02---InstructionDecoder) | instruction decoder |
+| [3](1.labs/06.CPU123/LAB_03---RegBank&Pipeline) | register bank and pipeline |
+| [4](1.labs/06.CPU123/LAB_04---ALU) | ALU |
+| [5](1.labs/06.CPU123/LAB_05---JUMP&BRANCH) | jumps and branches |
+| [6](1.labs/06.CPU123/LAB_06---LUI&AUIPC&TimingAnalysis) | LUI, AUIPC, timing analysis |
+| [7](1.labs/06.CPU123/LAB_07---SOC&Memory) | SoC and memory |
+| [8](1.labs/06.CPU123/LAB_08---LOAD&STOREunaligned) | loads and stores, unaligned ([older version](1.labs/06.CPU123/LAB_08---LOAD&STOREold)) |
+| [9](1.labs/06.CPU123/LAB_09---SizeOptimization&Compiling) | size optimization, compiling C |
+| [10](1.labs/06.CPU123/LAB_10---Verification) | verification with riscv-tests |
+| [11](1.labs/06.CPU123/LAB_11---ISS/README.md) | planned: the ISS: the CPU as a C program, a golden reference for the RTL |
+| [12](1.labs/06.CPU123/LAB_12---VProc/README.md) | planned: VProc: C code driving the RTL's bus; with the ISS, firmware against real peripherals |
+| [13](1.labs/06.CPU123/LAB_13---CSRs&Traps/README.md) | planned: CSRs and traps (Zicsr, `mtvec`, `mepc`, `mcause`, `mret`; `ecall` as a trap) |
+| [14](1.labs/06.CPU123/LAB_14---Interrupts/README.md) | planned: interrupts (`mstatus`, `mie`, `mip`; an external line) |
+| [15](1.labs/06.CPU123/LAB_15---Timer/README.md) | planned: the timer (`mtime`, `mtimecmp` on the RTC), a tick |
+| [16](1.labs/06.CPU123/LAB_16---ContextSwitch/README.md) | planned: a context switch: two tasks on one CPU, the step to FreeRTOS |
 
 Each lab: `0.doc` (the lab notes), `1.gowin` (Gowin EDA project, constraints, RTL), `2.sim` (Verilator bench, `run-sim.sh`).
 
@@ -344,7 +344,7 @@ Posts, newest first:
 - [Sipeed Tang Nano 20K wiki](https://wiki.sipeed.com/hardware/en/tang/tang-nano-20k/nano-20k.html): the eduSOC target board (GW2AR-18, 8 MB SDRAM in package, HDMI, 40-pin RGB LCD, microSD, WS2812, I2S amp, BL616 USB-UART/JTAG)
 - [RISC-V ISA specifications](https://riscv.org/technical/specifications/): RV32I, M, Zicntr
 - [riscv-formal](https://github.com/YosysHQ/riscv-formal), YosysHQ: the formal checks of RISC-V cores through RVFI
-- [riscv-tests](https://github.com/riscv-software-src/riscv-tests): the ISA tests of lab 12
+- [riscv-tests](https://github.com/riscv-software-src/riscv-tests): the ISA tests of CPU123 lab 10
 - [NandTier](https://www.nandtier.com) ([GitHub](https://github.com/NandTier/nandtier)): "Gates to Games", a course from one logic gate to an RV32IM SoC with HDMI, SD card and games on the Tang Nano 9K
 - [HaDes-V](https://github.com/tscheipel/HaDes-V), TU Graz: an open course (MIT) in which students build a pipelined RV32 processor in SystemVerilog, stage by stage against golden models, on a Basys3
 - [openPCIE](https://github.com/chili-chips/openPCIE): where eduBOS5 grew up; its SoC, co-simulation and ISS timing model of the core
@@ -358,7 +358,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). For AI agents: [AGENTS.md](AGENTS.md).
 
 ## License
 
-BSD-3-Clause ([LICENSE](LICENSE), [LICENSES](LICENSES), [REUSE.toml](REUSE.toml); `reuse lint` passes). Third-party files keep their own: riscv-tests in lab 12 (BSD-3-Clause, the Regents of the University of California), Gowin-generated IP in the labs (Gowin Semiconductor), the I2C master core (MIT, Alex Forencich), the tool logos (their owners).
+BSD-3-Clause ([LICENSE](LICENSE), [LICENSES](LICENSES), [REUSE.toml](REUSE.toml); `reuse lint` passes). Third-party files keep their own: riscv-tests in CPU123 lab 10 (BSD-3-Clause, the Regents of the University of California), Gowin-generated IP in the labs (Gowin Semiconductor), the I2C master core (MIT, Alex Forencich), the tool logos (their owners).
 
 ---
 ## GenAI

@@ -1,6 +1,6 @@
 [Back to **eduBOS5**](../../../README.md)
 
-# CPU123 lab 14: VProc (planned)
+# CPU123 lab 12: VProc (planned)
 
 A virtual processor: C code running on your PC that drives a bus inside the RTL simulation, as if a CPU were there.
 
@@ -9,7 +9,7 @@ A virtual processor: C code running on your PC that drives a bus inside the RTL 
   - test a peripheral (UART, frame buffer, RTC) with a C driver before the CPU can run it;
   - the same driver code later runs on eduBOS5 unchanged: write it once;
   - fast: no CPU to simulate, only the bus;
-- **VProc + the ISS (lab 13):** the ISS runs real RISC-V code, VProc puts its loads and stores on the bus: the firmware binary against the real peripherals, without the CPU's RTL.
+- **VProc + the ISS (lab 11):** the ISS runs real RISC-V code, VProc puts its loads and stores on the bus: the firmware binary against the real peripherals, without the CPU's RTL.
 
 **Try it:** drive the frame buffer of [03.fake-frame-buffer](../../03.fake-frame-buffer) from C through VProc: the CPU's job in [08.TetriSaraj-Bare](../../08.TetriSaraj-Bare), before there is a CPU.
 

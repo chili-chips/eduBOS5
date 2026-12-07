@@ -1,6 +1,6 @@
 [Back to **eduBOS5**](../../../README.md)
 
-# CPU123 lab 13: the ISS (planned)
+# CPU123 lab 11: the ISS (planned)
 
 An instruction set simulator: the RISC-V CPU as a C program. No gates, no clocks, just "what each instruction does". Millions of instructions a second on a PC.
 
@@ -11,9 +11,9 @@ An instruction set simulator: the RISC-V CPU as a C program. No gates, no clocks
   - debug with gdb, at full speed;
 - **its limits:** no timing (unless a timing model is added), no peripherals but the ones you model.
 
-**Try it:** run a program of lab 12 on the ISS and on eduBOS5's RTL, compare the traces; plant a bug in the ALU and see the first mismatch.
+**Try it:** run a program of lab 10 on the ISS and on eduBOS5's RTL, compare the traces; plant a bug in the ALU and see the first mismatch.
 
-**Ours:** the rv32 ISS of [wyvernSemi](https://github.com/wyvernSemi/riscV), with our improvements, as wireguard-fpga uses it. In eduSOC it takes eduBOS5's place inside VProc ([lab 14](../LAB_14---VProc/README.md)), and runs the same firmware image on the same RTL peripherals:
+**Ours:** the rv32 ISS of [wyvernSemi](https://github.com/wyvernSemi/riscV), with our improvements, as wireguard-fpga uses it. In eduSOC it takes eduBOS5's place inside VProc ([lab 12](../LAB_12---VProc/README.md)), and runs the same firmware image on the same RTL peripherals:
 
 ```sh
 cd 4.sim

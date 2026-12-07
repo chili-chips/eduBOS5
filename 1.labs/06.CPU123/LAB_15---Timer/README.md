@@ -1,6 +1,6 @@
 [Back to **eduBOS5**](../../../README.md)
 
-# CPU123 lab 17: the timer (planned)
+# CPU123 lab 15: the timer (planned)
 
 A tick: an interrupt at a steady rate, the heartbeat of a scheduler.
 
