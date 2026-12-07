@@ -27,7 +27,12 @@ SEED=${SEED:-$((RANDOM + 1))}
 VSEED=(+verilator+rand+reset+2 "+verilator+seed+$SEED")
 [ "$SEED" = off ] && VSEED=()
 echo "SEED=$SEED"
-W=$(mktemp -d /tmp/power_up_edubos5.XXXX)
+W=$(mktemp -d "${TMPDIR:-/tmp}/power_up_edubos5.XXXX")
+# the work folder goes when the run passes; when it fails or is stopped, it
+# stays and its path is printed
+PASSED=0
+trap '[ $PASSED = 1 ] && rm -rf "$W" || echo "work folder kept: $W"' EXIT
+trap 'echo; echo "run-power-up: stopped"; exit 130' INT TERM
 cd "$W"
 fails=0
 
@@ -85,9 +90,9 @@ for cfg in 0:0 1:0 1:1; do
   ./vl_$en$rs/Vtb "${VSEED[@]}" > vl_$en$rs.out 2>&1
   show vl_$en$rs.out
 done
-echo "work folder: $W"
 echo "run-power-up: $fails runs failed"
 [ $fails = 0 ]
+PASSED=1
 
 # -----------------------------------------------------------------------------
 # Project:     eduBOS5

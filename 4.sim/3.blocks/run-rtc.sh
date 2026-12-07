@@ -23,7 +23,12 @@ S=$SEED
 VSEED=(+verilator+rand+reset+2 "+verilator+seed+$SEED")
 [ "$SEED" = off ] && S=1 && VSEED=()
 echo "SEED=$SEED"
-W=$(mktemp -d /tmp/rtc_edusoc.XXXX)
+W=$(mktemp -d "${TMPDIR:-/tmp}/rtc_edusoc.XXXX")
+# the work folder goes when the run passes; when it fails or is stopped, it
+# stays and its path is printed
+PASSED=0
+trap '[ $PASSED = 1 ] && rm -rf "$W" || echo "work folder kept: $W"' EXIT
+trap 'echo; echo "run-rtc: stopped"; exit 130' INT TERM
 cd "$W"
 fails=0
 
@@ -72,9 +77,9 @@ if use icarus iverilog vvp sv2v; then
   fi
 fi
 
-echo "work folder: $W"
 echo "run-rtc: $fails failed"
 [ $fails = 0 ]
+PASSED=1
 
 # -----------------------------------------------------------------------------
 # Project:     eduSOC

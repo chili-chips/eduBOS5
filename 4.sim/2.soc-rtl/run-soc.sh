@@ -47,7 +47,17 @@ VSEED=(+verilator+rand+reset+2 "+verilator+seed+$SEED")
 [ "$SEED" = off ] && VSEED=()
 echo "SEED=$SEED CPU=$CPU"
 command -v verilator > /dev/null || { echo "run-soc: verilator not found"; exit 1; }
-W=$(mktemp -d /tmp/soc_edusoc.XXXX)
+W=$(mktemp -d "${TMPDIR:-/tmp}/soc_edusoc.XXXX")
+# the work folder goes when the run passes and made no PNG or WAV files; when
+# it fails or is stopped, it stays and its path is printed
+PASSED=0
+leave() {
+  if [ $PASSED = 0 ]; then echo "work folder kept: $W"
+  elif [ "$PNG" != 0 ] || [ "${WAV:-0}" = 1 ]; then echo "work folder (PNG, WAV): $W"
+  else rm -rf "$W"; fi
+}
+trap leave EXIT
+trap 'echo; echo "run-soc: stopped"; exit 130' INT TERM
 
 cd "$R"
 fails=0
@@ -125,9 +135,9 @@ if [ "$CPU" = rtl ]; then
   bench fcapz "-GVIDEO_OUT=0 -GSD_BUS=0 -GFCAPZ=1" fcapz
 fi
 
-echo "work folder: $W"
 echo "run-soc: $fails failed"
 [ $fails = 0 ]
+PASSED=1
 
 # -----------------------------------------------------------------------------
 # Project:     eduSOC

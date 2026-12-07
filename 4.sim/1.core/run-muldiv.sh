@@ -45,7 +45,12 @@ IVL_RAND=${IVL_RAND:-500}
 JHDL_RAND=${JHDL_RAND:-200}
 UNISIMS=${UNISIMS:-${XILINX_VIVADO:+$XILINX_VIVADO/data/verilog/src}}
 SIM_TIMEOUT=${SIM_TIMEOUT:-1200}
-W=$(mktemp -d /tmp/muldiv_edubos5.XXXX)
+W=$(mktemp -d "${TMPDIR:-/tmp}/muldiv_edubos5.XXXX")
+# the work folder goes when the run passes; when it fails or is stopped, it
+# stays and its path is printed
+PASSED=0
+trap '[ $PASSED = 1 ] && rm -rf "$W" || echo "work folder kept: $W"' EXIT
+trap 'echo; echo "run-muldiv: stopped"; exit 130' INT TERM
 cd "$W"
 fails=0
 
@@ -132,9 +137,9 @@ if use janushdl "$JHDL"; then
     done
   done
 fi
-echo "work folder: $W"
 echo "run-muldiv: $fails configurations failed"
 [ $fails = 0 ]
+PASSED=1
 
 # -----------------------------------------------------------------------------
 # Project:     eduBOS5
