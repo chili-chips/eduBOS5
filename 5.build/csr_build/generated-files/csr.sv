@@ -3,7 +3,7 @@
 
 module csr (
         input wire clk,
-        input wire rst,
+        input wire arst_n,
 
         input wire s_cpuif_req,
         input wire s_cpuif_req_is_wr,
@@ -57,8 +57,8 @@ module csr (
 
     // Read latency > write latency. May need to delay next write that follows a read
     logic [1:0] cpuif_req_stall_sr;
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             cpuif_req_stall_sr <= '0;
         end else if(cpuif_req && !cpuif_req_is_wr) begin
             cpuif_req_stall_sr <= '1;
@@ -794,8 +794,8 @@ module csr (
         field_combo.sys.scratch.data.next = next_c;
         field_combo.sys.scratch.data.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.sys.scratch.data.value <= 32'h0;
         end else begin
             if(field_combo.sys.scratch.data.load_next) begin
@@ -817,8 +817,8 @@ module csr (
         field_combo.uart.tx.data.next = next_c;
         field_combo.uart.tx.data.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.uart.tx.data.value <= 8'h0;
         end else begin
             if(field_combo.uart.tx.data.load_next) begin
@@ -844,8 +844,8 @@ module csr (
         field_combo.uart.tx_trigger.write.next = next_c;
         field_combo.uart.tx_trigger.write.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.uart.tx_trigger.write.value <= 1'h0;
         end else begin
             if(field_combo.uart.tx_trigger.write.load_next) begin
@@ -867,8 +867,8 @@ module csr (
         field_combo.gpio.led.led0.next = next_c;
         field_combo.gpio.led.led0.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.gpio.led.led0.value <= 1'h0;
         end else begin
             if(field_combo.gpio.led.led0.load_next) begin
@@ -890,8 +890,8 @@ module csr (
         field_combo.gpio.led.led1.next = next_c;
         field_combo.gpio.led.led1.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.gpio.led.led1.value <= 1'h0;
         end else begin
             if(field_combo.gpio.led.led1.load_next) begin
@@ -914,8 +914,8 @@ module csr (
         field_combo.rtc.set_nsec.nsec.next = next_c;
         field_combo.rtc.set_nsec.nsec.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.rtc.set_nsec.nsec.value <= 30'h0;
         end else begin
             if(field_combo.rtc.set_nsec.nsec.load_next) begin
@@ -937,8 +937,8 @@ module csr (
         field_combo.rtc.set_sec_lo.sec.next = next_c;
         field_combo.rtc.set_sec_lo.sec.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.rtc.set_sec_lo.sec.value <= 32'h0;
         end else begin
             if(field_combo.rtc.set_sec_lo.sec.load_next) begin
@@ -960,8 +960,8 @@ module csr (
         field_combo.rtc.set_sec_hi.sec.next = next_c;
         field_combo.rtc.set_sec_hi.sec.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.rtc.set_sec_hi.sec.value <= 32'h0;
         end else begin
             if(field_combo.rtc.set_sec_hi.sec.load_next) begin
@@ -986,8 +986,8 @@ module csr (
         field_combo.rtc.ctrl.load.next = next_c;
         field_combo.rtc.ctrl.load.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.rtc.ctrl.load.value <= 1'h0;
         end else begin
             if(field_combo.rtc.ctrl.load.load_next) begin
@@ -1009,8 +1009,8 @@ module csr (
         field_combo.i2c.cmd.addr.next = next_c;
         field_combo.i2c.cmd.addr.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.i2c.cmd.addr.value <= 7'h0;
         end else begin
             if(field_combo.i2c.cmd.addr.load_next) begin
@@ -1033,8 +1033,8 @@ module csr (
         field_combo.i2c.cmd.start.next = next_c;
         field_combo.i2c.cmd.start.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.i2c.cmd.start.value <= 1'h0;
         end else begin
             if(field_combo.i2c.cmd.start.load_next) begin
@@ -1056,8 +1056,8 @@ module csr (
         field_combo.i2c.cmd.read.next = next_c;
         field_combo.i2c.cmd.read.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.i2c.cmd.read.value <= 1'h0;
         end else begin
             if(field_combo.i2c.cmd.read.load_next) begin
@@ -1079,8 +1079,8 @@ module csr (
         field_combo.i2c.cmd.write.next = next_c;
         field_combo.i2c.cmd.write.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.i2c.cmd.write.value <= 1'h0;
         end else begin
             if(field_combo.i2c.cmd.write.load_next) begin
@@ -1102,8 +1102,8 @@ module csr (
         field_combo.i2c.cmd.write_multiple.next = next_c;
         field_combo.i2c.cmd.write_multiple.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.i2c.cmd.write_multiple.value <= 1'h0;
         end else begin
             if(field_combo.i2c.cmd.write_multiple.load_next) begin
@@ -1125,8 +1125,8 @@ module csr (
         field_combo.i2c.cmd.stop.next = next_c;
         field_combo.i2c.cmd.stop.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.i2c.cmd.stop.value <= 1'h0;
         end else begin
             if(field_combo.i2c.cmd.stop.load_next) begin
@@ -1151,8 +1151,8 @@ module csr (
         field_combo.i2c.cmd_trigger.write.next = next_c;
         field_combo.i2c.cmd_trigger.write.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.i2c.cmd_trigger.write.value <= 1'h0;
         end else begin
             if(field_combo.i2c.cmd_trigger.write.load_next) begin
@@ -1174,8 +1174,8 @@ module csr (
         field_combo.i2c.tx.data.next = next_c;
         field_combo.i2c.tx.data.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.i2c.tx.data.value <= 8'h0;
         end else begin
             if(field_combo.i2c.tx.data.load_next) begin
@@ -1198,8 +1198,8 @@ module csr (
         field_combo.i2c.tx.last.next = next_c;
         field_combo.i2c.tx.last.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.i2c.tx.last.value <= 1'h0;
         end else begin
             if(field_combo.i2c.tx.last.load_next) begin
@@ -1224,8 +1224,8 @@ module csr (
         field_combo.i2c.tx_trigger.write.next = next_c;
         field_combo.i2c.tx_trigger.write.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.i2c.tx_trigger.write.value <= 1'h0;
         end else begin
             if(field_combo.i2c.tx_trigger.write.load_next) begin
@@ -1248,8 +1248,8 @@ module csr (
         field_combo.spi.ctrl.div.next = next_c;
         field_combo.spi.ctrl.div.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.spi.ctrl.div.value <= 8'h3;
         end else begin
             if(field_combo.spi.ctrl.div.load_next) begin
@@ -1271,8 +1271,8 @@ module csr (
         field_combo.spi.ctrl.cs.next = next_c;
         field_combo.spi.ctrl.cs.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.spi.ctrl.cs.value <= 1'h0;
         end else begin
             if(field_combo.spi.ctrl.cs.load_next) begin
@@ -1294,8 +1294,8 @@ module csr (
         field_combo.spi.tx.data.next = next_c;
         field_combo.spi.tx.data.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.spi.tx.data.value <= 8'h0;
         end else begin
             if(field_combo.spi.tx.data.load_next) begin
@@ -1321,8 +1321,8 @@ module csr (
         field_combo.spi.tx_trigger.write.next = next_c;
         field_combo.spi.tx_trigger.write.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.spi.tx_trigger.write.value <= 1'h0;
         end else begin
             if(field_combo.spi.tx_trigger.write.load_next) begin
@@ -1344,8 +1344,8 @@ module csr (
         field_combo.sd.ctrl.div.next = next_c;
         field_combo.sd.ctrl.div.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.sd.ctrl.div.value <= 8'h86;
         end else begin
             if(field_combo.sd.ctrl.div.load_next) begin
@@ -1367,8 +1367,8 @@ module csr (
         field_combo.sd.ctrl.cs.next = next_c;
         field_combo.sd.ctrl.cs.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.sd.ctrl.cs.value <= 1'h0;
         end else begin
             if(field_combo.sd.ctrl.cs.load_next) begin
@@ -1390,8 +1390,8 @@ module csr (
         field_combo.sd.ctrl.width4.next = next_c;
         field_combo.sd.ctrl.width4.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.sd.ctrl.width4.value <= 1'h0;
         end else begin
             if(field_combo.sd.ctrl.width4.load_next) begin
@@ -1413,8 +1413,8 @@ module csr (
         field_combo.sd.tx.data.next = next_c;
         field_combo.sd.tx.data.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.sd.tx.data.value <= 8'h0;
         end else begin
             if(field_combo.sd.tx.data.load_next) begin
@@ -1440,8 +1440,8 @@ module csr (
         field_combo.sd.tx_trigger.write.next = next_c;
         field_combo.sd.tx_trigger.write.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.sd.tx_trigger.write.value <= 1'h0;
         end else begin
             if(field_combo.sd.tx_trigger.write.load_next) begin
@@ -1463,8 +1463,8 @@ module csr (
         field_combo.sd.arg.arg.next = next_c;
         field_combo.sd.arg.arg.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.sd.arg.arg.value <= 32'h0;
         end else begin
             if(field_combo.sd.arg.arg.load_next) begin
@@ -1486,8 +1486,8 @@ module csr (
         field_combo.sd.cmd.index.next = next_c;
         field_combo.sd.cmd.index.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.sd.cmd.index.value <= 6'h0;
         end else begin
             if(field_combo.sd.cmd.index.load_next) begin
@@ -1510,8 +1510,8 @@ module csr (
         field_combo.sd.cmd.resp.next = next_c;
         field_combo.sd.cmd.resp.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.sd.cmd.resp.value <= 2'h0;
         end else begin
             if(field_combo.sd.cmd.resp.load_next) begin
@@ -1533,8 +1533,8 @@ module csr (
         field_combo.sd.cmd.crc.next = next_c;
         field_combo.sd.cmd.crc.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.sd.cmd.crc.value <= 1'h0;
         end else begin
             if(field_combo.sd.cmd.crc.load_next) begin
@@ -1556,8 +1556,8 @@ module csr (
         field_combo.sd.cmd.data.next = next_c;
         field_combo.sd.cmd.data.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.sd.cmd.data.value <= 1'h0;
         end else begin
             if(field_combo.sd.cmd.data.load_next) begin
@@ -1582,8 +1582,8 @@ module csr (
         field_combo.sd.cmd_trigger.write.next = next_c;
         field_combo.sd.cmd_trigger.write.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.sd.cmd_trigger.write.value <= 1'h0;
         end else begin
             if(field_combo.sd.cmd_trigger.write.load_next) begin
@@ -1606,8 +1606,8 @@ module csr (
         field_combo.ws2812.rgb.blue.next = next_c;
         field_combo.ws2812.rgb.blue.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.ws2812.rgb.blue.value <= 8'h0;
         end else begin
             if(field_combo.ws2812.rgb.blue.load_next) begin
@@ -1630,8 +1630,8 @@ module csr (
         field_combo.ws2812.rgb.green.next = next_c;
         field_combo.ws2812.rgb.green.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.ws2812.rgb.green.value <= 8'h0;
         end else begin
             if(field_combo.ws2812.rgb.green.load_next) begin
@@ -1653,8 +1653,8 @@ module csr (
         field_combo.ws2812.rgb.red.next = next_c;
         field_combo.ws2812.rgb.red.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.ws2812.rgb.red.value <= 8'h0;
         end else begin
             if(field_combo.ws2812.rgb.red.load_next) begin
@@ -1679,8 +1679,8 @@ module csr (
         field_combo.ws2812.rgb_trigger.write.next = next_c;
         field_combo.ws2812.rgb_trigger.write.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.ws2812.rgb_trigger.write.value <= 1'h0;
         end else begin
             if(field_combo.ws2812.rgb_trigger.write.load_next) begin
@@ -1702,8 +1702,8 @@ module csr (
         field_combo.i2s.data.right.next = next_c;
         field_combo.i2s.data.right.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.i2s.data.right.value <= 16'h0;
         end else begin
             if(field_combo.i2s.data.right.load_next) begin
@@ -1726,8 +1726,8 @@ module csr (
         field_combo.i2s.data.left.next = next_c;
         field_combo.i2s.data.left.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.i2s.data.left.value <= 16'h0;
         end else begin
             if(field_combo.i2s.data.left.load_next) begin
@@ -1752,8 +1752,8 @@ module csr (
         field_combo.i2s.data_trigger.write.next = next_c;
         field_combo.i2s.data_trigger.write.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.i2s.data_trigger.write.value <= 1'h0;
         end else begin
             if(field_combo.i2s.data_trigger.write.load_next) begin
@@ -1776,8 +1776,8 @@ module csr (
         field_combo.i2s.ctrl.enable.next = next_c;
         field_combo.i2s.ctrl.enable.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.i2s.ctrl.enable.value <= 1'h0;
         end else begin
             if(field_combo.i2s.ctrl.enable.load_next) begin
@@ -1799,8 +1799,8 @@ module csr (
         field_combo.gamepad.ctrl.div.next = next_c;
         field_combo.gamepad.ctrl.div.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.gamepad.ctrl.div.value <= 8'hd7;
         end else begin
             if(field_combo.gamepad.ctrl.div.load_next) begin
@@ -1822,8 +1822,8 @@ module csr (
         field_combo.gamepad.ctrl.cs.next = next_c;
         field_combo.gamepad.ctrl.cs.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.gamepad.ctrl.cs.value <= 1'h0;
         end else begin
             if(field_combo.gamepad.ctrl.cs.load_next) begin
@@ -1845,8 +1845,8 @@ module csr (
         field_combo.gamepad.tx.data.next = next_c;
         field_combo.gamepad.tx.data.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.gamepad.tx.data.value <= 8'h0;
         end else begin
             if(field_combo.gamepad.tx.data.load_next) begin
@@ -1872,8 +1872,8 @@ module csr (
         field_combo.gamepad.tx_trigger.write.next = next_c;
         field_combo.gamepad.tx_trigger.write.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.gamepad.tx_trigger.write.value <= 1'h0;
         end else begin
             if(field_combo.gamepad.tx_trigger.write.load_next) begin
@@ -1895,8 +1895,8 @@ module csr (
         field_combo.hspi.tx.data.next = next_c;
         field_combo.hspi.tx.data.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.hspi.tx.data.value <= 8'h0;
         end else begin
             if(field_combo.hspi.tx.data.load_next) begin
@@ -1922,8 +1922,8 @@ module csr (
         field_combo.hspi.tx_trigger.write.next = next_c;
         field_combo.hspi.tx_trigger.write.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.hspi.tx_trigger.write.value <= 1'h0;
         end else begin
             if(field_combo.hspi.tx_trigger.write.load_next) begin
@@ -1947,8 +1947,8 @@ module csr (
         field_combo.video.ctrl.enable.next = next_c;
         field_combo.video.ctrl.enable.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.video.ctrl.enable.value <= 1'h1;
         end else begin
             if(field_combo.video.ctrl.enable.load_next) begin
@@ -1970,8 +1970,8 @@ module csr (
         field_combo.video.ctrl.backlight.next = next_c;
         field_combo.video.ctrl.backlight.load_next = load_next_c;
     end
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             field_storage.video.ctrl.backlight.value <= 1'h1;
         end else begin
             if(field_combo.video.ctrl.backlight.load_next) begin
@@ -2248,8 +2248,8 @@ module csr (
     logic readback_done_rt;
     logic readback_err_rt;
     logic [11:0] readback_addr_rt;
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             for(int i=0; i<32; i++) readback_data_rt[i] <= '0;
             readback_done_rt <= '0;
             readback_err_rt <= '0;
@@ -2271,8 +2271,8 @@ module csr (
         readback_err = '0;
     end
 
-    always_ff @(posedge clk) begin
-        if(rst) begin
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
             cpuif_rd_ack <= '0;
             cpuif_rd_data <= '0;
             cpuif_rd_err <= '0;
