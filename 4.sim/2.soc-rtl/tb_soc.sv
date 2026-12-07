@@ -109,6 +109,25 @@ module tb_soc #(
     release dut.u_clk_rst_gen.u_pll.final_rst;
   end
 
+  // The pins are the design's from its reset on. On the board, the FPGA's
+  // configuration starts every register at its reset value (Gowin GSR) and
+  // holds the pins high (weak pull-ups) until then. Here the registers
+  // start at SEED's random values (0 with SEED=off) until the reset reaches
+  // them (at 1 ns, above), and those values reach the pins: at the reset
+  // they jump to their reset values, a jump of 0 ns that no board makes
+  // (SEED=off: SCL and SDA rise together, a stop with no setup time). The
+  // models that check the pins (u_edid, u_led) start after the reset's
+  // first clock (pins_on), and first check the pins' reset values (the
+  // lines idle).
+  logic pins_on = 1'b0;
+
+  initial begin
+    wait (dut.srst_n === 1'b0);
+    @(posedge dut.clk);
+    #1ns;
+    pins_on = 1'b1;
+  end
+
   eduSOC_top #(
       .KEY_SAMPLE_US (2),          // the bench's button is clean: debounce in 6 us
       .VIDEO_OUT     (VIDEO_OUT),
@@ -189,7 +208,8 @@ module tb_soc #(
       .KHZ (I2C_KHZ)
   ) u_edid (
       .scl (edid_scl),
-      .sda (edid_sda)
+      .sda (edid_sda),
+      .en  (pins_on)
   );
 
   spi_flash_model u_flash (
@@ -207,7 +227,10 @@ module tb_soc #(
       .dat (sd_dat)
   );
 
-  ws2812_rx u_led (.din (ws2812));
+  ws2812_rx u_led (
+      .din (ws2812),
+      .en  (pins_on)
+  );
 
   i2s_rx u_amp (
       .bclk  (i2s_bclk),
@@ -554,8 +577,9 @@ module tb_soc #(
     check_says("established: 640x480@60 800x600@60 1024x768@60");
     check_says("standard: 1280x1024@60 1920x1080@60");
     check(u_edid.n_reads == 128, $sformatf("EDID: %0d bytes read", u_edid.n_reads));
-    check(u_edid.bad_timing == 0, $sformatf("I2C at %0d kHz: %0d timing violations", I2C_KHZ,
-                                            u_edid.bad_timing));
+    check(u_edid.bad_timing == 0,
+          $sformatf("I2C at %0d kHz: %0d timing violations%s", I2C_KHZ, u_edid.bad_timing,
+                    (u_edid.bad_timing == 0) ? "" : {", the first at ", u_edid.first_bad}));
   endtask
 
   //--------------------------------------------------------
@@ -634,7 +658,9 @@ module tb_soc #(
       check(u_led.rgb[k] == wheel(8'(2 * k)),
             $sformatf("WS2812: colour %0d = %06h (%06h)", k, u_led.rgb[k], wheel(8'(2 * k))));
     end
-    check(u_led.bad_bits == 0, "WS2812: every bit 0.35 or 0.8 us");
+    check(u_led.bad_bits == 0,
+          $sformatf("WS2812: every bit 0.35 or 0.8 us%s", (u_led.bad_bits == 0) ? "" :
+                    $sformatf(" (%0d bad, the first at %s)", u_led.bad_bits, u_led.first_bad)));
   endtask
 
   //--------------------------------------------------------

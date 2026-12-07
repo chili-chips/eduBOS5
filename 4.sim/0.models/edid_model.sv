@@ -10,15 +10,21 @@
 // It also checks the master's timing against the I2C specification (NXP
 // UM10204, table 10) for KHZ, 100 (standard mode) or 400 (fast mode): SCL
 // low, SCL high, its period, a start's setup and hold, a stop's setup, the
-// bus free time between a stop and a start. bad_timing counts violations.
+// bus free time between a stop and a start. bad_timing counts violations,
+// first_bad says what the first one was.
+// en: the lines are the design's (its reset has reached the master); the
+// edges before it are the simulator's start values, not a master's, so the
+// model neither checks nor decodes them. When en comes, both lines must be
+// high (the bus idle).
 //==========================================================================
 
 module edid_model #(
     parameter logic [6:0] ADDR = 7'h50,
     parameter int         KHZ  = 100
 ) (
-    input  wire scl,
-    inout  wire sda
+    input  wire  scl,
+    inout  wire  sda,
+    input  logic en
 );
   typedef enum {
     IDLE,
@@ -53,10 +59,15 @@ module edid_model #(
   localparam realtime T_BUF = FAST ? 1.3us : 4.7us;
 
   int      bad_timing = 0;
+  string   first_bad = "";
   realtime t_scl_rise = -1, t_scl_fall = -1, t_start = -1, t_stop = -1;
   bit      after_start = 1'b0;  // the next SCL fall ends a start's hold time
 
   task automatic too_short(input string what, input realtime t, input realtime min);
+    if (bad_timing == 0) begin
+      first_bad = $sformatf("%0.3f us: %s %0.3f us, at least %0.3f us", $realtime / 1us, what,
+                            t / 1us, min / 1us);
+    end
     if (bad_timing < 5) begin
       $display("%t edid_model: ERROR, %s %0.3f us, at least %0.3f us", $realtime, what, t / 1us,
                min / 1us);
@@ -64,8 +75,20 @@ module edid_model #(
     bad_timing++;
   endtask
 
+  always @(posedge en) begin
+    if (scl !== 1'b1 || sda !== 1'b1) begin
+      if (bad_timing == 0) begin
+        first_bad = $sformatf("%0.3f us: the bus not idle at the reset (SCL %b, SDA %b)",
+                              $realtime / 1us, scl, sda);
+      end
+      $display("%t edid_model: ERROR, the bus not idle at the reset (SCL %b, SDA %b)",
+               $realtime, scl, sda);
+      bad_timing++;
+    end
+  end
+
   always @(posedge scl) begin
-    if (scl === 1'b1) begin
+    if (en && scl === 1'b1) begin
       if (t_scl_fall >= 0 && $realtime - t_scl_fall < T_LOW) begin
         too_short("SCL low", $realtime - t_scl_fall, T_LOW);
       end
@@ -77,7 +100,7 @@ module edid_model #(
   end
 
   always @(negedge scl) begin
-    if (scl === 1'b0) begin
+    if (en && scl === 1'b0) begin
       if (t_scl_rise >= 0 && $realtime - t_scl_rise < T_HIGH) begin
         too_short("SCL high", $realtime - t_scl_rise, T_HIGH);
       end
@@ -90,7 +113,7 @@ module edid_model #(
   end
 
   always @(negedge sda) begin
-    if (scl === 1'b1 && sda === 1'b0) begin  // a start or a repeated start
+    if (en && scl === 1'b1 && sda === 1'b0) begin  // a start or a repeated start
       if (t_scl_rise >= 0 && t_scl_rise > t_stop && $realtime - t_scl_rise < T_SU_STA) begin
         too_short("repeated start setup (tSU;STA)", $realtime - t_scl_rise, T_SU_STA);
       end
@@ -103,7 +126,7 @@ module edid_model #(
   end
 
   always @(posedge sda) begin
-    if (scl === 1'b1 && sda === 1'b1 && t_scl_rise >= 0) begin  // a stop
+    if (en && scl === 1'b1 && sda === 1'b1 && t_scl_rise >= 0) begin  // a stop
       if ($realtime - t_scl_rise < T_SU_STO) begin
         too_short("stop setup (tSU;STO)", $realtime - t_scl_rise, T_SU_STO);
       end
@@ -112,7 +135,7 @@ module edid_model #(
   end
 
   always @(negedge sda) begin
-    if (scl === 1'b1) begin  // a start (or a repeated start)
+    if (en && scl === 1'b1) begin  // a start (or a repeated start)
       st    = ADR;
       nbit  = 0;
       sda_o = 1'b1;
@@ -120,7 +143,7 @@ module edid_model #(
   end
 
   always @(posedge sda) begin
-    if (scl === 1'b1) begin  // a stop
+    if (en && scl === 1'b1) begin  // a stop
       st    = IDLE;
       sda_o = 1'b1;
     end
