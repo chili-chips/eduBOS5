@@ -37,9 +37,9 @@ module soc_csr
     assign wr_biten[i*8+:8] = {8{bus.we[i]}};
   end
 
-  assign is_wr   = |bus.we;
-  assign in_csr  = ~|bus.addr[27:CSR_MIN_ADDR_WIDTH];
-  assign req     = bus.vld & in_csr;
+  assign is_wr  = |bus.we;
+  assign in_csr = ~|bus.addr[27:CSR_MIN_ADDR_WIDTH];
+  assign req    = bus.vld & in_csr;
 
   always_ff @(negedge bus.arst_n or posedge bus.clk) begin : _oor
     if (bus.arst_n == 1'b0) begin
@@ -59,7 +59,7 @@ module soc_csr
 
   csr u_csr (
       .clk    (bus.clk),
-      .arst_n (bus.arst_n),  // asynchronous (MakefileCSR --default-reset arst_n)
+      .arst_n (bus.arst_n), // asynchronous (MakefileCSR --default-reset arst_n)
 
       .s_cpuif_req          (req),
       .s_cpuif_req_is_wr    (is_wr),
