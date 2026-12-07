@@ -171,6 +171,8 @@ The eduSOC bench takes three CPUs, swapped by one file ([`soc_cpu.VPROC.sv`](4.s
 | `iss` | the rv32 ISS, the RISC-V binary | the binary on the real SoC; a reference for eduBOS5 | 717 s |
 | `native` | the C firmware, compiled for the PC | the drivers and programs on the real SoC | 700 s |
 
+**Why native is hardly faster than the ISS:** the programs are I/O-bound. Each simulated clock, Verilator evaluates the whole SoC (SDRAM, video, UART, I2C, SD, I2S, RTC), whichever CPU runs; a virtual CPU saves only eduBOS5's share, about half. And the simulated time stays the same: the programs wait for UART bytes, I2C bits, SD commands, video frames and notes, so a faster CPU only reaches its next poll sooner. Next to a clock of the SoC, an instruction costs little in the ISS or in native code alike. Native code pulls ahead on firmware that computes without waiting.
+
 ### ISS
 
 The [rv32 ISS](https://github.com/wyvernSemi/rv32) (wyvernSemi), inside [VProc](https://github.com/wyvernSemi/vproc), takes eduBOS5's place and runs the same RISC-V binary IMEM holds: at each release of the CPU reset it copies IMEM in, so it also runs a program loaded over the UART. Its loads and stores to DMEM, the CSR, video and SDRAM are bus cycles on the RTL, and it counts clocks with eduBOS5's timing model, so the SoC sees the same traffic, at about the same times.
