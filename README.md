@@ -108,13 +108,13 @@ The tools setup and the first blinkers (labs 0 to 2) are now part of [0. GPIO-LE
 
 | Lab | Topic |
 |---|---|
-| [3](1.labs/06.CPU123/LAB_3---MemoryPreloadedPatterns) | memory with preloaded patterns, PLL |
-| [4](1.labs/06.CPU123/LAB_4---InstructionDecoder) | instruction decoder |
-| [5](1.labs/06.CPU123/LAB_5---RegBank&Pipeline) | register bank and pipeline |
-| [6](1.labs/06.CPU123/LAB_6---ALU) | ALU |
-| [7](1.labs/06.CPU123/LAB_7---JUMP&BRANCH) | jumps and branches |
-| [8](1.labs/06.CPU123/LAB_8---LUI&AUIPC&TimingAnalysis) | LUI, AUIPC, timing analysis |
-| [9](1.labs/06.CPU123/LAB_9---SOC&Memory) | SoC and memory |
+| [3](1.labs/06.CPU123/LAB_03---MemoryPreloadedPatterns) | memory with preloaded patterns, PLL |
+| [4](1.labs/06.CPU123/LAB_04---InstructionDecoder) | instruction decoder |
+| [5](1.labs/06.CPU123/LAB_05---RegBank&Pipeline) | register bank and pipeline |
+| [6](1.labs/06.CPU123/LAB_06---ALU) | ALU |
+| [7](1.labs/06.CPU123/LAB_07---JUMP&BRANCH) | jumps and branches |
+| [8](1.labs/06.CPU123/LAB_08---LUI&AUIPC&TimingAnalysis) | LUI, AUIPC, timing analysis |
+| [9](1.labs/06.CPU123/LAB_09---SOC&Memory) | SoC and memory |
 | [10](1.labs/06.CPU123/LAB_10---LOAD&STOREunaligned) | loads and stores, unaligned ([older version](1.labs/06.CPU123/LAB_10---LOAD&STOREold)) |
 | [11](1.labs/06.CPU123/LAB_11--SizeOptimization&Compiling) | size optimization, compiling C |
 | [12](1.labs/06.CPU123/LAB_12--Verification) | verification with riscv-tests |
