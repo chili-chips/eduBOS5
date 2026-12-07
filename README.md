@@ -115,7 +115,7 @@ The tools setup and the first blinkers (labs 0 to 2) are now part of [0. GPIO-LE
 | [5](1.labs/06.CPU123/LAB_05---JUMP&BRANCH) | jumps and branches |
 | [6](1.labs/06.CPU123/LAB_06---LUI&AUIPC&TimingAnalysis) | LUI, AUIPC, timing analysis |
 | [7](1.labs/06.CPU123/LAB_07---SOC&Memory) | SoC and memory |
-| [8](1.labs/06.CPU123/LAB_08---LOAD&STOREunaligned) | loads and stores, unaligned ([older version](1.labs/06.CPU123/LAB_08---LOAD&STOREold)) |
+| [8](1.labs/06.CPU123/LAB_08---LOAD&STOREunaligned) | loads and stores, unaligned |
 | [9](1.labs/06.CPU123/LAB_09---SizeOptimization&Compiling) | size optimization, compiling C |
 | [10](1.labs/06.CPU123/LAB_10---Verification) | verification with riscv-tests |
 | [11](1.labs/06.CPU123/LAB_11---ISS/README.md) | planned: the ISS: the CPU as a C program, a golden reference for the RTL |

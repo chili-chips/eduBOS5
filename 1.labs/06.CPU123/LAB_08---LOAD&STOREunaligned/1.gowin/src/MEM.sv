@@ -75,8 +75,8 @@ module MEM
             4'b0100    :mem_ary[d_addr[12:2]][23:16] <= d_wdat[23:16];
             4'b1000    :mem_ary[d_addr[12:2]][31:24] <= d_wdat[31:24];
             4'b0011    :mem_ary[d_addr[12:2]][15:0]  <= d_wdat[15:0];
-            4'b0110    :mem_ary[d_addr[12:2]][31:16] <= d_wdat[31:16];
-            4'b1100    :mem_ary[d_addr[12:2]][24:8]  <= d_wdat[24:8];
+            4'b0110    :mem_ary[d_addr[12:2]][23:8]  <= d_wdat[23:8];
+            4'b1100    :mem_ary[d_addr[12:2]][31:16] <= d_wdat[31:16];
             4'b1110    :mem_ary[d_addr[12:2]][31:8]  <= d_wdat[31:8];
             4'b0111    :mem_ary[d_addr[12:2]][23:0]  <= d_wdat[23:0];
             4'b1111    :mem_ary[d_addr[12:2]]        <= d_wdat;
