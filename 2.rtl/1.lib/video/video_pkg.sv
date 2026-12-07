@@ -6,7 +6,7 @@
 // Description:
 //   Video declarations of eduSOC (video.sv): the LCD's timing, the text
 //   grid, the 16 colours. HDMI's timing and types are the HDMI labs'
-//   (1.labs/2.HDMI123/0.hdmi-core/hdmi_pkg.sv: MODE_1280X720_CEA, 74.25 MHz
+//   (1.labs/02.HDMI123/0.hdmi-core/hdmi_pkg.sv: MODE_1280X720_CEA, 74.25 MHz
 //   pixels; 1080p is beyond the GW2AR-18).
 //   LCD 800x480, the Tang Nano 20K's 5" RGB565 panel, data-enable mode:
 //   33.75 MHz pixels (27 MHz x 5 / 4), 60.9 Hz frames.

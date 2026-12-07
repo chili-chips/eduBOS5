@@ -11,7 +11,7 @@ The last step before an RTOS: two programs that share one CPU, switched by the t
 
 **Software:** a minimal round-robin scheduler in a page of C and assembly: two LED patterns that run "at the same time".
 
-**Why:** this is what FreeRTOS does on every tick, so its port ([9.TetriSaraj-RTOS](../../9.TetriSaraj-RTOS)) holds no surprises.
+**Why:** this is what FreeRTOS does on every tick, so its port ([09.TetriSaraj-RTOS](../../09.TetriSaraj-RTOS)) holds no surprises.
 
 -----------
 #### End-of-Document

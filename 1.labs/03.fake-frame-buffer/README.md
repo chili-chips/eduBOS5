@@ -2,7 +2,7 @@
 
 # Fake frame buffer
 
-The [HDMI labs](../2.HDMI123/README.md) compute each pixel on the fly, as the screen asks for it: in slang, *chasing the ray* (from "racing the beam" on CRT-era machines). The picture is a formula of `x` and `y`. That is cheap, but every new picture needs new logic.
+The [HDMI labs](../02.HDMI123/README.md) compute each pixel on the fly, as the screen asks for it: in slang, *chasing the ray* (from "racing the beam" on CRT-era machines). The picture is a formula of `x` and `y`. That is cheap, but every new picture needs new logic.
 
 A **frame buffer** turns this around: the picture sits in memory, and the screen just reads it. Anyone can draw: a state machine now, a CPU later. This lab builds a *light* one, a tile (character) frame buffer, and a small hardware FSM that draws with it. Still no CPU.
 
@@ -64,13 +64,13 @@ One flat map for every writer. Word addresses; a CPU's byte address is 4 x that.
 
 Why fields and not `row*40 + col`? A multiply by a power of 2 is free: wires. No one, the hardware or a CPU, has to multiply.
 
-Today the FSM below drives this port. In [8.TetriSaraj-Bare](../8.TetriSaraj-Bare/README.md) the CPU will, through a small bus adapter: byte address to word address, an acknowledge the next clock, and a clock crossing, since eduSOC's bus does not run on the pixel clock.
+Today the FSM below drives this port. In [08.TetriSaraj-Bare](../08.TetriSaraj-Bare/README.md) the CPU will, through a small bus adapter: byte address to word address, an acknowledge the next clock, and a clock crossing, since eduSOC's bus does not run on the pixel clock.
 
 ## Address arithmetic with counters
 
 The obvious way to find a pixel's tile: `col = x / 32`, `row = y / 24`, `px = x % 32`, `py = y % 24`. Across, 32 is a power of 2: `col` and `px` are just bits of `x`. Down, 24 is not: `y / 24` and `y % 24` need a divider on the pixel path.
 
-Counters do it instead, like the minutes and hours of [the RTC](../1.poor-student-RTC/README.md):
+Counters do it instead, like the minutes and hours of [the RTC](../01.poor-student-RTC/README.md):
 
 | Counter | Counts | When it wraps |
 |---|---|---|
@@ -158,7 +158,7 @@ Board (Gowin EDA 1.9.12, on a Windows path):
 
 ```sh
 cd 1.gowin
-gw_sh ../../2.HDMI123/run-gowin.tcl                 # -> impl/pnr/lab_3.fs; fails if timing is missed
+gw_sh ../../02.HDMI123/run-gowin.tcl                 # -> impl/pnr/lab_3.fs; fails if timing is missed
 openFPGALoader -b tangnano20k impl/pnr/lab_3.fs     # or the Gowin Programmer
 ```
 
@@ -185,7 +185,7 @@ Gowin builds the 12288-word character set from 12 block RAMs of 16K x 1 (the dep
 
 ## Next
 
-[4.wall-clock](../4.wall-clock/README.md): a big clock on the screen, in mega-characters, with the time from the RTC.
+[04.wall-clock](../04.wall-clock/README.md): a big clock on the screen, in mega-characters, with the time from the RTC.
 
 -----------
 #### End-of-Document

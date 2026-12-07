@@ -37,7 +37,7 @@
 //   the cell (RAM read), its glyph row (RAM read), the pixel's colour. The
 //   syncs and the data enable go along with it.
 //
-//   HDMI reuses the core of the HDMI labs (1.labs/2.HDMI123/0.hdmi-core):
+//   HDMI reuses the core of the HDMI labs (1.labs/02.HDMI123/0.hdmi-core):
 //   hdmi_pkg (the mode MODE_1280X720_CEA, the types), fpga_hdmi_pll,
 //   hdmi_tmds_enc, fpga_oser10, fpga_olvds. The LCD has its own PLL
 //   (fpga_lcd_pll).

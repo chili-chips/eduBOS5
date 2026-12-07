@@ -6,7 +6,7 @@
 // Description:
 // Technology-specific GoWin PLL of the RGB LCD's pixel clock: 33.75 MHz
 // (27 MHz x 5 / 4; VCO 540 MHz), and the reset of its clock domain. (HDMI's
-// clocks: 1.labs/2.HDMI123/0.hdmi-core/GOWIN/fpga_hdmi_pll.sv.)
+// clocks: 1.labs/02.HDMI123/0.hdmi-core/GOWIN/fpga_hdmi_pll.sv.)
 // rst_pix_n asserts at once (arst_n low, or the PLL not locked) and
 // releases on clk_pix, after two of its flops.
 //==========================================================================

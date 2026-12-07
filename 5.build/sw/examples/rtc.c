@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 //==========================================================================
-// Example: the real-time clock (rtc.h; the lab 1.labs/1.poor-student-RTC).
+// Example: the real-time clock (rtc.h; the lab 1.labs/01.poor-student-RTC).
 // Set the clock 10 us before sec_lo runs over into sec_hi, read it across
 // that carry, and check it against the CPU's cycle counter. Then print the
 // time once a second.

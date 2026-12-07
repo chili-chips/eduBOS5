@@ -18,8 +18,8 @@ Makefile* linguist-detectable=false
 
 # third-party and tool-generated files: kept out of the language stats
 1.labs/**/gowin_*/**                          linguist-generated
-1.labs/6.CPU123/LAB_12--Verification/2.sw/riscv-tests/**  linguist-vendored
-1.labs/6.CPU123/LAB_12--Verification/2.sw/rv64ui/**       linguist-vendored
+1.labs/06.CPU123/LAB_12--Verification/2.sw/riscv-tests/**  linguist-vendored
+1.labs/06.CPU123/LAB_12--Verification/2.sw/rv64ui/**       linguist-vendored
 5.build/csr_build/generated-files/**          linguist-generated
 5.build/sw_build/imem.INIT.vh                 linguist-generated
 

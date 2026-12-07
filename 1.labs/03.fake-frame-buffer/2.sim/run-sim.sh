@@ -5,7 +5,7 @@
 #
 # Lab 3, fake frame buffer, with Verilator:
 #   1. lint of the lab's top, the frame buffer and the HDMI core, then the
-#      HDMI bench (2.HDMI123's tb_hdmi.sv): the timing at the HDMI pins,
+#      HDMI bench (02.HDMI123's tb_hdmi.sv): the timing at the HDMI pins,
 #      in MODE_1280X720_RB2
 #   2. the frame buffer bench (tb_ffb.sv): the picture, pixel by pixel,
 #      the line that moves, the bus read-back; frame.ppm, a picture of one
@@ -25,7 +25,7 @@ set -eu
 cd "$(dirname "$0")"
 SIM=$(pwd)
 LAB=$(cd .. && pwd)
-HDMI=$(cd ../../2.HDMI123/0.hdmi-core && pwd)
+HDMI=$(cd ../../02.HDMI123/0.hdmi-core && pwd)
 VERILATOR=${VERILATOR:-verilator}
 FFB_FRAMES=${FFB_FRAMES:-34}
 FFB_STEP=${FFB_STEP:-1}
@@ -36,9 +36,9 @@ JHDL_FRAMES=${JHDL_FRAMES:-2}
 
 # 1. lint and the HDMI bench (it makes output/ afresh)
 MODES=1 bash "$HDMI/sim/run-hdmi-sim.sh" .. 1.gowin/src/top.sv \
-  ../../3.fake-frame-buffer/0.ffb-core/ffb_pkg.sv \
-  ../../3.fake-frame-buffer/0.ffb-core/fake_frame_buffer.sv \
-  ../../3.fake-frame-buffer/1.gowin/src/line_fsm.sv
+  ../../03.fake-frame-buffer/0.ffb-core/ffb_pkg.sv \
+  ../../03.fake-frame-buffer/0.ffb-core/fake_frame_buffer.sv \
+  ../../03.fake-frame-buffer/1.gowin/src/line_fsm.sv
 
 # 2. the frame buffer bench
 OUT=$SIM/output

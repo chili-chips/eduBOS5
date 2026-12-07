@@ -18,7 +18,7 @@ Its most famous chip is the **SID** (MOS 6581, 1982), the sound of the Commodore
 | SID | This lab |
 |---|---|
 | 3 voices, each with its own oscillator | phase accumulators, as many as fit |
-| saw, triangle, pulse (with a width you can change), noise | waveforms from the phase; noise from an LFSR: a shift register with feedback, a cousin of [lab 0](../0.GPIO-LED-PushButton)'s moving one |
+| saw, triangle, pulse (with a width you can change), noise | waveforms from the phase; noise from an LFSR: a shift register with feedback, a cousin of [lab 0](../00.GPIO-LED-PushButton)'s moving one |
 | an ADSR envelope per voice | the ADSR |
 | one filter for all voices: low-, band- or high-pass, with resonance | the state-variable filter |
 | ring modulation, hard sync: one voice steering another | the same; and an exercise: what happens when one oscillator resets another? |

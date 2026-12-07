@@ -2,7 +2,7 @@
 
 # Videosprites (planned)
 
-The picture twin of [18.soundsprites](../18.soundsprites): mega-characters on steroids. A tile of [3.fake-frame-buffer](../3.fake-frame-buffer) sits on the 32x24 grid; a sprite goes anywhere, to the pixel, and floats over the tiles.
+The picture twin of [18.soundsprites](../18.soundsprites): mega-characters on steroids. A tile of [03.fake-frame-buffer](../03.fake-frame-buffer) sits on the 32x24 grid; a sprite goes anywhere, to the pixel, and floats over the tiles.
 
 | | Mega-character (lab 3) | Sprite (this lab) |
 |---|---|---|

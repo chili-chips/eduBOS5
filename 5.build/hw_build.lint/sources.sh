@@ -16,8 +16,8 @@
 #               microSD in SPI mode, I2C at 100 kHz), and with the other
 #               choices (the RGB LCD, the SD bus, 400 kHz), and with on-chip
 #               debug (FCAPZ=1, label edusoc_fcapz: its files); the eight HDMI
-#               labs (1.labs/2.HDMI123), each its top with the shared HDMI core;
-#               the fake frame buffer lab (1.labs/3.fake-frame-buffer, ffb_lab3)
+#               labs (1.labs/02.HDMI123), each its top with the shared HDMI core;
+#               the fake frame buffer lab (1.labs/03.fake-frame-buffer, ffb_lab3)
 #   CHIP_TOPS   the tops that are a chip (FPGA pins): the iob phase checks them
 #   GOWIN_TOPS  the top modules that are Gowin designs: the ram phase maps
 #               them to Gowin only (their I/O primitives are Gowin's)
@@ -85,9 +85,9 @@ edusoc_pkg_rtl() {
   echo "$1/3.eduSOC/soc_pkg.sv $(hdmi_pkg_rtl "$1") $1/1.lib/video/video_pkg.sv"
 }
 
-# the HDMI core of the HDMI labs (1.labs/2.HDMI123/0.hdmi-core): eduSOC's video
+# the HDMI core of the HDMI labs (1.labs/02.HDMI123/0.hdmi-core): eduSOC's video
 # uses it too
-hdmi_core() { echo "$1/../1.labs/2.HDMI123/0.hdmi-core"; }
+hdmi_core() { echo "$1/../1.labs/02.HDMI123/0.hdmi-core"; }
 hdmi_pkg_rtl() { echo "$(hdmi_core "$1")/hdmi_pkg.sv"; }
 hdmi_core_rtl() {
   local c
@@ -99,18 +99,18 @@ hdmi_core_rtl() {
 hdmi_lab_rtl() {
   local c lab
   c=$(hdmi_core "$1")
-  lab=$(ls -d "$1/../1.labs/2.HDMI123/LAB_$2---"*)
+  lab=$(ls -d "$1/../1.labs/02.HDMI123/LAB_$2---"*)
   echo "$(hdmi_pkg_rtl "$1") $(hdmi_core_rtl "$1") $c/hdmi_backend.sv" \
        "$([ "$2" -le 1 ] && echo "$c/hdmi_test_pattern.sv") $lab/1.gowin/src/top.sv"
 }
 # lab 3, the fake frame buffer: the HDMI core, its back end, the frame
 # buffer IP (0.ffb-core), the line-drawing FSM and the lab's top
-ffb_core() { echo "$1/../1.labs/3.fake-frame-buffer/0.ffb-core"; }
+ffb_core() { echo "$1/../1.labs/03.fake-frame-buffer/0.ffb-core"; }
 ffb_lab_rtl() {
   local c f g
   c=$(hdmi_core "$1")
   f=$(ffb_core "$1")
-  g=$1/../1.labs/3.fake-frame-buffer/1.gowin/src
+  g=$1/../1.labs/03.fake-frame-buffer/1.gowin/src
   echo "$(hdmi_pkg_rtl "$1") $(hdmi_core_rtl "$1") $c/hdmi_backend.sv" \
        "$f/ffb_pkg.sv $f/fake_frame_buffer.sv $g/line_fsm.sv $g/top.sv"
 }
@@ -157,7 +157,7 @@ own_rtl() {
     echo "$(edubos5_rtl "$1") $(edusoc_pkg_rtl "$1") $(edusoc_rtl "$1")"
     echo "$1/1.lib/0.vendor/GOWIN/fpga_clkdiv.sv"
     echo "$c/hdmi_backend.sv $c/hdmi_test_pattern.sv"
-    for n in 0 1 2 3 4 5 6 7; do ls -d "$1"/../1.labs/2.HDMI123/LAB_$n---*/1.gowin/src/top.sv; done
+    for n in 0 1 2 3 4 5 6 7; do ls -d "$1"/../1.labs/02.HDMI123/LAB_$n---*/1.gowin/src/top.sv; done
     ffb_lab_rtl "$1"
   } | tr -s ' ' '\n' | awk 'NF && !seen[$0]++'
 }

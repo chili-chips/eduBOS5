@@ -10,7 +10,7 @@ It's a small block, but it shows three things every chip designer meets:
 2. **a register wider than the bus:** 94 bits of time, a 32-bit CPU;
 3. **one read takes it all, one write sets it all:** no torn values.
 
-No CPU yet: in this lab a small state machine plays the CPU's part. Once a second it reads the time the safe way (`nsec` first, then the seconds) and shows the seconds on the six LEDs in binary; S1 sets a preset time, all at once, through `ctrl.load`. The software part (section 3) comes back once there is a CPU ([6.CPU123](../6.CPU123) onward).
+No CPU yet: in this lab a small state machine plays the CPU's part. Once a second it reads the time the safe way (`nsec` first, then the seconds) and shows the seconds on the six LEDs in binary; S1 sets a preset time, all at once, through `ctrl.load`. The software part (section 3) comes back once there is a CPU ([06.CPU123](../06.CPU123) onward).
 
 | Part | File |
 |---|---|

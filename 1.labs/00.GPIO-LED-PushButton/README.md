@@ -28,7 +28,7 @@ The first lab: light the LEDs, read the buttons. The Tang Nano 20K has six LEDs 
 
 **The real-life concept:** registers that move bits, state machines; the outside world is slow, noisy and asynchronous to your clock.
 
-**Later, with the CPU:** the same LEDs and buttons as eduSOC's `gpio` registers, from C ([7.UART](../7.UART) onward).
+**Later, with the CPU:** the same LEDs and buttons as eduSOC's `gpio` registers, from C ([07.UART](../07.UART) onward).
 
 -----------
 #### End-of-Document

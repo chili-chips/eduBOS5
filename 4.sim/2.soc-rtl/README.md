@@ -21,7 +21,7 @@ APPS="edid video" bash run-soc.sh  # some programs only
 | `hspi` | bytes from the BL616, each read back plus one, and an empty read |
 | `video` | the top 320x112 pixels of the screen, pixel by pixel, on the LCD and on HDMI (TMDS decoded) |
 | `rtc` | the carry into `sec_hi`, the times read, the RTC against the cycle counter |
-| `fcapz` | `main` with `FCAPZ=1`: the bench is the PC's debugger at the JTAG pins (a `GW_JTAG` model, [`gw_jtag.sv`](../0.models/gw_jtag.sv)). It reads the IDCODE and fCAPZ's cores, captures S1 pressed through the EIO (the store to the LED register, then LED1) and the CPU halted through it (the `pc` holds, no access), and checks the samples ([lab 5](../../1.labs/5.debug-bringup/README.md)) |
+| `fcapz` | `main` with `FCAPZ=1`: the bench is the PC's debugger at the JTAG pins (a `GW_JTAG` model, [`gw_jtag.sv`](../0.models/gw_jtag.sv)). It reads the IDCODE and fCAPZ's cores, captures S1 pressed through the EIO (the store to the LED register, then LED1) and the CPU halted through it (the `pc` holds, no access), and checks the samples ([lab 5](../../1.labs/05.debug-bringup/README.md)) |
 
 Five builds: the LCD with microSD in SPI mode and I2C at 100 kHz (every program but `fcapz`), the SD bus (`sdcard`), HDMI (`video`), I2C at 400 kHz (`edid`), `FCAPZ=1` (`fcapz`: not in the default `APPS`; `make soc-fcapz`, eduBOS5 only). After a change to the firmware: `make -C 5.build sw_all apps`.
 
@@ -41,7 +41,7 @@ make soc-sound    # APPS=melody WAV=1 MELODY_MS=700 bash run-soc.sh
 - **Overscan:** the PNG shows the whole raster. The picture is at the top left; the porches are dark grey, the horizontal sync blue, the vertical sync magenta. `OVERSCAN=0`: the picture only.
 - **Live window:** build `video_png.cpp` with `-DVIDEO_PNG_SDL2` and SDL2, and set `video_png`'s `WINDOW` parameter. Not needed: the PNG files are the default, for CI. Untested here: no SDL2 on the build PC.
 - **The speaker:** [`i2s_wav.sv`](../0.models/i2s_wav.sv) takes the I2S pins and writes `wav/<program>.wav`: 16-bit PCM, the sample rate measured from LRCLK, mono when both channels are the same. `PLAY=1` plays it with `aplay`, if there is one. [`wav_notes.py`](../0.models/wav_notes.py) checks the melody: the pitch of each note against the table in `melody.c`.
-- **Reuse:** the HDMI labs ([`2.HDMI123`](../../1.labs/2.HDMI123), [`3.fake-frame-buffer`](../../1.labs/3.fake-frame-buffer)) and the sound labs need only their pins: `tmds_rx` and `video_png`, or `i2s_wav`, plus the `.cpp` file in their Verilator build (`-LDFLAGS -lz` for the PNG).
+- **Reuse:** the HDMI labs ([`02.HDMI123`](../../1.labs/02.HDMI123), [`03.fake-frame-buffer`](../../1.labs/03.fake-frame-buffer)) and the sound labs need only their pins: `tmds_rx` and `video_png`, or `i2s_wav`, plus the `.cpp` file in their Verilator build (`-LDFLAGS -lz` for the PNG).
 
 -----------
 #### End-of-Document

@@ -2,7 +2,7 @@
 
 # HDMI123: video labs
 
-Eight short labs that put pictures on a monitor from the Sipeed Tang Nano 20K's HDMI port: a test pattern first, then video modes, then a small game built step by step. Plain SystemVerilog, one HDMI core for all of them, Gowin EDA for the bitstream, Verilator for the bench. Every lab computes each pixel on the fly, as the screen asks for it: in slang, *chasing the ray*. The next lab, [3.fake-frame-buffer](../3.fake-frame-buffer/README.md), takes the picture from memory instead.
+Eight short labs that put pictures on a monitor from the Sipeed Tang Nano 20K's HDMI port: a test pattern first, then video modes, then a small game built step by step. Plain SystemVerilog, one HDMI core for all of them, Gowin EDA for the bitstream, Verilator for the bench. Every lab computes each pixel on the fly, as the screen asks for it: in slang, *chasing the ray*. The next lab, [03.fake-frame-buffer](../03.fake-frame-buffer/README.md), takes the picture from memory instead.
 
 | Lab | Topic | What you learn |
 |---|---|---|

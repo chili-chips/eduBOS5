@@ -2,7 +2,7 @@
 
 # Debug and bring-up
 
-The simulation passed, the bitstream is in, and the board does nothing. Now what? Labs 0 to 4 had no CPU to print with: this lab shows how to look inside the running chip, before [6.CPU123](../6.CPU123) adds one.
+The simulation passed, the bitstream is in, and the board does nothing. Now what? Labs 0 to 4 had no CPU to print with: this lab shows how to look inside the running chip, before [06.CPU123](../06.CPU123) adds one.
 
 **The tool:** [fCAPZ](https://github.com/lcapossio/fpgacapZero) (fpgacapZero, Apache-2.0), an open, vendor-neutral embedded logic analyzer in plain Verilog, with a Gowin TAP wrapper, driven over JTAG from the PC:
 - **ELA**, the logic analyzer: pick signals, a trigger (a value, an edge, a sequence), a depth; the samples go to block RAM, then to the PC as a waveform for [WaveCrux](https://wavecrux.app);
@@ -72,7 +72,7 @@ The SoC bench builds with `FCAPZ=1` and runs `main.c`. It plays the PC: it drive
 4. capture what you can't see: trigger on the first wrong value, look back in time;
 5. compare with the simulation: the same stimulus, the same waveform? where they part is the bug.
 
-**Exercises:** capture lab 3's frame buffer reads around a tile's first pixel; trigger on an RTC carry ([1.poor-student-RTC](../1.poor-student-RTC): `nsec_hi` back to 0); fix a bug planted in a lab without re-reading the code.
+**Exercises:** capture lab 3's frame buffer reads around a tile's first pixel; trigger on an RTC carry ([01.poor-student-RTC](../01.poor-student-RTC): `nsec_hi` back to 0); fix a bug planted in a lab without re-reading the code.
 
 **The real-life concept:** observability: what it costs (block RAM, logic, a timing path) and why designers build it in from the start.
 

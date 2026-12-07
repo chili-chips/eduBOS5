@@ -11,7 +11,7 @@ A virtual processor: C code running on your PC that drives a bus inside the RTL 
   - fast: no CPU to simulate, only the bus;
 - **VProc + the ISS (lab 13):** the ISS runs real RISC-V code, VProc puts its loads and stores on the bus: the firmware binary against the real peripherals, without the CPU's RTL.
 
-**Try it:** drive the frame buffer of [3.fake-frame-buffer](../../3.fake-frame-buffer) from C through VProc: the CPU's job in [8.TetriSaraj-Bare](../../8.TetriSaraj-Bare), before there is a CPU.
+**Try it:** drive the frame buffer of [03.fake-frame-buffer](../../03.fake-frame-buffer) from C through VProc: the CPU's job in [08.TetriSaraj-Bare](../../08.TetriSaraj-Bare), before there is a CPU.
 
 **Ours:** as in wireguard-fpga's co-simulation: one HAL for the hardware, the firmware and the bench. In eduSOC the firmware of `5.build/sw` runs on the PC, compiled with `VPROC`: [`edusoc.h`](../../../5.build/sw/edusoc.h) makes each `CSR()` access a VProc bus cycle, with the same `csr.h` and driver code as on eduBOS5:
 

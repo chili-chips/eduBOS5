@@ -11,7 +11,7 @@ Today eduBOS5 halts on `ecall`, `ebreak` and every CSR instruction. This lab giv
 
 **Software:** a trap handler in assembly: save the registers, call C, restore, `mret`.
 
-**Why:** the base every operating system stands on; FreeRTOS's tasks yield with `ecall` ([9.TetriSaraj-RTOS](../../9.TetriSaraj-RTOS)).
+**Why:** the base every operating system stands on; FreeRTOS's tasks yield with `ecall` ([09.TetriSaraj-RTOS](../../09.TetriSaraj-RTOS)).
 
 -----------
 #### End-of-Document

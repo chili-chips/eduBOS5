@@ -79,16 +79,16 @@ The labs, in order ([`1.labs`](1.labs)):
 
 | Labs | Topic |
 |---|---|
-| [0. GPIO-LED-PushButton](1.labs/0.GPIO-LED-PushButton/README.md) | planned: LED patterns from shift registers and FSMs (moving one, moving zero, thermometer, Bang); synchronizing and debouncing the buttons |
-| [1. poor-student-RTC](1.labs/1.poor-student-RTC/README.md) | eduSOC's real-time clock: counters and carry, registers wider than the bus; an FSM reads it |
-| [2. HDMI123](1.labs/2.HDMI123/README.md) | video on HDMI: test pattern, video modes, a small game in six steps |
-| [3. fake-frame-buffer](1.labs/3.fake-frame-buffer/README.md) | a light frame buffer: 40x30 tiles, 16 characters, RAM latency; a HW FSM draws |
-| [4. wall-clock](1.labs/4.wall-clock/README.md) | planned: a big clock in mega-characters, the time from the RTC |
-| [5. debug-bringup](1.labs/5.debug-bringup/README.md) | seeing inside the running chip: fCAPZ logic analyzer and virtual I/O in eduSOC (simulated; the board part planned), bring-up order |
+| [0. GPIO-LED-PushButton](1.labs/00.GPIO-LED-PushButton/README.md) | planned: LED patterns from shift registers and FSMs (moving one, moving zero, thermometer, Bang); synchronizing and debouncing the buttons |
+| [1. poor-student-RTC](1.labs/01.poor-student-RTC/README.md) | eduSOC's real-time clock: counters and carry, registers wider than the bus; an FSM reads it |
+| [2. HDMI123](1.labs/02.HDMI123/README.md) | video on HDMI: test pattern, video modes, a small game in six steps |
+| [3. fake-frame-buffer](1.labs/03.fake-frame-buffer/README.md) | a light frame buffer: 40x30 tiles, 16 characters, RAM latency; a HW FSM draws |
+| [4. wall-clock](1.labs/04.wall-clock/README.md) | planned: a big clock in mega-characters, the time from the RTC |
+| [5. debug-bringup](1.labs/05.debug-bringup/README.md) | seeing inside the running chip: fCAPZ logic analyzer and virtual I/O in eduSOC (simulated; the board part planned), bring-up order |
 | [6. CPU123](#cpu123) | the CPU, step by step (below) |
-| [7. UART](1.labs/7.UART/README.md) | planned: the serial port, one bit at a time, no clock wire |
-| [8. TetriSaraj-Bare](1.labs/8.TetriSaraj-Bare/README.md) | planned: the TetriSaraj game on eduSOC, bare metal |
-| [9. TetriSaraj-RTOS](1.labs/9.TetriSaraj-RTOS/README.md) | planned: the same game on FreeRTOS |
+| [7. UART](1.labs/07.UART/README.md) | planned: the serial port, one bit at a time, no clock wire |
+| [8. TetriSaraj-Bare](1.labs/08.TetriSaraj-Bare/README.md) | planned: the TetriSaraj game on eduSOC, bare metal |
+| [9. TetriSaraj-RTOS](1.labs/09.TetriSaraj-RTOS/README.md) | planned: the same game on FreeRTOS |
 | [10. SPI_master](1.labs/10.SPI_master/README.md) | planned: SPI, to the SPI flash that holds the bitstream |
 | [11. I2C_master](1.labs/11.I2C_master/README.md) | planned: I2C, the monitor's EDID over the HDMI DDC lines |
 | [12. SDRAM](1.labs/12.SDRAM/README.md) | planned: 64 Mbit beside the FPGA: rows, banks, latency, refresh; the memory hierarchy |
@@ -104,26 +104,26 @@ The labs, in order ([`1.labs`](1.labs)):
 
 #### CPU123
 
-The tools setup and the first blinkers (labs 0 to 2) are now part of [0. GPIO-LED-PushButton](1.labs/0.GPIO-LED-PushButton/README.md).
+The tools setup and the first blinkers (labs 0 to 2) are now part of [0. GPIO-LED-PushButton](1.labs/00.GPIO-LED-PushButton/README.md).
 
 | Lab | Topic |
 |---|---|
-| [3](1.labs/6.CPU123/LAB_3---MemoryPreloadedPatterns) | memory with preloaded patterns, PLL |
-| [4](1.labs/6.CPU123/LAB_4---InstructionDecoder) | instruction decoder |
-| [5](1.labs/6.CPU123/LAB_5---RegBank&Pipeline) | register bank and pipeline |
-| [6](1.labs/6.CPU123/LAB_6---ALU) | ALU |
-| [7](1.labs/6.CPU123/LAB_7---JUMP&BRANCH) | jumps and branches |
-| [8](1.labs/6.CPU123/LAB_8---LUI&AUIPC&TimingAnalysis) | LUI, AUIPC, timing analysis |
-| [9](1.labs/6.CPU123/LAB_9---SOC&Memory) | SoC and memory |
-| [10](1.labs/6.CPU123/LAB_10---LOAD&STOREunaligned) | loads and stores, unaligned ([older version](1.labs/6.CPU123/LAB_10---LOAD&STOREold)) |
-| [11](1.labs/6.CPU123/LAB_11--SizeOptimization&Compiling) | size optimization, compiling C |
-| [12](1.labs/6.CPU123/LAB_12--Verification) | verification with riscv-tests |
-| [13](1.labs/6.CPU123/LAB_13---ISS/README.md) | planned: the ISS: the CPU as a C program, a golden reference for the RTL |
-| [14](1.labs/6.CPU123/LAB_14---VProc/README.md) | planned: VProc: C code driving the RTL's bus; with the ISS, firmware against real peripherals |
-| [15](1.labs/6.CPU123/LAB_15---CSRs&Traps/README.md) | planned: CSRs and traps (Zicsr, `mtvec`, `mepc`, `mcause`, `mret`; `ecall` as a trap) |
-| [16](1.labs/6.CPU123/LAB_16---Interrupts/README.md) | planned: interrupts (`mstatus`, `mie`, `mip`; an external line) |
-| [17](1.labs/6.CPU123/LAB_17---Timer/README.md) | planned: the timer (`mtime`, `mtimecmp` on the RTC), a tick |
-| [18](1.labs/6.CPU123/LAB_18---ContextSwitch/README.md) | planned: a context switch: two tasks on one CPU, the step to FreeRTOS |
+| [3](1.labs/06.CPU123/LAB_3---MemoryPreloadedPatterns) | memory with preloaded patterns, PLL |
+| [4](1.labs/06.CPU123/LAB_4---InstructionDecoder) | instruction decoder |
+| [5](1.labs/06.CPU123/LAB_5---RegBank&Pipeline) | register bank and pipeline |
+| [6](1.labs/06.CPU123/LAB_6---ALU) | ALU |
+| [7](1.labs/06.CPU123/LAB_7---JUMP&BRANCH) | jumps and branches |
+| [8](1.labs/06.CPU123/LAB_8---LUI&AUIPC&TimingAnalysis) | LUI, AUIPC, timing analysis |
+| [9](1.labs/06.CPU123/LAB_9---SOC&Memory) | SoC and memory |
+| [10](1.labs/06.CPU123/LAB_10---LOAD&STOREunaligned) | loads and stores, unaligned ([older version](1.labs/06.CPU123/LAB_10---LOAD&STOREold)) |
+| [11](1.labs/06.CPU123/LAB_11--SizeOptimization&Compiling) | size optimization, compiling C |
+| [12](1.labs/06.CPU123/LAB_12--Verification) | verification with riscv-tests |
+| [13](1.labs/06.CPU123/LAB_13---ISS/README.md) | planned: the ISS: the CPU as a C program, a golden reference for the RTL |
+| [14](1.labs/06.CPU123/LAB_14---VProc/README.md) | planned: VProc: C code driving the RTL's bus; with the ISS, firmware against real peripherals |
+| [15](1.labs/06.CPU123/LAB_15---CSRs&Traps/README.md) | planned: CSRs and traps (Zicsr, `mtvec`, `mepc`, `mcause`, `mret`; `ecall` as a trap) |
+| [16](1.labs/06.CPU123/LAB_16---Interrupts/README.md) | planned: interrupts (`mstatus`, `mie`, `mip`; an external line) |
+| [17](1.labs/06.CPU123/LAB_17---Timer/README.md) | planned: the timer (`mtime`, `mtimecmp` on the RTC), a tick |
+| [18](1.labs/06.CPU123/LAB_18---ContextSwitch/README.md) | planned: a context switch: two tasks on one CPU, the step to FreeRTOS |
 
 Each lab: `0.doc` (the lab notes), `1.gowin` (Gowin EDA project, constraints, RTL), `2.sim` (Verilator bench, `run-sim.sh`).
 

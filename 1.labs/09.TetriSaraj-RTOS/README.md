@@ -2,7 +2,7 @@
 
 # TetriSaraj on an RTOS (planned)
 
-The game of [8.TetriSaraj-Bare](../8.TetriSaraj-Bare), ported to [FreeRTOS](https://www.freertos.org). Same hardware, same game. What changes is how you think about the program.
+The game of [08.TetriSaraj-Bare](../08.TetriSaraj-Bare), ported to [FreeRTOS](https://www.freertos.org). Same hardware, same game. What changes is how you think about the program.
 
 ## From bare metal to an RTOS
 
@@ -25,12 +25,12 @@ The mindset: stop asking "what does my loop do next?" and ask "who waits for wha
 |---|---|---|
 | input | read the buttons (or gamepad), debounce | a 10 ms period |
 | game | move and drop the piece, clear rows, score | an input event or the drop timer |
-| render | write the changes into the [frame buffer](../3.fake-frame-buffer) | a message from the game task, or the frame's end |
+| render | write the changes into the [frame buffer](../03.fake-frame-buffer) | a message from the game task, or the frame's end |
 | sound (optional) | effects on the I2S amplifier | a message from the game task |
 
 ## What the hardware needs
 
-FreeRTOS's RISC-V port needs traps (`ecall` for a task to yield) and a timer interrupt for its tick: both come from the last labs of [6.CPU123](../../README.md#cpu123): 15 (CSRs and traps), 16 (interrupts), 17 (the timer), 18 (a context switch). Plus RAM for the task stacks and the kernel: a few KB more in DMEM, or the SDRAM.
+FreeRTOS's RISC-V port needs traps (`ecall` for a task to yield) and a timer interrupt for its tick: both come from the last labs of [06.CPU123](../../README.md#cpu123): 15 (CSRs and traps), 16 (interrupts), 17 (the timer), 18 (a context switch). Plus RAM for the task stacks and the kernel: a few KB more in DMEM, or the SDRAM.
 
 ## References
 

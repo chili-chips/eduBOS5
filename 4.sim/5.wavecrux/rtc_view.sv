@@ -5,7 +5,7 @@
 //==========================================================================
 // Simulation-only view of the RTC (2.rtl/1.lib/rtc.sv) for WaveCrux: its
 // CSR fields and its inner counters under short names, one signal each, in
-// the order of lab 1 (1.labs/1.poor-student-RTC): the counters and their
+// the order of lab 1 (1.labs/01.poor-student-RTC): the counters and their
 // carries, the read that latches the seconds, the load that sets them all.
 //
 // The RTC bench (4.sim/3.blocks/tb_rtc.sv, WAVES=1; make rtc-waves in

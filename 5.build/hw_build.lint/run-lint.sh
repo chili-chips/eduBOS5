@@ -176,16 +176,16 @@ rm -rf "$W/2.rtl" "$W/bb.sv" "$W"/reset*.json "$W"/ram*.json || exit 2
 cp -r "$REPO/2.rtl" "$W/" || { echo "run-lint.sh: cannot copy the RTL sources" >&2; exit 2; }
 # the HDMI labs: their core (eduSOC's video uses it too) and their tops
 rm -rf "$W/1.labs" || exit 2
-mkdir -p "$W/1.labs/2.HDMI123" &&
-  cp -r "$REPO/1.labs/2.HDMI123/0.hdmi-core" "$W/1.labs/2.HDMI123/" &&
-  for d in "$REPO"/1.labs/2.HDMI123/LAB_*/; do
-    mkdir -p "$W/1.labs/2.HDMI123/$(basename "$d")/1.gowin" &&
-      cp -r "$d/1.gowin/src" "$W/1.labs/2.HDMI123/$(basename "$d")/1.gowin/" || exit 2
+mkdir -p "$W/1.labs/02.HDMI123" &&
+  cp -r "$REPO/1.labs/02.HDMI123/0.hdmi-core" "$W/1.labs/02.HDMI123/" &&
+  for d in "$REPO"/1.labs/02.HDMI123/LAB_*/; do
+    mkdir -p "$W/1.labs/02.HDMI123/$(basename "$d")/1.gowin" &&
+      cp -r "$d/1.gowin/src" "$W/1.labs/02.HDMI123/$(basename "$d")/1.gowin/" || exit 2
   done || { echo "run-lint.sh: cannot copy the HDMI labs" >&2; exit 2; }
 # lab 3, the fake frame buffer: its IP core and its top
-mkdir -p "$W/1.labs/3.fake-frame-buffer/1.gowin" &&
-  cp -r "$REPO/1.labs/3.fake-frame-buffer/0.ffb-core" "$W/1.labs/3.fake-frame-buffer/" &&
-  cp -r "$REPO/1.labs/3.fake-frame-buffer/1.gowin/src" "$W/1.labs/3.fake-frame-buffer/1.gowin/" ||
+mkdir -p "$W/1.labs/03.fake-frame-buffer/1.gowin" &&
+  cp -r "$REPO/1.labs/03.fake-frame-buffer/0.ffb-core" "$W/1.labs/03.fake-frame-buffer/" &&
+  cp -r "$REPO/1.labs/03.fake-frame-buffer/1.gowin/src" "$W/1.labs/03.fake-frame-buffer/1.gowin/" ||
   { echo "run-lint.sh: cannot copy lab 3 (fake frame buffer)" >&2; exit 2; }
 # eduSOC_top's generated files: the PeakRDL CSR and the firmware image (INC_DIRS)
 rm -rf "$W/5.build" || exit 2

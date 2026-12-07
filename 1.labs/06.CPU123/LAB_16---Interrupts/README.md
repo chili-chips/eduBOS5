@@ -9,7 +9,7 @@ So far the CPU asks: it polls a flag until something happens. With an interrupt,
 - an external interrupt line from eduSOC's peripherals (a UART byte, a button);
 - `MPIE`: interrupts off inside the handler, back on at `mret`.
 
-**Software:** a button that interrupts the game loop of [8.TetriSaraj-Bare](../../8.TetriSaraj-Bare); a critical section (interrupts off for a few instructions).
+**Software:** a button that interrupts the game loop of [08.TetriSaraj-Bare](../../08.TetriSaraj-Bare); a critical section (interrupts off for a few instructions).
 
 **Why:** polling vs interrupts; latency; what must be saved so the interrupted program never notices.
 
