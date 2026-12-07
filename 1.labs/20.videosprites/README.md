@@ -36,6 +36,36 @@ The C64's video chip, the **VIC-II** (MOS 6567/6569, 1982), made sprites famous 
 
 **Software:** smooth motion: move a sprite one pixel per frame, in the blanking; animation by switching its image; then more sprites than the hardware has, by multiplexing, as C64 games did.
 
+**Exercise, the Amiga way:** a small Copper (a list of register writes, each run when the beam reaches its line) that reuses the sprites down the screen without the CPU; and a blitter "bob" (a sprite copied into the frame buffer) next to a hardware sprite: what each costs.
+
+## Who did it before
+
+| Machine, chip | Sprites | What it teaches |
+|---|---|---|
+| Atari 2600, TIA (1977) | 2 "players", 2 "missiles", a ball; no frame buffer at all | racing the beam: the CPU rewrites the registers on every line |
+| TI-99/4A, TMS9918 (1979) | 32 sprites, 4 per line | the name: its designers at TI called them sprites; the per-line limit and its flicker. Also in MSX and ColecoVision |
+| Atari 400/800, ANTIC + GTIA (1979) | 4 players and 4 missiles, the screen's full height | a video coprocessor (ANTIC) running a display list; its designer, Jay Miner, later led the Amiga's chips |
+| Commodore 64, VIC-II (1982) | 8 sprites, 24x21 | this lab's model (above) |
+| NES, PPU (1983) | 64 sprites, 8 per line | the sprite table (OAM), loaded by DMA every frame; sprites chosen per line, as our line buffer does |
+| Amiga, Denise + Copper + Blitter (1985) | 8 sprites, 16 pixels wide, any height | the Copper reuses sprites down the screen in hardware; the Blitter draws "bobs" into the frame buffer |
+| Apple II (1977) | none | the counter-example: the CPU draws every shape into the frame buffer, and XORs it away to move it; what sprite hardware saves |
+
+## The same machines, in FPGAs
+
+Open-source re-implementations, good reading next to this lab: each re-creates its machine's video chip in HDL, sprites included.
+
+| Machine | Project |
+|---|---|
+| Atari 2600 | [Atari2600_MiSTer](https://github.com/MiSTer-devel/Atari2600_MiSTer) |
+| ColecoVision (TMS9918) | [ColecoVision_MiSTer](https://github.com/MiSTer-devel/ColecoVision_MiSTer) |
+| Atari 800XL | [Atari800_MiSTer](https://github.com/MiSTer-devel/Atari800_MiSTer) |
+| Commodore 64 | [C64_MiSTer](https://github.com/MiSTer-devel/C64_MiSTer) |
+| NES | [NES_MiSTer](https://github.com/MiSTer-devel/NES_MiSTer) |
+| Amiga | [Minimig-AGA_MiSTer](https://github.com/MiSTer-devel/Minimig-AGA_MiSTer) |
+| Apple II | [Apple-II_MiSTer](https://github.com/MiSTer-devel/Apple-II_MiSTer) |
+
+And a tutorial from scratch: [Project F, Hardware Sprites](https://projectf.io/posts/hardware-sprites/) (SystemVerilog, MIT), small sprites on an FPGA's video output, step by step.
+
 **The real-life concept:** compositing layers in hardware, as the arcade machines and home consoles of the '80s did: what the hardware does per pixel, so the CPU only does a few writes per frame.
 
 **Next:** [21.TetriSaraj-Full](../21.TetriSaraj-Full).
