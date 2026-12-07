@@ -68,6 +68,9 @@ reset 'u_video\.glyph_qb'
 verilator ^%Warning-MULTIDRIVEN: 2\.rtl/\.\./5\.build/csr_build/generated-files/csr\.sv:[0-9:]+ .*'(field_combo|field_storage)'$
 verilator ^%Warning-UNUSEDPARAM: 2\.rtl/\.\./5\.build/csr_build/generated-files/csr_pkg\.sv:[0-9:]+ .*'(CSR_DATA_WIDTH|CSR_SIZE)'$
 verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/\.\./5\.build/csr_build/generated-files/csr\.sv:[0-9:]+ .*'(decoded_err|is_valid_addr|is_valid_rw)'$
+# The CSR structs are packed (csr_build/pack-structs.pl): each block takes the
+# whole from_csr and reads only its own fields; Verilator reports the other bits
+verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/[^ ]+\.sv:[0-9:]+ Bits of signal are not used: 'from_csr'\[[0-9:,]+\]$
 # the retimed readback (--rt-read-fanin, --rt-read-response): the address
 # halves of its two stages and the error it carries (soc_if has no error)
 verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/\.\./5\.build/csr_build/generated-files/csr\.sv:[0-9:]+ .*'(addr|readback_err_rt|readback_addr_rt)'(\[[0-9:]+\])?$

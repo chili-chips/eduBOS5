@@ -39,6 +39,7 @@ html: $(GEN)/html/index.html
 
 $(GEN)/csr.sv: $(RDL) $(SOC_PKG) MakefileCSR
 	peakrdl regblock $< $(DEFS) --top csr --cpuif passthrough --rt-read-fanin --rt-read-response -o $(GEN)/
+	perl csr_build/pack-structs.pl $(GEN)/csr.sv $(GEN)/csr_pkg.sv   # its structs packed
 
 $(GEN)/csr.h: $(RDL) $(SOC_PKG) MakefileCSR
 	peakrdl c-header $< $(DEFS) --top eduSOC -b ltoh -o $@
