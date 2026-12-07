@@ -2,7 +2,7 @@
 
 # Soundsprites: wave tables (planned)
 
-A sprite is a small picture the hardware places anywhere on the screen ([20.sprites](../20.sprites)). A soundsprite is a small recording the hardware plays at any pitch, any time, any volume: a wave table. The recordings live in the SDRAM ([12.SDRAM](../12.SDRAM)): 64 Mbit is minutes of sound.
+A sprite is a small picture the hardware places anywhere on the screen ([20.videosprites](../20.videosprites)). A soundsprite is a small recording the hardware plays at any pitch, any time, any volume: a wave table. The recordings live in the SDRAM ([12.SDRAM](../12.SDRAM)): 64 Mbit is minutes of sound.
 
 **Hardware:**
 - **a voice:** an address counter into the recording, with a fractional step: step 1.0 plays it as recorded, 2.0 an octave higher, 0.5 an octave lower;

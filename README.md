@@ -99,8 +99,8 @@ The labs, in order ([`1.labs`](1.labs)):
 | [17. soundmath-plus](1.labs/17.soundmath-plus/README.md) | planned: additive synthesis: sounds built from sines, Fourier, drawbars |
 | [18. soundsprites](1.labs/18.soundsprites/README.md) | planned: wave tables in the SDRAM: recordings played at any pitch, a MOD player |
 | [19. soundblaster](1.labs/19.soundblaster/README.md) | planned: the Sound Blaster: OPL3 FM music plus sampled sound, checked against Nuked-OPL3, heard in simulation |
-| [20. sprites](1.labs/20.sprites/README.md) | planned: sprites, mega-characters on steroids: any pixel, transparency, priority, collisions |
-| [21. TetriSaraj-Full](1.labs/21.TetriSaraj-Full/README.md) | planned: the full game: tiles, sprites, FM music and effects |
+| [20. videosprites](1.labs/20.videosprites/README.md) | planned: sprites like the C64's VIC-II, only more and bigger: any pixel, transparency, priority, collisions |
+| [21. TetriSaraj-Full](1.labs/21.TetriSaraj-Full/README.md) | planned: all of it together: the full game with tiles, sprites, FM music and effects |
 
 #### CPU123
 
