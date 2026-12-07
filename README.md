@@ -267,7 +267,7 @@ eduBOS5 is made with, and checked by, open-source and free tools. Thanks to thei
 
 ### Maker Faire Sarajevo
 
-We bring FPGAs, RISC-V and these labs to [Maker Faire Sarajevo](https://sarajevo.makerfaire.com): a stand where visitors try the boards, and a talk, *Računar baš po mojoj mjeri* (a computer made just to my measure): RISC-V, FPGA, Verilog, C.
+We bring FPGAs, RISC-V and these labs to [Maker Faire Sarajevo](https://sarajevo.makerfaire.com): a stand where visitors try the boards, and a talk, *Računar baš po mojoj mjeri* (a computer made just to my measure): RISC-V, FPGA, Verilog, C. Our maker entries: [68](https://sarajevo.makerfaire.com/maker/entry/68/), [143](https://sarajevo.makerfaire.com/maker/entry/143/), [230](https://sarajevo.makerfaire.com/maker/entry/230/).
 
 <div align="center">
   <img width="38%" alt="The Chili.CHIPS stand at Maker Faire Sarajevo" src="0.doc/images/MakerFaire-Sarajevo.2.web.jpg">
@@ -275,7 +275,16 @@ We bring FPGAs, RISC-V and these labs to [Maker Faire Sarajevo](https://sarajevo
 </div>
 
 <div align="center">
-  <img width="73%" alt="The talk on the main stage of Maker Faire Sarajevo" src="0.doc/images/MakerFaire-Sarajevo.3.png">
+  <img width="56%" alt="The talk on the main stage of Maker Faire Sarajevo" src="0.doc/images/MakerFaire-Sarajevo.3.png">
+  <img width="33%" alt="The eduSOC block diagram on the main stage of Maker Faire Sarajevo" src="0.doc/images/MakerFaire-Sarajevo.4.jpg">
+</div>
+
+### FPGA Ignite Summer School 2024
+
+eduBOS5 as a poster and a talk: *eduBOS5: RISC-V uController Dev Experience. From Combo to Pipelined, optimising PPA metrics for FPGA*: the 2- and 3-stage pipelines, the options, the simulation flows, and the performance and area against PicoRV32 and others.
+
+<div align="center">
+  <img width="73%" alt="The eduBOS5 poster presented at the FPGA Ignite Summer School 2024" src="0.doc/images/FPGA-Ignite-Summer-School-2024.jpg">
 </div>
 
 ### In the news and on LinkedIn
@@ -302,6 +311,10 @@ Posts, newest first:
 | 2022-12-16 | [RISC-V, FPGA, Gowin](https://lnkd.in/p/g3sw5CUr) |
 | 2022-12-09 | [Gowin, education, FPGA](https://lnkd.in/p/g5iFcR5Z) |
 | 2022-10-11 | [FPGA, HDMI, video](https://lnkd.in/p/g-xvkvHP) |
+| 2022-09-02 | [FPGA, education, RISC-V](https://lnkd.in/p/g6AsyuDA) |
+| 2022-07-26 | [chip, FPGA, embedded](https://lnkd.in/p/g-sBBAZE) |
+| 2022-05-29 | [maker, FPGA, BiH](https://lnkd.in/p/gjfXcSUK) |
+| 2022-05-16 | [Sarajevo Maker Faire](https://lnkd.in/p/gMVGy3T3) |
 
 ## Acknowledgments
 
