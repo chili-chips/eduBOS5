@@ -4,7 +4,7 @@
 
 The '90s Sound Blaster card in the FPGA. It had two halves, and so does this lab: a Yamaha OPL3 (YMF262) FM synthesizer for music, and a digital channel that plays recorded sound (speech, explosions). Both on eduSOC's bus, mixed, and heard through the Tang Nano 20K's own audio chip, the MAX98357A (an I2S DAC with a class-D amplifier), as in [14.I2S_master](../14.I2S_master). No add-on board.
 
-It brings the three sound labs before it together. Its operators can be added (additive, [16.soundmath-plus](../16.soundmath-plus)) or modulate each other (FM, new here: one oscillator bends the phase of another, and harmonics come from the modulation instead of a filter), and each picks its wave from 8 small tables in ROM (wave tables, [17.soundsprites](../17.soundsprites)). Its sampled channel plays recordings, as soundsprites do.
+It brings the sound labs before it together. Its operators can be added (additive, [17.soundmath-plus](../17.soundmath-plus)) or modulate each other (FM, new here: one oscillator bends the phase of another, and harmonics come from the modulation instead of a filter), and each picks its wave from 8 small tables in ROM (wave tables, [18.soundsprites](../18.soundsprites)). Its sampled channel plays recordings, as soundsprites do.
 
 **Hardware:**
 - **FM:** a port of [gtaylormb/opl3_fpga](https://github.com/gtaylormb/opl3_fpga), a reverse-engineered OPL3 in SystemVerilog:
@@ -13,7 +13,7 @@ It brings the three sound labs before it together. Its operators can be added (a
   - the original's odd sample rate: 14.31818 MHz / 288 = 49.716 kHz (the MAX98357A takes 8 to 96 kHz and needs no master clock);
   - the chip's register interface on eduSOC's bus;
 - **sampled sound:** recorded samples streamed from the [SDRAM](../12.SDRAM) or the [microSD card](../13.solid-storage) through a FIFO, the Sound Blaster's "DSP" channel;
-- **mixer:** FM (its two stereo halves summed: the MAX98357A is mono) plus samples, with clipping ([15.soundmath-minus](../15.soundmath-minus)), out over I2S.
+- **mixer:** FM (its two stereo halves summed: the MAX98357A is mono) plus samples, with clipping ([16.soundmath-minus](../16.soundmath-minus)), out over I2S.
 
 **Software:** a player for VGM files (register writes with their timing, captured from real games) from the microSD card; sampled effects; sound for [8.TetriSaraj-Bare](../8.TetriSaraj-Bare).
 

@@ -94,12 +94,13 @@ The labs, in order ([`1.labs`](1.labs)):
 | [12. SDRAM](1.labs/12.SDRAM/README.md) | planned: 64 Mbit beside the FPGA: rows, banks, latency, refresh; the memory hierarchy |
 | [13. solid-storage](1.labs/13.solid-storage/README.md) | planned: data that stays with the power off: the on-board SPI flash, then files from a microSD card |
 | [14. I2S_master](1.labs/14.I2S_master/README.md) | planned: I2S audio to the on-board amplifier |
-| [15. soundmath-minus](1.labs/15.soundmath-minus/README.md) | planned: synthesizer blocks (oscillator, waveforms, envelope, mixer, filter), then subtractive synthesis, SID style |
-| [16. soundmath-plus](1.labs/16.soundmath-plus/README.md) | planned: additive synthesis: sounds built from sines, Fourier, drawbars |
-| [17. soundsprites](1.labs/17.soundsprites/README.md) | planned: wave tables in the SDRAM: recordings played at any pitch, a MOD player |
-| [18. soundblaster](1.labs/18.soundblaster/README.md) | planned: the Sound Blaster: OPL3 FM music plus sampled sound, checked against Nuked-OPL3, heard in simulation |
-| [19. sprites](1.labs/19.sprites/README.md) | planned: sprites, mega-characters on steroids: any pixel, transparency, priority, collisions |
-| [20. TetriSaraj-Full](1.labs/20.TetriSaraj-Full/README.md) | planned: the full game: tiles, sprites, FM music and effects |
+| [15. soundbeeps](1.labs/15.soundbeeps/README.md) | planned: the oscillator (phase accumulator; sine from a table or CORDIC), waveforms, envelope, mixer: a first DSP synth |
+| [16. soundmath-minus](1.labs/16.soundmath-minus/README.md) | planned: filters, noise, ring modulation: subtractive synthesis, SID style |
+| [17. soundmath-plus](1.labs/17.soundmath-plus/README.md) | planned: additive synthesis: sounds built from sines, Fourier, drawbars |
+| [18. soundsprites](1.labs/18.soundsprites/README.md) | planned: wave tables in the SDRAM: recordings played at any pitch, a MOD player |
+| [19. soundblaster](1.labs/19.soundblaster/README.md) | planned: the Sound Blaster: OPL3 FM music plus sampled sound, checked against Nuked-OPL3, heard in simulation |
+| [20. sprites](1.labs/20.sprites/README.md) | planned: sprites, mega-characters on steroids: any pixel, transparency, priority, collisions |
+| [21. TetriSaraj-Full](1.labs/21.TetriSaraj-Full/README.md) | planned: the full game: tiles, sprites, FM music and effects |
 
 #### CPU123
 

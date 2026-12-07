@@ -1,0 +1,26 @@
+[Back to **eduBOS5**](../../README.md)
+
+# Soundbeeps: oscillators and a first synth (planned)
+
+In [14.I2S_master](../14.I2S_master) the CPU computed every sample. Here the hardware makes the tones, and the CPU only says which note, how loud, and when: the start of a synthesizer, out of the Tang Nano 20K's on-board DAC and amplifier (MAX98357A).
+
+**Hardware:**
+- **oscillator:** a phase accumulator, one register and one adder: each sample adds a step to the phase, and the step sets the pitch: f = step × sample rate / 2<sup>32</sup>, so a 32-bit phase at 48 kHz tunes to 0.00001 Hz;
+- **waveforms from the phase:** the saw is the phase itself, the square its top bit, the triangle the phase folded, a pulse the phase compared with a width;
+- **the sine, two ways:**
+  - a table in block RAM: a quarter of a period is enough, symmetry gives the rest;
+  - **CORDIC:** rotate a vector step by step, by shifts and adds only: no table, no multiplier, one more bit of accuracy per step; pipelined, one step per stage, a new sine every clock;
+  - then compare them: LUTs, block RAM, clocks, and the error against the true sine;
+- **envelope:** ADSR (attack, decay, sustain, release): how a note starts and dies;
+- **mixer:** several voices added, scaled by the FPGA's multipliers, clipped (saturated) instead of wrapped.
+
+**Software:** a note table (each semitone is 2<sup>1/12</sup> above the last: compute the steps), then a tune and chords by writing pitch and envelope registers.
+
+**Hear it in simulation:** the bench writes a `.wav` file of the mixer's output; its note check ([`wav_notes.py`](../../4.sim/0.models/wav_notes.py)) measures each note's pitch in cents, as eduSOC's melody check does. The speaker model: [`i2s_wav.sv`](../../4.sim/0.models/i2s_wav.sv).
+
+**The real-life concept:** DDS (direct digital synthesis): the same phase accumulator is in every signal generator and software radio. CORDIC (Volder, 1959, for an aircraft's navigation computer) computed the sines of the first pocket scientific calculator, the HP-35 (1972). And digital signal processing: sample rate, fixed-point numbers, overflow and clipping.
+
+**Next:** [16.soundmath-minus](../16.soundmath-minus): from these waves to instruments.
+
+-----------
+#### End-of-Document
