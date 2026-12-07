@@ -163,6 +163,29 @@ make regression             # before a push: everything, SEED=off and 2 random s
 
 Verilator starts the registers at random values (`SEED`, printed; `SEED=off`: 0), so a missing reset shows. JanusHDL runs 4-state with `--xprop merge`: an `if` or `case` on X runs every branch and merges the results. Logs and work folders are printed at the end of each run.
 
+The eduSOC bench takes three CPUs, swapped by one file ([`soc_cpu.VPROC.sv`](4.sim/4.soc-vproc/soc_cpu.VPROC.sv) for the RTL's `soc_cpu.sv`); the SoC around it stays RTL, and every check stays the same:
+
+| `CPU=` | Runs | Tests | All 13 runs, wall time |
+|---|---|---|---|
+| `rtl` (default) | eduBOS5's RTL | the CPU and the SoC | 1378 s |
+| `iss` | the rv32 ISS, the RISC-V binary | the binary on the real SoC; a reference for eduBOS5 | 717 s |
+| `native` | the C firmware, compiled for the PC | the drivers and programs on the real SoC | 700 s |
+
+### ISS
+
+The [rv32 ISS](https://github.com/wyvernSemi/rv32) (wyvernSemi), inside [VProc](https://github.com/wyvernSemi/vproc), takes eduBOS5's place and runs the same RISC-V binary IMEM holds: at each release of the CPU reset it copies IMEM in, so it also runs a program loaded over the UART. Its loads and stores to DMEM, the CSR, video and SDRAM are bus cycles on the RTL, and it counts clocks with eduBOS5's timing model, so the SoC sees the same traffic, at about the same times.
+
+- **Use it** to check a program against the ISA when the RTL and the ISS disagree, and to step through firmware with gdb: run with `-g`, then `target remote :49152`.
+- `make soc-iss` (in `4.sim`), or `CPU=iss bash 2.soc-rtl/run-soc.sh`. The lab: [CPU123 lab 11](1.labs/06.CPU123/LAB_11---ISS/README.md).
+
+### Native C
+
+No CPU model at all: the firmware itself ([`5.build/sw`](5.build/sw)) is compiled for the PC, and VProc turns each register and memory access into a bus cycle on the RTL. Same headers, same `csr.h`, same driver code as on the chip: [`edusoc.h`](5.build/sw/edusoc.h) maps `CSR()`, `SDRAM[]`, `VCELL[]`, `cycles()` and the rest to calls of [`cosim_hal.cpp`](4.sim/4.soc-vproc/native/cosim_hal.cpp).
+
+- **Use it** to write and debug drivers and programs with the PC's tools (gdb, `printf`) while the peripherals are real RTL.
+- **Write firmware for both:** registers through `CSR()`, memories by index (`SDRAM[i]`), never through a pointer of your own; end a program with `idle_forever()`, not an empty `for (;;)`, which would stop the simulation's time. Static variables keep their values across a CPU reset.
+- `make soc-native` (in `4.sim`), or `CPU=native bash 2.soc-rtl/run-soc.sh`. The lab: [CPU123 lab 12](1.labs/06.CPU123/LAB_12---VProc/README.md). Details: [`4.sim/4.soc-vproc`](4.sim/4.soc-vproc/README.md).
+
 ### Waveforms
 
 `make waves` (in `4.sim`) runs the halt bench with the RVFI view ([`soc_cpu_view.sv`](4.sim/5.wavecrux/soc_cpu_view.sv)) and writes `4.sim/5.wavecrux/tb_halt.fst` and its [WaveCrux](https://wavecrux.app) session, [`tb_halt.RISCV-ISA.wavecrux`](4.sim/5.wavecrux/tb_halt.RISCV-ISA.wavecrux). Open the session (File > Open): the RISC-V decoder shows each retired instruction, the RVFI Commit Inspector replays and checks the run. Pictures: [Watching the CPU in WaveCrux](2.rtl/2.eduBOS5/README.md#watching-the-cpu-in-wavecrux).
