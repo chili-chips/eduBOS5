@@ -49,6 +49,7 @@ jobs:
 
       - name: 2-stage fails, as it must
         if: always()
+        shell: bash  # bash -eo pipefail: without it the if sees tee's status, always 0
         run: |
           # a counterexample, not any failure (a parse error, a missing tool);
           # the step's bash has pipefail, so the if sees the script's status
