@@ -15,9 +15,9 @@
 #                    the screen once); FFB_STEP its frames per step, default 1
 #       DUMP_FRAME   the frame for frame.ppm, default 2; -1: none
 #       WAVES        1: also tb_ffb.fst (and tb_hdmi.fst), for WaveCrux
-#       JHDL         1: also run tb_ffb in JanusHDL (jhdl), 4-state, with
-#                    --xprop merge (about 25 s a frame); JHDL_FRAMES its
-#                    frames, default 2
+#       JHDL         1: also run tb_ffb in JanusHDL (jhdl 0.31 or later),
+#                    4-state, with --strict and --xprop merge (about 25 s a
+#                    frame); JHDL_FRAMES its frames, default 2
 #       VERILATOR    default verilator
 # Output in 2.sim/output; exit 0 only when all pass.
 
@@ -58,8 +58,8 @@ grep -q '^PASS' sim.ffb.log || rc=1
 [ -f frame.ppm ] && echo "picture: $OUT/frame.ppm"
 
 if [ "$JHDL" = 1 ]; then
-  echo "== sim: tb_ffb, JanusHDL --xprop merge"
-  jhdl --top tb_ffb --xprop merge --timescale 1ns/1ps -gFRAMES="$JHDL_FRAMES" \
+  echo "== sim: tb_ffb, JanusHDL --strict --xprop merge"
+  jhdl --top tb_ffb --strict --xprop merge --timescale 1ns/1ps -gFRAMES="$JHDL_FRAMES" \
     -gSTEP_FRAMES="$FFB_STEP" -gDUMP_FRAME=-1 -gWAVES=0 \
     "${RTL[@]}" > sim.ffb.jhdl.log 2>&1 || true
   tail -5 sim.ffb.jhdl.log

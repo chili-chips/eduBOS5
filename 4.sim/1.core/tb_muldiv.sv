@@ -71,9 +71,11 @@ module tb_muldiv;
   logic [31:0] mem[MEM_WORDS];
 
   // IMEM: synchronous read. DMEM: ready the clock after a request, as the SOC
-  // RAM; dmem_rdy only answers a pending read (soc_top.sv, load_wait)
+  // RAM; dmem_rdy only answers a pending read (soc_top.sv, load_wait). always,
+  // not always_ff: the initial block below loads mem too (IEEE 1800-2023
+  // 9.2.2.4: what an always_ff writes, no other process does)
   logic ram_ready, load_wait, store_ok;
-  always_ff @(posedge clk) begin
+  always @(posedge clk) begin
     imem_rdat <= mem[imem_addr];
     dmem_rdat <= mem[dmem_addr[31:2]];
     ram_ready <= dmem_vld;
@@ -203,32 +205,19 @@ module tb_muldiv;
   // result offsets in a vector (words 2..9) of each funct3, as the program stores them
   localparam int RES_WORD[8] = '{2, 3, 4, 5, 6, 7, 8, 9};
   // clocks of the retired M instructions, by funct3: count, fewest, most
-  int lat_n[8], lat_min[8], lat_max[8];
-  initial begin
-    for (int i = 0; i < 8; i++) begin
-      lat_n[i]   = 0;
-      lat_min[i] = 1 << 30;
-      lat_max[i] = 0;
-    end
-  end
+  int lat_n[8] = '{default: 0}, lat_min[8] = '{default: 1 << 30}, lat_max[8] = '{default: 0};
 
   // the clocks between retirements: by funct3 in the first block (main_lo to
   // main_hi), by instruction (pc) in the reuse block
   int clocks = 0, since = 0;
   int main_lo, main_hi;  // word addresses of the first block's M instructions
-  int pc_n[PROG_WORDS], pc_min[PROG_WORDS], pc_max[PROG_WORDS];
+  int pc_n[PROG_WORDS] = '{default: 0}, pc_min[PROG_WORDS] = '{default: 1 << 30};
+  int pc_max[PROG_WORDS] = '{default: 0};
   logic pc_hit[PROG_WORDS] = '{default: 1'b0};  // the reuse block: 1 where the product must be reused
   logic [2:0] f3_ret;
   int pc_ret;
   assign f3_ret = rvfi_insn[14:12];
   assign pc_ret = int'(rvfi_pc_rdata[31:2]);
-  initial begin
-    for (int i = 0; i < PROG_WORDS; i++) begin
-      pc_n[i]   = 0;
-      pc_min[i] = 1 << 30;
-      pc_max[i] = 0;
-    end
-  end
   always_ff @(posedge clk) begin
     clocks <= clocks + 1;
     since  <= rvfi_valid ? 1 : since + 1;
@@ -333,8 +322,8 @@ module tb_muldiv;
     #25ns arst_n = 1'b1;
     // halted: the fetch address stands still
     begin
-      int still = 0;
-      cpu_pc_t last = '0;
+      automatic int still = 0;
+      automatic cpu_pc_t last = '0;
       while (still < 100 && clocks < 2_000_000_000) begin
         @(posedge clk);
         still = (imem_addr == last) ? still + 1 : 0;

@@ -23,6 +23,7 @@ C=$HERE/../../2.rtl/2.eduBOS5
 SRC=("$C"/edubos5_pkg.sv "$C"/edubos5_rf.sv "$C"/edubos5_alu.sv "$C"/edubos5.sv "$HERE"/tb_power_up.sv)
 SIMS=${SIMS:-verilator janushdl icarus}
 JHDL=${JHDL:-jhdl}
+. "$HERE/../jhdl-flags.sh"
 SEED=${SEED:-$((RANDOM + 1))}
 VSEED=(+verilator+rand+reset+2 "+verilator+seed+$SEED")
 [ "$SEED" = off ] && VSEED=()
@@ -73,7 +74,7 @@ if use janushdl "$JHDL"; then
     en=${cfg%:*}
     rs=${cfg#*:}
     echo "== JanusHDL, EN_WAIT4REGS=$en RF_SYNC_READ=$rs"
-    "$JHDL" --top tb_power_up --timescale 1ns/10ps --xprop merge +define+RISCV_FORMAL \
+    "$JHDL" --top tb_power_up --timescale 1ns/10ps "${JHDL_FLAGS[@]}" +define+RISCV_FORMAL \
       -gEN_WAIT4REGS=$en -gRF_SYNC_READ=$rs "${SRC[@]}" > jh_$en$rs.out 2>&1
     show jh_$en$rs.out
   done

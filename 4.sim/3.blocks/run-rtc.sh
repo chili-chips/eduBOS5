@@ -4,8 +4,8 @@
 # SPDX-License-Identifier: BSD-3-Clause
 #
 # The RTC bench (tb_rtc.sv): rtc.sv through its CSR ports, every clock against
-# the exact time. Verilator (the primary), JanusHDL (4-state, --xprop merge)
-# and Icarus (after sv2v), each that is on PATH.
+# the exact time. Verilator (the primary), JanusHDL (4-state, --strict,
+# --xprop merge) and Icarus (after sv2v), each that is on PATH.
 #
 # usage: [SEED=<n>|off] [SIMS="verilator janushdl icarus"] bash run-rtc.sh
 #   SEED  the random loads and reads, and in Verilator the random start values
@@ -16,6 +16,7 @@ set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 R=$(cd "$HERE/../.." && pwd)
 . "$R/5.build/hw_build.lint/sources.sh"
+. "$HERE/../jhdl-flags.sh"
 SRC=($(edusoc_pkg_rtl "$R/2.rtl") $(csr_pkg_rtl "$R/2.rtl") "$R/2.rtl/1.lib/rtc.sv" "$HERE/tb_rtc.sv")
 SIMS=${SIMS:-verilator janushdl icarus}
 SEED=${SEED:-$((RANDOM + 1))}
@@ -63,7 +64,7 @@ if use verilator verilator; then
 fi
 
 if use janushdl jhdl; then
-  sim janushdl jhdl --top tb_rtc --timescale 1ns/10ps --xprop merge --seed "$S" \
+  sim janushdl jhdl --top tb_rtc --timescale 1ns/10ps "${JHDL_FLAGS[@]}" --seed "$S" \
     "+SEED=$S" "${SRC[@]}"
 fi
 

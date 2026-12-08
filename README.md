@@ -161,7 +161,7 @@ make sanity                 # after every change: benches (short), eduSOC, RTC, 
 make regression             # before a push: everything, SEED=off and 2 random seeds, riscv-formal; ~1 h
 ```
 
-Verilator starts the registers at random values (`SEED`, printed; `SEED=off`: 0), so a missing reset shows. JanusHDL runs 4-state with `--xprop merge`: an `if` or `case` on X runs every branch and merges the results. Logs and work folders are printed at the end of each run.
+Verilator starts the registers at random values (`SEED`, printed; `SEED=off`: 0), so a missing reset shows. JanusHDL runs 4-state with `--xprop merge`: an `if` or `case` on X runs every branch and merges the results; and with `--strict`: code IEEE 1800 forbids is an error (`4.sim/jhdl-flags.sh`). Logs and work folders are printed at the end of each run.
 
 The eduSOC bench takes three CPUs, swapped by one file ([`soc_cpu.VPROC.sv`](4.sim/4.soc-vproc/soc_cpu.VPROC.sv) for the RTL's `soc_cpu.sv`); the SoC around it stays RTL, and every check stays the same:
 
@@ -239,7 +239,7 @@ WSL2 Ubuntu 26.04, 2026-12-05 (the eduSOC peripherals: 2026-12-06):
 | Tool | Version | For |
 |---|---|---|
 | [Verilator](https://verilator.org) | 5.055 (master `7d00ea0d`) | the primary simulator: every bench; lint |
-| [JanusHDL](https://que.no/janushdl/) | 0.30.0 | the backup simulator: the core benches, 4-state, `--xprop merge` (download by hand: not in CI) |
+| [JanusHDL](https://que.no/janushdl/) | 0.31.0 | the backup simulator: the core benches, 4-state, `--xprop merge`, `--strict` (download by hand: not in CI) |
 | [Icarus Verilog](https://github.com/steveicarus/iverilog) + [sv2v](https://github.com/zachjs/sv2v) | 14.0 devel, v0.0.13 | for learning and completeness: the core benches, 4-state |
 | [Yosys](https://github.com/YosysHQ/yosys) + [slang](https://github.com/MikePopoloski/slang) | OSS CAD Suite 2026-11-26 or openXC7 main | lint, LEQ, formal |
 | [checkrtl](https://github.com/chipsalliance/uhdm2rtlil/tree/main/src/plugins/checkrtl) (Yosys plugin) | `767f0429`, built for the Yosys in use | lint: clock and reset domain crossings, X-prone registers, timing constraints |

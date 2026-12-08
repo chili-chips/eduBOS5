@@ -9,8 +9,8 @@
 # with STORE_WAITS_RDY 0 and 1 and with both multipliers (MUL_33X33 0 and 1),
 # in Verilator, in RTL (USE_DSP48E1=0). Icarus (after sv2v) runs fewer random
 # vectors, with both RTL multipliers and, given AMD's simulation model, with
-# the DSP48E1 primitive (USE_DSP48E1=1). JanusHDL (4-state, --xprop merge)
-# runs fewer vectors too, with both RTL multipliers.
+# the DSP48E1 primitive (USE_DSP48E1=1). JanusHDL (4-state, --strict,
+# --xprop merge) runs fewer vectors too, with both RTL multipliers.
 #
 # usage: [N_RAND=<n>] [IVL_RAND=<n>] [JHDL_RAND=<n>] [SIMS="<sims>"]
 #        [UNISIMS=<Vivado>/data/verilog/src] [SEED=<n>|off] [SIM_TIMEOUT=<s>]
@@ -36,6 +36,7 @@ SRC=("$C"/edubos5_pkg.sv "$C"/edubos5_rf.sv "$C"/edubos5_alu.sv "$C"/edubos5.sv 
 N_RAND=${N_RAND:-20000}
 SIMS=${SIMS:-verilator janushdl icarus}
 JHDL=${JHDL:-jhdl}
+. "$HERE/../jhdl-flags.sh"
 SEED=${SEED:-$((RANDOM + 1))}
 VSEED=(+verilator+rand+reset+2 "+verilator+seed+$SEED")
 JSEED=(--seed "$SEED")
@@ -131,7 +132,7 @@ if use janushdl "$JHDL"; then
       rs=${cfg#*:}
       echo "== JanusHDL, EN_WAIT4REGS=$en RF_SYNC_READ=$rs MUL_33X33=$m33"
       t=jh_$en${rs}_$m33
-      sim $t.out "$JHDL" --top tb_muldiv --timescale 1ns/10ps --xprop merge "${JSEED[@]}" \
+      sim $t.out "$JHDL" --top tb_muldiv --timescale 1ns/10ps "${JHDL_FLAGS[@]}" "${JSEED[@]}" \
         +define+RISCV_FORMAL -gEN_WAIT4REGS=$en -gRF_SYNC_READ=$rs -gMUL_33X33=$m33 \
         -gN_RAND="$JHDL_RAND" "${SRC[@]}"
     done
