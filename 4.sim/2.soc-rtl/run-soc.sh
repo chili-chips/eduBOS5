@@ -21,7 +21,8 @@
 # After a change to the firmware: make -C 5.build sw_all apps.
 #
 # usage: [SEED=<n>|off] [APPS="main video ..."] [CPU=rtl|native|iss]
-#        [PNG=<frames>] [WAV=1 [MELODY_MS=<ms>]] bash run-soc.sh
+#        [PNG=<frames> [MARKERS=1]] [WAV=1 [MELODY_MS=<ms>]] [LIVE=1]
+#        bash run-soc.sh
 #   SEED  the random start values of the registers (default: a random seed,
 #         printed); off: they start at 0
 #   APPS  the programs to run (default: all but fcapz and tetris, the
@@ -29,10 +30,14 @@
 #   CPU   rtl: eduBOS5 (default); native or iss: VProc in its place, the
 #         firmware for the PC or on the rv32 ISS (4.sim/4.soc-vproc)
 #   PNG   video: that many frames of the screen to PNG files, in the work
-#         folder's png/<build>/ (OVERSCAN=0: without the blanking)
+#         folder's png/<build>/ (OVERSCAN=0: without the blanking;
+#         MARKERS=1: the timing's edges marked and labelled, the porches
+#         black, as measured at the pins: 4.sim/0.models/video_png.sv)
 #   WAV   1: the speaker to <program>.wav in the work folder's wav/ (PLAY=1:
 #         then played, with aplay if there is one); melody:
 #         MELODY_MS more of it, then its notes checked (wav_notes.py)
+#   LIVE  1: the speaker also to a player while it is simulated, in chunks
+#         (WAV=1 implied; the player: I2S_WAV_PLAYER, 4.sim/0.models/i2s_wav.cpp)
 # Exits 1 if a build fails or a run does not print PASS.
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -80,6 +85,8 @@ esac
 # the speaker to .wav files (<program>.wav in $W/wav); the melody's notes
 # then checked (wav_notes.py), after MELODY_MS more of it
 WAV=${WAV:-0}
+LIVE=${LIVE:-0}
+[ "$LIVE" = 1 ] && WAV=1
 MELODY_MS=${MELODY_MS:-0}
 TIMEOUT_US=$((150000 + 1000 * MELODY_MS))
 # tetris plays a short game: about 0.5 s of the board's time
@@ -119,8 +126,11 @@ bench() {
   for a in "${progs[@]}"; do
     local t0=$SECONDS
     echo "== run $name, APP=$a (log: $W/$name.$a.log)"
-    "$W/$name/Vtb" "${VSEED[@]}" "+APP=$a" "+WAV=$W/wav/$a.wav" $([ "${PLAY:-0}" = 1 ] && echo +WAV_PLAY) > "$W/$name.$a.log" 2>&1 || true
-    grep -aE ' (ok  |FAIL): |^(PASS|FAIL)|^(video_png|i2s_wav): ' "$W/$name.$a.log" | tail -40
+    "$W/$name/Vtb" "${VSEED[@]}" "+APP=$a" "+WAV=$W/wav/$a.wav" $([ "${PLAY:-0}" = 1 ] && echo +WAV_PLAY) \
+      $([ "$LIVE" = 1 ] && echo +WAV_LIVE) $([ "${MARKERS:-0}" = 1 ] && echo +PNG_MARKERS) \
+      > "$W/$name.$a.log" 2>&1 || true
+    grep -aE ' (ok  |FAIL): |^(PASS|FAIL)|^(video_png|i2s_wav): ' "$W/$name.$a.log" |
+      grep -av '^i2s_wav: live: [0-9.]* s of sound' | tail -40
     echo "   $((SECONDS - t0)) s"
     grep -aq '^PASS' "$W/$name.$a.log" || fails=$((fails + 1))
     if [ "$WAV" = 1 ] && [ "$a" = melody ]; then

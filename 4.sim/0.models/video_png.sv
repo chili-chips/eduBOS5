@@ -13,6 +13,12 @@
 //   - OVERSCAN: the whole raster, the picture at the top left, the blanking
 //     coloured: the porches dark grey, the horizontal sync blue, the
 //     vertical sync magenta. 0: the picture only
+//   - MARKERS: the raster for teaching (with the blanking, whatever
+//     OVERSCAN): in a light margin, the porches black, lines at the edges
+//     of the timing, X (the picture ends), Y (the sync starts), Z (the sync
+//     ends), W (the total), on both axes, labelled with their clocks and
+//     lines, and a legend: all as measured at the pins in that frame;
+//     also with +PNG_MARKERS on the simulator's command line
 // Each frame prints its timing once (when it changes): the picture, front
 // porch, sync and back porch of a line and of a frame, and the pixel clock.
 //==========================================================================
@@ -22,6 +28,7 @@ module video_png #(
     parameter string DIR      = ".",
     parameter int    FRAMES   = 1,        // frames written, then no more; 0: none
     parameter bit    OVERSCAN = 1'b1,     // the blanking too
+    parameter bit    MARKERS  = 1'b0,     // the timing's edges marked, labelled
     parameter bit    WINDOW   = 1'b0      // a live window (only with SDL2)
 ) (
     input  logic        en,      // 1: take frames (from the next vertical sync on)
@@ -35,7 +42,7 @@ module video_png #(
 
   import "DPI-C" function chandle video_png_open(input string name, input string dir,
                                                  input int frames, input int overscan,
-                                                 input int window);
+                                                 input int window, input int markers);
   import "DPI-C" function int video_png_pixel(input chandle h, input int de, input int hs,
                                               input int vs, input int rgb, input real t_ns);
 
@@ -43,7 +50,8 @@ module video_png #(
 
   initial begin
     frames = 0;
-    h      = video_png_open(NAME, DIR, FRAMES, int'(OVERSCAN), int'(WINDOW));
+    h      = video_png_open(NAME, DIR, FRAMES, int'(OVERSCAN), int'(WINDOW),
+                            int'(MARKERS || $test$plusargs("PNG_MARKERS")));
   end
 
   always @(posedge clk) begin : _pixel

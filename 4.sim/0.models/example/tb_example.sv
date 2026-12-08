@@ -10,12 +10,21 @@
 // One clock of 1 MHz for both: a frame of 80 x 54 pixels is 4.32 ms, the
 // sound 15625 samples a second, the tone 781.25 Hz. The run lasts RUN_MS
 // and passes when the frames and the samples came; run-example.sh then
-// checks the files.
+// checks the files. MARKERS: the frames with the timing marked (video_png),
+// H_FP ... V_BP: the pattern's porches and syncs (pattern_gen), so the
+// markers can be seen to follow them.
 //==========================================================================
 
 module tb_example #(
     parameter int FRAMES = 2,  // PNG files
-    parameter int RUN_MS = 50
+    parameter int RUN_MS  = 50,
+    parameter bit MARKERS = 1'b0,
+    parameter int H_FP    = 4,
+    parameter int H_SYNC  = 8,
+    parameter int H_BP    = 4,
+    parameter int V_FP    = 2,
+    parameter int V_SYNC  = 2,
+    parameter int V_BP    = 2
 );
 
   logic clk, arst_n;
@@ -34,7 +43,14 @@ module tb_example #(
   //--------------------------------------------------------
   // the design
   //--------------------------------------------------------
-  pattern_gen u_video (
+  pattern_gen #(
+      .H_FP   (H_FP),
+      .H_SYNC (H_SYNC),
+      .H_BP   (H_BP),
+      .V_FP   (V_FP),
+      .V_SYNC (V_SYNC),
+      .V_BP   (V_BP)
+  ) u_video (
       .clk    (clk),
       .arst_n (arst_n),
       .de     (de),
@@ -55,8 +71,9 @@ module tb_example #(
   // the models at its pins
   //--------------------------------------------------------
   video_png #(
-      .NAME   ("bars"),
-      .FRAMES (FRAMES)
+      .NAME    ("bars"),
+      .FRAMES  (FRAMES),
+      .MARKERS (MARKERS)
   ) u_png (
       .en     (arst_n),
       .clk    (clk),
