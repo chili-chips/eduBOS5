@@ -67,10 +67,31 @@ for (;;) {
 - **Draw in the blanking.** `shown[][]` keeps what the screen shows; `render()` writes only the blocks that differ from `field[][]`. A moving piece is a few blocks, so its update fits in the blanking (0.67 ms on HDMI, 1.4 ms on the LCD). A whole new screen (the title, *GAME OVER*, a clear on a full side) takes longer: one frame shows it half drawn. So does a console line (1.7 ms at 115200 baud) printed just before the blanking. The piece is put into the field to draw, then taken out again.
 - **Timing by frames.** 60 frames a second: the fall counts frames, the full columns flash for 6 frames, *GAME OVER* stays 120.
 - **Polling.** A gamepad poll takes about 0.45 ms (9 bytes at 250 kHz), so it runs only in the first 13 ms of a frame, never across the blanking.
-- **Sound without waiting.** `audio_put()` would wait for room in the FIFO; `sound_feed()` puts samples only while there is room and goes on. A click when a piece lands, a rising chord for a column, a falling one for a lost life.
+- **Sound without waiting.** `audio_put()` would wait for room in the FIFO; `sound_feed()` puts samples only while there is room and goes on. A click when a piece lands, a rising arpeggio for a column, a falling one for a lost life ([The sound](#the-sound)).
 - **The console** prints each piece (`piece 3: S L y18`: its shape, its side, its row) and each clear (`lines 1: score 55`).
 
 Sizes: 8.1 KB of the 16 KB IMEM (8324 bytes); 2.1 KB of the 4 KB DMEM (the field and what is shown: 1920 bytes), and 1 KB of stack.
+
+## The sound
+
+Four effects, each a short list of notes (`{hz, ms}`, `hz` 0 = a rest):
+
+| When | Notes (Hz / ms) | Heard as |
+|---|---|---|
+| start | 660/70, 880/90 | two rising beeps |
+| a piece lands | 196/25 | a low click |
+| a column clears | 880/60, 1175/60, 1760/120 | a rising arpeggio: A5, D6, A6 |
+| a life is lost | 440/150, 330/150, 220/300 | a falling one: A4, E4, A3 |
+
+The algorithms, all in `sound_feed()`:
+
+- **Phase accumulator** (direct digital synthesis, DDS). A 32-bit `phase` grows by `step` every sample; `step = (hz << 16) / rate`, so the phase passes 65536 `hz` times a second. Any frequency, from one adder: no timer per note, no division per sample.
+- **Square wave.** Bit 15 of the phase is the wave: 0 gives `+VOLUME`, 1 gives `-VOLUME`. A square has odd harmonics, so it sounds bright and "8-bit", like the chiptune of early consoles.
+- **Duration by counting samples.** A note lasts `rate * ms / 1000` samples, then the next note starts with the phase at 0. No timer: the I2S sample rate is the clock.
+- **One voice, mono.** The same sample goes to the left and the right channel (`data = s << 16 | s`). No envelope: a note starts and stops at full volume, which is why the end of a note can click.
+- **Non-blocking.** Samples go into the I2S FIFO only while it has room (`status.FULL`), so the game never waits for the sound.
+
+The sound labs take it further, in hardware: [15.soundbeeps](../15.soundbeeps) (oscillators: the accumulator, CORDIC for a sine), [16.soundmath-minus](../16.soundmath-minus) (subtractive: envelopes, a mixer, a filter), [17.soundmath-plus](../17.soundmath-plus) (additive: sums of sines), [19.soundblaster](../19.soundblaster) (FM, as in the OPL3).
 
 ## What changed from TetriSaraj
 
