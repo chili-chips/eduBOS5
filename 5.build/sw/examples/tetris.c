@@ -10,6 +10,8 @@
 // TetriSaraj on bare metal (1.labs/08.TetriSaraj-Bare): the game of
 // openXC7-TetriSaraj, ported to eduSOC. The pieces enter from the left or
 // the right side, at random, and "fall" sideways to the wall in the middle.
+// Its game logic (rotation, the fit test) follows javidx9's Code-It-Yourself
+// Tetris (OneLoneCoder, github.com/OneLoneCoder/Javidx9); this is new code.
 // A full column (a "line") clears.
 //
 // The field: 40 x 24 blocks; row 0 and row 23 are walls, so are columns

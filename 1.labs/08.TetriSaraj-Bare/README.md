@@ -11,6 +11,8 @@ The [openXC7-TetriSaraj](https://github.com/chili-chips/openXC7-TetriSaraj) game
 
 TetriSaraj is Tetris with a twist: the pieces enter from the left or the right side, at random, and "fall" sideways to the wall in the middle. A full **column** clears.
 
+**Credit:** the game logic of TetriSaraj (piece rotation, the fit test, the field) follows javidx9's [Code-It-Yourself Tetris](https://github.com/OneLoneCoder/Javidx9/blob/master/SimplyCode/OneLoneCoder_Tetris.cpp) ([OneLoneCoder](https://www.onelonecoder.com), [YouTube](https://www.youtube.com/javidx9)). `tetris.c` is a new program, written for eduSOC.
+
 **The real-life concept:** bare-metal firmware: the superloop, polling, drawing in the blanking, timing by frames and by counting cycles.
 
 ## Play it
