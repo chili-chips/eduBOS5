@@ -29,7 +29,7 @@ make load APP=tetris       # into a running eduSOC (HDMI or LCD bitstream), over
 | console | `w` `s`, arrows | `a` `d`, arrows | `r`, `x` | space | Enter, `p` |
 | buttons | S1 up, S2 down | (gravity) | S1 + S2 together | | any, out of play |
 
-A button acts when it is released, so two buttons give three actions. A held D-pad direction repeats after 200 ms. On the console, `0` makes the next game use the fixed seed: the same pieces every time, good for comparing scores (and for the bench).
+A button acts when it is released, so two buttons give three actions. A held D-pad direction repeats after 200 ms. On the console, `0` makes the next game use the fixed seed: the same pieces every time, good for comparing scores (and for the bench); `m` turns the music off or on.
 
 Score: 1 for each piece, 40 for one column, 80 for two, 160 for three, 320 for four. Every 50 pieces the fall gets faster (0.75 s a step at first, 0.45 s at the most). Three lives: a piece that cannot enter costs one; then *GAME OVER* with the hearts left, and after the last one *THE END*.
 
@@ -67,14 +67,14 @@ for (;;) {
 - **Draw in the blanking.** `shown[][]` keeps what the screen shows; `render()` writes only the blocks that differ from `field[][]`. A moving piece is a few blocks, so its update fits in the blanking (0.67 ms on HDMI, 1.4 ms on the LCD). A whole new screen (the title, *GAME OVER*, a clear on a full side) takes longer: one frame shows it half drawn. So does a console line (1.7 ms at 115200 baud) printed just before the blanking. The piece is put into the field to draw, then taken out again.
 - **Timing by frames.** 60 frames a second: the fall counts frames, the full columns flash for 6 frames, *GAME OVER* stays 120.
 - **Polling.** A gamepad poll takes about 0.45 ms (9 bytes at 250 kHz), so it runs only in the first 13 ms of a frame, never across the blanking.
-- **Sound without waiting.** `audio_put()` would wait for room in the FIFO; `sound_feed()` puts samples only while there is room and goes on. A click when a piece lands, a rising arpeggio for a column, a falling one for a lost life ([The sound](#the-sound)).
+- **Sound without waiting.** `audio_put()` would wait for room in the FIFO; `sound_feed()` puts samples only while there is room and goes on. A click when a piece lands, a rising arpeggio for a column, a falling one for a lost life, a melody under them ([The sound](#the-sound)).
 - **The console** prints each piece (`piece 3: S L y18`: its shape, its side, its row) and each clear (`lines 1: score 55`).
 
-Sizes: 8.1 KB of the 16 KB IMEM (8324 bytes); 2.1 KB of the 4 KB DMEM (the field and what is shown: 1920 bytes), and 1 KB of stack.
+Sizes: 9.1 KB of the 16 KB IMEM (9344 bytes); 2.1 KB of the 4 KB DMEM (the field and what is shown: 1920 bytes), and 1 KB of stack.
 
 ## The sound
 
-Four short effects: two rising beeps at the start, a low click when a piece lands, a rising arpeggio when a column clears, a falling one when a life is lost. Each is a list of notes (`{hz, ms}`) in `tetris.c`.
+Four short effects: two rising beeps at the start, a low click when a piece lands, a rising arpeggio when a column clears, a falling one when a life is lost. Each is a list of notes (`{hz, ms}`) in `tetris.c`. Under them, while the game plays, a sevdalinka (a traditional love song of Bosnia and Herzegovina) loops, quieter. Each new game, its seed picks one of three from `songs[]`; a pause pauses it.
 
 How they are made, in software, in `sound_feed()`, and where each idea is explained:
 
@@ -84,7 +84,15 @@ How they are made, in software, in `sound_feed()`, and where each idea is explai
 | square wave | the phase's top bit, an "8-bit" sound | [15.soundbeeps](../15.soundbeeps) |
 | note length | counted in samples: the I2S rate is the clock | [14.I2S_master](../14.I2S_master) |
 | sample FIFO | filled only while it has room: the game never waits | [14.I2S_master](../14.I2S_master) |
-| envelope, mixing voices | none: one voice, full volume (a note's end can click) | [15.soundbeeps](../15.soundbeeps), [16.soundmath-minus](../16.soundmath-minus) |
+| a second voice | the melody has its own phase accumulator; a note is two bytes, a pitch and a length | [15.soundbeeps](../15.soundbeeps) |
+| mixing | the two voices added: effects at 3000, music at most 1200, so no clipping | [15.soundbeeps](../15.soundbeeps) |
+| envelope | music only: a note starts at 1200 and loses 1/64 every 128 samples, a pluck that ends softer; the effects have none | [15.soundbeeps](../15.soundbeeps), [16.soundmath-minus](../16.soundmath-minus) |
+
+The songs are the tunes alone (no accompaniment, no ornaments), at the printed tempo, from Franjo Kuhač, *Južno-slovjenske narodne popievke*, vol. I, Zagreb, 1878 ([scan](https://archive.org/details/juzno_slovjenske_narodne_popievke_1_knjiga_1878-fr_s_kuhac)):
+
+- no. 141, *Što ću, majko?*, from Sarajevo, page 111;
+- no. 255, *Rosna livada*, from Trebinje, page 206;
+- no. 361, *Najveća žalost* (*Svi dilberi, mog dilbera nema*), from Sarajevo, page 291.
 
 Later sound labs make the same in hardware, and richer: sines by CORDIC, subtractive ([16](../16.soundmath-minus)) and additive ([17](../17.soundmath-plus)) synthesis, FM ([19.soundblaster](../19.soundblaster)).
 
@@ -98,7 +106,7 @@ Later sound labs make the same in hardware, and richer: sines by CORDIC, subtrac
 | faster every 50 steps of the fall | faster every 50 pieces | a steadier climb |
 | one move per tick | moves at once; a drop; repeat after a delay | quicker to play |
 | the Basys3's 5 buttons | the gamepad, the console, S1 and S2 | eduSOC's inputs |
-| no sound | I2S beeps | eduSOC has a speaker |
+| no sound | I2S beeps and a melody | eduSOC has a speaker |
 
 ## Simulate it
 
@@ -115,7 +123,7 @@ The bench (`check_tetris` in [`tb_soc.sv`](../../4.sim/2.soc-rtl/tb_soc.sv)) pla
 - piece 1 falls: 5 steps toward the wall move it 5 columns;
 - the pieces stack: 14 landed and piece 15, 60 blocks on the screen, the middle wall whole;
 - piece 15 clears column 18: `lines 1: score 55`; 38 blocks left (42 with piece 16), moved to the wall;
-- the sound of the clear at the amplifier.
+- the sound of the clear at the amplifier, the music mixed under it.
 
 The LCD frames at the pins: the title, and the field after the clear (the status line on top, the controls below).
 
@@ -132,14 +140,14 @@ On HDMI, decoded at the TMDS pins: piece 1 after its 5 steps, blocks of 32 x 32 
 
 ## Results
 
-WSL2 Ubuntu 26.04, Verilator 5.055, Gowin EDA 1.9.12.04, 2026-12-07:
+WSL2 Ubuntu 26.04, Verilator 5.055, Gowin EDA 1.9.12.04, 2026-12-08 (with the music):
 
 | Check | Result |
 |---|---|
 | `make soc-tetris`, LCD: the whole game above, 0.49 s of the board's time | PASS |
 | `make soc-tetris`, HDMI: the title, piece 1 and its fall | PASS |
 | the same with `CPU=native` (VProc), LCD and HDMI | PASS |
-| Gowin, HDMI and LCD, with `tetris` as IMEM's image | timing met; LUT, FF, BSRAM and Fmax the same as with `main.c` ([`5.build`](../../5.build/README.md#bitstream)): the firmware changes only IMEM's contents |
+| Gowin, HDMI and LCD, with `tetris` as IMEM's image (2026-12-07, before the music) | timing met; LUT, FF, BSRAM and Fmax the same as with `main.c` ([`5.build`](../../5.build/README.md#bitstream)): the firmware changes only IMEM's contents |
 | `run-lint.sh`, `run-format.sh --check`, `reuse lint` | clean |
 
 Not yet played on the board.
@@ -150,6 +158,7 @@ Not yet played on the board.
 2. Make the pieces fall faster, or give more points for a column at a higher level.
 3. Add a hold piece: a key that swaps the piece with one kept aside.
 4. Two players: one steers the pieces from the left, the other those from the right.
+5. Add a song: a `tone_t` table transcribed from a public-domain print (Kuhač's volumes hold many more from Bosnia and Herzegovina), and a line in `songs[]`.
 
 ## Next
 

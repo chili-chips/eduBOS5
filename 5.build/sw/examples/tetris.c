@@ -23,14 +23,16 @@
 //   - a new frame (csr.video.frame): draw the blocks that changed, while
 //     the screen is in its vertical blank; then the frame's game step
 //   - the inputs: the console, the buttons, the DS2 gamepad
-//   - the sound: samples into the I2S FIFO while it has room
+//   - the sound: samples into the I2S FIFO while it has room: the effects,
+//     and a traditional melody under them, picked by each game's seed
 //
 // Controls:
 //   gamepad   D-pad up/down: move; toward the wall: one step; CROSS or
 //             CIRCLE: rotate; SQUARE or TRIANGLE: drop; START: start, pause
 //   console   w s (or the arrows): move; a d: toward the wall; r or x:
 //             rotate; space: drop; Enter or p: start, pause; 0: the next
-//             game with the fixed seed (the same pieces every time)
+//             game with the fixed seed (the same pieces every time);
+//             m: the music off or on
 //   buttons   S1: up, S2: down, both together: rotate; the action comes when
 //             they are released. Any of them starts a game
 //
@@ -121,7 +123,7 @@ static int fall_frames(void) {
 }
 
 //--------------------------------------------------------
-// the sound: a few notes, played while the game goes on
+// the sound: a few notes for each effect, and the music under them
 //--------------------------------------------------------
 #define VOLUME 3000
 
@@ -143,30 +145,153 @@ static void sound_play(const note_t *n) {
   snd_left = 0;
 }
 
-// samples into the FIFO while it has room
+// The music: a traditional love song (sevdalinka) of Bosnia and Herzegovina,
+// looped while the game plays, in a voice of its own, quieter than the
+// effects. A tone is a pitch (a semitone, from the table) and a length in
+// sixteenths: two bytes. The tunes alone, as Franjo Kuhač printed them in
+// "Južno-slovjenske narodne popievke", vol. I, Zagreb, 1878
+// (archive.org/details/juzno_slovjenske_narodne_popievke_1_knjiga_1878-fr_s_kuhac),
+// at his metronome marks; ornaments (grace notes, mordents) left out.
+#define MUSIC_VOLUME 1200  // a note's start; with an effect at most 4200: no clipping
+#define DECAY_EVERY  128   // samples (2.7 ms): a note loses 1/64 of its level
+
+enum { REST, C4, CS4, D4, DS4, E4, F4, FS4, G4, GS4, A4, AS4, B4, C5, CS5, D5, DS5, E5 };
+static const uint16_t tone_hz[] = {0,   262, 277, 294, 311, 330, 349, 370, 392,
+                                   415, 440, 466, 494, 523, 554, 587, 622, 659};
+
+typedef struct {
+  uint8_t pitch;  // REST, C4 .. E5
+  uint8_t len;    // sixteenths
+} tone_t;
+
+// No. 141, "Što ću, majko?", from Sarajevo, page 111. Allegretto, a
+// quarter at 92; bars of 5/4 and 4/4 (bar 2 as printed: 7 eighths); a bar a
+// line (bars 1 and 3: two lines)
+static const tone_t sto_cu_majko[] = {
+    {E4, 4}, {E4, 2}, {A4, 2}, {A4, 1}, {G4, 1}, {F4, 2},
+    {E4, 2}, {G4, 1}, {F4, 1}, {E4, 2}, {E4, 2},
+    {E4, 2}, {A4, 2}, {G4, 1}, {F4, 1}, {D4, 2}, {E4, 2}, {E4, 2}, {REST, 2},
+    {E4, 4}, {E4, 2}, {A4, 2}, {A4, 1}, {G4, 1}, {F4, 2},
+    {E4, 2}, {G4, 1}, {F4, 1}, {E4, 2}, {E4, 2},
+    {E4, 2}, {A4, 2}, {G4, 1}, {F4, 1}, {D4, 2}, {E4, 4}, {E4, 2}, {REST, 2},
+};
+
+// No. 255, "Rosna livada", from Trebinje, page 206. Andante, a quarter at
+// 69; 2/4, four sharps; a bar a line
+static const tone_t rosna_livada[] = {
+    {FS4, 2}, {B4, 2},  {B4, 2},  {A4, 1},  {GS4, 1},
+    {A4, 2},  {A4, 1},  {B4, 1},  {A4, 1},  {GS4, 1}, {FS4, 2},
+    {FS4, 2}, {B4, 2},  {B4, 2},  {FS4, 1}, {GS4, 1},
+    {A4, 6},  {GS4, 2},
+    {FS4, 2}, {B4, 2},  {B4, 2},  {A4, 1},  {GS4, 1},
+    {A4, 2},  {A4, 1},  {DS5, 1}, {A4, 1},  {GS4, 1}, {FS4, 2},
+    {A4, 3},  {GS4, 1}, {GS4, 2}, {FS4, 1}, {E4, 1},
+    {FS4, 4}, {E4, 2},  {E4, 2},
+    {FS4, 8},
+};
+
+// No. 361, "Najveća žalost" ("Svi dilberi, mog dilbera nema"), from
+// Sarajevo, page 291 (its words from Vuk Karadžić's collection). Allegretto,
+// a quarter at 92; 2/4 (bar 7: 3/4); bars 1-4 repeated, as printed; a bar a
+// line
+static const tone_t svi_dilberi[] = {
+    {C5, 3}, {C5, 1}, {C5, 2}, {A4, 2},
+    {G4, 6}, {C5, 2},
+    {G4, 3}, {G4, 1}, {G4, 2}, {F4, 1}, {E4, 1},
+    {G4, 4}, {F4, 1}, {E4, 1}, {D4, 2},
+    {C5, 3}, {C5, 1}, {C5, 2}, {A4, 2},
+    {G4, 6}, {C5, 2},
+    {G4, 3}, {G4, 1}, {G4, 2}, {F4, 1}, {E4, 1},
+    {G4, 4}, {F4, 1}, {E4, 1}, {D4, 2},
+    {D4, 3}, {D4, 1}, {D4, 2}, {C5, 2},
+    {C5, 4}, {B4, 1}, {A4, 1}, {G4, 2},
+    {G4, 2}, {G4, 2}, {G4, 6}, {G4, 2},
+    {E4, 3}, {E4, 1}, {E4, 2}, {D4, 2},
+    {D4, 4}, {D4, 2}, {REST, 2},
+};
+
+typedef struct {
+  const char   *name;
+  const tone_t *tone;
+  uint32_t      n;
+  uint32_t      ms16;  // a sixteenth in ms: 15000 / the metronome mark (92: 163, 69: 217)
+} song_t;
+
+static const song_t songs[] = {
+    {"Sto cu, majko?", sto_cu_majko, sizeof(sto_cu_majko) / sizeof(tone_t), 163},
+    {"Rosna livada", rosna_livada, sizeof(rosna_livada) / sizeof(tone_t), 217},
+    {"Svi dilberi (Najveca zalost)", svi_dilberi, sizeof(svi_dilberi) / sizeof(tone_t), 163},
+};
+#define SONGS (sizeof(songs) / sizeof(songs[0]))
+
+static const song_t *mus;  // this game's song; 0: none
+static uint32_t      mus_i, mus_left, mus_step, mus_phase, mus_level, mus_tick;
+static int           mus_off;  // the m key: the music muted
+
+static void music_start(const song_t *s) {
+  mus      = s;
+  mus_i    = 0;
+  mus_left = 0;
+}
+
+// the music's next sample: a square wave whose level decays from the start
+// of each note, a pluck: a note ends softer (a sixteenth at about 500, a
+// longer one down to 63) and a repeated one is heard again
+static int32_t music_sample(void) {
+  if (mus_left == 0) {
+    const tone_t *t = &mus->tone[mus_i];
+    mus_i           = (mus_i + 1 < mus->n) ? mus_i + 1 : 0;
+    mus_left        = snd_rate * (mus->ms16 * t->len) / 1000u;
+    mus_step        = (((uint32_t)tone_hz[t->pitch] << 16) + snd_rate / 2) / snd_rate;
+    mus_phase       = 0;
+    mus_level       = t->pitch ? MUSIC_VOLUME : 0;
+    mus_tick        = 0;
+  }
+  int32_t s = (mus_phase & 0x8000u) ? -(int32_t)mus_level : (int32_t)mus_level;
+  mus_phase += mus_step;
+  if (++mus_tick == DECAY_EVERY) {
+    mus_tick = 0;
+    mus_level -= mus_level >> 6;
+  }
+  mus_left--;
+  return s;
+}
+
+// samples into the FIFO while it has room: the effect's voice plus the
+// music's while the game plays (paused, the music waits where it is)
 static void sound_feed(void) {
-  while (snd_note) {
-    if (snd_left == 0) {
+  int music = mus && !mus_off && snd_rate && (state == S_PLAY || state == S_FLASH);
+  for (;;) {
+    if (snd_note && snd_left == 0) {
       if (snd_note->ms == 0) {
         snd_note = 0;
-        return;
       }
-      snd_left  = snd_rate * snd_note->ms / 1000u;
-      snd_step  = ((uint32_t)snd_note->hz << 16) / snd_rate;
-      snd_phase = 0;
+      else {
+        snd_left  = snd_rate * snd_note->ms / 1000u;
+        snd_step  = ((uint32_t)snd_note->hz << 16) / snd_rate;
+        snd_phase = 0;
+      }
+    }
+    if (!snd_note && !music) {
+      return;
     }
     if (CSR(csr.i2s.status) & CSR__I2S__STATUS__FULL_bm) {
       return;
     }
-    int16_t s = 0;
-    if (snd_note->hz) {
-      s = (snd_phase & 0x8000u) ? -VOLUME : VOLUME;
+    int32_t s = 0;
+    if (snd_note) {
+      if (snd_note->hz) {
+        s = (snd_phase & 0x8000u) ? -VOLUME : VOLUME;
+      }
+      snd_phase += snd_step;
+      if (--snd_left == 0) {
+        snd_note++;
+      }
+    }
+    if (music) {
+      s += music_sample();
     }
     CSR(csr.i2s.data) = ((uint32_t)(uint16_t)s << 16) | (uint16_t)s;
-    snd_phase += snd_step;
-    if (--snd_left == 0) {
-      snd_note++;
-    }
   }
 }
 
@@ -328,7 +453,7 @@ static void draw_status(void) {
 static void draw_help(void) {
   static const char *const help[3] = {
       "Pad: D-pad move, X/O rotate, []/^ drop, START.  Buttons: S1 up, S2 down, both rotate",
-      "Console: w s a d or the arrows, r rotate, space drop, Enter start/pause, 0 fixed seed",
+      "Console: w s a d or arrows, r rotate, space drop, Enter start/pause, 0 fixed seed, m music",
       "Pieces come from both sides and fall to the middle wall. Fill a column to clear it."};
   if (help_row == 0) {
     return;
@@ -496,6 +621,12 @@ static void game_start(void) {
   uart_puts(", seed ");
   uart_puthex(rng);
   uart_puts("\n");
+  // the song: picked by the seed, before any piece is drawn from it, so
+  // the pieces stay the same (and the fixed seed's song too)
+  music_start(&songs[rng % SONGS]);
+  uart_puts("tetris: music: ");
+  uart_puts(mus->name);
+  uart_puts(mus_off ? " (off, m: on)\n" : "\n");
   seed_fixed = 0;
   score      = 0;
   lines      = 0;
@@ -609,12 +740,17 @@ static void fall(void) {
 //--------------------------------------------------------
 // the inputs: each becomes an action
 //--------------------------------------------------------
-enum { A_NONE, A_UP, A_DOWN, A_LEFT, A_RIGHT, A_ROT, A_DROP, A_START, A_SEED };
+enum { A_NONE, A_UP, A_DOWN, A_LEFT, A_RIGHT, A_ROT, A_DROP, A_START, A_SEED, A_MUSIC };
 
 static void act(int a) {
   if (a == A_SEED) {
     seed_fixed = 1;
     uart_puts("tetris: the next game with the fixed seed\n");
+    return;
+  }
+  if (a == A_MUSIC) {
+    mus_off = !mus_off;
+    uart_puts(mus_off ? "tetris: music off\n" : "tetris: music on\n");
     return;
   }
   if (a == A_START) {
@@ -701,6 +837,7 @@ static void console_poll(void) {
         case '\n':
         case 'p': a = A_START; break;
         case '0': a = A_SEED; break;
+        case 'm': a = A_MUSIC; break;
         default: break;
       }
     }

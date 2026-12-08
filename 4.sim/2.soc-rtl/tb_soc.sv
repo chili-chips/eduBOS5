@@ -1139,7 +1139,7 @@ module tb_soc #(
     string cfg = (VIDEO_OUT != 0) ? "160x45 cells, HDMI, blocks of 4x2 cells" :
                                     "100x30 cells, LCD, blocks of 2x1 cells";
     bit    lcd = (VIDEO_OUT == 0);
-    int    xr, amp0, loud;
+    int    xr, amp0, loud, mixed, over;
     string s;
 
     wait_for("tetris: press START", 30);
@@ -1163,6 +1163,7 @@ module tb_soc #(
     end
     wait_for(T_SPAWN[0], 30);
     check_says("tetris: game 1, seed 2026edb5");
+    check_says("tetris: music: Svi dilberi (Najveca zalost)");
 
     // piece 1, from the right: moved, then 5 steps toward the wall, then the drop
     check_says({"piece 1: ", T_SPAWN[0]});
@@ -1231,14 +1232,26 @@ module tb_soc #(
     check(s == "0000000000000000003", {"tetris: row 1 after the clear: ", s});
     t_png(1'b1);
 
-    // the line's sound: the amplifier got the notes
-    loud = 0;
+    // the line's sound: the amplifier got the notes. An effect is +-3000,
+    // the music added to it at most +-1200: above 1500 is an effect's
+    // sample, and the music moves it off +-3000, never past 4200
+    loud  = 0;
+    mixed = 0;
+    over  = 0;
     for (int i = amp0; i < u_amp.left.size(); i++) begin
-      if (u_amp.left[i] == 3000 || u_amp.left[i] == -3000) begin
+      if (u_amp.left[i] > 1500 || u_amp.left[i] < -1500) begin
         loud++;
+        if (u_amp.left[i] != 3000 && u_amp.left[i] != -3000) begin
+          mixed++;
+        end
+        if (u_amp.left[i] > 4200 || u_amp.left[i] < -4200) begin
+          over++;
+        end
       end
     end
     check(loud > 3000, $sformatf("tetris: %0d samples of sound since piece 15", loud));
+    check(mixed > loud / 2 && over == 0,
+          $sformatf("tetris: the music under it: %0d of them mixed, %0d over 4200", mixed, over));
     if (PNG_FRAMES > 0) begin
       check(png_frames >= 2, $sformatf("tetris: %0d frame(s) to PNG files", png_frames));
     end
