@@ -366,6 +366,10 @@ Posts, newest first:
 </div>
 
 <div align="center">
+  <a href="https://github.com/wyvernSemi"><img width="14%" alt="wyvernSemi logo: VProc and the rv32 ISS" src="0.doc/artwork/wyvernSemi-logo-rounded.png"></a>
+</div>
+
+<div align="center">
   <img width="60%" alt="Sebilj, the wooden fountain on Baščaršija square in Sarajevo, with pigeons" src="0.doc/images/Sarajevo-Sebilj.png">
 </div>
 
