@@ -45,7 +45,7 @@ make soc-sound    # APPS=melody WAV=1 MELODY_MS=700 bash run-soc.sh
 - **Any program:** `PNG` and `WAV` work with every program, alone or together, e.g. `APPS=tetris PNG=4 WAV=1 bash run-soc.sh`. `CPU=native` runs the firmware on the PC instead of eduBOS5, at the same pins; it saves little when the video dominates the run time. The script prints the work folder at the end and keeps it when it made PNG or WAV files.
 - **Listen and look on Windows:** WSL usually has no sound device, so `PLAY=1` may stay silent. Open the files from Windows instead: `\\wsl.localhost\Ubuntu<work folder>\wav\tetris.wav`, and the PNGs next to it.
 - **Time:** every pixel is simulated. An HDMI frame (720p) is much slower than an LCD one (800x480): the TetriSaraj bench's HDMI part (the title and one piece) takes about 14 min.
-- **Reuse:** the HDMI labs ([`02.HDMI123`](../../1.labs/02.HDMI123), [`03.fake-frame-buffer`](../../1.labs/03.fake-frame-buffer)) and the sound labs need only their pins: `tmds_rx` and `video_png`, or `i2s_wav`, plus the `.cpp` file in their Verilator build (`-LDFLAGS -lz` for the PNG).
+- **Reuse:** in your own design and bench, also in the HDMI and sound labs: [Use the models in your own project](../0.models/README.md).
 
 -----------
 #### End-of-Document

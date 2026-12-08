@@ -42,7 +42,7 @@ module i2s_wav #(
   bit          started = 1'b0;  // a whole slot seen
 
   initial begin
-    string file = FILE;
+    automatic string file = FILE;
     void'($value$plusargs("WAV=%s", file));
     samples = 0;
     h       = i2s_wav_open(file, int'(PLAY || $test$plusargs("WAV_PLAY")));

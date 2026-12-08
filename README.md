@@ -161,6 +161,8 @@ make sanity                 # after every change: benches (short), eduSOC, RTC, 
 make regression             # before a push: everything, SEED=off and 2 random seeds, riscv-formal; ~1 h
 ```
 
+Your own design can use the same models (screen, speaker, devices) and VProc: [Use the models in your own project](4.sim/0.models/README.md).
+
 Verilator starts the registers at random values (`SEED`, printed; `SEED=off`: 0), so a missing reset shows. JanusHDL runs 4-state with `--xprop merge`: an `if` or `case` on X runs every branch and merges the results; and with `--strict`: code IEEE 1800 forbids is an error (`4.sim/jhdl-flags.sh`). Logs and work folders are printed at the end of each run.
 
 The eduSOC bench takes three CPUs, swapped by one file ([`soc_cpu.VPROC.sv`](4.sim/4.soc-vproc/soc_cpu.VPROC.sv) for the RTL's `soc_cpu.sv`); the SoC around it stays RTL, and every check stays the same:

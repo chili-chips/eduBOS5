@@ -1,0 +1,111 @@
+[Back to **README**](../../README.md)
+
+# 4.sim/0.models: use the models in your own project
+
+The eduSOC bench ([`tb_soc.sv`](../2.soc-rtl/tb_soc.sv)) sees and hears the board through these models: the screen as PNG files, the speaker as a `.wav` file, every device on the board. They work at the pins, so any Verilog or SystemVerilog design can use them: copy the files you need, add them to your bench and your build.
+
+## Quick start
+
+A design of its own ([`example/`](example)): colour bars with syncs ([`pattern_gen.sv`](example/pattern_gen.sv)) and a square wave on I2S ([`tone_i2s.sv`](example/tone_i2s.sv)). Its bench ([`tb_example.sv`](example/tb_example.sv)) puts `video_png` and `i2s_wav` at the pins.
+
+```sh
+cd 4.sim/0.models/example
+bash run-example.sh                  # Verilator and JanusHDL, each on PATH; a few seconds
+SIMS=verilator bash run-example.sh   # one simulator
+```
+
+It writes `work/<simulator>/bars_0001.png`, `bars_0002.png` (80x54: the 64x48 picture and the blanking) and `tone.wav` (781 Hz, 50 ms), then checks them: the size, the eight bars, a porch, the syncs, the pitch ([`wav_notes.py`](wav_notes.py)). Needs `python3`, `g++`, `make` and zlib's headers (`zlib1g-dev`).
+
+By hand, as [`run-example.sh`](example/run-example.sh) does it:
+
+```sh
+cd 4.sim/0.models/example
+mkdir -p work/hand && cd work/hand   # the build and the files
+E=../.. M=../../..                   # the example, the models
+verilator --binary -j 0 --timescale 1ns/1ps -Wno-lint -Wno-style --top-module tb_example \
+  $E/pattern_gen.sv $E/tone_i2s.sv $E/tb_example.sv $M/video_png.sv $M/i2s_wav.sv \
+  $M/video_png.cpp $M/i2s_wav.cpp -LDFLAGS -lz
+./obj_dir/Vtb_example                # +WAV=<file>: the .wav file elsewhere
+```
+
+## Screen and speaker
+
+| Model | What | Ports, parameters | Gives |
+|---|---|---|---|
+| [`video_png.sv`](video_png.sv) + [`.cpp`](video_png.cpp) | a monitor: pixels in, one PNG a frame | `en clk de hs vs rgb[23:0]` in, `frames` out (every frame seen, also past `FRAMES`); `NAME DIR FRAMES OVERSCAN WINDOW` | `<DIR>/<NAME>_0001.png`, ...; the timing printed once: `64x48, line 64+4+8+4=80, ...` |
+| [`tmds_rx.sv`](tmds_rx.sv) | a DVI/HDMI receiver: the TMDS pins back to pixels | `clk_p dat_p[2:0]` in (the + sides), `pix_clk de hs vs rgb locked` out; `LOCK_SYMBOLS` | pixels for `video_png` |
+| [`i2s_wav.sv`](i2s_wav.sv) + [`.cpp`](i2s_wav.cpp) | a speaker: I2S in, a `.wav` file out | `bclk lrclk din en` in, `samples` out; `FILE PLAY` | 16-bit PCM, the rate measured from LRCLK, mono if both channels match; written at `$finish` |
+| [`wav_notes.py`](wav_notes.py) | a pitch check | `wav_notes.py <file.wav> <file.c>` | each note against a `{Hz, ms}` table in the C file; exit 1 off by more than 5 cents |
+
+- **Any timing:** `video_png` learns the frame from `de` and the syncs, of either polarity. A frame starts at the first picture line after a vertical sync; its file is written when the next one starts, so `FRAMES` files take `FRAMES` + 1 vertical syncs.
+- **Overscan:** `OVERSCAN=1` (default) shows the whole raster: the porches dark grey, the horizontal sync blue, the vertical sync magenta. `0`: the picture only.
+- **HDMI:** `tmds_rx` in front of `video_png` (the SoC bench's `g_hdmi_rx`). It samples ten times a pixel: the time precision must resolve a tenth of a bit (`--timescale 1ns/10ps` at 720p). DVI only: an HDMI data island would show as pixels.
+- **I2S:** LRCLK low the left word, high the right; MSB first, a BCLK after the LRCLK edge; taken on BCLK's rising edge; 16 to 32-bit slots, the first 16 bits are the sample. `+WAV=<file>` overrides `FILE`; `PLAY=1` or `+WAV_PLAY` plays it with `aplay`, if there is one.
+- **Live window:** build `video_png.cpp` with SDL2 (`-CFLAGS -DVIDEO_PNG_SDL2 -LDFLAGS "-lz -lSDL2"`, `libsdl2-dev`) and set `WINDOW=1`. Untested here: no SDL2 on the build PC.
+
+## Devices
+
+Behavioural models at the pins. The bench reads their counters and queues by hierarchical name (`u_flash.bad_writes`) or sets their fields (`u_pad.buttons`).
+
+| Model | What | Ports, parameters | The bench reads or sets |
+|---|---|---|---|
+| [`sdram_model.sv`](sdram_model.sv) | SDR SDRAM, 8 MB x 32: ACTIVATE, READ, WRITE, DQM, CAS latency; timing not checked | `clk cke cs_n ras_n cas_n we_n ba addr dqm dq`; `CL` | `mem[]` |
+| [`spi_flash_model.sv`](spi_flash_model.sv) | SPI NOR flash, mode 0: JEDEC ID, read, write enable, status, 4 KB erase, page program | `sck cs_n mosi miso`; `PROTECT_END BUSY_US` | `mem[]`, `bad_writes` (below `PROTECT_END`), `erases`, `programs` |
+| [`sd_card_model.sv`](sd_card_model.sv) | microSD (SDHC), SPI mode and the 4-bit SD bus, CRCs checked; a tiny FAT16 or FAT32 volume | `clk cmd dat[3:0]` (SPI mode: CS `dat[3]`, MOSI `cmd`, MISO `dat[0]`); `FAT32 DATA_SIZE` | `bad_cmds`, `blocks_read` |
+| [`edid_model.sv`](edid_model.sv) | a monitor's EDID: I2C EEPROM at 0x50; checks the master's I2C timing (100 or 400 kHz) | `scl sda en`; `ADDR KHZ` | `mem[]` (fill it), `n_reads`, `bad_timing`, `first_bad` |
+| [`ws2812_rx.sv`](ws2812_rx.sv) | a WS2812 LED's input: pulse widths to colours, a latch on 50 us low | `din en` | `rgb[$]` (0xRRGGBB), `bad_bits`, `first_bad` |
+| [`i2s_rx.sv`](i2s_rx.sv) | an I2S amplifier's input (MAX98357A) | `bclk lrclk din pa_en` | `left[$]` |
+| [`ds2_model.sv`](ds2_model.sv) | a DS2 (PlayStation 2) gamepad: digital, analog, config mode | `clk att_n cmd dat` | `buttons` (active low), `rx ry lx ly`, `polls` |
+| [`bl616_hspi_model.sv`](bl616_hspi_model.sv) | the BL616's end of eduSOC's HSPI link: an SPI master | `sclk csn dir dat`; `HALF` | tasks `write(bytes)`, `read(n, bytes)` |
+| [`gw_jtag.sv`](gw_jtag.sv) | Gowin `GW_JTAG`: the JTAG TAP with user registers ER1, ER2 | Gowin's ports; `IDCODE` | the bench drives `tck_pad_i tms_pad_i tdi_pad_i`, reads `tdo_pad_o` |
+| [`gowin_prims.sv`](gowin_prims.sv) | Gowin `rPLL IOBUF OBUF CLKDIV ODDR OSER10 ELVDS_OBUF`: what eduSOC uses | Gowin's | (clocks, serial video) |
+
+`en`: the model ignores the pins until the design's reset has reached them. Every file's header says more.
+
+## Simulators
+
+| Model | Verilator 5.055 | JanusHDL 0.31 (`--strict`) | Icarus 14 (`-g2012`) |
+|---|---|---|---|
+| `video_png`, `i2s_wav` | runs (DPI-C) | runs (DPI-C, `--sv-lib`) | no: no DPI-C |
+| `tmds_rx` | runs | builds | after `sv2v` (still `-g2012`) |
+| `gw_jtag` | runs | builds | after `sv2v` (still `-g2012`) |
+| `sdram_model`, `edid_model`, `ds2_model` | runs | builds | builds |
+| `ws2812_rx`, `i2s_rx` | runs | builds | builds (not after `sv2v`) |
+| `spi_flash_model`, `bl616_hspi_model`, `gowin_prims` | runs | builds | no |
+| `sd_card_model` | runs | no: `.len()` of a string parameter | no |
+
+**runs**: a bench here runs it. **builds**: it elaborates alone, no bench here runs it. Verilator needs `--timing` (`--binary` has it): the models wait on delays and events.
+
+JanusHDL takes the C side as a library (the repo's benches add `--xprop merge`):
+
+```sh
+cd 4.sim/0.models/example
+mkdir -p work/hand-jhdl && cd work/hand-jhdl
+E=../.. M=../../..
+g++ -shared -fPIC $M/video_png.cpp $M/i2s_wav.cpp -lz -o libmodels.so
+jhdl --top tb_example --timescale 1ns/1ps --strict --sv-lib ./libmodels.so $E/*.sv $M/video_png.sv $M/i2s_wav.sv
+```
+
+## VProc and the ISS in your CPU's place
+
+eduSOC can run its firmware without the CPU's RTL: [VProc](https://github.com/wyvernSemi/vproc) turns each load and store into a bus cycle, from C code compiled for the PC (native) or from the [rv32 ISS](https://github.com/wyvernSemi/rv32) running the RISC-V binary. The rest of the SoC stays RTL. Depth: [`4.soc-vproc`](../4.soc-vproc/README.md). What your SoC needs:
+
+| Step | Files | Notes |
+|---|---|---|
+| 1. patch a copy | [`wyvernsemi/`](wyvernsemi) | `patch -p1 -d vproc -i ../vproc-coroutine.patch`, `patch -p1 -d vproc -i ../vproc-hdl.patch`, `patch -p0 -d rv32/src -i ../../rv32-fixes.patch` (in the copy's folder) |
+| 2. VProc's HDL | [`vproc/f_VProc.sv`](wyvernsemi/vproc/f_VProc.sv) (module `VProc`; it includes `f_VProc.v`) | `+define+VPROC_BYTE_ENABLE`, `-I<vproc>` |
+| 3. a wrapper in your CPU's place | copy [`soc_cpu.VPROC.sv`](../4.soc-vproc/soc_cpu.VPROC.sv) | your CPU's module name and ports; `Addr DataOut WE BE RD` to your bus, `WRAck RDAck DataIn` back; `Interrupt[3]` your CPU's reset (`INT_WIDTH` 4; `iss/` and `native/` expect it). Swap it into your file list. eduSOC's own parts (`soc_pkg`, `soc_if`, `imem`, the `+APP` and IMEM-copy DPI calls) become yours |
+| 4. C side, both | `vproc/code/VSched.c`, `VUser.c`, `mem_model/src/mem.c`, [`cosim_dpi.cpp`](../4.soc-vproc/cosim_dpi.cpp) (the wrapper's DPI calls) | `-DVPROC_SV -DVERILATOR` |
+| 5a. native | your firmware for the PC, as C++; `VUserMain0()` runs it | register accesses as `VWrite()`, `VRead()` (`VUser.h`); eduSOC: [`edusoc.h`](../../5.build/sw/edusoc.h) with `-DVPROC`, [`native/cosim_hal.cpp`](../4.soc-vproc/native/cosim_hal.cpp) with `-DCOSIM_APPS="APP(main)"`, the firmware's `main` renamed `fw_main_main` |
+| 5b. ISS | `rv32/src/*.cpp` (`-D_REENTRANT`), [`iss/*.cpp`](../4.soc-vproc/iss) (`-I rv32/src -I iss -DCFGFILENAME="<path>/vusermain.cfg"`) | options in [`vusermain.cfg`](../4.soc-vproc/vusermain.cfg): `-t <ELF>` the program, `-x`/`-X` the addresses that are bus cycles, `-V` the timing model, `-g` gdb |
+| 6. link | Verilator: `-CFLAGS "-std=c++20 -Wno-attributes" -LDFLAGS "-Wl,-E -Wl,--whole-archive <your libs> -Wl,--no-whole-archive librv32.a -ldl -lpthread"` | VProc finds `VUserMain0` at run time; `librv32.a` for the ISS only |
+
+[`cosim-build.sh`](../4.soc-vproc/cosim-build.sh) does steps 1, 4 to 6 for eduSOC, with every flag: the recipe to copy. Set up for Verilator here; VProc itself supports other simulators (its README).
+
+## Licence
+
+- The models, `wav_notes.py`, `example/`, `4.soc-vproc/`: BSD-3-Clause, © 2026 Chili.CHIPS (each file's SPDX header). Keep the headers.
+- [`wyvernsemi/`](wyvernsemi): VProc, mem_model and the rv32 ISS by [wyvernSemi](https://github.com/wyvernSemi), GPL-3.0-or-later (their `LICENSE` files, [`REUSE.toml`](../../REUSE.toml)); our `*.patch` files there too. A simulator binary linked with them falls under the GPL when you distribute it.
+
+-----------
+#### End-of-Document

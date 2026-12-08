@@ -4,7 +4,8 @@
 # SPDX-License-Identifier: BSD-3-Clause
 #
 # Regression, before a push (README.md, Simulation): the three core benches
-# in full, the eduSOC bench and the RTC block bench, in every simulator on
+# in full, the eduSOC bench, the RTC block bench and the models' example
+# (0.models/example), in every simulator on
 # PATH, with the registers at 0 (SEED=off)
 # and at SEEDS random seeds; the eduSOC bench once with VProc as the CPU
 # (native, ISS), the screen to PNG files and the melody to a .wav file,
@@ -58,6 +59,7 @@ for s in $seeds; do
   run halt.$s     env SEED=$s bash 1.core/run-halt.sh
   run soc.$s      env SEED=$s bash 2.soc-rtl/run-soc.sh
   run rtc.$s      env SEED=$s bash 3.blocks/run-rtc.sh
+  run models.$s   env SEED=$s bash 0.models/example/run-example.sh
 done
 
 run soc-native         env CPU=native bash 2.soc-rtl/run-soc.sh
