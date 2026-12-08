@@ -42,6 +42,9 @@ make soc-sound    # APPS=melody WAV=1 MELODY_MS=700 bash run-soc.sh
 - **Overscan:** the PNG shows the whole raster. The picture is at the top left; the porches are dark grey, the horizontal sync blue, the vertical sync magenta. `OVERSCAN=0`: the picture only.
 - **Live window:** build `video_png.cpp` with `-DVIDEO_PNG_SDL2` and SDL2, and set `video_png`'s `WINDOW` parameter. Not needed: the PNG files are the default, for CI. Untested here: no SDL2 on the build PC.
 - **The speaker:** [`i2s_wav.sv`](../0.models/i2s_wav.sv) takes the I2S pins and writes `wav/<program>.wav`: 16-bit PCM, the sample rate measured from LRCLK, mono when both channels are the same. `PLAY=1` plays it with `aplay`, if there is one. [`wav_notes.py`](../0.models/wav_notes.py) checks the melody: the pitch of each note against the table in `melody.c`.
+- **Any program:** `PNG` and `WAV` work with every program, alone or together, e.g. `APPS=tetris PNG=4 WAV=1 bash run-soc.sh`. `CPU=native` runs the firmware on the PC instead of eduBOS5, at the same pins; it saves little when the video dominates the run time. The script prints the work folder at the end and keeps it when it made PNG or WAV files.
+- **Listen and look on Windows:** WSL usually has no sound device, so `PLAY=1` may stay silent. Open the files from Windows instead: `\\wsl.localhost\Ubuntu<work folder>\wav\tetris.wav`, and the PNGs next to it.
+- **Time:** every pixel is simulated. An HDMI frame (720p) is much slower than an LCD one (800x480): the TetriSaraj bench's HDMI part (the title and one piece) takes about 14 min.
 - **Reuse:** the HDMI labs ([`02.HDMI123`](../../1.labs/02.HDMI123), [`03.fake-frame-buffer`](../../1.labs/03.fake-frame-buffer)) and the sound labs need only their pins: `tmds_rx` and `video_png`, or `i2s_wav`, plus the `.cpp` file in their Verilator build (`-LDFLAGS -lz` for the PNG).
 
 -----------
