@@ -33,12 +33,13 @@
 - **[Labs](#labs):** 22 of them, from LED blinkers and HDMI games to a CPU built step by step, its peripherals, sound synthesis, sprites and the TetriSaraj game, on the Sipeed Tang Nano 9K and 20K, with Gowin EDA and Verilator.
 
 <table align="center"><tr>
-<td width="60%"><img width="100%" alt="The ray-chasing game on an HDMI monitor: rings in yellow, two cyan bars" src="0.doc/images/HDMI-teaser.jpg"></td>
-<td width="40%"><video width="100%" controls muted src="https://github.com/user-attachments/assets/c8092e20-7229-4c54-b219-0ddff0bdf0af"></video></td>
+<td width="38%"><img width="100%" alt="The ray-chasing game on an HDMI monitor: rings in yellow, two cyan bars" src="0.doc/images/HDMI-teaser.jpg"></td>
+<td width="36%"><a href="4.sim/0.models/README.md"><img width="100%" alt="TetriSaraj in simulation, decoded at the HDMI pins: the whole 1650x750 raster, porches black, H sync blue, V sync magenta, markers X Y Z W at the measured timing" src="0.doc/images/TetriSaraj.sim-hdmi-raster.png"></a></td>
+<td width="26%"><video width="100%" controls muted src="https://github.com/user-attachments/assets/c8092e20-7229-4c54-b219-0ddff0bdf0af"></video></td>
 </tr></table>
 
 <div align="center">
-  <i>The ray-chasing game of the <a href="1.labs/02.HDMI123/README.md">HDMI labs</a>, straight from the FPGA to the monitor, without eduBOS5, just to warm up.</i>
+  <i>Left and right: the ray-chasing game of the <a href="1.labs/02.HDMI123/README.md">HDMI labs</a>, straight from the FPGA to the monitor, without eduBOS5, just to warm up. Middle: <a href="1.labs/08.TetriSaraj-Bare/README.md">TetriSaraj</a> on eduSOC in simulation, the whole raster as decoded at the HDMI pins, with its timing marked (<a href="4.sim/0.models/README.md">the models</a>).</i>
 </div>
 
 ### Ecosystem
