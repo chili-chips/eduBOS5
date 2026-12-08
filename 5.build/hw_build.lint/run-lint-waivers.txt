@@ -110,8 +110,8 @@ checkrtl ^2\.rtl/2\.eduBOS5/edubos5\.sv:[0-9]+: '([a-z0-9_]+\.)*dmem_addr \[[0-9
 # branch whose condition and value do not depend on them, so the X cannot stay
 checkrtl ^2\.rtl/2\.eduBOS5/edubos5\.sv:[0-9]+: '([a-z0-9_]+\.)*g_md\.(quo|rem) \[[0-9:]+\]' xctrl/unreset_self:
 # eduBOS5's RTL multiplier (g_mul17.g_mul_rtl, the DSP48E1's P register in
-# plain RTL), a false positive of the same kind, not on wireguard-fpga and not
-# reported yet: mul_p takes mul_m, mul_p + mul_m or mul_p >>> 17 + mul_m by
+# plain RTL), a false positive of the same kind (chipsalliance/uhdm2rtlil#1923):
+# mul_p takes mul_m, mul_p + mul_m or mul_p >>> 17 + mul_m by
 # mul_z_reg (reset) and loads on mul_ce (reset flops), no condition on mul_p
 # itself. The first product of each multiply (md_cnt 2, mul_z Z_ZERO) loads
 # mul_p from mul_m alone, so the X cannot stay
