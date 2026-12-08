@@ -8,6 +8,7 @@
 # PATH, with the registers at 0 (SEED=off)
 # and at SEEDS random seeds; the eduSOC bench once with VProc as the CPU
 # (native, ISS), the screen to PNG files and the melody to a .wav file,
+# TetriSaraj (a short game, LCD and HDMI),
 # and with FCAPZ=1 (the debugger at the JTAG pins);
 # the multicycle proofs (3-stage, also with
 # RF_SYNC_READ; the 2-stage must fail); riscv-formal with legal code on both
@@ -63,6 +64,7 @@ run soc-native         env CPU=native bash 2.soc-rtl/run-soc.sh
 run soc-iss            env CPU=iss bash 2.soc-rtl/run-soc.sh
 run soc-video          env APPS=video PNG=2 bash 2.soc-rtl/run-soc.sh
 run soc-sound          env APPS=melody WAV=1 MELODY_MS=700 bash 2.soc-rtl/run-soc.sh
+run soc-tetris         env APPS=tetris PNG=2 bash 2.soc-rtl/run-soc.sh
 run soc-fcapz          env APPS=fcapz bash 2.soc-rtl/run-soc.sh
 
 run mcp.3stg          bash $R/3.formal/run-mcp-formal.sh source 1

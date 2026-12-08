@@ -13,7 +13,7 @@
 #   lcd     the RGB LCD, microSD in SPI mode (FAT16), I2C at 100 kHz: every
 #           program
 #   sdbus   microSD on the 4-bit SD bus (FAT32): sdcard
-#   hdmi    HDMI 1280x720: video
+#   hdmi    HDMI 1280x720: video, tetris
 #   i2c400  I2C at 400 kHz (fast mode): edid
 #   fcapz   the LCD, FCAPZ=1 (the on-chip debug): fcapz, main.c with the
 #           bench as the debugger at the JTAG pins. Not in the default
@@ -24,7 +24,8 @@
 #        [PNG=<frames>] [WAV=1 [MELODY_MS=<ms>]] bash run-soc.sh
 #   SEED  the random start values of the registers (default: a random seed,
 #         printed); off: they start at 0
-#   APPS  the programs to run (default: all but fcapz)
+#   APPS  the programs to run (default: all but fcapz and tetris, the
+#         slow ones: make soc-fcapz, soc-tetris)
 #   CPU   rtl: eduBOS5 (default); native or iss: VProc in its place, the
 #         firmware for the PC or on the rv32 ISS (4.sim/4.soc-vproc)
 #   PNG   video: that many frames of the screen to PNG files, in the work
@@ -81,6 +82,8 @@ esac
 WAV=${WAV:-0}
 MELODY_MS=${MELODY_MS:-0}
 TIMEOUT_US=$((150000 + 1000 * MELODY_MS))
+# tetris plays a short game: about 0.5 s of the board's time
+case " $APPS " in *" tetris "*) TIMEOUT_US=$((TIMEOUT_US + 600000)) ;; esac
 WAV_ARGS=()
 if [ "$WAV" = 1 ]; then
   mkdir -p "$W/wav"
@@ -127,9 +130,10 @@ bench() {
   done
 }
 
-bench lcd "-GVIDEO_OUT=0 -GSD_BUS=0" main edid flash rainbow gamepad melody sdcard hspi video rtc
+bench lcd "-GVIDEO_OUT=0 -GSD_BUS=0" main edid flash rainbow gamepad melody sdcard hspi video rtc \
+  tetris
 bench sdbus "-GVIDEO_OUT=0 -GSD_BUS=1" sdcard
-bench hdmi "-GVIDEO_OUT=1 -GSD_BUS=0" video
+bench hdmi "-GVIDEO_OUT=1 -GSD_BUS=0" video tetris
 bench i2c400 "-GVIDEO_OUT=0 -GSD_BUS=0 -GI2C_KHZ=400" edid
 if [ "$CPU" = rtl ]; then
   bench fcapz "-GVIDEO_OUT=0 -GSD_BUS=0 -GFCAPZ=1" fcapz

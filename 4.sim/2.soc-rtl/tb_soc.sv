@@ -16,7 +16,7 @@
 //               register, the SDRAM, the video frame buffer, an unmapped
 //               page, a free CSR page, each with its checksum; an IMEM
 //               write (IMWR): the CPU restarts
-//   edid, flash, rainbow, gamepad, melody, sdcard, hspi, video, rtc: the
+//   edid, flash, rainbow, gamepad, melody, sdcard, hspi, video, rtc, tetris: the
 //            example 5.build/sw/examples/<name>.c, loaded from
 //            5.build/sw_build/<name>/imem.hex at time 0; its console and
 //            its device are checked (check_<name> below)
@@ -980,6 +980,271 @@ module tb_soc #(
   endtask
 
   //--------------------------------------------------------
+  // tetris: a short game with the fixed seed (5.build/sw/examples/tetris.c)
+  //--------------------------------------------------------
+  // The pieces the fixed seed gives, and the moves for each, planned so that
+  // piece 15 fills column 18: r rotate, w up, s down, then the drop. Piece 1
+  // is played on the gamepad and piece 2 on the buttons, the rest on the
+  // console. HDMI, several times slower to simulate, plays piece 1 on the
+  // console and stops after it falls. The checks read the screen from the
+  // frame buffer: a block is known by its fill colour, the background of its
+  // top left cell.
+  localparam int T_N = 15;
+  localparam string T_SPAWN[T_N+1] = '{
+      "O R y6", "O L y11", "S L y18", "J L y7", "O L y2", "S L y17", "J R y14", "I R y3",
+      "S L y12", "Z L y2", "S L y3", "S L y15", "I R y18", "L L y3", "Z L y18", "T L y16"};
+  localparam string T_MOVES[T_N] = '{
+      "rw", "wwwwwwwwwww", "rwwwwwwwwwwwwwww", "rs", "ssssssss", "rwwwwwwwwwwww", "", "", "rs",
+      "rssssssssssssssssss", "rssssssssssss", "rss", "", "rrrsss", "rs"};
+  // the screen's layout (tetris.c, main): cells a row, a block's cells, the
+  // field's first cell and first row shown
+  localparam int T_COLS = (VIDEO_OUT != 0) ? 160 : 100;
+  localparam int T_BW = (VIDEO_OUT != 0) ? 4 : 2, T_BH = (VIDEO_OUT != 0) ? 2 : 1;
+  localparam int T_COL0 = (VIDEO_OUT != 0) ? 0 : 10, T_ROW0 = (VIDEO_OUT != 0) ? 1 : 2;
+  localparam int T_YTOP = (VIDEO_OUT != 0) ? 1 : 0;
+
+  // the cells' colour bytes ({background, foreground}), as the fabric
+  // writes them into the frame buffer. A copy, not a look into the video
+  // RAM: a hierarchical read of that RAM makes the whole bench several
+  // times slower in Verilator
+  logic [7:0] t_colours[8192];
+
+  always @(posedge dut.bus_video.clk) begin
+    if (dut.bus_video.vld === 1'b1 && dut.bus_video.we[1] === 1'b1 &&
+        dut.bus_video.addr[16] === 1'b0) begin
+      t_colours[dut.bus_video.addr[14:2]] <= dut.bus_video.wdat[15:8];
+    end
+  end
+
+  // block (x, y) of the field on the screen: its ID (0 empty, 1-7 the
+  // pieces, 9 the wall, 15 a flashing column); -1 for another colour
+  function automatic int block_at(input int x, input int y);
+    int         i = (T_ROW0 + (y - T_YTOP) * T_BH) * T_COLS + T_COL0 + x * T_BW;
+    logic [3:0] bg = t_colours[i][7:4];
+    unique case (bg)
+      4'd0:  return 0;  // black
+      4'd10: return 1;  // light green: I
+      4'd9:  return 2;  // light blue: T
+      4'd12: return 3;  // light red: O
+      4'd14: return 4;  // yellow: Z
+      4'd5:  return 5;  // magenta: S
+      4'd13: return 6;  // light magenta: L
+      4'd6:  return 7;  // brown: J
+      4'd7:  return 9;  // light grey: the wall
+      4'd15: return 15;  // white: a full column
+      default: return -1;
+    endcase
+  endfunction
+
+  // the blocks of the pieces in the field (rows 1-22, not the wall)
+  function automatic int t_blocks();
+    int n = 0;
+    for (int y = 1; y <= 22; y++) begin
+      for (int x = 0; x < 40; x++) begin
+        int b = block_at(x, y);
+        if (x != 19 && x != 20 && b >= 1 && b <= 7) begin
+          n++;
+        end
+      end
+    end
+    return n;
+  endfunction
+
+  // the middle wall, whole
+  function automatic bit t_wall_ok();
+    for (int y = 1; y <= 22; y++) begin
+      if (block_at(19, y) != 9 || block_at(20, y) != 9) begin
+        return 1'b0;
+      end
+    end
+    return 1'b1;
+  endfunction
+
+  // the columns that hold blocks of the right half (21-39): the outermost
+  function automatic int t_right_edge();
+    for (int x = 39; x >= 21; x--) begin
+      for (int y = 1; y <= 22; y++) begin
+        int b = block_at(x, y);
+        if (b >= 1 && b <= 7) begin
+          return x;
+        end
+      end
+    end
+    return -1;
+  endfunction
+
+  // n frames: each has drawn in its blanking (csr.video.frame counts)
+  task automatic t_frames(input int n);
+    int f0 = dut.u_video.frame_cnt;
+    wait (dut.u_video.frame_cnt >= f0 + n);
+  endtask
+
+  // the next frame of the screen to a PNG file: the monitor on from one
+  // vertical blank to the next. It writes a frame out when the next one
+  // starts, so it stays on after the last one until then. The first time,
+  // it first sees a bit of a picture: it learns the sync polarities there
+  bit t_png_seen = 1'b0;
+
+  task automatic t_png(input bit last);
+    if (PNG_FRAMES == 0) begin
+      return;
+    end
+    if (!t_png_seen) begin
+      t_frames(1);
+      #4ms;
+      png_en = 1'b1;
+      #1ms;
+      png_en     = 1'b0;
+      t_png_seen = 1'b1;
+    end
+    t_frames(1);
+    png_en = 1'b1;
+    t_frames(1);
+    if (last) begin
+      fork
+        wait (png_frames >= PNG_FRAMES);
+        #40ms;
+      join_any
+      disable fork;
+    end
+    png_en = 1'b0;
+  endtask
+
+  task automatic t_keys(input string s);
+    for (int i = 0; i < s.len(); i++) begin
+      send(s[i]);
+    end
+  endtask
+
+  // a gamepad button (DS2 bit), held then released: each into the next
+  // frame and 5 ms on: the pad is polled every 4 ms in a frame's first 13 ms
+  task automatic t_pad(input logic [15:0] b);
+    u_pad.buttons = ~b;
+    t_frames(1);
+    #5ms;
+    u_pad.buttons = '1;
+    t_frames(1);
+    #5ms;
+  endtask
+
+  // the board's buttons: the action comes when they are released
+  task automatic t_btn(input logic [1:0] b);
+    btn = b;
+    #1ms;
+    btn = '0;
+    #1ms;
+  endtask
+
+  task automatic check_tetris();
+    string cfg = (VIDEO_OUT != 0) ? "160x45 cells, HDMI, blocks of 4x2 cells" :
+                                    "100x30 cells, LCD, blocks of 2x1 cells";
+    bit    lcd = (VIDEO_OUT == 0);
+    int    xr, amp0, loud;
+    string s;
+
+    wait_for("tetris: press START", 30);
+    check_says({"tetris: TetriSaraj, ", cfg});
+    t_frames(2);
+    // the title: TETRI in blue, SARAJ in orange, START in green
+    check(block_at(0, 4) == 2 && block_at(21, 4) == 7 && block_at(11, 13) == 1 &&
+          block_at(3, 4) == 0, "tetris: the title on the screen");
+    t_png(1'b0);
+
+    // a game with the fixed seed, started on the gamepad (on the console with HDMI)
+    t_keys("0");
+    wait_for("fixed seed", 5);
+    if (lcd) begin
+      u_pad.buttons = ~16'h0008;  // START, until the game starts
+      wait_for("tetris: game 1,", 60);
+      u_pad.buttons = '1;
+    end
+    else begin
+      send(8'h0d);  // Enter
+    end
+    wait_for(T_SPAWN[0], 30);
+    check_says("tetris: game 1, seed 2026edb5");
+
+    // piece 1, from the right: moved, then 5 steps toward the wall, then the drop
+    check_says({"piece 1: ", T_SPAWN[0]});
+    for (int i = 0; i < T_MOVES[0].len(); i++) begin
+      if (lcd) begin
+        t_pad(T_MOVES[0][i] == "r" ? 16'h4000 : 16'h0010);  // CROSS, UP
+      end
+      else begin
+        send(T_MOVES[0][i]);
+      end
+    end
+    t_frames(2);
+    xr = t_right_edge();
+    t_keys("aaaaa");
+    t_frames(2);
+    check(xr == 38 && t_right_edge() == 33 && t_blocks() == 4,
+          $sformatf("tetris: piece 1 falls 5 steps: its edge at column %0d, then %0d", xr,
+                    t_right_edge()));
+    if (!lcd) begin
+      // HDMI, several times slower to simulate: the layout is checked; the
+      // rest of the game runs on the LCD build
+      t_png(1'b1);
+      if (PNG_FRAMES > 0) begin
+        check(png_frames >= 2, $sformatf("tetris: %0d frame(s) to PNG files", png_frames));
+      end
+      return;
+    end
+    t_pad(16'h8000);  // SQUARE: the drop
+
+    // piece 2 on the buttons: S1 is up (the console drops it)
+    wait_for({"piece 2: ", T_SPAWN[1]}, 30);
+    check_says({"piece 2: ", T_SPAWN[1]});
+    for (int i = 0; i < T_MOVES[1].len(); i++) begin
+      t_btn(T_MOVES[1][i] == "w" ? 2'b01 : T_MOVES[1][i] == "s" ? 2'b10 : 2'b11);
+    end
+    t_keys(" ");
+
+    // the rest on the console
+    for (int k = 2; k < T_N; k++) begin
+      wait_for($sformatf("piece %0d: %s", k + 1, T_SPAWN[k]), 30);
+      check_says($sformatf("piece %0d: %s", k + 1, T_SPAWN[k]));
+      if (k == T_N - 1) begin
+        // the pieces stack: 14 of them and piece 15, 4 blocks each, none cleared
+        t_frames(2);
+        check(t_blocks() == 4 * T_N && t_wall_ok(),
+              $sformatf("tetris: %0d pieces stacked, piece %0d entered: %0d blocks (%0d)", T_N - 1,
+                        T_N, t_blocks(), 4 * T_N));
+        amp0 = u_amp.left.size();
+      end
+      t_keys({T_MOVES[k], " "});
+    end
+
+    // piece 15 fills column 18: it flashes, then clears; 15 pieces + 2 x 20
+    wait_for($sformatf("lines 1: score %0d", T_N + 40), 30);
+    check_says($sformatf("lines 1: score %0d", T_N + 40));
+    wait_for($sformatf("piece %0d: %s", T_N + 1, T_SPAWN[T_N]), 200);
+    check_says($sformatf("piece %0d: %s", T_N + 1, T_SPAWN[T_N]));
+    // 15 pieces less the 22 blocks of the column, and piece 16
+    t_frames(2);
+    check(t_blocks() == 4 * T_N - 22 + 4 && t_wall_ok(),
+          $sformatf("tetris: the column cleared: %0d blocks (%0d)", t_blocks(), 4 * T_N - 22 + 4));
+    s = "";
+    for (int x = 0; x < 19; x++) begin
+      s = {s, $sformatf("%0d", block_at(x, 1) < 0 ? 8 : block_at(x, 1) % 10)};
+    end
+    check(s == "0000000000000000003", {"tetris: row 1 after the clear: ", s});
+    t_png(1'b1);
+
+    // the line's sound: the amplifier got the notes
+    loud = 0;
+    for (int i = amp0; i < u_amp.left.size(); i++) begin
+      if (u_amp.left[i] == 3000 || u_amp.left[i] == -3000) begin
+        loud++;
+      end
+    end
+    check(loud > 3000, $sformatf("tetris: %0d samples of sound since piece 15", loud));
+    if (PNG_FRAMES > 0) begin
+      check(png_frames >= 2, $sformatf("tetris: %0d frame(s) to PNG files", png_frames));
+    end
+  endtask
+
+  //--------------------------------------------------------
   // fcapz: the PC's debugger at the JTAG pins (FCAPZ = 1)
   //--------------------------------------------------------
   // The host's side of fCAPZ, as its Python package does it: the GW_JTAG
@@ -1202,6 +1467,7 @@ module tb_soc #(
       "hspi":    check_hspi();
       "video":   check_video();
       "rtc":     check_rtc();
+      "tetris":  check_tetris();
       "fcapz":   check_fcapz();
       default:   check(0, {"no checks for APP=", app});
     endcase

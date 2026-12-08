@@ -13,6 +13,8 @@
 #                                   PNG files (FRAMES, default 2)
 #   make soc-fcapz                  FCAPZ=1: the bench as the debugger at the
 #                                   JTAG pins (fCAPZ's ELA and EIO)
+#   make soc-tetris                 the TetriSaraj game: a short scripted game,
+#                                   LCD and HDMI, two frames of each to PNG files
 #   make soc-sound                  the melody program: the speaker to a .wav
 #                                   file, its notes checked (MELODY_MS, default 700)
 #   make sanity                     after every change, a few minutes
@@ -28,14 +30,14 @@
 #          (Verilator) and the random stimulus; default a random one, printed
 #   SIMS   the simulators: "verilator janushdl icarus" (default: each on PATH; Verilator the primary)
 #   RISCV_FORMAL  a riscv-formal clone, for make regression
-#   APPS   the programs of make soc*: "main rtc ..." (default: all)
+#   APPS   the programs of make soc*: "main rtc ..." (default: all but fcapz and tetris)
 
 SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 export SEED SIMS RISCV_FORMAL APPS
 
-.PHONY: power-up muldiv halt sims soc soc-native soc-iss soc-video soc-sound soc-fcapz sanity \
-	regression waves rtc-waves clean
+.PHONY: power-up muldiv halt sims soc soc-native soc-iss soc-video soc-tetris soc-sound soc-fcapz \
+	sanity regression waves rtc-waves clean
 
 power-up:
 	bash 1.core/run-power-up.sh
@@ -60,6 +62,9 @@ soc-iss:
 FRAMES ?= 2
 soc-video:
 	APPS=video PNG=$(FRAMES) bash 2.soc-rtl/run-soc.sh
+
+soc-tetris:
+	APPS=tetris PNG=2 bash 2.soc-rtl/run-soc.sh
 
 soc-fcapz:
 	APPS=fcapz bash 2.soc-rtl/run-soc.sh

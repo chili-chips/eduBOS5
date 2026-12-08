@@ -66,6 +66,7 @@ The examples (`sw/examples`, `make load APP=<name>` into a running board), each 
 | `sdcard` | `sd`, `fat` | starts the card (SPI mode or the SD bus, the same calls), mounts FAT16 or FAT32, lists the root, prints `HELLO.TXT`, adds up `DATA.BIN` |
 | `hspi` | `hspi` | echoes each byte from the BL616, plus one (needs BL616 firmware: below) |
 | `video` | `video` | a title, the 16 colours, the tiles, a bouncing ball |
+| `tetris` | `video`, `gamepad`, `audio` | the TetriSaraj game ([lab 8](../1.labs/08.TetriSaraj-Bare/README.md)) |
 
 The BL616 link (`hspi`): the FPGA side is done and simulated against a model of the BL616 as master. The BL616's stock firmware (the board's USB debugger and UART) does not drive these lines; the link needs BL616 firmware of its own (Bouffalo SDK, SPI master on GPIO0-3: CSN, SCLK, DIR, DAT), not in this repo. GPIO2 (DIR) is the BL616's boot strap: the FPGA never drives it.
 

@@ -29,7 +29,7 @@
 - **Two pipelines:** 2-stage (2 clocks per instruction) or 3-stage, built for Fmax, with a multicycle constraint proven formally.
 - **Options by parameter:** RV32M in a fixed clock count, Zicntr counters, register file in LUT RAM or block RAM, stores that wait for the bus, halt/halted for a debugger, x0 by RAM init (FPGA) or mux (ASIC).
 - **Checked against the ISA:** riscv-formal passes every instruction and the consistency checks, on both pipelines.
-- **eduSOC:** eduBOS5 with memories, CSR and peripherals, on the [Sipeed Tang Nano 20K](https://wiki.sipeed.com/hardware/en/tang/tang-nano-20k/nano-20k.html) (Gowin GW2AR-18) at 108 MHz. CPU, IMEM, DMEM, SDRAM, UART (console, program loader, bus master for a PC), LEDs and buttons, RTC, and the peripherals of the board: I2C (the monitor's EDID), SPI flash, microSD (SPI mode or the 4-bit SD bus), WS2812, I2S audio, DS2 gamepad, the BL616 link, and video on HDMI 1280x720p60 or the 5" 800x480 RGB LCD. Each has a driver and an example program; simulated with device models, linted, built with Gowin EDA (both video outputs meet 108 MHz). Not yet tried on the board.
+- **eduSOC:** eduBOS5 with memories, CSR and peripherals, on the [Sipeed Tang Nano 20K](https://wiki.sipeed.com/hardware/en/tang/tang-nano-20k/nano-20k.html) (Gowin GW2AR-18) at 108 MHz. CPU, IMEM, DMEM, SDRAM, UART (console, program loader, bus master for a PC), LEDs and buttons, RTC, and the peripherals of the board: I2C (the monitor's EDID), SPI flash, microSD (SPI mode or the 4-bit SD bus), WS2812, I2S audio, DS2 gamepad, the BL616 link, and video on HDMI 1280x720p60 or the 5" 800x480 RGB LCD. Each has a driver and an example program; the [TetriSaraj game](1.labs/08.TetriSaraj-Bare/README.md) plays on it, bare metal. Simulated with device models, linted, built with Gowin EDA (both video outputs meet 108 MHz). Not yet tried on the board.
 - **[Labs](#labs):** 22 of them, from LED blinkers and HDMI games to a CPU built step by step, its peripherals, sound synthesis, sprites and the TetriSaraj game, on the Sipeed Tang Nano 9K and 20K, with Gowin EDA and Verilator.
 
 https://github.com/user-attachments/assets/c8092e20-7229-4c54-b219-0ddff0bdf0af
@@ -93,7 +93,7 @@ The labs, in order ([`1.labs`](1.labs)):
 | [5. debug-bringup](1.labs/05.debug-bringup/README.md) | seeing inside the running chip: fCAPZ logic analyzer and virtual I/O in eduSOC (simulated; the board part planned), bring-up order |
 | [6. CPU123](#cpu123) | the CPU, step by step (below) |
 | [7. UART](1.labs/07.UART/README.md) | planned: the serial port, one bit at a time, no clock wire |
-| [8. TetriSaraj-Bare](1.labs/08.TetriSaraj-Bare/README.md) | planned: the TetriSaraj game on eduSOC, bare metal |
+| [8. TetriSaraj-Bare](1.labs/08.TetriSaraj-Bare/README.md) | the TetriSaraj game on eduSOC, bare metal: a superloop, the field in screen cells, the gamepad, buttons and console, I2S beeps; simulated |
 | [9. TetriSaraj-RTOS](1.labs/09.TetriSaraj-RTOS/README.md) | planned: the same game on FreeRTOS |
 | [10. SPI_master](1.labs/10.SPI_master/README.md) | planned: SPI, to the SPI flash that holds the bitstream |
 | [11. I2C_master](1.labs/11.I2C_master/README.md) | planned: I2C, the monitor's EDID over the HDMI DDC lines |
@@ -380,7 +380,7 @@ Posts, newest first:
 - [NandTier](https://www.nandtier.com) ([GitHub](https://github.com/NandTier/nandtier)): "Gates to Games", a course from one logic gate to an RV32IM SoC with HDMI, SD card and games on the Tang Nano 9K
 - [HaDes-V](https://github.com/tscheipel/HaDes-V), TU Graz: an open course (MIT) in which students build a pipelined RV32 processor in SystemVerilog, stage by stage against golden models, on a Basys3
 - [openPCIE](https://github.com/chili-chips/openPCIE): where eduBOS5 grew up; its SoC, co-simulation and ISS timing model of the core
-- [openXC7-TetriSaraj](https://github.com/chili-chips/openXC7-TetriSaraj): our Tetris for two players on a RISC-V SoC with HDMI; the game eduSOC will run (phase E)
+- [openXC7-TetriSaraj](https://github.com/chili-chips/openXC7-TetriSaraj): our Tetris on a RISC-V SoC with HDMI; eduSOC runs it ([lab 8](1.labs/08.TetriSaraj-Bare/README.md))
 - [openeye-CamSI](https://github.com/chili-chips/openeye-CamSI): our open-source camera-to-HDMI video pipeline (MIPI CSI-2 sensors in 720p/1080p on Artix-7)
 - [WaveCrux](https://wavecrux.app) and [LintCrux](https://lintcrux.app), Ferrite Engineering: waveforms with the RISC-V decoder and RVFI inspector; four linters with one baseline
 
