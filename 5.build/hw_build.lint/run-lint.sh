@@ -28,7 +28,7 @@
 #              of each top: clock and reset domain crossings, reset
 #              synchronizers, logic on asynchronous resets, clocks used as
 #              data, gated clocks, registers with no reset that steer
-#              themselves (xctrl), and the clocks of the top's timing
+#              themselves or control (xctrl), and the clocks of the top's timing
 #              constraints (rule sdc; top_sdc in sources.sh)
 #              (run-lint-checkrtl.py). A black box with a model in
 #              checkrtl_models (CLKDIV, OSER10, ...) is that RTL here
@@ -614,11 +614,12 @@ run_iob() {
 #                   asynchronous. Gowin names a primitive after synthesis with
 #                   a suffix (u_pll_s1): taken off here, as the RTL has none.
 #                   A top with no constraints has no rule sdc
-# The rules are those on clocks and resets, sdc, and xctrl (767f0429 or newer):
-# its kind unreset_self (a register with no reset whose own value decides what
-# it captures: X for ever) is a finding; unreset_control (a register with no
-# reset that steers others) is dropped by run-lint-checkrtl.py, as data and
-# address flops need no reset here and the reset phase checks the control ones.
+# The rules are those on clocks and resets, sdc, and xctrl (17fbba4a or newer,
+# uhdm2rtlil#1920): kind unreset_self (a register with no reset whose own
+# value decides what it captures: X for ever) and kind unreset_control (a
+# register with no reset whose X is taken by control) are findings. A data
+# register the plugin cannot tell from control has (* checkrtl_data *) in
+# the RTL.
 # Then rstglitch once more with -all, in a run of its own (-all also widens
 # cdc, rdc and cdcbus): kind gated, any logic on an asynchronous reset. No
 # -testmode: the design has no scan test pin.
@@ -639,6 +640,9 @@ run_checkrtl() {
     fi
     return
   fi
+  # older ones report every data register as unreset_control
+  grep -q '^ *-data <pattern>' checkrtl.log ||
+    { failed checkrtl "checkrtl plugin too old, need 17fbba4a or newer (no -data)"; return; }
   # a black box that has a model is that RTL here
   local t g rc sdc files models="checkrtl_models -dir $HERE/checkrtl_models -one-clock-file $HERE/checkrtl_models/one-clock.txt;"
   if [ -n "${NO_CHECKRTL_MODELS:-}" ]; then

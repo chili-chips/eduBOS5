@@ -105,17 +105,21 @@ checkrtl ^2\.rtl/1\.lib/video/video\.sv:[0-9]+: 'u_video\.rgb3 \[23:0\]' cdcbus/
 # dmem_vld & (dmem_we != NOWR) & ~dmem_rdy, and dmem_rdy decodes the address;
 # dmem_vld and dmem_we reset to 0, so store_stall is 0 from the reset on
 checkrtl ^2\.rtl/2\.eduBOS5/edubos5\.sv:[0-9]+: '([a-z0-9_]+\.)*dmem_addr \[[0-9:]+\]' xctrl/unreset_self:
-# eduBOS5's divider: a step loads rem and quo by the sign of r_dif, which they
-# make; the setup step (md_cnt == 1) loads both from the operands first: a
-# branch whose condition and value do not depend on them, so the X cannot stay
-checkrtl ^2\.rtl/2\.eduBOS5/edubos5\.sv:[0-9]+: '([a-z0-9_]+\.)*g_md\.(quo|rem) \[[0-9:]+\]' xctrl/unreset_self:
-# eduBOS5's RTL multiplier (g_mul17.g_mul_rtl, the DSP48E1's P register in
-# plain RTL), a false positive of the same kind (chipsalliance/uhdm2rtlil#1923):
-# mul_p takes mul_m, mul_p + mul_m or mul_p >>> 17 + mul_m by
-# mul_z_reg (reset) and loads on mul_ce (reset flops), no condition on mul_p
-# itself. The first product of each multiply (md_cnt 2, mul_z Z_ZERO) loads
-# mul_p from mul_m alone, so the X cannot stay
-checkrtl ^2\.rtl/2\.eduBOS5/edubos5\.sv:[0-9]+: '([a-z0-9_]+\.)*g_md\.g_mul17\.mul_p \[47:0\]' xctrl/unreset_self:
+# eduBOS5's divider: a step loads rem by the sign of r_dif, which rem makes;
+# the setup step (md_cnt == 1) loads it from the operands first: a branch
+# whose condition and value do not depend on it, so the X cannot stay
+checkrtl ^2\.rtl/2\.eduBOS5/edubos5\.sv:[0-9]+: '([a-z0-9_]+\.)*g_md\.rem \[[0-9:]+\]' xctrl/unreset_self:
+# checkrtl rule xctrl, kind unreset_control, imem's fetch port: the
+# instruction word steers the CPU's FSM. Not data, but the X is not taken:
+# the port reads at pc 0 in every clock of the reset (rvld = ~halted, both
+# reset), and the reset ends through a synchronizer, so the first EXECUTE has
+# the word
+checkrtl ^2\.rtl/3\.eduSOC/imem\.sv:[0-9]+: '([a-z0-9_]+\.)*u_imem\.rdat \[[0-9:]+\]' xctrl/unreset_control:
+# fCAPZ's JTAG TAP (third-party, unmodified): control flops with no reset that
+# gate its register writes. In simulation X until the JTAG pins' first
+# samples (out_en_reg loads every clock, the others on jtck_en); on the chip
+# a Gowin flop powers up at 0
+checkrtl ^2\.rtl/1\.lib/fpgacapZero/jtag_tap_gowin\.v:[0-9]+: 'g_fcapz\.u_fcapz\.u_tap_ctrl\.(jtag_in_reg \[[0-9:]+\]|jshift_capture_reg_d1|s_reg|out_en_reg)' xctrl/unreset_control:
 # checkrtl rule sdc, FCAPZ=1: eduSOC.fcapz.sdc puts clk_dbg (clk_108 / 4, a
 # CLKDIV) and clk_108 in asynchronous groups, and the plugin sees one clock (a
 # divided clock is synchronous to its source). Not a false positive but a gap:

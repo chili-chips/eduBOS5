@@ -200,6 +200,7 @@ module video
   //--------------------------------------------------------
   cell_t             cell_qb;  // stage 1: the cell
   glyph_addr_t       glyph_b;
+  (* checkrtl_data *)
   logic        [7:0] glyph_qb;  // stage 2: its glyph row
 
   for (genvar i = 0; i < 2; i++) begin : g_cell_ram

@@ -12,12 +12,9 @@
 # every synchronizer that has one (commit 8b18c1fe). With an enable pin, or
 # when the flop is not found in the netlist, the finding stays.
 #
-# Rule xctrl, kind unreset_control (a register with no reset and no power-up
-# value that decides what other registers capture) is dropped too, not a bug:
-# by our rules a data or address flop needs no reset, and ALU operands, the
-# data address and memory read data all steer muxes; the reset phase checks
-# that every control flop has one. Kind unreset_self (the register's own value
-# decides what it captures) stays.
+# Rule xctrl stays whole: since chipsalliance/uhdm2rtlil#1920 (17fbba4a) kind
+# unreset_control skips a register whose X is not taken by control, and a data
+# register it still reports carries (* checkrtl_data *) in our RTL.
 #
 # usage:  python3 run-lint-checkrtl.py <report.json> <netlist.json> [<report.json> ...]
 #   the report: checkrtl -json; the netlist: write_json just before it; more
@@ -76,13 +73,10 @@ def main(report, netlist, *more):
   if rep['unknown_clock_bits']:
     print('%d flip-flop bits with no clock identified: not checked' % rep['unknown_clock_bits'])
   names, q = flops(netlist)
-  dropped = control = 0
+  dropped = 0
   seen = set()
   for f in rep['findings']:
     if f['waived']:
-      continue
-    if (f['rule'], f['kind']) == ('xctrl', 'unreset_control'):
-      control += 1
       continue
     if (f['rule'], f['kind']) == ('cdc', 'sync_enable') and no_enable(f, names, q):
       dropped += 1
@@ -97,7 +91,6 @@ def main(report, netlist, *more):
       seen.add(line)
       print(line)
   print('%d sync_enable finding(s) on flops with no enable dropped' % dropped, file=sys.stderr)
-  print('%d xctrl/unreset_control finding(s) dropped' % control, file=sys.stderr)
   return 0
 
 
