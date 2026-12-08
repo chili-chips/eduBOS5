@@ -283,7 +283,7 @@ eduBOS5 is made with, and checked by, open-source and free tools. Thanks to thei
 
 <div align="center">
   <a href="https://wavecrux.app"><img width="30%" alt="WaveCrux logo" src="0.doc/artwork/WaveCrux.logo.png"></a>
-  <a href="https://lintcrux.app"><img width="20%" alt="LintCrux logo" src="0.doc/artwork/lintcrux.logo.png"></a>
+  <a href="https://lintcrux.app"><img width="10%" alt="LintCrux logo" src="0.doc/artwork/lintcrux.logo.png"></a>
   <a href="https://github.com/lcapossio/fpgacapZero"><img width="12%" alt="fpgacapZero logo" src="0.doc/artwork/fcapz.logo.png"></a>
 </div>
 
