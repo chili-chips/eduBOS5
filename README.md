@@ -206,14 +206,14 @@ All options and results: [riscv-formal](2.rtl/2.eduBOS5/README.md#riscv-formal-e
 
 ```sh
 S=5.build/hw_build.lint
-bash $S/run-lint.sh                  # tags, verilator, yosys, reset, ram, iob, slang, verible
+bash $S/run-lint.sh                  # tags, verilator, yosys, reset, ram, iob, checkrtl, slang, verible
 VIEW=sim bash $S/run-lint.sh         # the simulation view: RVFI and SVA compiled in
 bash $S/run-format.sh --check        # Verible format; without --check it formats
 bash $S/run-leq.sh <gold 2.rtl> 2.rtl    # prove a cleanup keeps the logic
 bash 5.build/lintcrux_build/run-lintcrux.sh --fail-on-new-violations   # LintCrux
 ```
 
-Lint runs every top in `LINT_TOPS` ([`sources.sh`](5.build/hw_build.lint/sources.sh)): eduBOS5 in each configuration (2-stage, 3-stage, block-RAM register file, RV32M with each multiplier, counters, waiting stores, ASIC x0) and `eduSOC_top` (as built, and with the RGB LCD, the SD bus and I2C at 400 kHz), whose pins the `iob` phase checks, as for the HDMI labs and lab 3 (the fake frame buffer). The `ram` phase checks the memory mapping of AMD 7-series, Gowin GW2A and GateMate (eduSOC: Gowin). LEQ runs the eduBOS5 configurations; LintCrux lints eduBOS5. Waivers, each with its reason: [`run-lint-waivers.txt`](5.build/hw_build.lint/run-lint-waivers.txt). Format only through `run-format.sh`.
+Lint runs every top in `LINT_TOPS` ([`sources.sh`](5.build/hw_build.lint/sources.sh)): eduBOS5 in each configuration (2-stage, 3-stage, block-RAM register file, RV32M with each multiplier, counters, waiting stores, ASIC x0) and `eduSOC_top` (as built, and with the RGB LCD, the SD bus and I2C at 400 kHz), whose pins the `iob` phase checks, as for the HDMI labs and lab 3 (the fake frame buffer). The `ram` phase checks the memory mapping of AMD 7-series, Gowin GW2A and GateMate (eduSOC: Gowin). The `checkrtl` phase checks clock and reset domain crossings, reset synchronizers and registers that can stay X, and each top against its Gowin timing constraints, with plain-RTL [models](5.build/hw_build.lint/checkrtl_models/README.md) of the Gowin primitives that pass a clock on. LEQ runs the eduBOS5 configurations; LintCrux lints eduBOS5. Waivers, each with its reason: [`run-lint-waivers.txt`](5.build/hw_build.lint/run-lint-waivers.txt). Format only through `run-format.sh`.
 
 ## Results
 
@@ -242,6 +242,7 @@ WSL2 Ubuntu 26.04, 2026-12-05 (the eduSOC peripherals: 2026-12-06):
 | [JanusHDL](https://que.no/janushdl/) | 0.30.0 | the backup simulator: the core benches, 4-state, `--xprop merge` (download by hand: not in CI) |
 | [Icarus Verilog](https://github.com/steveicarus/iverilog) + [sv2v](https://github.com/zachjs/sv2v) | 14.0 devel, v0.0.13 | for learning and completeness: the core benches, 4-state |
 | [Yosys](https://github.com/YosysHQ/yosys) + [slang](https://github.com/MikePopoloski/slang) | OSS CAD Suite 2026-11-26 or openXC7 main | lint, LEQ, formal |
+| [checkrtl](https://github.com/chipsalliance/uhdm2rtlil/tree/main/src/plugins/checkrtl) (Yosys plugin) | `767f0429`, built for the Yosys in use | lint: clock and reset domain crossings, X-prone registers, timing constraints |
 | [SymbiYosys](https://github.com/YosysHQ/sby), ABC, Z3, [riscv-formal](https://github.com/YosysHQ/riscv-formal) | OSS CAD Suite 2026-11-26, riscv-formal `c992aa6` | formal |
 | [Verible](https://github.com/chipsalliance/verible) | v0.0-4302-gc6b29d62 | style lint, format |
 | [LintCrux](https://lintcrux.app) + svlint | 1.2.0, v0.9.5 | four linters, one baseline |

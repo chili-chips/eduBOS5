@@ -459,16 +459,26 @@ module eduSOC_top
       2'b00  // 1:0 pc: the byte
     };
 
-    assign eio_in = {
-      to_csr.gpio.btn.s2.next,
-      to_csr.gpio.btn.s1.next,
-      from_csr.gpio.led.led1.value,
-      from_csr.gpio.led.led0.value,
-      cpu_halted
-    };
+    // the EIO's inputs from a flop of clk: fCAPZ synchronizes them into
+    // clk_dbg, which must see a register, not logic that can glitch
+    // (cpu_halted is decoded from the core's state)
+    always_ff @(negedge srst_n or posedge clk) begin : _eio_in
+      if (srst_n == 1'b0) begin
+        eio_in <= '0;
+      end
+      else begin
+        eio_in <= {
+          to_csr.gpio.btn.s2.next,
+          to_csr.gpio.btn.s1.next,
+          from_csr.gpio.led.led1.value,
+          from_csr.gpio.led.led0.value,
+          cpu_halted
+        };
+      end
+    end : _eio_in
 
     assign cpu_halt = eio_out_s2[0];
-    assign btn_dbg = eio_out_s2[2:1];
+    assign btn_dbg  = eio_out_s2[2:1];
 
     fcapz_ela_gowin #(
         .SAMPLE_W   (ELA_W),

@@ -45,6 +45,12 @@
 #               (FCAPZ=1) is not in it: gen_gowin_bb.py has its ports
 #   RAM_FAMILIES  the FPGA families whose memory mapping the ram phase
 #               checks (synth_<family>): AMD 7-series, Gowin GW2A, GateMate
+#   top_sdc <repo> <top>    the timing constraints of a top as its Gowin
+#               build gets them, for the checkrtl phase (rule sdc): eduSOC_top
+#               eduSOC.sdc and its video output's (5.build/Makefile filelist;
+#               VIDEO_OUT=0 the LCD), with FCAPZ=1 also eduSOC.fcapz.sdc; the
+#               HDMI labs and lab 3 the HDMI core's hdmi.sdc (their .gprj);
+#               eduBOS5 alone none
 
 LINT_TOPS="edubos5
   edubos5@EN_WAIT4REGS=1
@@ -160,6 +166,23 @@ own_rtl() {
     for n in 0 1 2 3 4 5 6 7; do ls -d "$1"/../1.labs/02.HDMI123/LAB_$n---*/1.gowin/src/top.sv; done
     ffb_lab_rtl "$1"
   } | tr -s ' ' '\n' | awk 'NF && !seen[$0]++'
+}
+
+top_sdc() {
+  local b=$1/5.build m=${2%%@*} p=","
+  [[ $2 == *@* ]] && p=",${2#*@},"  # its parameters, ",NAME=VALUE,"
+  case ${m##*:} in
+    eduSOC_top)
+      echo "$b/eduSOC.sdc"
+      case $p in
+        *,VIDEO_OUT=0,*) echo "$b/eduSOC.video_lcd.sdc" ;;
+        *) echo "$b/eduSOC.video_hdmi.sdc" ;;
+      esac
+      case $p in *,FCAPZ=1,*) echo "$b/eduSOC.fcapz.sdc" ;; esac ;;
+    top) echo "$1/1.labs/02.HDMI123/0.hdmi-core/constraints/hdmi.sdc" ;;
+    edubos5) ;;
+    *) echo "top_sdc: no constraints for top $2 (sources.sh)" >&2; return 1 ;;
+  esac
 }
 
 lintcrux_rtl() {

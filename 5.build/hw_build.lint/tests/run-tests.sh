@@ -162,7 +162,7 @@ run_case missing-waiver 2 "$W" env LINT_WAIVERS="$BASE/does-not-exist" VERIBLE="
 
 # Applicability precedes tool availability
 W="$BASE/w/na-missing"; new_work "$W"
-run_case na-missing-yosys 0 "$W" env VIEW=sim YOSYS=/nonexistent bash "$LINT" yosys reset ram iob
+run_case na-missing-yosys 0 "$W" env VIEW=sim YOSYS=/nonexistent bash "$LINT" yosys reset ram iob checkrtl
 
 # D6
 W="$BASE/w/foreign"; new_work "$W"; printf 'keep\n' > "$W/notes.txt"

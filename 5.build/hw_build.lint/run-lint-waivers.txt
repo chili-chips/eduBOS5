@@ -5,7 +5,7 @@
 # Accepted lint findings, read by run-lint.sh.
 #
 # One waiver per line:  <phase> <regex>
-#   <phase>  tags | verilator | yosys | reset | ram | iob | slang | verible
+#   <phase>  tags | verilator | yosys | reset | ram | iob | checkrtl | slang | verible
 #   <regex>  extended regex (grep -E), matched against one finding line as it
 #            appears in <phase>.all of a run-lint.sh work directory
 # A finding that matches is waived. Put the reason on a comment line above it.
@@ -88,6 +88,50 @@ iob ^2\.rtl/3\.eduSOC/eduSOC_top\.sv:[0-9]+: 'jtag_tdo' inout: not on an IOBUF$
 # nothing drives it and Gowin drops it (an output would get a pin); with
 # FCAPZ, GW_JTAG's output tdo_pad_o drives it
 slang ^2\.rtl/3\.eduSOC/eduSOC_top\.sv:[0-9]+:[0-9]+: warning: output net port 'jtag_tdo' coerced to 'inout' \[-Wport-coercion\]$
+
+# checkrtl (the Yosys plugin), eduSOC video: the frame buffer's dual-clock
+# block RAMs, written on clk (the fabric) and read on clk_pix (the screen), as
+# video.sv's header says: a word read while it is written shows old or new, a
+# pixel for a frame. The RAM is the crossing; the plugin knows no dual-clock
+# RAM and reports its read register (and the colour it picks: rgb3) as a
+# capture with no synchronizer. clk_pix is clk_ser divided (CLKDIV) for HDMI
+checkrtl ^2\.rtl/1\.lib/video/video\.sv:[0-9]+: 'u_video\.g_cell_ram\[([01])\]\.qb \[7:0\]' cdc/single_flop: register in clock [^ ]+ \([^)]+\) captures memory u_video\.g_cell_ram\[\1\]\.mem, from clock clk_108 \(bus_cpu\.clk\), with no synchronizer: its output is used by logic$
+checkrtl ^2\.rtl/1\.lib/video/video\.sv:[0-9]+: 'u_video\.glyph_qb \[7:0\]' cdc/single_flop: register in clock [^ ]+ \([^)]+\) captures memory u_video\.glyph_mem, from clock clk_108 \(bus_cpu\.clk\), with no synchronizer: its output is used by logic$
+checkrtl ^2\.rtl/1\.lib/video/video\.sv:[0-9]+: 'u_video\.rgb3 \[23:0\]' cdcbus/recombined: register combines 8 bits of memory u_video\.g_cell_ram\[1\]\.mem that were synchronized one by one from clock clk_108 \(bus_cpu\.clk\) into clock [^ ]+ \([^)]+\): unless the bus changes one bit at a time \(Gray code\), it can be seen with old and new bits mixed$
+# checkrtl rule xctrl, kind unreset_self (false positives, as on
+# wireguard-fpga, reported to the checkrtl author): a data register with no
+# reset whose own value reaches the condition of its load, but the X cannot
+# stay. eduBOS5's dmem_addr: loaded unless store_stall = STORE_WAITS_RDY &
+# dmem_vld & (dmem_we != NOWR) & ~dmem_rdy, and dmem_rdy decodes the address;
+# dmem_vld and dmem_we reset to 0, so store_stall is 0 from the reset on
+checkrtl ^2\.rtl/2\.eduBOS5/edubos5\.sv:[0-9]+: '([a-z0-9_]+\.)*dmem_addr \[[0-9:]+\]' xctrl/unreset_self:
+# eduBOS5's divider: a step loads rem and quo by the sign of r_dif, which they
+# make; the setup step (md_cnt == 1) loads both from the operands first: a
+# branch whose condition and value do not depend on them, so the X cannot stay
+checkrtl ^2\.rtl/2\.eduBOS5/edubos5\.sv:[0-9]+: '([a-z0-9_]+\.)*g_md\.(quo|rem) \[[0-9:]+\]' xctrl/unreset_self:
+# eduBOS5's RTL multiplier (g_mul17.g_mul_rtl, the DSP48E1's P register in
+# plain RTL), a false positive of the same kind, not on wireguard-fpga and not
+# reported yet: mul_p takes mul_m, mul_p + mul_m or mul_p >>> 17 + mul_m by
+# mul_z_reg (reset) and loads on mul_ce (reset flops), no condition on mul_p
+# itself. The first product of each multiply (md_cnt 2, mul_z Z_ZERO) loads
+# mul_p from mul_m alone, so the X cannot stay
+checkrtl ^2\.rtl/2\.eduBOS5/edubos5\.sv:[0-9]+: '([a-z0-9_]+\.)*g_md\.g_mul17\.mul_p \[47:0\]' xctrl/unreset_self:
+# checkrtl rule sdc, FCAPZ=1: eduSOC.fcapz.sdc puts clk_dbg (clk_108 / 4, a
+# CLKDIV) and clk_108 in asynchronous groups, and the plugin sees one clock (a
+# divided clock is synchronous to its source). Not a false positive but a gap:
+# Gowin does not time the paths between the two, and this phase does not
+# check them as crossings. Without the models (NO_CHECKRTL_MODELS=1, CLKDIV a
+# clock of its own) the plugin finds, in fCAPZ (third-party, unmodified), its
+# status bits (armed, triggered, overflow, the readback done) read on clk_dbg
+# with no synchronizer, its dual-clock sample RAM, and trigger settings
+# synchronized with a load enable; eduSOC_top's EIO inputs come from a flop
+# (_eio_in). Open: time clk_dbg with clk_108, or check this top with CLKDIV
+# as a clock generator
+checkrtl ^2\.rtl/3\.eduSOC/soc_if\.sv:[0-9]+: 'bus_cpu\.clk' sdc/same_clock: clocks clk_108 and clk_dbg are declared asynchronous by the constraints, but both are this clock in the design$
+# checkrtl rule sdc, FCAPZ=1: clk_tck is the JTAG pin's clock, which clocks
+# the chip's TAP inside GW_JTAG, a black box: no fabric flop runs on it
+# (eduSOC.fcapz.sdc)
+checkrtl ^2\.rtl/3\.eduSOC/eduSOC_top\.sv:[0-9]+: 'jtag_tck' sdc/not_a_clock: clock clk_tck of the constraints
 
 # fCAPZ (2.rtl/1.lib/fpgacapZero, eduSOC_top's FCAPZ=1): third-party RTL,
 # vendored unmodified (its README.md). Its style is not ours; these are not

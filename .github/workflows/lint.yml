@@ -4,10 +4,12 @@
 #
 # RTL lint gate: 5.build/hw_build.lint/run-lint.sh on eduBOS5 in each
 # configuration of LINT_TOPS (sources.sh), chip and simulation views; phases
-# tags, verilator, yosys, reset, ram, iob and slang (verible: verible.yml).
-# Tools as in the local runs (README.md, Tools): OSS CAD Suite 2026-11-26
-# for Yosys with read_slang and slang, and Verilator built from master at
-# VERILATOR_REV (cached), as its newer checks are not in the suite yet.
+# tags, verilator, yosys, reset, ram, iob, checkrtl (chip view only) and slang
+# (verible: verible.yml). Tools as in the local runs (README.md, Tools): OSS
+# CAD Suite 2026-11-26 for Yosys with read_slang and slang, Verilator built
+# from master at VERILATOR_REV (cached), as its newer checks are not in the
+# suite yet, and checkrtl, a Yosys plugin, built for the suite's Yosys at
+# CHECKRTL_SHA (cached).
 
 name: lint
 
@@ -18,6 +20,7 @@ on:
 env:
   VERILATOR_REV: v5.054-550-g7d00ea0d   # git describe; built from its hash
   VERILATOR_SHA: 7d00ea0d
+  CHECKRTL_SHA: 767f0429                # chipsalliance/uhdm2rtlil, 2026-12-07
   OSS_CAD_SUITE_VERSION: '2026-11-26'
 
 jobs:
@@ -52,8 +55,38 @@ jobs:
           make -j"$(nproc)"
           make install
 
-      - name: Verilator first on PATH
-        run: echo "$HOME/verilator/bin" >> "$GITHUB_PATH"
+      # CDC, reset and clock checks: a Yosys plugin, built for the suite's Yosys,
+      # so a new suite needs a new build (its version is in the cache key)
+      - name: Cache checkrtl
+        id: checkrtl-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/checkrtl
+          key: checkrtl-${{ runner.os }}-${{ env.CHECKRTL_SHA }}-oss-cad-suite-${{ env.OSS_CAD_SUITE_VERSION }}
+
+      - name: Build checkrtl ${{ env.CHECKRTL_SHA }}
+        if: steps.checkrtl-cache.outputs.cache-hit != 'true'
+        run: |
+          git clone -q --filter=blob:none --no-checkout https://github.com/chipsalliance/uhdm2rtlil.git "$RUNNER_TEMP/checkrtl-src"
+          cd "$RUNNER_TEMP/checkrtl-src"
+          git checkout -q "$CHECKRTL_SHA" -- src/plugins/checkrtl
+          cd src/plugins/checkrtl
+          mkdir -p "$RUNNER_TEMP/checkrtl-obj" "$HOME/checkrtl"
+          # models.cc embeds models/*.sv (models_builtin.inc, as the plugin's CMake
+          # build makes it); the plugin also reads checkrtl_models/ next to the .so
+          cmake -DSRC="$PWD/models" -DOUT="$RUNNER_TEMP/checkrtl-obj/models_builtin.inc" -P models_embed.cmake
+          cp -r models "$HOME/checkrtl/checkrtl_models"
+          # the Yosys it is built for (yosys_built_for.inc): it refuses to run in another one
+          cmake -DYOSYS="$(command -v yosys)" -DOUT="$RUNNER_TEMP/checkrtl-obj/yosys_built_for.inc" -P version_guard.cmake
+          # not yosys-config --build: it compiles the 33 files one after the other
+          ls *.cc checks/*.cc | CXXFLAGS="$(yosys-config --cxxflags) -O2 -I$RUNNER_TEMP/checkrtl-obj" xargs -P "$(nproc)" -I{} \
+            sh -c 'g++ $CXXFLAGS -c "$1" -o "$RUNNER_TEMP/checkrtl-obj/$(basename "$1" .cc).o"' _ {}
+          g++ -shared -o "$HOME/checkrtl/checkrtl.so" "$RUNNER_TEMP"/checkrtl-obj/*.o
+
+      - name: Verilator first on PATH, the checkrtl plugin for run-lint.sh
+        run: |
+          echo "$HOME/verilator/bin" >> "$GITHUB_PATH"
+          echo "CHECKRTL=$HOME/checkrtl/checkrtl.so" >> "$GITHUB_ENV"
 
       - name: Tool versions
         run: |
@@ -62,10 +95,13 @@ jobs:
           verilator --version
           verilator --version | grep -q -- "$VERILATOR_REV"
 
+      - name: checkrtl models (plain RTL of the black boxes)
+        run: bash 5.build/hw_build.lint/checkrtl_models/run-tests.sh
+
       - name: run-lint (chip view)
         env:
           LINT_WORK: ${{ runner.temp }}/lint/chip
-        run: bash 5.build/hw_build.lint/run-lint.sh tags verilator yosys reset ram iob slang
+        run: bash 5.build/hw_build.lint/run-lint.sh tags verilator yosys reset ram iob checkrtl slang
 
       - name: run-lint (simulation view)
         if: always()
