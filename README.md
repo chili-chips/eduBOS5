@@ -56,12 +56,10 @@ eduBOS5 is the CPU of these open-source projects:
 
 ### How is it made?!
 
-<div align="center">
-  <img alt="eduBOS5 block diagram" width="100%" src="0.doc/images/eduBOS5.block-diagram.png">
-</div>
+**The core.** eduBOS5 fetches from IMEM and loads and stores through DMEM, on two separate buses (Harvard). Decode, the register file and the ALU fill a 2- or a 3-stage pipeline; the options (RV32M, counters, the register file's RAM, halt) are parameters, so the same code serves a classroom and an SoC.
 
 <div align="center">
-  <img alt="eduSOC block diagram" width="100%" src="0.doc/images/eduSOC.block-diagram.png">
+  <img alt="eduBOS5 block diagram" width="100%" src="0.doc/images/eduBOS5.block-diagram.png">
 </div>
 
 The core in depth (options, cycles per instruction, halt, RV32M, multicycle paths, formal proving as a worked example): [eduBOS5 README](2.rtl/2.eduBOS5/README.md). RTL rules: [CONTRIBUTING.md](CONTRIBUTING.md#rtl-coding-rules).
@@ -78,6 +76,16 @@ The core in depth (options, cycles per instruction, halt, RV32M, multicycle path
 | [`5.build/`](5.build/README.md) | eduSOC: CSR (PeakRDL), firmware, Gowin bitstream; `hw_build.lint`: lint, format, LEQ; `lintcrux_build`: LintCrux |
 | [`6.test/`](6.test/README.md) | eduSOC on the board: the console, UART scripts |
 | `.github/workflows/` | CI: lint, Verible, LintCrux, sim, formal, the GitLab mirror |
+
+### eduSOC
+
+**The SoC.** eduSOC puts eduBOS5 on the Tang Nano 20K with its memories and the board's peripherals. The CPU's data bus reaches DMEM, the SDRAM, the video frame buffer and the CSR registers (generated from SystemRDL with PeakRDL), so a driver is a few register reads and writes. The system runs on one 108 MHz clock; the video has its own pixel clock.
+
+<div align="center">
+  <img alt="eduSOC block diagram" width="100%" src="0.doc/images/eduSOC.block-diagram.png">
+</div>
+
+The SoC in depth: [`2.rtl`](2.rtl/README.md), the firmware and its drivers: [`5.build`](5.build/README.md).
 
 ### Labs
 
@@ -270,6 +278,10 @@ eduBOS5 is made with, and checked by, open-source and free tools. Thanks to thei
 </div>
 
 <div align="center">
+  <a href="https://github.com/wyvernSemi"><img width="14%" alt="wyvernSemi logo: VProc and the rv32 ISS" src="0.doc/artwork/wyvernSemi-logo-rounded.png"></a>
+</div>
+
+<div align="center">
   <a href="https://wavecrux.app"><img width="30%" alt="WaveCrux logo" src="0.doc/artwork/WaveCrux.logo.png"></a>
   <a href="https://lintcrux.app"><img width="20%" alt="LintCrux logo" src="0.doc/artwork/lintcrux.logo.png"></a>
   <a href="https://github.com/lcapossio/fpgacapZero"><img width="12%" alt="fpgacapZero logo" src="0.doc/artwork/fcapz.logo.png"></a>
@@ -311,6 +323,14 @@ We bring FPGAs, RISC-V and these labs to [Maker Faire Sarajevo](https://sarajevo
 <div align="center">
   <img width="56%" alt="The talk on the main stage of Maker Faire Sarajevo" src="0.doc/images/MakerFaire-Sarajevo.3.png">
   <img width="33%" alt="The eduSOC block diagram on the main stage of Maker Faire Sarajevo" src="0.doc/images/MakerFaire-Sarajevo.4.jpg">
+</div>
+
+### ETFPGA Student Club
+
+ETFPGA is the FPGA student club at the [Faculty of Electrical Engineering, University of Sarajevo](https://www.etf.unsa.ba). Its motto: *Sklopi svoj hardver* (put your own hardware together); its banner: open-source, open-hardware, open mind. The members meet in the faculty's lab and build with FPGAs, RISC-V and the eduBOS5 labs.
+
+<div align="center">
+  <img width="60%" alt="The ETFPGA student club at UNSA-ETF: the members with the club's banner, and two lab sessions" src="0.doc/images/ETFPGA.jpg">
 </div>
 
 ### FPGA Ignite Summer School 2024
@@ -365,10 +385,6 @@ Posts, newest first:
   <a href="https://www.gowinsemi.com"><img width="16%" alt="Gowin logo" src="0.doc/artwork/GoWin.logo.png"></a>
   <a href="https://sipeed.com"><img width="18%" alt="Sipeed logo" src="0.doc/artwork/Sipeed.logo.png"></a>
   <a href="https://www.seeedstudio.com"><img width="18%" alt="Seeed Studio logo" src="0.doc/artwork/seed-studio.logo.png"></a>
-</div>
-
-<div align="center">
-  <a href="https://github.com/wyvernSemi"><img width="14%" alt="wyvernSemi logo: VProc and the rv32 ISS" src="0.doc/artwork/wyvernSemi-logo-rounded.png"></a>
 </div>
 
 <div align="center">
