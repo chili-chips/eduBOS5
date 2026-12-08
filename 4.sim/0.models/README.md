@@ -28,6 +28,32 @@ verilator --binary -j 0 --timescale 1ns/1ps -Wno-lint -Wno-style --top-module tb
 ./obj_dir/Vtb_example                # +WAV=<file>: the .wav file elsewhere
 ```
 
+## How they work: DPI-C
+
+The screen and speaker models are half SystemVerilog, half C++. The SystemVerilog half watches the pins; the C++ half does what HDL is bad at: building a picture, compressing a PNG, writing a WAV file. They meet through **DPI-C**, the Direct Programming Interface of SystemVerilog (IEEE 1800, chapter 35): an `import "DPI-C"` line declares a C function, and the simulator links the C code in and calls it like any SystemVerilog function.
+
+```systemverilog
+// video_png.sv: declare the C functions
+import "DPI-C" function chandle video_png_open(input string name, input string dir, ...);
+import "DPI-C" function int video_png_pixel(input chandle h, input int de, input int hs,
+                                            input int vs, input int rgb, input real t_ns);
+initial h = video_png_open(NAME, DIR, ...);              // once: the C side makes its object
+always @(posedge clk)                                      // every pixel: the pins go to C
+  frames <= video_png_pixel(h, int'(de === 1'b1), ..., int'(rgb), $realtime / 1.0ns);
+```
+
+```cpp
+// video_png.cpp: the same functions in C
+extern "C" void *video_png_open(const char *name, const char *dir, ...);   // returns the handle
+extern "C" int   video_png_pixel(void *h, int de, int hs, int vs, int rgb, double t_ns);
+```
+
+- **The pattern:** *open* once (the C object, kept as a `chandle`, holds the frame being built or the samples so far), *one call per event* (a pixel clock edge, an I2S word), *close* at the end. The return value comes back to the bench: frames or samples done, for its checks.
+- **Types:** `int` is `int`, `string` is `const char *`, `real` is `double`, `chandle` is `void *`. DPI values are 2-state, so the model turns X and Z into 0 or 1 first (`de === 1'b1`).
+- **One way only:** pins to C. The models drive nothing back, so they cannot change the design's behaviour or timing. The device models (SD card, SDRAM, gamepad, ...) do drive pins, so they are plain SystemVerilog.
+- **Build:** Verilator takes the `.cpp` file on its command line; JanusHDL takes it as a shared library (`--sv-lib`). Icarus has no DPI-C (it has VPI), so it cannot run these two models ([Simulators](#simulators)).
+- **VProc** uses DPI-C too, with more on top: a thread and a transaction protocol, so that C code can drive the bus as a CPU would ([below](#vproc-and-the-iss-in-your-cpus-place)). The screen and speaker only watch, so one plain call per event is enough, and the cheapest.
+
 ## Screen and speaker
 
 | Model | What | Ports, parameters | Gives |
