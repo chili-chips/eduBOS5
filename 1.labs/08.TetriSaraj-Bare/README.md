@@ -74,24 +74,19 @@ Sizes: 8.1 KB of the 16 KB IMEM (8324 bytes); 2.1 KB of the 4 KB DMEM (the field
 
 ## The sound
 
-Four effects, each a short list of notes (`{hz, ms}`, `hz` 0 = a rest):
+Four short effects: two rising beeps at the start, a low click when a piece lands, a rising arpeggio when a column clears, a falling one when a life is lost. Each is a list of notes (`{hz, ms}`) in `tetris.c`.
 
-| When | Notes (Hz / ms) | Heard as |
+How they are made, in software, in `sound_feed()`, and where each idea is explained:
+
+| Technique | Here | In depth |
 |---|---|---|
-| start | 660/70, 880/90 | two rising beeps |
-| a piece lands | 196/25 | a low click |
-| a column clears | 880/60, 1175/60, 1760/120 | a rising arpeggio: A5, D6, A6 |
-| a life is lost | 440/150, 330/150, 220/300 | a falling one: A4, E4, A3 |
+| phase accumulator (DDS) | one adder per sample sets the pitch | [15.soundbeeps](../15.soundbeeps) |
+| square wave | the phase's top bit, an "8-bit" sound | [15.soundbeeps](../15.soundbeeps) |
+| note length | counted in samples: the I2S rate is the clock | [14.I2S_master](../14.I2S_master) |
+| sample FIFO | filled only while it has room: the game never waits | [14.I2S_master](../14.I2S_master) |
+| envelope, mixing voices | none: one voice, full volume (a note's end can click) | [15.soundbeeps](../15.soundbeeps), [16.soundmath-minus](../16.soundmath-minus) |
 
-The algorithms, all in `sound_feed()`:
-
-- **Phase accumulator** (direct digital synthesis, DDS). A 32-bit `phase` grows by `step` every sample; `step = (hz << 16) / rate`, so the phase passes 65536 `hz` times a second. Any frequency, from one adder: no timer per note, no division per sample.
-- **Square wave.** Bit 15 of the phase is the wave: 0 gives `+VOLUME`, 1 gives `-VOLUME`. A square has odd harmonics, so it sounds bright and "8-bit", like the chiptune of early consoles.
-- **Duration by counting samples.** A note lasts `rate * ms / 1000` samples, then the next note starts with the phase at 0. No timer: the I2S sample rate is the clock.
-- **One voice, mono.** The same sample goes to the left and the right channel (`data = s << 16 | s`). No envelope: a note starts and stops at full volume, which is why the end of a note can click.
-- **Non-blocking.** Samples go into the I2S FIFO only while it has room (`status.FULL`), so the game never waits for the sound.
-
-The sound labs take it further, in hardware: [15.soundbeeps](../15.soundbeeps) (oscillators: the accumulator, CORDIC for a sine), [16.soundmath-minus](../16.soundmath-minus) (subtractive: envelopes, a mixer, a filter), [17.soundmath-plus](../17.soundmath-plus) (additive: sums of sines), [19.soundblaster](../19.soundblaster) (FM, as in the OPL3).
+Later sound labs make the same in hardware, and richer: sines by CORDIC, subtractive ([16](../16.soundmath-minus)) and additive ([17](../17.soundmath-plus)) synthesis, FM ([19.soundblaster](../19.soundblaster)).
 
 ## What changed from TetriSaraj
 
