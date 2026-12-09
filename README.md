@@ -120,6 +120,8 @@ The labs, in order ([`1.labs`](1.labs)):
 | [20. videosprites](1.labs/20.videosprites/README.md) | planned: sprites like the C64's VIC-II, only more and bigger: any pixel, transparency, priority, collisions |
 | [21. TetriSaraj-Full](1.labs/21.TetriSaraj-Full/README.md) | planned: all of it together: the full game with tiles, sprites, FM music and effects |
 
+**One soundtrack, richer lab by lab.** TetriSaraj plays three sevdalinkas, traditional love songs of Bosnia and Herzegovina, from Franjo Kuhač's 1878 collection. In [lab 8](1.labs/08.TetriSaraj-Bare/README.md#the-sound) they are as simple as sound gets: the CPU computes every sample, one square wave with a decaying pluck ([listen](1.labs/08.TetriSaraj-Bare/TetriSaraj-song-3-ja-posetah.wav)). Each sound lab after it plays the same three songs, with its new technique in hardware: oscillators and envelopes (15), filters (16), sums of sines (17), wave tables (18), FM (19), all together in the full game (21). Play one song lab after lab and hear the sound grow.
+
 #### CPU123
 
 The tools setup and the first blinkers (labs 0 to 2) are now part of [0. GPIO-LED-PushButton](1.labs/00.GPIO-LED-PushButton/README.md).
