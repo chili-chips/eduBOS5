@@ -76,6 +76,16 @@ Sizes: 9.1 KB of the 16 KB IMEM (9348 bytes); 2.1 KB of the 4 KB DMEM (the field
 
 Four short effects: two rising beeps at the start, a low click when a piece lands, a rising arpeggio when a column clears, a falling one when a life is lost. Each is a list of notes (`{hz, ms}`) in `tetris.c`. Under them, while the game plays, a sevdalinka (a traditional love song of Bosnia and Herzegovina) loops, quieter. Each new game, its seed picks one of three from `songs[]` in [`tetris_music.h`](../../5.build/sw/examples/tetris_music.h); a pause pauses it.
 
+**The input: a song is a score, not a recording.** [`tetris_music.h`](../../5.build/sw/examples/tetris_music.h) holds each song as a table of tones, two bytes each: a pitch and a length. The pitch is a semitone (`C4` ... `F5`), which a second table turns into Hz (`A4` = 440); `REST` is silence. The length counts a song's smallest note value, a sixteenth or a 32nd, and the song gives that unit in ms, from the tempo Kuhač printed. The start of *Što ću, majko?*:
+
+```c
+{E4, 4}, {E4, 2}, {A4, 2}, {A4, 1}, {G4, 1}, {F4, 2},   // a quarter, two eighths, two sixteenths, an eighth
+```
+
+A song of 40 tones takes 80 bytes. The tables are constants, so they sit with the program in IMEM (`.rodata`, [`link.lds`](../../5.build/sw/link.lds)); a WAV of the same song would take about 2 MB.
+
+**The oscillator, in software.** `music_sample()` turns that score into samples, 48214 a second (the I2S rate), one call each. At a new tone it works out how many samples the tone lasts, and a phase step: the pitch in Hz x 65536 / the sample rate. Every sample it adds the step to a 16-bit phase, and the phase's top bit picks the sign: +level or -level, a square wave at the tone's pitch. That is a numerically controlled oscillator (DDS), the same one a sound chip has in hardware ([15.soundbeeps](../15.soundbeeps)), here as a few lines of C. The level starts at 1200 and loses 1/64 of itself every 128 samples (2.7 ms): it halves in about 120 ms, a pluck that rings out softer. The CPU does all of it between the game's steps; the hardware only plays the samples.
+
 How they are made, in software, in `sound_feed()`, and where each idea is explained:
 
 | Technique | Here | In depth |
