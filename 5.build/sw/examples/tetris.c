@@ -148,20 +148,21 @@ static void sound_play(const note_t *n) {
 // The music: a traditional love song (sevdalinka) of Bosnia and Herzegovina,
 // looped while the game plays, in a voice of its own, quieter than the
 // effects. A tone is a pitch (a semitone, from the table) and a length in
-// sixteenths: two bytes. The tunes alone, as Franjo Kuhač printed them in
-// "Južno-slovjenske narodne popievke", vol. I, Zagreb, 1878
+// sixteenths (in 32nds for a song that has 32nds): two bytes. The tunes
+// alone, as Franjo Kuhač printed them in "Južno-slovjenske narodne
+// popievke", vol. I, Zagreb, 1878
 // (archive.org/details/juzno_slovjenske_narodne_popievke_1_knjiga_1878-fr_s_kuhac),
 // at his metronome marks; ornaments (grace notes, mordents) left out.
 #define MUSIC_VOLUME 1200  // a note's start; with an effect at most 4200: no clipping
 #define DECAY_EVERY  128   // samples (2.7 ms): a note loses 1/64 of its level
 
-enum { REST, C4, CS4, D4, DS4, E4, F4, FS4, G4, GS4, A4, AS4, B4, C5, CS5, D5, DS5, E5 };
-static const uint16_t tone_hz[] = {0,   262, 277, 294, 311, 330, 349, 370, 392,
-                                   415, 440, 466, 494, 523, 554, 587, 622, 659};
+enum { REST, C4, CS4, D4, DS4, E4, F4, FS4, G4, GS4, A4, AS4, B4, C5, CS5, D5, DS5, E5, F5 };
+static const uint16_t tone_hz[] = {0,   262, 277, 294, 311, 330, 349, 370, 392, 415,
+                                   440, 466, 494, 523, 554, 587, 622, 659, 698};
 
 typedef struct {
-  uint8_t pitch;  // REST, C4 .. E5
-  uint8_t len;    // sixteenths
+  uint8_t pitch;  // REST, C4 .. F5
+  uint8_t len;    // sixteenths (or 32nds: song_t.ms)
 } tone_t;
 
 // No. 141, "Što ću, majko?", from Sarajevo, page 111. Allegretto, a
@@ -176,18 +177,21 @@ static const tone_t sto_cu_majko[] = {
     {E4, 2}, {A4, 2}, {G4, 1}, {F4, 1}, {D4, 2}, {E4, 4}, {E4, 2}, {REST, 2},
 };
 
-// No. 255, "Rosna livada", from Trebinje, page 206. Andante, a quarter at
-// 69; 2/4, four sharps; a bar a line
-static const tone_t rosna_livada[] = {
-    {FS4, 2}, {B4, 2},  {B4, 2},  {A4, 1},  {GS4, 1},
-    {A4, 2},  {A4, 1},  {B4, 1},  {A4, 1},  {GS4, 1}, {FS4, 2},
-    {FS4, 2}, {B4, 2},  {B4, 2},  {FS4, 1}, {GS4, 1},
-    {A4, 6},  {GS4, 2},
-    {FS4, 2}, {B4, 2},  {B4, 2},  {A4, 1},  {GS4, 1},
-    {A4, 2},  {A4, 1},  {DS5, 1}, {A4, 1},  {GS4, 1}, {FS4, 2},
-    {A4, 3},  {GS4, 1}, {GS4, 2}, {FS4, 1}, {E4, 1},
-    {FS4, 4}, {E4, 2},  {E4, 2},
-    {FS4, 8},
+// No. 159, "Toga još nije bilo" ("Od kako je Banjaluka postala"), from
+// Banja Luka, page 125. Moderato, a quarter at 100, "con molto espressione";
+// 4/4, one flat (D minor: C sharp below, D flat (CS5) in the run of bar 3);
+// in 32nds, for its runs of 32nds; the mordent of bar 2 left out; a bar a
+// line
+static const tone_t banjaluka[] = {
+    {G4, 12}, {A4, 4}, {AS4, 8}, {C5, 8},
+    {D5, 8},  {C5, 8}, {AS4, 4}, {A4, 4}, {G4, 8},
+    {F4, 16}, {F5, 13}, {E5, 1}, {D5, 1}, {CS5, 1},
+    {C5, 20}, {REST, 12},
+    {C5, 12}, {F4, 4}, {F4, 16},
+    {G4, 12}, {A4, 4}, {AS4, 8}, {C5, 8},
+    {D5, 8},  {C5, 8}, {AS4, 4}, {A4, 4}, {G4, 8},
+    {F4, 13}, {G4, 1}, {F4, 1}, {E4, 1}, {D4, 8}, {CS4, 8},
+    {D4, 20}, {REST, 12},
 };
 
 // No. 361, "Najveća žalost" ("Svi dilberi, mog dilbera nema"), from
@@ -214,12 +218,13 @@ typedef struct {
   const char   *name;
   const tone_t *tone;
   uint32_t      n;
-  uint32_t      ms16;  // a sixteenth in ms: 15000 / the metronome mark (92: 163, 69: 217)
+  uint32_t      ms;  // a length unit in ms: a sixteenth, 15000 / the metronome mark (92: 163);
+                    // a 32nd, 7500 / the mark (100: 75)
 } song_t;
 
 static const song_t songs[] = {
     {"Sto cu, majko?", sto_cu_majko, sizeof(sto_cu_majko) / sizeof(tone_t), 163},
-    {"Rosna livada", rosna_livada, sizeof(rosna_livada) / sizeof(tone_t), 217},
+    {"Od kako je Banjaluka postala", banjaluka, sizeof(banjaluka) / sizeof(tone_t), 75},
     {"Svi dilberi (Najveca zalost)", svi_dilberi, sizeof(svi_dilberi) / sizeof(tone_t), 163},
 };
 #define SONGS (sizeof(songs) / sizeof(songs[0]))
@@ -241,7 +246,7 @@ static int32_t music_sample(void) {
   if (mus_left == 0) {
     const tone_t *t = &mus->tone[mus_i];
     mus_i           = (mus_i + 1 < mus->n) ? mus_i + 1 : 0;
-    mus_left        = snd_rate * (mus->ms16 * t->len) / 1000u;
+    mus_left        = snd_rate * (mus->ms * t->len) / 1000u;
     mus_step        = (((uint32_t)tone_hz[t->pitch] << 16) + snd_rate / 2) / snd_rate;
     mus_phase       = 0;
     mus_level       = t->pitch ? MUSIC_VOLUME : 0;
