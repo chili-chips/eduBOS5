@@ -2,7 +2,9 @@
 
 # Videosprites (planned)
 
-The picture twin of [18.soundsprites](../18.soundsprites): mega-characters on steroids. A tile of [03.fake-frame-buffer](../03.fake-frame-buffer) sits on the 32x24 grid; a sprite goes anywhere, to the pixel, and floats over the tiles.
+Mario, Pac-Man's ghosts, the fighter in Galaga: none of them were drawn by the CPU. A piece of video hardware pasted them over the background, 60 times a second. Build that hardware.
+
+**What you'll build:** the picture twin of [18.soundsprites](../18.soundsprites): mega-characters on steroids. A tile of [03.fake-frame-buffer](../03.fake-frame-buffer) sits on the 32x24 grid; a sprite goes anywhere, to the pixel, and floats over the tiles.
 
 | | Mega-character (lab 3) | Sprite (this lab) |
 |---|---|---|
@@ -36,7 +38,12 @@ The C64's video chip, the **VIC-II** (MOS 6567/6569, 1982), made sprites famous 
 
 **Software:** smooth motion: move a sprite one pixel per frame, in the blanking; animation by switching its image; then more sprites than the hardware has, by multiplexing, as C64 games did.
 
-**Exercise, the Amiga way:** a small Copper (a list of register writes, each run when the beam reaches its line) that reuses the sprites down the screen without the CPU; and a blitter "bob" (a sprite copied into the frame buffer) next to a hardware sprite: what each costs.
+## Try it yourself
+
+1. A sprite that bounces off the screen edges, one pixel per frame.
+2. Two sprites that flash when they collide, from the collision flags.
+3. More sprites on a line than the hardware allows: the extras vanish. Show them in turns, frame by frame, as old consoles did, and they flicker instead.
+4. Bold, the Amiga way: a small Copper (a list of register writes, each run when the beam reaches its line) that reuses the sprites down the screen without the CPU; and a blitter "bob" (a sprite copied into the frame buffer) next to a hardware sprite: what each costs.
 
 ## Who did it before
 
@@ -77,9 +84,13 @@ Open-source re-implementations, good reading next to this lab: each re-creates i
 | Amiga | [Minimig-AGA_MiSTer](https://github.com/MiSTer-devel/Minimig-AGA_MiSTer) |
 | Apple II | [Apple-II_MiSTer](https://github.com/MiSTer-devel/Apple-II_MiSTer) |
 
-And a tutorial from scratch: [Project F, Hardware Sprites](https://projectf.io/posts/hardware-sprites/) (SystemVerilog, MIT), small sprites on an FPGA's video output, step by step.
-
 **The real-life concept:** compositing layers in hardware, as the arcade machines and home consoles of the '80s did: what the hardware does per pixel, so the CPU only does a few writes per frame.
+
+## Go further
+
+- [Project F, Hardware Sprites](https://projectf.io/posts/hardware-sprites/) (SystemVerilog, MIT): small sprites on an FPGA's video output, from scratch, step by step.
+- [Sprite (computer graphics)](https://en.wikipedia.org/wiki/Sprite_(computer_graphics)): the history, machine by machine.
+- [Racing the Beam](https://en.wikipedia.org/wiki/Racing_the_Beam): how the Atari 2600 did it with almost no hardware.
 
 **Next:** [21.TetriSaraj-Full](../21.TetriSaraj-Full).
 

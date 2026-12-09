@@ -2,7 +2,11 @@
 
 # Solid storage (planned)
 
-Memory that keeps its data with the power off. First the on-board SPI flash, then the microSD card: the same idea, two sizes.
+Flash memory got its name because erasing it reminded a colleague of its inventor of a camera flash: a whole block wiped at once. Learn to live with that, and your high scores survive the power going off.
+
+**What you'll build:** storage that keeps its data with the power off. First the on-board SPI flash, then the microSD card: the same idea, two sizes. At the end, your board reads a file you copied onto the card from your PC.
+
+**Where it lives:** Fujio Masuoka invented flash at Toshiba in 1980. It is in every phone, USB stick, SSD and camera card now, and the FAT file system you read here is the one the SD standard picks for cards up to 32 GB.
 
 ## 1. The on-board SPI flash
 
@@ -29,6 +33,17 @@ Thousands of times more space, removable, and readable on a PC.
 **Software:** the card driver (`sd.c`): the start-up sequence (CMD0, CMD8, ACMD41), then 512-byte block reads and writes; and the simplest FAT (`fat.c`): find a file in the root directory and read it.
 
 **The real-life concept:** layers: a block device under a file system, and what a CRC is for.
+
+## Try it yourself
+
+1. Save TetriSaraj's high score in the flash, so it survives a power cycle.
+2. Count the erases of your settings sector. At 100 000 erase cycles (a common rating), how long would it last if you saved once a second?
+3. Bold: show a picture from a file on the microSD card on the screen.
+
+## Go further
+
+- [Flash memory](https://en.wikipedia.org/wiki/Flash_memory) and [wear leveling](https://en.wikipedia.org/wiki/Wear_leveling).
+- [SD card](https://en.wikipedia.org/wiki/SD_card) and [FAT](https://en.wikipedia.org/wiki/File_Allocation_Table).
 
 -----------
 #### End-of-Document
