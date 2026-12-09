@@ -59,3 +59,12 @@ path = ["4.sim/0.models/wyvernsemi/*.patch"]
 precedence = "override"
 SPDX-FileCopyrightText = ["2004-2025 Simon Southwell", "2026 Chili.CHIPS"]
 SPDX-License-Identifier = "GPL-3.0-or-later"
+
+# TetriSaraj's songs as rendered by 4.sim/0.models/song_wav.c (make songs):
+# the tunes are public domain, from Franjo Kuhač, "Južno-slovjenske narodne
+# popievke", vol. I, Zagreb, 1878; the rendering is ours
+[[annotations]]
+path = ["1.labs/08.TetriSaraj-Bare/TetriSaraj-song-*.wav"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Chili.CHIPS"
+SPDX-License-Identifier = "BSD-3-Clause"

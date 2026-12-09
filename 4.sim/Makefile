@@ -17,6 +17,8 @@
 #                                   LCD and HDMI, two frames of each to PNG files
 #   make soc-sound                  the melody program: the speaker to a .wav
 #                                   file, its notes checked (MELODY_MS, default 700)
+#   make songs                      TetriSaraj's songs to .wav files, on the PC
+#                                   (0.models/song_wav.c), into lab 08's folder
 #   make sanity                     after every change, a few minutes
 #   make regression                 before a push, about an hour
 #   make waves                      the halt bench with its RVFI view, and a
@@ -36,7 +38,7 @@ SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 export SEED SIMS RISCV_FORMAL APPS
 
-.PHONY: power-up muldiv halt sims soc soc-native soc-iss soc-video soc-tetris soc-sound soc-fcapz \
+.PHONY: power-up muldiv halt sims soc soc-native soc-iss soc-video soc-tetris soc-sound soc-fcapz songs \
 	sanity regression waves rtc-waves clean
 
 power-up:
@@ -68,6 +70,12 @@ soc-tetris:
 
 soc-fcapz:
 	APPS=fcapz bash 2.soc-rtl/run-soc.sh
+
+songs:
+	mkdir -p work
+	cc -O2 -std=c11 -Wall -Wextra -Werror -I../5.build/sw/examples \
+	  -o work/song_wav 0.models/song_wav.c
+	work/song_wav ../1.labs/08.TetriSaraj-Bare
 
 MELODY_MS ?= 700
 soc-sound:

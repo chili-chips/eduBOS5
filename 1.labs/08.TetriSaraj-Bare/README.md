@@ -74,7 +74,7 @@ Sizes: 9.1 KB of the 16 KB IMEM (9348 bytes); 2.1 KB of the 4 KB DMEM (the field
 
 ## The sound
 
-Four short effects: two rising beeps at the start, a low click when a piece lands, a rising arpeggio when a column clears, a falling one when a life is lost. Each is a list of notes (`{hz, ms}`) in `tetris.c`. Under them, while the game plays, a sevdalinka (a traditional love song of Bosnia and Herzegovina) loops, quieter. Each new game, its seed picks one of three from `songs[]`; a pause pauses it.
+Four short effects: two rising beeps at the start, a low click when a piece lands, a rising arpeggio when a column clears, a falling one when a life is lost. Each is a list of notes (`{hz, ms}`) in `tetris.c`. Under them, while the game plays, a sevdalinka (a traditional love song of Bosnia and Herzegovina) loops, quieter. Each new game, its seed picks one of three from `songs[]` in [`tetris_music.h`](../../5.build/sw/examples/tetris_music.h); a pause pauses it.
 
 How they are made, in software, in `sound_feed()`, and where each idea is explained:
 
@@ -90,9 +90,11 @@ How they are made, in software, in `sound_feed()`, and where each idea is explai
 
 The songs are the tunes alone (no accompaniment, no ornaments), at the printed tempo, from Franjo Kuhač, *Južno-slovjenske narodne popievke*, vol. I, Zagreb, 1878 ([scan](https://archive.org/details/juzno_slovjenske_narodne_popievke_1_knjiga_1878-fr_s_kuhac)):
 
-- no. 141, *Što ću, majko?*, from Sarajevo, page 111;
-- no. 159, *Toga još nije bilo* (*Od kako je Banjaluka postala*), from Banja Luka, page 125;
-- no. 241, *Moja je šeftelija bolja* (*Ja pošetah šefteli sokakom*), from Bosnia (a singer of Travnik), page 196.
+- no. 141, *Što ću, majko?*, from Sarajevo, page 111 ([listen](TetriSaraj-song-1-sto-cu-majko.wav));
+- no. 159, *Toga još nije bilo* (*Od kako je Banjaluka postala*), from Banja Luka, page 125 ([listen](TetriSaraj-song-2-od-kako-je-banjaluka-postala.wav));
+- no. 241, *Moja je šeftelija bolja* (*Ja pošetah šefteli sokakom*), from Bosnia (a singer of Travnik), page 196 ([listen](TetriSaraj-song-3-ja-posetah.wav)).
+
+Hear them without the board: `make songs` in `4.sim` renders one loop of each to these files, from the firmware's own music code ([`song_wav.c`](../../4.sim/0.models/song_wav.c)).
 
 Later sound labs make the same in hardware, and richer: sines by CORDIC, subtractive ([16](../16.soundmath-minus)) and additive ([17](../17.soundmath-plus)) synthesis, FM ([19.soundblaster](../19.soundblaster)).
 
