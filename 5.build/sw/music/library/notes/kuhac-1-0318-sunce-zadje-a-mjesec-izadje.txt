@@ -1,0 +1,19 @@
+title: Sunce zadje, a mjesec izadje (Draga kune dragoga)
+first_line: Sunce zadje, a mjesec izadje
+collector: Franjo Kuhač
+collection: Južno-slovjenske narodne popievke, Zagreb 1878
+volume: I
+number: 318
+page: 258
+place: Herzegovina (Iz Hercegovine)
+final: A
+source: https://archive.org/details/juzno_slovjenske_narodne_popievke_1_knjiga_1878-fr_s_kuhac
+tempo_text: Andante con moto, quarter = 80 (printed)
+bpm: 80
+beat: 4
+key: G major
+time: 2/4
+notes_text: tune only; ends on the second degree; the last note's fermata held twice as long
+notes:
+a4:8 b4:8 c5:4 | d5:8 e5:8 d5:4 | c5:8 b4:8 c5:16 d5:16 b4:8 | a4:4. g4:8 | a4:8. b4:16 c5:4 | c5:4 b4:8 g4:8 |
+a4:8. b4:16 c5:4 | c5:4 b4:8 g4:8 | b4:8 c5:8 d5:16 e5:16 d5:8 | c5:8 b4:8 c5:4 | b4:8 g4:8 a4:4^ |

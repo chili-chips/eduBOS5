@@ -1,0 +1,19 @@
+title: Sinoć podjoh, Maco (Neda ni pol šeftelije)
+first_line: Sinoć podjoh, Maco, sinoć podjoh, Marice
+collector: Franjo Kuhač
+collection: Južno-slovjenske narodne popievke, Zagreb 1878
+volume: I
+number: 346
+page: 280
+place: Turkish Croatia, now Bosnian Krajina (Iz turske Hrvatske)
+final: F#
+source: https://archive.org/details/juzno_slovjenske_narodne_popievke_1_knjiga_1878-fr_s_kuhac
+tempo_text: Allegro moderato, quarter = 108 (printed)
+bpm: 108
+beat: 4
+key: E major
+time: 4/4
+notes_text: tune only; ends on the second degree; the last note's fermata held twice as long
+notes:
+g4:4 g4:4 b4:4 a4:4 | g4:2 f4:2 | g4:4 g4:4 b4:4 a4:4 | g4:4 g4:4 f4:2 |
+b4:4 b4:4 c5:4 b4:4 | a4:2 a4:2 | g4:4 g4:4 b4:4 a4:4 | g4:4 g4:4 f4:2^ |

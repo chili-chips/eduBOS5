@@ -1,0 +1,19 @@
+title: Sinoć se je Al-Efendi beg Omer-beg oženio (Beg i begovica)
+first_line: Sinoć se je (Al-Efendi) beg Omer-beg oženio
+collector: Franjo Kuhač
+collection: Južno-slovjenske narodne popievke, Zagreb 1878
+volume: I
+number: 178
+page: 141
+place: Turkish Croatia, now Bosnian Krajina (Iz turske Hrvatske)
+final: F
+source: https://archive.org/details/juzno_slovjenske_narodne_popievke_1_knjiga_1878-fr_s_kuhac
+tempo_text: Andante moderato, quarter = 72 (printed)
+bpm: 72
+beat: 4
+key: F major
+time: 2/4
+notes_text: tune only; Kuhač relates vol. II no. 638 (Bihać) to this tune
+notes:
+f4:8 f4:8 g4:8 a4:8 | b4:4. b4:8 | c5:4 a4:4 | a4:8 g4:8 a4:8 b4:8 | a4:4 g4:8 g4:8 | f4:4. a4:8 |
+b4:4. g4:8 | c5:4. a4:8 | a4:8 g4:8 a4:8 b4:8 | a4:4 g4:8 g4:8 | f4:2 |

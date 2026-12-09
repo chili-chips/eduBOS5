@@ -1,0 +1,19 @@
+title: Majka Zulfu sitno pletijaše (Niema kaduna Zulfa)
+first_line: (Aj!) Majka Zulfu sitno pletijaše
+collector: Franjo Kuhač
+collection: Južno-slovjenske narodne popievke, Zagreb 1878
+volume: I
+number: 350
+page: 283
+place: Sarajevo (Iz Sarajeva)
+final: A
+source: https://archive.org/details/juzno_slovjenske_narodne_popievke_1_knjiga_1878-fr_s_kuhac
+tempo_text: Lento, quarter = 58 (printed)
+bpm: 58
+beat: 4
+key: G major
+time: 2/4
+notes_text: tune only, a ballad sung line by line; the repeat and its two endings played once each
+notes:
+g4:4 g4:8 b4:8 | a4:4 g4:8 r:8 | b4:4. g4:8 | c5:8. b4:16 a4:4 | b4:8 c5:8 b4:8 g4:8 |
+[1 a4:4 a4:8 b4:8 :| [2 a4:4 a4:8 r:8 ] |
