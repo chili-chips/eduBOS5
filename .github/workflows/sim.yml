@@ -21,7 +21,7 @@ on:
 env:
   VERILATOR_REV: v5.054-550-g7d00ea0d   # git describe; built from its hash
   VERILATOR_SHA: 7d00ea0d
-  OSS_CAD_SUITE_VERSION: '2026-11-26'
+  OSS_CAD_SUITE_VERSION: '2026-12-09'
   SV2V_VERSION: v0.0.13
 
 jobs:

@@ -270,9 +270,9 @@ WSL2 Ubuntu 26.04, 2026-12-05 (the eduSOC peripherals: 2026-12-06):
 | [Verilator](https://verilator.org) | 5.055 (master `7d00ea0d`) | the primary simulator: every bench; lint |
 | [JanusHDL](https://que.no/janushdl/) | 0.31.0 | the backup simulator: the core benches, 4-state, `--xprop merge`, `--strict` (download by hand: not in CI) |
 | [Icarus Verilog](https://github.com/steveicarus/iverilog) + [sv2v](https://github.com/zachjs/sv2v) | 14.0 devel, v0.0.13 | for learning and completeness: the core benches, 4-state |
-| [Yosys](https://github.com/YosysHQ/yosys) + [slang](https://github.com/MikePopoloski/slang) | OSS CAD Suite 2026-11-26 or openXC7 main | lint, LEQ, formal |
+| [Yosys](https://github.com/YosysHQ/yosys) + [slang](https://github.com/MikePopoloski/slang) | OSS CAD Suite 2026-12-09 (Yosys 0.71+220) | lint, LEQ, formal |
 | [checkrtl](https://github.com/chipsalliance/uhdm2rtlil/tree/main/src/plugins/checkrtl) (Yosys plugin) | `17fbba4a`, built for the Yosys in use | lint: clock and reset domain crossings, X-prone registers, timing constraints |
-| [SymbiYosys](https://github.com/YosysHQ/sby), ABC, Z3, [riscv-formal](https://github.com/YosysHQ/riscv-formal) | OSS CAD Suite 2026-11-26, riscv-formal `c992aa6` | formal |
+| [SymbiYosys](https://github.com/YosysHQ/sby), ABC, Z3, [riscv-formal](https://github.com/YosysHQ/riscv-formal) | OSS CAD Suite 2026-12-09, riscv-formal `c992aa6` | formal |
 | [Verible](https://github.com/chipsalliance/verible) | v0.0-4302-gc6b29d62 | style lint, format |
 | [LintCrux](https://lintcrux.app) + svlint | 1.2.0, v0.9.5 | four linters, one baseline |
 | [WaveCrux](https://wavecrux.app) | Pro 1.2.0 | the primary waveform viewer: RISC-V decoder, RVFI inspector |

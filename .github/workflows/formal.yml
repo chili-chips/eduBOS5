@@ -20,7 +20,7 @@ on:
   pull_request:
 
 env:
-  OSS_CAD_SUITE_VERSION: '2026-11-26'
+  OSS_CAD_SUITE_VERSION: '2026-12-09'
   RISCV_FORMAL_SHA: c992aa61fdfe0846c5ed90324c596202a1c69b76   # YosysHQ/riscv-formal, 2026-07-16
 
 jobs:

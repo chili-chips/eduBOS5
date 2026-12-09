@@ -6,7 +6,7 @@
 # configuration of LINT_TOPS (sources.sh), chip and simulation views; phases
 # tags, verilator, yosys, reset, ram, iob, checkrtl (chip view only) and slang
 # (verible: verible.yml). Tools as in the local runs (README.md, Tools): OSS
-# CAD Suite 2026-11-26 for Yosys with read_slang and slang, Verilator built
+# CAD Suite 2026-12-09 for Yosys with read_slang and slang, Verilator built
 # from master at VERILATOR_REV (cached), as its newer checks are not in the
 # suite yet, and checkrtl, a Yosys plugin, built for the suite's Yosys at
 # CHECKRTL_SHA (cached).
@@ -21,7 +21,7 @@ env:
   VERILATOR_REV: v5.054-550-g7d00ea0d   # git describe; built from its hash
   VERILATOR_SHA: 7d00ea0d
   CHECKRTL_SHA: 17fbba4a                # chipsalliance/uhdm2rtlil, 2026-12-08
-  OSS_CAD_SUITE_VERSION: '2026-11-26'
+  OSS_CAD_SUITE_VERSION: '2026-12-09'
 
 jobs:
   run-lint:
