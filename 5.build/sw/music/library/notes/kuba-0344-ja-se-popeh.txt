@@ -1,0 +1,22 @@
+title: Ja se popeh na najviše visine
+first_line: Ja se popeh na najviše visine
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 4
+number: 344
+page: 92 (music plates)
+place: Visoko
+final: D
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-4.pdf
+tempo_text: Andante; no metronome mark (not printed: quarter = 72, typical for Andante)
+bpm: 72
+beat: 4
+key: G minor
+time: 2/4
+notes_text: tune only, Kuba's section "orijentalna ljestvica" (oriental scale: E flat, F sharp, B flat, C sharp); one bar of 3/4 printed, the return to 2/4 not printed; repeat as printed
+notes:
+g4:4 a4:8 b4:8 | d5:4 d5:16 c#5:16 b4:16 a4:16 | c#5:4 c5:16 b4:16 a4:16 g4:16 | [3/4] a4:8 b4:8 d5:4 c#5:8 a4:8 |
+[2/4] c#5:4 c5:16 b4:16 a4:16 g4:16 | c#5:8 b4:8 a4:4 | a4:2 | g4:2 |
+a4:4. b4:8 | d5:8 c#5:8 b4:16 a4:16 g4:8 | a4:8. b4:16 a4:8 g4:8 | f#4:8 e4:8 d4:4 |
+a4:4. b4:8 | d5:8 c#5:8 b4:16 a4:16 g4:8 | a4:4 g4:8 b4:8 | b4:8 a4:4. |
+a4:8 g4:8 f#4:8 e4:8 | d4:2 :|

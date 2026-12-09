@@ -1,0 +1,22 @@
+title: Bolan mi leži Kara-Mustafa
+first_line: Bolan mi leži Kara-Mustafa
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 4
+number: 304
+page: 82 (music plates)
+place: Stolac
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-4.pdf
+tempo_text: Grave; no metronome mark (not printed: quarter = 44, typical for Grave)
+bpm: 44
+beat: 4
+key: D minor
+time: 3/4
+pickup: yes
+notes_text: tune only, Kuba's section "mol-dominanta"; bars of 3/4 and 2/4 as printed; the fermata held twice as long; repeat as printed; the last bar's rhythm (all sixteenths) uncertain in the scan
+notes:
+a4:8 a4:8. a4:16 |
+b4:4 a4:4 f4:16 e4:16 d4:8 | d5:8 d5:16 c5:16 b4:4. a4:8 | b4:8 a4:8 a4:8^ d4:8 a4:8. a4:16 |
+b4:16 c5:16 b4:16 a4:16 a4:4 f4:16 e4:16 d4:8 | d5:8 d5:16 c5:16 a4:4. a4:8 | b4:8 a4:8 a4:8 a4:8 a4:8. e5:16 |
+[2/4] e5:4 f5:16 e5:16 d5:16 c#5:16 | d5:8 a4:8 a4:4 | d5:16 c#5:8. d5:16 b4:8. | a4:16 b4:16 c#5:16 d5:16 b4:16 a4:16 :|

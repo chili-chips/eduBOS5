@@ -1,0 +1,23 @@
+title: O Travniče, mali Carigrade
+first_line: O Travniče, mali Carigrade
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 4
+number: 296
+page: 80 (music plates)
+place: Banja Luka (Banjaluka)
+final: G
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-4.pdf
+tempo_text: Allegro; no metronome mark (not printed: quarter = 120, typical for Allegro)
+bpm: 120
+beat: 4
+key: C minor
+time: 2/4
+pickup: yes
+notes_text: tune only, Kuba's section "mol-dominanta"; B natural written in; repeat as printed
+notes:
+c5:8 c5:8 |
+d5:4 d5:4 | d5:8 c5:8 d5:16 e5:16 f5:8 | e5:4 d5:8 c5:8 |
+bn4:16 c5:16 d5:16 e5:16 d5:8 c5:8 | bn4:8 a4:8 b4:4 | g4:2 | d5:4 c5:8 e5:8 |
+d5:8 c5:8 bn4:4 | a4:8 f4:8 g4:16 a4:16 c5:8 | a4:4 g4:4 | f4:8 g4:8 a4:4 |
+g4:2 :|

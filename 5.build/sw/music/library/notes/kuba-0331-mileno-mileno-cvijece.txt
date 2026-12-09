@@ -1,0 +1,19 @@
+title: Mileno, mileno cvijeće šareno
+first_line: Mileno, mileno cvijeće šareno
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 4
+number: 331
+page: 89 (music plates)
+place: Mostar
+final: G sharp (the bar's sharp carries; possibly G natural meant)
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-4.pdf
+tempo_text: Moderato; no metronome mark (not printed: quarter = 80, typical for Moderato)
+bpm: 80
+beat: 4
+key: 0 minor
+time: 2/4
+notes_text: tune only, Kuba's section "mol-dur"; fermatas held twice as long; repeat as printed
+notes:
+b4:4^ a4:16 a4:16 g#4:16 a4:16 | c5:8 a4:16 g#4:16 a4:4^ | b4:8. a4:16 g#4:16 a4:16 f#4:16 g4:16 | g4:8. a4:16 f#4:4 |
+c5:16 a4:16 g#4:16 b4:16 g4:4 :|

@@ -24,17 +24,18 @@ Names: `<collector>-<volume>-<number>-<first words>`.
 
 ## Licence
 
-The melodies are public domain. A work is free in Bosnia and Herzegovina and the EU 70 years after its author's death (from 1 January of the next year), in the US when published before 1931. Kuhač died in 1911: free everywhere. The transcriptions (note files, `.mid`) are BSD-3-Clause, 2026 Chili.CHIPS ([REUSE.toml](../../../../REUSE.toml)).
+The melodies are public domain. A work is free in Bosnia and Herzegovina and the EU 70 years after its author's death (from 1 January of the next year), in the US when published before 1931. Kuhač died in 1911: free everywhere. Kuba died in 1956: his notations are free in the US now (published 1907) and in Bosnia and Herzegovina and the EU from 1 January 2027; the melodies themselves are traditional. The transcriptions (note files, `.mid`) are BSD-3-Clause, 2026 Chili.CHIPS ([REUSE.toml](../../../../REUSE.toml)).
 
 ## Sources
 
 - Franjo Kuhač, *Južno-slovjenske narodne popievke*, vols. I-IV, Zagreb 1878-1881: [vol. I](https://archive.org/details/juzno_slovjenske_narodne_popievke_1_knjiga_1878-fr_s_kuhac), [vol. II](https://archive.org/details/juzno_slovjenske_narodne_popievke_2_knjiga_1879-fr_s_kuhac), [vols. I-III bound](https://archive.org/details/junoslovjenskena00kuha), [vol. IV](https://archive.org/details/juzno_slovjenske_narodne_popievke_4_knjiga_1881-fr_s_kuhac). About 90 of his songs come from Bosnia and Herzegovina ([Ries, HAZU](https://www.info.hazu.hr/wp-content/uploads/2021/03/Ries_Kuhac-i-BiH.pdf)).
 
+- Ludvík Kuba, *Pjesme i napjevi iz Bosne i Hercegovine*, Glasnik Zemaljskog muzeja, Sarajevo 1906-1910 ([scans](https://archive.org/details/gzm-1889-1918); the songs here: [1907, part 4](https://archive.org/download/gzm-1889-1918/GZM-1907-4.pdf)). He printed no metronome marks: each tempo here is assumed from the marking (`*`).
+
 **Later:**
 
 | Collector | Died | Free in BiH/EU | Work |
 |---|---|---|---|
-| Ludvík Kuba | 1956 | 2027-01-01 | *Pjesme i napjevi iz Bosne i Hercegovine*, Glasnik Zemaljskog muzeja, Sarajevo 1906-1910 ([scans](https://archive.org/details/gzm-1889-1918)) |
 | Cvjetko Rihtman | 1989 | 2060-01-01 | Bosnian collections from 1950 on; editor of Kuba's 1984 edition |
 | Béla Bartók, Albert Lord | 1945, 1991 | melodies 2016; book 2062 | *Serbo-Croatian Folk Songs*, New York 1951: US copyright not checked |
 
@@ -74,6 +75,16 @@ The source column is volume/number/page.
 | [kuhac-3-0861-nema-takve-lule.mid](kuhac-3-0861-nema-takve-lule.mid) | *Nema takve lule, nema takve bule u cara* (Selim beg) | Kuhač | III/861/p. 60-61 | Banja Luka | Larghetto, quarter = 60, con molto sentimento | 4/4 | Ornate Banja Luka sevdah, con molto sentimento | PD: Kuhač died 1911 |
 | [kuhac-3-0864-bolan-mi-lezi-kara-mustafa.mid](kuhac-3-0864-bolan-mi-lezi-kara-mustafa.mid) | *Bolan mi leži Kara Mustafa, brej djidi brej* (Ista pjesma) | Kuhač | III/864/p. 63 | Bihać in Bosnia | Adagio, quarter = 52 | 2/4 | Adagio lament, "brej djidi brej", two fermatas | PD: Kuhač died 1911 |
 | [kuhac-3-0909-ja-se-popeh-na-najvise-visine.mid](kuhac-3-0909-ja-se-popeh-na-najvise-visine.mid) | *Ja se popeh na najviše visine (Aman, neman ej!)* (Osobiti bolestnik) | Kuhač | III/909/p. 103 | Travnik in Bosnia | Adagio molto, quarter = 50 | 2/4, 4/4 | "Aman, neman" refrain, written-out ornaments | PD: Kuhač died 1911 |
+| [kuba-0293-kako-mores-jadan-dragi.mid](kuba-0293-kako-mores-jadan-dragi.mid) | *Kako moreš jadan dragi jedan čas bit bez mene?* | Kuba | GZM 1907/293/p. 79 | Čajniče | Grave, quarter = 44 * | 2/4 | tune only, Kuba's section "mol-dominanta" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0296-o-travnice-mali-carigrade.mid](kuba-0296-o-travnice-mali-carigrade.mid) | *O Travniče, mali Carigrade* | Kuba | GZM 1907/296/p. 80 | Banja Luka (Banjaluka) | Allegro, quarter = 120 * | 2/4 | tune only, Kuba's section "mol-dominanta" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0302-telal-vika.mid](kuba-0302-telal-vika.mid) | *Telal vika od jutra do podne* | Kuba | GZM 1907/302/p. 82 | Čajniče | Sostenuto, quarter = 60 * | 2/4 | tune only, Kuba's section "mol-dominanta" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0304-bolan-mi-lezi-kara-mustafa.mid](kuba-0304-bolan-mi-lezi-kara-mustafa.mid) | *Bolan mi leži Kara-Mustafa* | Kuba | GZM 1907/304/p. 82 | Stolac | Grave, quarter = 44 * | 3/4 | tune only, Kuba's section "mol-dominanta" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0328-ljepo-ti-je-aman.mid](kuba-0328-ljepo-ti-je-aman.mid) | *Lijepo ti je, aman aman, lijepo ti je pod noć pogledati* | Kuba | GZM 1907/328/p. 88 | Banja Luka (Banjaluka) | Allegretto, quarter = 96 * | 2/4 | tune only, Kuba's section "mol-dur" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0331-mileno-mileno-cvijece.mid](kuba-0331-mileno-mileno-cvijece.mid) | *Mileno, mileno cvijeće šareno* | Kuba | GZM 1907/331/p. 89 | Mostar | Moderato, quarter = 80 * | 2/4 | tune only, Kuba's section "mol-dur" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0335-sta-se-sjaje-na-sred-sarajeva.mid](kuba-0335-sta-se-sjaje-na-sred-sarajeva.mid) | *Šta se sjaje, šta se sjaje nasred Sarajeva?* | Kuba | GZM 1907/335/p. 89-90 | Foča | Moderato, quarter = 80 * | 2/4 | tune only, Kuba's section "mol-dur" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0341-o-draga-sjedi-na-stolcicu.mid](kuba-0341-o-draga-sjedi-na-stolcicu.mid) | *O draga sjedi na stolčiću, na svilenu jastučiću* | Kuba | GZM 1907/341/p. 91 | Čajniče | Largo, quarter = 50 * | 2/4 | tune only, Kuba's section "mol-dur" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0344-ja-se-popeh.mid](kuba-0344-ja-se-popeh.mid) | *Ja se popeh na najviše visine* | Kuba | GZM 1907/344/p. 92 | Visoko | Andante, quarter = 72 * | 2/4 | tune only, Kuba's section "orijentalna ljestvica" (oriental scale: E flat, F sharp, B flat, C sharp) | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0347-od-kako-je-sarajevo.mid](kuba-0347-od-kako-je-sarajevo.mid) | *Od kako je Sarajbosna postala, nije ljepša udovica ostala* | Kuba | GZM 1907/347/p. 93 | Stolac | Grave, quarter = 44 * | 2/4 | tune only, Kuba's section "orijentalna ljestvica" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 
 `*` tempo not printed. Volume III is in the [bound copy](https://archive.org/details/junoslovjenskena00kuha) (vols. II-IV). The game's three songs (vol. I nos. 141, 159, 241) are not repeated here.
 
@@ -98,3 +109,9 @@ Bosnian in the print, but not sevdah (Kuhač vol./no.):
 | II/619, II/659, II/758, II/771 | dance tune; arrangements by K. Stanković; a Bulgarian tune |
 | III/801, III/817, III/860, III/881 | Kosovo epic; kolo; Sava village song; Christian name |
 | IV (all Bosnian entries, e.g. 1508, 1458, 1230) | epic, wedding, march, comic songs |
+| Kuba 291 *Knjigu piše Salih-paša* (Stolac) | a letter, epic narrative |
+| Kuba 292 *A koliko je polje pod Ipekom* (Tešanj) | Ipek (Peć) is outside BiH; an army song |
+| Kuba 326 *Ićindija, ja drijemam* (Foča) | a song of hunger, not love |
+| Kuba 332 *Dunave, Dunave* (Mostar) | the Danube is not a Bosnian river |
+| Kuba 345 *Na prestolu sultan sjedi Harun* (Nevesinje) | Harun al-Rashid, not a Bosnian motif |
+| Kuba 312, 346, 348 | sevdah, but the scan or the ornate rhythm not clear enough |

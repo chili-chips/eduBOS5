@@ -1,0 +1,24 @@
+title: Kako moreš jadan dragi
+first_line: Kako moreš jadan dragi jedan čas bit bez mene?
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 4
+number: 293
+page: 79 (music plates)
+place: Čajniče
+final: E
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-4.pdf
+tempo_text: Grave; no metronome mark (not printed: quarter = 44, typical for Grave)
+bpm: 44
+beat: 4
+key: A minor
+time: 2/4
+pickup: yes
+notes_text: tune only, Kuba's section "mol-dominanta"; an accent left out; repeat as printed
+notes:
+a4:8 a4:8 |
+b4:2 | e5:2 | b4:4. d5:8 |
+c5:4 b4:8 a4:8 | g#4:16 b4:16 g4:16 f4:16 e4:4 | a4:4 b4:4 | b4:4 c5:8 a4:8 |
+a4:8. e5:16 d5:16 c5:16 b4:16 e5:16 | c5:2 | b4:4. c5:8 | d5:8 c5:16 d5:16 e5:4 |
+b4:4. d5:8 | c5:4 b4:8 a4:8 | g#4:16 a4:16 g4:16 f4:16 e4:4 | d4:8 e4:8 e4:8 a4:8 |
+a4:8. g#4:16 f4:16 g4:16 e4:8 | e4:2 :|

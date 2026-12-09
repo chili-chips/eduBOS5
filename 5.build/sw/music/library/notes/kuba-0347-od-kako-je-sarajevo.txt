@@ -1,0 +1,22 @@
+title: Od kako je Sarajevo postalo
+first_line: Od kako je Sarajbosna postala, nije ljepša udovica ostala
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 4
+number: 347
+page: 93 (music plates)
+place: Stolac
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-4.pdf
+tempo_text: Grave; no metronome mark (not printed: quarter = 44, typical for Grave)
+bpm: 44
+beat: 4
+key: D minor
+time: 2/4
+notes_text: tune only, Kuba's section "orijentalna ljestvica"; the fermata held twice as long; repeat as printed
+notes:
+f5:4. e5:8 | e5:16 f5:16 e5:16 d5:16 d5:4 | c#5:16 d5:16 e5:16 f5:16 e5:16 d5:16 d5:16 c5:16 |
+c#5:8 b4:16 a4:16 a4:8^ a4:16 a4:16 | f5:4 e5:8. d5:16 | d5:8 c#5:8 e5:8 d5:16 e5:16 |
+d5:2 | f5:4. e5:8 | e5:16 f5:16 e5:16 d5:16 d5:4 |
+c#5:16 d5:16 e5:16 f5:16 e5:16 d5:16 d5:16 c5:16 | c#5:8 b4:16 a4:16 a4:4 | g#4:4. a4:8 |
+a4:4 f5:8 e5:16 d5:16 | d5:8 a4:8 c#5:8 b4:8 | a4:2 :|
