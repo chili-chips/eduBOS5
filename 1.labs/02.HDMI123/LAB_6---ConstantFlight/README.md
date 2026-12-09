@@ -2,6 +2,8 @@
 
 # HDMI lab 6: constant flight (game step 5)
 
+Your board's six LEDs become the bird's wings.
+
 The ball is a swallow. The board's six LEDs beat its wings all the time, until game over: they light from the middle outwards, all six, then go dark from the middle outwards, one phase every 16 frames.
 
 ## What is new
@@ -14,6 +16,8 @@ The ball is a swallow. The board's six LEDs beat its wings all the time, until g
 | S1 | start again |
 | S2 held | fly up |
 | LED0..LED5 | the wings |
+
+Try: your own wing beat. Change the table, or the 16 frames per phase.
 
 ## Build and simulate
 

@@ -2,7 +2,11 @@
 
 # HDMI123: video labs
 
-Eight short labs that put pictures on a monitor from the Sipeed Tang Nano 20K's HDMI port: a test pattern first, then video modes, then a small game built step by step. Plain SystemVerilog, one HDMI core for all of them, Gowin EDA for the bitstream, Verilator for the bench. Every lab computes each pixel on the fly, as the screen asks for it: in slang, *chasing the ray*. The next lab, [03.fake-frame-buffer](../03.fake-frame-buffer/README.md), takes the picture from memory instead.
+No graphics card, no CPU, no picture in memory, and still a game on your monitor. 60 times a second, your logic decides every pixel as the screen asks for it.
+
+**What you'll build:** eight short labs on the Tang Nano 20K's HDMI port: a test pattern, then video modes, then a Flappy Bird-style game built step by step, with the board's LEDs beating the bird's wings. Plain SystemVerilog, one HDMI core for all of them, Gowin EDA for the bitstream, Verilator for the bench.
+
+**Where it lives:** the Atari 2600 (1977) had no frame buffer either: its programmers drew each line just in time, *racing the beam*. Here it's called *chasing the ray*. And the TMDS encoding you meet in lab 1 is what every HDMI and DVI cable carries today. The next lab, [03.fake-frame-buffer](../03.fake-frame-buffer/README.md), takes the picture from memory instead.
 
 | Lab | Topic | What you learn |
 |---|---|---|
@@ -77,6 +81,20 @@ Not yet seen on a monitor from the Tang Nano 20K: the modes are checked in simul
 ## Where it comes from
 
 The HDMI core is Chili.CHIPS IP from 2022, first written for the Tang Nano 9K and the Digilent Cmod A7; the game and the LED swallow are a student project of the same year, on the Tang Nano 9K. Here they are one core instead of five copies, with the mode a parameter, ported to the Tang Nano 20K, with a fix for the pixels running one clock ahead of the syncs and blanking (each line showed x = 1 first, and the off-screen pixel x = 1280 last), the game moved into the pixel clock domain (it ran on the 27 MHz clock and its async button resets), and the LED swallow joined to the game.
+
+## Try it yourself
+
+Each lab has its own small challenge. When you've done them:
+
+1. Give the bird a score: count the pipes passed, show it on the LEDs.
+2. Two pipes on screen at once, with gaps at random heights (an LFSR makes "random" in a few flops).
+3. Bold: draw the score as digits on the screen, from a tiny font table in logic.
+
+## Go further
+
+- [Racing the Beam](https://en.wikipedia.org/wiki/Racing_the_Beam) (Montfort and Bogost, MIT Press, 2009): how Atari 2600 games were drawn without a frame buffer.
+- [Project F: Beginning FPGA Graphics](https://projectf.io/posts/fpga-graphics/): the same ideas, step by step, on other boards.
+- [TMDS](https://en.wikipedia.org/wiki/Transition-minimized_differential_signaling): the encoding inside DVI and HDMI.
 
 -----------
 #### End-of-Document

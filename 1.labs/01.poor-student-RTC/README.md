@@ -2,7 +2,11 @@
 
 # Poor student's RTC
 
-A clock that knows the time of day. It doesn't need an RTC chip, a battery or a 32.768 kHz watch crystal: the FPGA counts the clocks it already has. The price: it forgets the time at power-off, and the firmware (or you, over the console) sets it again.
+Your FPGA can't keep time when the power is off. Let's build a clock anyway.
+
+**What you'll build:** a clock that knows the time of day, with no RTC chip, no battery and no 32.768 kHz watch crystal: the FPGA counts the clocks it already has. The price: it forgets the time at power-off, and the firmware (or you, over the console) sets it again. Its 64-bit seconds won't run out for more than 500 billion years.
+
+**Where it lives:** every PC has had a real-time clock since the IBM PC/AT of 1984, kept alive by the coin cell on the motherboard. And computers that keep time in a signed 32-bit count of seconds run out on 19 January 2038.
 
 It's a small block, but it shows three things every chip designer meets:
 
@@ -138,6 +142,13 @@ Up to 1020 µs the bench reads every clock, so `rtc_sec_lo` follows `rtc_sec` a 
 2. **Another clock.** Set `CLK_MHZ` to 100, then to 27. What are `NS_STEP` and `NS_FRAC`? At 27 MHz, how many clocks pass between two carries of `frac`?
 3. **Forget the leftover.** Set `NS_FRAC` to 0. How many seconds a day does the clock lose at 108 MHz?
 4. **An alarm.** Add `alarm_sec` and an `alarm` flag to `csr.rdl` and `rtc.sv`: the flag rises when `sec` reaches `alarm_sec`. Which of the two patterns above does `alarm_sec` need, and why not the other?
+5. **Bold: a stopwatch.** Lap times on the console, to the microsecond, from S1 presses. How exact can a button press ever be?
+
+## Go further
+
+- [Real-time clock](https://en.wikipedia.org/wiki/Real-time_clock): why watch crystals run at 32.768 kHz (2^15 ticks a second).
+- [The year 2038 problem](https://en.wikipedia.org/wiki/Year_2038_problem): what a counter too narrow does, due in 2038.
+- [Crystal oscillator](https://en.wikipedia.org/wiki/Crystal_oscillator): the quartz that sets your clock's accuracy.
 
 -----------
 #### End-of-Document

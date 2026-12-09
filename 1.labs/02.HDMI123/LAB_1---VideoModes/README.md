@@ -2,6 +2,8 @@
 
 # HDMI lab 1: video modes
 
+Why does a PC monitor take 1280x720 at 60.5 MHz, while a TV wants 74.25 MHz for the same picture?
+
 The test pattern of lab 0, in another video mode. A mode is a set of numbers: how many pixels and lines are visible, how long the blanking is, where the syncs sit, and the pixel clock. The top's `MODE` parameter picks one; the back end and the PLL follow it.
 
 ## What you learn

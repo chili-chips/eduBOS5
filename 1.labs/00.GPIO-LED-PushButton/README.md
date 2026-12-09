@@ -2,7 +2,11 @@
 
 # GPIO: LEDs and push buttons (planned)
 
-The first lab: light the LEDs, read the buttons. The Tang Nano 20K has six LEDs and two buttons (S1, S2). No CPU: shift registers and small state machines do it all.
+Press a button once. Your FPGA may see it ten times. Find out why, then fix it.
+
+**What you'll build:** six LEDs that chase, fill up and flash, in patterns you pick and pace with the two buttons (S1, S2) of the Tang Nano 20K. No CPU: shift registers and small state machines do it all.
+
+**Where it lives:** every keyboard, game controller and microwave keypad cleans up the same bouncing contacts, and every chip that reads the outside world needs the synchronizer you build here.
 
 | Lab | Topic |
 |---|---|
@@ -11,7 +15,7 @@ The first lab: light the LEDs, read the buttons. The Tang Nano 20K has six LEDs 
 | [2](LAB_2---BlinkerBuster) | blinker buster |
 | 3 (planned) | LED patterns and buttons: below |
 
-**Hardware of lab 3:** LED patterns from shift registers, picked and paced by the buttons:
+## How it works (lab 3)
 
 | Pattern | How |
 |---|---|
@@ -28,7 +32,20 @@ The first lab: light the LEDs, read the buttons. The Tang Nano 20K has six LEDs 
 
 **The real-life concept:** registers that move bits, state machines; the outside world is slow, noisy and asynchronous to your clock.
 
+## Try it yourself
+
+1. Make the moving one bounce back at the ends instead of wrapping around.
+2. Count presses on the LEDs in binary. Then take the debouncer out: how far off is the count?
+3. Invent your own pattern and give it a slot in the FSM.
+4. A reaction game: light an LED at a random moment, time how fast the player presses, show the time in binary.
+
 **Later, with the CPU:** the same LEDs and buttons as eduSOC's `gpio` registers, from C ([07.UART](../07.UART) onward).
+
+## Go further
+
+- [Contact bounce](https://en.wikipedia.org/wiki/Switch#Contact_bounce), and the [Ultimate Guide to Switch Debounce](https://eejournal.com/article/ultimate-guide-to-switch-debounce-part-1) (EEJournal), with scope pictures of real bounces.
+- [Metastability](https://en.wikipedia.org/wiki/Metastability_(electronics)): why the synchronizer has two flops, not one.
+- [Shift register](https://en.wikipedia.org/wiki/Shift_register).
 
 -----------
 #### End-of-Document

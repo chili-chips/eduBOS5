@@ -2,6 +2,8 @@
 
 # HDMI lab 3: jumping (game step 2)
 
+A game is a picture that listens to you.
+
 The ball lies on the ground. Press S2 and it jumps: each frame S2 is held sets the top of the jump `JUMP` (100) pixels above the ball, so it climbs while you hold S2 (up to `TOP`). Let go and it finishes the jump, then falls back.
 
 ## What is new

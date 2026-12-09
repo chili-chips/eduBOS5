@@ -2,6 +2,8 @@
 
 # HDMI lab 7: flight on click (game step 6)
 
+Press once, flap once. Harder than it sounds.
+
 The swallow beats its wings once each time S2 is pressed: 8 phases, 4 frames each (about half a second), then the LEDs rest until the next press.
 
 ## What is new

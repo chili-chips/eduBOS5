@@ -2,6 +2,8 @@
 
 # HDMI lab 5: hitbox (game step 4)
 
+A game needs a way to lose.
+
 Hit the pipe and the game is over: everything stops and the screen turns red, until S1.
 
 ## What is new

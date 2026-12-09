@@ -2,6 +2,8 @@
 
 # HDMI lab 4: obstacles (game step 3)
 
+A bird that flies needs something to dodge.
+
 A green pipe comes from the right, 6 pixels per frame, with a gap the ball can fly through. When it has left the screen on the left, it starts again on the right.
 
 ## What is new
@@ -17,6 +19,8 @@ Nothing happens yet when the ball hits the pipe: that is lab 5.
 | S1 | start again |
 | S2 held | fly up |
 | LED0 | on while the ball rises |
+
+Try: move the gap to a new height each time the pipe comes back.
 
 ## Build and simulate
 

@@ -2,6 +2,8 @@
 
 # HDMI lab 2: animation (game step 1)
 
+Every game starts with something that moves.
+
 A small game, built in six steps: a bird (a yellow ball) flies through pipes. Each lab's `1.gowin/src/top.sv` is the previous one plus a few lines: compare them side by side.
 
 Here the ball flies up to the top of the screen and falls back to the ground, again and again.
@@ -18,6 +20,8 @@ Here the ball flies up to the top of the screen and falls back to the ground, ag
 | S1 | start again |
 | S2 held | pause |
 | LED0 | on while the ball rises |
+
+Try: gravity. Let the ball fall faster and faster, then turn it round at the ground.
 
 ## Build and simulate
 
