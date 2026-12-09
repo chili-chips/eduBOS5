@@ -2,6 +2,12 @@
 
 # Fake frame buffer
 
+A 1280 x 720 picture needs 10.5 Mbit. Your FPGA has 0.8 Mbit of block RAM. Time to cheat, the way game consoles always have.
+
+**What you'll build:** a screen of 40 x 30 tiles in 16 colourful "mega-characters", and a hardware FSM that paints them and moves a line of blocks down the screen. Still no CPU.
+
+**Where it lives:** the NES drew its backgrounds this way: a 1 KB table of which 8 x 8 tile goes where, 32 across and 30 down. The text mode of early PCs did the same with letters, and [08.TetriSaraj-Bare](../08.TetriSaraj-Bare/README.md) still does.
+
 The [HDMI labs](../02.HDMI123/README.md) compute each pixel on the fly, as the screen asks for it: in slang, *chasing the ray* (from "racing the beam" on CRT-era machines). The picture is a formula of `x` and `y`. That is cheap, but every new picture needs new logic.
 
 A **frame buffer** turns this around: the picture sits in memory, and the screen just reads it. Anyone can draw: a state machine now, a CPU later. This lab builds a *light* one, a tile (character) frame buffer, and a small hardware FSM that draws with it. Still no CPU.
@@ -182,6 +188,13 @@ Gowin builds the 12288-word character set from 12 block RAMs of 16K x 1 (the dep
 2. Make the line a column that moves right, or let it bounce at the bottom.
 3. Set `LAT` in `fake_frame_buffer.sv` to 1 or 3 and run the bench: which pixels fail, and why those?
 4. Tiles of 16 x 12 (80 x 60 tiles): which parameters change, how many block RAMs now?
+5. Bold: scroll. Add an offset to `col` in the map address and the screen moves a tile at a time. Then make it smooth, a pixel at a time.
+
+## Go further
+
+- [Tile-based video game](https://en.wikipedia.org/wiki/Tile-based_video_game): the idea, from arcade machines to today.
+- [NES nametables](https://www.nesdev.org/wiki/PPU_nametables) (NESdev wiki): a real tile map, byte by byte.
+- [Framebuffer](https://en.wikipedia.org/wiki/Framebuffer): the real thing, and its history.
 
 ## Next
 
