@@ -68,3 +68,12 @@ path = ["1.labs/08.TetriSaraj-Bare/TetriSaraj-song-*.wav"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Chili.CHIPS"
 SPDX-License-Identifier = "BSD-3-Clause"
+
+# The sevdalinka MIDI library: the melodies are public domain (Franjo
+# Kuhač, "Južno-slovjenske narodne popievke", Zagreb 1878-1881); the
+# transcriptions (note files, .mid) and the tool are ours
+[[annotations]]
+path = ["5.build/sw/music/library/**"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Chili.CHIPS"
+SPDX-License-Identifier = "BSD-3-Clause"
