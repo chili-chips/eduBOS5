@@ -11,6 +11,9 @@
 #                  sw/drivers) -> sw_build/<name>/: <name>.{elf,bin,dump,map},
 #                  and imem.hex, its IMEM image for the bench
 #   make apps      every example
+#   make music     sw/music/scores.h, the songs and effects as C tables, from
+#                  the .mid files of sw/music (mid2c.py); tracked, and every
+#                  firmware build checks that it is up to date
 #   make font      sw_build/font.INIT.vh, the video glyphs (FONT: the
 #                  console font Lat15-VGA16, from console-setup)
 #   make filelist  hw_build/filelist.f: the RTL of eduSOC_top for Gowin, from
@@ -47,7 +50,10 @@ CSR_GEN := csr_build/generated-files
 SOC_PKG := ../2.rtl/3.eduSOC/soc_pkg.sv
 APPS    := $(basename $(notdir $(wildcard $(SW)/examples/*.c)))
 DRIVERS := $(SW)/string.c $(wildcard $(SW)/drivers/*.c)
-HEADERS := $(SW)/edusoc.h $(wildcard $(SW)/drivers/*.h) $(CSR_GEN)/csr.h
+HEADERS := $(SW)/edusoc.h $(wildcard $(SW)/drivers/*.h) $(CSR_GEN)/csr.h \
+           $(wildcard $(SW)/examples/*.h) $(SW)/music/scores.h
+MIDI    := $(sort $(wildcard $(SW)/music/*.mid))
+MID2C   := $(PYTHON) $(SW)/music/mid2c.py -o $(SW)/music/scores.h $(MIDI)
 
 # main.c builds into sw_build/, an example into sw_build/<name>/
 ifeq ($(APP),main)
@@ -70,7 +76,7 @@ CFLAGS  := -march=rv32im_zicsr_zicntr -mabi=ilp32 -Os -std=gnu11 -Wall -Wextra -
 LDFLAGS  = -nostdlib -nostartfiles -static -Wl,--gc-sections,--no-relax-gp \
            -Wl,-T,$(SW_BLD)/main.lds,-Map,$(OUT).map
 
-.PHONY: all csr_all sw_all app apps font filelist hw_all load clean
+.PHONY: all csr_all sw_all app apps music font filelist hw_all load clean
 
 all: csr_all sw_all hw_all
 
@@ -91,8 +97,9 @@ $(SW_BLD)/main.lds: $(SW)/link.lds $(SOC_PKG)
 	@mkdir -p $(SW_BLD)
 	$(CROSS)cpp -P -undef -D IMEM_BYTES=$(IMEM_BYTES) -D DMEM_BYTES=$(DMEM_BYTES) $< -o $@
 
-$(OUT).elf: $(SW)/boot.s $(APP_SRC) $(DRIVERS) $(HEADERS) $(SW_BLD)/main.lds
+$(OUT).elf: $(SW)/boot.s $(APP_SRC) $(DRIVERS) $(HEADERS) $(SW_BLD)/main.lds $(MIDI)
 	@mkdir -p $(dir $@)
+	$(MID2C) --check
 	$(CROSS)gcc $(CFLAGS) $(LDFLAGS) -o $@ $(SW)/boot.s $(APP_SRC) $(DRIVERS) -lgcc
 	$(CROSS)size $@
 
@@ -105,6 +112,9 @@ $(SW_BLD)/imem.INIT.vh: $(SW_BLD)/main.bin imem.INIT.py
 
 $(SW_BLD)/$(APP)/imem.hex: $(OUT).bin imem.INIT.py
 	$(PYTHON) imem.INIT.py --hex $< $@ $(IMEM_BYTES)
+
+music:
+	$(MID2C)
 
 font:
 	$(PYTHON) font.INIT.py $(FONT) $(SW_BLD)/font.INIT.vh
