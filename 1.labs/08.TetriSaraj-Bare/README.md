@@ -96,7 +96,7 @@ The songs are the tunes alone (no accompaniment, no ornaments), at the printed t
 
 Hear them without the board: `make songs` in `4.sim` renders one loop of each to these files, from the firmware's own music code ([`song_wav.c`](../../4.sim/0.models/song_wav.c)).
 
-Later sound labs make the same in hardware, and richer: sines by CORDIC, subtractive ([16](../16.soundmath-minus)) and additive ([17](../17.soundmath-plus)) synthesis, FM ([19.soundblaster](../19.soundblaster)).
+**The same three songs, richer from lab to lab.** This is their first and simplest rendition: one square wave and a plain envelope, in software. The later sound labs play the same three songs with each new technique, in hardware: sines by CORDIC, subtractive ([16](../16.soundmath-minus)) and additive ([17](../17.soundmath-plus)) synthesis, FM ([19.soundblaster](../19.soundblaster)), and all of it in [21.TetriSaraj-Full](../21.TetriSaraj-Full). Each lab keeps its own "listen" files of the three, so you can play one song lab after lab and hear what each step adds.
 
 ## What changed from TetriSaraj
 
