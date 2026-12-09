@@ -1,0 +1,25 @@
+title: Nema takve lule (Selim beg)
+first_line: Nema takve lule, nema takve bule u cara
+collector: Franjo Kuhač
+collection: Južno-slovjenske narodne popievke, Zagreb 1880
+volume: III
+number: 861
+page: 60-61
+place: Banja Luka (Iz Banjaluke)
+final: B
+source: https://archive.org/details/junoslovjenskena00kuha
+tempo_text: Larghetto, quarter = 60, con molto sentimento (printed)
+bpm: 60
+beat: 4
+key: E minor
+time: 4/4
+notes_text: tune only, as printed (one sharp, F); the second half (bars 5-8) is the first, sung again with its ornaments written out in full, kept as printed; the volume is in the bound copy of vols. II-IV on archive.org
+notes:
+a4:4. g4:8 a4:4 b4:4 |
+c5:8 d5:8 c5:8 b4:8 b4:2 |
+(3 a4:16 c5:16 b4:16 ) a4:4 g4:8 a4:4 b4:4 |
+c5:8 d5:8 c5:8 b4:8 b4:2 |
+e5:4 (3 e5:8 d#5:8 e5:8 ) f#5:4 e5:4 |
+d#5:8. cn5:16 b4:4 (3 f#5:8 e5:8 d5:8 ) d5:8 b4:8 |
+b4:4 (3 b4:8 c#5:8 d#5:8 ) e5:4 e5:16 d#5:16 cn5:16 b4:16 |
+dn5:4 cn5:4 b4:2 |

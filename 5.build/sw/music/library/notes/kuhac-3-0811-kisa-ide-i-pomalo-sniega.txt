@@ -1,0 +1,29 @@
+title: Kiša ide i pomalo sniega (Draga dragome san tumači)
+first_line: Kiša ide (neno, neno) i pomalo sniega (zlato moje)
+collector: Franjo Kuhač
+collection: Južno-slovjenske narodne popievke, Zagreb 1880
+volume: III
+number: 811
+page: 21
+place: Kozarac in Bosnia (Iz Kozarca u Bosni)
+final: A
+source: https://archive.org/details/junoslovjenskena00kuha
+tempo_text: Largo assai, quarter = 42 (printed)
+bpm: 42
+beat: 4
+key: G major
+time: 3/4
+pickup: yes
+notes_text: tune only, as printed; printed meter "3/4 + 2/4": bars of 3/4 and 2/4 as marked; text from Vuk's collection; the volume is in the bound copy of vols. II-IV on archive.org
+notes:
+a4:8 a4:8 |
+d5:4 c5:16 b4:16 a4:16 b4:16 c5:8 b4:8 |
+a4:8 b4:8 g4:4 r:4 |
+[2/4] b4:4 d5:8 c5:8 |
+a4:4 b4:4 |
+d5:4. b4:8 |
+[3/4] c5:4 c5:16 b4:16 a4:16 d5:16 c5:16 b4:16 a4:8 |
+a4:8 b4:8 g4:4 r:4 |
+[2/4] b4:4 d5:8 c5:8 |
+b4:4 c5:4 |
+a4:4. a4:8 |

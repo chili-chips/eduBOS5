@@ -1,0 +1,26 @@
+title: Ja se popeh na najviše visine (Osobiti bolestnik)
+first_line: Ja se popeh na najviše visine (Aman, neman ej!)
+collector: Franjo Kuhač
+collection: Južno-slovjenske narodne popievke, Zagreb 1880
+volume: III
+number: 909
+page: 103
+place: Travnik in Bosnia (Iz Travnika u Bosni)
+final: B
+source: https://archive.org/details/junoslovjenskena00kuha
+tempo_text: Adagio molto, quarter = 50 (printed)
+bpm: 50
+beat: 4
+key: F# minor
+time: 2/4
+notes_text: tune only, as printed (three sharps): the verse, then the refrain (Pripjev: Aman, neman ej); the mordent of bar 8 left out; the fermata held twice as long; the last bar is printed four beats long (a held note, then rests), kept so with a 4/4 sign; the volume is in the bound copy of vols. II-IV on archive.org
+notes:
+a4:8 a4:8 a4:8 e5:8 |
+e5:8 e5:16 d#5:16 e5:16 d5:16 dn5:16 b4:16 |
+d5:8 c5:16 d5:16 c5:8 b4:16 c5:16 |
+b4:8. c5:16 b4:4^ ||
+b4:8 b4:16 c5:16 d5:16 c5:16 c5:16 b4:16 |
+b4:2 |
+b4:8. c5:16 a4:8 c5:8 |
+d5:8. c5:16 c5:16 b4:16 b4:8 |
+[4/4] b4:2 ~:8 r:8 r:4 |

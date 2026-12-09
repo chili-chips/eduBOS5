@@ -1,0 +1,27 @@
+title: Djevojčica ružu brala (Sa mnom ćeš se ponositi)
+first_line: Djevojčica ružu brala, te je zaspala
+collector: Franjo Kuhač
+collection: Južno-slovjenske narodne popievke, Zagreb 1880
+volume: III
+number: 844
+page: 47
+place: Herzegovina (Iz Hercegovine)
+final: G
+source: https://archive.org/details/junoslovjenskena00kuha
+tempo_text: Adagio molto, quarter = 52 (printed)
+bpm: 52
+beat: 4
+key: 1b minor
+time: 2/4
+notes_text: tune only, as printed; the text (a young man from Sarajevo) from Petranović, Sarajevo 1867; the volume is in the bound copy of vols. II-IV on archive.org
+notes:
+a4:4 c5:8 b4:8 |
+b4:4 a4:4 |
+a4:4 c5:8 b4:8 |
+b4:4 a4:4 |
+a4:4 c5:8 a4:8 |
+f4:4 g4:4 |
+a4:16 g4:16 f4:4. |
+a4:4 c5:8 a4:8 |
+f4:4 g4:4 |
+g4:2 |

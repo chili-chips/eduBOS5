@@ -1,0 +1,34 @@
+title: Bolan mi leži Kara Mustafa (Ista pjesma)
+first_line: Bolan mi leži Kara Mustafa, brej djidi brej
+collector: Franjo Kuhač
+collection: Južno-slovjenske narodne popievke, Zagreb 1880
+volume: III
+number: 864
+page: 63
+place: Bihać in Bosnia (Iz Bihača u Bosni)
+final: A
+source: https://archive.org/details/junoslovjenskena00kuha
+tempo_text: Adagio, quarter = 52 (printed)
+bpm: 52
+beat: 4
+key: E minor
+time: 2/4
+notes_text: tune only, as printed (one sharp, F); the fermatas held twice as long; Kuhač's other tune for this text (no. 865, from Serbia) not included; the volume is in the bound copy of vols. II-IV on archive.org
+notes:
+e5:4 e5:8 f5:8 |
+e5:4 c5:4 |
+d5:4 c5:8 b4:8 |
+a4:4 gn4:4^ |
+c5:4 e5:8 c5:8 |
+d5:2 |
+fn5:4 e5:8 c5:8 |
+d5:2 |
+e5:4 e5:8 f5:8 |
+e5:4 c5:4 |
+d5:4 c5:8 b4:8 |
+a4:4 g4:4^ |
+c5:4 e5:8 c5:8 |
+d5:2 |
+gn5:8 f5:8 e5:8 d5:8 |
+c5:8 b4:8 d5:8 a4:8 |
+a4:2^ |
