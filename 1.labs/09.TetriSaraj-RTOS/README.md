@@ -2,7 +2,11 @@
 
 # TetriSaraj on an RTOS (planned)
 
-The game of [08.TetriSaraj-Bare](../08.TetriSaraj-Bare), ported to [FreeRTOS](https://www.freertos.org). Same hardware, same game. What changes is how you think about the program.
+In 1997 Mars Pathfinder kept resetting itself on Mars. The cause was a classic real-time bug, priority inversion, and the fix was uploaded from Earth. This lab is where you meet that kind of bug, on a much smaller planet.
+
+**What you'll build:** the game of [08.TetriSaraj-Bare](../08.TetriSaraj-Bare), ported to [FreeRTOS](https://www.freertos.org). Same hardware, same game. What changes is how you think about the program.
+
+**Where it lives:** an RTOS runs inside car engine controllers, drones, smartwatches and spacecraft: anywhere an answer that comes late is a wrong answer. Pathfinder ran VxWorks; FreeRTOS is the free one you can read line by line.
 
 ## From bare metal to an RTOS
 
@@ -31,6 +35,17 @@ The mindset: stop asking "what does my loop do next?" and ask "who waits for wha
 ## What the hardware needs
 
 FreeRTOS's RISC-V port needs traps (`ecall` for a task to yield) and a timer interrupt for its tick: both come from the last labs of [06.CPU123](../../README.md#cpu123): 13 (CSRs and traps), 14 (interrupts), 15 (the timer), 16 (a context switch). Plus RAM for the task stacks and the kernel: a few KB more in DMEM, or the SDRAM.
+
+## Try it yourself
+
+1. Give the sound task the highest priority. Does the game still feel smooth?
+2. Make one task's stack too small. How does it fail, and how would you find out on the board?
+3. Bold: cause a priority inversion on purpose (three tasks, one mutex), then fix it with priority inheritance.
+
+## Go further
+
+- [Priority inversion](https://en.wikipedia.org/wiki/Priority_inversion) and the [Mars Pathfinder](https://en.wikipedia.org/wiki/Mars_Pathfinder) story.
+- [Real-time operating system](https://en.wikipedia.org/wiki/Real-time_operating_system).
 
 ## References
 
