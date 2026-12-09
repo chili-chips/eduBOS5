@@ -1163,7 +1163,7 @@ module tb_soc #(
     end
     wait_for(T_SPAWN[0], 30);
     check_says("tetris: game 1, seed 2026edb5");
-    check_says("tetris: music: Svi dilberi (Najveca zalost)");
+    check_says("tetris: music: Ja posetah (Moja je seftelija bolja)");
 
     // piece 1, from the right: moved, then 5 steps toward the wall, then the drop
     check_says({"piece 1: ", T_SPAWN[0]});

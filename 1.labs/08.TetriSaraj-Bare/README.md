@@ -70,7 +70,7 @@ for (;;) {
 - **Sound without waiting.** `audio_put()` would wait for room in the FIFO; `sound_feed()` puts samples only while there is room and goes on. A click when a piece lands, a rising arpeggio for a column, a falling one for a lost life, a melody under them ([The sound](#the-sound)).
 - **The console** prints each piece (`piece 3: S L y18`: its shape, its side, its row) and each clear (`lines 1: score 55`).
 
-Sizes: 9.1 KB of the 16 KB IMEM (9360 bytes); 2.1 KB of the 4 KB DMEM (the field and what is shown: 1920 bytes), and 1 KB of stack.
+Sizes: 9.1 KB of the 16 KB IMEM (9348 bytes); 2.1 KB of the 4 KB DMEM (the field and what is shown: 1920 bytes), and 1 KB of stack.
 
 ## The sound
 
@@ -92,7 +92,7 @@ The songs are the tunes alone (no accompaniment, no ornaments), at the printed t
 
 - no. 141, *Što ću, majko?*, from Sarajevo, page 111;
 - no. 159, *Toga još nije bilo* (*Od kako je Banjaluka postala*), from Banja Luka, page 125;
-- no. 361, *Najveća žalost* (*Svi dilberi, mog dilbera nema*), from Sarajevo, page 291.
+- no. 241, *Moja je šeftelija bolja* (*Ja pošetah šefteli sokakom*), from Bosnia (a singer of Travnik), page 196.
 
 Later sound labs make the same in hardware, and richer: sines by CORDIC, subtractive ([16](../16.soundmath-minus)) and additive ([17](../17.soundmath-plus)) synthesis, FM ([19.soundblaster](../19.soundblaster)).
 

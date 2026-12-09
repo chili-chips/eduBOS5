@@ -194,38 +194,33 @@ static const tone_t banjaluka[] = {
     {D4, 20}, {REST, 12},
 };
 
-// No. 361, "Najveća žalost" ("Svi dilberi, mog dilbera nema"), from
-// Sarajevo, page 291 (its words from Vuk Karadžić's collection). Allegretto,
-// a quarter at 92; 2/4 (bar 7: 3/4); bars 1-4 repeated, as printed; a bar a
-// line
-static const tone_t svi_dilberi[] = {
-    {C5, 3}, {C5, 1}, {C5, 2}, {A4, 2},
-    {G4, 6}, {C5, 2},
-    {G4, 3}, {G4, 1}, {G4, 2}, {F4, 1}, {E4, 1},
-    {G4, 4}, {F4, 1}, {E4, 1}, {D4, 2},
-    {C5, 3}, {C5, 1}, {C5, 2}, {A4, 2},
-    {G4, 6}, {C5, 2},
-    {G4, 3}, {G4, 1}, {G4, 2}, {F4, 1}, {E4, 1},
-    {G4, 4}, {F4, 1}, {E4, 1}, {D4, 2},
-    {D4, 3}, {D4, 1}, {D4, 2}, {C5, 2},
-    {C5, 4}, {B4, 1}, {A4, 1}, {G4, 2},
-    {G4, 2}, {G4, 2}, {G4, 6}, {G4, 2},
-    {E4, 3}, {E4, 1}, {E4, 2}, {D4, 2},
-    {D4, 4}, {D4, 2}, {REST, 2},
+// No. 241, "Moja je šeftelija bolja" ("Ja pošetah šefteli sokakom"), from
+// Bosnia (sung to Kuhač by Marija Čurić of Travnik), page 196. Larghissimo,
+// an eighth at 92, "recitativo"; bars of 2/4 and 3/4, one flat; in 32nds;
+// the last note's fermata held a quarter longer; a bar a line
+static const tone_t seftelija[] = {
+    {F4, 6},  {F4, 2},  {F4, 4},  {D5, 4},
+    {C5, 6},  {AS4, 1}, {A4, 1},  {AS4, 4}, {A4, 4},
+    {A4, 2},  {G4, 2},  {G4, 2},  {F4, 2},  {C5, 8}, {G4, 8},
+    {F4, 6},  {F4, 2},  {F4, 4},  {AS4, 4},
+    {C5, 6},  {A4, 2},  {A4, 2},  {G4, 2},  {G4, 2}, {F4, 2}, {F4, 6}, {F4, 2},
+    {F4, 2},  {AS4, 2}, {AS4, 2}, {A4, 2},  {AS4, 2}, {A4, 2}, {A4, 2}, {G4, 2},
+    {F4, 4},  {G4, 4},  {G4, 8},
+    {G4, 24},
 };
 
 typedef struct {
   const char   *name;
   const tone_t *tone;
   uint32_t      n;
-  uint32_t      ms;  // a length unit in ms: a sixteenth, 15000 / the metronome mark (92: 163);
-                    // a 32nd, 7500 / the mark (100: 75)
+  uint32_t      ms;  // a length unit in ms: a sixteenth, 15000 / the quarter's mark (92: 163);
+                    // a 32nd, 7500 / the quarter's mark (100: 75), 15000 / the eighth's (92: 163)
 } song_t;
 
 static const song_t songs[] = {
     {"Sto cu, majko?", sto_cu_majko, sizeof(sto_cu_majko) / sizeof(tone_t), 163},
     {"Od kako je Banjaluka postala", banjaluka, sizeof(banjaluka) / sizeof(tone_t), 75},
-    {"Svi dilberi (Najveca zalost)", svi_dilberi, sizeof(svi_dilberi) / sizeof(tone_t), 163},
+    {"Ja posetah (Moja je seftelija bolja)", seftelija, sizeof(seftelija) / sizeof(tone_t), 163},
 };
 #define SONGS (sizeof(songs) / sizeof(songs[0]))
 
