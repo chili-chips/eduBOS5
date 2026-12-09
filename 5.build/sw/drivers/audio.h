@@ -29,6 +29,17 @@ static inline void audio_put(int16_t left, int16_t right) {
   CSR(csr.i2s.data) = ((uint32_t)(uint16_t)left << 16) | (uint16_t)right;
 }
 
+// 1: the FIFO is full, no room for a sample
+static inline int i2s_full(void) {
+  return (CSR(csr.i2s.status) & CSR__I2S__STATUS__FULL_bm) != 0;
+}
+
+// a mono sample (both channels) into the FIFO, which has room (i2s_full()
+// is 0): the synth's last block (synth.h)
+static inline void i2s_out(int16_t s) {
+  CSR(csr.i2s.data) = ((uint32_t)(uint16_t)s << 16) | (uint16_t)s;
+}
+
 #endif  // AUDIO_H
 
 // -----------------------------------------------------------------------------

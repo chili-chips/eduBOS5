@@ -123,67 +123,40 @@ static int fall_frames(void) {
 }
 
 //--------------------------------------------------------
-// the sound: a few notes for each effect, and the music under them
+// the sound: two voices of the synth (synth.h), mixed: the effects, and
+// the music under them. An effect is a short score from a MIDI file
+// (5.build/sw/music/fx-*.mid, in scores.h)
 //--------------------------------------------------------
-#define VOLUME 3000
-
-typedef struct {
-  uint16_t hz;  // 0: a rest
-  uint16_t ms;
-} note_t;
-
-static const note_t snd_start[] = {{660, 70}, {880, 90}, {0, 5}, {0, 0}};
-static const note_t snd_lock[]  = {{196, 25}, {0, 5}, {0, 0}};
-static const note_t snd_line[]  = {{880, 60}, {1175, 60}, {1760, 120}, {0, 5}, {0, 0}};
-static const note_t snd_over[]  = {{440, 150}, {330, 150}, {220, 300}, {0, 5}, {0, 0}};
-
-static const note_t *snd_note;  // the note playing; 0: none
-static uint32_t      snd_left, snd_step, snd_phase, snd_rate;
-
-static void sound_play(const note_t *n) {
-  snd_note = snd_rate ? n : 0;
-  snd_left = 0;
-}
-
 #include "tetris_music.h"
 
-static int           mus_off;  // the m key: the music muted
+#define FX_VOLUME 3000  // the effects: a square wave, no decay
+
+static voice_t fx;       // the effects' voice
+static int     mus_off;  // the m key: the music muted
+
+static void sound_play(const score_t *s) {
+  if (synth_rate) {
+    voice_init(&fx, FX_VOLUME, 0);
+    voice_play(&fx, s, 0);
+  }
+}
 
 // samples into the FIFO while it has room: the effect's voice plus the
 // music's while the game plays (paused, the music waits where it is)
 static void sound_feed(void) {
-  int music = mus && !mus_off && snd_rate && (state == S_PLAY || state == S_FLASH);
+  int music = mus.seq.score && !mus_off && synth_rate && (state == S_PLAY || state == S_FLASH);
   for (;;) {
-    if (snd_note && snd_left == 0) {
-      if (snd_note->ms == 0) {
-        snd_note = 0;
-      }
-      else {
-        snd_left  = snd_rate * snd_note->ms / 1000u;
-        snd_step  = ((uint32_t)snd_note->hz << 16) / snd_rate;
-        snd_phase = 0;
-      }
-    }
-    if (!snd_note && !music) {
+    if (!voice_busy(&fx) && !music) {
       return;
     }
-    if (CSR(csr.i2s.status) & CSR__I2S__STATUS__FULL_bm) {
+    if (i2s_full()) {
       return;
     }
-    int32_t s = 0;
-    if (snd_note) {
-      if (snd_note->hz) {
-        s = (snd_phase & 0x8000u) ? -VOLUME : VOLUME;
-      }
-      snd_phase += snd_step;
-      if (--snd_left == 0) {
-        snd_note++;
-      }
-    }
+    int32_t s = voice_sample(&fx);
     if (music) {
-      s += music_sample();
+      s = mix(s, music_sample());
     }
-    CSR(csr.i2s.data) = ((uint32_t)(uint16_t)s << 16) | (uint16_t)s;
+    i2s_out((int16_t)s);
   }
 }
 
@@ -515,9 +488,9 @@ static void game_start(void) {
   uart_puts("\n");
   // the song: picked by the seed, before any piece is drawn from it, so
   // the pieces stay the same (and the fixed seed's song too)
-  music_start(&songs[rng % SONGS]);
+  music_start(songs[rng % SONGS]);
   uart_puts("tetris: music: ");
-  uart_puts(mus->name);
+  uart_puts(mus.seq.score->name);
   uart_puts(mus_off ? " (off, m: on)\n" : "\n");
   seed_fixed = 0;
   score      = 0;
@@ -527,14 +500,14 @@ static void game_start(void) {
   field_reset();
   next  = (int)(rand32() % 7);
   state = S_PLAY;
-  sound_play(snd_start);
+  sound_play(&fx_start);
   spawn();
 }
 
 static void game_over(void) {
   lives--;
   status_dirty = 1;
-  sound_play(snd_over);
+  sound_play(&fx_over);
   uart_puts("game over: lives ");
   uart_putdec((uint32_t)lives);
   uart_puts(", score ");
@@ -573,7 +546,7 @@ static void lock(void) {
   }
   status_dirty = 1;
   if (n == 0) {
-    sound_play(snd_lock);
+    sound_play(&fx_lock);
     spawn();
     return;
   }
@@ -589,7 +562,7 @@ static void lock(void) {
   uart_puts(": score ");
   uart_putdec(score);
   uart_puts("\n");
-  sound_play(snd_line);
+  sound_play(&fx_line);
   state      = S_FLASH;
   wait_count = 6;  // 0.1 s
 }
@@ -858,7 +831,7 @@ int main(void) {
   else {  // 100 x 30 cells: blocks of 2 x 1, all 24 rows, the controls below
     bw = 2, bh = 1, col0 = 10, row0 = 2, ytop = 0, ybot = FH - 1, help_row = 27;
   }
-  snd_rate = audio_rate();
+  synth_rate = audio_rate();
   audio_enable(1);
   gamepad_analog();
   glyphs_init();

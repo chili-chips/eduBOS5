@@ -5,19 +5,20 @@
 //==========================================================================
 // TetriSaraj's songs to .wav files, on the PC, without the board or a
 // simulation. It includes the firmware's own music code
-// (5.build/sw/examples/tetris_music.h: the tables and music_sample()), so a
-// file holds the samples the firmware puts into the I2S FIFO: one loop of
-// each song, music only (no effects), 16-bit mono at the I2S rate.
+// (5.build/sw/examples/tetris_music.h: the songs, from the .mid files of
+// 5.build/sw/music; synth.h: the synth), so a file holds the samples the
+// firmware puts into the I2S FIFO: one loop of each song, music only (no
+// effects), 16-bit mono at the I2S rate.
 //
 //   make songs          (in 4.sim): the files into 1.labs/08.TetriSaraj-Bare
 //   cc -O2 -I5.build/sw/examples -o song_wav 4.sim/0.models/song_wav.c
 //   ./song_wav [--check] [--rate HZ] [DIR]
 //
-// --check: the tables only, no files: every pitch in tone_hz[], every
-// length above 0; a line a song (its tones, its length). The files:
-// DIR/TetriSaraj-song-<n>-<name>.wav, <n> from 1 as in songs[], <name> the
-// song's name up to a '(', in lower case, '-' for the rest. Exits 1 on an
-// error.
+// --check: the scores only, no files: every note a MIDI note, a rest or a
+// tie, every length above 0; a line a song (its notes, its length). The
+// files: DIR/TetriSaraj-song-<n>-<name>.wav, <n> from 1 as in songs[],
+// <name> the song's name up to a '(', in lower case, '-' for the rest.
+// Exits 1 on an error.
 //==========================================================================
 
 #include <stdint.h>
@@ -25,13 +26,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-// the I2S rate (2.rtl/1.lib/i2s_audio.sv: 108 MHz / (2 x 35 x 32) = 48214 Hz,
-// csr.i2s.rate); the firmware reads it, here it is given
-static uint32_t snd_rate = 48214;
-
 #include "tetris_music.h"
 
-#define TONES (sizeof(tone_hz) / sizeof(tone_hz[0]))
+// the I2S rate (2.rtl/1.lib/i2s_audio.sv: 108 MHz / (2 x 35 x 32) = 48214 Hz,
+// csr.i2s.rate); the firmware reads it, here it is given
+#define RATE 48214
 
 static void put16(FILE *f, uint32_t v) {
   fputc(v & 0xff, f);
@@ -44,37 +43,37 @@ static void put32(FILE *f, uint32_t v) {
 }
 
 // the song's samples in a loop: what music_sample() gives from the start
-// until the first tone comes again
-static uint32_t song_samples(const song_t *s) {
+// until the first note comes again
+static uint32_t song_samples(const score_t *s) {
   uint32_t n = 0;
   for (uint32_t i = 0; i < s->n; i++) {
-    n += snd_rate * (s->ms * s->tone[i].len) / 1000u;
+    n += note_samples(s->notes[i].len, s->unit_us);
   }
   return n;
 }
 
-static int check(int k, const song_t *s) {
+static int check(int k, const score_t *s) {
   int      bad   = 0;
   uint32_t units = 0;
   for (uint32_t i = 0; i < s->n; i++) {
-    const tone_t *t = &s->tone[i];
-    if (t->pitch >= TONES || t->len == 0) {
-      fprintf(stderr, "song_wav: song %d, tone %u: pitch %u, length %u\n", k, i, t->pitch,
+    const note_t *t = &s->notes[i];
+    if ((t->note > 127 && t->note != TIE) || t->len == 0 || (i == 0 && t->note == TIE)) {
+      fprintf(stderr, "song_wav: song %d, note %u: number %u, length %u\n", k, i, t->note,
               t->len);
       bad = 1;
     }
     units += t->len;
   }
-  if (s->ms == 0) {
-    fprintf(stderr, "song_wav: song %d: a unit of 0 ms\n", k);
+  if (s->unit_us == 0) {
+    fprintf(stderr, "song_wav: song %d: a unit of 0 us\n", k);
     bad = 1;
   }
-  printf("song %d, %s: %u tones, %u units of %u ms, %.1f s\n", k, s->name, s->n, units, s->ms,
-         units * s->ms / 1000.0);
+  printf("song %d, %s: %u notes, %u units of %u us, %.1f s\n", k, s->name, s->n, units,
+         s->unit_us, units * (s->unit_us / 1e6));
   return bad;
 }
 
-static int render(int k, const song_t *s, const char *dir) {
+static int render(int k, const score_t *s, const char *dir) {
   char name[64], path[512];
   int  j = 0;
   for (const char *c = s->name; *c && *c != '(' && j < (int)sizeof(name) - 1; c++) {
@@ -106,8 +105,8 @@ static int render(int k, const song_t *s, const char *dir) {
   put32(f, 16);
   put16(f, 1);  // PCM
   put16(f, 1);  // mono
-  put32(f, snd_rate);
-  put32(f, 2 * snd_rate);
+  put32(f, synth_rate);
+  put32(f, 2 * synth_rate);
   put16(f, 2);
   put16(f, 16);
   fwrite("data", 1, 4, f);
@@ -124,12 +123,13 @@ static int render(int k, const song_t *s, const char *dir) {
 int main(int argc, char **argv) {
   int         only_check = 0;
   const char *dir        = ".";
+  synth_rate             = RATE;
   for (int i = 1; i < argc; i++) {
     if (strcmp(argv[i], "--check") == 0) {
       only_check = 1;
     }
     else if (strcmp(argv[i], "--rate") == 0 && i + 1 < argc) {
-      snd_rate = (uint32_t)strtoul(argv[++i], 0, 10);
+      synth_rate = (uint32_t)strtoul(argv[++i], 0, 10);
     }
     else if (argv[i][0] == '-') {
       fprintf(stderr, "usage: song_wav [--check] [--rate HZ] [DIR]\n");
@@ -141,13 +141,13 @@ int main(int argc, char **argv) {
   }
   int bad = 0;
   for (unsigned k = 0; k < SONGS; k++) {
-    bad |= check((int)k + 1, &songs[k]);
+    bad |= check((int)k + 1, songs[k]);
   }
   if (bad || only_check) {
     return bad;
   }
   for (unsigned k = 0; k < SONGS; k++) {
-    bad |= render((int)k + 1, &songs[k], dir);
+    bad |= render((int)k + 1, songs[k], dir);
   }
   return bad;
 }
