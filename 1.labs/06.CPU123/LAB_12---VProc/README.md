@@ -2,6 +2,8 @@
 
 # CPU123 lab 12: VProc (planned)
 
+Test a driver before there is a CPU to run it.
+
 A virtual processor: C code running on your PC that drives a bus inside the RTL simulation, as if a CPU were there.
 
 - **What it is:** [VProc](https://github.com/wyvernSemi/vproc) (wyvernSemi) links a C/C++ program to the simulator (Verilator here). Each memory read or write of the program becomes a bus transaction on the RTL's ports;

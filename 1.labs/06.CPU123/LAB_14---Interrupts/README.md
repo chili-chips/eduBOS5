@@ -2,6 +2,8 @@
 
 # CPU123 lab 14: interrupts (planned)
 
+Stop asking "anything yet?" a million times a second. Let the hardware tap the CPU on the shoulder.
+
 So far the CPU asks: it polls a flag until something happens. With an interrupt, the hardware tells it.
 
 - `mstatus.MIE` (all on/off), `mie` (which ones), `mip` (which are pending);
@@ -12,6 +14,12 @@ So far the CPU asks: it polls a flag until something happens. With an interrupt,
 **Software:** a button that interrupts the game loop of [08.TetriSaraj-Bare](../../08.TetriSaraj-Bare); a critical section (interrupts off for a few instructions).
 
 **Why:** polling vs interrupts; latency; what must be saved so the interrupted program never notices.
+
+**Try it:** count button presses in an interrupt while the main loop blinks; then measure, in simulation, the clocks from the button edge to the handler's first instruction.
+
+## Go further
+
+- [Interrupt](https://en.wikipedia.org/wiki/Interrupt).
 
 -----------
 #### End-of-Document

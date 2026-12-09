@@ -2,6 +2,8 @@
 
 # CPU123 lab 11: the ISS (planned)
 
+Before a chip is made, its software already runs, on the CPU written as a C program. Spike, the RISC-V reference simulator, is one; QEMU, which boots whole operating systems, is a fast cousin.
+
 An instruction set simulator: the RISC-V CPU as a C program. No gates, no clocks, just "what each instruction does". Millions of instructions a second on a PC.
 
 - **What it is:** fetch, decode, execute, in a loop, on an array of registers and a model of memory; the specification you can run;
@@ -22,6 +24,11 @@ make soc-iss APPS="main rtc"         # some
 ```
 
 The ISS's options (timing model, `-r` to disassemble as it runs, `-g` for gdb): [`4.sim/4.soc-vproc/vusermain.cfg`](../../../4.sim/4.soc-vproc/vusermain.cfg). How it works: [`4.sim/4.soc-vproc`](../../../4.sim/4.soc-vproc/README.md).
+
+## Go further
+
+- [Spike](https://github.com/riscv-software-src/riscv-isa-sim), the RISC-V ISA simulator: the golden model many RISC-V cores are checked against.
+- [Instruction set simulator](https://en.wikipedia.org/wiki/Instruction_set_simulator) and [QEMU](https://en.wikipedia.org/wiki/QEMU).
 
 -----------
 #### End-of-Document
