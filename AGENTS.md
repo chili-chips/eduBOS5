@@ -6,6 +6,43 @@ Notes for AI coding agents (Claude Code reads them through [CLAUDE.md](CLAUDE.md
 
 eduBOS5, a RISC-V CPU (RV32I, optional M and Zicntr), and eduSOC around it. Layout: [README.md#file-structure](README.md#file-structure). The core in depth: [2.rtl/2.eduBOS5/README.md](2.rtl/2.eduBOS5/README.md).
 
+## Objectives
+
+- **Teach hardware to young students** (high school, first year): a CPU, a SoC and a game they can build, simulate and play on a Tang Nano 20K. Every lab must be correct (a bug is fixed in the lab's own design), but a lab never tracks the production CPU of our other projects.
+- **Algorithm acceleration** is the thread through the labs, and our specialty: a function starts in C on eduBOS5, then moves one for one into RTL, with the CPU clocks it costs measured before and after. Keep software split into small functions named after the hardware blocks that will replace them.
+- **Open tools end to end:** Verilator is the primary simulator, JanusHDL the backup, Icarus for learning and completeness; WaveCrux is the waveform viewer; Gowin EDA builds today, Apicula (Yosys, nextpnr-himbaechel) is planned.
+- **A light, engaging read:** each lab opens with a hook, says what you build and where the idea lives in the real world, and ends with challenges and links. Short sentences: engaging is not long. Planned labs stay marked "(planned)".
+
+## Plan
+
+- The labs, in order: [README.md#labs](README.md#labs). Labs 0-4 use no CPU; 6 builds the CPU; 8 and 9 are the game (bare metal, then FreeRTOS); 10-13 the peripherals; 14-19 sound; 20 sprites; 21 the full game; 22 ML (planned).
+- **Sound:** one format in every lab, MIDI (`.mid`). The same three sevdalinkas play in each sound lab, richer each time: a square wave in C (8), oscillators and envelopes (15), filters (16), sines (17), wave tables (18), FM (19), all together (21), ML (22). The sample rate goes from 48,214 to 24,107 Hz, for twice the CPU clocks per sample.
+- **The song library** (`5.build/sw/music/library/`): public-domain Bosnian sevdah only, no Serbian, Croatian or other songs; when in doubt, leave it out. It is also the ML lab's training set.
+- Open work: the [issues](https://github.com/chili-chips/eduBOS5/issues).
+
+## Workflow
+
+- **The maintainer** (`@chili-chips`) works on `main` directly: no branch for a small change; a branch and a Pull Request only for big work that needs review, deleted once merged. Contributors fork, branch and open a Pull Request ([CONTRIBUTING.md](CONTRIBUTING.md)); the code owner reviews every one.
+- **Agents commit locally and never push:** the maintainer pushes. Commit only your own files (`git status` first: other agents may work in the same tree). End the message with the Co-Authored-By line the session gives.
+- **The gate** is in the Rules below. A change to data only (a song table, a text) gets a host check, not an RTL simulation of the whole game.
+- **Long jobs** run in the background with a time limit; no loops that poll a log for a marker.
+- **Helpers you write** for a check (a renderer, a converter) are committed as tools, built from the real source, with a usage line in a README.
+
+## CI
+
+Every push and Pull Request runs ([`.github/workflows`](.github/workflows)):
+
+| Workflow | What it checks |
+|---|---|
+| `lint` | `run-lint.sh`: tags, Verilator, Yosys, reset, RAM, IOB, checkrtl (clock and reset crossings, clocks against the SDC; its model tests first), slang; each eduBOS5 configuration and `eduSOC_top` |
+| `Verible` | `run-format.sh --check` and Verible lint |
+| `LintCrux` | LintCrux on eduBOS5; a new finding fails the job and goes to code scanning |
+| `sim` | the benches `power-up`, `muldiv`, `halt`, `soc` |
+| `formal` | the 3-stage multicycle proof (the 2-stage must fail it), riscv-formal per configuration |
+| `Mirror to GitLab` | a one-way copy of `main` to GitLab; `Import GitLab merge requests` turns GitLab merge requests into Pull Requests (daily) |
+
+A red job is fixed at the root before more work goes on top. Tool versions are pinned in the workflows; a version bump goes into every workflow and the README tools table together.
+
 ## Rules
 
 - **RTL:** follow [CONTRIBUTING.md#rtl-coding-rules](CONTRIBUTING.md#rtl-coding-rules). No synthesis directives or tool pragmas: write RTL the tools infer from. Parameters, not macros, for features and test knobs (`-G` in the benches); only `SYNTHESIS`, `RISCV_FORMAL`, `EDUBOS5_MCP_CHECK`, `EDUBOS5_MCP_FORMAL` select views.
