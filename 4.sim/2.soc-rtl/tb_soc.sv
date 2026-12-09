@@ -686,10 +686,10 @@ module tb_soc #(
   task automatic check_melody();
     int first, n, runs, len, sum_len, bad;
     logic signed [15:0] s, last;
-    wait_for("melody: playing at 48214 Hz", 20);
-    check_says("melody: playing at 48214 Hz");
+    wait_for("melody: playing at 24107 Hz", 20);
+    check_says("melody: playing at 24107 Hz");
     fork
-      wait (u_amp.left.size() >= 900);
+      wait (u_amp.left.size() >= 450);
       #25ms;
     join_any
     disable fork;
@@ -719,10 +719,10 @@ module tb_soc #(
       len++;
       last = s;
     end
-    check(n - first >= 600 && bad == 0, $sformatf("I2S: %0d samples, %0d not +-4000", n - first, bad));
-    // 48214 / (2 x 659) = 36.6 samples a half period
-    check(runs > 10 && sum_len * 10 >= 355 * (runs - 1) && sum_len * 10 <= 377 * (runs - 1),
-          $sformatf("I2S: %0d half periods, %0d samples each (36.6)", runs - 1,
+    check(n - first >= 300 && bad == 0, $sformatf("I2S: %0d samples, %0d not +-4000", n - first, bad));
+    // 24107 / (2 x 659) = 18.3 samples a half period
+    check(runs > 10 && sum_len * 10 >= 178 * (runs - 1) && sum_len * 10 <= 188 * (runs - 1),
+          $sformatf("I2S: %0d half periods, %0d samples each (18.3)", runs - 1,
                     (runs > 1) ? sum_len / (runs - 1) : 0));
     if (MELODY_MS > 0) begin
       #(MELODY_MS * 1ms);

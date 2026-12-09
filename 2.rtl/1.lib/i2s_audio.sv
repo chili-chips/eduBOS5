@@ -8,9 +8,12 @@
 //   (csr.i2s). The firmware writes 16-bit stereo samples into a 256-sample
 //   FIFO (a block RAM, one port: write, else read); the I2S side takes
 //   one a frame:
-//    - BCLK = clk / (2 x BCLK_HALF): 1.543 MHz at 108 MHz; 32 BCLKs a
-//      frame, 16 bits a channel, so the sample rate is 48214 Hz
-//      (csr.i2s.rate), within the amplifier's 48 kHz range (30.4-50.4 kHz)
+//    - BCLK = clk / (2 x BCLK_HALF): 771 kHz at 108 MHz; 32 BCLKs a
+//      frame, 16 bits a channel, so the sample rate is 24107 Hz
+//      (csr.i2s.rate, derived from BCLK_HALF). Half of 48 kHz: twice the
+//      CPU clocks for each sample a program computes (4480). The
+//      MAX98357A takes 8 to 96 kHz; 24 kHz is still to be tried on the
+//      board. BCLK_HALF = 35: 48214 Hz
 //    - LRCLK low: the left channel, high: the right; each word starts a
 //      BCLK after its LRCLK edge, most significant bit first (I2S). Data
 //      change on BCLK falling edges, the amplifier samples on rising ones
@@ -25,7 +28,7 @@ module i2s_audio
   import csr_pkg::*;
   import soc_pkg::*;
 #(
-    parameter int BCLK_HALF = 35  // clocks in half a BCLK period
+    parameter int BCLK_HALF = 70  // clocks in half a BCLK period
 ) (
     input  logic          arst_n,
     input  logic          clk,

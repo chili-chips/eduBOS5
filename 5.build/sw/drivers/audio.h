@@ -5,7 +5,7 @@
 //==========================================================================
 // I2S audio (csr.i2s, i2s_audio.sv) to the MAX98357A amplifier: 16-bit
 // signed samples, left and right, into a 256-sample FIFO; the amplifier
-// plays the left one. csr.i2s.rate is the sample rate (48214 Hz).
+// plays the left one. csr.i2s.rate is the sample rate (24107 Hz).
 //==========================================================================
 
 #ifndef AUDIO_H

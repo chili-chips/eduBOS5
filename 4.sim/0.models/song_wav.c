@@ -28,9 +28,9 @@
 
 #include "tetris_music.h"
 
-// the I2S rate (2.rtl/1.lib/i2s_audio.sv: 108 MHz / (2 x 35 x 32) = 48214 Hz,
+// the I2S rate (2.rtl/1.lib/i2s_audio.sv: 108 MHz / (2 x 70 x 32) = 24107 Hz,
 // csr.i2s.rate); the firmware reads it, here it is given
-#define RATE 48214
+#define RATE 24107
 
 static void put16(FILE *f, uint32_t v) {
   fputc(v & 0xff, f);
