@@ -22,6 +22,16 @@ python3 tools/notes2mid.py notes/*.txt -o .
 
 Names: `<collector>-<volume>-<number>-<first words>`.
 
+## Which melody, from which source
+
+Every song is checked against these rules before it goes in:
+
+1. **Traditional songs only.** Many sevdalinke are 20th-century compositions with a known author. A song with a known composer still under copyright is out.
+2. **The core melody only:** the sung line, no ornaments (grace notes, trills, a singer's own runs), no introductions, interludes, harmony or accompaniment.
+3. **The source is named in each file:** a public-domain print (collector, volume, number, page), or the modern collection or recording it was taken from (author, title, year; singer, label or archive).
+4. **Written down by us,** from the source, as the core tune: no notation copied with its layout, arrangement or editorial additions.
+5. **Older is better:** the oldest print or recording of a song comes first.
+
 ## Licence
 
 The melodies are public domain. A work is free in Bosnia and Herzegovina and the EU 70 years after its author's death (from 1 January of the next year), in the US when published before 1931. Kuhač died in 1911: free everywhere. Kuba died in 1956: his notations are free in the US now (published 1907) and in Bosnia and Herzegovina and the EU from 1 January 2027; the melodies themselves are traditional. The transcriptions (note files, `.mid`) are BSD-3-Clause, 2026 Chili.CHIPS ([REUSE.toml](../../../../REUSE.toml)).
@@ -31,6 +41,8 @@ The melodies are public domain. A work is free in Bosnia and Herzegovina and the
 - Franjo Kuhač, *Južno-slovjenske narodne popievke*, vols. I-IV, Zagreb 1878-1881: [vol. I](https://archive.org/details/juzno_slovjenske_narodne_popievke_1_knjiga_1878-fr_s_kuhac), [vol. II](https://archive.org/details/juzno_slovjenske_narodne_popievke_2_knjiga_1879-fr_s_kuhac), [vols. I-III bound](https://archive.org/details/junoslovjenskena00kuha), [vol. IV](https://archive.org/details/juzno_slovjenske_narodne_popievke_4_knjiga_1881-fr_s_kuhac). About 90 of his songs come from Bosnia and Herzegovina ([Ries, HAZU](https://www.info.hazu.hr/wp-content/uploads/2021/03/Ries_Kuhac-i-BiH.pdf)).
 
 - Ludvík Kuba, *Pjesme i napjevi iz Bosne i Hercegovine*, Glasnik Zemaljskog muzeja, Sarajevo 1906-1910 ([scans](https://archive.org/details/gzm-1889-1918); the songs here: [1907, part 4](https://archive.org/download/gzm-1889-1918/GZM-1907-4.pdf)). He printed no metronome marks: each tempo here is assumed from the marking (`*`).
+
+**With thanks.** Omer Pobrić (Tešanj 1945 - 2010), accordionist, composer and founder of the Sevdah Institute in Mulići near Visoko, recorded nearly a thousand sevdalinke in his books. They are a main reference of this library: the traditional melodies taken from them are their core lines only, without ornaments, and his own compositions are left out. Our thanks and respect.
 
 **Later:**
 
