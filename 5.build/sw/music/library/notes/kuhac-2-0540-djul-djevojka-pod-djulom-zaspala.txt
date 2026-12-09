@@ -1,0 +1,27 @@
+title: Djul-djevojka pod djulom zaspala (Djevojka se djulu tuži)
+first_line: Djul-djevojka pod djulom zaspala
+collector: Franjo Kuhač
+collection: Južno-slovjenske narodne popievke, Zagreb 1879
+volume: II
+number: 540
+page: 110
+place: Turkish Croatia, the Bosnian Krajina (Iz turske Hrvatske; "Bosna" in Kuhač's index)
+final: F#
+source: https://archive.org/details/juzno_slovjenske_narodne_popievke_2_knjiga_1879-fr_s_kuhac
+tempo_text: Andante moderato, quarter = 72 (printed)
+bpm: 72
+beat: 4
+key: C# minor
+time: 4/4
+pickup: yes
+notes_text: tune only, as printed (a pickup and 8 bars); four sharps, the tune ends on F sharp; the grace notes of bars 1 and 7 left out
+notes:
+e4:8 e4:8 |
+f4:4 g4:4 a4:4. g4:8 |
+a4:8 g4:8 b4:8. g4:16 f4:2 |
+f4:4 c5:8 b4:8 a4:4 b4:4 |
+g4:4 f4:4 g4:2 |
+g4:4 c5:8 b4:8 a4:4 b4:4 |
+g4:4 f4:4 g4:2 |
+a4:4. g4:8 a4:8 g4:8 b4:8. g4:16 |
+f4:2. |

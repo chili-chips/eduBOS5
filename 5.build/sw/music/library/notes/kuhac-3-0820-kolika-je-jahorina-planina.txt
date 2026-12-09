@@ -1,0 +1,26 @@
+title: Kolika je Jahorina planina (Sila ljubavi)
+first_line: Kolika je Jahorina planina
+collector: Franjo Kuhač
+collection: Južno-slovjenske narodne popievke, Zagreb 1880
+volume: III
+number: 820
+page: 27
+place: Sarajevo (Iz Sarajeva)
+final: B
+source: https://archive.org/details/junoslovjenskena00kuha
+tempo_text: Larghissimo, quarter = 40 (printed)
+bpm: 40
+beat: 4
+key: E minor
+time: 2/4
+notes_text: tune only, as printed: the verse (5 bars), then the refrain (Pripjev: Zlato l' moje planina); the two grace notes left out; the volume is in the bound copy of vols. II-IV on archive.org
+notes:
+a4:16 a4:16 a4:8 c5:8 b4:8 |
+c5:8 b4:8 b4:8 a4:16 r:16 |
+c5:8 b4:4 c5:16 d5:16 |
+d5:16 e5:16 c5:16 b4:16 c5:16 d5:16 b4:16 a4:16 |
+b4:2 ||
+c5:16 d5:16 c5:16 b4:16 b4:8 a4:16 r:16 |
+c5:8 b4:4 c5:16 d5:16 |
+d5:16 e5:16 c5:16 b4:16 c5:8 c5:8 |
+b4:2 |

@@ -1,0 +1,21 @@
+title: Crna goro crna, puno ti si lada (Ista pjesma)
+first_line: Crna goro crna, puno ti si lada
+collector: Franjo Kuhač
+collection: Južno-slovjenske narodne popievke, Zagreb 1878
+volume: I
+number: 52
+page: 42
+place: Mostar (Iz Mostara u Hercegovini)
+final: A
+source: https://archive.org/details/juzno_slovjenske_narodne_popievke_1_knjiga_1878-fr_s_kuhac
+tempo_text: Andante, quarter = 69 (printed)
+bpm: 69
+beat: 4
+key: G minor
+signature: bb f#
+time: 2/4
+notes_text: tune only; signature as printed (B flat, F sharp); ends on the second degree; the fermata on the rest held twice as long
+notes:
+g4:8 g4:8 g4:8 g4:8 | b4:8. a4:16 g4:8 r:8 | c5:8 b4:8 a4:8 g4:8 |
+a4:16. b4:32 a4:16. b4:32 g4:16 r:8.^ | g4:8 g4:8 g4:8 g4:8 |
+b4:8. a4:16 g4:8 r:8 | c5:8 b4:8 a4:8 g4:8 | a4:4. a4:16 r:16 |

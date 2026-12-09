@@ -1,0 +1,21 @@
+title: Rosna livada, džanim aman (Rosna livada)
+first_line: Rosna livada, džanim aman, rosna livada
+collector: Franjo Kuhač
+collection: Južno-slovjenske narodne popievke, Zagreb 1878
+volume: I
+number: 255
+page: 206
+place: Trebinje (Iz Trebinja u Hercegovini)
+singer: Luka Miličić, a villager of Brusje (Kuhač's footnote)
+final: F#
+source: https://archive.org/details/juzno_slovjenske_narodne_popievke_1_knjiga_1878-fr_s_kuhac
+tempo_text: Andante, quarter = 69 (printed)
+bpm: 69
+beat: 4
+key: F# minor
+signature: f# c# g# e#
+time: 2/4
+notes_text: tune only; Kuhač's F sharp minor signature (F, C, G, E sharp: the leading note in it)
+notes:
+f4:8 b4:8 b4:8 a4:16 g4:16 | a4:8 a4:16 b4:16 a4:16 g4:16 f4:8 | f4:8 b4:8 b4:8 f4:16 g4:16 | a4:4. g4:8 |
+f4:8 b4:8 b4:8 a4:16 g4:16 | a4:8 a4:16 d5:16 a4:16 g4:16 f4:8 | a4:8. g4:16 g4:8 f4:16 e4:16 | f4:4 e4:8 e4:8 | f4:2 |

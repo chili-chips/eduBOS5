@@ -1,0 +1,23 @@
+title: Bumbul poje u Dubravi (Bolji je mlad no star)
+first_line: Bumbul poje u Dubravi
+collector: Franjo Kuhač
+collection: Južno-slovjenske narodne popievke, Zagreb 1879
+volume: II
+number: 492
+page: 71
+place: Herzegovina (Iz Hercegovine)
+final: G
+source: https://archive.org/details/juzno_slovjenske_narodne_popievke_2_knjiga_1879-fr_s_kuhac
+tempo_text: Moderato, quarter = 108 (printed)
+bpm: 108
+beat: 4
+key: 3b minor
+time: 4/4
+notes_text: tune only, as printed (6 bars); a women's tune ("ženska kajda"); three flats, the tune ends on G; the last note's "ten." not lengthened
+notes:
+b4:4 b4:8 a4:8 g4:8. f4:16 g4:4 |
+b4:4 b4:8 a4:8 g4:8. f4:16 g4:4 |
+b4:4 a4:4 g4:4 f4:4 |
+g4:2 f4:2 |
+b4:8 c5:8 b4:4 b4:8. a4:16 f4:4 |
+g4:1 |

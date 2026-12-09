@@ -1,0 +1,27 @@
+title: Djeledjek ti svaku večer (Hoću li reći? Reci!)
+first_line: Djeledjek ti svaku večer, vaj amam aman
+collector: Franjo Kuhač
+collection: Južno-slovjenske narodne popievke, Zagreb 1879
+volume: II
+number: 478
+page: 61
+place: Trebinje (Iz Trebinja u Hercegovini)
+final: G
+source: https://archive.org/details/juzno_slovjenske_narodne_popievke_2_knjiga_1879-fr_s_kuhac
+tempo_text: Allegretto, quarter = 88 (printed)
+bpm: 88
+beat: 4
+key: 0 minor
+time: 2/4
+pickup: yes
+notes_text: tune only, as printed (a pickup and 8 bars); no key signature, G sharp in bar 7, the tune ends on G
+notes:
+a4:8 b4:8 |
+c5:4 c5:4 |
+c5:4. b4:8 |
+d5:8 c5:8 b4:4 |
+a4:8 r:8 a4:8 b4:8 |
+c5:4 b4:4 |
+a4:4. g#4:16 a4:16 |
+b4:8 a4:8 a4:4 |
+g4:8 r:8 |

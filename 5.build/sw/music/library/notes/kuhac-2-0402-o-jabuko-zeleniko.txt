@@ -1,0 +1,23 @@
+title: O jabuko zeleniko (Djevojka kune konja a konj nju)
+first_line: O jabuko zeleniko
+collector: Franjo Kuhač
+collection: Južno-slovjenske narodne popievke, Zagreb 1879
+volume: II
+number: 402
+page: 2
+place: Herzegovina (Iz Hercegovine)
+final: G
+source: https://archive.org/details/juzno_slovjenske_narodne_popievke_2_knjiga_1879-fr_s_kuhac
+tempo_text: Allegretto, quarter = 88 (printed)
+bpm: 88
+beat: 4
+key: 3b minor
+time: 2/4
+notes_text: tune only, as printed (4 bars, played twice: first and second ending); three flats, the tune ends on G; Kuhač notes it as a "mužko-ženska kajda", sung by men and women
+notes:
+f4:4 f4:8 f4:8 |
+b4:4. a4:16 g4:16 |
+a4:2 |
+g4:8. f4:16 g4:8. f4:16 |
+[1 g4:4 g4:4 :|
+[2 g4:4 g4:16 r:16 r:8 |

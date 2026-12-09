@@ -1,0 +1,27 @@
+title: U Omera više Sarajeva (Damjan i ljuba njegova)
+first_line: U Omera više Sarajeva
+collector: Franjo Kuhač
+collection: Južno-slovjenske narodne popievke, Zagreb 1881
+volume: IV
+number: 1508
+page: 305
+place: Sarajevo (Iz Sarajeva; "Napjev je vrlo star": a very old tune)
+final: E
+source: https://archive.org/details/juzno_slovjenske_narodne_popievke_4_knjiga_1881-fr_s_kuhac
+tempo_text: Larghetto, quarter = 60 (printed)
+bpm: 60
+beat: 4
+key: E minor
+signature: f# c# d#
+time: 4/4
+notes_text: tune only, as printed; the last note's fermata held twice as long; the printed signature (three sharps, read as F#, C#, D#: E minor with its leading note, as Kuhač writes minor keys) is hard to read in the scan: the C of bars 3 and 5 (no accidental) follows it
+notes:
+e4:4 e4:4 b4:4. c#5:8 |
+dn5:4. cn5:16 b4:16 a4:2 |
+dn5:4. c5:8 b4:8 a4:8 g4:8 a4:8 |
+b4:4. f4:8 g4:4 e4:8 r:8 |
+dn5:4. c5:8 b4:8 a4:8 g4:8 a4:8 |
+b4:4. f4:8 g4:4 e4:8 r:8 |
+dn4:4 d4:4 f4:4 a4:4 |
+g4:4 f4:4 e4:4. d#4:8 |
+e4:4. a4:8 e4:2^ |

@@ -1,0 +1,20 @@
+title: Zelen potok potopila Sava
+first_line: Zelen potok potopila Sava, Mehmede, Mehmede!
+collector: Franjo Kuhač
+collection: Južno-slovjenske narodne popievke, Zagreb 1878
+volume: I
+number: 174
+page: 137
+place: Herzegovina (Iz Hercegovine)
+final: G
+source: https://archive.org/details/juzno_slovjenske_narodne_popievke_1_knjiga_1878-fr_s_kuhac
+tempo_text: Moderato, quarter = 100 (printed)
+bpm: 100
+beat: 4
+key: G minor
+signature: bb eb f#
+time: 2/4
+notes_text: tune only; Kuhač's G minor signature (B flat, E flat, F sharp); the first line repeated as printed
+notes:
+|: c5:8 c5:8 c5:8 c5:8 | d5:8 c5:8 b4:8 a4:8 | g4:4 g4:8 r:8 :|
+c5:4 d5:8 c5:8 | b4:4 a4:8 g4:8 | b4:8 b4:8 c5:8 a4:8 | g4:4 g4:8 r:8 |

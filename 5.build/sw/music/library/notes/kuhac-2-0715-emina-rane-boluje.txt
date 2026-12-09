@@ -1,0 +1,24 @@
+title: Emina rane boluje (Emina)
+first_line: Emina rane boluje, aman ja
+collector: Franjo Kuhač
+collection: Južno-slovjenske narodne popievke, Zagreb 1879
+volume: II
+number: 715
+page: 244
+place: Herzegovina (Iz Hercegovine)
+final: F
+source: https://archive.org/details/juzno_slovjenske_narodne_popievke_2_knjiga_1879-fr_s_kuhac
+tempo_text: Allegretto, quarter = 92 (printed)
+bpm: 92
+beat: 4
+key: F major
+time: 2/4
+notes_text: tune only, as printed (7 bars, the "aman ja" refrain woven into each line); the grace note of bar 5 left out
+notes:
+f4:8 f4:8 g4:4 |
+g4:8 g4:16 a4:16 b4:8 a4:16 g4:16 |
+b4:8 b4:8 b4:16 a4:16 g4:8 |
+r:2 |
+f4:8 f4:8 g4:4 |
+g4:8. f4:16 f4:8 f4:8 |
+f4:4 ~:8 r:8 |

@@ -1,0 +1,25 @@
+title: O Ilija, vilajlija (Nevjeruje mi žena nikako)
+first_line: O Ilija, vilajlija
+collector: Franjo Kuhač
+collection: Južno-slovjenske narodne popievke, Zagreb 1879
+volume: II
+number: 550
+page: 116
+place: Sarajevo (Iz Sarajeva)
+final: F
+source: https://archive.org/details/juzno_slovjenske_narodne_popievke_2_knjiga_1879-fr_s_kuhac
+tempo_text: Larghetto, quarter = 60 (printed)
+bpm: 60
+beat: 4
+key: 3b minor
+time: 3/4
+notes_text: tune only, as printed (8 bars); three flats, the tune ends on F; the two grace notes of bar 3 left out
+notes:
+b4:2 d5:4 |
+c5:2 f4:4 |
+b4:2 a4:8 g4:8 |
+f4:2 g4:4 |
+a4:2 c5:4 |
+b4:2 eb4:4 |
+a4:4. g4:8 (3 f4:8 g4:8 eb4:8 ) |
+f4:2. |

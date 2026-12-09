@@ -1,0 +1,25 @@
+title: Ali djepjen, srma jelek (Ljubit ću te dva dana)
+first_line: Ali djepjen, srma jelek, nema koj da t' nosi
+collector: Franjo Kuhač
+collection: Južno-slovjenske narodne popievke, Zagreb 1878
+volume: I
+number: 75
+page: 59
+place: Sarajevo (Iz Sarajeva)
+final: E
+source: https://archive.org/details/juzno_slovjenske_narodne_popievke_1_knjiga_1878-fr_s_kuhac
+tempo_text: Moderato, quarter = 108 (printed)
+bpm: 108
+beat: 4
+key: A minor
+time: 2/4
+pickup: yes
+notes_text: tune only; a turn left out; the two fermatas held twice as long
+notes:
+b4:8 b4:8 |
+b4:4 d5:4 | c5:4 b4:8 c5:8 | b4:8 a4:8 g4:4 | a4:4. b4:8 | c5:4 a4:4 | g4:4. f4:8 | e4:2 |
+g4:8 c5:4. | b4:4 a4:4 | g4:4 f4:4 | e4:4. f4:8 | g4:4. c5:8 | b4:4 a4:4 | g4:4 g4:8 f4:8 |
+e4:4.^ c5:16 c5:16 | b4:4. d5:8 | c5:4 f4:8 a4:8 | g4:2 | c4:4 d4:8 e4:8 |
+f4:4 a4:4 | g4:4. f4:8 | e4:2 | g4:8 c5:4. | b4:4 a4:4 | g4:4 f4:4 | e4:4. f4:8 | g4:4. c5:8 | b4:4 a4:4 | g4:4 g4:8 f4:8 |
+e4:4.^ c5:16 c5:16 | b4:4. d5:8 | c5:4 f4:8 a4:8 | g4:2 | c4:4 d4:8 e4:8 |
+f4:4 a4:4 | g4:4 g4:8 f4:8 | e4:4. a4:8 | g4:4 g4:8 f4:8 | e4:2 |

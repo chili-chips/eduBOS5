@@ -1,0 +1,22 @@
+title: Alkaćmere, begovo cvijeće (Alkaćmer)
+first_line: Alkaćmere, begovo cvijeće
+collector: Franjo Kuhač
+collection: Južno-slovjenske narodne popievke, Zagreb 1878
+volume: I
+number: 108
+page: 84-85
+place: Mostar (Iz Mostara u Hercegovini)
+final: B
+source: https://archive.org/details/juzno_slovjenske_narodne_popievke_1_knjiga_1878-fr_s_kuhac
+tempo_text: Larghissimo, quarter = 42 (printed)
+bpm: 42
+beat: 4
+key: E minor
+time: 4/4
+pickup: yes
+notes_text: tune only; Kuhač notes the whole song uses few tones; bar 4 (begovo cvije-) read as D C B B A A C, its two C5 hard to tell from D5 in the scan
+notes:
+a4:8 a4:8 |
+b4:4 e5:4 d5:8 c5:8 c5:8 b4:8 | b4:8 a4:8 d5:2 d5:8 c5:8 | b4:2 r:4 b4:8 a4:8 |
+d5:4 c5:8 b4:8 b4:8 a4:8 a4:8 c5:8 | b4:2 r:4 e5:8 e5:8 |
+e5:4 d5:8 c5:8 e5:8 c5:8 c5:8 a4:8 | b4:4 b4:4 b4:2 | ~:4 r:4 r:4 |
