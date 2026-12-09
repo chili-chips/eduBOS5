@@ -122,6 +122,19 @@ The labs, in order ([`1.labs`](1.labs)):
 
 **One soundtrack, richer lab by lab.** TetriSaraj plays three sevdalinkas, traditional love songs of Bosnia and Herzegovina, from Franjo Kuhač's 1878 collection. In [lab 8](1.labs/08.TetriSaraj-Bare/README.md#the-sound) they are as simple as sound gets: the CPU computes every sample, one square wave with a decaying pluck ([listen](1.labs/08.TetriSaraj-Bare/TetriSaraj-song-3-ja-posetah.wav)). Each sound lab after it plays the same three songs, with its new technique in hardware: oscillators and envelopes (15), filters (16), sums of sines (17), wave tables (18), FM (19), all together in the full game (21). Play one song lab after lab and hear the sound grow.
 
+**How retro games stored their music.**
+
+| Format | Stores | Pros | Cons |
+|---|---|---|---|
+| Chip music (SID, NSF, SPC) | the game's own player code and note data | the smallest: 1 to 10 KB a song | tied to one chip; plays only on that chip or its emulator |
+| Register logs (VGM, IMF) | every write to the sound chip, timed | exact: the chip plays what the game played | tied to one chip (OPL, YM2612, ...); 10 to 100 KB |
+| Tracker modules (MOD, XM, IT) | note patterns and the instruments' recordings | rich: real instruments, effects; the same sound everywhere | 20 to 500 KB, mostly the recordings; needs a sample player |
+| MIDI (`.mid`) | notes: which, when, how loud, on which instrument | small (2 to 30 KB); any synth plays it, from a square wave to FM to recordings | sounds only as good as the synth that plays it |
+
+**Ours: MIDI, in every lab.** MIDI is the score, not the sound, so the same `.mid` file plays on each lab's synth: the CPU's square wave (8), the hardware oscillators and envelopes (15), filters (16), sines (17), recordings (18) and FM (19). One format, learned once, and the change you hear is the synth's alone. It also has the largest library: tens of thousands of game themes ([VGMusic](https://www.vgmusic.com)) and much of the classical repertoire ([Mutopia](https://www.mutopiaproject.org)) are free to download and play on your own eduSOC.
+
+**Sample rates.** The chips of the '80s made sound at their own clock, not at a sample rate: the SID (C64) and the NES at about 1 MHz. Sampled sound came later and lower: MOD files at 8 to 29 kHz (the Amiga), Sound Blaster games at 11 or 22 kHz, the SNES at 32 kHz. The OPL FM chips of the AdLib and the Sound Blaster ran at 49,716 Hz. eduSOC plays 48,214 Hz, the nearest its 108 MHz clock divides to the 48 kHz standard: close to the OPL, above the rest.
+
 #### CPU123
 
 The tools setup and the first blinkers (labs 0 to 2) are now part of [0. GPIO-LED-PushButton](1.labs/00.GPIO-LED-PushButton/README.md).
