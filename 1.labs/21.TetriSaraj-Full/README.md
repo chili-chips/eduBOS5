@@ -9,6 +9,7 @@ Everything together: [TetriSaraj](../08.TetriSaraj-Bare) with the look and sound
 | the board, the walls, the score | tiles: [03.fake-frame-buffer](../03.fake-frame-buffer) |
 | the falling piece that glides pixel by pixel, effects when rows clear | [20.videosprites](../20.videosprites) |
 | music and sound effects, FM-synthesized | [19.soundblaster](../19.soundblaster) |
+| the sequencer in hardware: it reads the MIDI score from memory and starts each note; the CPU only picks the song | new here: lab 8's `seq_next()`, the last block of its [software synth](../08.TetriSaraj-Bare/README.md#the-sound-in-clocks) |
 | high scores in the flash, music files on the card | [13.solid-storage](../13.solid-storage) |
 | the game program: superloop or tasks | [08.TetriSaraj-Bare](../08.TetriSaraj-Bare), [09.TetriSaraj-RTOS](../09.TetriSaraj-RTOS) |
 

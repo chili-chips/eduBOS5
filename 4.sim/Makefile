@@ -15,6 +15,8 @@
 #                                   JTAG pins (fCAPZ's ELA and EIO)
 #   make soc-tetris                 the TetriSaraj game: a short scripted game,
 #                                   LCD and HDMI, two frames of each to PNG files
+#   make soc-clocks                 synth_clocks: the synth of lab 08, block by
+#                                   block, in CPU clocks a sample (~12 min)
 #   make soc-sound                  the melody program: the speaker to a .wav
 #                                   file, its notes checked (MELODY_MS, default 700)
 #   make songs                      TetriSaraj's songs to .wav files, on the PC
@@ -38,7 +40,7 @@ SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 export SEED SIMS RISCV_FORMAL APPS
 
-.PHONY: power-up muldiv halt sims soc soc-native soc-iss soc-video soc-tetris soc-sound soc-fcapz songs \
+.PHONY: power-up muldiv halt sims soc soc-native soc-iss soc-video soc-tetris soc-clocks soc-sound soc-fcapz songs \
 	sanity regression waves rtc-waves clean
 
 power-up:
@@ -67,6 +69,9 @@ soc-video:
 
 soc-tetris:
 	APPS=tetris PNG=2 bash 2.soc-rtl/run-soc.sh
+
+soc-clocks:
+	APPS=synth_clocks bash 2.soc-rtl/run-soc.sh
 
 soc-fcapz:
 	APPS=fcapz bash 2.soc-rtl/run-soc.sh

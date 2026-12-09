@@ -70,33 +70,63 @@ for (;;) {
 - **Sound without waiting.** `audio_put()` would wait for room in the FIFO; `sound_feed()` puts samples only while there is room and goes on. A click when a piece lands, a rising arpeggio for a column, a falling one for a lost life, a melody under them ([The sound](#the-sound)).
 - **The console** prints each piece (`piece 3: S L y18`: its shape, its side, its row) and each clear (`lines 1: score 55`).
 
-Sizes: 9.1 KB of the 16 KB IMEM (9348 bytes); 2.1 KB of the 4 KB DMEM (the field and what is shown: 1920 bytes), and 1 KB of stack.
+Sizes: 9.3 KB of the 16 KB IMEM (9564 bytes); 2.1 KB of the 4 KB DMEM (the field and what is shown: 1920 bytes), and 1 KB of stack.
 
 ## The sound
 
-Four short effects: two rising beeps at the start, a low click when a piece lands, a rising arpeggio when a column clears, a falling one when a life is lost. Each is a list of notes (`{hz, ms}`) in `tetris.c`. Under them, while the game plays, a sevdalinka (a traditional love song of Bosnia and Herzegovina) loops, quieter. Each new game, its seed picks one of three from `songs[]` in [`tetris_music.h`](../../5.build/sw/examples/tetris_music.h); a pause pauses it.
+Four short effects: two rising beeps at the start, a low click when a piece lands, a rising arpeggio when a column clears, a falling one when a life is lost. Under them, while the game plays, a sevdalinka (a traditional love song of Bosnia and Herzegovina) loops, quieter. Each new game, its seed picks one of three from `songs[]` in [`tetris_music.h`](../../5.build/sw/examples/tetris_music.h); a pause pauses it.
 
-**The input: a song is a score, not a recording.** [`tetris_music.h`](../../5.build/sw/examples/tetris_music.h) holds each song as a table of tones, two bytes each: a pitch and a length. The pitch is a semitone (`C4` ... `F5`), which a second table turns into Hz (`A4` = 440); `REST` is silence. The length counts a song's smallest note value, a sixteenth or a 32nd, and the song gives that unit in ms, from the tempo Kuhač printed. The start of *Što ću, majko?*:
+**The input: a song is a score, not a recording.** Songs and effects are MIDI files ([`5.build/sw/music`](../../5.build/sw/music/README.md)), the format of all the sound labs. A converter on the PC, [`mid2c.py`](../../5.build/sw/music/mid2c.py), turns each into a C table, [`scores.h`](../../5.build/sw/music/scores.h): two bytes a note, the MIDI note number (60 = C4, 0 a rest) and a length in units. A song's unit is its shortest note, a sixteenth or a 32nd, in microseconds from the file's tempo. The start of *Što ću, majko?*:
 
 ```c
-{E4, 4}, {E4, 2}, {A4, 2}, {A4, 1}, {G4, 1}, {F4, 2},   // a quarter, two eighths, two sixteenths, an eighth
+{64, 4}, {64, 2}, {69, 2}, {69, 1}, {67, 1}, {65, 2},   // E4 E4 A4 A4 G4 F4: a quarter, two eighths, two sixteenths, an eighth
 ```
 
-A song of 40 tones takes 80 bytes. The tables are constants, so they sit with the program in IMEM (`.rodata`, [`link.lds`](../../5.build/sw/link.lds)); a WAV of the same song would take about 2 MB.
+A song of 40 notes takes 80 bytes. The tables are constants, so they sit with the program in IMEM (`.rodata`, [`link.lds`](../../5.build/sw/link.lds)); a WAV of the same song would take about 1 MB.
 
-**The oscillator, in software.** `music_sample()` turns that score into samples, 48214 a second (the I2S rate), one call each. At a new tone it works out how many samples the tone lasts, and a phase step: the pitch in Hz x 65536 / the sample rate. Every sample it adds the step to a 16-bit phase, and the phase's top bit picks the sign: +level or -level, a square wave at the tone's pitch. That is a numerically controlled oscillator (DDS), the same one a sound chip has in hardware ([15.soundbeeps](../15.soundbeeps)), here as a few lines of C. The level starts at 1200 and loses 1/64 of itself every 128 samples (2.7 ms): it halves in about 120 ms, a pluck that rings out softer. The CPU does all of it between the game's steps; the hardware only plays the samples.
+**The synth, in software.** [`synth.h`](../../5.build/sw/examples/synth.h) makes every sample, 24107 a second (the I2S rate), one function a block. Each block has the name of the hardware that will replace it in a later lab:
 
-How they are made, in software, in `sound_feed()`, and where each idea is explained:
+```text
+score -> seq_next -> osc_step -> wave_square -> vca -> mix -> i2s_out
+            |                                   ^
+            +--------> env_step ----------------+
+```
 
-| Technique | Here | In depth |
-|---|---|---|
-| phase accumulator (DDS) | one adder per sample sets the pitch | [15.soundbeeps](../15.soundbeeps) |
-| square wave | the phase's top bit, an "8-bit" sound | [15.soundbeeps](../15.soundbeeps) |
-| note length | counted in samples: the I2S rate is the clock | [14.I2S_master](../14.I2S_master) |
-| sample FIFO | filled only while it has room: the game never waits | [14.I2S_master](../14.I2S_master) |
-| a second voice | the melody has its own phase accumulator; a note is two bytes, a pitch and a length | [15.soundbeeps](../15.soundbeeps) |
-| mixing | the two voices added: effects at 3000, music at most 1200, so no clipping | [15.soundbeeps](../15.soundbeeps) |
-| envelope | music only: a note starts at 1200 and loses 1/64 every 128 samples, a pluck that ends softer; the effects have none | [15.soundbeeps](../15.soundbeeps), [16.soundmath-minus](../16.soundmath-minus) |
+| Function | Block | What it does | In depth |
+|---|---|---|---|
+| `seq_next()` | sequencer | counts down the note; at its end, starts the next: the pitch to the oscillator, the start to the envelope | [21.TetriSaraj-Full](../21.TetriSaraj-Full) |
+| `pitch_step()` | note table | a MIDI note to the phase step: Hz x 65536 / the sample rate | [15.soundbeeps](../15.soundbeeps) |
+| `osc_step()` | oscillator | adds the step to a 16-bit phase: a phase accumulator (DDS) | [15.soundbeeps](../15.soundbeeps) |
+| `wave_square()` | waveform | the phase's top bit: +1 or -1, a square wave, an "8-bit" sound | [15.soundbeeps](../15.soundbeeps) |
+| `env_step()` | envelope | the level: a note starts at its peak and loses 1/64 every 2.7 ms, a pluck that rings out softer | [15.soundbeeps](../15.soundbeeps), [16.soundmath-minus](../16.soundmath-minus) |
+| `vca()` | amplifier | wave x level: one multiply | [15.soundbeeps](../15.soundbeeps) |
+| `mix()` | mixer | the two voices added, clipped to 16 bits: effects at 3000, music at most 1200, so it never clips | [15.soundbeeps](../15.soundbeeps) |
+| `i2s_out()` | I2S FIFO | the sample into the FIFO, only while it has room: the game never waits | [14.I2S_master](../14.I2S_master) |
+
+A **voice** is a sequencer, an oscillator and an envelope (`voice_t`): the music is one voice, the effects another, with the same code. `sound_feed()` in `tetris.c` runs them and the mixer while the FIFO has room.
+
+**Pitch: 12 numbers, not 128.** An octave up doubles the frequency. So `pitch_step()` keeps only the top octave (C9 to B9, in Hz x 16) and shifts it right by the octaves below: 48 bytes instead of the 512 of a table for all 128 notes, and the same table and shifter a hardware note table uses. The low notes lose a few bits: under a cent for the notes we play.
+
+**Why 24 kHz.** eduSOC's I2S runs at 24107 Hz, half of 48 kHz. Every sample the CPU computes must fit in the time between two: at 108 MHz, 4480 clocks at 24 kHz, 2240 at 48. The highest tone is half the rate, 12 kHz: plenty for the board's small speaker. The price shows in the square wave: its sharp edges hold harmonics far above 12 kHz, and sampled they fold back as tones that are not in the music (aliasing). Lab [15](../15.soundbeeps) measures and tames them.
+
+## The sound in clocks
+
+The CPU computes every sample; the I2S hardware only plays them. How much of the CPU does that take? [`synth_clocks.c`](../../5.build/sw/examples/synth_clocks.c) runs each block alone and counts its clocks with `rdcycle` (Zicntr). Measured on the eduSOC bench with eduBOS5's RTL (the 3-stage pipeline, RV32IM, as built for the board): `make soc-clocks` in `4.sim` (12 minutes; the ISS counts with a timing model, not the RTL's exact clocks).
+
+| Function | Clocks a sample | Of the 4480 | Into hardware in |
+|---|---|---|---|
+| `seq_next()` | 29.0 | 0.6% | [15](../15.soundbeeps): the note's length counted by the hardware, the CPU acts once a note; [21](../21.TetriSaraj-Full): the whole sequencer |
+| `osc_step()` | 24.0 | 0.5% | [15](../15.soundbeeps) |
+| `wave_square()` | 9.5 | 0.2% | [15](../15.soundbeeps) |
+| `env_step()` | 36.1 | 0.8% | [15](../15.soundbeeps) |
+| `vca()` | 18.0 | 0.4% | [15](../15.soundbeeps) |
+| `mix()` | 26.0 | 0.5% | [15](../15.soundbeeps) |
+| `i2s_out()` (with the room check) | 47.0 | 1.0% | [15](../15.soundbeeps): the synth feeds the I2S block itself |
+| a voice: `voice_sample()` | 135.3 | 3.0% | |
+| a sample: 2 voices, `mix()`, `i2s_out()` | 358.9 | 8.0% | |
+| a new note: `seq_next()` at a note's start | 456.5, once a note | | |
+
+Each block alone costs a call more than it does inside `voice_sample()`, where the compiler inlines them. A new note costs more (its divisions), but once in 75 ms or more: under 0.3 clocks a sample. So one square-wave voice takes 3% of the CPU, the game's two 8%: room for more voices, and for the game. Each sound lab moves blocks from this table into hardware and measures again; a sine, a filter or FM in software would cost far more.
 
 The songs are the tunes alone (no accompaniment, no ornaments), at the printed tempo, from Franjo Kuhač, *Južno-slovjenske narodne popievke*, vol. I, Zagreb, 1878 ([scan](https://archive.org/details/juzno_slovjenske_narodne_popievke_1_knjiga_1878-fr_s_kuhac)):
 
@@ -104,7 +134,7 @@ The songs are the tunes alone (no accompaniment, no ornaments), at the printed t
 - no. 159, *Toga još nije bilo* (*Od kako je Banjaluka postala*), from Banja Luka, page 125 ([listen](TetriSaraj-song-2-od-kako-je-banjaluka-postala.wav));
 - no. 241, *Moja je šeftelija bolja* (*Ja pošetah šefteli sokakom*), from Bosnia (a singer of Travnik), page 196 ([listen](TetriSaraj-song-3-ja-posetah.wav)).
 
-Hear them without the board: `make songs` in `4.sim` renders one loop of each to these files, from the firmware's own music code ([`song_wav.c`](../../4.sim/0.models/song_wav.c)).
+Hear them without the board: `make songs` in `4.sim` renders one loop of each to these files, from the firmware's own code (`synth.h`, `tetris_music.h`, the tables of the MIDI files; [`song_wav.c`](../../4.sim/0.models/song_wav.c)).
 
 **The same three songs, richer from lab to lab.** This is their first and simplest rendition: one square wave and a plain envelope, in software. The later sound labs play the same three songs with each new technique, in hardware: sines by CORDIC, subtractive ([16](../16.soundmath-minus)) and additive ([17](../17.soundmath-plus)) synthesis, FM ([19.soundblaster](../19.soundblaster)), and all of it in [21.TetriSaraj-Full](../21.TetriSaraj-Full). Each lab keeps its own "listen" files of the three, so you can play one song lab after lab and hear what each step adds.
 
@@ -160,6 +190,8 @@ WSL2 Ubuntu 26.04, Verilator 5.055, Gowin EDA 1.9.12.04, 2026-12-08 (with the mu
 | `make soc-tetris`, HDMI: the title, piece 1 and its fall | PASS |
 | the same with `CPU=native` (VProc), LCD and HDMI | PASS |
 | Gowin, HDMI and LCD, with `tetris` as IMEM's image (2026-12-07, before the music) | timing met; LUT, FF, BSRAM and Fmax the same as with `main.c` ([`5.build`](../../5.build/README.md#bitstream)): the firmware changes only IMEM's contents |
+| `make songs` at 24107 Hz against the 48214 Hz renders before the MIDI files (onsets, lengths, pitch by zero crossings) | the same notes and lengths: within 0.8 ms, pitch within 4.4 cents (equal temperament now, whole Hz before) |
+| `make soc-clocks`: the table above (2026-12-08) | PASS |
 | `run-lint.sh`, `run-format.sh --check`, `reuse lint` | clean |
 
 Not yet played on the board.
@@ -170,7 +202,8 @@ Not yet played on the board.
 2. Make the pieces fall faster, or give more points for a column at a higher level.
 3. Add a hold piece: a key that swaps the piece with one kept aside.
 4. Two players: one steers the pieces from the left, the other those from the right.
-5. Add a song: a `tone_t` table transcribed from a public-domain print (Kuhač's volumes hold many more from Bosnia and Herzegovina), and a line in `songs[]`.
+5. Add a song: a `.mid` file (from [`library/`](../../5.build/sw/music/library), or written in a notation program such as MuseScore) in `5.build/sw/music`, `make -C 5.build music`, and a line in `songs[]`.
+6. Give the music a saw wave (`wave_saw()`: the phase itself) or a slower decay, and measure it with `synth_clocks`.
 
 ## Next
 

@@ -25,8 +25,8 @@
 #        bash run-soc.sh
 #   SEED  the random start values of the registers (default: a random seed,
 #         printed); off: they start at 0
-#   APPS  the programs to run (default: all but fcapz and tetris, the
-#         slow ones: make soc-fcapz, soc-tetris)
+#   APPS  the programs to run (default: all but fcapz, tetris and synth_clocks,
+#         the slow ones: make soc-fcapz, soc-tetris, soc-clocks)
 #   CPU   rtl: eduBOS5 (default); native or iss: VProc in its place, the
 #         firmware for the PC or on the rv32 ISS (4.sim/4.soc-vproc)
 #   PNG   video: that many frames of the screen to PNG files, in the work
@@ -140,7 +140,7 @@ bench() {
   done
 }
 
-bench lcd "-GVIDEO_OUT=0 -GSD_BUS=0" main edid flash rainbow gamepad melody sdcard hspi video rtc \
+bench lcd "-GVIDEO_OUT=0 -GSD_BUS=0" main edid flash rainbow gamepad melody synth_clocks sdcard hspi video rtc \
   tetris
 bench sdbus "-GVIDEO_OUT=0 -GSD_BUS=1" sdcard
 bench hdmi "-GVIDEO_OUT=1 -GSD_BUS=0" video tetris

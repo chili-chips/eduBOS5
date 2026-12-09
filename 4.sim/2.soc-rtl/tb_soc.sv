@@ -730,6 +730,29 @@ module tb_soc #(
   endtask
 
   //--------------------------------------------------------
+  // synth_clocks: each block of the synth, in CPU clocks a sample
+  //--------------------------------------------------------
+  task automatic check_synth_clocks();
+    string blocks[] = '{
+        "seq_next",
+        "osc_step",
+        "wave_square",
+        "env_step",
+        "vca",
+        "mix",
+        "i2s_out",
+        "voice_sample",
+        "a sample",
+        "a new note"
+    };
+    wait_for("synth_clocks: done", 100);
+    check_says("synth_clocks: 24107 Hz at 108 MHz: 4480 clocks a sample");
+    foreach (blocks[i]) begin
+      check_says({"synth_clocks: ", blocks[i], " "});
+    end
+  endtask
+
+  //--------------------------------------------------------
   // sdcard: the FAT volume on the card
   //--------------------------------------------------------
   task automatic check_sdcard();
@@ -1476,6 +1499,7 @@ module tb_soc #(
       "rainbow": check_rainbow();
       "gamepad": check_gamepad();
       "melody":  check_melody();
+      "synth_clocks": check_synth_clocks();
       "sdcard":  check_sdcard();
       "hspi":    check_hspi();
       "video":   check_video();

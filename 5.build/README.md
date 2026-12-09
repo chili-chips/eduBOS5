@@ -63,6 +63,7 @@ The examples (`sw/examples`, `make load APP=<name>` into a running board), each 
 | `rainbow` | `ws2812` | the RGB LED walks the colour wheel |
 | `gamepad` | `gamepad` | a DS2 pad in analog mode: buttons and sticks, printed when they change |
 | `melody` | `audio` | a square-wave melody on the speaker |
+| `synth_clocks` | `audio` | the synth of `synth.h` block by block, in CPU clocks a sample ([lab 8](../1.labs/08.TetriSaraj-Bare/README.md#the-sound-in-clocks)) |
 | `sdcard` | `sd`, `fat` | starts the card (SPI mode or the SD bus, the same calls), mounts FAT16 or FAT32, lists the root, prints `HELLO.TXT`, adds up `DATA.BIN` |
 | `hspi` | `hspi` | echoes each byte from the BL616, plus one (needs BL616 firmware: below) |
 | `video` | `video` | a title, the 16 colours, the tiles, a bouncing ball |
