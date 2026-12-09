@@ -30,7 +30,7 @@
 - **Options by parameter:** RV32M in a fixed clock count, Zicntr counters, register file in LUT RAM or block RAM, stores that wait for the bus, halt/halted for a debugger, x0 by RAM init (FPGA) or mux (ASIC).
 - **Checked against the ISA:** riscv-formal passes every instruction and the consistency checks, on both pipelines.
 - **eduSOC:** eduBOS5 with memories, CSR and peripherals, on the [Sipeed Tang Nano 20K](https://wiki.sipeed.com/hardware/en/tang/tang-nano-20k/nano-20k.html) (Gowin GW2AR-18) at 108 MHz. CPU, IMEM, DMEM, SDRAM, UART (console, program loader, bus master for a PC), LEDs and buttons, RTC, and the peripherals of the board: I2C (the monitor's EDID), SPI flash, microSD (SPI mode or the 4-bit SD bus), WS2812, I2S audio, DS2 gamepad, the BL616 link, and video on HDMI 1280x720p60 or the 5" 800x480 RGB LCD. Each has a driver and an example program; the [TetriSaraj game](1.labs/08.TetriSaraj-Bare/README.md) plays on it, bare metal. Simulated with device models, linted, built with Gowin EDA (both video outputs meet 108 MHz). Not yet tried on the board.
-- **[Labs](#labs):** 22 of them, from LED blinkers and HDMI games to a CPU built step by step, its peripherals, sound synthesis, sprites and the TetriSaraj game, on the Sipeed Tang Nano 9K and 20K, with Gowin EDA and Verilator.
+- **[Labs](#labs):** 23 of them, from LED blinkers and HDMI games to a CPU built step by step, its peripherals, sound synthesis, sprites and the TetriSaraj game, on the Sipeed Tang Nano 9K and 20K, with Gowin EDA and Verilator.
 
 <table align="center"><tr>
 <td width="38%"><img width="100%" alt="The ray-chasing game on an HDMI monitor: rings in yellow, two cyan bars" src="0.doc/images/HDMI-teaser.jpg"></td>
@@ -119,8 +119,9 @@ The labs, in order ([`1.labs`](1.labs)):
 | [19. soundblaster](1.labs/19.soundblaster/README.md) | planned: the Sound Blaster: OPL3 FM music plus sampled sound, checked against Nuked-OPL3, heard in simulation |
 | [20. videosprites](1.labs/20.videosprites/README.md) | planned: sprites like the C64's VIC-II, only more and bigger: any pixel, transparency, priority, collisions |
 | [21. TetriSaraj-Full](1.labs/21.TetriSaraj-Full/README.md) | planned: all of it together: the full game with tiles, sprites, FM music and effects |
+| [22. soundmind](1.labs/22.soundmind/README.md) | planned: machine learning: a small model writes new tunes in the songs' style, another gives a synth a real instrument's timbre; in software, then as a multiply-accumulate array in RTL |
 
-**One soundtrack, richer lab by lab.** TetriSaraj plays three sevdalinkas, traditional love songs of Bosnia and Herzegovina, from Franjo Kuhač's 1878 collection. In [lab 8](1.labs/08.TetriSaraj-Bare/README.md#the-sound) they are as simple as sound gets: the CPU computes every sample, one square wave with a decaying pluck ([listen](1.labs/08.TetriSaraj-Bare/TetriSaraj-song-3-ja-posetah.wav)). Each sound lab after it plays the same three songs, with its new technique in hardware: oscillators and envelopes (15), filters (16), sums of sines (17), wave tables (18), FM (19), all together in the full game (21). Play one song lab after lab and hear the sound grow.
+**One soundtrack, richer lab by lab.** TetriSaraj plays three sevdalinkas, traditional love songs of Bosnia and Herzegovina, from Franjo Kuhač's 1878 collection. In [lab 8](1.labs/08.TetriSaraj-Bare/README.md#the-sound) they are as simple as sound gets: the CPU computes every sample, one square wave with a decaying pluck ([listen](1.labs/08.TetriSaraj-Bare/TetriSaraj-song-3-ja-posetah.wav)). Each sound lab after it plays the same three songs, with its new technique in hardware: oscillators and envelopes (15), filters (16), sums of sines (17), wave tables (18), FM (19), all together in the full game (21), and at last tunes and timbres learned by a small neural network (22). Play one song lab after lab and hear the sound grow.
 
 **How retro games stored their music.**
 
