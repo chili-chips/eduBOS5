@@ -8,7 +8,7 @@ eduBOS5, a RISC-V CPU (RV32I, optional M and Zicntr), and eduSOC around it. Layo
 
 ## Objectives
 
-- **Teach hardware to young students** (high school, first year): a CPU, a SoC and a game they can build, simulate and play on a Tang Nano 20K. Every lab must be correct (a bug is fixed in the lab's own design), but a lab never tracks the production CPU of our other projects.
+- **Teach hardware to engineering students** (3rd year of college and up): a CPU, a SoC and a game they can build, simulate and play on a Tang Nano 20K. Every lab must be correct (a bug is fixed in the lab's own design), but a lab never tracks the production CPU of our other projects.
 - **Algorithm acceleration** is the thread through the labs, and our specialty: a function starts in C on eduBOS5, then moves one for one into RTL, with the CPU clocks it costs measured before and after. Keep software split into small functions named after the hardware blocks that will replace them.
 - **Open tools end to end:** Verilator is the primary simulator, JanusHDL the backup, Icarus for learning and completeness; WaveCrux is the waveform viewer; Gowin EDA builds today, Apicula (Yosys, nextpnr-himbaechel) is planned.
 - **A light, engaging read:** each lab opens with a hook, says what you build and where the idea lives in the real world, and ends with challenges and links. Short sentences: engaging is not long. Planned labs stay marked "(planned)".
