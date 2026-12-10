@@ -145,26 +145,28 @@ checkrtl ^2\.rtl/3\.eduSOC/eduSOC_top\.sv:[0-9]+: 'jtag_tck' sdc/not_a_clock: cl
 # verilator: logic of features eduSOC's ELA leaves off (timestamps,
 # run-length capture, storage qualification, the sequencer, the wide and the
 # external trigger) and outputs fCAPZ leaves open (the sample RAM's port A
-# read, GW_JTAG's state outputs)
-verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/1\.lib/fpgacapZero/fcapz_ela\.v:[0-9:]+ .*'(wide_va|wide_ma|ts_dout_b|trigger_in|trig_in_sync1|sq_value|sq_mask|sq_cmp_mode|seq_rd_stage|seq_hit_a_q|seq_hit_b_q|rle_wr_count_q|rle_wr_addr_q|rle_we_q|rle_dout_b|mem_ts_din_a_ram|capture_len_next)'(\[[0-9:]+\])?$
+# read, GW_JTAG's state outputs); cfg_hi_*: the upper configuration words of
+# an ELA narrower than 32 bits (eduSOC's is 64)
+verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/1\.lib/fpgacapZero/fcapz_ela\.v:[0-9:]+ .*'(wide_va|wide_ma|ts_dout_b|trigger_in|trig_in_sync1|sq_value|sq_mask|sq_cmp_mode|seq_rd_stage|seq_hit_a_q|seq_hit_b_q|rle_wr_count_q|rle_wr_addr_q|rle_we_q|rle_dout_b|mem_ts_din_a_ram|capture_len_next|cfg_hi_hit|cfg_hi_idx)'(\[[0-9:]+\])?$
 verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/1\.lib/fpgacapZero/jtag_tap_gowin\.v:[0-9:]+ .*'jtdi'$
 verilator ^%Warning-UNUSEDPARAM: 2\.rtl/1\.lib/fpgacapZero/fcapz_ela\.v:[0-9:]+ .*'(TS_WORDS_SAFE|TS_WORDS|TS_MUX_W)'$
 verilator ^%Warning-PINCONNECTEMPTY: 2\.rtl/1\.lib/fpgacapZero/fcapz_ela\.v:[0-9:]+ .*'dout_a'$
 verilator ^%Warning-PINCONNECTEMPTY: 2\.rtl/1\.lib/fpgacapZero/jtag_tap_gowin\.v:[0-9:]+ .*'(test_logic_reset_o|run_test_idle_er1_o|run_test_idle_er2_o|pause_dr_o)'$
 # verilator: fCAPZ's unnamed generate blocks (its parameter checks), the
-# blocking temporaries of a clocked process (fcapz_ela.v:1403, 1404)
+# blocking temporaries of a clocked process (fcapz_ela.v:1656, 1657)
 verilator ^%Warning-GENUNNAMED: 2\.rtl/1\.lib/fpgacapZero/fcapz_ela\.v:[0-9:]+ .*'genblk[123]'
-verilator ^%Warning-BLKSEQ: 2\.rtl/1\.lib/fpgacapZero/fcapz_ela\.v:140[34]:
+verilator ^%Warning-BLKSEQ: 2\.rtl/1\.lib/fpgacapZero/fcapz_ela\.v:165[67]:
 # verilator: fCAPZ's reset synchronizer (asynchronous assert), whose output
 # its logic takes as a synchronous reset
 verilator ^%Warning-SYNCASYNCNET: 2\.rtl/1\.lib/fpgacapZero/reset_sync\.v:[0-9:]+ .*'[^']*u_rst_sync_ctrl\.sync_ff'$
 # verilator: fCAPZ's widths: 16-bit addresses and constants in 32-bit
 # integer arithmetic, pointer constants from 32-bit expressions; those the
-# tool names no signal for, by line (fcapz_ela.v:157, 1089-1091, 1696, 2123)
-verilator ^%Warning-WIDTHEXPAND: 2\.rtl/1\.lib/fpgacapZero/fcapz_(ela|eio)\.v:[0-9:]+ .*'(jtag_addr|ADDR_DATA_BASE|ADDR_OUT_BASE|ADDR_IN_BASE|ADDR_SEQ_BASE|seq_addr_delta|seg_base|jtag_rle_post_clks|rb_window_len_jtag)' generates
+# tool names no signal for, by line (fcapz_ela.v:180, 1179-1181, 1953,
+# 2343-2354, 2512)
+verilator ^%Warning-WIDTHEXPAND: 2\.rtl/1\.lib/fpgacapZero/fcapz_(ela|eio)\.v:[0-9:]+ .*'(jtag_addr|ADDR_DATA_BASE|ADDR_OUT_BASE|ADDR_IN_BASE|ADDR_SEQ_BASE|seq_addr_delta|seg_base|jtag_rle_post_clks|rb_window_len_jtag|stream_owned)' generates
 verilator ^%Warning-WIDTHTRUNC: 2\.rtl/1\.lib/fpgacapZero/fcapz_ela\.v:[0-9:]+ .*'(SEG_DEPTH_MASK|SEG_DEPTH_LAST|DEPTH_LAST)'
-verilator ^%Warning-WIDTH(EXPAND|TRUNC): 2\.rtl/1\.lib/fpgacapZero/fcapz_ela\.v:(157|1089|1090|1091|1696|2123):
-slang ^2\.rtl/1\.lib/fpgacapZero/fcapz_ela\.v:1697:[0-9]+: warning: implicit conversion truncates from 32 to 11 bits \[-Wwidth-trunc\]$
+verilator ^%Warning-WIDTH(EXPAND|TRUNC): 2\.rtl/1\.lib/fpgacapZero/fcapz_ela\.v:(180|1179|1180|1181|1953|2343|2346|2350|2354|2512):
+slang ^2\.rtl/1\.lib/fpgacapZero/fcapz_ela\.v:1954:[0-9]+: warning: implicit conversion truncates from 32 to 11 bits \[-Wwidth-trunc\]$
 # slang, yosys: loop variables and function locals inside fCAPZ's clocked
 # and combinational processes: read_slang wants an asynchronous load value
 # for them, and Yosys makes the output loop's index (integer i,

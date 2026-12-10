@@ -23,8 +23,8 @@
 #               them to Gowin only (their I/O primitives are Gowin's)
 #   INC_DIRS    the include directories, relative to the repository: the
 #               firmware image that IMEM includes and the font of the video
-#               glyph RAM (5.build/sw_build); fCAPZ's version header
-#               (2.rtl/1.lib/fpgacapZero). One -I each
+#               glyph RAM (5.build/sw_build); fCAPZ's version and build-ID
+#               headers (2.rtl/1.lib/fpgacapZero). One -I each
 #   top_rtl <2.rtl> <label or top>   the files of a top, in compile order;
 #               the HDMI labs by their label (hdmi_lab<n>), lab 3 as ffb_lab3
 #   top_rtl <2.rtl> <top>   the files of a top, in compile order; eduSOC_top
@@ -32,7 +32,7 @@
 #               edusoc_fcapz: eduSOC_top's files and fCAPZ's (FCAPZ=1)
 #   fcapz_rtl <2.rtl>       fCAPZ's ELA and EIO for Gowin (2.rtl/1.lib/fpgacapZero,
 #               third-party, unmodified: not in own_rtl); its RTL includes
-#               fcapz_version.vh from its own folder
+#               fcapz_version.vh and fcapz_build_id.vh from its own folder
 #   own_rtl <2.rtl>         our own RTL: what run-format.sh formats and the
 #                           verible phase lints (eduBOS5, eduSOC and the
 #                           1.lib blocks eduSOC uses; not the generated CSR)

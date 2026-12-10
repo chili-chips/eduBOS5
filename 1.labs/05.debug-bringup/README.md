@@ -25,7 +25,7 @@ The simulation passed, the bitstream is in, and the board does nothing. Now what
 | EIO | in: `halted`, LED0, LED1, S1, S2. Out: `halt` (stops the CPU), S1, S2 (virtual buttons) |
 | JTAG | the FPGA's own TAP (`GW_JTAG`), user chain ER1 (IR `0x42`). The EIO sits at register `0x8000` of the same chain |
 | clocks | the samples on `clk` (108 MHz); fCAPZ's JTAG side on `clk_dbg`, 108 / 4 = 27 MHz |
-| cost | Gowin 1.9.12.04, HDMI: +1556 LUT, +1238 FF, +7 BSRAM (30 of 46); timing met at 108 MHz ([5.build](../../5.build/README.md#bitstream)) |
+| cost | Gowin 1.9.12.04, HDMI, fCAPZ `f7ad9bf` (2026-12-09): +1159 LUT, +1184 FF, +7 BSRAM (30 of 46); timing met at 108 MHz ([5.build](../../5.build/README.md#bitstream)) |
 
 The probe map, [`5.build/eduSOC.fcapz.prob`](../../5.build/eduSOC.fcapz.prob) (fCAPZ's format, for its host tools):
 
@@ -54,7 +54,7 @@ make -C 5.build sw_all filelist FCAPZ=1                          # in WSL
 GW_SH=<Gowin>/IDE/bin/gw_sh.exe make -C 5.build hw_all FCAPZ=1   # HDMI; VIDEO_OUT=LCD for the LCD
 ```
 
-`make filelist FCAPZ=1` adds fCAPZ's files ([`2.rtl/1.lib/fpgacapZero`](../../2.rtl/1.lib/fpgacapZero/README.md), v0.5.1, unmodified) and the debug clocks (`eduSOC.fcapz.sdc`). The JTAG pins need no constraint: `GW_JTAG` takes the FPGA's dedicated pins 5 to 8.
+`make filelist FCAPZ=1` adds fCAPZ's files ([`2.rtl/1.lib/fpgacapZero`](../../2.rtl/1.lib/fpgacapZero/README.md), `main` at `f7ad9bf`, unmodified) and the debug clocks (`eduSOC.fcapz.sdc`). The JTAG pins need no constraint: `GW_JTAG` takes the FPGA's dedicated pins 5 to 8.
 
 ## What the simulation shows
 
