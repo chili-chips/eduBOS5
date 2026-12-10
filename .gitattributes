@@ -40,3 +40,6 @@ Makefile* linguist-detectable=false
 *.yml     text eol=lf
 Makefile* text eol=lf
 5.sim/**/*.png  binary
+
+# waveform dumps are binary (5.sim/** above would make them text)
+*.fst     binary
