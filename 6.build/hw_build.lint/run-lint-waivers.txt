@@ -98,6 +98,12 @@ slang ^2\.rtl/3\.eduSOC/eduSOC_top\.sv:[0-9]+:[0-9]+: warning: output net port '
 checkrtl ^2\.rtl/1\.lib/video/video\.sv:[0-9]+: 'u_video\.g_cell_ram\[([01])\]\.qb \[7:0\]' cdc/single_flop: register in clock [^ ]+ \([^)]+\) captures memory u_video\.g_cell_ram\[\1\]\.mem, from clock clk_108 \(bus_cpu\.clk\), with no synchronizer: its output is used by logic$
 checkrtl ^2\.rtl/1\.lib/video/video\.sv:[0-9]+: 'u_video\.glyph_qb \[7:0\]' cdc/single_flop: register in clock [^ ]+ \([^)]+\) captures memory u_video\.glyph_mem, from clock clk_108 \(bus_cpu\.clk\), with no synchronizer: its output is used by logic$
 checkrtl ^2\.rtl/1\.lib/video/video\.sv:[0-9]+: 'u_video\.rgb3 \[23:0\]' cdcbus/recombined: register combines 8 bits of memory u_video\.g_cell_ram\[1\]\.mem that were synchronized one by one from clock clk_108 \(bus_cpu\.clk\) into clock [^ ]+ \([^)]+\): unless the bus changes one bit at a time \(Gray code\), it can be seen with old and new bits mixed$
+# rule sdc, the same crossing: the clock group of the constraints (clk_27,
+# clk_108 apart from clk_ser, clk_pix) leaves these RAM reads untimed (16
+# bits: the 2 cell RAMs' qb), and no timing could make them right: the
+# torn read above is accepted. The count is pinned: a new crossing under the
+# clock group shows up
+checkrtl ^2\.rtl/1\.lib/video/video\.sv:[0-9]+: 'u_video\.g_cell_ram\[0\]\.qb \[0\]' sdc/unsynchronized_cut: set_clock_groups -asynchronous \(checkrtl\.[A-Za-z0-9_]+\.sdc:[0-9]+\) leaves 16 signals from clock clk_108 into clock clk_(ser|pix) untimed,
 # checkrtl rule xctrl, kind unreset_self (false positives, as on
 # wireguard-fpga, reported to the checkrtl author): a data register with no
 # reset whose own value reaches the condition of its load, but the X cannot
