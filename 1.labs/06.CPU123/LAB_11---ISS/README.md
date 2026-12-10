@@ -18,12 +18,12 @@ An instruction set simulator: the RISC-V CPU as a C program. No gates, no clocks
 **Ours:** the rv32 ISS of [wyvernSemi](https://github.com/wyvernSemi/riscV), with our improvements, as wireguard-fpga uses it. In eduSOC it takes eduBOS5's place inside VProc ([lab 12](../LAB_12---VProc/README.md)), and runs the same firmware image on the same RTL peripherals:
 
 ```sh
-cd 4.sim
+cd 5.sim
 make soc-iss                         # every program, checked as on the RTL
 make soc-iss APPS="main rtc"         # some
 ```
 
-The ISS's options (timing model, `-r` to disassemble as it runs, `-g` for gdb): [`4.sim/4.soc-vproc/vusermain.cfg`](../../../4.sim/4.soc-vproc/vusermain.cfg). How it works: [`4.sim/4.soc-vproc`](../../../4.sim/4.soc-vproc/README.md).
+The ISS's options (timing model, `-r` to disassemble as it runs, `-g` for gdb): [`5.sim/4.soc-vproc/vusermain.cfg`](../../../5.sim/4.soc-vproc/vusermain.cfg). How it works: [`5.sim/4.soc-vproc`](../../../5.sim/4.soc-vproc/README.md).
 
 ## Go further
 

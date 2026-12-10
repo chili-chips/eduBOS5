@@ -16,7 +16,7 @@
 - a square and a saw built from their harmonics, side by side with the ones lab 15 makes from the phase, to hear the difference;
 - a bell: partials that are *not* whole multiples of the note (inharmonic).
 
-**Hear it in simulation:** the `.wav` file of each run, and its spectrum: the bench's note check ([`wav_notes.py`](../../4.sim/0.models/wav_notes.py)) already finds the pitch with an FFT; here it also reads the level of each harmonic and checks it against the drawbars.
+**Hear it in simulation:** the `.wav` file of each run, and its spectrum: the bench's note check ([`wav_notes.py`](../../5.sim/0.models/wav_notes.py)) already finds the pitch with an FFT; here it also reads the level of each harmonic and checks it against the drawbars.
 
 **The real-life concept:** spectrum and timbre; the FFT; time-sharing one datapath over many channels; how many partials fit in one sample period at 108 MHz.
 

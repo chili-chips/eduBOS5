@@ -11,10 +11,10 @@ Open an [Issue](https://github.com/chili-chips/eduBOS5/issues). For a bug, say h
 1. Bigger change? Open an Issue first, so we agree on the approach.
 2. Fork, branch off `main`, make the change.
 3. QA:
-   - **`make sanity`** in [4.sim](4.sim) passes; before the Pull Request, **`make regression`**.
-   - **[run-lint](5.build/hw_build.lint/run-lint.sh)** shows no findings. Fix them at the root; waive only as the last resort, following [run-lint-waivers.txt](5.build/hw_build.lint/run-lint-waivers.txt).
-   - **[run-format --check](5.build/hw_build.lint/run-format.sh)** passes. Format only through this script.
-   - A mere cleanup: **[run-leq](5.build/hw_build.lint/run-leq.sh)** proves there is no functional change.
+   - **`make sanity`** in [5.sim](5.sim) passes; before the Pull Request, **`make regression`**.
+   - **[run-lint](6.build/hw_build.lint/run-lint.sh)** shows no findings. Fix them at the root; waive only as the last resort, following [run-lint-waivers.txt](6.build/hw_build.lint/run-lint-waivers.txt).
+   - **[run-format --check](6.build/hw_build.lint/run-format.sh)** passes. Format only through this script.
+   - A mere cleanup: **[run-leq](6.build/hw_build.lint/run-leq.sh)** proves there is no functional change.
 4. Open a Pull Request against `main`.
 5. The maintainer ([@chili-chips](https://github.com/chili-chips), the code owner in [CODEOWNERS](.github/CODEOWNERS)) reviews it. Nothing merges without that approval.
 
@@ -37,11 +37,11 @@ IEEE 1800-2009 SystemVerilog, the same rules as [openPCIE](https://github.com/ch
 - **Variants in one file:** a parameter selects the variant, in named `generate` branches (`if (P) begin : g_x`). Never a copy of the module.
 - **Open outputs:** `.PIN (  /*LINT:OK*/),  // why`. Never on an input; tie unused inputs off. Unused bits of a bus output go to `NC_` signals.
 - **Assertions:** only under an `` `ifdef``; the RTL is never changed for them.
-- **Lint:** fix findings at the root; waive only a false positive, with its reason, in [`run-lint-waivers.txt`](5.build/hw_build.lint/run-lint-waivers.txt).
-- **Formatting:** only through [`run-format.sh`](5.build/hw_build.lint/run-format.sh), never Verible directly: `begin`/`end` on every body, Verible with all alignments, LF, at most 100 columns. Run it last, before a commit.
-- **Clean diffs:** prove a cleanup with [`run-leq.sh`](5.build/hw_build.lint/run-leq.sh).
+- **Lint:** fix findings at the root; waive only a false positive, with its reason, in [`run-lint-waivers.txt`](6.build/hw_build.lint/run-lint-waivers.txt).
+- **Formatting:** only through [`run-format.sh`](6.build/hw_build.lint/run-format.sh), never Verible directly: `begin`/`end` on every body, Verible with all alignments, LF, at most 100 columns. Run it last, before a commit.
+- **Clean diffs:** prove a cleanup with [`run-leq.sh`](6.build/hw_build.lint/run-leq.sh).
 
-Verible's rules, one by one: [`rules.md`](5.build/hw_build.lint/rules.md).
+Verible's rules, one by one: [`rules.md`](6.build/hw_build.lint/rules.md).
 
 ## License
 

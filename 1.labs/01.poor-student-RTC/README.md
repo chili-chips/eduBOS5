@@ -18,9 +18,9 @@ No CPU yet: in this lab a small state machine plays the CPU's part. Once a secon
 
 | Part | File |
 |---|---|
-| hardware | [`2.rtl/1.lib/rtc.sv`](../../2.rtl/1.lib/rtc.sv), registers in [`csr.rdl`](../../5.build/csr_build/csr.rdl) (`rtc`, page `0x2000_0300`) |
-| software | [`5.build/sw/drivers/rtc.h`](../../5.build/sw/drivers/rtc.h), example [`5.build/sw/examples/rtc.c`](../../5.build/sw/examples/rtc.c) |
-| benches | [`4.sim/3.blocks/tb_rtc.sv`](../../4.sim/3.blocks/tb_rtc.sv) (the block), `tb_soc.sv` with `APP=rtc` (the SoC) |
+| hardware | [`2.rtl/1.lib/rtc.sv`](../../2.rtl/1.lib/rtc.sv), registers in [`csr.rdl`](../../6.build/csr_build/csr.rdl) (`rtc`, page `0x2000_0300`) |
+| software | [`4.sw/drivers/rtc.h`](../../4.sw/drivers/rtc.h), example [`4.sw/examples/rtc.c`](../../4.sw/examples/rtc.c) |
+| benches | [`5.sim/3.blocks/tb_rtc.sv`](../../5.sim/3.blocks/tb_rtc.sv) (the block), `tb_soc.sv` with `APP=rtc` (the SoC) |
 
 ## 1. Counters and carry
 
@@ -84,7 +84,7 @@ The same two patterns are everywhere: 64-bit timers and timestamps, Ethernet byt
 
 ## 3. The software
 
-[`rtc.h`](../../5.build/sw/drivers/rtc.h), the whole driver:
+[`rtc.h`](../../4.sw/drivers/rtc.h), the whole driver:
 
 ```c
 static inline void rtc_get(rtc_time_t *t) {
@@ -102,17 +102,17 @@ static inline void rtc_set(const rtc_time_t *t) {
 }
 ```
 
-`CSR()` makes one 32-bit load or store each (see [`edusoc.h`](../../5.build/sw/edusoc.h)). The order of the lines in `rtc_get` is the whole trick.
+`CSR()` makes one 32-bit load or store each (see [`edusoc.h`](../../4.sw/edusoc.h)). The order of the lines in `rtc_get` is the whole trick.
 
-The example [`rtc.c`](../../5.build/sw/examples/rtc.c) sets the clock 10 µs before `sec_lo` runs over into `sec_hi`, reads it on both sides of that carry, checks it against the CPU's cycle counter, then prints the time once a second.
+The example [`rtc.c`](../../4.sw/examples/rtc.c) sets the clock 10 µs before `sec_lo` runs over into `sec_hi`, reads it on both sides of that carry, checks it against the CPU's cycle counter, then prints the time once a second.
 
 ## Run it
 
 ```sh
-bash 4.sim/3.blocks/run-rtc.sh                  # the block: Verilator, JanusHDL, Icarus
-make -C 5.build app APP=rtc                     # the example
-APPS=rtc bash 4.sim/2.soc-rtl/run-soc.sh        # the example on the whole SoC
-make -C 5.build load APP=rtc                    # on the board (115200 baud console)
+bash 5.sim/3.blocks/run-rtc.sh                  # the block: Verilator, JanusHDL, Icarus
+make -C 6.build app APP=rtc                     # the example
+APPS=rtc bash 5.sim/2.soc-rtl/run-soc.sh        # the example on the whole SoC
+make -C 6.build load APP=rtc                    # on the board (115200 baud console)
 ```
 
 The block bench compares every clock with the exact time: 1 ms from reset, the carry from `nsec` into `sec`, from `sec_lo` into `sec_hi`, `sec` wrapping to 0, loads in the middle of a count, and random reads: about 300 000 checks in a few seconds.
@@ -120,10 +120,10 @@ The block bench compares every clock with the exact time: 1 ms from reset, the c
 ## See it in WaveCrux
 
 ```sh
-make -C 4.sim rtc-waves     # the block bench with 6 random loads
+make -C 5.sim rtc-waves     # the block bench with 6 random loads
 ```
 
-It writes the RTC's signals to `4.sim/5.wavecrux/tb_rtc.fst`, and a [WaveCrux](https://wavecrux.app) session for it, [`tb_rtc.RTC.wavecrux`](../../4.sim/5.wavecrux/tb_rtc.RTC.wavecrux) (File > Open; keep the two side by side). The rows ([`rtc_view.sv`](../../4.sim/5.wavecrux/rtc_view.sv)) follow this lab: the counters and their carries, the read and its latch, the load and what it takes. The session opens at the carry into `sec_hi`. Where to look (the bench is the same every run):
+It writes the RTC's signals to `5.sim/5.wavecrux/tb_rtc.fst`, and a [WaveCrux](https://wavecrux.app) session for it, [`tb_rtc.RTC.wavecrux`](../../5.sim/5.wavecrux/tb_rtc.RTC.wavecrux) (File > Open; keep the two side by side). The rows ([`rtc_view.sv`](../../5.sim/5.wavecrux/rtc_view.sv)) follow this lab: the counters and their carries, the read and its latch, the load and what it takes. The session opens at the carry into `sec_hi`. Where to look (the bench is the same every run):
 
 | Time | What happens | Rows |
 |---|---|---|

@@ -8,7 +8,7 @@
 | [`3.eduSOC/`](3.eduSOC) | eduSOC on the Sipeed Tang Nano 20K: `eduSOC_top`, clock and reset, CPU with IMEM, DMEM, bus fabric, CSR, GPIO |
 | [`1.lib/`](1.lib) | eduSOC's building blocks: UART, FIFO, SDRAM controller, RTC, debounce, the peripherals (I2C, SPI, microSD, WS2812, I2S, HSPI, video), Gowin wrappers, a dual-port RAM; fCAPZ, the on-chip debug ([`fpgacapZero`](1.lib/fpgacapZero/README.md), vendored) |
 
-The lint, format and LEQ scripts are in [`5.build/hw_build.lint`](../5.build/hw_build.lint): eduBOS5 and `eduSOC_top` with the `1.lib` blocks it uses (`LINT_TOPS`, `CHIP_TOPS` and `own_rtl` in [`sources.sh`](../5.build/hw_build.lint/sources.sh)).
+The lint, format and LEQ scripts are in [`6.build/hw_build.lint`](../6.build/hw_build.lint): eduBOS5 and `eduSOC_top` with the `1.lib` blocks it uses (`LINT_TOPS`, `CHIP_TOPS` and `own_rtl` in [`sources.sh`](../6.build/hw_build.lint/sources.sh)).
 
 ### eduSOC
 
@@ -18,8 +18,8 @@ The lint, format and LEQ scripts are in [`5.build/hw_build.lint`](../5.build/hw_
 | `soc_cpu` | eduBOS5 (RV32IM, Zicntr, 3-stage) and IMEM, 16 KB; loads and stores by address: IMEM, DMEM direct, the rest to the fabric |
 | `soc_ram` | DMEM, 4 KB, dual port: A the CPU, B the fabric |
 | `soc_fabric` | masters: the UART (first), the CPU; slaves: DMEM, CSR, the video frame buffer, SDRAM; one request at a time, registered; any other address answers `0xDEAD_BEEF` |
-| `soc_csr` | the PeakRDL register file ([`csr.rdl`](../5.build/csr_build/csr.rdl)) |
-| `uart` | 115200 8N1 console; the IMEM loader and a bus master for a PC ([`6.test`](../6.test/README.md)) |
+| `soc_csr` | the PeakRDL register file ([`csr.rdl`](../6.build/csr_build/csr.rdl)) |
+| `uart` | 115200 8N1 console; the IMEM loader and a bus master for a PC ([`7.test`](../7.test/README.md)) |
 | `gpio` | LED0, LED1; buttons S1, S2, synchronized and debounced on their own tick |
 | `rtc` | seconds and nanoseconds |
 | `soc_sdram` | the 8 MB SDRAM in the package, 54 MHz |
@@ -32,7 +32,7 @@ The lint, format and LEQ scripts are in [`5.build/hw_build.lint`](../5.build/hw_
 | fCAPZ | `FCAPZ=1` only: the logic analyzer (64 bits x 2048 samples on `clk`) and virtual I/O (the CPU's `halt`, buttons S1, S2) on the FPGA's JTAG (`GW_JTAG`); its JTAG side on `clk_dbg`, `clk` / 4 ([lab 5](../1.labs/05.debug-bringup/README.md)) |
 | `video` | HDMI 1280x720p60 or the 5" RGB LCD 800x480 (`VIDEO_OUT`, one per build): 8x16 text and tile cells from a frame buffer on the fabric; its own pixel clock domain (`fpga_hdmi_pll` or `fpga_lcd_pll`), dual-clock RAMs and synchronizers as the CDC points; HDMI through the HDMI labs' core (`1.labs/02.HDMI123/0.hdmi-core`: PLL, TMDS encoder, OSER10, emulated LVDS) |
 
-Address map: `0x0000_0000` IMEM, `0x1000_0000` DMEM, `0x2000_0000` CSR, `0x3000_0000` video cells (`0x3001_0000` glyphs), `0x4000_0000` SDRAM. The CSR map: [`5.build`](../5.build/README.md#csr-map).
+Address map: `0x0000_0000` IMEM, `0x1000_0000` DMEM, `0x2000_0000` CSR, `0x3000_0000` video cells (`0x3001_0000` glyphs), `0x4000_0000` SDRAM. The CSR map: [`6.build`](../6.build/README.md#csr-map).
 
 ## RTL coding rules
 

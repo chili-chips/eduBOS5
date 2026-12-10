@@ -26,12 +26,12 @@ jobs:
           echo "$RUNNER_TEMP/verible-${VERIBLE_VERSION}/bin" >> "$GITHUB_PATH"
 
       - name: run-format --check
-        run: bash 5.build/hw_build.lint/run-format.sh --check
+        run: bash 6.build/hw_build.lint/run-format.sh --check
 
       - name: run-lint verible
         env:
           LINT_WORK: ${{ runner.temp }}/lint
-        run: bash 5.build/hw_build.lint/run-lint.sh verible
+        run: bash 6.build/hw_build.lint/run-lint.sh verible
 
       - name: Keep the lint report
         if: always()

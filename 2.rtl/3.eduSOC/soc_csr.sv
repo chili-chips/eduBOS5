@@ -5,10 +5,10 @@
 //==========================================================================
 // Description:
 //   The CSR block on the bus: the PeakRDL-generated register file (csr.sv,
-//   from 5.build/csr_build/csr.rdl) behind soc_if. The fabric gives it vld
+//   from 6.build/csr_build/csr.rdl) behind soc_if. The fabric gives it vld
 //   for one clock an access; it answers with rd_ack or wr_ack. A write
 //   answers at once, a read two clocks later: its readback mux is retimed,
-//   two flop stages (5.build/MakefileCSR).
+//   two flop stages (6.build/MakefileCSR).
 //
 //   The register file decodes the low CSR_MIN_ADDR_WIDTH address bits
 //   only. An address above them in the CSR page (a page kept for a later

@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
-# RTL lint gate: 5.build/hw_build.lint/run-lint.sh on eduBOS5 in each
+# RTL lint gate: 6.build/hw_build.lint/run-lint.sh on eduBOS5 in each
 # configuration of LINT_TOPS (sources.sh), chip and simulation views; phases
 # tags, verilator, yosys, reset, ram, iob, checkrtl (chip view only) and slang
 # (verible: verible.yml). Tools as in the local runs (README.md, Tools): OSS
@@ -96,19 +96,19 @@ jobs:
           verilator --version | grep -q -- "$VERILATOR_REV"
 
       - name: checkrtl models (plain RTL of the black boxes)
-        run: bash 5.build/hw_build.lint/checkrtl_models/run-tests.sh
+        run: bash 6.build/hw_build.lint/checkrtl_models/run-tests.sh
 
       - name: run-lint (chip view)
         env:
           LINT_WORK: ${{ runner.temp }}/lint/chip
-        run: bash 5.build/hw_build.lint/run-lint.sh tags verilator yosys reset ram iob checkrtl slang
+        run: bash 6.build/hw_build.lint/run-lint.sh tags verilator yosys reset ram iob checkrtl slang
 
       - name: run-lint (simulation view)
         if: always()
         env:
           LINT_WORK: ${{ runner.temp }}/lint/sim
           VIEW: sim
-        run: bash 5.build/hw_build.lint/run-lint.sh tags verilator yosys slang
+        run: bash 6.build/hw_build.lint/run-lint.sh tags verilator yosys slang
 
       - name: Keep the lint reports
         if: always()

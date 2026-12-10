@@ -1,0 +1,22 @@
+title: O draga, sjedi na stoličiću
+first_line: O draga sjedi na stoličiću, na svilenu jastučiću
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 4
+number: 341
+page: 91 (music plates)
+place: Čajniče
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-4.pdf
+tempo_text: Largo; no metronome mark (not printed: quarter = 50, typical for Largo)
+bpm: 50
+beat: 4
+key: C minor
+time: 2/4
+notes_text: tune only, Kuba's section "mol-dur"; three flats with A natural written in; repeat as printed; the beaming of bars 6 and 16 read so that the bar sums
+notes:
+an4:8. b4:16 c5:8 d5:8 | c5:4 c5:4 | d5:4 d5:4 | d5:16 e5:16 d5:16 c5:16 c5:4 |
+c5:16 d5:16 e5:16 d5:16 c5:8. b4:16 | b4:8. an4:16 g4:16 a4:16 b4:16 a4:16 | g4:2 | c5:4. d5:8 |
+c5:16 b4:16 an4:16 g4:16 a4:4 | b4:16 c5:16 b4:16 an4:16 g4:4 | an4:4 b4:16 a4:16 b4:8 | c5:2 |
+d5:4 d5:8 c5:16 b4:16 | c5:4 d5:16 c5:16 b4:16 a4:16 | c5:2 | c5:8 b4:16 an4:16 g4:16 a4:16 b4:16 a4:16 |
+an4:2 :|

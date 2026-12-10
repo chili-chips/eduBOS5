@@ -16,7 +16,7 @@ Two wires, no clock between them, and still every bit lands in the right place. 
 - the receiver: a synchronizer on RX, the start edge, then a sample in the middle of each bit;
 - a FIFO, so the CPU need not catch every byte at once.
 
-**Software:** `uart_putc`, `uart_getc` in `5.build/sw/edusoc.h`: polling a busy flag, popping a byte.
+**Software:** `uart_putc`, `uart_getc` in `4.sw/edusoc.h`: polling a busy flag, popping a byte.
 
 **The real-life concept:** asynchronous serial links (and why both ends must agree on the speed); a signal from outside the chip's clock domain.
 

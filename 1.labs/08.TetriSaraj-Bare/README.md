@@ -2,7 +2,7 @@
 
 # TetriSaraj on bare metal
 
-The [openXC7-TetriSaraj](https://github.com/chili-chips/openXC7-TetriSaraj) game on eduSOC: eduBOS5 plays, the video frame buffer shows the field, the gamepad, the buttons or the console steer, the speaker beeps. One C program, no operating system: [`tetris.c`](../../5.build/sw/examples/tetris.c).
+The [openXC7-TetriSaraj](https://github.com/chili-chips/openXC7-TetriSaraj) game on eduSOC: eduBOS5 plays, the video frame buffer shows the field, the gamepad, the buttons or the console steer, the speaker beeps. One C program, no operating system: [`tetris.c`](../../4.sw/examples/tetris.c).
 
 <div align="center">
   <img alt="TetriSaraj on a monitor: the field, the middle wall, the score in blocks" width="49%" src="../../0.doc/images/TetriSaraj.teaser-1.jpg">
@@ -18,7 +18,7 @@ TetriSaraj is Tetris with a twist: the pieces enter from the left or the right s
 ## Play it
 
 ```sh
-cd 5.build
+cd 6.build
 make app APP=tetris        # -> sw_build/tetris/tetris.bin
 make load APP=tetris       # into a running eduSOC (HDMI or LCD bitstream), over the UART
 ```
@@ -74,17 +74,17 @@ Sizes: 9.3 KB of the 16 KB IMEM (9564 bytes); 2.1 KB of the 4 KB DMEM (the field
 
 ## The sound
 
-Four short effects: two rising beeps at the start, a low click when a piece lands, a rising arpeggio when a column clears, a falling one when a life is lost. Under them, while the game plays, a sevdalinka (a traditional love song of Bosnia and Herzegovina) loops, quieter. Each new game, its seed picks one of three from `songs[]` in [`tetris_music.h`](../../5.build/sw/examples/tetris_music.h); a pause pauses it.
+Four short effects: two rising beeps at the start, a low click when a piece lands, a rising arpeggio when a column clears, a falling one when a life is lost. Under them, while the game plays, a sevdalinka (a traditional love song of Bosnia and Herzegovina) loops, quieter. Each new game, its seed picks one of three from `songs[]` in [`tetris_music.h`](../../4.sw/examples/tetris_music.h); a pause pauses it.
 
-**The input: a song is a score, not a recording.** Songs and effects are MIDI files ([`5.build/sw/music`](../../5.build/sw/music/README.md)), the format of all the sound labs. A converter on the PC, [`mid2c.py`](../../5.build/sw/music/mid2c.py), turns each into a C table, [`scores.h`](../../5.build/sw/music/scores.h): two bytes a note, the MIDI note number (60 = C4, 0 a rest) and a length in units. A song's unit is its shortest note, a sixteenth or a 32nd, in microseconds from the file's tempo. The start of *Što ću, majko?*:
+**The input: a song is a score, not a recording.** Songs and effects are MIDI files ([`4.sw/music`](../../4.sw/music/README.md)), the format of all the sound labs. A converter on the PC, [`mid2c.py`](../../4.sw/music/mid2c.py), turns each into a C table, [`scores.h`](../../4.sw/music/scores.h): two bytes a note, the MIDI note number (60 = C4, 0 a rest) and a length in units. A song's unit is its shortest note, a sixteenth or a 32nd, in microseconds from the file's tempo. The start of *Što ću, majko?*:
 
 ```c
 {64, 4}, {64, 2}, {69, 2}, {69, 1}, {67, 1}, {65, 2},   // E4 E4 A4 A4 G4 F4: a quarter, two eighths, two sixteenths, an eighth
 ```
 
-A song of 40 notes takes 80 bytes. The tables are constants, so they sit with the program in IMEM (`.rodata`, [`link.lds`](../../5.build/sw/link.lds)); a WAV of the same song would take about 1 MB.
+A song of 40 notes takes 80 bytes. The tables are constants, so they sit with the program in IMEM (`.rodata`, [`link.lds`](../../4.sw/link.lds)); a WAV of the same song would take about 1 MB.
 
-**The synth, in software.** [`synth.h`](../../5.build/sw/examples/synth.h) makes every sample, 24107 a second (the I2S rate), one function a block. Each block has the name of the hardware that will replace it in a later lab:
+**The synth, in software.** [`synth.h`](../../4.sw/examples/synth.h) makes every sample, 24107 a second (the I2S rate), one function a block. Each block has the name of the hardware that will replace it in a later lab:
 
 ```text
 score -> seq_next -> osc_step -> wave_square -> vca -> mix -> i2s_out
@@ -111,7 +111,7 @@ A **voice** is a sequencer, an oscillator and an envelope (`voice_t`): the music
 
 ## The sound in clocks
 
-The CPU computes every sample; the I2S hardware only plays them. How much of the CPU does that take? [`synth_clocks.c`](../../5.build/sw/examples/synth_clocks.c) runs each block alone and counts its clocks with `rdcycle` (Zicntr). Measured on the eduSOC bench with eduBOS5's RTL (the 3-stage pipeline, RV32IM, as built for the board): `make soc-clocks` in `4.sim` (12 minutes; the ISS counts with a timing model, not the RTL's exact clocks).
+The CPU computes every sample; the I2S hardware only plays them. How much of the CPU does that take? [`synth_clocks.c`](../../4.sw/examples/synth_clocks.c) runs each block alone and counts its clocks with `rdcycle` (Zicntr). Measured on the eduSOC bench with eduBOS5's RTL (the 3-stage pipeline, RV32IM, as built for the board): `make soc-clocks` in `5.sim` (12 minutes; the ISS counts with a timing model, not the RTL's exact clocks).
 
 | Function | Clocks a sample | Of the 4480 | Into hardware in |
 |---|---|---|---|
@@ -130,11 +130,11 @@ Each block alone costs a call more than it does inside `voice_sample()`, where t
 
 The songs are the tunes alone (no accompaniment, no ornaments), at the printed tempo, from Franjo Kuhač, *Južno-slovjenske narodne popievke*, vol. I, Zagreb, 1878 ([scan](https://archive.org/details/juzno_slovjenske_narodne_popievke_1_knjiga_1878-fr_s_kuhac)):
 
-- no. 141, *Što ću, majko?*, from Sarajevo, page 111 ([listen](TetriSaraj-song-1-sto-cu-majko.wav));
+- no. 141, *Što ću, majko?*, from Sarajevo, page 111 ([listen](TetriSaraj-song-1-sto-cu-majko-sa-ovim-junakom.wav));
 - no. 159, *Toga još nije bilo* (*Od kako je Banjaluka postala*), from Banja Luka, page 125 ([listen](TetriSaraj-song-2-od-kako-je-banjaluka-postala.wav));
-- no. 241, *Moja je šeftelija bolja* (*Ja pošetah šefteli sokakom*), from Bosnia (a singer of Travnik), page 196 ([listen](TetriSaraj-song-3-ja-posetah.wav)).
+- no. 241, *Moja je šeftelija bolja* (*Ja pošetah šefteli sokakom*), from Bosnia (a singer of Travnik), page 196 ([listen](TetriSaraj-song-3-ja-posetah-sefteli-sokakom.wav)).
 
-Hear them without the board: `make songs` in `4.sim` renders one loop of each to these files, from the firmware's own code (`synth.h`, `tetris_music.h`, the tables of the MIDI files; [`song_wav.c`](../../4.sim/0.models/song_wav.c)).
+Hear them without the board: `make songs` in `5.sim` renders one loop of each to these files, from the firmware's own code (`synth.h`, `tetris_music.h`, the tables of the MIDI files; [`song_wav.c`](../../5.sim/0.models/song_wav.c)).
 
 **The same three songs, richer from lab to lab.** This is their first and simplest rendition: one square wave and a plain envelope, in software. The later sound labs play the same three songs with each new technique, in hardware: sines by CORDIC, subtractive ([16](../16.soundmath-minus)) and additive ([17](../17.soundmath-plus)) synthesis, FM ([19.soundblaster](../19.soundblaster)), and all of it in [21.TetriSaraj-Full](../21.TetriSaraj-Full). Each lab keeps its own "listen" files of the three, so you can play one song lab after lab and hear what each step adds.
 
@@ -153,12 +153,12 @@ Hear them without the board: `make songs` in `4.sim` renders one loop of each to
 ## Simulate it
 
 ```sh
-cd 4.sim
+cd 5.sim
 make soc-tetris                                   # LCD and HDMI, two frames of each to PNG files
 APPS=tetris CPU=native bash 2.soc-rtl/run-soc.sh  # the firmware on VProc; CPU=iss: on the rv32 ISS
 ```
 
-The bench (`check_tetris` in [`tb_soc.sv`](../../4.sim/2.soc-rtl/tb_soc.sv)) plays a short game with the fixed seed. The moves for its first 15 pieces were planned so that piece 15 fills column 18. On the LCD build it starts the game and plays piece 1 on the gamepad, piece 2 on the buttons, the rest on the console. HDMI is several times slower to simulate: there it checks the title and piece 1, played on the console, until it falls. It reads the screen from the frame buffer and checks:
+The bench (`check_tetris` in [`tb_soc.sv`](../../5.sim/2.soc-rtl/tb_soc.sv)) plays a short game with the fixed seed. The moves for its first 15 pieces were planned so that piece 15 fills column 18. On the LCD build it starts the game and plays piece 1 on the gamepad, piece 2 on the buttons, the rest on the console. HDMI is several times slower to simulate: there it checks the title and piece 1, played on the console, until it falls. It reads the screen from the frame buffer and checks:
 
 - the title in blocks;
 - each piece's shape, side and row on the console;
@@ -189,7 +189,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, Gowin EDA 1.9.12.04, 2026-12-08 (with the mu
 | `make soc-tetris`, LCD: the whole game above, 0.49 s of the board's time | PASS |
 | `make soc-tetris`, HDMI: the title, piece 1 and its fall | PASS |
 | the same with `CPU=native` (VProc), LCD and HDMI | PASS |
-| Gowin, HDMI and LCD, with `tetris` as IMEM's image (2026-12-07, before the music) | timing met; LUT, FF, BSRAM and Fmax the same as with `main.c` ([`5.build`](../../5.build/README.md#bitstream)): the firmware changes only IMEM's contents |
+| Gowin, HDMI and LCD, with `tetris` as IMEM's image (2026-12-07, before the music) | timing met; LUT, FF, BSRAM and Fmax the same as with `main.c` ([`6.build`](../../6.build/README.md#bitstream)): the firmware changes only IMEM's contents |
 | `make songs` at 24107 Hz against the 48214 Hz renders before the MIDI files (onsets, lengths, pitch by zero crossings) | the same notes and lengths: within 0.8 ms, pitch within 4.4 cents (equal temperament now, whole Hz before) |
 | `make soc-clocks`: the table above (2026-12-08) | PASS |
 | `run-lint.sh`, `run-format.sh --check`, `reuse lint` | clean |
@@ -202,7 +202,7 @@ Not yet played on the board.
 2. Make the pieces fall faster, or give more points for a column at a higher level.
 3. Add a hold piece: a key that swaps the piece with one kept aside.
 4. Two players: one steers the pieces from the left, the other those from the right.
-5. Add a song: a `.mid` file (from [`library/`](../../5.build/sw/music/library), or written in a notation program such as MuseScore) in `5.build/sw/music`, `make -C 5.build music`, and a line in `songs[]`.
+5. Add a song: a `.mid` file (from [`library/`](../../4.sw/music/library), or written in a notation program such as MuseScore) in `4.sw/music`, `make -C 6.build music`, and a line in `songs[]`.
 6. Give the music a saw wave (`wave_saw()`: the phase itself) or a slower decay, and measure it with `synth_clocks`.
 
 ## Next

@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
-# svlint rules for run-lintcrux.sh (5.build/lintcrux_build): the functional
+# svlint rules for run-lintcrux.sh (6.build/lintcrux_build): the functional
 # ones, where simulation and synthesis can disagree or the intent is unclear.
 # Style is Verible's and run-format.sh's business, so no style rules here.
 # The generated black boxes are not linted.

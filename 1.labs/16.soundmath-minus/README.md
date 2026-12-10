@@ -29,7 +29,7 @@ The next lab takes the opposite road: [additive synthesis](../17.soundmath-plus)
 
 **Software:** a filter sweep (the cutoff moved while a note holds: the classic "wah"); a bass line and a lead, SID style.
 
-**Hear it in simulation:** the bench writes a `.wav` file of the mixer's output: tune the filter by ear before the board. The speaker model: [`i2s_wav.sv`](../../4.sim/0.models/i2s_wav.sv).
+**Hear it in simulation:** the bench writes a `.wav` file of the mixer's output: tune the filter by ear before the board. The speaker model: [`i2s_wav.sv`](../../5.sim/0.models/i2s_wav.sv).
 
 **The real-life concept:** digital filters: a few multiplies and adds per sample, feedback, and why a filter with too much resonance becomes an oscillator; aliasing. Oscillators and envelopes are inside the Yamaha chip of [19.soundblaster](../19.soundblaster) too, built without multipliers.
 

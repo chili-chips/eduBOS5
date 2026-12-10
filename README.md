@@ -33,12 +33,12 @@
 - **[Labs](#labs):** 23 of them, from LED blinkers and HDMI games to a CPU built step by step, its peripherals, sound synthesis, sprites and the TetriSaraj game, on the Sipeed Tang Nano 9K and 20K, with Gowin EDA and Verilator.
 
 <table align="center"><tr>
-<td width="67%"><img width="100%" alt="The ray-chasing game on an HDMI monitor: rings in yellow, two cyan bars" src="0.doc/images/HDMI-teaser.jpg"><br><a href="4.sim/0.models/README.md"><img width="100%" alt="TetriSaraj in simulation, decoded at the HDMI pins: the whole 1650x750 raster, porches black, H sync blue, V sync magenta, markers X Y Z W at the measured timing" src="0.doc/images/TetriSaraj.sim-hdmi-raster.png"></a></td>
+<td width="67%"><img width="100%" alt="The ray-chasing game on an HDMI monitor: rings in yellow, two cyan bars" src="0.doc/images/HDMI-teaser.jpg"><br><a href="5.sim/0.models/README.md"><img width="100%" alt="TetriSaraj in simulation, decoded at the HDMI pins: the whole 1650x750 raster, porches black, H sync blue, V sync magenta, markers X Y Z W at the measured timing" src="0.doc/images/TetriSaraj.sim-hdmi-raster.png"></a></td>
 <td width="33%"><video width="100%" controls muted src="https://github.com/user-attachments/assets/c8092e20-7229-4c54-b219-0ddff0bdf0af"></video></td>
 </tr></table>
 
 <div align="center">
-  <i>Top left and right: the ray-chasing game of the <a href="1.labs/02.HDMI123/README.md">HDMI labs</a>, straight from the FPGA to the monitor, without eduBOS5, just to warm up. Bottom left: <a href="1.labs/08.TetriSaraj-Bare/README.md">TetriSaraj</a> on eduSOC in simulation, the whole raster as decoded at the HDMI pins, with its timing marked (<a href="4.sim/0.models/README.md">the models</a>).</i>
+  <i>Top left and right: the ray-chasing game of the <a href="1.labs/02.HDMI123/README.md">HDMI labs</a>, straight from the FPGA to the monitor, without eduBOS5, just to warm up. Bottom left: <a href="1.labs/08.TetriSaraj-Bare/README.md">TetriSaraj</a> on eduSOC in simulation, the whole raster as decoded at the HDMI pins, with its timing marked (<a href="5.sim/0.models/README.md">the models</a>).</i>
 </div>
 
 ### Ecosystem
@@ -75,9 +75,10 @@ The core in depth (options, cycles per instruction, halt, RV32M, multicycle path
 | [`1.labs/`](1.labs) | the labs: Gowin projects, constraints, RTL, Verilator benches, lab notes (.docx) |
 | [`2.rtl/`](2.rtl/README.md) | `2.eduBOS5` (the CPU), `3.eduSOC` (the SoC), `1.lib` (its peripherals and vendor wrappers) |
 | [`3.formal/`](3.formal) | multicycle proof (`run-mcp-formal.sh`) and riscv-formal (`run-riscv-formal.sh`) |
-| [`4.sim/`](4.sim) | `1.core`: the core benches; `2.soc-rtl`: the eduSOC bench; `4.soc-vproc`: VProc and the ISS as its CPU; `0.models`: its models, the screen and speaker monitors, wyvernSemi's VProc and ISS; `5.wavecrux`: the RVFI and RTC views, session generators, pictures; `make sanity`, `make regression` |
-| [`5.build/`](5.build/README.md) | eduSOC: CSR (PeakRDL), firmware, Gowin bitstream; `hw_build.lint`: lint, format, LEQ; `lintcrux_build`: LintCrux |
-| [`6.test/`](6.test/README.md) | eduSOC on the board: the console, UART scripts |
+| [`4.sw/`](4.sw) | the eduSOC firmware: start-up, linker script, drivers, `main.c`, examples, music (MIDI); built in `6.build` |
+| [`5.sim/`](5.sim) | `1.core`: the core benches; `2.soc-rtl`: the eduSOC bench; `4.soc-vproc`: VProc and the ISS as its CPU; `0.models`: its models, the screen and speaker monitors, wyvernSemi's VProc and ISS; `5.wavecrux`: the RVFI and RTC views, session generators, pictures; `make sanity`, `make regression` |
+| [`6.build/`](6.build/README.md) | eduSOC: CSR (PeakRDL), the firmware build (`sw_build`), Gowin bitstream; `hw_build.lint`: lint, format, LEQ; `lintcrux_build`: LintCrux |
+| [`7.test/`](7.test/README.md) | eduSOC on the board: the console, UART scripts |
 | `.github/workflows/` | CI: lint, Verible, LintCrux, sim, formal, the GitLab mirror |
 
 ### eduSOC
@@ -88,7 +89,7 @@ The core in depth (options, cycles per instruction, halt, RV32M, multicycle path
   <img alt="eduSOC block diagram" width="100%" src="0.doc/images/eduSOC.block-diagram.png">
 </div>
 
-The SoC in depth: [`2.rtl`](2.rtl/README.md), the firmware and its drivers: [`5.build`](5.build/README.md).
+The SoC in depth: [`2.rtl`](2.rtl/README.md), the firmware and its drivers: [`6.build`](6.build/README.md).
 
 ### Labs
 
@@ -120,7 +121,7 @@ The labs, in order ([`1.labs`](1.labs)):
 | [21. TetriSaraj-Full](1.labs/21.TetriSaraj-Full/README.md) | planned: all of it together: the full game with tiles, sprites, FM music and effects |
 | [22. soundmind](1.labs/22.soundmind/README.md) | planned: machine learning: a small model writes new tunes in the songs' style, another gives a synth a real instrument's timbre; in software, then as a multiply-accumulate array in RTL |
 
-**One soundtrack, richer lab by lab.** TetriSaraj plays three sevdalinkas, traditional love songs of Bosnia and Herzegovina, from Franjo Kuhač's 1878 collection. In [lab 8](1.labs/08.TetriSaraj-Bare/README.md#the-sound) they are as simple as sound gets: the CPU computes every sample, one square wave with a decaying pluck ([listen](1.labs/08.TetriSaraj-Bare/TetriSaraj-song-3-ja-posetah.wav)). Each sound lab after it plays the same three songs, with its new technique in hardware: oscillators and envelopes (15), filters (16), sums of sines (17), wave tables (18), FM (19), all together in the full game (21), and at last tunes and timbres learned by a small neural network (22). Play one song lab after lab and hear the sound grow.
+**One soundtrack, richer lab by lab.** TetriSaraj plays three sevdalinkas, traditional love songs of Bosnia and Herzegovina, from Franjo Kuhač's 1878 collection. In [lab 8](1.labs/08.TetriSaraj-Bare/README.md#the-sound) they are as simple as sound gets: the CPU computes every sample, one square wave with a decaying pluck ([listen](1.labs/08.TetriSaraj-Bare/TetriSaraj-song-3-ja-posetah-sefteli-sokakom.wav)). Each sound lab after it plays the same three songs, with its new technique in hardware: oscillators and envelopes (15), filters (16), sums of sines (17), wave tables (18), FM (19), all together in the full game (21), and at last tunes and timbres learned by a small neural network (22). Play one song lab after lab and hear the sound grow.
 
 **How retro games stored their music.**
 
@@ -164,7 +165,7 @@ Each lab: `0.doc` (the lab notes), `1.gowin` (Gowin EDA project, constraints, RT
 
 Verilator is the primary simulator: every bench, the default everywhere, CI. JanusHDL is the backup (4-state, X propagation). Icarus Verilog is in the stack for learning and completeness.
 
-Three benches of the core ([`4.sim/1.core`](4.sim/1.core)), each over both pipelines and the core's options:
+Three benches of the core ([`5.sim/1.core`](5.sim/1.core)), each over both pipelines and the core's options:
 
 | Bench | What | Verilator (primary) | JanusHDL (backup) | Icarus (for learning) |
 |---|---|---|---|---|
@@ -172,12 +173,12 @@ Three benches of the core ([`4.sim/1.core`](4.sim/1.core)), each over both pipel
 | `run-muldiv.sh` | the 8 M instructions on corner and random operands, fixed clock counts | yes | yes | yes, after sv2v; also the DSP48E1 model, given Vivado |
 | `run-power-up.sh` | the core before reset acts, 2-state and 4-state | yes | yes | yes, after sv2v |
 
-The eduSOC bench ([`4.sim/2.soc-rtl`](4.sim/2.soc-rtl/README.md), Verilator): the whole SoC runs its firmware and each example program against device models (EDID monitor, SPI flash, microSD card, WS2812, I2S amplifier, DS2 pad, BL616); the bench checks what reaches each device and the console. The RTC has a block bench of its own ([`4.sim/3.blocks`](4.sim/3.blocks), all three simulators).
+The eduSOC bench ([`5.sim/2.soc-rtl`](5.sim/2.soc-rtl/README.md), Verilator): the whole SoC runs its firmware and each example program against device models (EDID monitor, SPI flash, microSD card, WS2812, I2S amplifier, DS2 pad, BL616); the bench checks what reaches each device and the console. The RTC has a block bench of its own ([`5.sim/3.blocks`](5.sim/3.blocks), all three simulators).
 
-The same bench runs with a virtual CPU in eduBOS5's place ([`4.sim/4.soc-vproc`](4.sim/4.soc-vproc/README.md)): VProc running the firmware compiled for the PC, or the rv32 ISS running its RISC-V binary. And it shows what the board would: the HDMI screen as PNG files, decoded at the TMDS pins, and the speaker as a `.wav` file ([See the screen, hear the speaker](4.sim/2.soc-rtl/README.md#see-the-screen-hear-the-speaker)).
+The same bench runs with a virtual CPU in eduBOS5's place ([`5.sim/4.soc-vproc`](5.sim/4.soc-vproc/README.md)): VProc running the firmware compiled for the PC, or the rv32 ISS running its RISC-V binary. And it shows what the board would: the HDMI screen as PNG files, decoded at the TMDS pins, and the speaker as a `.wav` file ([See the screen, hear the speaker](5.sim/2.soc-rtl/README.md#see-the-screen-hear-the-speaker)).
 
 ```sh
-cd 4.sim
+cd 5.sim
 make sims                   # the three benches, every simulator on PATH (Verilator first)
 make soc                    # the eduSOC bench
 make soc-native             # the same, the firmware on VProc; soc-iss: on the rv32 ISS
@@ -188,11 +189,11 @@ make sanity                 # after every change: benches (short), eduSOC, RTC, 
 make regression             # before a push: everything, SEED=off and 2 random seeds, riscv-formal; ~1 h
 ```
 
-Your own design can use the same models (screen, speaker, devices) and VProc: [Use the models in your own project](4.sim/0.models/README.md).
+Your own design can use the same models (screen, speaker, devices) and VProc: [Use the models in your own project](5.sim/0.models/README.md).
 
-Verilator starts the registers at random values (`SEED`, printed; `SEED=off`: 0), so a missing reset shows. JanusHDL runs 4-state with `--xprop merge`: an `if` or `case` on X runs every branch and merges the results; and with `--strict`: code IEEE 1800 forbids is an error (`4.sim/jhdl-flags.sh`). Logs and work folders are printed at the end of each run.
+Verilator starts the registers at random values (`SEED`, printed; `SEED=off`: 0), so a missing reset shows. JanusHDL runs 4-state with `--xprop merge`: an `if` or `case` on X runs every branch and merges the results; and with `--strict`: code IEEE 1800 forbids is an error (`5.sim/jhdl-flags.sh`). Logs and work folders are printed at the end of each run.
 
-The eduSOC bench takes three CPUs, swapped by one file ([`soc_cpu.VPROC.sv`](4.sim/4.soc-vproc/soc_cpu.VPROC.sv) for the RTL's `soc_cpu.sv`); the SoC around it stays RTL, and every check stays the same:
+The eduSOC bench takes three CPUs, swapped by one file ([`soc_cpu.VPROC.sv`](5.sim/4.soc-vproc/soc_cpu.VPROC.sv) for the RTL's `soc_cpu.sv`); the SoC around it stays RTL, and every check stays the same:
 
 | `CPU=` | Runs | Tests | All 13 runs, wall time |
 |---|---|---|---|
@@ -207,19 +208,19 @@ The eduSOC bench takes three CPUs, swapped by one file ([`soc_cpu.VPROC.sv`](4.s
 The [rv32 ISS](https://github.com/wyvernSemi/rv32) (wyvernSemi), inside [VProc](https://github.com/wyvernSemi/vproc), takes eduBOS5's place and runs the same RISC-V binary IMEM holds: at each release of the CPU reset it copies IMEM in, so it also runs a program loaded over the UART. Its loads and stores to DMEM, the CSR, video and SDRAM are bus cycles on the RTL, and it counts clocks with eduBOS5's timing model, so the SoC sees the same traffic, at about the same times.
 
 - **Use it** to check a program against the ISA when the RTL and the ISS disagree, and to step through firmware with gdb: run with `-g`, then `target remote :49152`.
-- `make soc-iss` (in `4.sim`), or `CPU=iss bash 2.soc-rtl/run-soc.sh`. The lab: [CPU123 lab 11](1.labs/06.CPU123/LAB_11---ISS/README.md).
+- `make soc-iss` (in `5.sim`), or `CPU=iss bash 2.soc-rtl/run-soc.sh`. The lab: [CPU123 lab 11](1.labs/06.CPU123/LAB_11---ISS/README.md).
 
 ### Native C
 
-No CPU model at all: the firmware itself ([`5.build/sw`](5.build/sw)) is compiled for the PC, and VProc turns each register and memory access into a bus cycle on the RTL. Same headers, same `csr.h`, same driver code as on the chip: [`edusoc.h`](5.build/sw/edusoc.h) maps `CSR()`, `SDRAM[]`, `VCELL[]`, `cycles()` and the rest to calls of [`cosim_hal.cpp`](4.sim/4.soc-vproc/native/cosim_hal.cpp).
+No CPU model at all: the firmware itself ([`4.sw`](4.sw)) is compiled for the PC, and VProc turns each register and memory access into a bus cycle on the RTL. Same headers, same `csr.h`, same driver code as on the chip: [`edusoc.h`](4.sw/edusoc.h) maps `CSR()`, `SDRAM[]`, `VCELL[]`, `cycles()` and the rest to calls of [`cosim_hal.cpp`](5.sim/4.soc-vproc/native/cosim_hal.cpp).
 
 - **Use it** to write and debug drivers and programs with the PC's tools (gdb, `printf`) while the peripherals are real RTL.
 - **Write firmware for both:** registers through `CSR()`, memories by index (`SDRAM[i]`), never through a pointer of your own; end a program with `idle_forever()`, not an empty `for (;;)`, which would stop the simulation's time. Static variables keep their values across a CPU reset.
-- `make soc-native` (in `4.sim`), or `CPU=native bash 2.soc-rtl/run-soc.sh`. The lab: [CPU123 lab 12](1.labs/06.CPU123/LAB_12---VProc/README.md). Details: [`4.sim/4.soc-vproc`](4.sim/4.soc-vproc/README.md).
+- `make soc-native` (in `5.sim`), or `CPU=native bash 2.soc-rtl/run-soc.sh`. The lab: [CPU123 lab 12](1.labs/06.CPU123/LAB_12---VProc/README.md). Details: [`5.sim/4.soc-vproc`](5.sim/4.soc-vproc/README.md).
 
 ### Waveforms
 
-`make waves` (in `4.sim`) runs the halt bench with the RVFI view ([`soc_cpu_view.sv`](4.sim/5.wavecrux/soc_cpu_view.sv)) and writes `4.sim/5.wavecrux/tb_halt.fst` and its [WaveCrux](https://wavecrux.app) session, [`tb_halt.RISCV-ISA.wavecrux`](4.sim/5.wavecrux/tb_halt.RISCV-ISA.wavecrux). Open the session (File > Open): the RISC-V decoder shows each retired instruction, the RVFI Commit Inspector replays and checks the run. Pictures: [Watching the CPU in WaveCrux](2.rtl/2.eduBOS5/README.md#watching-the-cpu-in-wavecrux).
+`make waves` (in `5.sim`) runs the halt bench with the RVFI view ([`soc_cpu_view.sv`](5.sim/5.wavecrux/soc_cpu_view.sv)) and writes `5.sim/5.wavecrux/tb_halt.fst` and its [WaveCrux](https://wavecrux.app) session, [`tb_halt.RISCV-ISA.wavecrux`](5.sim/5.wavecrux/tb_halt.RISCV-ISA.wavecrux). Open the session (File > Open): the RISC-V decoder shows each retired instruction, the RVFI Commit Inspector replays and checks the run. Pictures: [Watching the CPU in WaveCrux](2.rtl/2.eduBOS5/README.md#watching-the-cpu-in-wavecrux).
 
 ## Formal
 
@@ -234,15 +235,15 @@ All options and results: [riscv-formal](2.rtl/2.eduBOS5/README.md#riscv-formal-e
 ## Lint, format, LEQ
 
 ```sh
-S=5.build/hw_build.lint
+S=6.build/hw_build.lint
 bash $S/run-lint.sh                  # tags, verilator, yosys, reset, ram, iob, checkrtl, slang, verible
 VIEW=sim bash $S/run-lint.sh         # the simulation view: RVFI and SVA compiled in
 bash $S/run-format.sh --check        # Verible format; without --check it formats
 bash $S/run-leq.sh <gold 2.rtl> 2.rtl    # prove a cleanup keeps the logic
-bash 5.build/lintcrux_build/run-lintcrux.sh --fail-on-new-violations   # LintCrux
+bash 6.build/lintcrux_build/run-lintcrux.sh --fail-on-new-violations   # LintCrux
 ```
 
-Lint runs every top in `LINT_TOPS` ([`sources.sh`](5.build/hw_build.lint/sources.sh)): eduBOS5 in each configuration (2-stage, 3-stage, block-RAM register file, RV32M with each multiplier, counters, waiting stores, ASIC x0) and `eduSOC_top` (as built, and with the RGB LCD, the SD bus and I2C at 400 kHz), whose pins the `iob` phase checks, as for the HDMI labs and lab 3 (the fake frame buffer). The `ram` phase checks the memory mapping of AMD 7-series, Gowin GW2A and GateMate (eduSOC: Gowin). The `checkrtl` phase checks clock and reset domain crossings, reset synchronizers and registers that can stay X, and each top against its Gowin timing constraints, with plain-RTL [models](5.build/hw_build.lint/checkrtl_models/README.md) of the Gowin primitives that pass a clock on. LEQ runs the eduBOS5 configurations; LintCrux lints eduBOS5. Waivers, each with its reason: [`run-lint-waivers.txt`](5.build/hw_build.lint/run-lint-waivers.txt). Format only through `run-format.sh`.
+Lint runs every top in `LINT_TOPS` ([`sources.sh`](6.build/hw_build.lint/sources.sh)): eduBOS5 in each configuration (2-stage, 3-stage, block-RAM register file, RV32M with each multiplier, counters, waiting stores, ASIC x0) and `eduSOC_top` (as built, and with the RGB LCD, the SD bus and I2C at 400 kHz), whose pins the `iob` phase checks, as for the HDMI labs and lab 3 (the fake frame buffer). The `ram` phase checks the memory mapping of AMD 7-series, Gowin GW2A and GateMate (eduSOC: Gowin). The `checkrtl` phase checks clock and reset domain crossings, reset synchronizers and registers that can stay X, and each top against its Gowin timing constraints, with plain-RTL [models](6.build/hw_build.lint/checkrtl_models/README.md) of the Gowin primitives that pass a clock on. LEQ runs the eduBOS5 configurations; LintCrux lints eduBOS5. Waivers, each with its reason: [`run-lint-waivers.txt`](6.build/hw_build.lint/run-lint-waivers.txt). Format only through `run-format.sh`.
 
 ## Results
 
@@ -259,7 +260,7 @@ WSL2 Ubuntu 26.04, 2026-12-05 (the eduSOC peripherals: 2026-12-06):
 | `run-lint.sh`, chip and simulation views, 7 configurations, `eduSOC_top` (2 configurations), the HDMI labs, lab 3 | 0 findings |
 | eduSOC bench (`run-soc.sh`), Verilator: `main` and 9 examples, 4 builds | PASS, `SEED=off` and random seeds |
 | RTC block bench (`run-rtc.sh`), 3 simulators | PASS, about 300k checks |
-| eduSOC, Gowin EDA 1.9.12.04, GW2AR-LV18QN88C8/I7 | timing met at 108 MHz, with the 3-stage multicycle paths: [`5.build`](5.build/README.md#bitstream) |
+| eduSOC, Gowin EDA 1.9.12.04, GW2AR-LV18QN88C8/I7 | timing met at 108 MHz, with the 3-stage multicycle paths: [`6.build`](6.build/README.md#bitstream) |
 | `run-format.sh --check`, LintCrux | clean |
 | `run-leq.sh`, the RTL against itself, 7 configurations | PASS |
 
@@ -329,6 +330,12 @@ eduBOS5 is made with, and checked by, open-source and free tools. Thanks to thei
 - **Bitstream:** Gowin EDA today; Yosys, nextpnr-himbaechel, Apicula and openFPGALoader planned
 
 # Community Outreach
+
+### IEEE paper
+
+T. Ibrahimović, N. Osmić, [*eduBOS5: A Case Study in Structured SystemVerilog and PPA Optimization for Resource-Constrained RISC-V FPGA Cores*](https://ieeexplore.ieee.org/document/11183711), Austrochip 2025, pp. 57-60.
+
+The paper is on the eduBOS5 core: how its SystemVerilog is structured, and how it was tuned for PPA (power, performance, area) on small FPGAs. The core in depth: [eduBOS5 README](2.rtl/2.eduBOS5/README.md).
 
 ### Maker Faire Sarajevo
 

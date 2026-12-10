@@ -11,7 +11,7 @@
 //     soc_ram      DMEM (4 KB): port A the CPU, port B the fabric
 //     soc_fabric   masters: the UART (first), the CPU;
 //                  slaves: DMEM, the CSR, the video frame buffer, the SDRAM
-//     soc_csr      the registers (5.build/csr_build/csr.rdl)
+//     soc_csr      the registers (6.build/csr_build/csr.rdl)
 //     uart         the console, the IMEM loader, the bus master of a PC
 //     soc_sdram    the 8 MB SDRAM in the package
 //     gpio         LED0, LED1; buttons S1, S2, debounced
@@ -25,7 +25,7 @@
 //     video        HDMI 1280x720p60 or the 5" RGB LCD (VIDEO_OUT): text and
 //                  tiles from a frame buffer, on its own pixel clock
 //
-//   The pins are in 5.build/eduSOC.cst (and eduSOC.video_*.cst, by
+//   The pins are in 6.build/eduSOC.cst (and eduSOC.video_*.cst, by
 //   VIDEO_OUT). The SDRAM ports keep the names Gowin gives the SDRAM
 //   inside the package (O_sdram_*, IO_sdram_dq).
 //
@@ -378,7 +378,7 @@ module eduSOC_top
   // on-chip debug (FCAPZ = 1): fCAPZ's ELA and EIO on one GW_JTAG chain
   // (ER1), the EIO at register 0x8000 of it, as in fCAPZ's GW1NR-9 example.
   // The ELA: 64 bits x 2048 samples on clk, the probes registered first
-  // (INPUT_PIPE). Probe map: 5.build/eduSOC.fcapz.prob; the trigger sees
+  // (INPUT_PIPE). Probe map: 6.build/eduSOC.fcapz.prob; the trigger sees
   // bits 31:0. The EIO: in = {s2, s1, led1, led0, halted}, out = {s2, s1,
   // halt}.
   // Two clocks: the samples on clk, fCAPZ's JTAG side on clk_dbg, clk / 4

@@ -4,7 +4,7 @@
 
 //==========================================================================
 // HDMI labs: pins on the Sipeed Tang Nano 20K (GW2AR-LV18QN88C8/I7). The
-// names are eduSOC's (5.build/eduSOC.cst); the HDMI pins are from the
+// names are eduSOC's (6.build/eduSOC.cst); the HDMI pins are from the
 // board's schematic (v3921): TMDS clock 33/34, data 0..2 on 35/36, 37/38,
 // 39/40, each pair P,N, emulated LVDS (ELVDS_OBUF) in bank 4.
 //==========================================================================

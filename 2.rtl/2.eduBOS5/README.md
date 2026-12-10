@@ -34,8 +34,8 @@ x0 is never written, so it must read 0 from the start: an FPGA RAM has a power-u
 | `edubos5_rf.sv` | register file: 2 read ports, asynchronous (LUT RAM) or registered (block RAM, `RF_SYNC_READ`), 1 synchronous write port |
 | `edubos5_pkg.sv` | common types and opcodes |
 | [`3.formal/`](../../3.formal) | the multicycle proof ([formal proving](#getting-started-with-formal-proving-a-worked-example)) and [riscv-formal](#riscv-formal-every-instruction-against-the-isa): harnesses and scripts |
-| [`4.sim/5.wavecrux/`](../../4.sim/5.wavecrux) | the CPU's RVFI view and its pictures ([WaveCrux](#watching-the-cpu-in-wavecrux)) |
-| [`4.sim/1.core/`](../../4.sim/1.core) | the core before reset acts, in Icarus and Verilator ([below](#a-retirement-before-reset-seen-only-in-simulation)); the RV32M test ([below](#rv32m-multiply-and-divide-use_hw_mul)); the [halt test](#stopping-the-cpu-halt-halted) |
+| [`5.sim/5.wavecrux/`](../../5.sim/5.wavecrux) | the CPU's RVFI view and its pictures ([WaveCrux](#watching-the-cpu-in-wavecrux)) |
+| [`5.sim/1.core/`](../../5.sim/1.core) | the core before reset acts, in Icarus and Verilator ([below](#a-retirement-before-reset-seen-only-in-simulation)); the RV32M test ([below](#rv32m-multiply-and-divide-use_hw_mul)); the [halt test](#stopping-the-cpu-halt-halted) |
 
 Cycles per instruction (`EN_WAIT4REGS` selects the pipeline):
 
@@ -75,7 +75,7 @@ The openPCIE SOC does that: only the CPU writes its RAM, so nothing has to stop 
 
 | Check (2026-12-02) | Result |
 |---|---|
-| [`4.sim/1.core/run-halt.sh`](../../4.sim/1.core/run-halt.sh): 400 random RV32IM programs per configuration, halted at random, against a core that never is; the bench overwrites the memories while the core is stopped, and changes its next instruction; both pipelines, `RF_SYNC_READ`, `STORE_WAITS_RDY` and `MUL_33X33` 0 and 1 | 0 errors, 12 configurations. With five deliberate faults in the core, it fails |
+| [`5.sim/1.core/run-halt.sh`](../../5.sim/1.core/run-halt.sh): 400 random RV32IM programs per configuration, halted at random, against a core that never is; the bench overwrites the memories while the core is stopped, and changes its next instruction; both pipelines, `RF_SYNC_READ`, `STORE_WAITS_RDY` and `MUL_33X33` 0 and 1 | 0 errors, 12 configurations. With five deliberate faults in the core, it fails |
 | riscv-formal, `HALT=1 LEGAL=1` (`halt` free, the code may change while halted) | 44 pass, both pipelines, also with `STORE_WAIT=1`, `DEPTH=24`, and `RF_SYNC=1` (3-stage); 52 with `MUL=1 COUNTERS=1`; 48 with `EXTRA=1 NO_SYSTEM=1` |
 | `run-mcp-formal.sh`, 3-stage, `halt` free; also that `halted` stays as long as `halt` does | proven, also with `RF_SYNC=1` |
 | `halt` = 0 against the core before it, from reset, any inputs: all outputs and register file writes | proven with a miter of the two cores (ABC `scorr`): both pipelines, with and without RV32M, counters, `STORE_WAITS_RDY` and `RF_SYNC_READ`. `run-leq.sh`, the whole design: PASS, both pipelines (the old core given the new `NC_decode_reg` line: that no-connect net lost a bit) |
@@ -86,8 +86,8 @@ The openPCIE SOC does that: only the CPU writes its RAM, so nothing has to stop 
 |---|---|---|---|
 | Vivado simulator (`xsim`) | 2026.1 | co-simulation with the firmware; the SVA multicycle check (dynamic) | [openPCIE 5.sim](https://github.com/chili-chips/openPCIE/blob/main/5.sim/README.md), `` `define EDUBOS5_MCP_CHECK `` |
 | rv32 ISS | 1.3.3, modified | instruction-level model, cycle-exact against the RTL | [openPCIE 5.sim](https://github.com/chili-chips/openPCIE/blob/main/5.sim/README.md), `make CPU=iss` |
-| Verilator | 5.052 | lint; accepts the SVA too (`--assert`); 2-state power-up; RV32M and halt tests (5.055) | `run-lint.sh`, [`4.sim/1.core/run-power-up.sh`](../../4.sim/1.core/run-power-up.sh), [`4.sim/1.core/run-muldiv.sh`](../../4.sim/1.core/run-muldiv.sh), [`4.sim/1.core/run-halt.sh`](../../4.sim/1.core/run-halt.sh) |
-| Icarus Verilog + sv2v | 13.0, v0.0.13 | 4-state power-up; RV32M test, also with the DSP48E1 primitive (14.0) | [`4.sim/1.core/run-power-up.sh`](../../4.sim/1.core/run-power-up.sh), [`4.sim/1.core/run-muldiv.sh`](../../4.sim/1.core/run-muldiv.sh) |
+| Verilator | 5.052 | lint; accepts the SVA too (`--assert`); 2-state power-up; RV32M and halt tests (5.055) | `run-lint.sh`, [`5.sim/1.core/run-power-up.sh`](../../5.sim/1.core/run-power-up.sh), [`5.sim/1.core/run-muldiv.sh`](../../5.sim/1.core/run-muldiv.sh), [`5.sim/1.core/run-halt.sh`](../../5.sim/1.core/run-halt.sh) |
+| Icarus Verilog + sv2v | 13.0, v0.0.13 | 4-state power-up; RV32M test, also with the DSP48E1 primitive (14.0) | [`5.sim/1.core/run-power-up.sh`](../../5.sim/1.core/run-power-up.sh), [`5.sim/1.core/run-muldiv.sh`](../../5.sim/1.core/run-muldiv.sh) |
 | Verible | v0.0-4302-gc6b29d62 | style lint, format | `run-lint.sh`, `run-format.sh` |
 | Yosys + slang (`read_slang`), openXC7 v1.0.0 | 0.69 | lint; equivalence (LEQ): an RTL change keeps behaviour | `run-lint.sh`, `run-leq.sh` |
 | Yosys `sat` (k-induction) | 0.71+220 | the static multicycle proof, unbounded | [`3.formal/run-mcp-formal.sh`](../../3.formal/run-mcp-formal.sh) |
@@ -99,7 +99,7 @@ The openPCIE SOC does that: only the CPU writes its RAM, so nothing has to stop 
 | SymbiYosys (`sby`) + ABC `bmc3` | v0.69 | riscv-formal: RV32I against the ISA, bounded | [`3.formal/run-riscv-formal.sh`](../../3.formal/run-riscv-formal.sh) |
 | Z3 | 5.3.1, pip `z3-solver` | replays a riscv-formal failure into a VCD | [`3.formal/run-riscv-formal.sh`](../../3.formal/run-riscv-formal.sh) |
 
-The scripts named `run-*.sh` are in [5.build/hw_build.lint](../../5.build/hw_build.lint) (lint, format, LEQ), [3.formal](../../3.formal) and [4.sim/1.core](../../4.sim/1.core). Board tests are still to come.
+The scripts named `run-*.sh` are in [6.build/hw_build.lint](../../6.build/hw_build.lint) (lint, format, LEQ), [3.formal](../../3.formal) and [5.sim/1.core](../../5.sim/1.core). Board tests are still to come.
 
 ## CPU options compared: the SOC only
 
@@ -186,7 +186,7 @@ Checks:
 
 | Check | Result |
 |---|---|
-| [`4.sim/1.core/run-muldiv.sh`](../../4.sim/1.core/run-muldiv.sh): 8 instructions on 16x16 corner pairs (0, ±1, ±2, `INT_MIN`, `INT_MAX`, ...) and 20,000 random pairs, against a reference; both pipelines, `STORE_WAITS_RDY` 0 and 1, Verilator | 0 errors; with `STORE_WAITS_RDY=0`, every M instruction takes exactly 8 or 36 (3-stage 9 or 37) clocks |
+| [`5.sim/1.core/run-muldiv.sh`](../../5.sim/1.core/run-muldiv.sh): 8 instructions on 16x16 corner pairs (0, ±1, ±2, `INT_MIN`, `INT_MAX`, ...) and 20,000 random pairs, against a reference; both pipelines, `STORE_WAITS_RDY` 0 and 1, Verilator | 0 errors; with `STORE_WAITS_RDY=0`, every M instruction takes exactly 8 or 36 (3-stage 9 or 37) clocks |
 | the same, Icarus, 500 random pairs, the RTL multiplier and the DSP48E1 primitive (AMD's `unisims/DSP48E1.v`) | 0 errors, same clocks |
 | product reuse, in the same runs: per vector, 10 more multiplies that must reuse (`mul` after `mulh`, after another kind, `rd = x0`) or must not (other kind, `rd = rs1`, `addi` or `lw` to `rs2`), against the reference | 0 errors; each takes exactly the hit (3) or the miss (8) clocks (3-stage 4 or 9) |
 | riscv-formal, `MUL=1 LEGAL=1`, all checks, bound 16, with product reuse (2026-11-24) | 52 pass, both pipelines |
@@ -194,7 +194,7 @@ Checks:
 | riscv-formal, `MUL=1 LEGAL=1 DEPTH=44`, the 8 M `insn` checks | 8 pass, both pipelines (2 to 17 s each) |
 | riscv-formal, `LEGAL=1`, `USE_HW_MUL=0` | 44 pass, both pipelines, as before |
 | `run-leq.sh`, `USE_HW_MUL=0` against the RTL before it | PASS, both pipelines: 79,377 (3-stage 79,341) `$equiv` cells proven, the whole design |
-| `MUL_33X33=1` (2026-12-02): `4.sim/1.core/run-muldiv.sh`; riscv-formal, `MUL=1 MUL33=1 LEGAL=1`, and the 8 M `insn` checks with `DEPTH=44` | 0 errors, a multiply in exactly 5 (3-stage 6) clocks; 52 and 8 pass, both pipelines |
+| `MUL_33X33=1` (2026-12-02): `5.sim/1.core/run-muldiv.sh`; riscv-formal, `MUL=1 MUL33=1 LEGAL=1`, and the 8 M `insn` checks with `DEPTH=44` | 0 errors, a multiply in exactly 5 (3-stage 6) clocks; 52 and 8 pass, both pipelines |
 | `run-leq.sh`, `MUL_33X33=0` against the RTL before it (2026-12-02) | PASS, both pipelines |
 
 riscv-formal runs with `RISCV_FORMAL_ALTOPS`: for M, the core returns riscv-formal's stand-in results (sum or difference XOR a constant). So it checks decode, operands, timing, write-back and the PC, not the arithmetic: a SAT solver cannot prove a 32-bit multiplier or divider in reasonable time. The arithmetic is the simulation's job. `MODE=cover` shows a multiply retires within bound 16, a divide only within 44: at 16 the divide checks pass without being exercised. A test of the test: a wrong stand-in for `div` or `mulhu` fails its check.
@@ -203,7 +203,7 @@ riscv-formal runs with `RISCV_FORMAL_ALTOPS`: for M, the core returns riscv-form
 
 [WaveCrux](https://github.com/Ferrite-Engineering/wavecrux) by Ferrite Engineering disassembles each retired instruction, and its RVFI Commit Inspector replays and cross-checks the whole run. Both read RVFI, the [riscv-formal](https://github.com/YosysHQ/riscv-formal) interface: standard `rvfi_*` signals a core raises once per retired instruction.
 
-eduBOS5 and PicoRV32 have RVFI outputs with `` `define RISCV_FORMAL `` (simulation and formal only); [`4.sim/5.wavecrux/soc_cpu_view.sv`](../../4.sim/5.wavecrux/soc_cpu_view.sv) shows them under the standard names, whichever the CPU:
+eduBOS5 and PicoRV32 have RVFI outputs with `` `define RISCV_FORMAL `` (simulation and formal only); [`5.sim/5.wavecrux/soc_cpu_view.sv`](../../5.sim/5.wavecrux/soc_cpu_view.sv) shows them under the standard names, whichever the CPU:
 
 ```sh
 cd 5.sim
@@ -212,36 +212,36 @@ make run SIM_GEN=1 USRSIMOPTS="--define DUMP_VCD --define DUMP_SOC_CPU"   # -> t
 
 Then open [openPCIE `5.sim/tb.x1g1.direct.RISCV-ISA.wavecrux`](https://github.com/chili-chips/openPCIE/blob/main/5.sim/tb.x1g1.direct.RISCV-ISA.wavecrux) in WaveCrux 1.0.1 or later: rows, decoder and inspector come bound.
 
-In this repository, the halt bench shows the same views: `make -C 4.sim waves` runs it with the view (`WAVES=1`) and writes `4.sim/5.wavecrux/tb_halt.fst` and its session, [`tb_halt.RISCV-ISA.wavecrux`](../../4.sim/5.wavecrux/tb_halt.RISCV-ISA.wavecrux): open the session in WaveCrux.
+In this repository, the halt bench shows the same views: `make -C 5.sim waves` runs it with the view (`WAVES=1`) and writes `5.sim/5.wavecrux/tb_halt.fst` and its session, [`tb_halt.RISCV-ISA.wavecrux`](../../5.sim/5.wavecrux/tb_halt.RISCV-ISA.wavecrux): open the session in WaveCrux.
 
 **The decoded instructions** (View -> Toggle Transactions Panel). eduBOS5 leaves reset at PC 0, sets the stack, jumps to `main` at `0x904` and builds its frame:
 
 <div align="center">
-<img alt="WaveCrux: eduBOS5 retired instructions, decoded" src="../../4.sim/5.wavecrux/wavecrux-riscv-transactions.png" width=1000>
+<img alt="WaveCrux: eduBOS5 retired instructions, decoded" src="../../5.sim/5.wavecrux/wavecrux-riscv-transactions.png" width=1000>
 </div>
 
 **The RVFI Commit Inspector** (View -> Toggle Stage Panel). Each commit with its effect: the register written, or the store `[0x0000_1ffc] <- 0x0000_0008`:
 
 <div align="center">
-<img alt="WaveCrux RVFI Commit Inspector: commits of eduBOS5" src="../../4.sim/5.wavecrux/wavecrux-rvfi-commits.png" width=1000>
+<img alt="WaveCrux RVFI Commit Inspector: commits of eduBOS5" src="../../5.sim/5.wavecrux/wavecrux-rvfi-commits.png" width=1000>
 </div>
 
 Its Registers tab rebuilds the register file from the RVFI writes: the state at the cursor, after 9 instructions, with the PC of the next one.
 
 <div align="center">
-<img alt="WaveCrux RVFI register file of eduBOS5 at the cursor" src="../../4.sim/5.wavecrux/wavecrux-rvfi-registers.png" width=750>
+<img alt="WaveCrux RVFI register file of eduBOS5 at the cursor" src="../../5.sim/5.wavecrux/wavecrux-rvfi-registers.png" width=750>
 </div>
 
 Its Memory tab lists every access up to the cursor, newest first, with address, data and size. Commit 7 is `sb zero, -0x618(a5)`: one byte at `0x9e8`.
 
 <div align="center">
-<img alt="WaveCrux RVFI memory log: eduBOS5 stores" src="../../4.sim/5.wavecrux/wavecrux-rvfi-memory.png" width=750>
+<img alt="WaveCrux RVFI memory log: eduBOS5 stores" src="../../5.sim/5.wavecrux/wavecrux-rvfi-memory.png" width=750>
 </div>
 
 Its Checks tab checks all 7,096 instructions of the dump (the 6,783 up to the firmware result, then the halt loop until the run ends) for consistency, memory access, retirement order and traps. No complaint:
 
 <div align="center">
-<img alt="WaveCrux RVFI checks: 7096 retirements, no inconsistency" src="../../4.sim/5.wavecrux/wavecrux-rvfi-checks.png" width=500>
+<img alt="WaveCrux RVFI checks: 7096 retirements, no inconsistency" src="../../5.sim/5.wavecrux/wavecrux-rvfi-checks.png" width=500>
 </div>
 
 This checks the RVFI record of one firmware run. riscv-formal checks it against the ISA for every instruction sequence within its bound: [next section](#riscv-formal-every-instruction-against-the-isa).
@@ -274,7 +274,7 @@ It is not the core: reset puts the FSM in `EXECUTE`, which does not retire. But 
 Both pipelines behave the same. Hardware does not: an asynchronous reset acts as soon as it is low. To see it (Icarus runs after sv2v, which converts the `unique if` Icarus cannot read):
 
 ```
-bash 4.sim/1.core/run-power-up.sh
+bash 5.sim/1.core/run-power-up.sh
 ```
 
 **Lesson:** a trace check sees the simulator as well as the core; check a finding against the RTL before blaming the core, and read an RVFI trace from the end of reset. Power-up values differ between tools in formal too: [gotcha 2](#gotchas).
@@ -362,7 +362,7 @@ Checks (2026-11-24):
 | `RF_SYNC=1 run-mcp-formal.sh` | proved (14 s) |
 | the same, `rf_re` always 1 (correct, but reads outside `WAIT4REGS`) | fails at clock 7; riscv-formal passes |
 | the same, `rf_re` in `EXECUTE` (wrong) | fails at clock 8; riscv-formal `reg`, `insn_add` fail |
-| `4.sim/1.core/run-muldiv.sh`, `4.sim/1.core/run-power-up.sh` | 0 errors; 1 clock more per run (the reset) |
+| `5.sim/1.core/run-muldiv.sh`, `5.sim/1.core/run-power-up.sh` | 0 errors; 1 clock more per run (the reset) |
 | 5.sim, `make run CORE=edubos5_3stg USRSIMOPTS="--define EDUBOS5_MCP_CHECK --define SOC_EDUBOS5_RF_SYNC"` | firmware PASS, 0 assertion errors; result 16 ns (1 clock) later |
 | `run-lint.sh` with `SOC_EDUBOS5_RF_SYNC`, `run-format.sh --check` | 0 findings |
 

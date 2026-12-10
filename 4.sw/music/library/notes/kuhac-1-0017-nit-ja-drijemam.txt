@@ -1,0 +1,25 @@
+title: Nit ja drijemam (Iznenada)
+first_line: Nit ja drijemam, nit ja spavam
+collector: Franjo Kuhač
+collection: Južno-slovjenske narodne popievke, Zagreb 1878
+volume: I
+number: 17
+page: 14
+place: Travnik (Bosanska iz Travnika)
+final: G
+source: https://archive.org/details/juzno_slovjenske_narodne_popievke_1_knjiga_1878-fr_s_kuhac
+tempo_text: Larghissimo, quarter = 88 (printed)
+bpm: 88
+beat: 4
+key: 1b minor
+time: 2/4
+notes_text: tune only, as printed (8 bars; the text repeats its first three lines)
+notes:
+f4:8 (3 c5:16 d5:16 c5:16 ) bb4:8 a4:16 g4:16 |
+f4:8 g4:32 a4:32 b4:32 c5:32 b4:8 a4:16 g4:16 |
+g4:8. a4:16 a4:8 a4:16 f4:16 |
+a4:4 ~:8 r:8 |
+f4:8 g4:32 a4:32 b4:32 c5:32 b4:8 a4:16 g4:16 |
+a4:16 f4:8 a4:16 b4:8 a4:16 g4:16 |
+g4:8. a4:16 a4:8 a4:16 f4:16 |
+g4:4 ~:8 r:8 |

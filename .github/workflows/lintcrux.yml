@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
-# LintCrux gate: 5.build/lintcrux_build/run-lintcrux.sh runs Verilator,
+# LintCrux gate: 6.build/lintcrux_build/run-lintcrux.sh runs Verilator,
 # Verible, slang and svlint on eduBOS5, in one run, against the committed
 # baseline (.lintcrux-baseline.json, empty): the job fails on any new finding.
 # New findings go to GitHub code scanning as SARIF, so a new one shows on the
@@ -92,7 +92,7 @@ jobs:
           PYTHON: ${{ steps.py.outputs.python-path }}
         run: |
           set +e
-          bash 5.build/lintcrux_build/run-lintcrux.sh --fail-on-new-violations \
+          bash 6.build/lintcrux_build/run-lintcrux.sh --fail-on-new-violations \
             --sarif "$GITHUB_WORKSPACE/lintcrux.sarif"
           code=$?
           set -e
@@ -102,7 +102,7 @@ jobs:
       - name: New findings only, for code scanning
         if: always() && hashFiles('lintcrux.sarif') != ''
         run: |
-          python3 5.build/lintcrux_build/sarif-new-only.py lintcrux.sarif \
+          python3 6.build/lintcrux_build/sarif-new-only.py lintcrux.sarif \
             .lintcrux-baseline.json lintcrux-new.sarif
 
       # A pull request from a fork gets a read-only token: no upload there, the

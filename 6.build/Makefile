@@ -1,0 +1,164 @@
+# SPDX-FileCopyrightText: 2026 Chili.CHIPS
+#
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# eduSOC builds (README.md in this folder):
+#
+#   make csr_all   the CSR from csr_build/csr.rdl (MakefileCSR, PeakRDL)
+#   make sw_all    the firmware: ../4.sw/main.c -> sw_build/main.{elf,bin,dump,map},
+#                  and IMEM's initial value, sw_build/imem.INIT.vh
+#   make app APP=<name>   an example, ../4.sw/examples/<name>.c (with the drivers,
+#                  ../4.sw/drivers) -> sw_build/<name>/: <name>.{elf,bin,dump,map},
+#                  and imem.hex, its IMEM image for the bench
+#   make apps      every example
+#   make music     ../4.sw/music/scores.h, the songs and effects as C tables, from
+#                  the .mid files of ../4.sw/music (mid2c.py); tracked, and every
+#                  firmware build checks that it is up to date
+#   make font      sw_build/font.INIT.vh, the video glyphs (FONT: the
+#                  console font Lat15-VGA16, from console-setup)
+#   make filelist  hw_build/filelist.f: the RTL of eduSOC_top for Gowin, from
+#                  hw_build.lint/sources.sh (the list of the lint and the bench);
+#                  hw_build/eduSOC.cst, eduSOC.sdc: eduSOC.cst and .sdc
+#                  with the pins and clocks of VIDEO_OUT (HDMI, the default,
+#                  or LCD), one file each (Gowin takes one .cst a project, and
+#                  reads several .sdc in an order of its own). FCAPZ=1: with
+#                  on-chip debug, fCAPZ's files and eduSOC.fcapz.sdc (the
+#                  JTAG clock) too
+#   make hw_all    the bitstream, Gowin EDA in batch mode (run-hwbuild.tcl);
+#                  GW_SH: its gw_sh (gw_sh.exe on Windows). VIDEO_OUT=LCD:
+#                  the RGB LCD instead of HDMI. FCAPZ=1: with fCAPZ, the logic
+#                  analyzer and virtual I/O on JTAG (eduSOC.fcapz.prob)
+#   make load      the firmware into a running board over the UART (PORT);
+#                  APP=<name>: an example instead of main.c
+#   make all       csr_all, sw_all, hw_all
+#
+# The firmware toolchain: the xPack riscv-none-elf-gcc (CROSS), RV32IM.
+
+SHELL     := /bin/bash
+CROSS     ?= riscv-none-elf-
+PYTHON    ?= python3
+GW_SH     ?= gw_sh
+PORT      ?= /dev/ttyUSB1
+APP       ?= main
+VIDEO_OUT ?= HDMI
+FCAPZ     ?= 0
+FONT      ?= /usr/share/consolefonts/Lat15-VGA16.psf.gz
+
+SW      := ../4.sw
+SW_BLD  := sw_build
+CSR_GEN := csr_build/generated-files
+SOC_PKG := ../2.rtl/3.eduSOC/soc_pkg.sv
+APPS    := $(basename $(notdir $(wildcard $(SW)/examples/*.c)))
+DRIVERS := $(SW)/string.c $(wildcard $(SW)/drivers/*.c)
+HEADERS := $(SW)/edusoc.h $(wildcard $(SW)/drivers/*.h) $(CSR_GEN)/csr.h \
+           $(wildcard $(SW)/examples/*.h) $(SW)/music/scores.h
+MIDI    := $(sort $(wildcard $(SW)/music/*.mid))
+MID2C   := $(PYTHON) $(SW)/music/mid2c.py -o $(SW)/music/scores.h $(MIDI)
+
+# main.c builds into sw_build/, an example into sw_build/<name>/
+ifeq ($(APP),main)
+  APP_SRC := $(SW)/main.c
+  OUT     := $(SW_BLD)/main
+else
+  APP_SRC := $(SW)/examples/$(APP).c
+  OUT     := $(SW_BLD)/$(APP)/$(APP)
+endif
+
+soc_int = $(shell $(PYTHON) -c "import re,sys; t=open('$(SOC_PKG)').read(); \
+  m=re.search(r'localparam\s+int\s+$(1)\s*=\s*([0-9_* ]+);', t); \
+  print(eval(m.group(1).replace('_','')) if m else sys.exit('$(1) not in $(SOC_PKG)'))")
+IMEM_BYTES := $(call soc_int,IMEM_BYTES)
+DMEM_BYTES := $(call soc_int,DMEM_BYTES)
+
+CFLAGS  := -march=rv32im_zicsr_zicntr -mabi=ilp32 -Os -std=gnu11 -Wall -Wextra -Werror \
+           -ffreestanding -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
+           -ffunction-sections -fdata-sections -I$(SW) -I$(SW)/drivers -I$(CSR_GEN)
+LDFLAGS  = -nostdlib -nostartfiles -static -Wl,--gc-sections,--no-relax-gp \
+           -Wl,-T,$(SW_BLD)/main.lds,-Map,$(OUT).map
+
+.PHONY: all csr_all sw_all app apps music font filelist hw_all load clean
+
+all: csr_all sw_all hw_all
+
+csr_all:
+	$(MAKE) -f MakefileCSR
+
+sw_all:
+	$(MAKE) APP=main $(SW_BLD)/imem.INIT.vh
+
+app:
+	@[ "$(APP)" != main ] || { echo "make app: APP=<one of: $(APPS)>"; exit 1; }
+	$(MAKE) $(SW_BLD)/$(APP)/imem.hex
+
+apps:
+	for a in $(APPS); do $(MAKE) app APP=$$a || exit 1; done
+
+$(SW_BLD)/main.lds: $(SW)/link.lds $(SOC_PKG)
+	@mkdir -p $(SW_BLD)
+	$(CROSS)cpp -P -undef -D IMEM_BYTES=$(IMEM_BYTES) -D DMEM_BYTES=$(DMEM_BYTES) $< -o $@
+
+$(OUT).elf: $(SW)/boot.s $(APP_SRC) $(DRIVERS) $(HEADERS) $(SW_BLD)/main.lds $(MIDI)
+	@mkdir -p $(dir $@)
+	$(MID2C) --check
+	$(CROSS)gcc $(CFLAGS) $(LDFLAGS) -o $@ $(SW)/boot.s $(APP_SRC) $(DRIVERS) -lgcc
+	$(CROSS)size $@
+
+$(OUT).bin: $(OUT).elf
+	$(CROSS)objcopy -O binary $< $@
+	$(CROSS)objdump -d -S $< > $(OUT).dump
+
+$(SW_BLD)/imem.INIT.vh: $(SW_BLD)/main.bin imem.INIT.py
+	$(PYTHON) imem.INIT.py $< $@ $(IMEM_BYTES)
+
+$(SW_BLD)/$(APP)/imem.hex: $(OUT).bin imem.INIT.py
+	$(PYTHON) imem.INIT.py --hex $< $@ $(IMEM_BYTES)
+
+music:
+	$(MID2C)
+
+font:
+	$(PYTHON) font.INIT.py $(FONT) $(SW_BLD)/font.INIT.vh
+
+# VIDEO_OUT=LCD: soc_pkg.sv's VIDEO_OUT_BUILD becomes VIDEO_LCD, FCAPZ=1:
+# FCAPZ_BUILD becomes 1'b1, in a copy in hw_build/ that the file list names
+# instead. FCAPZ=1 lists fCAPZ's files too (edusoc_fcapz in sources.sh)
+filelist:
+	@[ "$(VIDEO_OUT)" = HDMI ] || [ "$(VIDEO_OUT)" = LCD ] || \
+	  { echo "make filelist: VIDEO_OUT=HDMI or LCD"; exit 1; }
+	@[ "$(FCAPZ)" = 0 ] || [ "$(FCAPZ)" = 1 ] || \
+	  { echo "make filelist: FCAPZ=0 or 1"; exit 1; }
+	@mkdir -p hw_build
+	cd .. && . 6.build/hw_build.lint/sources.sh && \
+	  for f in $$(top_rtl 2.rtl $(if $(filter 1,$(FCAPZ)),edusoc_fcapz,eduSOC_top)); do \
+	    echo "../$$f"; done > 6.build/hw_build/filelist.f
+	if [ "$(VIDEO_OUT)" = LCD ] || [ "$(FCAPZ)" = 1 ]; then \
+	  cp $(SOC_PKG) hw_build/soc_pkg.sv; \
+	  if [ "$(VIDEO_OUT)" = LCD ]; then \
+	    sed -i 's/VIDEO_OUT_BUILD = VIDEO_HDMI;/VIDEO_OUT_BUILD = VIDEO_LCD;/' hw_build/soc_pkg.sv; \
+	    grep -q 'VIDEO_OUT_BUILD = VIDEO_LCD;' hw_build/soc_pkg.sv; \
+	  fi; \
+	  if [ "$(FCAPZ)" = 1 ]; then \
+	    sed -i "s/FCAPZ_BUILD     = 1'b0;/FCAPZ_BUILD     = 1'b1;/" hw_build/soc_pkg.sv; \
+	    grep -q "FCAPZ_BUILD     = 1'b1;" hw_build/soc_pkg.sv; \
+	  fi; \
+	  sed -i 's|^\.\./2\.rtl/3\.eduSOC/soc_pkg\.sv$$|hw_build/soc_pkg.sv|' hw_build/filelist.f; \
+	  grep -qx 'hw_build/soc_pkg.sv' hw_build/filelist.f; \
+	fi
+	cat eduSOC.cst eduSOC.video_$(shell echo $(VIDEO_OUT) | tr A-Z a-z).cst > hw_build/eduSOC.cst
+	cat eduSOC.sdc eduSOC.video_$(shell echo $(VIDEO_OUT) | tr A-Z a-z).sdc \
+	  $(if $(filter 1,$(FCAPZ)),eduSOC.fcapz.sdc) > hw_build/eduSOC.sdc
+
+hw_all: $(SW_BLD)/imem.INIT.vh filelist
+	$(GW_SH) run-hwbuild.tcl
+
+load: $(OUT).bin
+	$(PYTHON) imem.UART.py --port $(PORT) $<
+
+clean:
+	rm -f $(SW_BLD)/main.*
+	rm -rf hw_build $(foreach a,$(APPS),$(SW_BLD)/$(a)/$(a).*)
+
+# -----------------------------------------------------------------------------
+# Project:     eduSOC
+# Description: eduBOS5 SoC for teaching, on the Sipeed Tang Nano 20K
+# -----------------------------------------------------------------------------

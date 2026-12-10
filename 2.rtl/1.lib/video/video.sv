@@ -9,7 +9,7 @@
 //   (VIDEO_OUT, soc_pkg). The screen is a grid of cells of 8x16 pixels
 //   (160x45 or 100x30, csr.video.info); a cell names one of 256 glyphs and
 //   two of 16 colours (video_pkg). The glyphs start as a font (ASCII,
-//   5.build/sw_build/font.INIT.vh) and some tiles; the firmware may redraw
+//   6.build/sw_build/font.INIT.vh) and some tiles; the firmware may redraw
 //   any of them.
 //
 //   Two clock domains:

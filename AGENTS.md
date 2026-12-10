@@ -17,7 +17,7 @@ eduBOS5, a RISC-V CPU (RV32I, optional M and Zicntr), and eduSOC around it. Layo
 
 - The labs, in order: [README.md#labs](README.md#labs). Labs 0-4 use no CPU; 6 builds the CPU; 8 and 9 are the game (bare metal, then FreeRTOS); 10-13 the peripherals; 14-19 sound; 20 sprites; 21 the full game; 22 ML (planned).
 - **Sound:** one format in every lab, MIDI (`.mid`). The same three sevdalinkas play in each sound lab, richer each time: a square wave in C (8), oscillators and envelopes (15), filters (16), sines (17), wave tables (18), FM (19), all together (21), ML (22). The sample rate goes from 48,214 to 24,107 Hz, for twice the CPU clocks per sample.
-- **The song library** (`5.build/sw/music/library/`): public-domain Bosnian sevdah only, no Serbian, Croatian or other songs; when in doubt, leave it out. It is also the ML lab's training set.
+- **The song library** (`4.sw/music/library/`): public-domain Bosnian sevdah only, no Serbian, Croatian or other songs; when in doubt, leave it out. It is also the ML lab's training set.
 - Open work: the [issues](https://github.com/chili-chips/eduBOS5/issues).
 
 ## Workflow
@@ -46,15 +46,15 @@ A red job is fixed at the root before more work goes on top. Tool versions are p
 ## Rules
 
 - **RTL:** follow [CONTRIBUTING.md#rtl-coding-rules](CONTRIBUTING.md#rtl-coding-rules). No synthesis directives or tool pragmas: write RTL the tools infer from. Parameters, not macros, for features and test knobs (`-G` in the benches); only `SYNTHESIS`, `RISCV_FORMAL`, `EDUBOS5_MCP_CHECK`, `EDUBOS5_MCP_FORMAL` select views.
-- **Format:** only `bash 5.build/hw_build.lint/run-format.sh`. Never call `verible-verilog-format` on a repo file directly: another version or other flags rewrite the file.
-- **Lint:** `bash 5.build/hw_build.lint/run-lint.sh` must show 0 findings. Fix at the root; a waiver only for a false positive, with its reason, in `run-lint-waivers.txt`.
+- **Format:** only `bash 6.build/hw_build.lint/run-format.sh`. Never call `verible-verilog-format` on a repo file directly: another version or other flags rewrite the file.
+- **Lint:** `bash 6.build/hw_build.lint/run-lint.sh` must show 0 findings. Fix at the root; a waiver only for a false positive, with its reason, in `run-lint-waivers.txt`.
 - **Cleanups:** prove them with `run-leq.sh` (gold: a copy of `2.rtl` from before).
 - **Simulation:** no `` `timescale `` in sources (the command line gives it), delays with units, no `#0`. A new bench option is a parameter.
-- **Before a commit:** `make sanity` in `4.sim`; before a push, `make regression`. A small change (comment, rename, one line): lint and format only.
+- **Before a commit:** `make sanity` in `5.sim`; before a push, `make regression`. A small change (comment, rename, one line): lint and format only.
 - **New files:** SPDX header, `2026 Chili.CHIPS`, BSD-3-Clause, in the style of the files around them; `reuse lint` must pass.
 - **Paths:** never a home path or a user name in a file; use `~` or repo-relative paths.
-- **eduSOC generated files:** never edit `5.build/csr_build/generated-files/` or `5.build/sw_build/imem.INIT.vh` by hand. After a change to `csr.rdl`: `make -C 5.build csr_all`; to the firmware or the memory sizes: `make -C 5.build sw_all`. Then the bench (`make soc` in `4.sim`) and the lint.
-- **eduSOC file lists:** one place, `5.build/hw_build.lint/sources.sh` (`top_rtl ... eduSOC_top`): the lint, the bench and the Gowin build (`make -C 5.build filelist`) read it.
+- **eduSOC generated files:** never edit `6.build/csr_build/generated-files/` or `6.build/sw_build/imem.INIT.vh` by hand. After a change to `csr.rdl`: `make -C 6.build csr_all`; to the firmware or the memory sizes: `make -C 6.build sw_all`. Then the bench (`make soc` in `5.sim`) and the lint.
+- **eduSOC file lists:** one place, `6.build/hw_build.lint/sources.sh` (`top_rtl ... eduSOC_top`): the lint, the bench and the Gowin build (`make -C 6.build filelist`) read it.
 
 -----------
 #### End-of-Document

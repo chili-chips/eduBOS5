@@ -5,7 +5,7 @@
 //==========================================================================
 // Description:
 //   eduSOC's common declarations: the clock, the bus types, the memory
-//   sizes and the address map. One place for each: 5.build/Makefile reads
+//   sizes and the address map. One place for each: 6.build/Makefile reads
 //   IMEM_BYTES and DMEM_BYTES from here for the linker script.
 //
 //   Address map (soc_cpu, soc_fabric), decoded by address bits [31:28]:
@@ -21,7 +21,7 @@
 //
 //   The build's video output: VIDEO_OUT_BUILD, HDMI by default. make
 //   hw_all VIDEO_OUT=LCD builds a copy of this file with VIDEO_LCD
-//   (5.build/Makefile); a bench or the lint set eduSOC_top's VIDEO_OUT.
+//   (6.build/Makefile); a bench or the lint set eduSOC_top's VIDEO_OUT.
 //   The same for on-chip debug: FCAPZ_BUILD, off by default; make hw_all
 //   FCAPZ=1 builds the copy with 1'b1 (eduSOC_top's FCAPZ).
 //==========================================================================

@@ -26,8 +26,8 @@
 //  any bus address (BUSR, BUSW: DMEM, CSR, SDRAM; the fabric answers every
 //  address). In a session the Tx FIFO carries the answers: the firmware's
 //  console output is dropped, and what it queued before SOP goes out first
-//  (a host waits for it to drain: 6.test/edusoc_uart.py).
-//  5.build/imem.UART.py and 6.test/*.UART.py speak it.
+//  (a host waits for it to drain: 7.test/edusoc_uart.py).
+//  6.build/imem.UART.py and 7.test/*.UART.py speak it.
 //==========================================================================
 
 module uart

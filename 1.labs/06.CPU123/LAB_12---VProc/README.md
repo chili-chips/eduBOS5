@@ -15,15 +15,15 @@ A virtual processor: C code running on your PC that drives a bus inside the RTL 
 
 **Try it:** drive the frame buffer of [03.fake-frame-buffer](../../03.fake-frame-buffer) from C through VProc: the CPU's job in [08.TetriSaraj-Bare](../../08.TetriSaraj-Bare), before there is a CPU.
 
-**Ours:** as in wireguard-fpga's co-simulation: one HAL for the hardware, the firmware and the bench. In eduSOC the firmware of `5.build/sw` runs on the PC, compiled with `VPROC`: [`edusoc.h`](../../../5.build/sw/edusoc.h) makes each `CSR()` access a VProc bus cycle, with the same `csr.h` and driver code as on eduBOS5:
+**Ours:** as in wireguard-fpga's co-simulation: one HAL for the hardware, the firmware and the bench. In eduSOC the firmware of `4.sw` runs on the PC, compiled with `VPROC`: [`edusoc.h`](../../../4.sw/edusoc.h) makes each `CSR()` access a VProc bus cycle, with the same `csr.h` and driver code as on eduBOS5:
 
 ```sh
-cd 4.sim
+cd 5.sim
 make soc-native                      # every program, checked as on the RTL
 make soc-native APPS="main video"    # some
 ```
 
-How it works: [`4.sim/4.soc-vproc`](../../../4.sim/4.soc-vproc/README.md).
+How it works: [`5.sim/4.soc-vproc`](../../../5.sim/4.soc-vproc/README.md).
 
 -----------
 #### End-of-Document

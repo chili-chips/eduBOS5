@@ -19,7 +19,7 @@ In [08.TetriSaraj-Bare](../08.TetriSaraj-Bare#the-sound-in-clocks) and [14.I2S_m
 
 **Measured:** lab 8's software synth spends 359 of the CPU's 4480 clocks on each sample ([the table](../08.TetriSaraj-Bare/README.md#the-sound-in-clocks)). Here `osc_step()`, `wave_square()`, `env_step()`, `vca()`, `mix()` and `i2s_out()` become hardware, and the note's length is counted by it: the CPU's share drops to the sequencer's work once a note. `synth_clocks` measures it again.
 
-**Hear it in simulation:** the bench writes a `.wav` file of the mixer's output; its note check ([`wav_notes.py`](../../4.sim/0.models/wav_notes.py)) measures each note's pitch in cents, as eduSOC's melody check does. The speaker model: [`i2s_wav.sv`](../../4.sim/0.models/i2s_wav.sv).
+**Hear it in simulation:** the bench writes a `.wav` file of the mixer's output; its note check ([`wav_notes.py`](../../5.sim/0.models/wav_notes.py)) measures each note's pitch in cents, as eduSOC's melody check does. The speaker model: [`i2s_wav.sv`](../../5.sim/0.models/i2s_wav.sv).
 
 **The real-life concept:** DDS (direct digital synthesis): the same phase accumulator is in every signal generator and software radio. CORDIC (Volder, 1959, for an aircraft's navigation computer) computed the sines of the first pocket scientific calculator, the HP-35 (1972). And digital signal processing: sample rate, fixed-point numbers, overflow and clipping.
 

@@ -5,8 +5,8 @@
 //==========================================================================
 // Description:
 //   IMEM: the program memory, a dual-port block RAM, loaded at build time
-//   (imem.INIT.vh, from the firmware build: 5.build/Makefile) and at run
-//   time over the UART (uart.sv, 5.build/imem.UART.py).
+//   (imem.INIT.vh, from the firmware build: 6.build/Makefile) and at run
+//   time over the UART (uart.sv, 6.build/imem.UART.py).
 //    - port A: the instruction fetch. Reads while rvld; the word comes a
 //      clock after its address, as eduBOS5 expects
 //    - port B: a UART write (we), or else a CPU data load from IMEM space

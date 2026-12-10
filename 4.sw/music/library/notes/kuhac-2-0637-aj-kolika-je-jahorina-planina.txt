@@ -1,0 +1,26 @@
+title: Aj, kolika je Jahorina planina (Sila ljubavi)
+first_line: Aj, kolika je Jahorina planina
+collector: Franjo Kuhač
+collection: Južno-slovjenske narodne popievke, Zagreb 1879
+volume: II
+number: 637
+page: 185
+place: Sarajevo (Iz Sarajeva u Bosni)
+final: G
+source: https://archive.org/details/juzno_slovjenske_narodne_popievke_2_knjiga_1879-fr_s_kuhac
+tempo_text: Andante con affetto, quarter = 69 (printed)
+bpm: 69
+beat: 4
+key: 1b minor
+time: 4/4
+notes_text: tune only, as printed (9 bars)
+notes:
+f4:4 g4:8 a4:8 b4:4. c5:8 |
+b4:4. a4:8 b4:8 c5:8 d5:8 c5:8 |
+b4:4 a4:8 b4:8 g4:4. f4:8 |
+g4:8 a4:8 b4:8 c5:8 a4:2 |
+b4:4. a4:8 b4:4 d5:8 c5:8 |
+b4:4 a4:8 b4:8 g4:2 |
+c5:4 b4:4 a4:8 f4:8 c5:4 |
+b4:8 c5:8 a4:8 b4:8 g4:4. f4:8 |
+g4:2. r:4 |
