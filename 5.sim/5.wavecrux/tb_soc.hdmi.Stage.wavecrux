@@ -1,0 +1,139 @@
+{
+  "version": 4,
+  "sourceFilePath": "tb_soc.hdmi.fst",
+  "signals": [
+    {
+      "kind": "signal",
+      "id": "d2c886dd-5",
+      "ref": "0",
+      "path": "tb_soc.u_wcx.pix_clk",
+      "name": "pix_clk",
+      "color": 4283215696,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "d2c886dd-6",
+      "ref": "4",
+      "path": "tb_soc.u_wcx.pix_rgb",
+      "name": "pix_rgb",
+      "color": 4280731354,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "d2c886dd-7",
+      "ref": "1",
+      "path": "tb_soc.u_wcx.pix_de",
+      "name": "pix_de",
+      "color": 4294962776,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "d2c886dd-8",
+      "ref": "2",
+      "path": "tb_soc.u_wcx.pix_hs",
+      "name": "pix_hs",
+      "color": 4293673082,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "d2c886dd-9",
+      "ref": "3",
+      "path": "tb_soc.u_wcx.pix_vs",
+      "name": "pix_vs",
+      "color": 4294944550,
+      "format": "hexadecimal",
+      "height": 30.0
+    }
+  ],
+  "cursor": {
+    "primary": 5011986443,
+    "secondary": null
+  },
+  "markers": {},
+  "view": {
+    "ticksPerPixel": 5011986.443,
+    "panOffsetTicks": 0.0,
+    "scrollOffset": 0.0
+  },
+  "panels": {
+    "signalTree": true,
+    "valueColumn": false,
+    "transactionView": true,
+    "stageView": true,
+    "statisticsStrip": false,
+    "cocotbLogPanel": false,
+    "rtlSource": false,
+    "bottomDockTab": "stage:stagePanel_0",
+    "sizes": {
+      "left": 150.0,
+      "right": 150.0,
+      "bottom": 480.00000000000006
+    }
+  },
+  "translateFilters": {},
+  "stage": {
+    "activePanelId": "stagePanel_0",
+    "panels": [
+      {
+        "id": "stagePanel_0",
+        "name": "Stage",
+        "instances": [
+          {
+            "id": "stageInstance_0",
+            "widgetId": "wavecrux.pro.framebuffer",
+            "bindings": {
+              "pixelClk": {
+                "ref": "0",
+                "path": "tb_soc.u_wcx.pix_clk"
+              },
+              "data": {
+                "ref": "4",
+                "path": "tb_soc.u_wcx.pix_rgb"
+              },
+              "dataEnable": {
+                "ref": "1",
+                "path": "tb_soc.u_wcx.pix_de"
+              },
+              "hSync": {
+                "ref": "2",
+                "path": "tb_soc.u_wcx.pix_hs"
+              },
+              "vSync": {
+                "ref": "3",
+                "path": "tb_soc.u_wcx.pix_vs"
+              }
+            },
+            "configuration": {
+              "colorDepth": "rgb888",
+              "hSyncPolarity": "positive",
+              "vSyncPolarity": "positive",
+              "resolution": "res1280x720"
+            },
+            "x": 0.0,
+            "y": 0.0,
+            "width": 488.79999999999734,
+            "height": 398.4000000000012
+          },
+          {
+            "id": "stageInstance_1",
+            "widgetId": "wavecrux.pro.audio_waveform",
+            "bindings": {},
+            "x": 488.0000000000003,
+            "y": 0.0,
+            "width": 475.1999999999973,
+            "height": 397.6000000000007
+          }
+        ]
+      }
+    ]
+  },
+  "activeTheme": "wavecrux-dark"
+}

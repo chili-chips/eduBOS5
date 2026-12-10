@@ -222,6 +222,13 @@ No CPU model at all: the firmware itself ([`4.sw`](4.sw)) is compiled for the PC
 
 `make waves` (in `5.sim`) runs the halt bench with the RVFI view ([`soc_cpu_view.sv`](5.sim/5.wavecrux/soc_cpu_view.sv)) and writes `5.sim/5.wavecrux/tb_halt.fst` and its [WaveCrux](https://wavecrux.app) session, [`tb_halt.RISCV-ISA.wavecrux`](5.sim/5.wavecrux/tb_halt.RISCV-ISA.wavecrux). Open the session (File > Open): the RISC-V decoder shows each retired instruction, the RVFI Commit Inspector replays and checks the run. Pictures: [Watching the CPU in WaveCrux](2.rtl/2.eduBOS5/README.md#watching-the-cpu-in-wavecrux).
 
+**Video and sound in WaveCrux Pro's Stage.** Two short dumps of the eduSOC bench, with their sessions (File > Open):
+
+- [`tb_soc.hdmi.Stage.wavecrux`](5.sim/5.wavecrux/tb_soc.hdmi.Stage.wavecrux) opens `tb_soc.hdmi.fst`: HDMI 1280x720p60, two frames, `pix_*` (RGB888, syncs active high) bound to the Framebuffer widget.
+- [`tb_soc.melody.Stage.wavecrux`](5.sim/5.wavecrux/tb_soc.melody.Stage.wavecrux) opens `tb_soc.melody.fst`: the I2S melody, 0.72 s, bound to the Audio Waveform widget. The widget reads parallel samples, so the file also has `left_sample[15:0]` and `sample_clk`, decoded from `i2s_*` (they equal the speaker model's WAV). Our rate, 24107 Hz, is not in the widget's list: the session uses 22.05 kHz, so pitch and the FFT axis read about 9% low.
+
+![Audio Waveform widget](5.sim/5.wavecrux/wavecrux-stage-audio.png)
+
 ## Formal
 
 ```sh

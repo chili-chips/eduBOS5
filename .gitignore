@@ -27,6 +27,8 @@ temp/
 work/
 *.vcd
 *.fst
+!5.sim/5.wavecrux/tb_soc.hdmi.fst
+!5.sim/5.wavecrux/tb_soc.melody.fst
 *.fsdb
 *.vvp
 *.wdb

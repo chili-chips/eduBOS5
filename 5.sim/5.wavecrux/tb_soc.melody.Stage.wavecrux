@@ -1,0 +1,125 @@
+{
+  "version": 4,
+  "sourceFilePath": "tb_soc.melody.fst",
+  "signals": [
+    {
+      "kind": "signal",
+      "id": "melody-0",
+      "ref": "0",
+      "path": "tb_soc.u_wcx.i2s_bclk",
+      "name": "i2s_bclk",
+      "color": 4283215696,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "melody-1",
+      "ref": "1",
+      "path": "tb_soc.u_wcx.i2s_lrclk",
+      "name": "i2s_lrclk",
+      "color": 4294944550,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "melody-2",
+      "ref": "2",
+      "path": "tb_soc.u_wcx.i2s_din",
+      "name": "i2s_din",
+      "color": 4280731354,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "melody-3",
+      "ref": "3",
+      "path": "tb_soc.u_wcx.pa_en",
+      "name": "pa_en",
+      "color": 4294962776,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "melody-4",
+      "ref": "5",
+      "path": "tb_soc.u_wcx.left_sample",
+      "name": "left_sample",
+      "color": 4293673082,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "melody-5",
+      "ref": "6",
+      "path": "tb_soc.u_wcx.sample_clk",
+      "name": "sample_clk",
+      "color": 4283215696,
+      "format": "hexadecimal",
+      "height": 30.0
+    }
+  ],
+  "cursor": {
+    "primary": null,
+    "secondary": null
+  },
+  "markers": {},
+  "view": {
+    "ticksPerPixel": 7502973.717065868,
+    "panOffsetTicks": 0.0,
+    "scrollOffset": 0.0
+  },
+  "panels": {
+    "signalTree": true,
+    "valueColumn": false,
+    "transactionView": true,
+    "stageView": true,
+    "statisticsStrip": false,
+    "cocotbLogPanel": false,
+    "rtlSource": false,
+    "bottomDockTab": "stage:stagePanel_0",
+    "sizes": {
+      "left": 150.0,
+      "right": 150.0,
+      "bottom": 415.20000000000005
+    }
+  },
+  "translateFilters": {},
+  "stage": {
+    "activePanelId": "stagePanel_0",
+    "panels": [
+      {
+        "id": "stagePanel_0",
+        "name": "Stage",
+        "instances": [
+          {
+            "id": "stageInstance_1",
+            "widgetId": "wavecrux.pro.audio_waveform",
+            "bindings": {
+              "leftSample": {
+                "ref": "5",
+                "path": "tb_soc.u_wcx.left_sample"
+              },
+              "sampleClock": {
+                "ref": "6",
+                "path": "tb_soc.u_wcx.sample_clk"
+              }
+            },
+            "configuration": {
+              "sampleRateHz": "22050"
+            },
+            "x": 0.0,
+            "y": 0.0,
+            "width": 640.0,
+            "height": 300.0
+          }
+        ]
+      }
+    ]
+  },
+  "activeTheme": "wavecrux-dark"
+}
