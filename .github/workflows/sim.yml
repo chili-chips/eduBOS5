@@ -7,8 +7,10 @@
 # learning and completeness), and the eduSOC bench (5.sim/2.soc-rtl,
 # Verilator: the SoC runs its base firmware and every peripheral example
 # against device models), and the lab benches (1.labs, Verilator, each
-# self-checking: GPIO lab 3, the eight HDMI labs, the fake frame buffer, the
-# wall clock, the UART; every lab joins as it gets a self-checking bench); a
+# self-checking: GPIO labs 0 to 3, the eight HDMI labs, the fake frame
+# buffer, the wall clock, the UART, CPU123 labs 1 to 5 (labs 4 and 5 also
+# check their ROM against their assembly, with Ubuntu's RISC-V binutils);
+# every lab joins as it gets a self-checking bench); a
 # random SEED, printed in the
 # log (rerun one locally with SEED=<n>). JanusHDL, the backup simulator, runs locally only: its
 # download takes a manual step (README.md, Tools). Tools: Verilator built
@@ -33,7 +35,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        bench: [power-up, muldiv, halt, soc, lab-gpio3, lab-hdmi, lab-ffb, lab-clock, lab-uart]
+        bench: [power-up, muldiv, halt, soc, lab-gpio, lab-hdmi, lab-ffb, lab-clock, lab-uart,
+                lab-cpu123]
     steps:
       - uses: actions/checkout@v7
 
@@ -75,6 +78,13 @@ jobs:
           echo "$HOME/sv2v" >> "$GITHUB_PATH"
           echo "$HOME/verilator/bin" >> "$GITHUB_PATH"
 
+      - name: RISC-V binutils (CPU123 labs 4, 5)
+        if: matrix.bench == 'lab-cpu123'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q binutils-riscv64-unknown-elf
+          echo "CROSS=riscv64-unknown-elf-" >> "$GITHUB_ENV"
+
       - name: Tool versions
         run: |
           verilator --version
@@ -88,7 +98,14 @@ jobs:
         run: |
           case "${{ matrix.bench }}" in
             soc)       bash 5.sim/2.soc-rtl/run-soc.sh ;;
-            lab-gpio3) bash 1.labs/00.GPIO-LED-PushButton/LAB_3---PatternsAndButtons/2.sim/run-sim.sh ;;
+            lab-gpio)
+              for s in 1.labs/00.GPIO-LED-PushButton/LAB_[0-3]---*/2.sim/run-sim.sh; do
+                bash "$s" || exit 1
+              done ;;
+            lab-cpu123)
+              for s in 1.labs/06.CPU123/LAB_0[1-5]---*/2.sim/run-sim.sh; do
+                bash "$s" || exit 1
+              done ;;
             lab-hdmi)  bash 1.labs/02.HDMI123/run-all.sh || { tail -n 30 1.labs/02.HDMI123/LAB_*/2.sim/output/run-sim.log; exit 1; } ;;
             lab-ffb)   bash 1.labs/03.fake-frame-buffer/2.sim/run-sim.sh ;;
             lab-clock) bash 1.labs/04.wall-clock/2.sim/run-sim.sh ;;

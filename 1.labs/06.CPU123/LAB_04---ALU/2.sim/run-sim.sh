@@ -49,7 +49,10 @@ cd "$OUT"
 if command -v "${CROSS}as" > /dev/null; then
   echo "== ROM.sv from prog.S"
   bash "$COMMON/make-rom.sh" "CPU123 lab 4" "$SRC/prog.S" rom.sv > /dev/null
-  if ! diff -q rom.sv "$SRC/ROM.sv" > /dev/null; then
+  # the words, not the comments: another binutils prints its disassembly
+  # its own way
+  words() { grep -oE "^ +[0-9]+'d[0-9]+: +dout_o = 32'h[0-9a-f]+" "$1"; }
+  if ! diff -q <(words rom.sv) <(words "$SRC/ROM.sv") > /dev/null; then
     echo "ROM.sv is not prog.S: run 0.common/make-rom.sh (see prog.S)"
     exit 1
   fi

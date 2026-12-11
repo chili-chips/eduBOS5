@@ -58,8 +58,13 @@ module ROM (
 EOF
   # "   8:	00c001ef          	jal	x3,14 <label1>" -> one case item
   awk -v aw="$AW" '
+    function hex2dec(h,  i, v) {  # portable: mawk has no strtonum
+      v = 0
+      for (i = 1; i <= length(h); i++) v = v * 16 + index("0123456789abcdef", substr(h, i, 1)) - 1
+      return v
+    }
     /^ +[0-9a-f]+:/ {
-      addr = strtonum("0x" substr($1, 1, length($1) - 1)) / 4
+      addr = hex2dec(substr($1, 1, length($1) - 1)) / 4
       hex = $2
       $1 = ""; $2 = ""
       sub(/^ +/, "")
