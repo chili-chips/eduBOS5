@@ -115,7 +115,7 @@ The labs, in order ([`1.labs`](1.labs)):
 <tr><td align="right">4</td><td><a href="1.labs/04.wall-clock/README.md">wall-clock</a></td><td>simulated</td><td>a big HH:MM:SS clock from the RTC: long division, no-tearing updates, a clock crossing</td></tr>
 <tr><td align="right">5</td><td><a href="1.labs/05.debug-bringup/README.md">debug-bringup</a></td><td>simulated</td><td>inside the running chip: fCAPZ logic analyzer, virtual I/O, bring-up order</td></tr>
 <tr><td align="right">6</td><td><a href="#cpu123">CPU123</a></td><td>ready</td><td>the CPU, step by step (below)</td></tr>
-<tr><td align="right">7</td><td><a href="1.labs/07.UART/README.md">UART</a></td><td>planned</td><td>the serial port, one bit at a time, no clock wire</td></tr>
+<tr><td align="right">7</td><td><a href="1.labs/07.UART/README.md">UART</a></td><td>simulated</td><td>a UART of your own: baud divider, mid-bit sampling, a FIFO; an echo with no CPU</td></tr>
 <tr><td align="right">8</td><td><a href="1.labs/08.TetriSaraj-Bare/README.md">TetriSaraj-Bare</a></td><td>simulated</td><td>the game on bare metal: superloop, screen cells, gamepad, I2S beeps</td></tr>
 <tr><td align="right">9</td><td><a href="1.labs/09.TetriSaraj-RTOS/README.md">TetriSaraj-RTOS</a></td><td>planned</td><td>the same game on FreeRTOS</td></tr>
 <tr><td align="right">10</td><td><a href="1.labs/10.SPI_master/README.md">SPI_master</a></td><td>planned</td><td>SPI, to the flash that holds the bitstream</td></tr>
