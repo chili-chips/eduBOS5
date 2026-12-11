@@ -101,7 +101,7 @@ The SoC bench builds with `FCAPZ=1` and runs `main.c`. It plays the PC: it drive
 - the console (interface B) and JTAG at the same time: with Gowin's udev rule for JTAG the UART stops (retroramblings, above); with openFPGALoader's rules both should work;
 - the fallback, if the BL616 falls short: an FT2232H on the board's JTAG test points, or fCAPZ's serial TAP (`fcapz_uart_tap.v`) over two spare pins and a UART.
 
-[Next: CPU123 lab 11: the ISS >](../06.CPU123/LAB_11---ISS/README.md)<!-- nav -->
+[Next: CPU123 lab 1: memory with preloaded patterns >](../06.CPU123/LAB_01---MemoryPreloadedPatterns/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

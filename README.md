@@ -155,11 +155,11 @@ The tools setup and the first blinkers (labs 0 to 2) are now part of [0. GPIO-LE
 
 | Lab | Topic |
 |---|---|
-| [1](1.labs/06.CPU123/LAB_01---MemoryPreloadedPatterns) | memory with preloaded patterns, PLL |
-| [2](1.labs/06.CPU123/LAB_02---InstructionDecoder) | instruction decoder |
-| [3](1.labs/06.CPU123/LAB_03---RegBank&Pipeline) | register bank and pipeline |
-| [4](1.labs/06.CPU123/LAB_04---ALU) | ALU |
-| [5](1.labs/06.CPU123/LAB_05---JUMP&BRANCH) | jumps and branches |
+| [1](1.labs/06.CPU123/LAB_01---MemoryPreloadedPatterns/README.md) | memory with preloaded patterns; a PLL and a clock divider from the IP Core Generator. Simulated |
+| [2](1.labs/06.CPU123/LAB_02---InstructionDecoder/README.md) | the instruction decoder: RV32I formats, opcodes, immediates. Simulated |
+| [3](1.labs/06.CPU123/LAB_03---RegBank&Pipeline/README.md) | the register file, and a 3-state machine: fetch, read registers, execute. Simulated |
+| [4](1.labs/06.CPU123/LAB_04---ALU/README.md) | the ALU: the RV32I arithmetic, logic and shifts. Simulated |
+| [5](1.labs/06.CPU123/LAB_05---JUMP&BRANCH/README.md) | jumps and branches: JAL, JALR, the six branches. Simulated |
 | [6](1.labs/06.CPU123/LAB_06---LUI&AUIPC&TimingAnalysis) | LUI, AUIPC, timing analysis |
 | [7](1.labs/06.CPU123/LAB_07---SOC&Memory) | SoC and memory |
 | [8](1.labs/06.CPU123/LAB_08---LOAD&STOREunaligned) | loads and stores, unaligned |
@@ -172,7 +172,7 @@ The tools setup and the first blinkers (labs 0 to 2) are now part of [0. GPIO-LE
 | [15](1.labs/06.CPU123/LAB_15---Timer/README.md) | planned: the timer (`mtime`, `mtimecmp` on the RTC), a tick |
 | [16](1.labs/06.CPU123/LAB_16---ContextSwitch/README.md) | planned: a context switch: two tasks on one CPU, the step to FreeRTOS |
 
-Each lab: `0.doc` (the lab notes), `1.gowin` (Gowin EDA project, constraints, RTL), `2.sim` (Verilator bench, `run-sim.sh`).
+Each lab: `README.md`, `0.doc` (the drawings and pictures; the old `.docx` notes, not kept up to date), `1.gowin` (Gowin EDA project, constraints, RTL, `run-gowin.tcl` for a batch build), `2.sim` (a self-checking bench: `run-sim.sh` prints PASS or FAIL; `WAVES=1` writes an FST and a WaveCrux session). Labs 1 to 5 run on the Tang Nano 20K and in CI; labs 6 to 10 are not yet ported.
 
 ## Simulation
 

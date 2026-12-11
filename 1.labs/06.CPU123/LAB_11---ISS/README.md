@@ -1,4 +1,4 @@
-[< Prev: 5. Debug and bring-up](../../05.debug-bringup/README.md) · [Back to **eduBOS5**](../../../README.md)<!-- nav -->
+[< Prev: CPU123 lab 5: jumps and branches](../LAB_05---JUMP&BRANCH/README.md) · [Back to **eduBOS5**](../../../README.md)<!-- nav -->
 
 # CPU123 lab 11: the ISS (planned)
 
