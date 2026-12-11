@@ -214,6 +214,10 @@ mkdir -p "$W/1.labs/03.fake-frame-buffer/1.gowin" &&
   cp -r "$REPO/1.labs/03.fake-frame-buffer/0.ffb-core" "$W/1.labs/03.fake-frame-buffer/" &&
   cp -r "$REPO/1.labs/03.fake-frame-buffer/1.gowin/src" "$W/1.labs/03.fake-frame-buffer/1.gowin/" ||
   { echo "run-lint.sh: cannot copy lab 3 (fake frame buffer)" >&2; exit 2; }
+# the GPIO lab's part 3, LED patterns and buttons: its top and blocks
+G=1.labs/00.GPIO-LED-PushButton/LAB_3---PatternsAndButtons
+mkdir -p "$W/$G/1.gowin" && cp -r "$REPO/$G/1.gowin/src" "$W/$G/1.gowin/" ||
+  { echo "run-lint.sh: cannot copy GPIO lab 3 (LED patterns)" >&2; exit 2; }
 # eduSOC_top's generated files: the PeakRDL CSR and the firmware image (INC_DIRS)
 rm -rf "$W/6.build" || exit 2
 mkdir -p "$W/6.build/csr_build/generated-files" "$W/6.build/sw_build" &&
