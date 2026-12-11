@@ -13,7 +13,7 @@
 #   wavecrux-session-rtc.py SCOPE FST SESSION
 #
 # SCOPE is the rtc_view instance (tb_rtc.g_waves.rtc_view). Needs fst2vcd
-# (GTKWave or the OSS CAD Suite) on PATH. Standard library only.
+# (from the OSS CAD Suite) on PATH. Standard library only.
 
 import importlib.util
 import json

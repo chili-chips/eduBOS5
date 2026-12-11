@@ -15,7 +15,7 @@
 #
 # SCOPE is the soc_cpu_view instance (tb_halt.g_waves.cpu_view). The session names
 # the FST by its file name: keep the two side by side. The view shows the
-# first microsecond. Needs fst2vcd (GTKWave or the OSS CAD Suite) on PATH.
+# first microsecond. Needs fst2vcd (from the OSS CAD Suite) on PATH.
 # Standard library only.
 
 import json
