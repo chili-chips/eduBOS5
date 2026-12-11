@@ -91,7 +91,11 @@ gw_sh run-gowin.tcl                                   # -> impl/pnr/lab_3.fs; fa
 openFPGALoader -b tangnano20k impl/pnr/lab_3.fs       # or the Gowin Programmer
 ```
 
-Pins: 27 MHz on 4, S1 on 88, S2 on 87 (high while pressed), LED0..LED5 on 15 to 20 (low lights).
+Pins: 27 MHz on 4, S1 on 88, S2 on 87 (high while pressed), LED0..LED5 on 15 to 20 (low lights). All of them are on the board: no wires to add.
+
+<div align="center">
+  <img alt="The Tang Nano 20K, top view, USB-C up: lab 3's pins marked. S1 on pin 88 (btn[0], next pattern), S2 on pin 87 (btn[1], next speed), LED0 to LED5 on pins 15, 16, 17, 18, 19, 20 (led_n[0] to led_n[5]); all other pins unused" width="100%" src="LAB_3---PatternsAndButtons/0.doc/tang-nano-20k.lab3-pins.png">
+</div>
 
 ## Results
 
