@@ -22,7 +22,9 @@
 #               the LED patterns lab (1.labs/00.GPIO-LED-PushButton/LAB_3---*,
 #               gpio_lab3, top module lab_3); the wall clock lab
 #               (1.labs/04.wall-clock, clock_lab4); the UART lab
-#               (1.labs/07.UART, uart_lab7, top module lab_7)
+#               (1.labs/07.UART, uart_lab7, top module lab_7); the CPU123
+#               labs 2 to 5 (1.labs/06.CPU123/LAB_0<n>---*, top module
+#               cpu123_lab<n>, each with its own package and ROM)
 #   CHIP_TOPS   the tops that are a chip (FPGA pins): the iob phase checks them
 #   GOWIN_TOPS  the top modules that are Gowin designs: the ram phase maps
 #               them to Gowin only (their I/O primitives are Gowin's)
@@ -34,7 +36,7 @@
 #   top_rtl <2.rtl> <label or top>   the files of a top, in compile order;
 #               the HDMI labs by their label (hdmi_lab<n>), lab 3 as ffb_lab3,
 #               the GPIO lab's part 3 as gpio_lab3, the wall clock as clock_lab4,
-#               the UART lab as uart_lab7
+#               the UART lab as uart_lab7; the CPU123 labs by their top module
 #   top_rtl <2.rtl> <top>   the files of a top, in compile order; eduSOC_top
 #               also takes the PeakRDL CSR (6.build/csr_build/generated-files);
 #               edusoc_fcapz: eduSOC_top's files and fCAPZ's (FCAPZ=1)
@@ -59,7 +61,8 @@
 #               VIDEO_OUT=0 the LCD), with FCAPZ=1 also eduSOC.fcapz.sdc; the
 #               HDMI labs and lab 3 the HDMI core's hdmi.sdc (their .gprj);
 #               lab_3 (GPIO) its own timing.sdc; clock_lab4 its own timing.sdc
-#               (two PLLs); lab_7 (UART) its own timing.sdc
+#               (two PLLs); lab_7 (UART) its own timing.sdc; the CPU123 labs
+#               (cpu123_lab<n>) each its own timing.sdc
 #               eduBOS5 alone none
 
 LINT_TOPS=${LINT_TOPS:-"edubos5
@@ -77,12 +80,13 @@ LINT_TOPS=${LINT_TOPS:-"edubos5
   ffb_lab3:top
   gpio_lab3:lab_3
   clock_lab4:top
-  uart_lab7:lab_7"}
+  uart_lab7:lab_7
+  cpu123_lab2 cpu123_lab3 cpu123_lab4 cpu123_lab5"}
 HDMI_LABS="hdmi_lab0:top hdmi_lab1:top hdmi_lab2:top hdmi_lab3:top
   hdmi_lab4:top hdmi_lab5:top hdmi_lab6:top hdmi_lab7:top"
 CHIP_TOPS="eduSOC_top edusoc_fcapz:eduSOC_top@FCAPZ=1 $HDMI_LABS ffb_lab3:top gpio_lab3:lab_3
-  clock_lab4:top uart_lab7:lab_7"
-GOWIN_TOPS="eduSOC_top top lab_3 lab_7"
+  clock_lab4:top uart_lab7:lab_7 cpu123_lab2 cpu123_lab3 cpu123_lab4 cpu123_lab5"
+GOWIN_TOPS="eduSOC_top top lab_3 lab_7 cpu123_lab2 cpu123_lab3 cpu123_lab4 cpu123_lab5"
 INC_DIRS="6.build/sw_build 2.rtl/1.lib/fpgacapZero 1.labs/04.wall-clock/1.gowin/src"
 
 XILINX_PRIMS="DSP48E1"
@@ -203,6 +207,26 @@ fcapz_rtl() {
        "$f/fcapz_ela.v $f/fcapz_eio.v $f/fcapz_ela_gowin.v"
 }
 
+# the CPU123 labs (1.labs/06.CPU123), lab <n>: its folder; its package,
+# ROM and top, each lab its own; labs 2 to 5 share their PLL
+# (0.common/cpu123_pll.sv)
+cpu123_lab() {
+  local n
+  case $2 in
+    1) n="LAB_01---MemoryPreloadedPatterns" ;;
+    2) n="LAB_02---InstructionDecoder" ;;
+    3) n="LAB_03---RegBank&Pipeline" ;;
+    4) n="LAB_04---ALU" ;;
+    5) n="LAB_05---JUMP&BRANCH" ;;
+  esac
+  echo "$1/../1.labs/06.CPU123/$n"
+}
+cpu123_lab_own_rtl() {
+  local s
+  s=$(cpu123_lab "$1" "$2")/1.gowin/src
+  echo "$s/edubos5_pkg.sv $s/ROM.sv $s/cpu123_lab$2.sv"
+}
+
 top_rtl() {
   case $2 in
     edubos5) edubos5_rtl "$1" ;;
@@ -216,6 +240,9 @@ top_rtl() {
     gpio_lab3) gpio_lab_rtl "$1" ;;
     clock_lab4) clock_lab_rtl "$1" ;;
     uart_lab7) uart_lab_rtl "$1" ;;
+    cpu123_lab[2-5])
+      echo "$1/../1.labs/06.CPU123/0.common/cpu123_pll.sv" \
+           "$(cpu123_lab_own_rtl "$1" "${2#cpu123_lab}")" ;;
     *) echo "top_rtl: no file list for top $2 (sources.sh)" >&2; return 1 ;;
   esac
 }
@@ -232,6 +259,8 @@ own_rtl() {
     gpio_lab_own_rtl "$1"
     clock_lab_own_rtl "$1"
     uart_lab_own_rtl "$1"
+    echo "$1/../1.labs/06.CPU123/0.common/cpu123_pll.sv"
+    for n in 2 3 4 5; do cpu123_lab_own_rtl "$1" $n; done
   } | tr -s ' ' '\n' | awk 'NF && !seen[$0]++'
 }
 
@@ -252,6 +281,7 @@ top_sdc() {
     top) echo "$1/1.labs/02.HDMI123/0.hdmi-core/constraints/hdmi.sdc" ;;
     lab_3) echo "$(gpio_lab "$1/2.rtl")/1.gowin/constraints/timing.sdc" ;;
     lab_7) echo "$(uart_lab "$1/2.rtl")/1.gowin/constraints/timing.sdc" ;;
+    cpu123_lab[1-5]) echo "$(cpu123_lab "$1/2.rtl" "${m##*cpu123_lab}")/1.gowin/constraints/timing.sdc" ;;
     edubos5) ;;
     *) echo "top_sdc: no constraints for top $2 (sources.sh)" >&2; return 1 ;;
   esac
