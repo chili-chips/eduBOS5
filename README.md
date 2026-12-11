@@ -91,6 +91,16 @@ The core in depth (options, cycles per instruction, halt, RV32M, multicycle path
 
 The SoC in depth: [`2.rtl`](2.rtl/README.md), the firmware and its drivers: [`6.build`](6.build/README.md).
 
+**The board.** The Sipeed Tang Nano 20K: a GW2AR-18 FPGA with 8 MB SDRAM inside, HDMI, an RGB LCD connector, microSD, a speaker amplifier, six LEDs and two buttons. A BL616 on the board loads the FPGA and gives it a UART over USB-C. First a tour, then every header pin and what eduSOC does with it (pin data: Sipeed; eduSOC's pins: [`6.build/eduSOC.cst`](6.build/eduSOC.cst)).
+
+<div align="center">
+  <img alt="The Tang Nano 20K, top and back, with numbered parts: USB-C, buttons S1 and S2, the GW2AR-18 FPGA, six LEDs, the BL616, the flash, the RGB LCD connector, HDMI, the WS2812 LED and the speaker pads; on the back the microSD slot, the 27 MHz oscillator, the MS5351 clock generator, DC-DC converters and LDOs" width="100%" src="0.doc/images/tang-nano-20k.board.png">
+</div>
+
+<div align="center">
+  <img alt="The Tang Nano 20K pinout, top view, USB-C up: for each of the 40 header pins its FPGA pin number, I/O name and bank, what the board wires to it, and the eduSOC signal on it; below, the eduSOC pins that are not on the headers" width="100%" src="0.doc/images/tang-nano-20k.pinout.png">
+</div>
+
 ### Labs
 
 The labs, in order ([`1.labs`](1.labs)):
@@ -435,7 +445,10 @@ Posts, newest first:
 
 ## References
 
-- [Sipeed Tang Nano 20K wiki](https://wiki.sipeed.com/hardware/en/tang/tang-nano-20k/nano-20k.html): the eduSOC target board (GW2AR-18, 8 MB SDRAM in package, HDMI, 40-pin RGB LCD, microSD, WS2812, I2S amp, BL616 USB-UART/JTAG)
+- [Sipeed Tang Nano 20K wiki](https://wiki.sipeed.com/hardware/en/tang/tang-nano-20k/nano-20k.html): the eduSOC target board (GW2AR-18, 8 MB SDRAM in package, HDMI, 40-pin RGB LCD, microSD, WS2812, I2S amp, BL616 USB-UART/JTAG), with its schematic and pinout. Our board and pinout drawings take their pin data from Sipeed
+- [TangNano-20K-example](https://github.com/sipeed/TangNano-20K-example), Sipeed: example designs for the board: LEDs, UART, HDMI, RGB LCD, WS2812, audio, NESTang, Linux on LiteX
+- [The FPGA Chronicles: Exploring the Tang Nano 20K](https://hackaday.com/2026/09/28/the-fpga-chronicles-exploring-the-tang-nano-20k/), Hackaday: a friendly first look at the board and its FPGA, with a first design and its pin constraints
+- [nand2mario's projects](https://nand2mario.github.io/projects): open-source retro cores for the Tang boards (NESTang, SNESTang, TangCore) and a simple SDRAM controller for the Tang Nano 20K
 - [RISC-V ISA specifications](https://riscv.org/technical/specifications/): RV32I, M, Zicntr
 - [riscv-formal](https://github.com/YosysHQ/riscv-formal), YosysHQ: the formal checks of RISC-V cores through RVFI
 - [riscv-tests](https://github.com/riscv-software-src/riscv-tests): the ISA tests of CPU123 lab 10
