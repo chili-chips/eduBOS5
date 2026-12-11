@@ -49,7 +49,7 @@ module cpu123_lab5
 
   always_ff @(posedge clk) begin : _s1_sync
     if (srst_n == LO) begin
-      s1_sync <= '0;
+      s1_sync <= '1;  // as if pressed: the reset holds until S1 is seen let go
     end
     else begin
       s1_sync <= {s1_sync[0], rst_btn};
