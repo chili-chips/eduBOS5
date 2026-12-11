@@ -14,7 +14,9 @@
 # env:  FFB_FRAMES   frames tb_ffb checks, default 34 (the line goes round
 #                    the screen once); FFB_STEP its frames per step, default 1
 #       DUMP_FRAME   the frame for frame.ppm, default 2; -1: none
-#       WAVES        1: also tb_ffb.fst (and tb_hdmi.fst), for WaveCrux
+#       WAVES        1: also tb_ffb.fst (and tb_hdmi.fst), and the WaveCrux
+#                    session 2.sim/tb_ffb.wavecrux (1.labs/wavecrux-session.py;
+#                    fst2vcd, fstminer on PATH)
 #       JHDL         1: also run tb_ffb in JanusHDL (jhdl 0.31 or later),
 #                    4-state, with --strict and --xprop merge (about 25 s a
 #                    frame); JHDL_FRAMES its frames, default 2
@@ -56,6 +58,10 @@ obj_dir.ffb/Vtb_ffb 2>&1 | tee sim.ffb.log
 rc=0
 grep -q '^PASS' sim.ffb.log || rc=1
 [ -f frame.ppm ] && echo "picture: $OUT/frame.ppm"
+if [ "$WAVES" = 1 ] && [ $rc = 0 ]; then
+  python3 "$LAB/../wavecrux-session.py" ffb tb_ffb.fst "$SIM/tb_ffb.wavecrux" ||
+    echo "no WaveCrux session (see above)"
+fi
 
 if [ "$JHDL" = 1 ]; then
   echo "== sim: tb_ffb, JanusHDL --strict --xprop merge"

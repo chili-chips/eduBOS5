@@ -1,0 +1,140 @@
+{
+  "version": 4,
+  "sourceFilePath": "output/debounce1/tb_lab_3.fst",
+  "signals": [
+    {
+      "kind": "signal",
+      "id": "gpio3-0",
+      "ref": "34",
+      "path": "tb_lab_3.dut.u_s1.btn",
+      "name": "u_s1.btn",
+      "color": 4282434815,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "gpio3-1",
+      "ref": "36",
+      "path": "tb_lab_3.dut.u_s1.btn_sync",
+      "name": "u_s1.btn_sync",
+      "color": 4294961979,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "gpio3-2",
+      "ref": "37",
+      "path": "tb_lab_3.dut.u_s1.btn_clean",
+      "name": "u_s1.btn_clean",
+      "color": 4294961979,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "gpio3-3",
+      "ref": "32",
+      "path": "tb_lab_3.dut.next_pattern",
+      "name": "next_pattern",
+      "color": 4292886779,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "gpio3-4",
+      "ref": "47",
+      "path": "tb_lab_3.dut.u_patterns.pattern",
+      "name": "u_patterns.pattern",
+      "color": 4294922834,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "gpio3-5",
+      "ref": "49",
+      "path": "tb_lab_3.dut.u_patterns.speed",
+      "name": "u_patterns.speed",
+      "color": 4294922834,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "gpio3-6",
+      "ref": "31",
+      "path": "tb_lab_3.dut.tick",
+      "name": "tick",
+      "color": 4289773253,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "gpio3-7",
+      "ref": "53",
+      "path": "tb_lab_3.dut.u_patterns.step",
+      "name": "u_patterns.step",
+      "color": 4289773253,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "gpio3-8",
+      "ref": "46",
+      "path": "tb_lab_3.dut.leds",
+      "name": "leds",
+      "color": 4280731354,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "gpio3-9",
+      "ref": "7",
+      "path": "tb_lab_3.dut.led_n",
+      "name": "led_n",
+      "color": 4294938880,
+      "format": "binary",
+      "height": 30.0
+    }
+  ],
+  "cursor": {
+    "primary": null,
+    "secondary": null
+  },
+  "markers": {},
+  "view": {
+    "ticksPerPixel": 10769.0,
+    "panOffsetTicks": 221502090.0,
+    "scrollOffset": 0.0
+  },
+  "panels": {
+    "signalTree": false,
+    "valueColumn": true,
+    "transactionView": false,
+    "stageView": false,
+    "statisticsStrip": false,
+    "cocotbLogPanel": false,
+    "rtlSource": false,
+    "bottomDockTab": "transactions",
+    "rightDockTab": "values",
+    "sizes": {
+      "left": 220.0,
+      "right": 150.0,
+      "bottom": 300.0
+    }
+  },
+  "signalTreeState": {
+    "expanded": [],
+    "selected": [],
+    "scroll": 0.0
+  },
+  "translateFilters": {},
+  "activeTheme": "wavecrux-dark",
+  "decoders": []
+}

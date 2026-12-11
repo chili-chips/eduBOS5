@@ -30,4 +30,12 @@ cd 1.gowin && gw_sh ../../run-gowin.tcl
 bash 2.sim/run-sim.sh            # lint, then the bench: the HDMI timing at the pins
 ```
 
+## Waves
+
+```sh
+WAVES=1 bash 2.sim/run-sim.sh   # then open 2.sim/tb_hdmi.wavecrux in WaveCrux (File > Open)
+```
+
+The view sits on the end of a frame. `frame_done` pulses after the last visible line. The game state (`ball_y`, `falling`) changes only there, once a frame, while the screen is blank. Then `vsync` gives its pulse, and a new frame starts.
+
 [Next: HDMI lab 3: jumping (game step 2) >](../LAB_3---Jumping/README.md)<!-- nav -->

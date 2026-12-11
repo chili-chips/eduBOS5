@@ -16,6 +16,9 @@
 #         CHECK_PATTERN  1: check the test pattern too, default 0
 #         PRESS_S2       hold S2 from this frame on, for 5 frames; default -1
 #         WAVES          1: tb_hdmi.fst of the first mode, for WaveCrux
+#         SESSION        with WAVES=1: a view of 1.labs/wavecrux-session.py (hdmi,
+#                        hdmi-game): <lab dir>/2.sim/tb_hdmi.wavecrux on that
+#                        FST (fst2vcd, fstminer on PATH); default none
 #         VERILATOR      default verilator
 #
 # Output in <lab dir>/2.sim/output; exit 0 only when the lint is clean and
@@ -35,6 +38,7 @@ FRAMES=${FRAMES:-2}
 CHECK_PATTERN=${CHECK_PATTERN:-0}
 PRESS_S2=${PRESS_S2:--1}
 WAVES=${WAVES:-0}
+SESSION=${SESSION:-}
 VERILATOR=${VERILATOR:-verilator}
 
 RTL=("$CORE/hdmi_pkg.sv" "$CORE/GOWIN/fpga_hdmi_pll.sv" "$CORE/GOWIN/fpga_oser10.sv"
@@ -97,5 +101,9 @@ for m in $MODES; do
 done
 
 [ "$WAVES" = 1 ] && [ -f tb_hdmi.fst ] && echo "waves: $OUT/tb_hdmi.fst (open it in WaveCrux)"
+if [ "$WAVES" = 1 ] && [ -n "$SESSION" ] && [ $rc = 0 ]; then
+  python3 "$CORE/../../wavecrux-session.py" "$SESSION" tb_hdmi.fst "$LAB/2.sim/tb_hdmi.wavecrux" ||
+    echo "no WaveCrux session (see above)"
+fi
 [ $rc = 0 ] && echo "ALL PASS" || echo "FAILED"
 exit $rc

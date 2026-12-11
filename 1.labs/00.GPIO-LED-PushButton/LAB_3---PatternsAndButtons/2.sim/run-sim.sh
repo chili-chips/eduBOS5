@@ -11,7 +11,9 @@
 #
 # env:  SEED       the bounces' seed, default 1; Verilator also starts the
 #                  registers at random values from it (a missing reset shows)
-#       WAVES      1: also tb_lab_3.fst of each run, for WaveCrux
+#       WAVES      1: also tb_lab_3.fst of each run, and the WaveCrux session
+#                  2.sim/tb_lab_3.wavecrux on the run with the debouncer
+#                  (1.labs/wavecrux-session.py; fst2vcd, fstminer on PATH)
 #       JHDL       1: also the bench in JanusHDL (jhdl 0.31 or later), 4-state,
 #                  --strict and --xprop merge
 #       PICS       1: then draw the pictures of 0.doc from this run
@@ -87,6 +89,11 @@ for db in 1 0; do
 
   cd ..
 done
+
+if [ "$WAVES" = 1 ] && [ $rc = 0 ]; then
+  python3 "$REPO/1.labs/wavecrux-session.py" gpio3 "$OUT/debounce1/tb_lab_3.fst" \
+    "$SIM/tb_lab_3.wavecrux" || echo "no WaveCrux session (see above)"
+fi
 
 if [ "$PICS" = 1 ] && [ $rc = 0 ]; then
   python3 "$SIM/draw-sim.py" "$OUT" "$LAB/0.doc"

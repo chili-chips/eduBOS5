@@ -25,9 +25,17 @@ Change the pattern in `hdmi_test_pattern.sv`: a circle, a checkerboard (`x[5] ^ 
 
 ```sh
 cd 1.gowin && gw_sh ../../run-gowin.tcl   # or open lab_0.gprj in the Gowin IDE, Run All
-bash 2.sim/run-sim.sh                     # Verilator lint, then the bench; WAVES=1: an FST for WaveCrux
+bash 2.sim/run-sim.sh                     # Verilator lint, then the bench
 ```
 
 The bench ([`tb_hdmi.sv`](../0.hdmi-core/sim/tb_hdmi.sv)) reads the HDMI pins like a monitor: it recovers the bits, decodes the symbols and checks the timing, the white frame and the black bar next to it.
+
+## Waves
+
+```sh
+WAVES=1 bash 2.sim/run-sim.sh   # then open 2.sim/tb_hdmi.wavecrux in WaveCrux (File > Open)
+```
+
+The view sits on the end of a line. `x` counts past the last visible pixel. `blank` rises, `hsync` gives its pulse, and `tmds` carries control symbols (the syncs) instead of pixels. After the blanking, `x` is 0 and `y` one line down.
 
 [Next: HDMI lab 1: video modes >](../LAB_1---VideoModes/README.md)<!-- nav -->

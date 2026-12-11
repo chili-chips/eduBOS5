@@ -1,0 +1,160 @@
+{
+  "version": 4,
+  "sourceFilePath": "output/tb_lab_7.fst",
+  "signals": [
+    {
+      "kind": "signal",
+      "id": "uart-0",
+      "ref": "9",
+      "path": "tb_lab_7.dut.uart_rx",
+      "name": "uart_rx",
+      "color": 4282434815,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "uart-1",
+      "ref": "65",
+      "path": "tb_lab_7.dut.u_rx.state",
+      "name": "u_rx.state",
+      "color": 4294961979,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "uart-2",
+      "ref": "61",
+      "path": "tb_lab_7.dut.u_rx.sample",
+      "name": "u_rx.sample",
+      "color": 4294961979,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "uart-3",
+      "ref": "51",
+      "path": "tb_lab_7.dut.u_rx.shift",
+      "name": "u_rx.shift",
+      "color": 4294961979,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "uart-4",
+      "ref": "52",
+      "path": "tb_lab_7.dut.rx_valid",
+      "name": "rx_valid",
+      "color": 4294961979,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "uart-5",
+      "ref": "85",
+      "path": "tb_lab_7.dut.u_fifo.wp",
+      "name": "u_fifo.wp",
+      "color": 4292886779,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "uart-6",
+      "ref": "86",
+      "path": "tb_lab_7.dut.u_fifo.rp",
+      "name": "u_fifo.rp",
+      "color": 4292886779,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "uart-7",
+      "ref": "56",
+      "path": "tb_lab_7.dut.fifo_empty",
+      "name": "fifo_empty",
+      "color": 4292886779,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "uart-8",
+      "ref": "55",
+      "path": "tb_lab_7.dut.tx_take",
+      "name": "tx_take",
+      "color": 4280731354,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "uart-9",
+      "ref": "54",
+      "path": "tb_lab_7.dut.tx_data",
+      "name": "tx_data",
+      "color": 4280731354,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "uart-10",
+      "ref": "87",
+      "path": "tb_lab_7.dut.u_tx.state",
+      "name": "u_tx.state",
+      "color": 4280731354,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "uart-11",
+      "ref": "10",
+      "path": "tb_lab_7.dut.uart_tx",
+      "name": "uart_tx",
+      "color": 4294938880,
+      "format": "binary",
+      "height": 30.0
+    }
+  ],
+  "cursor": {
+    "primary": null,
+    "secondary": null
+  },
+  "markers": {},
+  "view": {
+    "ticksPerPixel": 149230.0,
+    "panOffsetTicks": 17296970.0,
+    "scrollOffset": 0.0
+  },
+  "panels": {
+    "signalTree": false,
+    "valueColumn": true,
+    "transactionView": false,
+    "stageView": false,
+    "statisticsStrip": false,
+    "cocotbLogPanel": false,
+    "rtlSource": false,
+    "bottomDockTab": "transactions",
+    "rightDockTab": "values",
+    "sizes": {
+      "left": 220.0,
+      "right": 150.0,
+      "bottom": 300.0
+    }
+  },
+  "signalTreeState": {
+    "expanded": [],
+    "selected": [],
+    "scroll": 0.0
+  },
+  "translateFilters": {},
+  "activeTheme": "wavecrux-dark",
+  "decoders": []
+}

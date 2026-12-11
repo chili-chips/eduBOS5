@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Chili.CHIPS
+#
+# SPDX-License-Identifier: BSD-3-Clause
+"""WaveCrux sessions for the lab benches: the signals to look at, in groups
+of colour, and a view on one telling moment of the run.
+
+Each lab's 2.sim/run-sim.sh calls it with WAVES=1, so a session always fits
+the FST it was made from (a session binds by signal number, which changes
+from one build to the next). The session names its FST by a path relative
+to the session file; open the session in WaveCrux (File > Open).
+
+usage: python3 1.labs/wavecrux-session.py VIEW FST SESSION
+
+VIEW is one of the views below (gpio3, hdmi, hdmi-game, ffb, clock, uart).
+A row whose signal is not in the FST is left out (the HDMI game labs grow
+one signal at a time); the signals that place the view must be there.
+Needs fst2vcd and fstminer (OSS CAD Suite) on PATH. Standard library only.
+"""
+
+import importlib.util
+import json
+import os
+import re
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+_spec = importlib.util.spec_from_file_location(
+    'wcs', os.path.join(HERE, '..', '5.sim', '5.wavecrux', 'wavecrux-session.py'))
+wcs = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(wcs)
+
+# colours (ARGB), one per group of rows
+CLK = 0xFF4CAF50     # green: clocks
+PIN_IN = 0xFF40C4FF  # light blue: what comes in at a pin
+PIN_OUT = 0xFFFF9100  # orange: what goes out at a pin
+STEP1 = 0xFFFFEB3B   # yellow: the first block of the chain
+STEP2 = 0xFFE040FB   # purple: the next one
+STEP3 = 0xFF26C6DA   # cyan: the one after
+STATE = 0xFFFF5252   # red: state machines and their pulses
+COUNT = 0xFFB0BEC5   # grey: counters and positions
+
+BIN, HEX, DEC = 'binary', 'hexadecimal', 'unsignedDecimal'
+US = 1e-6
+
+# VIEW: (the scope, the rows: (path in the scope, format, colour))
+VIEWS = {
+    # a bouncy press of S1: the synchronizer, the debouncer, one press
+    # pulse, the next pattern on the LEDs
+    'gpio3': ('tb_lab_3.dut', [
+        ('u_s1.btn', BIN, PIN_IN), ('u_s1.btn_sync', BIN, STEP1),
+        ('u_s1.btn_clean', BIN, STEP1), ('next_pattern', BIN, STEP2),
+        ('u_patterns.pattern', DEC, STATE), ('u_patterns.speed', DEC, STATE),
+        ('tick', BIN, COUNT), ('u_patterns.step', BIN, COUNT),
+        ('leds', BIN, STEP3), ('led_n', BIN, PIN_OUT)]),
+    # the end of a line: the last pixels, the blanking, the H sync, the
+    # control symbols in TMDS, then the next line
+    'hdmi': ('tb_hdmi.dut', [
+        ('clk_pix', BIN, CLK), ('x', DEC, COUNT), ('y', DEC, COUNT), ('pix', HEX, STEP1),
+        ('u_hdmi.blank', BIN, STATE), ('u_hdmi.hsync', BIN, STATE),
+        ('u_hdmi.vsync', BIN, STATE), ('u_hdmi.tmds', HEX, PIN_OUT)]),
+    # the end of a frame: frame_done, the game takes its step (the ball,
+    # the pipe, the wings), then the V sync
+    'hdmi-game': ('tb_hdmi.dut', [
+        ('y', DEC, COUNT), ('frame_done', BIN, STATE), ('btn_sync', BIN, PIN_IN),
+        ('ball_y', DEC, STEP1), ('ball_top', DEC, STEP1), ('falling', BIN, STEP1),
+        ('pipe_x', DEC, STEP2), ('hit', BIN, STEP3), ('game_over', BIN, STEP3),
+        ('wing_phase', DEC, STEP3), ('led_n', BIN, PIN_OUT),
+        ('u_hdmi.blank', BIN, STATE), ('u_hdmi.hsync', BIN, STATE),
+        ('u_hdmi.vsync', BIN, STATE)]),
+    # the first two tiles of a line: x, the map read, the character set
+    # read, the pixel, two clocks later
+    'ffb': ('tb_ffb', [
+        ('clk', BIN, CLK), ('x', DEC, COUNT), ('y', DEC, COUNT),
+        ('dut.col', DEC, STEP1), ('dut.px', DEC, STEP1),
+        ('dut.map_a_addr', HEX, STEP1), ('dut.map_a_rdata', DEC, STEP1),
+        ('dut.cs_a_addr', HEX, STEP2), ('dut.cs_a_rdata', HEX, STEP2),
+        ('dut.vis_qq', BIN, STEP3), ('pix', HEX, PIN_OUT)]),
+    # the new second: the reader sees it, sec_to_hms divides it into
+    # digits, hms_sync carries them to the pixel clock
+    'clock': ('tb_clock', [
+        ('u_reader.state', DEC, STATE), ('u_reader.sec_q', DEC, STATE),
+        ('conv_start', BIN, STEP1), ('u_conv.busy', BIN, STEP1), ('u_conv.step', DEC, STEP1),
+        ('u_conv.hms', HEX, STEP1), ('conv_done', BIN, STEP1),
+        ('send', BIN, STEP2), ('u_sync.req_a', BIN, STEP2), ('u_sync.busy', BIN, STEP2),
+        ('clk_pix', BIN, CLK), ('u_sync.req_b', BIN, STEP3), ('u_sync.new_b', BIN, STEP3),
+        ('u_sync.hms_b', HEX, STEP3)]),
+    # the first byte of the hello line: the receiver's samples, the FIFO,
+    # the echo on uart_tx
+    'uart': ('tb_lab_7.dut', [
+        ('uart_rx', BIN, PIN_IN), ('u_rx.state', DEC, STEP1), ('u_rx.sample', BIN, STEP1),
+        ('u_rx.shift', HEX, STEP1), ('rx_valid', BIN, STEP1),
+        ('u_fifo.wp', DEC, STEP2), ('u_fifo.rp', DEC, STEP2), ('fifo_empty', BIN, STEP2),
+        ('tx_take', BIN, STEP3), ('tx_data', HEX, STEP3), ('u_tx.state', DEC, STEP3),
+        ('uart_tx', BIN, PIN_OUT)]),
+}
+
+
+def edges(fst, refs, value, chain, after=0):
+    """the times (FST ticks) at which the 1-bit signals of chain, in turn,
+    change to value ('0' or '1'): each one after the one before, the first
+    after the given time. chain: (path, what it marks). One pass of
+    fstminer, which names a signal by the first of its aliases: matched by
+    signal number (refs)."""
+    p = subprocess.Popen(['fstminer', '-d', fst, '-m', value, '-c'], stdout=subprocess.PIPE,
+                         text=True, errors='replace')
+    times = []
+    for line in p.stdout:
+        w = line.split()
+        if len(w) != 3 or w[2] != value:
+            continue
+        path = re.sub(r'\[\d+:\d+\]$', '', w[1])
+        t = int(w[0].lstrip('#'))
+        if refs.get(path) == refs[chain[len(times)][0]] and t > (times[-1] if times else after):
+            times.append(t)
+            if len(times) == len(chain):
+                break
+    p.kill()
+    p.wait()
+    if len(times) < len(chain):
+        sys.exit('wavecrux-session.py: no %s in %s' % (chain[len(times)][1], fst))
+    return times
+
+
+def window(view, fst, refs, scope, sec):
+    """the view's first and last tick"""
+    s = lambda n: scope + '.' + n
+    us = US / sec
+    if view == 'gpio3':
+        t, = edges(fst, refs, '1', [(s('next_pattern'), 'press pulse (next_pattern)')])
+        return t - 1.4 * us, t + 12.6 * us
+    if view == 'hdmi':
+        _, b1 = edges(fst, refs, '1', [(s('u_hdmi.blank'), 'blanking'),
+                                       (s('u_hdmi.blank'), 'line end (blank)')])
+        e, = edges(fst, refs, '0', [(s('u_hdmi.blank'), 'line start (blank)')], after=b1)
+        return b1 - 0.15 * us, e + 0.15 * us
+    if view == 'hdmi-game':
+        # V sync is active low: its first rise after frame_done ends it
+        f, v = edges(fst, refs, '1', [(s('frame_done'), 'frame_done'),
+                                      (s('u_hdmi.vsync'), 'V sync')])
+        return f - 5 * us, v + 5 * us
+    if view == 'ffb':
+        c, = edges(fst, refs, '1', [(s('checking'), 'checked frame (checking)')])
+        return c, c + 0.72 * us
+    if view == 'clock':
+        _, c, n = edges(fst, refs, '1', [(s('u_rtc.ns_carry'), 'new second (u_rtc.ns_carry)'),
+                                         (s('conv_start'), 'conversion (conv_start)'),
+                                         (s('u_sync.new_b'), 'crossing (u_sync.new_b)')])
+        return c - 0.2 * us, n + 0.4 * us
+    if view == 'uart':
+        r, = edges(fst, refs, '0', [(s('uart_rx'), 'start bit (uart_rx)')], after=2 * us)
+        return r - 4 * us, r + 190 * us
+    sys.exit('wavecrux-session.py: unknown view %s' % view)
+
+
+def main():
+    if len(sys.argv) != 4 or sys.argv[1] not in VIEWS:
+        sys.exit('usage: wavecrux-session.py {%s} FST SESSION' % ','.join(VIEWS))
+    view, fst, out = sys.argv[1:]
+    scope, rows = VIEWS[view]
+    refs = wcs.fst_refs(fst)
+    sec = 10.0 ** wcs.fst_tick_exp(fst)  # one FST tick in seconds
+    t0, t1 = window(view, fst, refs, scope, sec)
+    rows = [(scope + '.' + n, f, c) for n, f, c in rows if scope + '.' + n in refs]
+    d = {
+        'version': 4,
+        'sourceFilePath': os.path.relpath(fst, os.path.dirname(os.path.abspath(out))).replace(
+            os.sep, '/'),
+        'signals': [{'kind': 'signal', 'id': '%s-%d' % (view, i), 'ref': refs[p], 'path': p,
+                     'name': p[len(scope) + 1:], 'color': c, 'format': f, 'height': 30.0}
+                    for i, (p, f, c) in enumerate(rows)],
+        'cursor': {'primary': None, 'secondary': None},
+        'markers': {},
+        'view': {'ticksPerPixel': float(int((t1 - t0) / 1300)), 'panOffsetTicks': float(int(t0)),
+                 'scrollOffset': 0.0},
+        'panels': {'signalTree': False, 'valueColumn': True, 'transactionView': False,
+                   'stageView': False, 'statisticsStrip': False, 'cocotbLogPanel': False,
+                   'rtlSource': False, 'bottomDockTab': 'transactions', 'rightDockTab': 'values',
+                   'sizes': {'left': 220.0, 'right': 150.0, 'bottom': 300.0}},
+        'signalTreeState': {'expanded': [], 'selected': [], 'scroll': 0.0},
+        'translateFilters': {},
+        'activeTheme': 'wavecrux-dark',
+        'decoders': [],
+    }
+    with open(out, 'w') as f:
+        json.dump(d, f, indent=2)
+        f.write('\n')
+    print('%s: %d rows, view %.3f to %.3f us of %s' % (
+        out, len(rows), t0 * sec / US, t1 * sec / US, d['sourceFilePath']))
+
+
+if __name__ == '__main__':
+    main()

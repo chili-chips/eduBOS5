@@ -27,4 +27,12 @@ cd 1.gowin && gw_sh ../../run-gowin.tcl
 bash 2.sim/run-sim.sh            # lint, then the bench, S2 held
 ```
 
+## Waves
+
+```sh
+WAVES=1 bash 2.sim/run-sim.sh   # then open 2.sim/tb_hdmi.wavecrux in WaveCrux (File > Open)
+```
+
+The view sits on the end of a frame. `frame_done` pulses after the last visible line. The game state (`ball_y`, `falling`, and new: `ball_top`, set by S2 on `btn_sync`) changes only there, once a frame, while the screen is blank. Then `vsync` gives its pulse, and a new frame starts.
+
 [Next: HDMI lab 4: obstacles (game step 3) >](../LAB_4---Obstacles/README.md)<!-- nav -->

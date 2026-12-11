@@ -77,11 +77,13 @@ Simulation (WSL or Linux; [Verilator](https://verilator.org) 5):
 cd LAB_3---PatternsAndButtons
 bash 2.sim/run-sim.sh           # lint, then the bench with and without the debouncer
 JHDL=1 bash 2.sim/run-sim.sh    # also in JanusHDL, 4-state, --xprop merge
-WAVES=1 bash 2.sim/run-sim.sh   # also tb_lab_3.fst of each run, for WaveCrux
+WAVES=1 bash 2.sim/run-sim.sh   # also tb_lab_3.fst of each run, and 2.sim/tb_lab_3.wavecrux
 PICS=1 bash 2.sim/run-sim.sh    # also redraw led-patterns.png and bounce.png (matplotlib)
 ```
 
 The bench (`2.sim/tb_lab_3.sv`) drives the chip's pins only. It presses S1 and S2 with random bounces. It checks every LED change against its own list of each pattern. It also times every step: 64, 32, 16 or 8 ticks, for the speed it expects. The tick is 20 clocks in the bench, not 540 000, so a run takes seconds. `draw-sim.py` draws the pictures above from its traces.
+
+**Waves.** Open `2.sim/tb_lab_3.wavecrux` in [WaveCrux](https://wavecrux.app) (File > Open). It shows one press of S1. The pin `u_s1.btn` bounces; `btn_sync` copies the bounces; `btn_clean` waits for a quiet tick and rises once. Then one `next_pattern` pulse, and `leds` jump to the next pattern. Zoom into the bounces: they last less than a microsecond.
 
 Board (Gowin EDA 1.9.12, on a Windows path):
 

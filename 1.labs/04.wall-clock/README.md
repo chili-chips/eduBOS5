@@ -117,7 +117,7 @@ Simulation (WSL or Linux; [Verilator](https://verilator.org) 5):
 ```sh
 bash 2.sim/run-sim.sh            # lint, HDMI pin bench, two clock benches; output in 2.sim/output
 JHDL=1 bash 2.sim/run-sim.sh     # also the midnight bench in JanusHDL, --xprop merge
-WAVES=1 bash 2.sim/run-sim.sh    # also tb_clock.fst for WaveCrux: the read of a second, then its draw
+WAVES=1 bash 2.sim/run-sim.sh    # also tb_clock.fst and 2.sim/tb_clock.wavecrux, for WaveCrux
 PICS=1 bash 2.sim/run-sim.sh     # also draw the pictures of 0.doc (Python 3, matplotlib)
 SEED=7 bash 2.sim/run-sim.sh     # other random register start values and clock phases
 ```
@@ -130,6 +130,8 @@ The clock bench, [`tb_clock.sv`](2.sim/tb_clock.sv), runs the whole design excep
 | midnight | 4320086399 s + 0.9 s (day 50000, past 2^32) | 23:59:59, 00:00:00; S1: 01:00:00; S2: 01:01:00 |
 
 It also checks that every pixel outside the clock is black, every write lands in the blanking, each pass fits in one blanking, and the screen is never more than 19 ms behind the RTC.
+
+**Waves.** `2.sim/tb_clock.wavecrux` opens in [WaveCrux](https://wavecrux.app) (File > Open) on the new second of the noon run, 12:34:56. The reader (`u_reader.state`) holds the new `sec_q`, 45296. `conv_start` starts sec_to_hms: in about 3.6 µs `u_conv.hms` fills with the digits 12 34 56 (read it in hex). `send` flips `req_a`; on the pixel clock `req_b` passes its flops, `new_b` pulses and `hms_b` takes the digits.
 
 Board (Gowin EDA 1.9.12, on a Windows path):
 

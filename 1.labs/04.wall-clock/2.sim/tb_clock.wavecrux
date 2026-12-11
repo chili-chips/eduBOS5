@@ -1,0 +1,180 @@
+{
+  "version": 4,
+  "sourceFilePath": "output/noon/tb_clock.fst",
+  "signals": [
+    {
+      "kind": "signal",
+      "id": "clock-0",
+      "ref": "50",
+      "path": "tb_clock.u_reader.state",
+      "name": "u_reader.state",
+      "color": 4294922834,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "clock-1",
+      "ref": "25",
+      "path": "tb_clock.u_reader.sec_q",
+      "name": "u_reader.sec_q",
+      "color": 4294922834,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "clock-2",
+      "ref": "24",
+      "path": "tb_clock.conv_start",
+      "name": "conv_start",
+      "color": 4294961979,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "clock-3",
+      "ref": "58",
+      "path": "tb_clock.u_conv.busy",
+      "name": "u_conv.busy",
+      "color": 4294961979,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "clock-4",
+      "ref": "59",
+      "path": "tb_clock.u_conv.step",
+      "name": "u_conv.step",
+      "color": 4294961979,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "clock-5",
+      "ref": "27",
+      "path": "tb_clock.u_conv.hms",
+      "name": "u_conv.hms",
+      "color": 4294961979,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "clock-6",
+      "ref": "26",
+      "path": "tb_clock.conv_done",
+      "name": "conv_done",
+      "color": 4294961979,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "clock-7",
+      "ref": "29",
+      "path": "tb_clock.send",
+      "name": "send",
+      "color": 4292886779,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "clock-8",
+      "ref": "78",
+      "path": "tb_clock.u_sync.req_a",
+      "name": "u_sync.req_a",
+      "color": 4292886779,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "clock-9",
+      "ref": "30",
+      "path": "tb_clock.u_sync.busy",
+      "name": "u_sync.busy",
+      "color": 4292886779,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "clock-10",
+      "ref": "14",
+      "path": "tb_clock.clk_pix",
+      "name": "clk_pix",
+      "color": 4283215696,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "clock-11",
+      "ref": "80",
+      "path": "tb_clock.u_sync.req_b",
+      "name": "u_sync.req_b",
+      "color": 4280731354,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "clock-12",
+      "ref": "71",
+      "path": "tb_clock.u_sync.new_b",
+      "name": "u_sync.new_b",
+      "color": 4280731354,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "clock-13",
+      "ref": "70",
+      "path": "tb_clock.u_sync.hms_b",
+      "name": "u_sync.hms_b",
+      "color": 4280731354,
+      "format": "hexadecimal",
+      "height": 30.0
+    }
+  ],
+  "cursor": {
+    "primary": null,
+    "secondary": null
+  },
+  "markers": {},
+  "view": {
+    "ticksPerPixel": 3247.0,
+    "panOffsetTicks": 100007878710.0,
+    "scrollOffset": 0.0
+  },
+  "panels": {
+    "signalTree": false,
+    "valueColumn": true,
+    "transactionView": false,
+    "stageView": false,
+    "statisticsStrip": false,
+    "cocotbLogPanel": false,
+    "rtlSource": false,
+    "bottomDockTab": "transactions",
+    "rightDockTab": "values",
+    "sizes": {
+      "left": 220.0,
+      "right": 150.0,
+      "bottom": 300.0
+    }
+  },
+  "signalTreeState": {
+    "expanded": [],
+    "selected": [],
+    "scroll": 0.0
+  },
+  "translateFilters": {},
+  "activeTheme": "wavecrux-dark",
+  "decoders": []
+}

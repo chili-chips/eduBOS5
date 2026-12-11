@@ -1,0 +1,150 @@
+{
+  "version": 4,
+  "sourceFilePath": "output/tb_ffb.fst",
+  "signals": [
+    {
+      "kind": "signal",
+      "id": "ffb-0",
+      "ref": "23",
+      "path": "tb_ffb.clk",
+      "name": "clk",
+      "color": 4283215696,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "ffb-1",
+      "ref": "25",
+      "path": "tb_ffb.x",
+      "name": "x",
+      "color": 4289773253,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "ffb-2",
+      "ref": "26",
+      "path": "tb_ffb.y",
+      "name": "y",
+      "color": 4289773253,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "ffb-3",
+      "ref": "47",
+      "path": "tb_ffb.dut.col",
+      "name": "dut.col",
+      "color": 4294961979,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "ffb-4",
+      "ref": "46",
+      "path": "tb_ffb.dut.px",
+      "name": "dut.px",
+      "color": 4294961979,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "ffb-5",
+      "ref": "59",
+      "path": "tb_ffb.dut.map_a_addr",
+      "name": "dut.map_a_addr",
+      "color": 4294961979,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "ffb-6",
+      "ref": "61",
+      "path": "tb_ffb.dut.map_a_rdata",
+      "name": "dut.map_a_rdata",
+      "color": 4294961979,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "ffb-7",
+      "ref": "60",
+      "path": "tb_ffb.dut.cs_a_addr",
+      "name": "dut.cs_a_addr",
+      "color": 4292886779,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "ffb-8",
+      "ref": "62",
+      "path": "tb_ffb.dut.cs_a_rdata",
+      "name": "dut.cs_a_rdata",
+      "color": 4292886779,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "ffb-9",
+      "ref": "69",
+      "path": "tb_ffb.dut.vis_qq",
+      "name": "dut.vis_qq",
+      "color": 4280731354,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "ffb-10",
+      "ref": "27",
+      "path": "tb_ffb.pix",
+      "name": "pix",
+      "color": 4294938880,
+      "format": "hexadecimal",
+      "height": 30.0
+    }
+  ],
+  "cursor": {
+    "primary": null,
+    "secondary": null
+  },
+  "markers": {},
+  "view": {
+    "ticksPerPixel": 553.0,
+    "panOffsetTicks": 10077645000.0,
+    "scrollOffset": 0.0
+  },
+  "panels": {
+    "signalTree": false,
+    "valueColumn": true,
+    "transactionView": false,
+    "stageView": false,
+    "statisticsStrip": false,
+    "cocotbLogPanel": false,
+    "rtlSource": false,
+    "bottomDockTab": "transactions",
+    "rightDockTab": "values",
+    "sizes": {
+      "left": 220.0,
+      "right": 150.0,
+      "bottom": 300.0
+    }
+  },
+  "signalTreeState": {
+    "expanded": [],
+    "selected": [],
+    "scroll": 0.0
+  },
+  "translateFilters": {},
+  "activeTheme": "wavecrux-dark",
+  "decoders": []
+}

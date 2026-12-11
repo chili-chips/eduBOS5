@@ -38,4 +38,12 @@ bash 2.sim/run-sim.sh            # lint, then the bench in all five modes (MODES
 
 For each mode the bench checks, at the HDMI pins: the line and frame totals, the sync widths and polarities, the visible pixels and lines, both front porches, the pixel clock against the PLL settings and the standard (1%), the frame rate (59.5 to 60.5 Hz), and the white frame of the pattern. The bench first checks the mode against its own table of the standards, and the PLL settings against the GW2AR-18 limits. `WAVES=1` writes an FST of the first 3 lines after the first V sync and of the next V sync: open it in WaveCrux.
 
+## Waves
+
+```sh
+WAVES=1 bash 2.sim/run-sim.sh   # then open 2.sim/tb_hdmi.wavecrux in WaveCrux (File > Open)
+```
+
+The view sits on the end of a line, in mode 0, the first of `MODES`. `x` counts past the last visible pixel. `blank` rises, `hsync` gives its pulse, and `tmds` carries control symbols (the syncs) instead of pixels. After the blanking, `x` is 0 and `y` one line down.
+
 [Next: HDMI lab 2: animation (game step 1) >](../LAB_2---Animation/README.md)<!-- nav -->

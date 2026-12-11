@@ -155,10 +155,12 @@ Simulation (WSL or Linux; [Verilator](https://verilator.org) 5):
 ```sh
 bash 2.sim/run-sim.sh            # lint, HDMI pin bench, frame buffer bench; output in 2.sim/output
 JHDL=1 bash 2.sim/run-sim.sh     # also the frame buffer bench in JanusHDL, --xprop merge
-WAVES=1 bash 2.sim/run-sim.sh    # also tb_ffb.fst, for WaveCrux
+WAVES=1 bash 2.sim/run-sim.sh    # also tb_ffb.fst and 2.sim/tb_ffb.wavecrux, for WaveCrux
 ```
 
 The frame buffer bench (`tb_ffb.sv`) keeps its own copy of both RAMs from the bus writes and checks every pixel of 34 frames against it, the slow way (`x / 32`, `y % 24`). It also checks black off the tiles, that the FSM writes only in the blanking, that the line moves one row per step and comes back to the top, and the bus read-back. It writes `2.sim/output/frame.ppm`: open it with any image viewer, or `convert frame.ppm frame.png`.
+
+**Waves.** `2.sim/tb_ffb.wavecrux` opens in [WaveCrux](https://wavecrux.app) (File > Open) on the first pixels of a checked frame. Follow one pixel down the rows: `x` and `y`, its tile column `col` and the pixel in the tile `px`; the map read (`map_a_addr`, `map_a_rdata`: which character); the character set read (`cs_a_addr`, `cs_a_rdata`: its colour); then `pix`, two clocks after its `x`. At x = 32 the next tile starts.
 
 Board (Gowin EDA 1.9.12, on a Windows path):
 

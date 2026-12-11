@@ -17,7 +17,9 @@
 # env:  SEED       default 1: the presses' timing, the phase between the two
 #                  clocks; Verilator also starts the registers and RAMs at
 #                  random values from it (a missing reset shows)
-#       WAVES      1: also tb_clock.fst of each run, for WaveCrux
+#       WAVES      1: also tb_clock.fst of each run, and the WaveCrux session
+#                  2.sim/tb_clock.wavecrux on the noon run
+#                  (1.labs/wavecrux-session.py; fst2vcd, fstminer on PATH)
 #       JHDL       1: also the midnight run, without the presses, in
 #                  JanusHDL (jhdl 0.31 or later), 4-state, --strict and
 #                  --xprop merge (slow: minutes)
@@ -124,6 +126,10 @@ for d in noon midnight; do
   grep -q '^PASS' "$d/sim.log" || rc=1
 done
 [ -f noon/frame.ppm ] && echo "picture: $OUT/noon/frame.ppm"
+if [ "$WAVES" = 1 ] && [ $rc = 0 ]; then
+  python3 "$REPO/1.labs/wavecrux-session.py" clock "$OUT/noon/tb_clock.fst" \
+    "$SIM/tb_clock.wavecrux" || echo "no WaveCrux session (see above)"
+fi
 
 if [ "$JHDL" = 1 ]; then
   echo "== sim: tb_clock, midnight, no presses, JanusHDL --strict --xprop merge"

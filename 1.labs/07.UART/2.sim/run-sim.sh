@@ -12,7 +12,9 @@
 # env:  SEED       default 1: the bytes, their timing and baud error;
 #                  Verilator also starts the registers at random values from
 #                  it (a missing reset shows)
-#       WAVES      1: also tb_lab_7.fst, for WaveCrux
+#       WAVES      1: also tb_lab_7.fst, and its WaveCrux session
+#                  2.sim/tb_lab_7.wavecrux (1.labs/wavecrux-session.py;
+#                  fst2vcd, fstminer on PATH)
 #       JHDL       1: also the bench in JanusHDL (jhdl 0.31 or later),
 #                  4-state, --strict and --xprop merge
 #       PICS       1: then draw the pictures of 0.doc from this run
@@ -83,6 +85,11 @@ if [ "$JHDL" = 1 ]; then
     -gTRACE=0 -gWAVES=0 "$MODELS" "${RTL[@]}" "$SIM/tb_lab_7.sv" > sim.log 2>&1 || true)
   grep -E '^(BIT_CLKS|  |\+7|PASS|FAIL|ERROR)' jhdl/sim.log || tail -5 jhdl/sim.log
   grep -q '^PASS' jhdl/sim.log || rc=1
+fi
+
+if [ "$WAVES" = 1 ] && [ $rc = 0 ]; then
+  python3 "$REPO/1.labs/wavecrux-session.py" uart "$OUT/tb_lab_7.fst" \
+    "$SIM/tb_lab_7.wavecrux" || echo "no WaveCrux session (see above)"
 fi
 
 if [ "$PICS" = 1 ] && [ $rc = 0 ]; then

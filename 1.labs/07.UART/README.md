@@ -139,12 +139,14 @@ Simulation (WSL or Linux; [Verilator](https://verilator.org) 5):
 ```sh
 bash 2.sim/run-sim.sh            # lint, then the bench; output in 2.sim/output
 JHDL=1 bash 2.sim/run-sim.sh     # also the bench in JanusHDL, --xprop merge
-WAVES=1 bash 2.sim/run-sim.sh    # also tb_lab_7.fst for WaveCrux
+WAVES=1 bash 2.sim/run-sim.sh    # also tb_lab_7.fst and 2.sim/tb_lab_7.wavecrux, for WaveCrux
 PICS=1 bash 2.sim/run-sim.sh     # also draw the pictures of 0.doc (Python 3, matplotlib)
 SEED=7 bash 2.sim/run-sim.sh     # other bytes, timing, baud errors and register start values
 ```
 
 The bench, [`tb_lab_7.sv`](2.sim/tb_lab_7.sv), plays the PC. Its sender times every bit in ns, at 115200 baud or off by a few per cent. Its checker reads `uart_tx` every clock: each bit exactly 938 clocks, no edge inside a bit, start 0, stop 1.
+
+**Waves.** `2.sim/tb_lab_7.wavecrux` opens in [WaveCrux](https://wavecrux.app) (File > Open) on the first byte of the hello line, `H` (0x48). The start bit pulls `uart_rx` low. `u_rx.sample` pulses in the middle of each bit, and `u_rx.shift` fills, the newest bit on top. After the stop bit, `rx_valid` writes the byte into the FIFO (`u_fifo.wp` steps), `tx_take` takes it at once, and `uart_tx` sends it back. The next byte, `e`, is already on its way in.
 
 | Test | What must happen |
 |---|---|

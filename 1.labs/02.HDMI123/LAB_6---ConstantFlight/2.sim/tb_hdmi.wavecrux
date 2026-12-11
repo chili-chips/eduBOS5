@@ -1,0 +1,180 @@
+{
+  "version": 4,
+  "sourceFilePath": "output/tb_hdmi.fst",
+  "signals": [
+    {
+      "kind": "signal",
+      "id": "hdmi-game-0",
+      "ref": "36",
+      "path": "tb_hdmi.dut.y",
+      "name": "y",
+      "color": 4289773253,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "hdmi-game-1",
+      "ref": "38",
+      "path": "tb_hdmi.dut.frame_done",
+      "name": "frame_done",
+      "color": 4294922834,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "hdmi-game-2",
+      "ref": "166",
+      "path": "tb_hdmi.dut.btn_sync",
+      "name": "btn_sync",
+      "color": 4282434815,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "hdmi-game-3",
+      "ref": "167",
+      "path": "tb_hdmi.dut.ball_y",
+      "name": "ball_y",
+      "color": 4294961979,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "hdmi-game-4",
+      "ref": "168",
+      "path": "tb_hdmi.dut.ball_top",
+      "name": "ball_top",
+      "color": 4294961979,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "hdmi-game-5",
+      "ref": "169",
+      "path": "tb_hdmi.dut.falling",
+      "name": "falling",
+      "color": 4294961979,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "hdmi-game-6",
+      "ref": "170",
+      "path": "tb_hdmi.dut.pipe_x",
+      "name": "pipe_x",
+      "color": 4292886779,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "hdmi-game-7",
+      "ref": "172",
+      "path": "tb_hdmi.dut.hit",
+      "name": "hit",
+      "color": 4280731354,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "hdmi-game-8",
+      "ref": "171",
+      "path": "tb_hdmi.dut.game_over",
+      "name": "game_over",
+      "color": 4280731354,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "hdmi-game-9",
+      "ref": "174",
+      "path": "tb_hdmi.dut.wing_phase",
+      "name": "wing_phase",
+      "color": 4280731354,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "hdmi-game-10",
+      "ref": "13",
+      "path": "tb_hdmi.dut.led_n",
+      "name": "led_n",
+      "color": 4294938880,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "hdmi-game-11",
+      "ref": "58",
+      "path": "tb_hdmi.dut.u_hdmi.blank",
+      "name": "u_hdmi.blank",
+      "color": 4294922834,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "hdmi-game-12",
+      "ref": "56",
+      "path": "tb_hdmi.dut.u_hdmi.hsync",
+      "name": "u_hdmi.hsync",
+      "color": 4294922834,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "hdmi-game-13",
+      "ref": "57",
+      "path": "tb_hdmi.dut.u_hdmi.vsync",
+      "name": "u_hdmi.vsync",
+      "color": 4294922834,
+      "format": "binary",
+      "height": 30.0
+    }
+  ],
+  "cursor": {
+    "primary": null,
+    "secondary": null
+  },
+  "markers": {},
+  "view": {
+    "ticksPerPixel": 267086.0,
+    "panOffsetTicks": 16182205819.0,
+    "scrollOffset": 0.0
+  },
+  "panels": {
+    "signalTree": false,
+    "valueColumn": true,
+    "transactionView": false,
+    "stageView": false,
+    "statisticsStrip": false,
+    "cocotbLogPanel": false,
+    "rtlSource": false,
+    "bottomDockTab": "transactions",
+    "rightDockTab": "values",
+    "sizes": {
+      "left": 220.0,
+      "right": 150.0,
+      "bottom": 300.0
+    }
+  },
+  "signalTreeState": {
+    "expanded": [],
+    "selected": [],
+    "scroll": 0.0
+  },
+  "translateFilters": {},
+  "activeTheme": "wavecrux-dark",
+  "decoders": []
+}

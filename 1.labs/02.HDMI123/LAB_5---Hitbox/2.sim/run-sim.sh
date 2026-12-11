@@ -5,8 +5,9 @@
 #
 # HDMI lab 5: Verilator lint of the lab, then the bench (tb_hdmi.sv): the
 # game in MODE_1280X720_RB2, S2 held: its timing at the HDMI pins.
-# WAVES=1: an FST for WaveCrux. Options: 0.hdmi-core/sim/run-hdmi-sim.sh.
+# WAVES=1: an FST and its WaveCrux session, 2.sim/tb_hdmi.wavecrux.
+# Options: 0.hdmi-core/sim/run-hdmi-sim.sh.
 
 cd "$(dirname "$0")"
-MODES=${MODES:-1} PRESS_S2=${PRESS_S2:-0} \
+MODES=${MODES:-1} PRESS_S2=${PRESS_S2:-0} SESSION=${SESSION:-hdmi-game} \
   exec bash ../../0.hdmi-core/sim/run-hdmi-sim.sh .. 1.gowin/src/top.sv

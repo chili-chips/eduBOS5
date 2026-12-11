@@ -55,11 +55,11 @@ Gowin needs the project on a Windows path (not a WSL `~` path).
 
 ```sh
 bash LAB_0---TestPattern/2.sim/run-sim.sh   # one lab: lint, then the bench
-WAVES=1 bash LAB_0---TestPattern/2.sim/run-sim.sh   # also an FST (about 110 MB), for WaveCrux
+WAVES=1 bash LAB_0---TestPattern/2.sim/run-sim.sh   # also an FST (about 110 MB) and its WaveCrux session
 bash run-all.sh                             # every lab
 ```
 
-[Verilator](https://verilator.org) 5 with `--timing`. The bench reads the HDMI pins as a monitor would: it recovers the bits, decodes the TMDS symbols and checks the line and frame timing of the mode, the sync widths and polarities, the pixel clock and the frame rate; in labs 0 and 1 also the test pattern's white frame, which catches a pixel shifted by one. Waves: open `2.sim/output/tb_hdmi.fst` in [WaveCrux](https://wavecrux.app).
+[Verilator](https://verilator.org) 5 with `--timing`. The bench reads the HDMI pins as a monitor would: it recovers the bits, decodes the TMDS symbols and checks the line and frame timing of the mode, the sync widths and polarities, the pixel clock and the frame rate; in labs 0 and 1 also the test pattern's white frame, which catches a pixel shifted by one. Waves: with `WAVES=1`, open `2.sim/tb_hdmi.wavecrux` in [WaveCrux](https://wavecrux.app) (File > Open). Labs 0 and 1 open on the end of a line, labs 2 to 7 on the end of a frame, where the game takes its step.
 
 ## Results
 
