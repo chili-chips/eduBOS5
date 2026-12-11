@@ -95,31 +95,34 @@ The SoC in depth: [`2.rtl`](2.rtl/README.md), the firmware and its drivers: [`6.
 
 The labs, in order ([`1.labs`](1.labs)):
 
-| Labs | Topic |
-|---|---|
-| [0. GPIO-LED-PushButton](1.labs/00.GPIO-LED-PushButton/README.md) | planned: LED patterns from shift registers and FSMs (moving one, moving zero, thermometer, Bang); synchronizing and debouncing the buttons |
-| [1. poor-student-RTC](1.labs/01.poor-student-RTC/README.md) | eduSOC's real-time clock: counters and carry, registers wider than the bus; an FSM reads it |
-| [2. HDMI123](1.labs/02.HDMI123/README.md) | video on HDMI: test pattern, video modes, a small game in six steps |
-| [3. fake-frame-buffer](1.labs/03.fake-frame-buffer/README.md) | a light frame buffer: 40x30 tiles, 16 characters, RAM latency; a HW FSM draws |
-| [4. wall-clock](1.labs/04.wall-clock/README.md) | planned: a big clock in mega-characters, the time from the RTC |
-| [5. debug-bringup](1.labs/05.debug-bringup/README.md) | seeing inside the running chip: fCAPZ logic analyzer and virtual I/O in eduSOC (simulated; the board part planned), bring-up order |
-| [6. CPU123](#cpu123) | the CPU, step by step (below) |
-| [7. UART](1.labs/07.UART/README.md) | planned: the serial port, one bit at a time, no clock wire |
-| [8. TetriSaraj-Bare](1.labs/08.TetriSaraj-Bare/README.md) | the TetriSaraj game on eduSOC, bare metal: a superloop, the field in screen cells, the gamepad, buttons and console, I2S beeps; simulated |
-| [9. TetriSaraj-RTOS](1.labs/09.TetriSaraj-RTOS/README.md) | planned: the same game on FreeRTOS |
-| [10. SPI_master](1.labs/10.SPI_master/README.md) | planned: SPI, to the SPI flash that holds the bitstream |
-| [11. I2C_master](1.labs/11.I2C_master/README.md) | planned: I2C, the monitor's EDID over the HDMI DDC lines |
-| [12. SDRAM](1.labs/12.SDRAM/README.md) | planned: 64 Mbit beside the FPGA: rows, banks, latency, refresh; the memory hierarchy |
-| [13. solid-storage](1.labs/13.solid-storage/README.md) | planned: data that stays with the power off: the on-board SPI flash, then files from a microSD card |
-| [14. I2S_master](1.labs/14.I2S_master/README.md) | planned: I2S audio to the on-board amplifier |
-| [15. soundbeeps](1.labs/15.soundbeeps/README.md) | planned: the oscillator (phase accumulator; sine from a table or CORDIC), waveforms, envelope, mixer: a first DSP synth |
-| [16. soundmath-minus](1.labs/16.soundmath-minus/README.md) | planned: filters, noise, ring modulation: subtractive synthesis, SID style |
-| [17. soundmath-plus](1.labs/17.soundmath-plus/README.md) | planned: additive synthesis: sounds built from sines, Fourier, drawbars |
-| [18. soundsprites](1.labs/18.soundsprites/README.md) | planned: wave tables in the SDRAM: recordings played at any pitch, a MOD player |
-| [19. soundblaster](1.labs/19.soundblaster/README.md) | planned: the Sound Blaster: OPL3 FM music plus sampled sound, checked against Nuked-OPL3, heard in simulation |
-| [20. videosprites](1.labs/20.videosprites/README.md) | planned: sprites like the C64's VIC-II, only more and bigger: any pixel, transparency, priority, collisions |
-| [21. TetriSaraj-Full](1.labs/21.TetriSaraj-Full/README.md) | planned: all of it together: the full game with tiles, sprites, FM music and effects |
-| [22. soundmind](1.labs/22.soundmind/README.md) | planned: machine learning: a small model writes new tunes in the songs' style, another gives a synth a real instrument's timbre; in software, then as a multiply-accumulate array in RTL |
+<div align="center">
+<table>
+<tr><th>#</th><th>Lab</th><th>Status</th><th>Topic</th></tr>
+<tr><td align="right">0</td><td><a href="1.labs/00.GPIO-LED-PushButton/README.md">GPIO-LED-PushButton</a></td><td>planned</td><td>LED patterns from shift registers and FSMs; synchronizing and debouncing buttons</td></tr>
+<tr><td align="right">1</td><td><a href="1.labs/01.poor-student-RTC/README.md">poor-student-RTC</a></td><td>ready</td><td>the real-time clock: counters, carry, registers wider than the bus</td></tr>
+<tr><td align="right">2</td><td><a href="1.labs/02.HDMI123/README.md">HDMI123</a></td><td>ready</td><td>video on HDMI: test pattern, video modes, a small game in six steps</td></tr>
+<tr><td align="right">3</td><td><a href="1.labs/03.fake-frame-buffer/README.md">fake-frame-buffer</a></td><td>ready</td><td>a light frame buffer: 40x30 tiles, 16 characters, RAM latency</td></tr>
+<tr><td align="right">4</td><td><a href="1.labs/04.wall-clock/README.md">wall-clock</a></td><td>planned</td><td>a big clock in mega-characters, the time from the RTC</td></tr>
+<tr><td align="right">5</td><td><a href="1.labs/05.debug-bringup/README.md">debug-bringup</a></td><td>simulated</td><td>inside the running chip: fCAPZ logic analyzer, virtual I/O, bring-up order</td></tr>
+<tr><td align="right">6</td><td><a href="#cpu123">CPU123</a></td><td>ready</td><td>the CPU, step by step (below)</td></tr>
+<tr><td align="right">7</td><td><a href="1.labs/07.UART/README.md">UART</a></td><td>planned</td><td>the serial port, one bit at a time, no clock wire</td></tr>
+<tr><td align="right">8</td><td><a href="1.labs/08.TetriSaraj-Bare/README.md">TetriSaraj-Bare</a></td><td>simulated</td><td>the game on bare metal: superloop, screen cells, gamepad, I2S beeps</td></tr>
+<tr><td align="right">9</td><td><a href="1.labs/09.TetriSaraj-RTOS/README.md">TetriSaraj-RTOS</a></td><td>planned</td><td>the same game on FreeRTOS</td></tr>
+<tr><td align="right">10</td><td><a href="1.labs/10.SPI_master/README.md">SPI_master</a></td><td>planned</td><td>SPI, to the flash that holds the bitstream</td></tr>
+<tr><td align="right">11</td><td><a href="1.labs/11.I2C_master/README.md">I2C_master</a></td><td>planned</td><td>I2C: the monitor's EDID over the HDMI DDC lines</td></tr>
+<tr><td align="right">12</td><td><a href="1.labs/12.SDRAM/README.md">SDRAM</a></td><td>planned</td><td>64 Mbit SDRAM: rows, banks, latency, refresh; the memory hierarchy</td></tr>
+<tr><td align="right">13</td><td><a href="1.labs/13.solid-storage/README.md">solid-storage</a></td><td>planned</td><td>the on-board SPI flash, then files from a microSD card</td></tr>
+<tr><td align="right">14</td><td><a href="1.labs/14.I2S_master/README.md">I2S_master</a></td><td>planned</td><td>I2S audio to the on-board amplifier</td></tr>
+<tr><td align="right">15</td><td><a href="1.labs/15.soundbeeps/README.md">soundbeeps</a></td><td>planned</td><td>oscillator, waveforms, envelope, mixer: a first DSP synth</td></tr>
+<tr><td align="right">16</td><td><a href="1.labs/16.soundmath-minus/README.md">soundmath-minus</a></td><td>planned</td><td>filters, noise, ring modulation: subtractive synthesis, SID style</td></tr>
+<tr><td align="right">17</td><td><a href="1.labs/17.soundmath-plus/README.md">soundmath-plus</a></td><td>planned</td><td>additive synthesis: sounds built from sines, drawbars</td></tr>
+<tr><td align="right">18</td><td><a href="1.labs/18.soundsprites/README.md">soundsprites</a></td><td>planned</td><td>wave tables in SDRAM: recordings at any pitch, a MOD player</td></tr>
+<tr><td align="right">19</td><td><a href="1.labs/19.soundblaster/README.md">soundblaster</a></td><td>planned</td><td>OPL3 FM music plus sampled sound, checked against Nuked-OPL3</td></tr>
+<tr><td align="right">20</td><td><a href="1.labs/20.videosprites/README.md">videosprites</a></td><td>planned</td><td>sprites like the C64's VIC-II, only more and bigger</td></tr>
+<tr><td align="right">21</td><td><a href="1.labs/21.TetriSaraj-Full/README.md">TetriSaraj-Full</a></td><td>planned</td><td>all of it together: tiles, sprites, FM music and effects</td></tr>
+<tr><td align="right">22</td><td><a href="1.labs/22.soundmind/README.md">soundmind</a></td><td>planned</td><td>machine learning: new tunes in the songs' style, real-instrument timbres; then a MAC array in RTL</td></tr>
+</table>
+</div>
 
 **One soundtrack, richer lab by lab.** TetriSaraj plays three sevdalinkas, traditional love songs of Bosnia and Herzegovina, from Franjo Kuhač's 1878 collection. In [lab 8](1.labs/08.TetriSaraj-Bare/README.md#the-sound) they are as simple as sound gets: the CPU computes every sample, one square wave with a decaying pluck ([listen](1.labs/08.TetriSaraj-Bare/TetriSaraj-song-3-ja-posetah-sefteli-sokakom.wav)). Each sound lab after it plays the same three songs, with its new technique in hardware: oscillators and envelopes (15), filters (16), sums of sines (17), wave tables (18), FM (19), all together in the full game (21), and at last tunes and timbres learned by a small neural network (22). Play one song lab after lab and hear the sound grow.
 
