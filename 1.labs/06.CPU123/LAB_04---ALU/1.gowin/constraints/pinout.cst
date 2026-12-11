@@ -1,39 +1,30 @@
-# SPDX-FileCopyrightText: 2026 Chili.CHIPS
-#
-# SPDX-License-Identifier: BSD-3-Clause
+// SPDX-FileCopyrightText: 2026 Chili.CHIPS
+//
+// SPDX-License-Identifier: BSD-3-Clause
 
-#=======================================
-# Physical Constraints file / Pinout
-#=======================================
+//==========================================================================
+// CPU123 lab 4: pins on the Sipeed Tang Nano 20K (GW2AR-LV18QN88C8/I7), as
+// eduSOC's (6.build/eduSOC.cst)
+//==========================================================================
 
-#___Inputs
-IO_LOC  "clk_27"   52;
-IO_PORT "clk_27"   PULL_MODE=UP  IO_TYPE=LVCMOS33;
+// 27 MHz oscillator
+IO_LOC  "clk_27" 4;
+IO_PORT "clk_27" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
 
-IO_LOC  "arst_n"   4;
-IO_PORT "arst_n"   PULL_MODE=UP;
+// button S1, the reset: high while pressed
+IO_LOC  "rst_btn" 88;
+IO_PORT "rst_btn" IO_TYPE=LVCMOS33 PULL_MODE=DOWN;
 
-#IO_LOC  "butnS2_n" 3;
-#IO_PORT "butnS2_n" PULL_MODE=UP;
-
-
-#___Outputs
-IO_LOC  "led_n[1]" 10;
-IO_PORT "led_n[1]" PULL_MODE=UP DRIVE=8;
-
-IO_LOC  "led_n[2]" 11;
-IO_PORT "led_n[2]" PULL_MODE=UP DRIVE=8;
-
-IO_LOC  "led_n[3]" 13;
-IO_PORT "led_n[3]" PULL_MODE=UP DRIVE=8;
-
-IO_LOC  "led_n[4]" 14;
-IO_PORT "led_n[4]" PULL_MODE=UP DRIVE=8;
-
-IO_LOC  "led_n[5]" 15;
-IO_PORT "led_n[5]" PULL_MODE=UP DRIVE=8;
-
-IO_LOC  "led_n[6]" 16;
-IO_PORT "led_n[6]" PULL_MODE=UP DRIVE=8;
-
-#___End-of-File
+// LED0..LED5: low lights
+IO_LOC  "led_n[0]" 15;
+IO_PORT "led_n[0]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+IO_LOC  "led_n[1]" 16;
+IO_PORT "led_n[1]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+IO_LOC  "led_n[2]" 17;
+IO_PORT "led_n[2]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+IO_LOC  "led_n[3]" 18;
+IO_PORT "led_n[3]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+IO_LOC  "led_n[4]" 19;
+IO_PORT "led_n[4]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+IO_LOC  "led_n[5]" 20;
+IO_PORT "led_n[5]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
