@@ -80,7 +80,7 @@ Behavioural models at the pins. The bench reads their counters and queues by hie
 | Model | What | Ports, parameters | The bench reads or sets |
 |---|---|---|---|
 | [`sdram_model.sv`](sdram_model.sv) | SDR SDRAM, 8 MB x 32: ACTIVATE, READ, WRITE, DQM, CAS latency; timing not checked | `clk cke cs_n ras_n cas_n we_n ba addr dqm dq`; `CL` | `mem[]` |
-| [`spi_flash_model.sv`](spi_flash_model.sv) | SPI NOR flash, mode 0: JEDEC ID, read, write enable, status, 4 KB erase, page program | `sck cs_n mosi miso`; `PROTECT_END BUSY_US` | `mem[]`, `bad_writes` (below `PROTECT_END`), `erases`, `programs` |
+| [`spi_flash_model.sv`](spi_flash_model.sv) | SPI NOR flash, mode 0: JEDEC ID, read, write enable, status, 4 KB erase, page program | `sck cs_n mosi miso`; `JEDEC_ID SIZE PROTECT_END PRELOAD T_PP_US T_SE_US` | `mem[]`, `bad_writes` (below `PROTECT_END`), `errors` (a command while busy, not mode 0, a byte cut short), `erases`, `programs` |
 | [`sd_card_model.sv`](sd_card_model.sv) | microSD (SDHC), SPI mode and the 4-bit SD bus, CRCs checked; a tiny FAT16 or FAT32 volume | `clk cmd dat[3:0]` (SPI mode: CS `dat[3]`, MOSI `cmd`, MISO `dat[0]`); `FAT32 DATA_SIZE` | `bad_cmds`, `blocks_read` |
 | [`edid_model.sv`](edid_model.sv) | a monitor's EDID: I2C EEPROM at 0x50; checks the master's I2C timing (100 or 400 kHz) | `scl sda en`; `ADDR KHZ` | `mem[]` (fill it), `n_reads`, `bad_timing`, `first_bad` |
 | [`ws2812_rx.sv`](ws2812_rx.sv) | a WS2812 LED's input: pulse widths to colours, a latch on 50 us low | `din en` | `rgb[$]` (0xRRGGBB), `bad_bits`, `first_bad` |

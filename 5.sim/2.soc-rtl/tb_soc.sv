@@ -595,9 +595,10 @@ module tb_soc #(
     check_says({"bytes at 0x000000:", b0});
     check_says("erase at 0x000000: refused");
     check_says("erase, program, read back: pass");
-    check(u_flash.bad_writes == 0 && u_flash.erases == 1 && u_flash.programs == 1,
-          $sformatf("flash: %0d erase, %0d program, %0d below the bitstream's end",
-                    u_flash.erases, u_flash.programs, u_flash.bad_writes));
+    check(u_flash.bad_writes == 0 && u_flash.errors == 0 && u_flash.erases == 1
+          && u_flash.programs == 1,
+          $sformatf("flash: %0d erase, %0d program, %0d below the bitstream's end, %0d bus errors",
+                    u_flash.erases, u_flash.programs, u_flash.bad_writes, u_flash.errors));
   endtask
 
   //--------------------------------------------------------
