@@ -9,8 +9,8 @@
 #
 # env:  SEED       Verilator starts the registers at random values from it
 #                  (a missing reset shows); default 1
-#       WAVES      1: also tb_lab_1.fst and a WaveCrux session for it,
-#                  tb_lab_1.wavecrux
+#       WAVES      1: also 2.sim/tb_lab_1.fst (not in git) and its WaveCrux session,
+#                  2.sim/tb_lab_1.wavecrux (in git: open it in WaveCrux)
 #       JHDL       1: also the bench in JanusHDL (jhdl), 4-state, --xprop merge
 #       VERILATOR  default verilator
 # Output in 2.sim/output; exit 0 only when all pass.
@@ -73,7 +73,8 @@ obj_dir/Vtb +verilator+rand+reset+2 +verilator+seed+"$SEED" 2>&1 | tee sim.log
 grep -q '^PASS' sim.log || rc=1
 
 if [ "$WAVES" = 1 ] && [ $rc = 0 ]; then
-  python3 "$REPO/5.sim/5.wavecrux/wavecrux-session-lab.py" $TB.fst $TB.wavecrux --view-us 20 \
+  cp $TB.fst "$SIM/$TB.fst"  # beside its session, as the session names it
+  python3 "$REPO/5.sim/5.wavecrux/wavecrux-session-lab.py" "$SIM/$TB.fst" "$SIM/$TB.wavecrux" --view-us 12 \
     $TB.clk_27:binary $TB.rst_btn:binary $TB.mode_btn:binary $TB.dut.srst:binary \
     $TB.dut.cnt:hexadecimal $TB.dut.strobe:binary $TB.dut.leds:binary $TB.led_n:binary
 fi

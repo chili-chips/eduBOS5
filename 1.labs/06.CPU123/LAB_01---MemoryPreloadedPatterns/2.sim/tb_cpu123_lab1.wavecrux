@@ -1,0 +1,120 @@
+{
+  "version": 4,
+  "sourceFilePath": "tb_cpu123_lab1.fst",
+  "signals": [
+    {
+      "kind": "signal",
+      "id": "lab-0",
+      "ref": "4",
+      "path": "tb_cpu123_lab1.clk_27",
+      "name": "clk_27",
+      "color": 4283215696,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-1",
+      "ref": "7",
+      "path": "tb_cpu123_lab1.dut.clk_pll",
+      "name": "clk_pll",
+      "color": 4280731354,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-2",
+      "ref": "8",
+      "path": "tb_cpu123_lab1.dut.clk",
+      "name": "clk",
+      "color": 4294962776,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-3",
+      "ref": "23",
+      "path": "tb_cpu123_lab1.dut.srst",
+      "name": "srst",
+      "color": 4293673082,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-4",
+      "ref": "24",
+      "path": "tb_cpu123_lab1.dut.cnt",
+      "name": "cnt",
+      "color": 4294944550,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-5",
+      "ref": "25",
+      "path": "tb_cpu123_lab1.dut.rom_addr",
+      "name": "rom_addr",
+      "color": 4293848814,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-6",
+      "ref": "26",
+      "path": "tb_cpu123_lab1.dut.pattern",
+      "name": "pattern",
+      "color": 4283417591,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-7",
+      "ref": "6",
+      "path": "tb_cpu123_lab1.led_n",
+      "name": "led_n",
+      "color": 4283215696,
+      "format": "binary",
+      "height": 30.0
+    }
+  ],
+  "cursor": {
+    "primary": null,
+    "secondary": null
+  },
+  "markers": {},
+  "view": {
+    "ticksPerPixel": 153846153.0,
+    "panOffsetTicks": 0.0,
+    "scrollOffset": 0.0
+  },
+  "panels": {
+    "signalTree": false,
+    "valueColumn": true,
+    "transactionView": false,
+    "stageView": false,
+    "statisticsStrip": false,
+    "cocotbLogPanel": false,
+    "rtlSource": false,
+    "bottomDockTab": "transactions",
+    "rightDockTab": "values",
+    "sizes": {
+      "left": 166.4,
+      "right": 150.0,
+      "bottom": 300.0
+    }
+  },
+  "signalTreeState": {
+    "expanded": [],
+    "selected": [],
+    "scroll": 0.0
+  },
+  "translateFilters": {},
+  "activeTheme": "wavecrux-dark",
+  "decoders": []
+}

@@ -1,4 +1,4 @@
-[Back to **eduBOS5**](../../../README.md)
+[< Prev: CPU123 lab 1: memory with preloaded patterns](../LAB_01---MemoryPreloadedPatterns/README.md) · [Back to **eduBOS5**](../../../README.md)<!-- nav -->
 
 # CPU123 lab 2: the instruction decoder
 
@@ -78,7 +78,7 @@ Simulation (WSL; [Verilator](https://verilator.org) 5):
 ```sh
 bash 2.sim/run-sim.sh            # lint, then the bench; output in 2.sim/output
 JHDL=1 bash 2.sim/run-sim.sh     # also the bench in JanusHDL, --xprop merge
-WAVES=1 bash 2.sim/run-sim.sh    # also tb_cpu123_lab2.fst and a WaveCrux session for it
+WAVES=1 bash 2.sim/run-sim.sh    # also 2.sim/tb_cpu123_lab2.fst, for its WaveCrux session 2.sim/tb_cpu123_lab2.wavecrux
 PICS=1 bash 2.sim/run-sim.sh     # also draw 0.doc/lab2-wave.png (Python 3, matplotlib)
 ```
 
@@ -88,7 +88,9 @@ The bench, [`tb_cpu123_lab2.sv`](2.sim/tb_cpu123_lab2.sv), runs the ROM 3 times.
   <img alt="Timing diagram from the bench, clocks 1 to 10, a step every clock. pc counts 0, 4, 8, up to 0x20. instr shows nop, add x1,x0,x0, then addi x1,x1,1 four times, lw x2,0(x1), sw x2,0(x1), ebreak. Below, the decode bits: ALUREG is 1 for nop and add; ALUIMM for the four addi; LOAD for lw; STORE for sw; SYSTEM for ebreak. imm_iload is 1 for the addi, 0 for lw; imm_store is 2 for sw" width="100%" src="0.doc/lab2-wave.png">
 </div>
 
-**WaveCrux:** open `2.sim/output/tb_cpu123_lab2.wavecrux` (*File > Open*). Its RISC-V decoder (*View > Toggle Transactions Panel*) lists each instruction in assembly.
+**WaveCrux:** open `2.sim/tb_cpu123_lab2.wavecrux` (*File > Open*) after a `WAVES=1` run. Its RISC-V decoder (*View > Toggle Transactions Panel*) lists each instruction in assembly.
+
+<!-- wave snapshot: 0.doc/tb_cpu123_lab2-wavecrux.png -->
 
 Board (Gowin EDA 1.9.12, on a Windows path):
 
@@ -126,6 +128,8 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.36.0, Gowin EDA 1.9.12.04, 2026-1
 - [The RISC-V Instruction Set Manual, Volume I](https://docs.riscv.org/reference/isa/unpriv/rv32.html): chapter "RV32I Base Integer Instruction Set", the formats and their immediates.
 - [RISC-V Green Card](https://inst.eecs.berkeley.edu/~cs61c/fa17/img/riscvcard.pdf): every instruction and its encoding on one page.
 - [One-hot](https://en.wikipedia.org/wiki/One-hot): the encoding of `instr_decode`.
+
+[Next: CPU123 lab 3: register file and pipeline >](../LAB_03---RegBank&Pipeline/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

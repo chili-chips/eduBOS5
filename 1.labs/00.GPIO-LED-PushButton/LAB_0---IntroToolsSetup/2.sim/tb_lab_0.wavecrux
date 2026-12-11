@@ -1,0 +1,120 @@
+{
+  "version": 4,
+  "sourceFilePath": "tb_lab_0.fst",
+  "signals": [
+    {
+      "kind": "signal",
+      "id": "lab-0",
+      "ref": "4",
+      "path": "tb_lab_0.clk_27",
+      "name": "clk_27",
+      "color": 4283215696,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-1",
+      "ref": "5",
+      "path": "tb_lab_0.rst_btn",
+      "name": "rst_btn",
+      "color": 4280731354,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-2",
+      "ref": "6",
+      "path": "tb_lab_0.mode_btn",
+      "name": "mode_btn",
+      "color": 4294962776,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-3",
+      "ref": "9",
+      "path": "tb_lab_0.dut.srst",
+      "name": "srst",
+      "color": 4293673082,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-4",
+      "ref": "11",
+      "path": "tb_lab_0.dut.cnt",
+      "name": "cnt",
+      "color": 4294944550,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-5",
+      "ref": "12",
+      "path": "tb_lab_0.dut.strobe",
+      "name": "strobe",
+      "color": 4293848814,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-6",
+      "ref": "13",
+      "path": "tb_lab_0.dut.leds",
+      "name": "leds",
+      "color": 4283417591,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-7",
+      "ref": "7",
+      "path": "tb_lab_0.led_n",
+      "name": "led_n",
+      "color": 4283215696,
+      "format": "binary",
+      "height": 30.0
+    }
+  ],
+  "cursor": {
+    "primary": null,
+    "secondary": null
+  },
+  "markers": {},
+  "view": {
+    "ticksPerPixel": 92307.0,
+    "panOffsetTicks": 0.0,
+    "scrollOffset": 0.0
+  },
+  "panels": {
+    "signalTree": false,
+    "valueColumn": true,
+    "transactionView": false,
+    "stageView": false,
+    "statisticsStrip": false,
+    "cocotbLogPanel": false,
+    "rtlSource": false,
+    "bottomDockTab": "transactions",
+    "rightDockTab": "values",
+    "sizes": {
+      "left": 166.4,
+      "right": 150.0,
+      "bottom": 300.0
+    }
+  },
+  "signalTreeState": {
+    "expanded": [],
+    "selected": [],
+    "scroll": 0.0
+  },
+  "translateFilters": {},
+  "activeTheme": "wavecrux-dark",
+  "decoders": []
+}

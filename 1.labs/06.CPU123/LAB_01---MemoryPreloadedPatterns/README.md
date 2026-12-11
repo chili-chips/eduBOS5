@@ -1,4 +1,4 @@
-[Back to **eduBOS5**](../../../README.md)
+[< Prev: 5. Debug and bring-up](../../05.debug-bringup/README.md) · [Back to **eduBOS5**](../../../README.md)<!-- nav -->
 
 # CPU123 lab 1: memory with preloaded patterns
 
@@ -81,7 +81,7 @@ Simulation (WSL; [Verilator](https://verilator.org) 5):
 ```sh
 bash 2.sim/run-sim.sh            # lint, then the bench; output in 2.sim/output
 JHDL=1 bash 2.sim/run-sim.sh     # also the bench in JanusHDL, --xprop merge
-WAVES=1 bash 2.sim/run-sim.sh    # also tb_cpu123_lab1.fst and a WaveCrux session for it
+WAVES=1 bash 2.sim/run-sim.sh    # also 2.sim/tb_cpu123_lab1.fst, for its WaveCrux session 2.sim/tb_cpu123_lab1.wavecrux
 PICS=1 bash 2.sim/run-sim.sh     # also draw 0.doc/lab1-wave.png (Python 3, matplotlib)
 ```
 
@@ -91,7 +91,9 @@ Gowin does not publish the models of its IP, so the bench uses its own: [`bfm/Go
   <img alt="Timing diagram from the bench, clocks 3 to 18. srst is high until clock 6, then low. cnt counts 0, 1, 2 and up; rom_addr, its top bits, is 0, 0, 1, 1, 2, 2. pattern follows a clock after the address: 27, 4, 25, 28, 1, 59. leds show the same patterns as bits a clock later: 011011, 000100, 011001, 011100, 000001, 111011" width="100%" src="0.doc/lab1-wave.png">
 </div>
 
-**WaveCrux:** open `2.sim/output/tb_cpu123_lab1.wavecrux` (*File > Open*): the three clocks, the counter, the ROM and the LEDs.
+**WaveCrux:** open `2.sim/tb_cpu123_lab1.wavecrux` (*File > Open*) after a `WAVES=1` run: the three clocks, the counter, the ROM and the LEDs.
+
+<!-- wave snapshot: 0.doc/tb_cpu123_lab1-wavecrux.png -->
 
 Board (Gowin EDA 1.9.12, on a Windows path):
 
@@ -127,6 +129,8 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.36.0, Gowin EDA 1.9.12.04, 2026-1
 - [Phase-locked loop](https://en.wikipedia.org/wiki/Phase-locked_loop).
 - [Read-only memory](https://en.wikipedia.org/wiki/Read-only_memory): mask ROM to flash.
 - [Gowin clock user guide, UG286](https://www.gowinsemi.com/en/support/database/): rPLL and CLKDIV on Gowin FPGAs (free login for the PDF).
+
+[Next: CPU123 lab 2: the instruction decoder >](../LAB_02---InstructionDecoder/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

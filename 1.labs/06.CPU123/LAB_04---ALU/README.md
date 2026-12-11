@@ -1,4 +1,4 @@
-[Back to **eduBOS5**](../../../README.md)
+[< Prev: CPU123 lab 3: register file and pipeline](../LAB_03---RegBank&Pipeline/README.md) · [Back to **eduBOS5**](../../../README.md)<!-- nav -->
 
 # CPU123 lab 4: the ALU
 
@@ -90,7 +90,7 @@ Simulation (WSL; [Verilator](https://verilator.org) 5; the assembler is optional
 ```sh
 bash 2.sim/run-sim.sh            # ROM.sv vs prog.S, lint, then the bench; output in 2.sim/output
 JHDL=1 bash 2.sim/run-sim.sh     # also the bench in JanusHDL, --xprop merge
-WAVES=1 bash 2.sim/run-sim.sh    # also tb_cpu123_lab4.fst and a WaveCrux session for it
+WAVES=1 bash 2.sim/run-sim.sh    # also 2.sim/tb_cpu123_lab4.fst, for its WaveCrux session 2.sim/tb_cpu123_lab4.wavecrux
 PICS=1 bash 2.sim/run-sim.sh     # also draw 0.doc/lab4-wave.png (Python 3, matplotlib)
 SEED=7 bash 2.sim/run-sim.sh     # other start values for the registers
 ```
@@ -103,7 +103,9 @@ The bench, [`tb_cpu123_lab4.sv`](2.sim/tb_cpu123_lab4.sv), checks 300 instructio
 
 rs2 shows a random value for an `addi`: its bits 24 to 20 are part of the immediate, so the register it reads is meaningless, and x1 is not yet written. The ALU ignores it.
 
-**WaveCrux:** open `2.sim/output/tb_cpu123_lab4.wavecrux` (*File > Open*); its RISC-V decoder lists the executed instructions.
+**WaveCrux:** open `2.sim/tb_cpu123_lab4.wavecrux` (*File > Open*) after a `WAVES=1` run; its RISC-V decoder lists the executed instructions.
+
+<!-- wave snapshot: 0.doc/tb_cpu123_lab4-wavecrux.png -->
 
 Board (Gowin EDA 1.9.12, on a Windows path):
 
@@ -142,6 +144,8 @@ The ALU is why the clock is 54 MHz, not eduSOC's 108: one step reads a register,
 - [Arithmetic logic unit](https://en.wikipedia.org/wiki/Arithmetic_logic_unit).
 - [Two's complement](https://en.wikipedia.org/wiki/Two%27s_complement): one adder for signed and unsigned.
 - [The RISC-V Instruction Set Manual, Volume I](https://docs.riscv.org/reference/isa/unpriv/rv32.html): "Integer Computational Instructions".
+
+[Next: CPU123 lab 5: jumps and branches >](../LAB_05---JUMP&BRANCH/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

@@ -9,13 +9,14 @@
 # number, so each FST gets its own session; keep the two side by side.
 #
 #   wavecrux-session-lab.py FST SESSION [--riscv CLK,INSN,VALID,PC]
-#                           [--view-us US] ROW ...
+#                           [--view-us US] [--from-us US] ROW ...
 #
 # ROW is a full signal path with an optional format: tb.dut.pc:hexadecimal
 # (binary, hexadecimal, unsignedDecimal, signedDecimal; default
 # hexadecimal). --riscv: the decoder's clock, 32-bit instruction, valid and
 # PC signals (RV32I). --view-us: the microseconds the view shows (default
-# 1). Needs fst2vcd (GTKWave or the OSS CAD Suite) on PATH. Standard
+# 1); --from-us: where it starts (default 0). The session names the FST
+# without a folder: keep the two side by side. Needs fst2vcd (GTKWave or the OSS CAD Suite) on PATH. Standard
 # library only.
 
 import argparse
@@ -40,6 +41,7 @@ def main():
     ap.add_argument('session')
     ap.add_argument('--riscv', default='')
     ap.add_argument('--view-us', type=float, default=1.0)
+    ap.add_argument('--from-us', type=float, default=0.0)
     ap.add_argument('rows', nargs='+')
     a = ap.parse_args()
 
@@ -63,7 +65,7 @@ def main():
                     for i, (p, f) in enumerate(rows)],
         'cursor': {'primary': None, 'secondary': None},
         'markers': {},
-        'view': {'ticksPerPixel': float(int(us * a.view_us) // 1300), 'panOffsetTicks': 0.0,
+        'view': {'ticksPerPixel': float(int(us * a.view_us) // 1300), 'panOffsetTicks': float(int(us * a.from_us)),
                  'scrollOffset': 0.0},
         'panels': {'signalTree': False, 'valueColumn': True, 'transactionView': bool(a.riscv),
                    'stageView': False, 'statisticsStrip': False, 'cocotbLogPanel': False,

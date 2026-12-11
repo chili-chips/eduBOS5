@@ -1,0 +1,201 @@
+{
+  "version": 4,
+  "sourceFilePath": "tb_cpu123_lab2.fst",
+  "signals": [
+    {
+      "kind": "signal",
+      "id": "lab-0",
+      "ref": "7",
+      "path": "tb_cpu123_lab2.dut.clk",
+      "name": "clk",
+      "color": 4283215696,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-1",
+      "ref": "28",
+      "path": "tb_cpu123_lab2.dut.step",
+      "name": "step",
+      "color": 4280731354,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-2",
+      "ref": "73",
+      "path": "tb_cpu123_lab2.wave_pc",
+      "name": "wave_pc",
+      "color": 4294962776,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-3",
+      "ref": "74",
+      "path": "tb_cpu123_lab2.wave_insn",
+      "name": "wave_insn",
+      "color": 4293673082,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-4",
+      "ref": "48",
+      "path": "tb_cpu123_lab2.dut.instr_decode.ALUREG",
+      "name": "ALUREG",
+      "color": 4294944550,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-5",
+      "ref": "49",
+      "path": "tb_cpu123_lab2.dut.instr_decode.ALUIMM",
+      "name": "ALUIMM",
+      "color": 4293848814,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-6",
+      "ref": "55",
+      "path": "tb_cpu123_lab2.dut.instr_decode.LOAD",
+      "name": "LOAD",
+      "color": 4283417591,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-7",
+      "ref": "56",
+      "path": "tb_cpu123_lab2.dut.instr_decode.STORE",
+      "name": "STORE",
+      "color": 4283215696,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-8",
+      "ref": "57",
+      "path": "tb_cpu123_lab2.dut.instr_decode.SYSTEM",
+      "name": "SYSTEM",
+      "color": 4280731354,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-9",
+      "ref": "58",
+      "path": "tb_cpu123_lab2.dut.imm_iload",
+      "name": "imm_iload",
+      "color": 4294962776,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-10",
+      "ref": "60",
+      "path": "tb_cpu123_lab2.dut.imm_store",
+      "name": "imm_store",
+      "color": 4293673082,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-11",
+      "ref": "61",
+      "path": "tb_cpu123_lab2.dut.imm_brnch",
+      "name": "imm_brnch",
+      "color": 4294944550,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-12",
+      "ref": "62",
+      "path": "tb_cpu123_lab2.dut.imm_jump",
+      "name": "imm_jump",
+      "color": 4293848814,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-13",
+      "ref": "6",
+      "path": "tb_cpu123_lab2.led_n",
+      "name": "led_n",
+      "color": 4283417591,
+      "format": "binary",
+      "height": 30.0
+    }
+  ],
+  "cursor": {
+    "primary": null,
+    "secondary": null
+  },
+  "markers": {},
+  "view": {
+    "ticksPerPixel": 7692.0,
+    "panOffsetTicks": 0.0,
+    "scrollOffset": 0.0
+  },
+  "panels": {
+    "signalTree": false,
+    "valueColumn": true,
+    "transactionView": true,
+    "stageView": false,
+    "statisticsStrip": false,
+    "cocotbLogPanel": false,
+    "rtlSource": false,
+    "bottomDockTab": "transactions",
+    "rightDockTab": "values",
+    "sizes": {
+      "left": 166.4,
+      "right": 150.0,
+      "bottom": 300.0
+    }
+  },
+  "signalTreeState": {
+    "expanded": [],
+    "selected": [],
+    "scroll": 0.0
+  },
+  "translateFilters": {},
+  "activeTheme": "wavecrux-dark",
+  "decoders": [
+    {
+      "decoderId": "riscv",
+      "instanceNumber": 1,
+      "config": {
+        "bindings": {
+          "clk": "7",
+          "instruction": "74",
+          "valid": "28",
+          "pc": "73"
+        },
+        "parameters": {
+          "xlen": "32",
+          "ext_m": false,
+          "ext_a": false,
+          "ext_f": false,
+          "ext_d": false,
+          "ext_c": false
+        }
+      }
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-[Back to **eduBOS5**](../../../README.md)
+[< Prev: CPU123 lab 2: the instruction decoder](../LAB_02---InstructionDecoder/README.md) · [Back to **eduBOS5**](../../../README.md)<!-- nav -->
 
 # CPU123 lab 3: register file and pipeline
 
@@ -77,7 +77,7 @@ Simulation (WSL; [Verilator](https://verilator.org) 5):
 ```sh
 bash 2.sim/run-sim.sh            # lint, then the bench; output in 2.sim/output
 JHDL=1 bash 2.sim/run-sim.sh     # also the bench in JanusHDL, --xprop merge
-WAVES=1 bash 2.sim/run-sim.sh    # also tb_cpu123_lab3.fst and a WaveCrux session for it
+WAVES=1 bash 2.sim/run-sim.sh    # also 2.sim/tb_cpu123_lab3.fst, for its WaveCrux session 2.sim/tb_cpu123_lab3.wavecrux
 PICS=1 bash 2.sim/run-sim.sh     # also draw 0.doc/lab3-wave.png (Python 3, matplotlib)
 ```
 
@@ -87,7 +87,9 @@ The bench, [`tb_cpu123_lab3.sv`](2.sim/tb_cpu123_lab3.sv), runs the ROM 3 times.
   <img alt="Timing diagram from the bench, clocks 1 to 15, a step every clock. state cycles FETCH_INSTR, FETCH_REGS, EXECUTE. pc stays 0 for three clocks, then 4, 8, 0xc, 0x10. instr: nop, add x1,x0,x0, then addi x1,x1,1. rs1 and rs2 hold random start values until the first FETCH_REGS, then 0. rf_we is 1 in each EXECUTE. rd is 1" width="100%" src="0.doc/lab3-wave.png">
 </div>
 
-**WaveCrux:** open `2.sim/output/tb_cpu123_lab3.wavecrux` (*File > Open*); its RISC-V decoder lists the executed instructions.
+**WaveCrux:** open `2.sim/tb_cpu123_lab3.wavecrux` (*File > Open*) after a `WAVES=1` run; its RISC-V decoder lists the executed instructions.
+
+<!-- wave snapshot: 0.doc/tb_cpu123_lab3-wavecrux.png -->
 
 Board (Gowin EDA 1.9.12, on a Windows path):
 
@@ -123,6 +125,8 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.36.0, Gowin EDA 1.9.12.04, 2026-1
 - [Processor register](https://en.wikipedia.org/wiki/Processor_register) and [register file](https://en.wikipedia.org/wiki/Register_file).
 - [Instruction pipelining](https://en.wikipedia.org/wiki/Instruction_pipelining): the step from multi-cycle to overlapped.
 - [The RISC-V Instruction Set Manual, Volume I](https://docs.riscv.org/reference/isa/unpriv/rv32.html): "Programmers' Model for Base Integer ISA", x0 and the 31 others.
+
+[Next: CPU123 lab 4: the ALU >](../LAB_04---ALU/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

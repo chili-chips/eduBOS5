@@ -1,4 +1,4 @@
-[Back to **eduBOS5**](../../../README.md)
+[< Prev: CPU123 lab 4: the ALU](../LAB_04---ALU/README.md) · [Back to **eduBOS5**](../../../README.md)<!-- nav -->
 
 # CPU123 lab 5: jumps and branches
 
@@ -82,7 +82,7 @@ Simulation (WSL; [Verilator](https://verilator.org) 5; the assembler is optional
 ```sh
 bash 2.sim/run-sim.sh            # ROM.sv vs prog.S, lint, then the bench; output in 2.sim/output
 JHDL=1 bash 2.sim/run-sim.sh     # also the bench in JanusHDL, --xprop merge
-WAVES=1 bash 2.sim/run-sim.sh    # also tb_cpu123_lab5.fst and a WaveCrux session for it
+WAVES=1 bash 2.sim/run-sim.sh    # also 2.sim/tb_cpu123_lab5.fst, for its WaveCrux session 2.sim/tb_cpu123_lab5.wavecrux
 PICS=1 bash 2.sim/run-sim.sh     # also draw 0.doc/lab5-wave.png (Python 3, matplotlib)
 SEED=7 bash 2.sim/run-sim.sh     # other start values for the registers
 ```
@@ -93,7 +93,9 @@ The bench, [`tb_cpu123_lab5.sv`](2.sim/tb_cpu123_lab5.sv), checks 200 instructio
   <img alt="Timing diagram from the bench, clocks 7 to 24, three steps an instruction. pc: 4, 8, 0x14, 0x18, 0xc, 0x10. instr: addi x1,x0,1; addi x2,x0,1; jal x3,label1; addi x7,x3,-2; jalr x4,2(x7); addi x5,x0,1; beq x1,x2,label2. At the jal, rf_wdat is 0xc, the return address, and next_pc is 0x14. The addi gives x7 = 0xa. At the jalr, rs1 is 0xa, rf_wdat is 0x1c and next_pc is 0xc. At the beq, takebranch goes to 1 and next_pc is 0x1c" width="100%" src="0.doc/lab5-wave.png">
 </div>
 
-**WaveCrux:** open `2.sim/output/tb_cpu123_lab5.wavecrux` (*File > Open*); its RISC-V decoder lists the executed instructions, jumps included.
+**WaveCrux:** open `2.sim/tb_cpu123_lab5.wavecrux` (*File > Open*) after a `WAVES=1` run; its RISC-V decoder lists the executed instructions, jumps included.
+
+<!-- wave snapshot: 0.doc/tb_cpu123_lab5-wavecrux.png -->
 
 Board (Gowin EDA 1.9.12, on a Windows path):
 
@@ -131,6 +133,8 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.36.0, Gowin EDA 1.9.12.04, 2026-1
 - [The RISC-V Instruction Set Manual, Volume I](https://docs.riscv.org/reference/isa/unpriv/rv32.html): "Control Transfer Instructions".
 - [Branch predictor](https://en.wikipedia.org/wiki/Branch_predictor): how fast CPUs guess.
 - [RISC-V calling convention](https://github.com/riscv-non-isa/riscv-elf-psabi-doc/blob/master/riscv-cc.adoc): `ra`, `sp`, `a0` and the rest.
+
+[Next: CPU123 lab 11: the ISS >](../LAB_11---ISS/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document
