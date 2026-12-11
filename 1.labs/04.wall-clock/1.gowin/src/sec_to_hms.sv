@@ -42,8 +42,8 @@ module sec_to_hms
   //--------------------------------------
   // The divisor of each step
   //--------------------------------------
-  function automatic logic [RW-1:0] divisor(logic [2:0] step);
-    unique case (step)
+  function automatic logic [RW-1:0] divisor(logic [2:0] s);
+    unique case (s)
       3'd0:    return RW'(SEC_PER_DAY);
       3'd1:    return RW'(SEC_PER_HOUR);
       3'd2:    return RW'(SEC_PER_MIN);
