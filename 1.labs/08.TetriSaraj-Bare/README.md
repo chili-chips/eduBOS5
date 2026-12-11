@@ -1,4 +1,4 @@
-[Back to **eduBOS5**](../../README.md)
+[< Prev: 7. UART](../07.UART/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
 
 # TetriSaraj on bare metal
 
@@ -211,9 +211,7 @@ Not yet played on the board.
 5. Add a song: a `.mid` file (from [`library/`](../../4.sw/music/library), or written in a notation program such as MuseScore) in `4.sw/music`, `make -C 6.build music`, and a line in `songs[]`.
 6. Give the music a saw wave (`wave_saw()`: the phase itself) or a slower decay, and measure it with `synth_clocks`.
 
-## Next
-
-[09.TetriSaraj-RTOS](../09.TetriSaraj-RTOS): the same game on FreeRTOS.
+[Next: 9. TetriSaraj on an RTOS >](../09.TetriSaraj-RTOS/README.md): the same game on FreeRTOS.<!-- nav -->
 
 -----------
 #### End-of-Document

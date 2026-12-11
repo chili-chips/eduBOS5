@@ -1,4 +1,4 @@
-[Back to **eduBOS5**](../../README.md)
+[< Prev: 10. SPI master](../10.SPI_master/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
 
 # I2C master (planned)
 
@@ -30,6 +30,8 @@ Your monitor has a name, a birthday and a list of the screens it can show, and i
 - [I2C](https://en.wikipedia.org/wiki/I%C2%B2C): the protocol, its speeds and its history.
 - [EDID](https://en.wikipedia.org/wiki/Extended_Display_Identification_Data): every byte of the monitor's data, explained.
 - [openCologne, Bonus 4: I2C Master](https://github.com/chili-chips/openCologne/tree/main/10.Bonus--4--I2C-Master): the same kind of controller (from [openeye-CamSI](https://github.com/chili-chips/openeye-CamSI)) setting up the WM8960 audio codec's registers from a table (`i2c_init.mem`), with the pull-up sizing and a cocotb bench.
+
+[Next: 12. SDRAM >](../12.SDRAM/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

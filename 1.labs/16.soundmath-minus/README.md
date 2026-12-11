@@ -1,4 +1,4 @@
-[Back to **eduBOS5**](../../README.md)
+[< Prev: 15. Soundbeeps: oscillators and a first synth](../15.soundbeeps/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
 
 # Sound math, minus: subtractive synthesis (planned)
 
@@ -32,6 +32,8 @@ The next lab takes the opposite road: [additive synthesis](../17.soundmath-plus)
 **Hear it in simulation:** the bench writes a `.wav` file of the mixer's output: tune the filter by ear before the board. The speaker model: [`i2s_wav.sv`](../../5.sim/0.models/i2s_wav.sv).
 
 **The real-life concept:** digital filters: a few multiplies and adds per sample, feedback, and why a filter with too much resonance becomes an oscillator; aliasing. Oscillators and envelopes are inside the Yamaha chip of [19.soundblaster](../19.soundblaster) too, built without multipliers.
+
+[Next: 17. Sound math, plus: additive synthesis >](../17.soundmath-plus/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

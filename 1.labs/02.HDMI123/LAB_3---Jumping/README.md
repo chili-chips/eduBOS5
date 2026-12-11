@@ -1,4 +1,4 @@
-[Back to **HDMI123**](../README.md)
+[< Prev: HDMI lab 2: animation (game step 1)](../LAB_2---Animation/README.md) · [Back to **HDMI123**](../README.md)<!-- nav -->
 
 # HDMI lab 3: jumping (game step 2)
 
@@ -27,4 +27,4 @@ cd 1.gowin && gw_sh ../../run-gowin.tcl
 bash 2.sim/run-sim.sh            # lint, then the bench, S2 held
 ```
 
-Next: [lab 4, obstacles](../LAB_4---Obstacles/README.md).
+[Next: HDMI lab 4: obstacles (game step 3) >](../LAB_4---Obstacles/README.md)<!-- nav -->

@@ -1,4 +1,4 @@
-[Back to **eduBOS5**](../../README.md)
+[< Prev: 18. Soundsprites: wave tables](../18.soundsprites/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
 
 # Soundblaster (planned)
 
@@ -45,6 +45,8 @@ The same three steps check the CPU with the ISS, and they will check any block t
 **Licenses:** opl3_fpga is LGPL-3.0: its files stay in a folder of their own, with that license. Nuked-OPL3 (LGPL-2.1) is used in the bench only. Our glue, bench and software are BSD-3-Clause.
 
 **Reference:** [openCologne, Advanced 4: Yamaha OPL3 FM Synth](https://github.com/chili-chips/openCologne/tree/main/4.Advanced--4--Yamaha-OPL3-FM-Synth): our port of the same design to Yosys and GateMate (sv2v), work in progress, with an external codec board.
+
+[Next: 20. Videosprites >](../20.videosprites/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

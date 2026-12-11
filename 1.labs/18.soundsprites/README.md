@@ -1,4 +1,4 @@
-[Back to **eduBOS5**](../../README.md)
+[< Prev: 17. Sound math, plus: additive synthesis](../17.soundmath-plus/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
 
 # Soundsprites: wave tables (planned)
 
@@ -19,7 +19,7 @@ A sprite is a small picture the hardware places anywhere on the screen ([20.vide
 
 **The real-life concept:** resampling and interpolation; aliasing when a sample is played too high; memory bandwidth as a budget shared by many voices.
 
-**Next:** [19.soundblaster](../19.soundblaster).
+[Next: 19. Soundblaster >](../19.soundblaster/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

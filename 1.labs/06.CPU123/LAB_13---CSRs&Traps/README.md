@@ -1,4 +1,4 @@
-[Back to **eduBOS5**](../../../README.md)
+[< Prev: CPU123 lab 12: VProc](../LAB_12---VProc/README.md) · [Back to **eduBOS5**](../../../README.md)<!-- nav -->
 
 # CPU123 lab 13: CSRs and traps (planned)
 
@@ -20,6 +20,8 @@ Today eduBOS5 halts on `ecall`, `ebreak` and every CSR instruction. This lab giv
 ## Go further
 
 - [Trap (computing)](https://en.wikipedia.org/wiki/Trap_(computing)): traps, exceptions and system calls.
+
+[Next: CPU123 lab 14: interrupts >](../LAB_14---Interrupts/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

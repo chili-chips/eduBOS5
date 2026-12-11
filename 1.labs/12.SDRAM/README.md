@@ -1,4 +1,4 @@
-[Back to **eduBOS5**](../../README.md)
+[< Prev: 11. I2C master](../11.I2C_master/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
 
 # SDRAM (planned)
 
@@ -32,7 +32,7 @@ This memory forgets. Each bit is a tiny charge in a capacitor that leaks away, s
 - [SDRAM](https://en.wikipedia.org/wiki/Synchronous_dynamic_random-access_memory) and [DRAM](https://en.wikipedia.org/wiki/Dynamic_random-access_memory).
 - [What every programmer should know about memory](https://lwn.net/Articles/250967/) (Ulrich Drepper, LWN, 2007): the classic, from the cell to the cache.
 
-**Next:** [13.solid-storage](../13.solid-storage): memory that keeps its data with the power off.
+[Next: 13. Solid storage >](../13.solid-storage/README.md): memory that keeps its data with the power off.<!-- nav -->
 
 -----------
 #### End-of-Document

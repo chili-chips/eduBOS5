@@ -1,4 +1,4 @@
-[Back to **eduBOS5**](../../../README.md)
+[< Prev: CPU123 lab 14: interrupts](../LAB_14---Interrupts/README.md) · [Back to **eduBOS5**](../../../README.md)<!-- nav -->
 
 # CPU123 lab 15: the timer (planned)
 
@@ -20,6 +20,8 @@ A tick: an interrupt at a steady rate, the heartbeat of a scheduler.
 ## Go further
 
 - [Programmable interval timer](https://en.wikipedia.org/wiki/Programmable_interval_timer): the Intel 8253, the original timer chip of IBM PC compatibles.
+
+[Next: CPU123 lab 16: a context switch >](../LAB_16---ContextSwitch/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

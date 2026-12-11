@@ -1,4 +1,4 @@
-[Back to **eduBOS5**](../../README.md)
+[< Prev: 19. Soundblaster](../19.soundblaster/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
 
 # Videosprites (planned)
 
@@ -92,7 +92,7 @@ Open-source re-implementations, good reading next to this lab: each re-creates i
 - [Sprite (computer graphics)](https://en.wikipedia.org/wiki/Sprite_(computer_graphics)): the history, machine by machine.
 - [Racing the Beam](https://en.wikipedia.org/wiki/Racing_the_Beam): how the Atari 2600 did it with almost no hardware.
 
-**Next:** [21.TetriSaraj-Full](../21.TetriSaraj-Full).
+[Next: 21. TetriSaraj, the full game >](../21.TetriSaraj-Full/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

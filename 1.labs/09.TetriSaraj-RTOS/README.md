@@ -1,4 +1,4 @@
-[Back to **eduBOS5**](../../README.md)
+[< Prev: 8. TetriSaraj on bare metal](../08.TetriSaraj-Bare/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
 
 # TetriSaraj on an RTOS (planned)
 
@@ -52,6 +52,8 @@ FreeRTOS's RISC-V port needs traps (`ecall` for a task to yield) and a timer int
 - [Analysis of Performance and Verification of RTOS on RISC-V](https://github.com/delaidam/Thesis-RTOS-Analysis): a bachelor's thesis, FreeRTOS on RISC-V (QEMU, PicoRV32, Tang Nano 9K); latency, WCET and jitter measured, scripts to analyse them.
 - [FreeRTOS RISC-V port](https://github.com/FreeRTOS/FreeRTOS-Kernel/tree/main/portable/GCC/RISC-V): the kernel's port, its trap handler and tick.
 - [openXC7-TetriSaraj](https://github.com/chili-chips/openXC7-TetriSaraj): the original game.
+
+[Next: 10. SPI master >](../10.SPI_master/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

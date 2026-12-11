@@ -1,4 +1,4 @@
-[Back to **eduBOS5**](../../README.md)
+[< Prev: 20. Videosprites](../20.videosprites/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
 
 # TetriSaraj, the full game (planned)
 
@@ -14,6 +14,8 @@ Everything together: [TetriSaraj](../08.TetriSaraj-Bare) with the look and sound
 | the game program: superloop or tasks | [08.TetriSaraj-Bare](../08.TetriSaraj-Bare), [09.TetriSaraj-RTOS](../09.TetriSaraj-RTOS) |
 
 **The real-life concept:** system integration: many blocks, one clock budget, one memory map, one program that keeps picture and sound in step.
+
+[Next: 22. Soundmind: music by machine learning >](../22.soundmind/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

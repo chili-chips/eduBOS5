@@ -1,4 +1,4 @@
-[Back to **HDMI123**](../README.md)
+[< Prev: HDMI lab 1: video modes](../LAB_1---VideoModes/README.md) · [Back to **HDMI123**](../README.md)<!-- nav -->
 
 # HDMI lab 2: animation (game step 1)
 
@@ -30,4 +30,4 @@ cd 1.gowin && gw_sh ../../run-gowin.tcl
 bash 2.sim/run-sim.sh            # lint, then the bench: the HDMI timing at the pins
 ```
 
-Next: [lab 3, jumping](../LAB_3---Jumping/README.md).
+[Next: HDMI lab 3: jumping (game step 2) >](../LAB_3---Jumping/README.md)<!-- nav -->

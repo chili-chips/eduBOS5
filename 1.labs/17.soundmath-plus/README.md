@@ -1,4 +1,4 @@
-[Back to **eduBOS5**](../../README.md)
+[< Prev: 16. Sound math, minus: subtractive synthesis](../16.soundmath-minus/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
 
 # Sound math, plus: additive synthesis (planned)
 
@@ -20,7 +20,7 @@
 
 **The real-life concept:** spectrum and timbre; the FFT; time-sharing one datapath over many channels; how many partials fit in one sample period at 108 MHz.
 
-**Next:** [18.soundsprites](../18.soundsprites): instead of computing each wave, play a recorded one.
+[Next: 18. Soundsprites: wave tables >](../18.soundsprites/README.md): instead of computing each wave, play a recorded one.<!-- nav -->
 
 -----------
 #### End-of-Document

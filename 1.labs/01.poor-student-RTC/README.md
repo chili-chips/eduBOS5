@@ -1,4 +1,4 @@
-[Back to **eduBOS5**](../../README.md)
+[< Prev: 0. GPIO: LEDs and push buttons](../00.GPIO-LED-PushButton/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
 
 # Poor student's RTC
 
@@ -149,6 +149,8 @@ Up to 1020 µs the bench reads every clock, so `rtc_sec_lo` follows `rtc_sec` a 
 - [Real-time clock](https://en.wikipedia.org/wiki/Real-time_clock): why watch crystals run at 32.768 kHz (2^15 ticks a second).
 - [The year 2038 problem](https://en.wikipedia.org/wiki/Year_2038_problem): what a counter too narrow does, due in 2038.
 - [Crystal oscillator](https://en.wikipedia.org/wiki/Crystal_oscillator): the quartz that sets your clock's accuracy.
+
+[Next: 2. HDMI123: video labs >](../02.HDMI123/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

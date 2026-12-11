@@ -127,5 +127,7 @@ Not yet tried on the board.
 - [Metastability](https://en.wikipedia.org/wiki/Metastability_(electronics)): why the synchronizer has two flops, not one.
 - [Shift register](https://en.wikipedia.org/wiki/Shift_register), and its twisted cousin, the [Johnson counter](https://en.wikipedia.org/wiki/Johnson_counter).
 
+[Next: 1. Poor student's RTC >](../01.poor-student-RTC/README.md)<!-- nav -->
+
 -----------
 #### End-of-Document

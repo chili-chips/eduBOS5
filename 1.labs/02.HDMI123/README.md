@@ -1,4 +1,4 @@
-[Back to **eduBOS5**](../../README.md)
+[< Prev: 1. Poor student's RTC](../01.poor-student-RTC/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
 
 # HDMI123: video labs
 
@@ -77,7 +77,6 @@ WSL2 Ubuntu 26.04, Verilator 5.055, Gowin EDA 1.9.12.04, 2026-12-05:
 
 Not yet seen on a monitor from the Tang Nano 20K: the modes are checked in simulation and by Gowin's timing analysis.
 
-
 ## Where it comes from
 
 The HDMI core is Chili.CHIPS IP from 2022, first written for the Tang Nano 9K and the Digilent Cmod A7; the game and the LED swallow are a student project of the same year, on the Tang Nano 9K. Here they are one core instead of five copies, with the mode a parameter, ported to the Tang Nano 20K, with a fix for the pixels running one clock ahead of the syncs and blanking (each line showed x = 1 first, and the off-screen pixel x = 1280 last), the game moved into the pixel clock domain (it ran on the 27 MHz clock and its async button resets), and the LED swallow joined to the game.
@@ -95,6 +94,8 @@ Each lab has its own small challenge. When you've done them:
 - [Racing the Beam](https://en.wikipedia.org/wiki/Racing_the_Beam) (Montfort and Bogost, MIT Press, 2009): how Atari 2600 games were drawn without a frame buffer.
 - [Project F: Beginning FPGA Graphics](https://projectf.io/posts/fpga-graphics/): the same ideas, step by step, on other boards.
 - [TMDS](https://en.wikipedia.org/wiki/Transition-minimized_differential_signaling): the encoding inside DVI and HDMI.
+
+[Next: HDMI lab 0: test pattern >](LAB_0---TestPattern/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

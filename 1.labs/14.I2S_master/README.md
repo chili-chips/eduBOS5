@@ -1,4 +1,4 @@
-[Back to **eduBOS5**](../../README.md)
+[< Prev: 13. Solid storage](../13.solid-storage/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
 
 # I2S master (planned)
 
@@ -16,6 +16,8 @@ Sound out of the board: the Tang Nano 20K's MAX98357A amplifier takes digital au
 **Hear it in simulation:** the bench writes the I2S samples to a `.wav` file: play your RTL before building a bitstream. The speaker model: [`i2s_wav.sv`](../../5.sim/0.models/i2s_wav.sv); eduSOC already uses it (`make soc-sound` in `5.sim`).
 
 **Reference:** [openCologne, Bonus 6: I2S DAC](https://github.com/chili-chips/openCologne/tree/main/10.Bonus--6--I2S-DAC): I2S to a PCM5102 DAC add-on board (3-wire, its PLL makes the master clock), with the board's schematic and notes. Here the DAC is on the Tang Nano 20K itself: the MAX98357A, no add-on.
+
+[Next: 15. Soundbeeps: oscillators and a first synth >](../15.soundbeeps/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

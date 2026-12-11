@@ -1,4 +1,4 @@
-[Back to **eduBOS5**](../../README.md)
+[< Prev: CPU123 lab 16: a context switch](../06.CPU123/LAB_16---ContextSwitch/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
 
 # UART
 
@@ -196,9 +196,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.36.0, Gowin EDA 1.9.12.04, 2026-1
 - [Metastability](https://en.wikipedia.org/wiki/Metastability_(electronics)): why a pin from outside needs a synchronizer.
 - [Circular buffer](https://en.wikipedia.org/wiki/Circular_buffer): the ring behind every FIFO.
 
-## Next
-
-[08.TetriSaraj-Bare](../08.TetriSaraj-Bare/README.md): the game, on bare metal.
+[Next: 8. TetriSaraj on bare metal >](../08.TetriSaraj-Bare/README.md): the game, on bare metal.<!-- nav -->
 
 -----------
 #### End-of-Document

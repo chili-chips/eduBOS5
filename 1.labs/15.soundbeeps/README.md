@@ -1,4 +1,4 @@
-[Back to **eduBOS5**](../../README.md)
+[< Prev: 14. I2S master](../14.I2S_master/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
 
 # Soundbeeps: oscillators and a first synth (planned)
 
@@ -23,7 +23,7 @@ In [08.TetriSaraj-Bare](../08.TetriSaraj-Bare#the-sound-in-clocks) and [14.I2S_m
 
 **The real-life concept:** DDS (direct digital synthesis): the same phase accumulator is in every signal generator and software radio. CORDIC (Volder, 1959, for an aircraft's navigation computer) computed the sines of the first pocket scientific calculator, the HP-35 (1972). And digital signal processing: sample rate, fixed-point numbers, overflow and clipping.
 
-**Next:** [16.soundmath-minus](../16.soundmath-minus): from these waves to instruments.
+[Next: 16. Sound math, minus: subtractive synthesis >](../16.soundmath-minus/README.md): from these waves to instruments.<!-- nav -->
 
 -----------
 #### End-of-Document

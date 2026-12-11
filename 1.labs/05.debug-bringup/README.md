@@ -1,4 +1,4 @@
-[Back to **eduBOS5**](../../README.md)
+[< Prev: 4. Wall clock](../04.wall-clock/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
 
 # Debug and bring-up
 
@@ -100,6 +100,8 @@ The SoC bench builds with `FCAPZ=1` and runs `main.c`. It plays the PC: it drive
 - the debugger firmware: version 2024122312 cannot be flashed from Linux; update it if openFPGALoader fails ([openFPGALoader troubleshooting](https://trabucayre.github.io/openFPGALoader/guide/troubleshooting.html), [Sipeed: update the debugger](https://wiki.sipeed.com/hardware/en/tang/common-doc/update_debugger.html));
 - the console (interface B) and JTAG at the same time: with Gowin's udev rule for JTAG the UART stops (retroramblings, above); with openFPGALoader's rules both should work;
 - the fallback, if the BL616 falls short: an FT2232H on the board's JTAG test points, or fCAPZ's serial TAP (`fcapz_uart_tap.v`) over two spare pins and a UART.
+
+[Next: CPU123 lab 11: the ISS >](../06.CPU123/LAB_11---ISS/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

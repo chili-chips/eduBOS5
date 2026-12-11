@@ -1,4 +1,4 @@
-[Back to **HDMI123**](../README.md)
+[< Prev: 2. HDMI123: video labs](../README.md) · [Back to **HDMI123**](../README.md)<!-- nav -->
 
 # HDMI lab 0: test pattern
 
@@ -30,4 +30,4 @@ bash 2.sim/run-sim.sh                     # Verilator lint, then the bench; WAVE
 
 The bench ([`tb_hdmi.sv`](../0.hdmi-core/sim/tb_hdmi.sv)) reads the HDMI pins like a monitor: it recovers the bits, decodes the symbols and checks the timing, the white frame and the black bar next to it.
 
-Next: [lab 1, video modes](../LAB_1---VideoModes/README.md).
+[Next: HDMI lab 1: video modes >](../LAB_1---VideoModes/README.md)<!-- nav -->

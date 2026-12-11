@@ -1,4 +1,4 @@
-[Back to **eduBOS5**](../../../README.md)
+[< Prev: CPU123 lab 11: the ISS](../LAB_11---ISS/README.md) · [Back to **eduBOS5**](../../../README.md)<!-- nav -->
 
 # CPU123 lab 12: VProc (planned)
 
@@ -24,6 +24,8 @@ make soc-native APPS="main video"    # some
 ```
 
 How it works: [`5.sim/4.soc-vproc`](../../../5.sim/4.soc-vproc/README.md).
+
+[Next: CPU123 lab 13: CSRs and traps >](../LAB_13---CSRs&Traps/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

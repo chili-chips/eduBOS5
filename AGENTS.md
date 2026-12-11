@@ -27,6 +27,7 @@ eduBOS5, a RISC-V CPU (RV32I, optional M and Zicntr), and eduSOC around it. Layo
 - **The gate** is in the Rules below. A change to data only (a song table, a text) gets a host check, not an RTL simulation of the whole game.
 - **Long jobs** run in the background with a time limit; no loops that poll a log for a marker.
 - **Helpers you write** for a check (a renderer, a converter) are committed as tools, built from the real source, with a usage line in a README.
+- **Lab navigation:** every lab page starts with a `< Prev` link and ends with a `Next >` link, in lab order (folders by number, each README, then its `LAB_*` parts). After adding, renaming or retitling a lab page, run `python3 1.labs/lab-nav.py` (WSL; `--check` reports pages out of date); never edit the `<!-- nav -->` lines by hand.
 
 ## CI
 

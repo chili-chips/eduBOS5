@@ -1,4 +1,4 @@
-[Back to **HDMI123**](../README.md)
+[< Prev: HDMI lab 5: hitbox (game step 4)](../LAB_5---Hitbox/README.md) · [Back to **HDMI123**](../README.md)<!-- nav -->
 
 # HDMI lab 6: constant flight (game step 5)
 
@@ -26,4 +26,4 @@ cd 1.gowin && gw_sh ../../run-gowin.tcl
 bash 2.sim/run-sim.sh
 ```
 
-Next: [lab 7, flight on click](../LAB_7---FlightOnClick/README.md).
+[Next: HDMI lab 7: flight on click (game step 6) >](../LAB_7---FlightOnClick/README.md)<!-- nav -->

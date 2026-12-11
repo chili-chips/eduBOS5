@@ -1,4 +1,4 @@
-[Back to **eduBOS5**](../../README.md)
+[< Prev: HDMI lab 7: flight on click (game step 6)](../02.HDMI123/LAB_7---FlightOnClick/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
 
 # Fake frame buffer
 
@@ -196,9 +196,7 @@ Gowin builds the 12288-word character set from 12 block RAMs of 16K x 1 (the dep
 - [NES nametables](https://www.nesdev.org/wiki/PPU_nametables) (NESdev wiki): a real tile map, byte by byte.
 - [Framebuffer](https://en.wikipedia.org/wiki/Framebuffer): the real thing, and its history.
 
-## Next
-
-[04.wall-clock](../04.wall-clock/README.md): a big clock on the screen, in mega-characters, with the time from the RTC.
+[Next: 4. Wall clock >](../04.wall-clock/README.md): a big clock on the screen, in mega-characters, with the time from the RTC.<!-- nav -->
 
 -----------
 #### End-of-Document

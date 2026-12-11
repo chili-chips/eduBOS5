@@ -1,4 +1,4 @@
-[Back to **eduBOS5**](../../README.md)
+[< Prev: 3. Fake frame buffer](../03.fake-frame-buffer/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
 
 # Wall clock
 
@@ -173,9 +173,11 @@ The slowest path at 108 MHz is the shared RTC's own 64-bit seconds counter: litt
 - [Screen tearing](https://en.wikipedia.org/wiki/Screen_tearing): what you see when a picture changes mid-frame.
 - [Clock domain crossing](https://en.wikipedia.org/wiki/Clock_domain_crossing): metastability, synchronizers, handshakes.
 
-## Next
+## Later
 
 [06.CPU123](../06.CPU123): the same jobs in software.
+
+[Next: 5. Debug and bring-up >](../05.debug-bringup/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

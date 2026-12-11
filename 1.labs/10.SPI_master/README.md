@@ -1,4 +1,4 @@
-[Back to **eduBOS5**](../../README.md)
+[< Prev: 9. TetriSaraj on an RTOS](../09.TetriSaraj-RTOS/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
 
 # SPI master (planned)
 
@@ -29,6 +29,8 @@ There is a chip on your board that knows its maker's name and its own size, and 
 
 - [Serial Peripheral Interface](https://en.wikipedia.org/wiki/Serial_Peripheral_Interface): the modes, daisy chains, Quad SPI.
 - [SPI tutorial](https://learn.sparkfun.com/tutorials/serial-peripheral-interface-spi) (SparkFun), with timing pictures.
+
+[Next: 11. I2C master >](../11.I2C_master/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

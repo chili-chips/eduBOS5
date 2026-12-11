@@ -1,4 +1,4 @@
-[Back to **HDMI123**](../README.md)
+[< Prev: HDMI lab 6: constant flight (game step 5)](../LAB_6---ConstantFlight/README.md) · [Back to **HDMI123**](../README.md)<!-- nav -->
 
 # HDMI lab 7: flight on click (game step 6)
 
@@ -28,3 +28,5 @@ bash 2.sim/run-sim.sh
 ```
 
 [Back to **HDMI123**](../README.md)
+
+[Next: 3. Fake frame buffer >](../../03.fake-frame-buffer/README.md)<!-- nav -->

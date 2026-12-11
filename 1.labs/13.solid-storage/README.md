@@ -1,4 +1,4 @@
-[Back to **eduBOS5**](../../README.md)
+[< Prev: 12. SDRAM](../12.SDRAM/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
 
 # Solid storage (planned)
 
@@ -44,6 +44,8 @@ Thousands of times more space, removable, and readable on a PC.
 
 - [Flash memory](https://en.wikipedia.org/wiki/Flash_memory) and [wear leveling](https://en.wikipedia.org/wiki/Wear_leveling).
 - [SD card](https://en.wikipedia.org/wiki/SD_card) and [FAT](https://en.wikipedia.org/wiki/File_Allocation_Table).
+
+[Next: 14. I2S master >](../14.I2S_master/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

@@ -1,4 +1,4 @@
-[Back to **eduBOS5**](../../../README.md)
+[< Prev: CPU123 lab 15: the timer](../LAB_15---Timer/README.md) · [Back to **eduBOS5**](../../../README.md)<!-- nav -->
 
 # CPU123 lab 16: a context switch (planned)
 
@@ -23,6 +23,8 @@ The last step before an RTOS: two programs that share one CPU, switched by the t
 
 - [Context switch](https://en.wikipedia.org/wiki/Context_switch).
 - [Apollo Guidance Computer](https://en.wikipedia.org/wiki/Apollo_Guidance_Computer): its scheduler, and the 1202 alarm of the first Moon landing.
+
+[Next: 7. UART >](../../07.UART/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

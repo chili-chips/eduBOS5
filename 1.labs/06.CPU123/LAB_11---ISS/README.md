@@ -1,4 +1,4 @@
-[Back to **eduBOS5**](../../../README.md)
+[< Prev: 5. Debug and bring-up](../../05.debug-bringup/README.md) · [Back to **eduBOS5**](../../../README.md)<!-- nav -->
 
 # CPU123 lab 11: the ISS (planned)
 
@@ -29,6 +29,8 @@ The ISS's options (timing model, `-r` to disassemble as it runs, `-g` for gdb): 
 
 - [Spike](https://github.com/riscv-software-src/riscv-isa-sim), the RISC-V ISA simulator: the golden model many RISC-V cores are checked against.
 - [Instruction set simulator](https://en.wikipedia.org/wiki/Instruction_set_simulator) and [QEMU](https://en.wikipedia.org/wiki/QEMU).
+
+[Next: CPU123 lab 12: VProc >](../LAB_12---VProc/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document
