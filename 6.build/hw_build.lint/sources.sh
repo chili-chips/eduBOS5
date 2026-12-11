@@ -20,17 +20,19 @@
 #               labs (1.labs/02.HDMI123), each its top with the shared HDMI core;
 #               the fake frame buffer lab (1.labs/03.fake-frame-buffer, ffb_lab3);
 #               the LED patterns lab (1.labs/00.GPIO-LED-PushButton/LAB_3---*,
-#               gpio_lab3, top module lab_3)
+#               gpio_lab3, top module lab_3); the wall clock lab
+#               (1.labs/04.wall-clock, clock_lab4)
 #   CHIP_TOPS   the tops that are a chip (FPGA pins): the iob phase checks them
 #   GOWIN_TOPS  the top modules that are Gowin designs: the ram phase maps
 #               them to Gowin only (their I/O primitives are Gowin's)
 #   INC_DIRS    the include directories, relative to the repository: the
 #               firmware image that IMEM includes and the font of the video
 #               glyph RAM (6.build/sw_build); fCAPZ's version and build-ID
-#               headers (2.rtl/1.lib/fpgacapZero). One -I each
+#               headers (2.rtl/1.lib/fpgacapZero); the pieces ROM of the wall
+#               clock lab (1.labs/04.wall-clock/1.gowin/src). One -I each
 #   top_rtl <2.rtl> <label or top>   the files of a top, in compile order;
 #               the HDMI labs by their label (hdmi_lab<n>), lab 3 as ffb_lab3,
-#               the GPIO lab's part 3 as gpio_lab3
+#               the GPIO lab's part 3 as gpio_lab3, the wall clock as clock_lab4
 #   top_rtl <2.rtl> <top>   the files of a top, in compile order; eduSOC_top
 #               also takes the PeakRDL CSR (6.build/csr_build/generated-files);
 #               edusoc_fcapz: eduSOC_top's files and fCAPZ's (FCAPZ=1)
@@ -54,7 +56,8 @@
 #               eduSOC.sdc and its video output's (6.build/Makefile filelist;
 #               VIDEO_OUT=0 the LCD), with FCAPZ=1 also eduSOC.fcapz.sdc; the
 #               HDMI labs and lab 3 the HDMI core's hdmi.sdc (their .gprj);
-#               lab_3 (GPIO) its own timing.sdc
+#               lab_3 (GPIO) its own timing.sdc; clock_lab4 its own timing.sdc
+#               (two PLLs)
 #               eduBOS5 alone none
 
 LINT_TOPS=${LINT_TOPS:-"edubos5
@@ -70,12 +73,14 @@ LINT_TOPS=${LINT_TOPS:-"edubos5
   hdmi_lab0:top hdmi_lab1:top hdmi_lab2:top hdmi_lab3:top
   hdmi_lab4:top hdmi_lab5:top hdmi_lab6:top hdmi_lab7:top
   ffb_lab3:top
-  gpio_lab3:lab_3"}
+  gpio_lab3:lab_3
+  clock_lab4:top"}
 HDMI_LABS="hdmi_lab0:top hdmi_lab1:top hdmi_lab2:top hdmi_lab3:top
   hdmi_lab4:top hdmi_lab5:top hdmi_lab6:top hdmi_lab7:top"
-CHIP_TOPS="eduSOC_top edusoc_fcapz:eduSOC_top@FCAPZ=1 $HDMI_LABS ffb_lab3:top gpio_lab3:lab_3"
+CHIP_TOPS="eduSOC_top edusoc_fcapz:eduSOC_top@FCAPZ=1 $HDMI_LABS ffb_lab3:top gpio_lab3:lab_3
+  clock_lab4:top"
 GOWIN_TOPS="eduSOC_top top lab_3"
-INC_DIRS="6.build/sw_build 2.rtl/1.lib/fpgacapZero"
+INC_DIRS="6.build/sw_build 2.rtl/1.lib/fpgacapZero 1.labs/04.wall-clock/1.gowin/src"
 
 XILINX_PRIMS="DSP48E1"
 GOWIN_PRIMS="rPLL CLKDIV IOBUF OBUF ODDR OSER10 ELVDS_OBUF GW_JTAG"
@@ -137,6 +142,27 @@ gpio_lab_own_rtl() {
 gpio_lab_rtl() {
   echo "$1/1.lib/0.vendor/GOWIN/fpga_pll.sv $1/1.lib/debounce.sv $(gpio_lab_own_rtl "$1")"
 }
+# lab 4, the wall clock: the RTC (1.lib, and the packages it needs) on the
+# system clock with its reader and sec_to_hms; on the pixel clock the HDMI
+# core, the frame buffer IP (lab 3) and the painter; GPIO lab 3's buttons
+clock_lab() { echo "$1/../1.labs/04.wall-clock"; }
+clock_lab_own_rtl() {
+  local s
+  s=$(clock_lab "$1")/1.gowin/src
+  echo "$s/clock_pkg.sv $s/clock_reader.sv $s/sec_to_hms.sv $s/hms_sync.sv $s/clock_painter.sv" \
+       "$s/top.sv"
+}
+clock_lab_rtl() {
+  local c f s
+  c=$(hdmi_core "$1")
+  f=$(ffb_core "$1")
+  s=$(clock_lab "$1")/1.gowin/src
+  echo "$(hdmi_pkg_rtl "$1") $1/3.eduSOC/soc_pkg.sv $(csr_pkg_rtl "$1") $f/ffb_pkg.sv" \
+       "$s/clock_pkg.sv $(hdmi_core_rtl "$1") $c/hdmi_backend.sv" \
+       "$1/1.lib/0.vendor/GOWIN/fpga_pll.sv $1/1.lib/debounce.sv" \
+       "$(gpio_lab "$1")/1.gowin/src/button_press.sv $1/1.lib/rtc.sv $f/fake_frame_buffer.sv" \
+       "$s/clock_reader.sv $s/sec_to_hms.sv $s/hms_sync.sv $s/clock_painter.sv $s/top.sv"
+}
 edusoc_rtl() {
   local l=$1/1.lib s=$1/3.eduSOC
   echo "$l/sdram/sdram_pkg.sv $s/soc_if.sv $l/sdram/sdram_if.sv" \
@@ -170,6 +196,7 @@ top_rtl() {
     hdmi_lab[0-7]) hdmi_lab_rtl "$1" "${2#hdmi_lab}" ;;
     ffb_lab3) ffb_lab_rtl "$1" ;;
     gpio_lab3) gpio_lab_rtl "$1" ;;
+    clock_lab4) clock_lab_rtl "$1" ;;
     *) echo "top_rtl: no file list for top $2 (sources.sh)" >&2; return 1 ;;
   esac
 }
@@ -184,12 +211,16 @@ own_rtl() {
     for n in 0 1 2 3 4 5 6 7; do ls -d "$1"/../1.labs/02.HDMI123/LAB_$n---*/1.gowin/src/top.sv; done
     ffb_lab_rtl "$1"
     gpio_lab_own_rtl "$1"
+    clock_lab_own_rtl "$1"
   } | tr -s ' ' '\n' | awk 'NF && !seen[$0]++'
 }
 
 top_sdc() {
   local b=$1/6.build m=${2%%@*} p=","
   [[ $2 == *@* ]] && p=",${2#*@},"  # its parameters, ",NAME=VALUE,"
+  case $m in  # by its label first: the wall clock is a "top" with two PLLs
+    clock_lab4:*) echo "$(clock_lab "$1/2.rtl")/1.gowin/constraints/timing.sdc"; return ;;
+  esac
   case ${m##*:} in
     eduSOC_top)
       echo "$b/eduSOC.sdc"
