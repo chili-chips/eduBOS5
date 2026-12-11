@@ -112,7 +112,7 @@ The labs, in order ([`1.labs`](1.labs)):
 <tr><td align="right">1</td><td><a href="1.labs/01.poor-student-RTC/README.md">poor-student-RTC</a></td><td>ready</td><td>the real-time clock: counters, carry, registers wider than the bus</td></tr>
 <tr><td align="right">2</td><td><a href="1.labs/02.HDMI123/README.md">HDMI123</a></td><td>ready</td><td>video on HDMI: test pattern, video modes, a small game in six steps</td></tr>
 <tr><td align="right">3</td><td><a href="1.labs/03.fake-frame-buffer/README.md">fake-frame-buffer</a></td><td>ready</td><td>a light frame buffer: 40x30 tiles, 16 characters, RAM latency</td></tr>
-<tr><td align="right">4</td><td><a href="1.labs/04.wall-clock/README.md">wall-clock</a></td><td>planned</td><td>a big clock in mega-characters, the time from the RTC</td></tr>
+<tr><td align="right">4</td><td><a href="1.labs/04.wall-clock/README.md">wall-clock</a></td><td>simulated</td><td>a big HH:MM:SS clock from the RTC: long division, no-tearing updates, a clock crossing</td></tr>
 <tr><td align="right">5</td><td><a href="1.labs/05.debug-bringup/README.md">debug-bringup</a></td><td>simulated</td><td>inside the running chip: fCAPZ logic analyzer, virtual I/O, bring-up order</td></tr>
 <tr><td align="right">6</td><td><a href="#cpu123">CPU123</a></td><td>ready</td><td>the CPU, step by step (below)</td></tr>
 <tr><td align="right">7</td><td><a href="1.labs/07.UART/README.md">UART</a></td><td>planned</td><td>the serial port, one bit at a time, no clock wire</td></tr>
