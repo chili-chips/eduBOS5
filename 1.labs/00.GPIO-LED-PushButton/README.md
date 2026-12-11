@@ -10,9 +10,9 @@ Press a button once. Your FPGA may see it ten times. Find out why, then fix it.
 
 | Lab | Topic |
 |---|---|
-| [0](LAB_0---IntroToolsSetup) | tools setup: Gowin EDA, Verilator, Docker |
-| [1](LAB_1---My1stCrudeVerilogBlinker) | a first Verilog blinker |
-| [2](LAB_2---BlinkerBuster) | blinker buster |
+| [0](LAB_0---IntroToolsSetup/README.md) | tools setup: WSL2, Verilator, WaveCrux, Gowin EDA; a blinker from bench to board. Simulated; board test pending |
+| [1](LAB_1---My1stCrudeVerilogBlinker/README.md) | a first Verilog blinker, line by line: flops, a strobe, a shift register. Simulated; board test pending |
+| [2](LAB_2---BlinkerBuster/README.md) | blinker buster: a clock enable, and why a clock made by logic loses. Simulated; board test pending |
 | [3](LAB_3---PatternsAndButtons) | LED patterns and buttons: below. Simulated; board test pending |
 
 ## How it works (lab 3)
@@ -127,7 +127,7 @@ Not yet tried on the board.
 - [Metastability](https://en.wikipedia.org/wiki/Metastability_(electronics)): why the synchronizer has two flops, not one.
 - [Shift register](https://en.wikipedia.org/wiki/Shift_register), and its twisted cousin, the [Johnson counter](https://en.wikipedia.org/wiki/Johnson_counter).
 
-[Next: 1. Poor student's RTC >](../01.poor-student-RTC/README.md)<!-- nav -->
+[Next: GPIO lab 0: tools setup >](LAB_0---IntroToolsSetup/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document
