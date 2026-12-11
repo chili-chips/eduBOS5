@@ -7,7 +7,7 @@ Two wires, no clock between them, and still every bit lands in the right place. 
 **What you'll build:** a serial port of your own, in RTL: a receiver, a small FIFO and a transmitter. With no CPU, it is an echo: type on the PC, and every key comes back. Then you meet eduSOC's own UART, and the two C functions that drive it.
 
 <div align="center">
-  <img alt="A serial terminal window, 115200 baud 8N1, with two lines the bench got back from the echo: Hello, Tang Nano 20K! and Every key comes back." width="60%" src="0.doc/terminal.png">
+  <img alt="A serial terminal window, 115200 baud 8N1, with two lines the bench got back from the echo: Hello Chili.CHIPS makers! and What are you building for TangNano20K today?!" width="60%" src="0.doc/terminal.png">
 </div>
 
 **Where it lives:** GPS modules, Bluetooth modules and the debug headers on routers and many other boards speak exactly this. On the Tang Nano 20K, the BL616 chip turns it into USB for your PC. The speed unit, the baud, is named after Émile Baudot, a telegraph pioneer of the 1870s.
@@ -172,7 +172,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.36.0, Gowin EDA 1.9.12.04, 2026-1
 | Check | Result |
 |---|---|
 | Verilator lint of `lab_7` | clean |
-| `tb_lab_7`, Verilator, seeds 1 to 4: 176 bytes, every TX bit checked to the clock | PASS |
+| `tb_lab_7`, Verilator, seeds 1 to 4: 204 bytes, every TX bit checked to the clock | PASS |
 | `tb_lab_7`, JanusHDL `--strict --xprop merge` | PASS |
 | +7 %: 'U' comes back as | 0x95 (wrong, as it must be) |
 | eduBOS5 `run-lint.sh`, all phases incl. CDC (`checkrtl`); `run-format.sh --check` | 0 findings; clean |

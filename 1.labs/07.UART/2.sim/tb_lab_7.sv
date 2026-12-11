@@ -315,8 +315,8 @@ module tb_lab_7
     end
 
     // 1. hello
-    send_line("Hello, Tang Nano 20K!\r\n", 0.0, 1'b0);
-    send_line("Every key comes back.\r\n", 0.0, 1'b1);
+    send_line("Hello Chili.CHIPS makers!\r\n", 0.0, 1'b0);
+    send_line("What are you building for TangNano20K today?!\r\n", 0.0, 1'b1);
     wait_echo("hello");
     if (fd_term != 0) begin
       $fclose(fd_term);
