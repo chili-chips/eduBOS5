@@ -340,7 +340,11 @@ eduBOS5 is made with, and checked by, open-source and free tools. Thanks to thei
 
 ### IEEE paper
 
-T. Ibrahimović, N. Osmić, [*eduBOS5: A Case Study in Structured SystemVerilog and PPA Optimization for Resource-Constrained RISC-V FPGA Cores*](https://ieeexplore.ieee.org/document/11183711), Austrochip 2025, pp. 57-60.
+**Spotlight:** [IEEE Xplore paper](https://ieeexplore.ieee.org/document/11183711), "eduBOS5: A Case Study in Structured SystemVerilog and PPA Optimization for Resource-Constrained RISC-V FPGA Cores", T. Ibrahimović, N. Osmić, at [Austrochip 2025, the 33rd Austrian Workshop on Microelectronics](https://iic.jku.at/austrochip/), Linz, September 24-25, 2025, pp. 57-60
+
+<p align="center">
+  <a href="https://ieeexplore.ieee.org/document/11183711"><img alt="IEEE Xplore: eduBOS5: A Case Study in Structured SystemVerilog and PPA Optimization for Resource-Constrained RISC-V FPGA Cores; Austrochip 2025, 33rd Austrian Workshop on Microelectronics, September 24-25, 2025, Linz, Austria" width="60%" src="0.doc/images/austrochip-2025.ieee-xplore.png"></a>
+</p>
 
 The paper is on the eduBOS5 core: how its SystemVerilog is structured, and how it was tuned for PPA (power, performance, area) on small FPGAs. The core in depth: [eduBOS5 README](2.rtl/2.eduBOS5/README.md).
 
