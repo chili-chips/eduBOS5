@@ -6,7 +6,10 @@
 # job, in Verilator (the primary simulator) and Icarus (after sv2v; for
 # learning and completeness), and the eduSOC bench (5.sim/2.soc-rtl,
 # Verilator: the SoC runs its base firmware and every peripheral example
-# against device models); a random SEED, printed in the
+# against device models), and the lab benches (1.labs, Verilator, each
+# self-checking: GPIO lab 3, the eight HDMI labs, the fake frame buffer, the
+# wall clock, the UART; every lab joins as it gets a self-checking bench); a
+# random SEED, printed in the
 # log (rerun one locally with SEED=<n>). JanusHDL, the backup simulator, runs locally only: its
 # download takes a manual step (README.md, Tools). Tools: Verilator built
 # from master at VERILATOR_REV (cached), as in lint.yml; Icarus from the OSS
@@ -30,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        bench: [power-up, muldiv, halt, soc]
+        bench: [power-up, muldiv, halt, soc, lab-gpio3, lab-hdmi, lab-ffb, lab-clock, lab-uart]
     steps:
       - uses: actions/checkout@v7
 
@@ -83,8 +86,12 @@ jobs:
         env:
           SIMS: verilator icarus
         run: |
-          if [ "${{ matrix.bench }}" = soc ]; then
-            bash 5.sim/2.soc-rtl/run-soc.sh
-          else
-            bash 5.sim/1.core/run-${{ matrix.bench }}.sh
-          fi
+          case "${{ matrix.bench }}" in
+            soc)       bash 5.sim/2.soc-rtl/run-soc.sh ;;
+            lab-gpio3) bash 1.labs/00.GPIO-LED-PushButton/LAB_3---PatternsAndButtons/2.sim/run-sim.sh ;;
+            lab-hdmi)  bash 1.labs/02.HDMI123/run-all.sh || { tail -n 30 1.labs/02.HDMI123/LAB_*/2.sim/output/run-sim.log; exit 1; } ;;
+            lab-ffb)   bash 1.labs/03.fake-frame-buffer/2.sim/run-sim.sh ;;
+            lab-clock) bash 1.labs/04.wall-clock/2.sim/run-sim.sh ;;
+            lab-uart)  bash 1.labs/07.UART/2.sim/run-sim.sh ;;
+            *)         bash 5.sim/1.core/run-${{ matrix.bench }}.sh ;;
+          esac
