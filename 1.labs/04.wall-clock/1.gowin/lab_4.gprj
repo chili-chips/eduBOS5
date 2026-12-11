@@ -1,0 +1,31 @@
+<?xml version="1" encoding="UTF-8"?>
+<!DOCTYPE gowin-fpga-project>
+<Project>
+    <Template>FPGA</Template>
+    <Version>5</Version>
+    <Device name="GW2AR-18C" pn="GW2AR-LV18QN88C8/I7">gw2ar18c-000</Device>
+    <FileList>
+        <File path="../../02.HDMI123/0.hdmi-core/hdmi_pkg.sv" type="file.verilog" enable="1"/>
+        <File path="../../../2.rtl/3.eduSOC/soc_pkg.sv" type="file.verilog" enable="1"/>
+        <File path="../../../6.build/csr_build/generated-files/csr_pkg.sv" type="file.verilog" enable="1"/>
+        <File path="../../03.fake-frame-buffer/0.ffb-core/ffb_pkg.sv" type="file.verilog" enable="1"/>
+        <File path="src/clock_pkg.sv" type="file.verilog" enable="1"/>
+        <File path="../../02.HDMI123/0.hdmi-core/GOWIN/fpga_hdmi_pll.sv" type="file.verilog" enable="1"/>
+        <File path="../../02.HDMI123/0.hdmi-core/GOWIN/fpga_oser10.sv" type="file.verilog" enable="1"/>
+        <File path="../../02.HDMI123/0.hdmi-core/GOWIN/fpga_olvds.sv" type="file.verilog" enable="1"/>
+        <File path="../../02.HDMI123/0.hdmi-core/hdmi_tmds_enc.sv" type="file.verilog" enable="1"/>
+        <File path="../../02.HDMI123/0.hdmi-core/hdmi_backend.sv" type="file.verilog" enable="1"/>
+        <File path="../../../2.rtl/1.lib/0.vendor/GOWIN/fpga_pll.sv" type="file.verilog" enable="1"/>
+        <File path="../../../2.rtl/1.lib/debounce.sv" type="file.verilog" enable="1"/>
+        <File path="../../00.GPIO-LED-PushButton/LAB_3---PatternsAndButtons/1.gowin/src/button_press.sv" type="file.verilog" enable="1"/>
+        <File path="../../../2.rtl/1.lib/rtc.sv" type="file.verilog" enable="1"/>
+        <File path="../../03.fake-frame-buffer/0.ffb-core/fake_frame_buffer.sv" type="file.verilog" enable="1"/>
+        <File path="src/clock_reader.sv" type="file.verilog" enable="1"/>
+        <File path="src/sec_to_hms.sv" type="file.verilog" enable="1"/>
+        <File path="src/hms_sync.sv" type="file.verilog" enable="1"/>
+        <File path="src/clock_painter.sv" type="file.verilog" enable="1"/>
+        <File path="src/top.sv" type="file.verilog" enable="1"/>
+        <File path="../../02.HDMI123/0.hdmi-core/constraints/hdmi_tang_nano_20k.cst" type="file.cst" enable="1"/>
+        <File path="constraints/timing.sdc" type="file.sdc" enable="1"/>
+    </FileList>
+</Project>
