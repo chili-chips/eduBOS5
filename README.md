@@ -98,7 +98,7 @@ The labs, in order ([`1.labs`](1.labs)):
 <div align="center">
 <table>
 <tr><th>#</th><th>Lab</th><th>Status</th><th>Topic</th></tr>
-<tr><td align="right">0</td><td><a href="1.labs/00.GPIO-LED-PushButton/README.md">GPIO-LED-PushButton</a></td><td>planned</td><td>LED patterns from shift registers and FSMs; synchronizing and debouncing buttons</td></tr>
+<tr><td align="right">0</td><td><a href="1.labs/00.GPIO-LED-PushButton/README.md">GPIO-LED-PushButton</a></td><td>simulated</td><td>LED patterns from shift registers and FSMs; synchronizing and debouncing buttons</td></tr>
 <tr><td align="right">1</td><td><a href="1.labs/01.poor-student-RTC/README.md">poor-student-RTC</a></td><td>ready</td><td>the real-time clock: counters, carry, registers wider than the bus</td></tr>
 <tr><td align="right">2</td><td><a href="1.labs/02.HDMI123/README.md">HDMI123</a></td><td>ready</td><td>video on HDMI: test pattern, video modes, a small game in six steps</td></tr>
 <tr><td align="right">3</td><td><a href="1.labs/03.fake-frame-buffer/README.md">fake-frame-buffer</a></td><td>ready</td><td>a light frame buffer: 40x30 tiles, 16 characters, RAM latency</td></tr>
