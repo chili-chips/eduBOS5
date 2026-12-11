@@ -16,7 +16,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 module lab_2 #(
-    parameter int CNT_WIDTH = 23,  // a step every 2**CNT_WIDTH clocks (bench: 4)
+    parameter int CNT_WIDTH    = 23,   // a step every 2**CNT_WIDTH clocks (bench: 4)
     // How the top bit paces the LEDs.
     // 0: a clock enable. An edge detector turns the bit's rise into a
     //    one-clock step, and the LEDs stay on the 27 MHz clock.
@@ -86,7 +86,7 @@ module lab_2 #(
 
   if (CLK_FROM_CNT == 1'b0) begin : g_enable
     logic top_q;  // the top bit, a clock ago
-    logic step;   // the top bit rose: one clock high
+    logic step;  // the top bit rose: one clock high
 
     assign step = cnt[CNT_WIDTH-1] & ~top_q;
 

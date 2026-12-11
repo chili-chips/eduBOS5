@@ -50,7 +50,7 @@ module cpu123_lab1 #(
   logic no_lock;
   logic srst_n_pipe, srst_n;
   logic [1:0] s1_sync;
-  logic srst;
+  logic       srst;
 
   assign no_lock = ~pll_lock;
 
@@ -80,8 +80,8 @@ module cpu123_lab1 #(
   // The counter: its top 5 bits are the ROM address
   //-------------------------------------------------
   logic [PATTERN_BITS+4:0] cnt;
-  logic [           4:0] rom_addr;
-  logic [           5:0] pattern;
+  logic [             4:0] rom_addr;
+  logic [             5:0] pattern;
 
   always_ff @(posedge clk) begin : _cnt
     if (srst == 1'b1) begin

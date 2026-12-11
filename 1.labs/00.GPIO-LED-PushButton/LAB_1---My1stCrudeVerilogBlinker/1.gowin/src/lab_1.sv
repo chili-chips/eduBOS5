@@ -59,7 +59,7 @@ module lab_1 #(
   //--------------------------------------
   logic [CNT_BITS-1:0] cnt;
   logic                strobe;
-  logic [5:0]          leds;  // 1 lights
+  logic [         5:0] leds;  // 1 lights
 
   assign strobe = &cnt;
 
