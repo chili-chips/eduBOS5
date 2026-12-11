@@ -161,8 +161,9 @@ Board (Gowin EDA 1.9.12, on a Windows path):
 cd 1.gowin
 gw_sh run-gowin.tcl                                 # -> impl/pnr/lab_7.fs; fails if timing is missed
 openFPGALoader -b tangnano20k impl/pnr/lab_7.fs     # or the Gowin Programmer
-picocom -b 115200 /dev/ttyUSB1                      # Linux (usually ttyUSB1); Windows: PuTTY on its COM port
 ```
+
+Then type in [Tera Term](../../6.build/README.md#console), 115200 baud 8N1, on the BL616's port: every key comes back.
 
 ## Results
 

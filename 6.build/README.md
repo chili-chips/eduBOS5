@@ -52,7 +52,7 @@ The video frame buffer is on its own page: `0x3000_0000` the cells (a word each,
 
 ## Firmware
 
-RV32IM with Zicntr, the xPack `riscv-none-elf-gcc` (`CROSS=` for another). The program in `../4.sw/main.c` says hello, checks the CSR and the SDRAM, then blinks LED0, shows S1 on LED1, reports button presses and echoes the console. Console: 115200 baud, 8N1, on the BL616's UART port (Linux: usually `/dev/ttyUSB1`).
+RV32IM with Zicntr, the xPack `riscv-none-elf-gcc` (`CROSS=` for another). The program in `../4.sw/main.c` says hello, checks the CSR and the SDRAM, then blinks LED0, shows S1 on LED1, reports button presses and echoes the console. Console: 115200 baud, 8N1, in Tera Term ([Console](#console)).
 
 The examples (`../4.sw/examples`, `make load APP=<name>` into a running board), each on a driver of `../4.sw/drivers`:
 
@@ -105,6 +105,16 @@ Options: the MSPI and SSPI pins are user I/O (`-use_mspi_as_gpio`, `-use_sspi_as
 **Bitstream compression: a poor man's one.** Gowin's `-bit_compress 1` only shrinks runs of zero bytes (8, 4 or 2), each into a one-byte code, and the three codes must be byte values that occur nowhere in the configuration frames. eduSOC's frames use all 256 byte values, so no code is free and Gowin silently writes the full bitstream (7.26 MB `.fs`, header `//Compress: OFF`, no warning in any log). Small designs such as the [HDMI labs](../1.labs/02.HDMI123) leave bytes free and compress to about 2/3 (lab 0: 4.62 MB to 3.33 MB). The option stays on: it costs nothing and takes effect whenever a build qualifies.
 
 **Load rate: the real speed-up.** `-loading_rate 25.000` makes the FPGA read its bitstream from the flash at power-up at 25 MHz instead of Gowin's default 2.5 MHz: about 0.29 s instead of 2.9 s. That is the most the Tang Nano 20K allows: above 30 MHz the GW2AR needs the flash's Fast Read, which needs FASTRD_N (pin 57) low, and the board pulls it up (it is also the flash's WP#). The `.fs` header shows both (`//Compress`, `//LoadingRate`).
+
+## Console
+
+The board talks over the BL616: one USB-C cable gives the FPGA its bitstream (JTAG) and its console (a UART, 115200 baud, 8N1). The same terminal in every lab: **[Tera Term](https://teratermproject.github.io/index-en.html)**, on Windows.
+
+1. Plug in the board. Windows shows two new serial ports; the BL616's UART is usually the second one.
+2. Tera Term: *File > New connection > Serial*, pick that port. *Setup > Serial port*: 115200, 8 bits, no parity, 1 stop bit.
+3. Press the board's reconfigure button: the firmware says hello.
+
+The Gowin Programmer and Tera Term share the cable, both on Windows. The scripts that talk to the board from WSL (`make load`, `7.test`) need the port in WSL: close Tera Term, pass the board to WSL with [usbipd-win](https://github.com/dorssel/usbipd-win) (`usbipd attach --wsl --busid <id>`), and the port is `/dev/ttyUSB1` there (`PORT=` for another). `usbipd detach` gives it back to Windows.
 
 -----------
 #### End-of-Document
