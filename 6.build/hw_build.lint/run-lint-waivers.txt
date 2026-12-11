@@ -84,6 +84,11 @@ verible ^2\.rtl/3\.eduSOC/eduSOC_top\.sv:[0-9]+:[0-9-]+: Signal name does not ma
 # GW_JTAG, the chip's TAP, takes them; no fabric flop or IOBUF can
 iob ^2\.rtl/1\.lib/fpgacapZero/jtag_tap_gowin\.v:[0-9]+: 'jtag_(tck|tms|tdi)' input: no flop takes it directly; first cell GW_JTAG
 iob ^2\.rtl/3\.eduSOC/eduSOC_top\.sv:[0-9]+: 'jtag_tdo' inout: not on an IOBUF$
+
+# iob: GPIO lab 0 has no PLL, so S1 is its asynchronous reset: a reset pin,
+# not data. Its synchronizer sets at once and lets go on the clock
+iob ^1\.labs/00\.GPIO-LED-PushButton/LAB_0---IntroToolsSetup/1\.gowin/src/lab_0\.sv:[0-9]+: 'rst_btn' input: no flop takes it directly; first cell \$adff
+
 # slang (simulation view): jtag_tdo is an inout on purpose: without FCAPZ
 # nothing drives it and Gowin drops it (an output would get a pin); with
 # FCAPZ, GW_JTAG's output tdo_pad_o drives it

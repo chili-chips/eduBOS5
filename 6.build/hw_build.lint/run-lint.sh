@@ -214,10 +214,13 @@ mkdir -p "$W/1.labs/03.fake-frame-buffer/1.gowin" &&
   cp -r "$REPO/1.labs/03.fake-frame-buffer/0.ffb-core" "$W/1.labs/03.fake-frame-buffer/" &&
   cp -r "$REPO/1.labs/03.fake-frame-buffer/1.gowin/src" "$W/1.labs/03.fake-frame-buffer/1.gowin/" ||
   { echo "run-lint.sh: cannot copy lab 3 (fake frame buffer)" >&2; exit 2; }
-# the GPIO lab's part 3, LED patterns and buttons: its top and blocks
-G=1.labs/00.GPIO-LED-PushButton/LAB_3---PatternsAndButtons
-mkdir -p "$W/$G/1.gowin" && cp -r "$REPO/$G/1.gowin/src" "$W/$G/1.gowin/" ||
-  { echo "run-lint.sh: cannot copy GPIO lab 3 (LED patterns)" >&2; exit 2; }
+# the GPIO lab's parts 0 (the blinker) and 3 (LED patterns and buttons):
+# their tops and blocks
+for G in 1.labs/00.GPIO-LED-PushButton/LAB_0---IntroToolsSetup \
+         1.labs/00.GPIO-LED-PushButton/LAB_3---PatternsAndButtons; do
+  mkdir -p "$W/$G/1.gowin" && cp -r "$REPO/$G/1.gowin/src" "$W/$G/1.gowin/" ||
+    { echo "run-lint.sh: cannot copy $G" >&2; exit 2; }
+done
 # lab 4, the wall clock: its top, blocks and pieces ROM (INC_DIRS)
 mkdir -p "$W/1.labs/04.wall-clock/1.gowin" &&
   cp -r "$REPO/1.labs/04.wall-clock/1.gowin/src" "$W/1.labs/04.wall-clock/1.gowin/" ||

@@ -19,8 +19,9 @@
 #               debug (FCAPZ=1, label edusoc_fcapz: its files); the eight HDMI
 #               labs (1.labs/02.HDMI123), each its top with the shared HDMI core;
 #               the fake frame buffer lab (1.labs/03.fake-frame-buffer, ffb_lab3);
-#               the LED patterns lab (1.labs/00.GPIO-LED-PushButton/LAB_3---*,
-#               gpio_lab3, top module lab_3); the wall clock lab
+#               the GPIO blinker and LED patterns labs
+#               (1.labs/00.GPIO-LED-PushButton/LAB_0---*, LAB_3---*: gpio_lab0,
+#               gpio_lab3, top modules lab_0, lab_3); the wall clock lab
 #               (1.labs/04.wall-clock, clock_lab4); the UART lab
 #               (1.labs/07.UART, uart_lab7, top module lab_7); the CPU123
 #               labs 1 to 5 (1.labs/06.CPU123/LAB_0<n>---*, top module
@@ -36,7 +37,8 @@
 #               clock lab (1.labs/04.wall-clock/1.gowin/src). One -I each
 #   top_rtl <2.rtl> <label or top>   the files of a top, in compile order;
 #               the HDMI labs by their label (hdmi_lab<n>), lab 3 as ffb_lab3,
-#               the GPIO lab's part 3 as gpio_lab3, the wall clock as clock_lab4,
+#               the GPIO lab's parts 0 and 3 as gpio_lab0, gpio_lab3, the wall
+#               clock as clock_lab4,
 #               the UART lab as uart_lab7; the CPU123 labs by their top module
 #   top_rtl <2.rtl> <top>   the files of a top, in compile order; eduSOC_top
 #               also takes the PeakRDL CSR (6.build/csr_build/generated-files);
@@ -79,16 +81,17 @@ LINT_TOPS=${LINT_TOPS:-"edubos5
   hdmi_lab0:top hdmi_lab1:top hdmi_lab2:top hdmi_lab3:top
   hdmi_lab4:top hdmi_lab5:top hdmi_lab6:top hdmi_lab7:top
   ffb_lab3:top
+  gpio_lab0:lab_0
   gpio_lab3:lab_3
   clock_lab4:top
   uart_lab7:lab_7
   cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4 cpu123_lab5"}
 HDMI_LABS="hdmi_lab0:top hdmi_lab1:top hdmi_lab2:top hdmi_lab3:top
   hdmi_lab4:top hdmi_lab5:top hdmi_lab6:top hdmi_lab7:top"
-CHIP_TOPS="eduSOC_top edusoc_fcapz:eduSOC_top@FCAPZ=1 $HDMI_LABS ffb_lab3:top gpio_lab3:lab_3
-  clock_lab4:top uart_lab7:lab_7 cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4
+CHIP_TOPS="eduSOC_top edusoc_fcapz:eduSOC_top@FCAPZ=1 $HDMI_LABS ffb_lab3:top gpio_lab0:lab_0
+  gpio_lab3:lab_3 clock_lab4:top uart_lab7:lab_7 cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4
   cpu123_lab5"
-GOWIN_TOPS="eduSOC_top top lab_3 lab_7 cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4
+GOWIN_TOPS="eduSOC_top top lab_0 lab_3 lab_7 cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4
   cpu123_lab5"
 INC_DIRS="6.build/sw_build 2.rtl/1.lib/fpgacapZero 1.labs/04.wall-clock/1.gowin/src"
 
@@ -149,6 +152,8 @@ gpio_lab_own_rtl() {
   g=$(gpio_lab "$1")/1.gowin/src
   echo "$g/lab_3_pkg.sv $g/button_press.sv $g/led_patterns.sv $g/lab_3.sv"
 }
+gpio_lab0_dir() { echo "$1/1.labs/00.GPIO-LED-PushButton/LAB_0---IntroToolsSetup/1.gowin"; }
+gpio_lab0() { echo "$(gpio_lab0_dir "$1/..")/src/lab_0.sv"; }
 gpio_lab_rtl() {
   echo "$1/1.lib/0.vendor/GOWIN/fpga_pll.sv $1/1.lib/debounce.sv $(gpio_lab_own_rtl "$1")"
 }
@@ -241,6 +246,7 @@ top_rtl() {
       echo "$(top_rtl "$1" eduSOC_top) $1/1.lib/0.vendor/GOWIN/fpga_clkdiv.sv $(fcapz_rtl "$1")" ;;
     hdmi_lab[0-7]) hdmi_lab_rtl "$1" "${2#hdmi_lab}" ;;
     ffb_lab3) ffb_lab_rtl "$1" ;;
+    gpio_lab0) gpio_lab0 "$1" ;;
     gpio_lab3) gpio_lab_rtl "$1" ;;
     clock_lab4) clock_lab_rtl "$1" ;;
     uart_lab7) uart_lab_rtl "$1" ;;
@@ -265,6 +271,7 @@ own_rtl() {
     echo "$c/hdmi_backend.sv $c/hdmi_test_pattern.sv"
     for n in 0 1 2 3 4 5 6 7; do ls -d "$1"/../1.labs/02.HDMI123/LAB_$n---*/1.gowin/src/top.sv; done
     ffb_lab_rtl "$1"
+    gpio_lab0 "$1"
     gpio_lab_own_rtl "$1"
     clock_lab_own_rtl "$1"
     uart_lab_own_rtl "$1"
@@ -289,6 +296,7 @@ top_sdc() {
       esac
       case $p in *,FCAPZ=1,*) echo "$b/eduSOC.fcapz.sdc" ;; esac ;;
     top) echo "$1/1.labs/02.HDMI123/0.hdmi-core/constraints/hdmi.sdc" ;;
+    lab_0) echo "$(gpio_lab0_dir "$1")/constraints/timing.sdc" ;;
     lab_3) echo "$(gpio_lab "$1/2.rtl")/1.gowin/constraints/timing.sdc" ;;
     lab_7) echo "$(uart_lab "$1/2.rtl")/1.gowin/constraints/timing.sdc" ;;
     cpu123_lab[1-5]) echo "$(cpu123_lab "$1/2.rtl" "${m##*cpu123_lab}")/1.gowin/constraints/timing.sdc" ;;

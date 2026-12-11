@@ -1,67 +1,107 @@
 ///////////////////////////////////////////////////////////////////////////////
 //
-// SPDX-FileCopyrightText: 2022 Chili.CHIPS
+// SPDX-FileCopyrightText: 2022-2026 Chili.CHIPS
 //
 // SPDX-License-Identifier: BSD-3-Clause
 //-----------------------------------------------------------------------------
-// Description: 
-//  LED blinker with two modes of operation, TOGGLE and THERMOMETER code
+// Description:
+//  GPIO lab 0: an LED blinker with two modes, TOGGLE and THERMOMETER, on the
+//  Tang Nano 20K. The first design to take through the tools.
+//
+//   - S1: reset. Gowin also loads every flop with its reset value when the
+//     FPGA is configured, so the reset runs at power-up too
+//   - S2 let go: all six LEDs toggle at once, every 0.31 s
+//   - S2 held: a thermometer, the LEDs fill up, then empty
 ///////////////////////////////////////////////////////////////////////////////
-/* verilator lint_off UNUSED */
 
-module lab_0 (
-   input  logic       clk_27,   // 27MHz external XTAL clock.          PIN52_IOR17A
-   input  logic       arst_n,   // Button_S1: Async reset.             PIN4_IOL5A
-   input  logic       butnS2_n, // Button_S2: UserApp. 0 when pressed. PIN3_IOT2A  
-   output logic [6:1] led_n     // active0: Light up when 0
+module lab_0 #(
+    parameter int CNT_BITS = 23  // a step every 2**CNT_BITS clocks: 0.31 s at 27 MHz (bench: 4)
+) (
+    input  logic       clk_27,    // 27 MHz oscillator
+    input  logic       rst_btn,   // S1: 1 while pressed. Reset
+    input  logic       mode_btn,  // S2: 1 while pressed. THERMOMETER
+    output logic [5:0] led_n      // LED0..LED5: 0 lights
 );
 
-   logic [22:0]       cnt;
-   logic              strobe;
+  //--------------------------------------
+  // Reset: S1 sets it at once; it ends 2 clocks after S1 is let go
+  //--------------------------------------
+  logic [1:0] rst_q;
+  logic       srst;
 
-   `ifdef SIM_ONLY
-      assign strobe = &cnt[3:0];
-   `else
-      assign strobe = &cnt[22:0];
-   `endif
- 
-   always_ff @(negedge arst_n or posedge clk_27) begin
-      if (arst_n == 1'b0) begin
-         led_n  <= '1;
-         cnt    <= '0;
+  always_ff @(posedge clk_27 or posedge rst_btn) begin : _rst_sync
+    if (rst_btn == 1'b1) begin
+      rst_q <= '1;
+    end
+    else begin
+      rst_q <= {rst_q[0], 1'b0};
+    end
+  end : _rst_sync
+
+  assign srst = rst_q[1];
+
+  //--------------------------------------
+  // S2 through two flops: it changes whenever it likes, not on our clock
+  //--------------------------------------
+  logic [1:0] mode_sync;
+
+  always_ff @(posedge clk_27) begin : _mode_sync
+    if (srst == 1'b1) begin
+      mode_sync <= '0;
+    end
+    else begin
+      mode_sync <= {mode_sync[0], mode_btn};
+    end
+  end : _mode_sync
+
+  //--------------------------------------
+  // The counter, and a step when it is all 1s
+  //--------------------------------------
+  logic [CNT_BITS-1:0] cnt;
+  logic                strobe;
+  logic [5:0]          leds;  // 1 lights
+
+  assign strobe = &cnt;
+
+  always_ff @(posedge clk_27) begin : _blink
+    if (srst == 1'b1) begin
+      cnt  <= '0;
+      leds <= '0;
+    end
+    else begin
+      cnt <= cnt + 1'b1;
+
+      if (strobe == 1'b1) begin
+        if (mode_sync[1] == 1'b0) begin
+          leds <= ~leds;  // TOGGLE: all at once
+        end
+        else begin
+          leds <= {leds[4:0], ~leds[5]};  // THERMOMETER: fill up, then empty
+        end
       end
-      else begin
-         cnt <= 23'(cnt + 23'b1);
+    end
+  end : _blink
 
-         if (strobe == 1'b1) begin 
-            // S2 button not pressed: TOGGLE all at once
-            if (butnS2_n == 1'b1) begin 
-               led_n <= ~led_n;
-            end
-            // S3 button pressed: Up/Down THERMOMETER code
-            else begin
-               led_n <= {led_n[5:1], ~led_n[6]};
-            end
+  //--------------------------------------
+  // LEDs: a flop at each pin, 0 lights
+  //--------------------------------------
+  always_ff @(posedge clk_27) begin : _led_n
+    if (srst == 1'b1) begin
+      led_n <= '1;
+    end
+    else begin
+      led_n <= ~leds;
+    end
+  end : _led_n
 
-            // Q1) What happens when you press Button_S1? Why?
-          
-            // Q2) What happens on pressing Button_S2, then letting
-            //    it go before thermometer completes the full round? 
-
-            // Q3) What happens when you increase the counter from
-            //    23 to 25 bits, or decrease it to 21 bits? Why?
-
-         end
-      end
-   end
-
-endmodule: lab_0
+endmodule : lab_0
 
 /*
 -----------------------------------------------------------------------------
 Version History:
 -----------------------------------------------------------------------------
- 2022/07/22 JI: initial creation    
+ 2022/07/22 JI: initial creation
  2022/09/02 TI: edit
-
+ 2026/12/11   : Tang Nano 20K; S1 and S2 high while pressed, synchronized;
+                CNT_BITS parameter for the SIM_ONLY macro; LEDs at the pins
 */
