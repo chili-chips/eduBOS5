@@ -76,6 +76,12 @@ Sizes: 9.3 KB of the 16 KB IMEM (9564 bytes); 2.1 KB of the 4 KB DMEM (the field
 
 Four short effects: two rising beeps at the start, a low click when a piece lands, a rising arpeggio when a column clears, a falling one when a life is lost. Under them, while the game plays, a sevdalinka (a traditional love song of Bosnia and Herzegovina) loops, quieter. Each new game, its seed picks one of three from `songs[]` in [`tetris_music.h`](../../4.sw/examples/tetris_music.h); a pause pauses it.
 
+**The speaker.** The FPGA sends the samples over I2S (BCLK on pin 56, LRCK on 55, DIN on 54) to the MAX98357A amplifier on the board. PA_EN (pin 51) turns the amplifier on. The amplifier drives two speaker pads, SPEAKER_P and SPEAKER_N ("SPK" on the back of the board). The speaker's two wires go to those two pads; neither goes to GND. No wires on the header. Photos of a wired board will follow ([#7](https://github.com/chili-chips/eduBOS5/issues/7)).
+
+<div align="center">
+  <img alt="The Tang Nano 20K, top view, USB-C up: the sound pins marked. i2s_bclk on pin 56, i2s_din on 54, pa_en on 51, i2s_lrck on 55; the speaker pads SPEAKER_P and SPEAKER_N next to the right header. Below: the FPGA drives the MAX98357A amplifier on the board, which drives the two speaker pads" width="100%" src="tang-nano-20k.speaker.png">
+</div>
+
 **The input: a song is a score, not a recording.** Songs and effects are MIDI files ([`4.sw/music`](../../4.sw/music/README.md)), the format of all the sound labs. A converter on the PC, [`mid2c.py`](../../4.sw/music/mid2c.py), turns each into a C table, [`scores.h`](../../4.sw/music/scores.h): two bytes a note, the MIDI note number (60 = C4, 0 a rest) and a length in units. A song's unit is its shortest note, a sixteenth or a 32nd, in microseconds from the file's tempo. The start of *Što ću, majko?*:
 
 ```c
