@@ -5,7 +5,8 @@
 # The RTL file lists, one place for run-lint.sh, run-format.sh, run-leq.sh
 # and run-lintcrux.sh. Source this file, then use:
 #
-#   LINT_TOPS   what run-lint.sh elaborates: a top module, optionally with
+#   LINT_TOPS   what run-lint.sh elaborates (a LINT_TOPS from the
+#               environment wins): a top module, optionally with
 #               parameters, top@NAME=VALUE,NAME=VALUE, optionally with a
 #               label for its file list, label:top (the HDMI labs: each top
 #               module is "top"). eduBOS5 in each
@@ -56,7 +57,7 @@
 #               lab_3 (GPIO) its own timing.sdc
 #               eduBOS5 alone none
 
-LINT_TOPS="edubos5
+LINT_TOPS=${LINT_TOPS:-"edubos5
   edubos5@EN_WAIT4REGS=1
   edubos5@EN_WAIT4REGS=1,RF_SYNC_READ=1
   edubos5@USE_HW_MUL=1,EN_COUNTERS=1,STORE_WAITS_RDY=1
@@ -69,7 +70,7 @@ LINT_TOPS="edubos5
   hdmi_lab0:top hdmi_lab1:top hdmi_lab2:top hdmi_lab3:top
   hdmi_lab4:top hdmi_lab5:top hdmi_lab6:top hdmi_lab7:top
   ffb_lab3:top
-  gpio_lab3:lab_3"
+  gpio_lab3:lab_3"}
 HDMI_LABS="hdmi_lab0:top hdmi_lab1:top hdmi_lab2:top hdmi_lab3:top
   hdmi_lab4:top hdmi_lab5:top hdmi_lab6:top hdmi_lab7:top"
 CHIP_TOPS="eduSOC_top edusoc_fcapz:eduSOC_top@FCAPZ=1 $HDMI_LABS ffb_lab3:top gpio_lab3:lab_3"

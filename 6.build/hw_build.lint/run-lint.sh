@@ -575,9 +575,11 @@ run_iob() {
   [ -n "${CHIP_TOPS// /}" ] || { na iob "no chip top (CHIP_TOPS in sources.sh)"; return; }
   have "$YOSYS" || { skip iob "$YOSYS not found"; return; }
   bb || { failed iob "no vendor stubs"; return; }
-  local t g rc
+  local t g rc n=0
   : > iob.out
   for t in $CHIP_TOPS; do
+    [[ " $TOPS " == *" $t "* ]] || continue  # a chip top of this run (LINT_TOPS)
+    n=$((n + 1))
     g=$(t_tag "$t")
     if [[ " $PHASES " != *" reset "* ]] || [ ! -s reset.$g.json ]; then
       "$YOSYS" $YOSYS_ARGS -q -l iob.$g.log -p "$(slang_read "$t"); hierarchy -check -top $(t_mod "$t"); \
@@ -588,6 +590,7 @@ run_iob() {
     "$PYTHON" "$HERE/run-lint-iob.py" reset.$g.json >> iob.out 2>> iob.log ||
       { failed iob "top $t: netlist check failed"; return; }
   done
+  [ $n -gt 0 ] || { na iob "no chip top (CHIP_TOPS) among the tops"; return; }
   found iob < <(sed -E 's#^(\.\./)+[^ ]*/(2\.rtl)/#\2/#' iob.out | sort -u)
 }
 
