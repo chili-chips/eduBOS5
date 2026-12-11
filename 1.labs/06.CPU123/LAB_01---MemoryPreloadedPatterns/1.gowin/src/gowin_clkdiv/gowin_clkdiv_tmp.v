@@ -1,18 +1,19 @@
-//Copyright (C)2014-2022 Gowin Semiconductor Corporation.
+//Copyright (C)2014-2026 Gowin Semiconductor Corporation.
 //All rights reserved.
 //File Title: Template file for instantiation
-//GOWIN Version: V1.9.8.07 Education
-//Part Number: GW1NR-LV9QN88PC6/I5
-//Device: GW1NR-9C
-//Created Time: Wed Aug 24 01:29:45 2022
+//Tool Version: V1.9.12.04 (64-bit)
+//IP Version: 1.0
+//Part Number: GW2AR-LV18QN88C8/I7
+//Device: GW2AR-18C
+//Created Time: Fri Dec 11 14:30:23 2026
 
 //Change the instance name and port connections to the signal names
 //--------Copy here to design--------
 
     Gowin_CLKDIV your_instance_name(
-        .clkout(clkout_o), //output clkout
-        .hclkin(hclkin_i), //input hclkin
-        .resetn(resetn_i) //input resetn
+        .clkout(clkout), //output clkout
+        .hclkin(hclkin), //input hclkin
+        .resetn(resetn) //input resetn
     );
 
 //--------Copy end-------------------

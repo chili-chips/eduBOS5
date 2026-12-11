@@ -1,10 +1,11 @@
-//Copyright (C)2014-2022 Gowin Semiconductor Corporation.
+//Copyright (C)2014-2026 Gowin Semiconductor Corporation.
 //All rights reserved.
 //File Title: IP file
-//GOWIN Version: V1.9.8.07 Education
-//Part Number: GW1NR-LV9QN88PC6/I5
-//Device: GW1NR-9C
-//Created Time: Tue Sep 20 20:12:05 2022
+//Tool Version: V1.9.12.04 (64-bit)
+//IP Version: 1.0
+//Part Number: GW2AR-LV18QN88C8/I7
+//Device: GW2AR-18C
+//Created Time: Fri Dec 11 14:26:27 2026
 
 module Gowin_pROM (dout, clk, oce, ce, reset, ad);
 

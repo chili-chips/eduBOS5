@@ -1,18 +1,20 @@
-//Copyright (C)2014-2022 Gowin Semiconductor Corporation.
+//Copyright (C)2014-2026 Gowin Semiconductor Corporation.
 //All rights reserved.
 //File Title: Template file for instantiation
-//GOWIN Version: V1.9.8.07 Education
-//Part Number: GW1NR-LV9QN88PC6/I5
-//Device: GW1NR-9C
-//Created Time: Fri Sep 02 23:39:20 2022
+//Tool Version: V1.9.12.04 (64-bit)
+//IP Version: 1.0
+//Part Number: GW2AR-LV18QN88C8/I7
+//Device: GW2AR-18C
+//Created Time: Fri Dec 11 13:57:23 2026
 
 //Change the instance name and port connections to the signal names
 //--------Copy here to design--------
 
     Gowin_rPLL your_instance_name(
-        .clkout(clkout_o), //output clkout
-        .clkoutd(clkoutd_o), //output clkoutd
-        .clkin(clkin_i) //input clkin
+        .clkout(clkout), //output clkout
+        .lock(lock), //output lock
+        .clkoutd(clkoutd), //output clkoutd
+        .clkin(clkin) //input clkin
     );
 
 //--------Copy end-------------------

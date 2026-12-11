@@ -1,7 +1,7 @@
--series GW1NR
--device GW1NR-9C
--package QFN88P
--part_number GW1NR-LV9QN88PC6/I5
+-series GW2AR
+-device GW2AR-18C
+-package QFN88
+-part_number GW2AR-LV18QN88C8/I7
 
 
 -mod_name Gowin_rPLL
@@ -10,22 +10,21 @@
 -type PLL
 -rPll true
 -file_type vlg
--dev_type GW1NR-9C
+-dev_type GW2AR-18C
 -dyn_idiv_sel false
--idiv_sel 7
+-idiv_sel 6
 -dyn_fbdiv_sel false
 -fbdiv_sel 1
 -dyn_odiv_sel false
 -odiv_sel 112
 -dyn_sdiv_sel 128
--dyn_da_en true
+-dyn_da_en false
 -rst_sig false
 -rst_sig_p false
 -fclkin 27
 -clkfb_sel 0
--en_lock false
+-en_lock true
 -clkout_bypass false
--clkout_ft_dir 1
 -en_clkoutp false
 -clkoutp_bypass false
 -en_clkoutd true

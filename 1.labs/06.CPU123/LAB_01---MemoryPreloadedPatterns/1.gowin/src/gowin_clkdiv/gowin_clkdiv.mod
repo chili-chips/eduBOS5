@@ -1,7 +1,7 @@
--series GW1NR
--device GW1NR-9C
--package QFN88P
--part_number GW1NR-LV9QN88PC6/I5
+-series GW2AR
+-device GW2AR-18C
+-package QFN88
+-part_number GW2AR-LV18QN88C8/I7
 
 
 -mod_name Gowin_CLKDIV
@@ -9,5 +9,5 @@
 -path src/gowin_clkdiv/
 -type CLKDIV
 -file_type vlg
--division_factor 8
+-division_factor 4
 -calib false

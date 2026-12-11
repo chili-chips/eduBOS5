@@ -148,6 +148,14 @@ checkrtl ^2\.rtl/3\.eduSOC/eduSOC_top\.sv:[0-9]+: 'jtag_tck' sdc/not_a_clock: cl
 # faults, and stay until a newer fCAPZ changes the files. Line numbers only
 # where the tool names no signal.
 #
+# verilator: Gowin IP Core Generator output in CPU123 lab 1 (gowin_*/),
+# kept as Gowin generates it: its parameters by defparam, a module name in
+# capitals (Gowin_rPLL in gowin_rpll.v), the rPLL's CLKOUTP and CLKOUTD3
+# wires that its settings leave unused
+verilator ^%Warning-DEFPARAM: 2\.rtl/\.\./1\.labs/06\.CPU123/LAB_01---[^/]+/1\.gowin/src/gowin_[a-z]+/gowin_[a-z]+\.v:
+verilator ^%Warning-DECLFILENAME: 2\.rtl/\.\./1\.labs/06\.CPU123/LAB_01---[^/]+/1\.gowin/src/gowin_[a-z]+/gowin_[a-z]+\.v:[0-9:]+ Filename 'gowin_[a-z]+' does not match MODULE name: 'Gowin_[A-Za-z]+'$
+verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/\.\./1\.labs/06\.CPU123/LAB_01---[^/]+/1\.gowin/src/gowin_rpll/gowin_rpll\.v:[0-9:]+ .*'(clkoutp_o|clkoutd3_o)'$
+#
 # verilator: logic of features eduSOC's ELA leaves off (timestamps,
 # run-length capture, storage qualification, the sequencer, the wide and the
 # external trigger) and outputs fCAPZ leaves open (the sample RAM's port A

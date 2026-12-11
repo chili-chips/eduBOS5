@@ -23,8 +23,9 @@
 #               gpio_lab3, top module lab_3); the wall clock lab
 #               (1.labs/04.wall-clock, clock_lab4); the UART lab
 #               (1.labs/07.UART, uart_lab7, top module lab_7); the CPU123
-#               labs 2 to 5 (1.labs/06.CPU123/LAB_0<n>---*, top module
-#               cpu123_lab<n>, each with its own package and ROM)
+#               labs 1 to 5 (1.labs/06.CPU123/LAB_0<n>---*, top module
+#               cpu123_lab<n>, each with its own ROM; lab 1 with its Gowin IP
+#               Core Generator files, labs 2 to 5 each with its package)
 #   CHIP_TOPS   the tops that are a chip (FPGA pins): the iob phase checks them
 #   GOWIN_TOPS  the top modules that are Gowin designs: the ram phase maps
 #               them to Gowin only (their I/O primitives are Gowin's)
@@ -81,12 +82,14 @@ LINT_TOPS=${LINT_TOPS:-"edubos5
   gpio_lab3:lab_3
   clock_lab4:top
   uart_lab7:lab_7
-  cpu123_lab2 cpu123_lab3 cpu123_lab4 cpu123_lab5"}
+  cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4 cpu123_lab5"}
 HDMI_LABS="hdmi_lab0:top hdmi_lab1:top hdmi_lab2:top hdmi_lab3:top
   hdmi_lab4:top hdmi_lab5:top hdmi_lab6:top hdmi_lab7:top"
 CHIP_TOPS="eduSOC_top edusoc_fcapz:eduSOC_top@FCAPZ=1 $HDMI_LABS ffb_lab3:top gpio_lab3:lab_3
-  clock_lab4:top uart_lab7:lab_7 cpu123_lab2 cpu123_lab3 cpu123_lab4 cpu123_lab5"
-GOWIN_TOPS="eduSOC_top top lab_3 lab_7 cpu123_lab2 cpu123_lab3 cpu123_lab4 cpu123_lab5"
+  clock_lab4:top uart_lab7:lab_7 cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4
+  cpu123_lab5"
+GOWIN_TOPS="eduSOC_top top lab_3 lab_7 cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4
+  cpu123_lab5"
 INC_DIRS="6.build/sw_build 2.rtl/1.lib/fpgacapZero 1.labs/04.wall-clock/1.gowin/src"
 
 XILINX_PRIMS="DSP48E1"
@@ -209,7 +212,8 @@ fcapz_rtl() {
 
 # the CPU123 labs (1.labs/06.CPU123), lab <n>: its folder; its package,
 # ROM and top, each lab its own; labs 2 to 5 share their PLL
-# (0.common/cpu123_pll.sv)
+# (0.common/cpu123_pll.sv); lab 1 has its own Gowin IP (gowin_*/, Gowin's
+# generated Verilog: not in own_rtl)
 cpu123_lab() {
   local n
   case $2 in
@@ -240,6 +244,11 @@ top_rtl() {
     gpio_lab3) gpio_lab_rtl "$1" ;;
     clock_lab4) clock_lab_rtl "$1" ;;
     uart_lab7) uart_lab_rtl "$1" ;;
+    cpu123_lab1)
+      local l1
+      l1=$(cpu123_lab "$1" 1)/1.gowin/src
+      echo "$l1/gowin_rpll/gowin_rpll.v $l1/gowin_clkdiv/gowin_clkdiv.v $l1/ROM.sv" \
+           "$l1/cpu123_lab1.sv" ;;
     cpu123_lab[2-5])
       echo "$1/../1.labs/06.CPU123/0.common/cpu123_pll.sv" \
            "$(cpu123_lab_own_rtl "$1" "${2#cpu123_lab}")" ;;
@@ -260,6 +269,7 @@ own_rtl() {
     clock_lab_own_rtl "$1"
     uart_lab_own_rtl "$1"
     echo "$1/../1.labs/06.CPU123/0.common/cpu123_pll.sv"
+    echo "$(cpu123_lab "$1" 1)/1.gowin/src/ROM.sv $(cpu123_lab "$1" 1)/1.gowin/src/cpu123_lab1.sv"
     for n in 2 3 4 5; do cpu123_lab_own_rtl "$1" $n; done
   } | tr -s ' ' '\n' | awk 'NF && !seen[$0]++'
 }
