@@ -222,6 +222,10 @@ mkdir -p "$W/$G/1.gowin" && cp -r "$REPO/$G/1.gowin/src" "$W/$G/1.gowin/" ||
 mkdir -p "$W/1.labs/04.wall-clock/1.gowin" &&
   cp -r "$REPO/1.labs/04.wall-clock/1.gowin/src" "$W/1.labs/04.wall-clock/1.gowin/" ||
   { echo "run-lint.sh: cannot copy lab 4 (wall clock)" >&2; exit 2; }
+# lab 7, UART: its top and blocks
+mkdir -p "$W/1.labs/07.UART/1.gowin" &&
+  cp -r "$REPO/1.labs/07.UART/1.gowin/src" "$W/1.labs/07.UART/1.gowin/" ||
+  { echo "run-lint.sh: cannot copy lab 7 (UART)" >&2; exit 2; }
 # eduSOC_top's generated files: the PeakRDL CSR and the firmware image (INC_DIRS)
 rm -rf "$W/6.build" || exit 2
 mkdir -p "$W/6.build/csr_build/generated-files" "$W/6.build/sw_build" &&
