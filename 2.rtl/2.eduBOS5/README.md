@@ -4,7 +4,7 @@
   <a href="https://github.com/chili-chips/eduBOS5"><img alt="eduBOS5 logo" width="25%" src="../../0.doc/artwork/eduBOS5.logo.png"></a>
 </div>
 
-> Many results below were measured in [openPCIE](https://github.com/chili-chips/openPCIE), where eduBOS5 grew up: commands with `make run`, `CPU=`, `CORE=`, `5.sim` or `soc_top.sv` run there. This repository's own commands: [README](../../README.md#simulation).
+> Many results below were measured in [openPCIE](https://github.com/chili-chips/openPCIE), where eduBOS5 grew up: "the SOC", `soc_top.sv`, `soc_csr.sv`, `SOC_*` defines and commands with `make run`, `CPU=`, `CORE=` or `5.sim` are openPCIE's and run there. This repository's own commands: [README](../../README.md#simulation).
 
 eduBOS5 is Chili.CHIPS' compact RV32I RISC-V core, open source under BSD-3-Clause. The openPCIE SOC runs eduBOS5 (default) or PicoRV32:
 
@@ -18,14 +18,16 @@ eduBOS5 is Chili.CHIPS' compact RV32I RISC-V core, open source under BSD-3-Claus
 | x0 = 0, FPGA (default) | `TARGET_IS_ASIC=0`: register file RAM starts at 0 | `TARGET_IS_ASIC=0`: register file RAM starts at 0 |
 | x0 = 0, ASIC | `TARGET_IS_ASIC=1`: read mux | `TARGET_IS_ASIC=1`: read mux |
 | store on a bus that can make it wait | `STORE_WAITS_RDY=1`: the store holds its request until `dmem_rdy`, stalling the core; 0 cycles more when `dmem_rdy` comes in the request cycle | waits on `mem_ready` always |
-| counters (Zicntr) | `EN_COUNTERS=1`: `rdcycle`, `rdtime` (= cycle), `rdinstret` and the `h` halves, 64-bit (`csrrs`/`csrrc` with `x0`, or `csrrsi`/`csrrci` with 0); any other CSR access halts; no extra cycle. 0 (default): none, no logic. The SOC sets 1 (`make COUNTERS=0` for none) | `ENABLE_COUNTERS`: the same, set by the SOC alike |
-| multiply, divide (RV32M) | `USE_HW_MUL=1`: all 8 M instructions, each in a fixed count of clocks, whatever its operands; `USE_DSP48E1=1` multiplies in one DSP48E1 primitive (Xilinx 7-series); `MUL_33X33=1` in one 33x33 multiply, 3 clocks fewer (Gowin). 0 (default): RV32I, no logic. The SOC sets both to 1 (`make MUL=0`: 0; [RV32M](#rv32m-multiply-and-divide-use_hw_mul)) | `ENABLE_MUL`, `ENABLE_DIV`: the SOC sets both to 1 (`make MUL=0`: 0) |
-| stopped from outside | `halt` (request) and `halted` (grant), between two instructions ([below](#stopping-the-cpu-halt-halted)). The SOC ties `halt` low | none |
-| register file in block RAM | `RF_SYNC_READ=1`, 3-stage only: for an FPGA with no LUT RAM, e.g. GateMate ([below](#register-file-in-block-ram-rf_sync_read)). SOC: `` `define SOC_EDUBOS5_RF_SYNC `` | LUT RAM or flip-flops |
+| counters (Zicntr) | `EN_COUNTERS=1`: `rdcycle`, `rdtime` (= cycle), `rdinstret` and the `h` halves, 64-bit (`csrrs`/`csrrc` with `x0`, or `csrrsi`/`csrrci` with 0); any other CSR access halts; no extra cycle. 0 (default): none, no logic. openPCIE's SOC sets 1 (`make COUNTERS=0` for none) | `ENABLE_COUNTERS`: the same, set by the SOC alike |
+| multiply, divide (RV32M) | `USE_HW_MUL=1`: all 8 M instructions, each in a fixed count of clocks, whatever its operands; `USE_DSP48E1=1` multiplies in one DSP48E1 primitive (Xilinx 7-series); `MUL_33X33=1` in one 33x33 multiply, 3 clocks fewer (Gowin). 0 (default): RV32I, no logic. openPCIE's SOC sets both to 1 (`make MUL=0`: 0; [RV32M](#rv32m-multiply-and-divide-use_hw_mul)) | `ENABLE_MUL`, `ENABLE_DIV`: openPCIE's SOC sets both to 1 (`make MUL=0`: 0) |
+| stopped from outside | `halt` (request) and `halted` (grant), between two instructions ([below](#stopping-the-cpu-halt-halted)). openPCIE's SOC ties `halt` low | none |
+| register file in block RAM | `RF_SYNC_READ=1`, 3-stage only: for an FPGA with no LUT RAM, e.g. GateMate ([below](#register-file-in-block-ram-rf_sync_read)). openPCIE's SOC: `` `define SOC_EDUBOS5_RF_SYNC `` | LUT RAM or flip-flops |
 
 x0 is never written, so it must read 0 from the start: an FPGA RAM has a power-up value (its INIT), an ASIC does not, hence the mux.
 
-`soc_top.sv` connects eduBOS5 to the dual-port SOC RAM, no instruction/data mux: fetch on port B (read-only), loads and stores on port A, through the SOC memory bus shared with the CSR. PicoRV32 has one bus for both, on port A.
+**In eduSOC** ([`soc_cpu.sv`](../3.eduSOC/soc_cpu.sv)): the 3-stage pipeline (`EN_WAIT4REGS=1`, for 108 MHz on the GW2AR-18), `STORE_WAITS_RDY=1` (the fabric takes several clocks), RV32M with `MUL_33X33=1` (a Gowin MULT36X36), the counters on (`EN_COUNTERS=1`), the register file in LUT RAM (`RF_SYNC_READ=0`), `TARGET_IS_ASIC=0`. `halt` comes from fCAPZ's EIO (`FCAPZ=1`; else tied low). Firmware: `-march=rv32im_zicsr_zicntr`. DMEM and IMEM port B answer a load a clock after its request, the CSR two clocks after; a store to DMEM is answered in its request clock.
+
+openPCIE's `soc_top.sv` connects eduBOS5 to the dual-port SOC RAM, no instruction/data mux: fetch on port B (read-only), loads and stores on port A, through the SOC memory bus shared with the CSR. PicoRV32 has one bus for both, on port A.
 
 | File | |
 |---|---|
@@ -54,7 +56,7 @@ The 3-stage is built for Fmax: `FETCH_INSTR` fetches `pc + 1`, so the RAM addres
 
 Both take the `jal`/`jalr` return address from a register (`pc4ret`, 30 flops), not from `pc + 4` in the write clock: no adder before the register file write, no extra clock. A Gowin GW2A design at 108 MHz needed it.
 
-eduBOS5 registers `dmem_vld`, so a load requests in `WAIT_DATA`; the SOC adds one `WAIT_DATA` cycle (SOC figures measured on the RTL). Stores do not wait (`STORE_WAITS_RDY=0`: default, and the openPCIE SOC). With `STORE_WAITS_RDY=1`, each clock without `dmem_rdy` adds one.
+eduBOS5 registers `dmem_vld`, so a load requests in `WAIT_DATA`; openPCIE's SOC adds one `WAIT_DATA` cycle (SOC figures measured on the RTL). Stores do not wait (`STORE_WAITS_RDY=0`: default, and the openPCIE SOC). With `STORE_WAITS_RDY=1`, each clock without `dmem_rdy` adds one.
 
 The rv32 ISS models both (`-V EDUBOS5STG2`, `-V EDUBOS5STG3`, see [openPCIE 5.sim](https://github.com/chili-chips/openPCIE/blob/main/5.sim/README.md)).
 
@@ -99,11 +101,11 @@ The openPCIE SOC does that: only the CPU writes its RAM, so nothing has to stop 
 | SymbiYosys (`sby`) + ABC `bmc3` | v0.69 | riscv-formal: RV32I against the ISA, bounded | [`3.formal/run-riscv-formal.sh`](../../3.formal/run-riscv-formal.sh) |
 | Z3 | 5.3.1, pip `z3-solver` | replays a riscv-formal failure into a VCD | [`3.formal/run-riscv-formal.sh`](../../3.formal/run-riscv-formal.sh) |
 
-The scripts named `run-*.sh` are in [6.build/hw_build.lint](../../6.build/hw_build.lint) (lint, format, LEQ), [3.formal](../../3.formal) and [5.sim/1.core](../../5.sim/1.core). Board tests are still to come.
+The scripts named `run-*.sh` are in [6.build/hw_build.lint](../../6.build/hw_build.lint) (lint, format, LEQ), [3.formal](../../3.formal) and [5.sim/1.core](../../5.sim/1.core). eduSOC builds and meets timing on the Tang Nano 20K; it is not yet tried on the board.
 
 ## CPU options compared: the SOC only
 
-**Scope:** `soc_top`: the CPU, the 8 KB RAM and the 10-register CSR (read data registered, `soc_csr.sv`). Built 2026-10-25 in the x4 Gen2 design, where the SOC runs on the 250 MHz `user_clk`: same RTL and firmware, CPU picked with `CPU=` ([openXC7](https://github.com/chili-chips/openPCIE/blob/main/4.build/hw_build.openXC7/README.md#cpu-options-compared)) or `::cpu` (Vivado). The 3-stage includes its jump refetch and registered shift (October 2026). The entire design, openXC7 against Vivado: [openXC7 README](https://github.com/chili-chips/openPCIE/blob/main/4.build/hw_build.openXC7/README.md#openxc7-compared-with-vivado-the-entire-design).
+**Scope:** openPCIE's `soc_top`: the CPU, the 8 KB RAM and the 10-register CSR (read data registered, `soc_csr.sv`). Built 2026-10-25 in the x4 Gen2 design, where the SOC runs on the 250 MHz `user_clk`: same RTL and firmware, CPU picked with `CPU=` ([openXC7](https://github.com/chili-chips/openPCIE/blob/main/4.build/hw_build.openXC7/README.md#cpu-options-compared)) or `::cpu` (Vivado). The 3-stage includes its jump refetch and registered shift (October 2026). The entire design, openXC7 against Vivado: [openXC7 README](https://github.com/chili-chips/openPCIE/blob/main/4.build/hw_build.openXC7/README.md#openxc7-compared-with-vivado-the-entire-design).
 
 | | PicoRV32 | eduBOS5 2-stage | eduBOS5 3-stage |
 |---|---|---|---|
@@ -214,7 +216,7 @@ Then open [openPCIE `5.sim/tb.x1g1.direct.RISCV-ISA.wavecrux`](https://github.co
 
 In this repository, the halt bench shows the same views: `make -C 5.sim waves` runs it with the view (`WAVES=1`) and writes `5.sim/5.wavecrux/tb_halt.fst` and its session, [`tb_halt.RISCV-ISA.wavecrux`](../../5.sim/5.wavecrux/tb_halt.RISCV-ISA.wavecrux): open the session in WaveCrux.
 
-**The decoded instructions** (View -> Toggle Transactions Panel). eduBOS5 leaves reset at PC 0, sets the stack, jumps to `main` at `0x904` and builds its frame:
+The pictures below are of the openPCIE firmware run above, not of the halt bench. **The decoded instructions** (View -> Toggle Transactions Panel). eduBOS5 leaves reset at PC 0, sets the stack, jumps to `main` at `0x904` and builds its frame:
 
 <div align="center">
 <img alt="WaveCrux: eduBOS5 retired instructions, decoded" src="../../5.sim/5.wavecrux/wavecrux-riscv-transactions.png" width=1000>
@@ -263,13 +265,13 @@ To set it up by hand, on another VCD:
 Martin Fink (Ferrite Engineering) caught it with WaveCrux's checks on a Verilator capture: a retirement at time 0 with `rvfi_order` 0, then the first real instruction with `rvfi_order` 0 again. The order and control-flow checks flag it.
 
 It is not the core: reset puts the FSM in `EXECUTE`, which does not retire. But before the first clock, reset has not acted yet:
-- The asynchronous reset acts on a falling edge of `arst_n`. A reset already low at time 0 has no edge, so it acts at the first clock.
-- Until then, flip-flops hold their power-up value. Verilator (2-state) starts them at 0, which encodes `FETCH_INSTR`, the state that raises `rvfi_valid`. Icarus (4-state) starts them at X.
+- The asynchronous reset acts on a falling edge of `arst_n`. A reset already low at time 0 has no edge, so it acts at the first clock (Icarus, Verilator). JanusHDL takes the X to 0 of `arst_n` at time 0 for an edge: its reset has acted by 2 ns.
+- Until then, flip-flops hold their power-up value. Verilator (2-state) starts them at 0 with `SEED=off`, which encodes `FETCH_INSTR`, the state that raises `rvfi_valid`; with a random seed (the default of `run-power-up.sh`) at random values. Icarus and JanusHDL (4-state) start them at X.
 
-| | Icarus 13.0 (4-state) | Verilator 5.052 (2-state) |
-|---|---|---|
-| time 0 to 5 ns, before the first clock | `state` X, `rvfi_valid` X, `rvfi_order` X | `state` `FETCH_INSTR`, `rvfi_valid` 1, `rvfi_order` 0 |
-| after the first clock, reset acts | `state` `EXECUTE`, `rvfi_valid` 0 | the same |
+| | Icarus (4-state) | JanusHDL (4-state) | Verilator, `SEED=off` (2-state, 0) | Verilator, a random seed |
+|---|---|---|---|---|
+| time 0 to 5 ns, before the first clock | `state` X, `rvfi_valid` X, `rvfi_order` X | X at 0 ns; from 2 ns as after the reset | `state` `FETCH_INSTR`, `rvfi_valid` 1, `rvfi_order` 0 | random: `state` may be no state of the FSM (e.g. `111`), `rvfi_order` any |
+| after the first clock, reset acts | `state` `EXECUTE`, `rvfi_valid` 0 | the same | the same | the same |
 
 Both pipelines behave the same. Hardware does not: an asynchronous reset acts as soon as it is low. To see it (Icarus runs after sv2v, which converts the `unique if` Icarus cannot read):
 
@@ -481,7 +483,7 @@ The 2-stage column is the **negative test**. It must fail somewhere, and only a 
    1. `dmem_rdy` was already high in a load's `EXECUTE`, so the core skipped `LOAD_DATA` (the FSM's `EXECUTE` branch in `edubos5.sv`).
    2. It then selected the load's byte lane with a `dmem_addr` built from a 1st-edge value.
 
-   A real path through the multicycle constraint. But in this SOC, `dmem_rdy` only follows a pending read (`soc_top.sv`, `load_wait`), so it cannot occur; the harness now assumes that bus rule.
+   A real path through the multicycle constraint. But in openPCIE's SOC, `dmem_rdy` only follows a pending read (`soc_top.sv`, `load_wait`), so it cannot occur; the harness now assumes that bus rule: `dmem_rdy` only answers a read request (eduSOC answers in the request clock, which the harness covers too).
 
    The next counterexample, at clock 10, needed a store with an illegal `funct3` (111). The core issues a bus cycle without write strobes; the SOC takes it for a read and answers with `dmem_rdy`, which reaches the next load's `EXECUTE`. GCC never emits that encoding, so the harness now assumes legal RV32I stores.
 
@@ -525,7 +527,7 @@ Formal found two things in eduBOS5 itself, and pointed to a third improvement:
    - `dmem_addr` is never built from an unsettled value, which removes the multicycle part of finding 2.
    - It does not fix finding 1: an illegal store still makes a bus cycle without write strobes.
 
-**Kept simple: unknown variants of known opcodes.** eduBOS5 halts on an unknown major opcode, but its ALU looks only at `funct3` and bit 5 of `funct7`, so an instruction from a missing extension can run as an RV32I one: with `USE_HW_MUL=0`, a `mul` (`funct7` = 1, `funct3` = 0) runs as an `add`. We keep the decoder small. The firmware is built with `-march=rv32i`, and in co-simulation the ISS halts on every word outside RV32I ([RV32I only](https://github.com/chili-chips/openPCIE/blob/main/5.sim/README.md#our-local-vip-improvements)), so code built for the wrong ISA shows up there first.
+**Kept simple: unknown variants of known opcodes.** eduBOS5 halts on an unknown major opcode, but its ALU looks only at `funct3` and bit 5 of `funct7`, so an instruction from a missing extension can run as an RV32I one: with `USE_HW_MUL=0`, a `mul` (`funct7` = 1, `funct3` = 0) runs as an `add`. We keep the decoder small. openPCIE's firmware is built with `-march=rv32i` (eduSOC's: `-march=rv32im_zicsr_zicntr`, with `USE_HW_MUL=1`), and in openPCIE's co-simulation the ISS halts on every word outside RV32I ([RV32I only](https://github.com/chili-chips/openPCIE/blob/main/5.sim/README.md#our-local-vip-improvements)), so code built for the wrong ISA shows up there first.
 
 ### Open-source formal tools
 

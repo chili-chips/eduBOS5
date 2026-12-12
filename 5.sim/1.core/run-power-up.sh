@@ -13,7 +13,8 @@
 # usage: [SEED=<n>|off] [SIMS="<sims>"] bash run-power-up.sh
 #   SEED  Verilator: the random start values of the registers (default: a
 #         random seed, printed); off: they start at 0. main() is vmain.cpp:
-#         the assertions stay off, the run ends before the reset acts.
+#         the assertions stay off, the run ends before the reset is
+#         released.
 #   SIMS  the simulators to run (default "verilator janushdl icarus"); one
 #         listed but not on PATH is skipped, said so; Verilator must be
 # Exits 1 if a run fails to build or run, or its last line is not as above.
