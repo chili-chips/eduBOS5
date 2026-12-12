@@ -5,7 +5,7 @@
     {
       "kind": "signal",
       "id": "clock-0",
-      "ref": "50",
+      "ref": "162",
       "path": "tb_clock.u_reader.state",
       "name": "u_reader.state",
       "color": 4294922834,
@@ -15,7 +15,7 @@
     {
       "kind": "signal",
       "id": "clock-1",
-      "ref": "25",
+      "ref": "154",
       "path": "tb_clock.u_reader.sec_q",
       "name": "u_reader.sec_q",
       "color": 4294922834,
@@ -25,7 +25,7 @@
     {
       "kind": "signal",
       "id": "clock-2",
-      "ref": "24",
+      "ref": "11",
       "path": "tb_clock.conv_start",
       "name": "conv_start",
       "color": 4294961979,
@@ -35,7 +35,7 @@
     {
       "kind": "signal",
       "id": "clock-3",
-      "ref": "58",
+      "ref": "59",
       "path": "tb_clock.u_conv.busy",
       "name": "u_conv.busy",
       "color": 4294961979,
@@ -45,7 +45,7 @@
     {
       "kind": "signal",
       "id": "clock-4",
-      "ref": "59",
+      "ref": "76",
       "path": "tb_clock.u_conv.step",
       "name": "u_conv.step",
       "color": 4294961979,
@@ -55,7 +55,7 @@
     {
       "kind": "signal",
       "id": "clock-5",
-      "ref": "27",
+      "ref": "66",
       "path": "tb_clock.u_conv.hms",
       "name": "u_conv.hms",
       "color": 4294961979,
@@ -65,7 +65,7 @@
     {
       "kind": "signal",
       "id": "clock-6",
-      "ref": "26",
+      "ref": "8",
       "path": "tb_clock.conv_done",
       "name": "conv_done",
       "color": 4294961979,
@@ -75,7 +75,7 @@
     {
       "kind": "signal",
       "id": "clock-7",
-      "ref": "29",
+      "ref": "35",
       "path": "tb_clock.send",
       "name": "send",
       "color": 4292886779,
@@ -85,7 +85,7 @@
     {
       "kind": "signal",
       "id": "clock-8",
-      "ref": "78",
+      "ref": "187",
       "path": "tb_clock.u_sync.req_a",
       "name": "u_sync.req_a",
       "color": 4292886779,
@@ -95,7 +95,7 @@
     {
       "kind": "signal",
       "id": "clock-9",
-      "ref": "30",
+      "ref": "180",
       "path": "tb_clock.u_sync.busy",
       "name": "u_sync.busy",
       "color": 4292886779,
@@ -105,7 +105,7 @@
     {
       "kind": "signal",
       "id": "clock-10",
-      "ref": "14",
+      "ref": "7",
       "path": "tb_clock.clk_pix",
       "name": "clk_pix",
       "color": 4283215696,
@@ -115,7 +115,7 @@
     {
       "kind": "signal",
       "id": "clock-11",
-      "ref": "80",
+      "ref": "188",
       "path": "tb_clock.u_sync.req_b",
       "name": "u_sync.req_b",
       "color": 4280731354,
@@ -125,7 +125,7 @@
     {
       "kind": "signal",
       "id": "clock-12",
-      "ref": "71",
+      "ref": "186",
       "path": "tb_clock.u_sync.new_b",
       "name": "u_sync.new_b",
       "color": 4280731354,
@@ -135,7 +135,7 @@
     {
       "kind": "signal",
       "id": "clock-13",
-      "ref": "70",
+      "ref": "184",
       "path": "tb_clock.u_sync.hms_b",
       "name": "u_sync.hms_b",
       "color": 4280731354,
