@@ -7,8 +7,19 @@
 // its waive.vlt and the verilator lines of run-lint-waivers.txt (see the
 // reasons there). Keep the two in step.
 
-// The black boxes, linted as third party
+// The black boxes, linted as third party; with them the generated code a lab
+// project copies there (Gowin's IP, the PeakRDL CSR package)
 lint_off -file "*/lintcrux_build/generated/*"
+
+// The CSR structs are packed: each block takes the whole from_csr and reads
+// only its own fields (the RTC in the wall clock lab)
+lint_off -rule UNUSEDSIGNAL -file "*/2.rtl/*" -match "Bits of signal are not used: 'from_csr'*"
+
+// eduSOC's package, read by a lab for its types (the wall clock: the RTC's):
+// the parameters eduSOC uses are unused there. run-lint.sh reports a package
+// parameter only when no top that reads the package uses it; a lab project
+// sees one top
+lint_off -rule UNUSEDPARAM -file "*/2.rtl/3.eduSOC/soc_pkg.sv"
 
 // .PIN (/*LINT:OK*/) on an unused output: run-lint.sh's tags phase checks
 // that each empty pin is an output and carries the tag

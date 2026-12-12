@@ -52,6 +52,14 @@
 #   lintcrux_rtl <2.rtl>    what LintCrux lints (eduBOS5.lintcrux): eduBOS5
 #   LINTCRUX_GOWIN_PRIMS    the Gowin primitives of lintcrux_rtl: none (a stub
 #               no file instantiates would be a second top)
+#   LINTCRUX_LAB_TOPS  the lab tops LintCrux lints, as in LINT_TOPS
+#               (label:top): each in a project of its own, which
+#               run-lintcrux.sh writes from top_rtl (the labs share module
+#               names: top, ROM, edubos5_pkg)
+#   top_cst <repo> <top>    the pin constraints of a lab top, as its Gowin
+#               project has them, for LintCrux's constraints engine: the HDMI
+#               labs, lab 3 and the wall clock the HDMI core's
+#               hdmi_tang_nano_20k.cst; the others their own pinout.cst
 #   XILINX_PRIMS, GOWIN_PRIMS  the vendor primitives the RTL instantiates,
 #               black boxes for every tool (gen_xilinx_bb.py,
 #               gen_gowin_bb.py); GOWIN_FAMILY their Yosys library. GW_JTAG
@@ -99,6 +107,9 @@ XILINX_PRIMS="DSP48E1"
 GOWIN_PRIMS="rPLL CLKDIV IOBUF OBUF ODDR OSER10 ELVDS_OBUF GW_JTAG"
 GOWIN_FAMILY=gw2a
 LINTCRUX_GOWIN_PRIMS=""
+LINTCRUX_LAB_TOPS="$HDMI_LABS ffb_lab3:top gpio_lab0:lab_0 gpio_lab1:lab_1 gpio_lab2:lab_2
+  gpio_lab3:lab_3 clock_lab4:top uart_lab7:lab_7 cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4
+  cpu123_lab5"
 RAM_FAMILIES="xilinx gowin gatemate"
 
 edubos5_rtl() {
@@ -303,6 +314,18 @@ top_sdc() {
     cpu123_lab[1-5]) echo "$(cpu123_lab "$1/2.rtl" "${m##*cpu123_lab}")/1.gowin/constraints/timing.sdc" ;;
     edubos5) ;;
     *) echo "top_sdc: no constraints for top $2 (sources.sh)" >&2; return 1 ;;
+  esac
+}
+
+top_cst() {
+  local m=${2%%@*}
+  case ${m##*:} in
+    top) echo "$1/1.labs/02.HDMI123/0.hdmi-core/constraints/hdmi_tang_nano_20k.cst" ;;
+    lab_[0-2]) echo "$(gpio_lab_n_dir "$1" "${m##*lab_}")/constraints/pinout.cst" ;;
+    lab_3) echo "$(gpio_lab "$1/2.rtl")/1.gowin/constraints/pinout.cst" ;;
+    lab_7) echo "$(uart_lab "$1/2.rtl")/1.gowin/constraints/pinout.cst" ;;
+    cpu123_lab[1-5]) echo "$(cpu123_lab "$1/2.rtl" "${m##*cpu123_lab}")/1.gowin/constraints/pinout.cst" ;;
+    *) echo "top_cst: no pin constraints for top $2 (sources.sh)" >&2; return 1 ;;
   esac
 }
 

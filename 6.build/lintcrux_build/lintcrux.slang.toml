@@ -7,7 +7,11 @@
 # the two in step.
 
 # Our RTL rule: every unique case has a default, also a full one
-# (run-lint-waivers.txt)
+# (run-lint-waivers.txt). The labs (1.labs/) follow the same rule
 [[waivers]]
 file = "**/2.rtl/**"
+diagnostic = "case-redundant-default"
+
+[[waivers]]
+file = "**/1.labs/**"
 diagnostic = "case-redundant-default"
