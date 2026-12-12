@@ -91,8 +91,8 @@ The rows for openPCIE runs give the versions measured there. This repository's o
 | Vivado simulator (`xsim`) | 2026.1 | co-simulation with the firmware; the SVA multicycle check (dynamic) | [openPCIE 5.sim](https://github.com/chili-chips/openPCIE/blob/main/5.sim/README.md), `` `define EDUBOS5_MCP_CHECK `` |
 | rv32 ISS | 1.3.3, modified | instruction-level model, cycle-exact against the RTL | [openPCIE 5.sim](https://github.com/chili-chips/openPCIE/blob/main/5.sim/README.md), `make CPU=iss` |
 | Verilator | 5.055 (5.052 in openPCIE) | lint; accepts the SVA too (`--assert`); 2-state power-up; RV32M and halt tests | `run-lint.sh`, [`5.sim/1.core/run-power-up.sh`](../../5.sim/1.core/run-power-up.sh), [`5.sim/1.core/run-muldiv.sh`](../../5.sim/1.core/run-muldiv.sh), [`5.sim/1.core/run-halt.sh`](../../5.sim/1.core/run-halt.sh) |
-| Icarus Verilog + sv2v | 14.0, v0.0.13 | 4-state power-up; RV32M test, also with the DSP48E1 primitive |
-| JanusHDL | [Tools](../../README.md#tools) | 4-state power-up (`--xprop merge`); RV32M and halt tests | [`5.sim/1.core/run-power-up.sh`](../../5.sim/1.core/run-power-up.sh), [`5.sim/1.core/run-muldiv.sh`](../../5.sim/1.core/run-muldiv.sh) |
+| Icarus Verilog + sv2v | 14.0, v0.0.13 | 4-state power-up; RV32M test, also with the DSP48E1 primitive | [`5.sim/1.core/run-power-up.sh`](../../5.sim/1.core/run-power-up.sh), [`5.sim/1.core/run-muldiv.sh`](../../5.sim/1.core/run-muldiv.sh) |
+| JanusHDL | [Tools](../../README.md#tools) | 4-state power-up (`--xprop merge`); RV32M and halt tests | [`5.sim/1.core/run-power-up.sh`](../../5.sim/1.core/run-power-up.sh), [`5.sim/1.core/run-muldiv.sh`](../../5.sim/1.core/run-muldiv.sh), [`5.sim/1.core/run-halt.sh`](../../5.sim/1.core/run-halt.sh) |
 | Verible | v0.0-4302-gc6b29d62 | style lint, format | `run-lint.sh`, `run-format.sh` |
 | Yosys + slang (`read_slang`) | 0.71+220 (OSS CAD Suite 2026-12-09) | lint; equivalence (LEQ): an RTL change keeps behaviour | `run-lint.sh`, `run-leq.sh` |
 | Yosys `sat` (k-induction) | 0.71+220 | the static multicycle proof, unbounded | [`3.formal/run-mcp-formal.sh`](../../3.formal/run-mcp-formal.sh) |
