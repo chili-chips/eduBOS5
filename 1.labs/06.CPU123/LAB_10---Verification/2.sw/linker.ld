@@ -1,24 +1,21 @@
+/* SPDX-FileCopyrightText: 2026 Chili.CHIPS
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
+ * CPU123 lab 10: one riscv-tests test in lab 9's 8 KB memory: its code
+ * from address 0 (_start, where the CPU starts), its data after it.
+ */
+
 MEMORY
 {
-    rom (rx)  : ORIGIN = 0x000000000, LENGTH = 0x800       /*2kB IMEM*/
-    ram (xrw) : ORIGIN = 0x000000000, LENGTH = 0x800       /*2kB DMEM*/
+  RAM (rwx) : ORIGIN = 0, LENGTH = 8K
 }
+
+ENTRY(_start)
+
 SECTIONS
 {
-    .text ALIGN(4) : { *(.text) } > rom
-    
-    /* data LMA = ., data VMA - 0x000000000*/
-    .data :{    
-       /* __sdata=.;  for start code */
-        . = ALIGN(4);
-        *(.data)
-    } > ram AT > rom
-
-    .bss :{                                 
-        . = ALIGN(4);
-        __bss_start = .;
-        *(.bss)
-    } > ram
-
-    _end = .;
+  .text : { *(.text .text.*) } > RAM
+  .data : { *(.data .data.* .sdata .sdata.* .rodata .rodata.*) } > RAM
+  .bss : { *(.bss .bss.* .sbss .sbss.*) } > RAM
 }
