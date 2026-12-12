@@ -4,14 +4,14 @@
 
 //==========================================================================
 // Description:
-//   The clock and reset of the CPU123 labs 2 to 5 on the Tang Nano 20K:
+//   The clock and reset of the CPU123 labs 2 to 9 on the Tang Nano 20K:
 //   the 27 MHz oscillator times 2, 54 MHz, from a Gowin rPLL, and a reset
 //   that holds until the PLL locks. Not eduSOC's 108 MHz (fpga_pll): the
 //   labs' CPUs do a whole instruction step (register file, ALU, next PC)
 //   in one clock, and that takes longer than 9.26 ns: at 108 MHz, labs 4
 //   and 5 miss timing (Fmax 83 and 77 MHz). At 54 MHz they meet it
-//   (Gowin 1.9.12.04: lab 4 70.7 MHz, lab 5 57.6 MHz). Lab 6 shows how a
-//   CPU gets faster.
+//   (Gowin 1.9.12.04: lab 4 70.7 MHz, lab 5 57.6 MHz). Lab 6 reads Gowin's
+//   timing report: what sets that limit.
 //
 //   rPLL: CLKOUT = 27 MHz x (FBDIV_SEL + 1) / (IDIV_SEL + 1) = 54 MHz; its
 //   VCO, CLKOUT x ODIV_SEL = 864 MHz, must be in 500..1250 MHz (GW2AR-18C
@@ -91,5 +91,5 @@ endmodule : cpu123_pll
 
 // -----------------------------------------------------------------------------
 // Project:     eduBOS5 labs
-// Description: CPU123 labs 2 to 5: clock and reset
+// Description: CPU123 labs 2 to 9: clock and reset
 // -----------------------------------------------------------------------------

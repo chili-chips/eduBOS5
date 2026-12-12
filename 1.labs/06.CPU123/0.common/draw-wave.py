@@ -11,15 +11,16 @@
 #
 #   draw-wave.py CSV PNG [--title T] [--clocks FIRST:LAST] [--hex A,B]
 #                [--dec C] [--states COL=NAME0,NAME1,...] [--only A,B,...]
-#                [--rom COL=ROM.sv] [--asm COL=HEX:TEXT;HEX:TEXT;...]
+#                [--rom COL=ROM.sv|prog_pkg.sv ...] [--asm COL=HEX:TEXT;...]
 #
 # --clocks  the clocks to draw (the CSV's "clock" column), default all
 # --hex     these columns in hex; --dec in decimal (others: 1-bit lines)
 # --states  a column shown by name: its value 0 is NAME0, 1 NAME1, ...
 # --only    these columns only, in this order (default: all, CSV order)
 # --rom     a column of instructions, shown as the assembly that the lab's
-#           ROM.sv (make-rom.sh) gives each one in its comment; the
-#           reset's NOP, 0x00000033, shows as "nop"
+#           ROM.sv (make-rom.sh) or prog_pkg.sv (make-mem.sh) gives each
+#           one in its comment; the reset's NOP, 0x00000033, shows as
+#           "nop". Once for each such column
 # --asm     the same, from a list: for a ROM written by hand
 # Python 3 with matplotlib.
 
@@ -43,7 +44,7 @@ def main():
     ap.add_argument("--dec", default="")
     ap.add_argument("--states", action="append", default=[])
     ap.add_argument("--only", default="")
-    ap.add_argument("--rom", default="")
+    ap.add_argument("--rom", action="append", default=[])
     ap.add_argument("--asm", default="")
     a = ap.parse_args()
 
@@ -60,25 +61,33 @@ def main():
     for s in a.states:
         col, names = s.split("=", 1)
         states[col] = names.split(",")
-    asm, romcol = {}, None
-    if a.rom:
-        romcol, romfile = a.rom.split("=", 1)
+    asm, romcols = {}, set()
+    for r in a.rom:
+        romcol, romfile = r.split("=", 1)
+        romcols.add(romcol)
         with open(romfile) as f:
-            for m in re.finditer(r"32'h([0-9a-f]{8});\s*//\s*(.*)", f.read()):
+            for m in re.finditer(r"32'h([0-9a-f]{8})[;,]?\s*//\s*(?:0x[0-9a-f]+:\s*)?(.*)",
+                                 f.read()):
                 asm[int(m.group(1), 16)] = m.group(2).strip()
     if a.asm:
         romcol, pairs = a.asm.split("=", 1)
+        romcols.add(romcol)
         for pair in pairs.split(";"):
             h, t = pair.split(":", 1)
             asm[int(h, 16)] = t.strip()
-    if romcol is not None:
+    if romcols:
         asm.setdefault(0x33, "nop")
     cols = [c for c in rows[0] if c != "clock"]
     if a.only:
         cols = a.only.split(",")
 
+    def unknown(v):  # x or z in a 4-state simulator's value
+        return re.search(r"[xzXZ]", v) is not None
+
     def label(c, v):
-        if c == romcol and int(v, 16) in asm:
+        if unknown(v):
+            return v
+        if c in romcols and int(v, 16) in asm:
             return asm[int(v, 16)]
         if c in states:
             i = int(v)
@@ -137,7 +146,8 @@ def main():
             d = 0.12
             ax.fill([xa, xa + d, xb - d, xb, xb - d, xa + d],
                     [y + 0.42, y + 0.75, y + 0.75, y + 0.42, y + 0.1, y + 0.1],
-                    facecolor="#f2f2f2", edgecolor="black", lw=1.0)
+                    facecolor="#f8d7d7" if unknown(vals[i]) else "#f2f2f2",
+                    edgecolor="black", lw=1.0)
             txt = label(c, vals[i])
             room = (xb - xa) * 12
             if len(txt) > room:
