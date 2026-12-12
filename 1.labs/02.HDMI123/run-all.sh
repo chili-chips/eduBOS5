@@ -7,7 +7,8 @@
 # all five video modes), in the simulators of SIMS (as there: JanusHDL by
 # default, about 20 min a mode), JOBS labs at a time (default: one a CPU).
 # Prints one line per lab; exit 0 when all pass. Each lab's output and log:
-# LAB_<n>---*/2.sim/output/ (run-sim.log).
+# LAB_<n>---*/2.sim/output/ (run-sim.log). PICS=1 (passed on to every lab):
+# also each lab's pictures, then 0.doc/hdmi-labs-frames.png, a frame of each.
 
 cd "$(dirname "$0")"
 JOBS=${JOBS:-$(nproc)}
@@ -25,4 +26,8 @@ printf '%s\n' LAB_*/2.sim/run-sim.sh | xargs -P "$JOBS" -I{} bash -c 'one "$1"' 
 rc=0
 grep -q '^FAIL' "$res" && rc=1
 rm -f "$res"
+# PICS=1: the labs drew their pictures; then one frame of each, side by side
+if [ "${PICS:-0}" = 1 ] && [ $rc = 0 ]; then
+  python3 0.hdmi-core/sim/draw-frames.py mosaic . 0.doc/hdmi-labs-frames.png || rc=1
+fi
 exit $rc

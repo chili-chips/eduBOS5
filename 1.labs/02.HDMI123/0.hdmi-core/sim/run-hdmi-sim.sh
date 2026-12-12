@@ -23,6 +23,11 @@
 #         SESSION        with WAVES=1: a view of 1.labs/wavecrux-session.py (hdmi,
 #                        hdmi-game): <lab dir>/2.sim/tb_hdmi.wavecrux on that
 #                        FST (fst2vcd, fstminer on PATH); default none
+#         PICS           1: then the frame bench (tb_frames.sv, in Verilator:
+#                        a few minutes) and the pictures of <lab dir>/0.doc from
+#                        it (draw-frames.py); with WAVES=1 also the wave
+#                        pictures from tb_hdmi.fst (draw-waves.py). Python 3
+#                        with Pillow, numpy, matplotlib; fst2vcd on PATH
 #         JHDL           default jhdl
 #         VERILATOR      default verilator (also the lint)
 #
@@ -44,6 +49,7 @@ CHECK_PATTERN=${CHECK_PATTERN:-0}
 PRESS_S2=${PRESS_S2:--1}
 WAVES=${WAVES:-0}
 SESSION=${SESSION:-}
+PICS=${PICS:-0}
 SIMS=${SIMS:-janushdl}
 JHDL=${JHDL:-jhdl}
 VERILATOR=${VERILATOR:-verilator}
@@ -65,6 +71,7 @@ cat > models.vlt <<EOF
 \`verilator_config
 lint_off -file "$MODELS"
 lint_off -file "$HERE/tb_hdmi.sv"
+lint_off -file "$HERE/tb_frames.sv"
 EOF
 
 # An open output on purpose, .PIN (/*LINT:OK*/), waives its PINCONNECTEMPTY
@@ -124,6 +131,34 @@ done
 if [ "$WAVES" = 1 ] && [ -n "$SESSION" ] && [ $rc = 0 ]; then
   python3 "$CORE/../../wavecrux-session.py" "$SESSION" tb_hdmi.fst "$LAB/2.sim/tb_hdmi.wavecrux" ||
     echo "no WaveCrux session (see above)"
+fi
+
+# the pictures: the frame bench in each mode draw-frames.py asks for (lab 1:
+# all five; the others: the default), then the lab's 0.doc
+if [ "$PICS" = 1 ] && [ $rc = 0 ]; then
+  n=$(basename "$LAB" | sed -E 's/^LAB_([0-9]+)-.*/\1/')
+  mkdir -p pics
+  mapfile -t runs < <(python3 "$HERE/draw-frames.py" args "$n")
+  for r in "${runs[@]}"; do
+    read -r m opts <<< "$r"
+    out=frame
+    [ "$n" = 1 ] && out=frame.m$m
+    echo "== pictures: $(basename "$LAB"), mode $m, frame bench (Verilator)"
+    # shellcheck disable=SC2086  # opts: one -G option per word
+    "$VERILATOR" --binary --timing --timescale 1ns/1ps -O2 -Wno-fatal --top-module tb_frames \
+      -GMODE_SEL="$m" $opts -GOUT="\"$out\"" --Mdir "pics/obj.$m" -o Vf models.vlt "$MODELS" \
+      "${RTL[@]}" "$HERE/tb_frames.sv" > "pics/build.$m.log" 2>&1 ||
+      { echo "build failed: $OUT/pics/build.$m.log"; rc=1; break; }
+    (cd pics && "obj.$m/Vf") 2>&1 | grep -E '^(PASS|FAIL|ERROR)' | tee "pics/sim.$m.log"
+    grep -q '^PASS' "pics/sim.$m.log" || { rc=1; break; }
+  done
+  if [ $rc = 0 ]; then
+    python3 "$HERE/draw-frames.py" draw "$n" pics "$LAB/0.doc" || rc=1
+    if [ "$WAVES" = 1 ] && [ $rc = 0 ]; then
+      python3 "$HERE/draw-waves.py" "$n" tb_hdmi.fst "$LAB/0.doc" || rc=1
+    fi
+  fi
+  rm -f pics/*.ppm
 fi
 [ $rc = 0 ] && echo "ALL PASS" || echo "FAILED"
 exit $rc
