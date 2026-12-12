@@ -24,6 +24,7 @@ set_option -print_all_synthesis_warning 1
 set_option -timing_driven         1
 set_option -rpt_auto_place_io_info 1
 set_option -bit_compress          1
+set_option -loading_rate          25.000 ;# MHz, bitstream load from the flash at power-up (default 2.5); above 30 MHz needs FASTRD_N low, the TangNano20K pulls it up
 
 run all
 
