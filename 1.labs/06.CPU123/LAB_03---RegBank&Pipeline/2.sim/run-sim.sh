@@ -83,7 +83,7 @@ grep -q '^PASS' sim.log || rc=1
 if [ "$WAVES" = 1 ] && [ $rc = 0 ]; then
   cp $TB.fst "$SIM/$TB.fst"  # beside its session, as the session names it
   python3 "$REPO/5.sim/5.wavecrux/wavecrux-session-lab.py" "$SIM/$TB.fst" "$SIM/$TB.wavecrux" \
-    --riscv $TB.dut.clk,$TB.wave_insn,$TB.wave_valid,$TB.wave_pc \
+    --from-us 2 --view-us 1 --riscv $TB.dut.clk,$TB.wave_insn,$TB.wave_valid,$TB.wave_pc \
     $TB.dut.clk:binary $TB.dut.step:binary $TB.dut.state:unsignedDecimal \
     $TB.wave_pc:hexadecimal $TB.wave_insn:hexadecimal $TB.dut.rs1:hexadecimal \
     $TB.dut.rs2:hexadecimal $TB.dut.rf_we:binary $TB.led_n:binary

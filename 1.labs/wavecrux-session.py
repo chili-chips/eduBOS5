@@ -13,6 +13,8 @@ to the session file; open the session in WaveCrux (File > Open).
 usage: python3 1.labs/wavecrux-session.py VIEW FST SESSION
 
 VIEW is one of the views below (gpio3, hdmi, hdmi-game, ffb, clock, uart).
+WaveCrux's decoders come with it: the uart view decodes both serial lines
+(UART decoder, 115200 8N1).
 A row whose signal is not in the FST is left out (the HDMI game labs grow
 one signal at a time); the signals that place the view must be there.
 Needs fst2vcd and fstminer (OSS CAD Suite) on PATH. Standard library only.
@@ -123,6 +125,18 @@ def edges(fst, refs, value, chain, after=0):
     return times
 
 
+def decoders(view, refs, scope):
+    """WaveCrux protocol decoders of a view"""
+    if view == 'uart':
+        b = {'tx': scope + '.uart_tx', 'rx': scope + '.uart_rx'}
+        return [{'decoderId': 'uart', 'instanceNumber': 1, 'config': {
+            'bindings': {k: refs[p] for k, p in b.items()}, 'bindingPaths': b,
+            'parameters': {'timing_mode': 'baud', 'baud_rate': 115200, 'data_bits': 8,
+                           'parity': 'none', 'stop_bits': '1', 'bit_order': 'lsb',
+                           'group_gap_bits': 10}}}]
+    return []
+
+
 def window(view, fst, refs, scope, sec):
     """the view's first and last tick"""
     s = lambda n: scope + '.' + n
@@ -163,6 +177,7 @@ def main():
     sec = 10.0 ** wcs.fst_tick_exp(fst)  # one FST tick in seconds
     t0, t1 = window(view, fst, refs, scope, sec)
     rows = [(scope + '.' + n, f, c) for n, f, c in rows if scope + '.' + n in refs]
+    decs = decoders(view, refs, scope)
     d = {
         'version': 4,
         'sourceFilePath': os.path.relpath(fst, os.path.dirname(os.path.abspath(out))).replace(
@@ -174,20 +189,21 @@ def main():
         'markers': {},
         'view': {'ticksPerPixel': float(int((t1 - t0) / 1300)), 'panOffsetTicks': float(int(t0)),
                  'scrollOffset': 0.0},
-        'panels': {'signalTree': False, 'valueColumn': True, 'transactionView': False,
+        'panels': {'signalTree': False, 'valueColumn': True, 'transactionView': bool(decs),
                    'stageView': False, 'statisticsStrip': False, 'cocotbLogPanel': False,
                    'rtlSource': False, 'bottomDockTab': 'transactions', 'rightDockTab': 'values',
                    'sizes': {'left': 220.0, 'right': 150.0, 'bottom': 300.0}},
         'signalTreeState': {'expanded': [], 'selected': [], 'scroll': 0.0},
         'translateFilters': {},
         'activeTheme': 'wavecrux-dark',
-        'decoders': [],
+        'decoders': decs,
     }
     with open(out, 'w') as f:
         json.dump(d, f, indent=2)
         f.write('\n')
-    print('%s: %d rows, view %.3f to %.3f us of %s' % (
-        out, len(rows), t0 * sec / US, t1 * sec / US, d['sourceFilePath']))
+    print('%s: %d rows%s, view %.3f to %.3f us of %s' % (
+        out, len(rows), ''.join(', %s decoder' % x['decoderId'] for x in decs),
+        t0 * sec / US, t1 * sec / US, d['sourceFilePath']))
 
 
 if __name__ == '__main__':

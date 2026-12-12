@@ -149,8 +149,8 @@
   },
   "markers": {},
   "view": {
-    "ticksPerPixel": 7692.0,
-    "panOffsetTicks": 0.0,
+    "ticksPerPixel": 769.0,
+    "panOffsetTicks": 2000000.0,
     "scrollOffset": 0.0
   },
   "panels": {
@@ -186,6 +186,12 @@
           "instruction": "74",
           "valid": "28",
           "pc": "73"
+        },
+        "bindingPaths": {
+          "clk": "tb_cpu123_lab2.dut.clk",
+          "instruction": "tb_cpu123_lab2.wave_insn",
+          "valid": "tb_cpu123_lab2.wave_valid",
+          "pc": "tb_cpu123_lab2.wave_pc"
         },
         "parameters": {
           "xlen": "32",

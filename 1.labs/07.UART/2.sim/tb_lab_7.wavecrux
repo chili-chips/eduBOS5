@@ -136,7 +136,7 @@
   "panels": {
     "signalTree": false,
     "valueColumn": true,
-    "transactionView": false,
+    "transactionView": true,
     "stageView": false,
     "statisticsStrip": false,
     "cocotbLogPanel": false,
@@ -156,5 +156,29 @@
   },
   "translateFilters": {},
   "activeTheme": "wavecrux-dark",
-  "decoders": []
+  "decoders": [
+    {
+      "decoderId": "uart",
+      "instanceNumber": 1,
+      "config": {
+        "bindings": {
+          "tx": "10",
+          "rx": "9"
+        },
+        "bindingPaths": {
+          "tx": "tb_lab_7.dut.uart_tx",
+          "rx": "tb_lab_7.dut.uart_rx"
+        },
+        "parameters": {
+          "timing_mode": "baud",
+          "baud_rate": 115200,
+          "data_bits": 8,
+          "parity": "none",
+          "stop_bits": "1",
+          "bit_order": "lsb",
+          "group_gap_bits": 10
+        }
+      }
+    }
+  ]
 }

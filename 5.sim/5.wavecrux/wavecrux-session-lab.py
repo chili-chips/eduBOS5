@@ -55,7 +55,7 @@ def main():
     if missing:
         sys.exit('wavecrux-session-lab.py: not in %s: %s' % (a.fst, ', '.join(missing)))
 
-    us = 10 ** 7  # one microsecond in WaveCrux ticks (100 fs)
+    us = 10 ** (-6 - wcs.fst_tick_exp(a.fst))  # one microsecond in FST ticks
     d = {
         'version': 4,
         'sourceFilePath': os.path.basename(a.fst),
@@ -78,9 +78,9 @@ def main():
     }
     if a.riscv:
         clk, insn, valid, pc = a.riscv.split(',')
+        b = {'clk': clk, 'instruction': insn, 'valid': valid, 'pc': pc}
         d['decoders'] = [{'decoderId': 'riscv', 'instanceNumber': 1, 'config': {
-            'bindings': {'clk': refs[clk], 'instruction': refs[insn], 'valid': refs[valid],
-                         'pc': refs[pc]},
+            'bindings': {k: refs[p] for k, p in b.items()}, 'bindingPaths': b,
             'parameters': {'xlen': '32', 'ext_m': False, 'ext_a': False, 'ext_f': False,
                            'ext_d': False, 'ext_c': False}}}]
     with open(a.session, 'w') as f:
