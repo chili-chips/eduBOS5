@@ -11,7 +11,7 @@
 #   SEED  the random loads and reads, and in Verilator the random start values
 #         of the registers (default: a random seed, printed); off: seed 1,
 #         registers at 0
-# Exits 1 if a simulator that runs does not end in the PASS line.
+# Exits 1 if a simulator that runs does not end in the PASS line, or if none runs.
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 R=$(cd "$HERE/../.." && pwd)
@@ -32,6 +32,7 @@ trap '[ $PASSED = 1 ] && rm -rf "$W" || echo "work folder kept: $W"' EXIT
 trap 'echo; echo "run-rtc: stopped"; exit 130' INT TERM
 cd "$W"
 fails=0
+ran=0
 
 use() {  # simulator, its commands: listed in SIMS and all on PATH
   local s=$1 t
@@ -40,6 +41,7 @@ use() {  # simulator, its commands: listed in SIMS and all on PATH
   for t; do
     command -v "$t" > /dev/null || { echo "== $s: skipped, $t not found"; return 1; }
   done
+  ran=$((ran + 1))
 }
 
 sim() {  # name, command: a pass is the PASS line and no error
@@ -78,6 +80,7 @@ if use icarus iverilog vvp sv2v; then
   fi
 fi
 
+[ $ran -gt 0 ] || { echo "run-rtc: no simulator in SIMS on PATH"; exit 1; }
 echo "run-rtc: $fails failed"
 [ $fails = 0 ]
 PASSED=1
