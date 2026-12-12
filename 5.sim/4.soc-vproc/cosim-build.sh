@@ -4,8 +4,10 @@
 # SPDX-License-Identifier: BSD-3-Clause
 #
 # The C/C++ side of the co-simulation, for run-soc.sh (CPU=native or iss):
-# builds the libraries into a work folder and writes the Verilator
-# arguments that link them (<work>/verilator.args, one a line).
+# builds the libraries into a work folder and writes the arguments that use
+# them, one a line: <work>/verilator.args (linked into the Verilator build)
+# and <work>/jhdl.args (JanusHDL: libcosim.so, all of them and the models'
+# C++ (0.models/video_png.cpp, i2s_wav.cpp) as one shared library, --sv-lib).
 #
 #   vip/       wyvernSemi's VProc, mem_model and rv32 (5.sim/0.models/
 #              wyvernsemi), copied and patched with our *.patch files there
@@ -129,7 +131,19 @@ fi
   # VProc finds VUserMain0 by name at run time (-E, whole archives)
   echo "-Wl,-E -Wl,--whole-archive ${LIBS[*]} -Wl,--no-whole-archive ${LIBS_NEEDED[*]} -ldl -lpthread"
 } > "$W/verilator.args"
-echo "cosim-build: $MODE, $(cd "$W" && ls lib*.a | tr '\n' ' ')in $W"
+
+# ---- the JanusHDL arguments ----------------------------------------------------
+step "libcosim.so" g++ -shared -fPIC -O2 "$MAP" -o "$W/libcosim.so" -Wl,--whole-archive \
+  "${LIBS[@]}" -Wl,--no-whole-archive "${LIBS_NEEDED[@]}" 5.sim/0.models/video_png.cpp \
+  5.sim/0.models/i2s_wav.cpp -lz -ldl -lpthread
+{
+  echo "+define+VPROC_BYTE_ENABLE"
+  echo "+incdir+$V"
+  echo "--sv-lib"
+  echo "$W/libcosim.so"
+  echo "$V/f_VProc.sv"
+} > "$W/jhdl.args"
+echo "cosim-build: $MODE, $(cd "$W" && ls lib*.a lib*.so | tr '\n' ' ')in $W"
 
 # -----------------------------------------------------------------------------
 # Project:     eduSOC

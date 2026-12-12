@@ -3,9 +3,10 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
-# The eduSOC bench (tb_soc.sv) in Verilator: the whole SoC runs the base
-# firmware (main: 6.build/sw_build/imem.INIT.vh) and each example
-# (6.build/sw_build/<name>/imem.hex), with a model of every device. The RTL
+# The eduSOC bench (tb_soc.sv) in Verilator, JanusHDL or both (SIMS): the
+# whole SoC runs the base firmware (main: 6.build/sw_build/imem.INIT.vh) and
+# each example (6.build/sw_build/<name>/imem.hex), with a model of every
+# device. The RTL
 # file list is sources.sh's (eduSOC_top), the same as for the lint; the
 # models are in 5.sim/0.models.
 #
@@ -20,11 +21,17 @@
 #           APPS: APPS=fcapz (make soc-fcapz); eduBOS5 only (CPU=rtl)
 # After a change to the firmware: make -C 6.build sw_all apps.
 #
-# usage: [SEED=<n>|off] [APPS="main video ..."] [CPU=rtl|native|iss]
-#        [PNG=<frames> [MARKERS=1]] [WAV=1 [MELODY_MS=<ms>]] [LIVE=1]
-#        bash run-soc.sh
-#   SEED  the random start values of the registers (default: a random seed,
-#         printed); off: they start at 0
+# usage: [SIMS="janushdl verilator"] [SEED=<n>|off] [APPS="main video ..."]
+#        [CPU=rtl|native|iss] [PNG=<frames> [MARKERS=1]] [WAV=1 [MELODY_MS=<ms>]]
+#        [LIVE=1] bash run-soc.sh
+#   SIMS  the simulators: verilator (default), janushdl (4-state, --strict,
+#         --xprop merge; the C/C++ models and VProc through DPI-C, --sv-lib),
+#         or both. JanusHDL is the primary simulator elsewhere, but here it
+#         takes about 100 times as long as Verilator: an hour or more a
+#         program (5.sim/2.soc-rtl/README.md). One listed but not on PATH
+#         fails the run
+#   SEED  the random stimulus, and in Verilator the random start values of
+#         the registers (default: a random seed, printed); off: they start at 0
 #   APPS  the programs to run (default: all but fcapz, tetris and synth_clocks,
 #         the slow ones: make soc-fcapz, soc-tetris, soc-clocks)
 #   CPU   rtl: eduBOS5 (default); native or iss: VProc in its place, the
@@ -49,10 +56,17 @@ APPS=${APPS:-main edid flash rainbow gamepad melody sdcard hspi video rtc}
 SEED=${SEED:-$((RANDOM + 1))}
 CPU=${CPU:-rtl}
 PNG=${PNG:-0}
+SIMS=${SIMS:-verilator}
+JHDL=${JHDL:-jhdl}
+. "$HERE/../jhdl-flags.sh"
 VSEED=(+verilator+rand+reset+2 "+verilator+seed+$SEED")
-[ "$SEED" = off ] && VSEED=()
-echo "SEED=$SEED CPU=$CPU"
-command -v verilator > /dev/null || { echo "run-soc: verilator not found"; exit 1; }
+JSEED=(--seed "$SEED")
+[ "$SEED" = off ] && VSEED=() && JSEED=(--seed 1)
+echo "SEED=$SEED CPU=$CPU SIMS=$SIMS"
+has() { case " $SIMS " in *" $1 "*) ;; *) return 1 ;; esac; }
+has janushdl || has verilator || { echo "run-soc: SIMS: janushdl, verilator or both"; exit 1; }
+! has janushdl || command -v "$JHDL" > /dev/null || { echo "run-soc: $JHDL not found"; exit 1; }
+! has verilator || command -v verilator > /dev/null || { echo "run-soc: verilator not found"; exit 1; }
 W=$(mktemp -d "${TMPDIR:-/tmp}/soc_edusoc.XXXX")
 # the work folder goes when the run passes and made no PNG or WAV files; when
 # it fails or is stopped, it stays and its path is printed
@@ -69,13 +83,23 @@ cd "$R"
 fails=0
 
 # the CPU: eduBOS5's RTL, or VProc (5.sim/4.soc-vproc) in its place, with
-# the C side built first
+# the C side built first. JanusHDL: the C/C++ as one shared library
+# (--sv-lib): the models' (rtl), or cosim-build.sh's (native, iss)
 COSIM=()
+JCOSIM=()
 case $CPU in
-  rtl) ;;
+  rtl)
+    if has janushdl; then
+      g++ -shared -fPIC -O2 -o "$W/libmodels.so" 5.sim/0.models/video_png.cpp \
+        5.sim/0.models/i2s_wav.cpp -lz > "$W/libmodels.log" 2>&1 ||
+        { cat "$W/libmodels.log"; exit 1; }
+      JCOSIM=(--sv-lib "$W/libmodels.so")
+    fi
+    ;;
   native | iss)
     bash 5.sim/4.soc-vproc/cosim-build.sh "$CPU" "$W/cosim" $APPS
     mapfile -t COSIM < "$W/cosim/verilator.args"
+    mapfile -t JCOSIM < "$W/cosim/jhdl.args"
     for i in "${!SRC[@]}"; do
       [ "${SRC[$i]}" != 2.rtl/3.eduSOC/soc_cpu.sv ] || SRC[$i]=5.sim/4.soc-vproc/soc_cpu.VPROC.sv
     done
@@ -113,30 +137,45 @@ bench() {
     mkdir -p "$W/png/$name"
     png=(-GPNG_FRAMES="$PNG" -GPNG_DIR="\"$W/png/$name\"" -GOVERSCAN="${OVERSCAN:-1}")
   fi
-  # --timescale-override: fCAPZ's files set `timescale 1ns/1ps, which would
-  # carry over to the models and the bench after them
-  echo "== Verilator build $name: $params (log: $W/$name.build.log)"
-  verilator --cc --exe --build -j 4 --prefix Vtb --timing --timescale 1ns/10ps -Wno-fatal -Wno-lint \
-    -Wno-style -Wno-MULTIDRIVEN --timescale-override 1ns/10ps -I6.build/sw_build \
-    -I2.rtl/1.lib/fpgacapZero --top-module tb_soc \
-    -Mdir "$W/$name" -GTIMEOUT_US=$TIMEOUT_US $params "${png[@]}" "${WAV_ARGS[@]}" "${COSIM[@]}" \
-    "${src[@]}" \
-    5.sim/0.models/video_png.cpp 5.sim/0.models/i2s_wav.cpp -LDFLAGS -lz 5.sim/1.core/vmain.cpp \
-    > "$W/$name.build.log" 2>&1 || { tail -30 "$W/$name.build.log"; fails=$((fails + 1)); return 0; }
-  for a in "${progs[@]}"; do
-    local t0=$SECONDS
-    echo "== run $name, APP=$a (log: $W/$name.$a.log)"
-    "$W/$name/Vtb" "${VSEED[@]}" "+APP=$a" "+WAV=$W/wav/$a.wav" $([ "${PLAY:-0}" = 1 ] && echo +WAV_PLAY) \
-      $([ "$LIVE" = 1 ] && echo +WAV_LIVE) $([ "${MARKERS:-0}" = 1 ] && echo +PNG_MARKERS) \
-      > "$W/$name.$a.log" 2>&1 || true
-    grep -aE ' (ok  |FAIL): |^(PASS|FAIL)|^(video_png|i2s_wav): ' "$W/$name.$a.log" |
-      grep -av '^i2s_wav: live: [0-9.]* s of sound' | tail -40
-    echo "   $((SECONDS - t0)) s"
-    grep -aq '^PASS' "$W/$name.$a.log" || fails=$((fails + 1))
-    if [ "$WAV" = 1 ] && [ "$a" = melody ]; then
-      python3 5.sim/0.models/wav_notes.py "$W/wav/$a.wav" 4.sw/examples/melody.c ||
-        fails=$((fails + 1))
+  local plus=()
+  [ "${PLAY:-0}" = 1 ] && plus+=(+WAV_PLAY)
+  [ "$LIVE" = 1 ] && plus+=(+WAV_LIVE)
+  [ "${MARKERS:-0}" = 1 ] && plus+=(+PNG_MARKERS)
+  local s cmd
+  for s in janushdl verilator; do
+    has $s || continue
+    if [ $s = janushdl ]; then
+      # --unit-per-file: fCAPZ's files set `timescale 1ns/1ps, which would
+      # carry over to the models and the bench after them
+      cmd=("$JHDL" --top tb_soc --timescale 1ns/10ps --unit-per-file "${JHDL_FLAGS[@]}"
+           "${JSEED[@]}" +incdir+6.build/sw_build +incdir+2.rtl/1.lib/fpgacapZero
+           -gTIMEOUT_US=$TIMEOUT_US ${params//-G/-g} "${png[@]//-G/-g}" "${WAV_ARGS[@]//-G/-g}"
+           "${JCOSIM[@]}" "${src[@]}")
+    else
+      # --timescale-override: as above
+      echo "== Verilator build $name: $params (log: $W/$name.build.log)"
+      verilator --cc --exe --build -j 4 --prefix Vtb --timing --timescale 1ns/10ps -Wno-fatal \
+        -Wno-lint -Wno-style -Wno-MULTIDRIVEN --timescale-override 1ns/10ps -I6.build/sw_build \
+        -I2.rtl/1.lib/fpgacapZero --top-module tb_soc \
+        -Mdir "$W/$name" -GTIMEOUT_US=$TIMEOUT_US $params "${png[@]}" "${WAV_ARGS[@]}" \
+        "${COSIM[@]}" "${src[@]}" \
+        5.sim/0.models/video_png.cpp 5.sim/0.models/i2s_wav.cpp -LDFLAGS -lz 5.sim/1.core/vmain.cpp \
+        > "$W/$name.build.log" 2>&1 || { tail -30 "$W/$name.build.log"; fails=$((fails + 1)); continue; }
+      cmd=("$W/$name/Vtb" "${VSEED[@]}")
     fi
+    for a in "${progs[@]}"; do
+      local t0=$SECONDS log=$W/$name.$a.$s.log
+      echo "== run $name, APP=$a, $s (log: $log)"
+      "${cmd[@]}" "+APP=$a" "+WAV=$W/wav/$a.wav" "${plus[@]}" > "$log" 2>&1 || true
+      grep -aE ' (ok  |FAIL): |^(PASS|FAIL)|^(video_png|i2s_wav): |^error' "$log" |
+        grep -av '^i2s_wav: live: [0-9.]* s of sound' | tail -40
+      echo "   $((SECONDS - t0)) s"
+      grep -aq '^PASS' "$log" || fails=$((fails + 1))
+      if [ "$WAV" = 1 ] && [ "$a" = melody ]; then
+        python3 5.sim/0.models/wav_notes.py "$W/wav/$a.wav" 4.sw/examples/melody.c ||
+          fails=$((fails + 1))
+      fi
+    done
   done
 }
 
