@@ -4,9 +4,14 @@
 # SPDX-License-Identifier: BSD-3-Clause
 #
 # Formal equivalence check (LEQ) of eduBOS5 between two versions of the RTL,
-# with Yosys (read_slang), chip view (SYNTHESIS defined), in each configuration
-# of LINT_TOPS (sources.sh). Use it to prove that a cleanup does not change
-# behaviour. LEQ_TOPS="top[@P=V,...] ..." picks the tops (default: LINT_TOPS).
+# with Yosys (read_slang), chip view (SYNTHESIS defined), in each eduBOS5
+# configuration of LINT_TOPS (sources.sh). Use it to prove that a cleanup does
+# not change behaviour. LEQ_TOPS="[label:]top[@P=V,...] ..." picks the tops
+# (default: the edubos5 ones of LINT_TOPS). eduSOC_top and the lab tops read
+# files outside 2.rtl (6.build, 1.labs): for them the gold is the 2.rtl of a
+# copy of the whole repository, e.g.
+#   mkdir -p /tmp/gold && git archive HEAD | tar -x -C /tmp/gold
+#   LEQ_TOPS="eduSOC_top hdmi_lab0:top" bash run-leq.sh /tmp/gold/2.rtl ../../2.rtl
 #
 # usage:  bash run-leq.sh <gold 2.rtl> <gate 2.rtl> [sed script]
 #         LEQ_EXTRA=<file> bash run-leq.sh ... Yosys commands run after equiv_make,
@@ -99,10 +104,9 @@ if [ -z "${YOSYS_ARGS+set}" ]; then  # as run-lint.sh
   fi
 fi
 PYTHON=${PYTHON:-python3}
-# eduSOC_top includes the firmware image and reads the generated CSR from
-# 6.build, which copies of 2.rtl do not have: the core's tops by default
-# (not eduSOC_top, with or without FCAPZ)
-TOPS=$(echo ${LEQ_TOPS:-$(echo $LINT_TOPS | tr ' ' '\n' | grep -v -E '^eduSOC_top$|^edusoc_fcapz:')})
+# eduSOC_top and the labs read files outside 2.rtl, which a copy of 2.rtl
+# does not have: the core's tops by default
+TOPS=$(echo ${LEQ_TOPS:-$(echo $LINT_TOPS | tr ' ' '\n' | grep -E '^edubos5(@|$)')})
 # the work directory goes when the run passes; when the run fails or is
 # stopped, it stays and its path is printed
 LEQ_PASSED=0
@@ -157,11 +161,12 @@ for p in $PRIMS; do BBSEL="$BBSEL t:$p${BBSEL:+ %u}"; done
 UNPAIRED="select -assert-none c:*_gold c:*_gate %u c:* t:\$* %d t:\$mem_v2 %u %i"
 XNETS="setundef -undriven -expose -undef w:* w:\$* %d"  # open nets: inputs, shared by name
 
-files() {  # $1 = 2.rtl dir, $2 = gold|gate; the files of $TOP
+files() {  # $1 = 2.rtl dir, $2 = gold|gate; the include directories and files of $LAB
   local s=$HERE/sources.sh
   [ "$2" = gold ] && s=${GOLD_SOURCES:-$s}
   ( . "$s"
-    echo bb.sv $(top_rtl "$1" "$TOP" | tr '\n' ' ') )
+    for d in $INC_DIRS; do echo -n "-I $1/../$d "; done
+    echo bb.sv $(top_rtl "$1" "$LAB" | tr '\n' ' ') )
 }
 
 prove() {  # the LEQ of one top ($TOP, parameters $PAR), in its own directory ($DIR)
@@ -355,8 +360,8 @@ RESULT="$RESULT
 }
 
 RESULT=""; fail=0
-for ENTRY in $TOPS; do  # top[@NAME=VALUE,...]
-  TOP=${ENTRY%%@*}
+for ENTRY in $TOPS; do  # [label:]top[@NAME=VALUE,...]
+  LAB=${ENTRY%%@*}; TOP=${LAB##*:}; LAB=${LAB%%:*}
   PAR=""
   [[ $ENTRY == *@* ]] && PAR=$(echo "${ENTRY#*@}" | tr ',' '\n' | sed 's/^/-G /' | tr '\n' ' ')
   DIR=$(echo "$ENTRY" | tr -c 'A-Za-z0-9_\n' '_')
