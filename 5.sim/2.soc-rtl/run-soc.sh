@@ -9,7 +9,7 @@
 # file list is sources.sh's (eduSOC_top), the same as for the lint; the
 # models are in 5.sim/0.models.
 #
-# Four builds of the bench, each run with its programs:
+# Five builds of the bench, each run with its programs:
 #   lcd     the RGB LCD, microSD in SPI mode (FAT16), I2C at 100 kHz: every
 #           program
 #   sdbus   microSD on the 4-bit SD bus (FAT32): sdcard
