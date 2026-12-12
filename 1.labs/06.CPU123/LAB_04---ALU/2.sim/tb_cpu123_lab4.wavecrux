@@ -5,7 +5,7 @@
     {
       "kind": "signal",
       "id": "lab-0",
-      "ref": "7",
+      "ref": "23",
       "path": "tb_cpu123_lab4.dut.clk",
       "name": "clk",
       "color": 4283215696,
@@ -15,7 +15,7 @@
     {
       "kind": "signal",
       "id": "lab-1",
-      "ref": "28",
+      "ref": "47",
       "path": "tb_cpu123_lab4.dut.step",
       "name": "step",
       "color": 4280731354,
@@ -25,7 +25,7 @@
     {
       "kind": "signal",
       "id": "lab-2",
-      "ref": "98",
+      "ref": "46",
       "path": "tb_cpu123_lab4.dut.state",
       "name": "state",
       "color": 4294962776,
@@ -35,7 +35,7 @@
     {
       "kind": "signal",
       "id": "lab-3",
-      "ref": "105",
+      "ref": "11",
       "path": "tb_cpu123_lab4.wave_pc",
       "name": "wave_pc",
       "color": 4293673082,
@@ -45,7 +45,7 @@
     {
       "kind": "signal",
       "id": "lab-4",
-      "ref": "106",
+      "ref": "10",
       "path": "tb_cpu123_lab4.wave_insn",
       "name": "wave_insn",
       "color": 4294944550,
@@ -55,7 +55,7 @@
     {
       "kind": "signal",
       "id": "lab-5",
-      "ref": "94",
+      "ref": "39",
       "path": "tb_cpu123_lab4.dut.rs1",
       "name": "rs1",
       "color": 4293848814,
@@ -65,7 +65,7 @@
     {
       "kind": "signal",
       "id": "lab-6",
-      "ref": "95",
+      "ref": "40",
       "path": "tb_cpu123_lab4.dut.rs2",
       "name": "rs2",
       "color": 4283417591,
@@ -75,7 +75,7 @@
     {
       "kind": "signal",
       "id": "lab-7",
-      "ref": "96",
+      "ref": "20",
       "path": "tb_cpu123_lab4.dut.alu_out",
       "name": "alu_out",
       "color": 4283215696,
@@ -85,7 +85,7 @@
     {
       "kind": "signal",
       "id": "lab-8",
-      "ref": "97",
+      "ref": "36",
       "path": "tb_cpu123_lab4.dut.rf_we",
       "name": "rf_we",
       "color": 4280731354,
@@ -95,7 +95,7 @@
     {
       "kind": "signal",
       "id": "lab-9",
-      "ref": "6",
+      "ref": "7",
       "path": "tb_cpu123_lab4.led_n",
       "name": "led_n",
       "color": 4294962776,
@@ -142,10 +142,10 @@
       "instanceNumber": 1,
       "config": {
         "bindings": {
-          "clk": "7",
-          "instruction": "106",
-          "valid": "104",
-          "pc": "105"
+          "clk": "23",
+          "instruction": "10",
+          "valid": "12",
+          "pc": "11"
         },
         "bindingPaths": {
           "clk": "tb_cpu123_lab4.dut.clk",

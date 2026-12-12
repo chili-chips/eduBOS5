@@ -5,7 +5,7 @@
     {
       "kind": "signal",
       "id": "lab-0",
-      "ref": "5",
+      "ref": "0",
       "path": "tb_lab_2.clk_27",
       "name": "clk_27",
       "color": 4283215696,
@@ -15,7 +15,7 @@
     {
       "kind": "signal",
       "id": "lab-1",
-      "ref": "6",
+      "ref": "5",
       "path": "tb_lab_2.rst_btn",
       "name": "rst_btn",
       "color": 4280731354,
@@ -25,7 +25,7 @@
     {
       "kind": "signal",
       "id": "lab-2",
-      "ref": "7",
+      "ref": "4",
       "path": "tb_lab_2.mode_btn",
       "name": "mode_btn",
       "color": 4294962776,
@@ -35,7 +35,7 @@
     {
       "kind": "signal",
       "id": "lab-3",
-      "ref": "10",
+      "ref": "17",
       "path": "tb_lab_2.dut.srst",
       "name": "srst",
       "color": 4293673082,
@@ -45,7 +45,7 @@
     {
       "kind": "signal",
       "id": "lab-4",
-      "ref": "12",
+      "ref": "10",
       "path": "tb_lab_2.dut.cnt",
       "name": "cnt",
       "color": 4294944550,
@@ -55,7 +55,7 @@
     {
       "kind": "signal",
       "id": "lab-5",
-      "ref": "15",
+      "ref": "18",
       "path": "tb_lab_2.dut.g_enable.step",
       "name": "step",
       "color": 4293848814,
@@ -65,7 +65,7 @@
     {
       "kind": "signal",
       "id": "lab-6",
-      "ref": "13",
+      "ref": "12",
       "path": "tb_lab_2.dut.leds",
       "name": "leds",
       "color": 4283417591,
@@ -75,7 +75,7 @@
     {
       "kind": "signal",
       "id": "lab-7",
-      "ref": "8",
+      "ref": "3",
       "path": "tb_lab_2.led_n",
       "name": "led_n",
       "color": 4283215696,

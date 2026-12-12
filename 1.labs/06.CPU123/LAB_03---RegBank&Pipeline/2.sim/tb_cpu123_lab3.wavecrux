@@ -5,7 +5,7 @@
     {
       "kind": "signal",
       "id": "lab-0",
-      "ref": "7",
+      "ref": "25",
       "path": "tb_cpu123_lab3.dut.clk",
       "name": "clk",
       "color": 4283215696,
@@ -15,7 +15,7 @@
     {
       "kind": "signal",
       "id": "lab-1",
-      "ref": "28",
+      "ref": "49",
       "path": "tb_cpu123_lab3.dut.step",
       "name": "step",
       "color": 4280731354,
@@ -25,7 +25,7 @@
     {
       "kind": "signal",
       "id": "lab-2",
-      "ref": "97",
+      "ref": "48",
       "path": "tb_cpu123_lab3.dut.state",
       "name": "state",
       "color": 4294962776,
@@ -35,7 +35,7 @@
     {
       "kind": "signal",
       "id": "lab-3",
-      "ref": "110",
+      "ref": "11",
       "path": "tb_cpu123_lab3.wave_pc",
       "name": "wave_pc",
       "color": 4293673082,
@@ -45,7 +45,7 @@
     {
       "kind": "signal",
       "id": "lab-4",
-      "ref": "111",
+      "ref": "10",
       "path": "tb_cpu123_lab3.wave_insn",
       "name": "wave_insn",
       "color": 4294944550,
@@ -55,7 +55,7 @@
     {
       "kind": "signal",
       "id": "lab-5",
-      "ref": "94",
+      "ref": "42",
       "path": "tb_cpu123_lab3.dut.rs1",
       "name": "rs1",
       "color": 4293848814,
@@ -65,7 +65,7 @@
     {
       "kind": "signal",
       "id": "lab-6",
-      "ref": "95",
+      "ref": "43",
       "path": "tb_cpu123_lab3.dut.rs2",
       "name": "rs2",
       "color": 4283417591,
@@ -75,7 +75,7 @@
     {
       "kind": "signal",
       "id": "lab-7",
-      "ref": "96",
+      "ref": "39",
       "path": "tb_cpu123_lab3.dut.rf_we",
       "name": "rf_we",
       "color": 4283215696,
@@ -132,10 +132,10 @@
       "instanceNumber": 1,
       "config": {
         "bindings": {
-          "clk": "7",
-          "instruction": "111",
-          "valid": "109",
-          "pc": "110"
+          "clk": "25",
+          "instruction": "10",
+          "valid": "12",
+          "pc": "11"
         },
         "bindingPaths": {
           "clk": "tb_cpu123_lab3.dut.clk",
