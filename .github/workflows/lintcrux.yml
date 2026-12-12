@@ -19,6 +19,7 @@ name: LintCrux
 on:
   push:
   pull_request:
+  workflow_dispatch:   # gitlab-mr-import.yml starts it on an imported branch
 
 permissions:
   contents: read

@@ -8,6 +8,9 @@
 # is no longer open. Merge the pull request with a merge commit (not squash):
 # the mirror then carries it to GitLab, which marks the merge request merged.
 # Needs the repo setting "Allow GitHub Actions to create and approve pull requests".
+# Pushes made with this job's token start no workflow (GitHub's rule), so the
+# job starts the checks itself on a new or changed branch: workflow_dispatch
+# is the exception to that rule. Their results show on the pull request.
 
 name: Import GitLab merge requests
 
@@ -17,6 +20,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: write          # start the checks on an imported branch
   contents: write
   pull-requests: write
 
@@ -31,6 +35,7 @@ jobs:
     env:
       GITLAB_PROJECT: chili-chips/eduBOS5
       GH_TOKEN: ${{ github.token }}
+      CHECKS: lint.yml verible.yml lintcrux.yml sim.yml formal.yml
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -54,8 +59,14 @@ jobs:
             if ! git fetch -q "https://gitlab.com/$GITLAB_PROJECT.git" "refs/merge-requests/$iid/head"; then
               echo "::warning::!$iid: cannot fetch from GitLab"; rc=1; continue
             fi
-            if ! git push -q --force origin "FETCH_HEAD:refs/heads/$branch"; then
-              echo "::warning::!$iid: cannot push $branch (a change to .github/workflows needs a manual import)"; rc=1; continue
+            old=$(git ls-remote origin "refs/heads/$branch" | cut -f1)
+            if [ "$old" != "$(git rev-parse FETCH_HEAD)" ]; then
+              if ! git push -q --force origin "FETCH_HEAD:refs/heads/$branch"; then
+                echo "::warning::!$iid: cannot push $branch (a change to .github/workflows needs a manual import)"; rc=1; continue
+              fi
+              for wf in $CHECKS; do
+                gh workflow run "$wf" --ref "$branch" || { echo "::warning::!$iid: cannot start $wf"; rc=1; }
+              done
             fi
             if [ -n "$(gh pr list --head "$branch" --state open --json number -q '.[].number')" ]; then
               echo "!$iid: pull request exists, $branch updated"; continue

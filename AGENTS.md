@@ -40,7 +40,7 @@ Every push and Pull Request runs ([`.github/workflows`](.github/workflows)):
 | `LintCrux` | LintCrux on eduBOS5 and each lab top; a new finding fails the job and goes to code scanning |
 | `sim` | the benches `power-up`, `muldiv`, `halt`, `soc`, and the lab benches: GPIO labs 0 to 3, HDMI, fake frame buffer, wall clock, UART, CPU123 labs 1 to 5 |
 | `formal` | the 3-stage multicycle proof (the 2-stage must fail it), riscv-formal per configuration |
-| `Mirror to GitLab` | a one-way copy of `main` to GitLab; `Import GitLab merge requests` turns GitLab merge requests into Pull Requests (daily) |
+| `Mirror to GitLab` | a one-way copy of `main` to GitLab; `Import GitLab merge requests` turns GitLab merge requests into Pull Requests (daily) and starts the checks above on them |
 
 A red job is fixed at the root before more work goes on top. Tool versions are pinned in the workflows; a version bump goes into every workflow and the README tools table together.
 
