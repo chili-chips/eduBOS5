@@ -4,22 +4,24 @@
 # SPDX-License-Identifier: BSD-3-Clause
 #
 # Sanity, after every change (README.md, Simulation): the three core benches
-# with fewer programs and vectors, in every simulator on PATH (Verilator, the
-# primary; JanusHDL, the backup; Icarus, for learning: not the halt bench),
-# the eduSOC bench
+# with fewer programs and vectors, in JanusHDL (the primary), Icarus (for
+# learning: not the halt bench) and Verilator (the backup), the eduSOC bench
 # (Verilator: the base firmware and every example; with VProc as the CPU,
 # native and on the ISS: main and rtc; with FCAPZ=1: the debugger at the
-# JTAG pins), the RTC block bench, the models' example (0.models/example), the
+# JTAG pins), the RTC block bench and the models' example (0.models/example)
+# in JanusHDL and Verilator, the
 # static multicycle proof, the lint (chip view) and
 # the format check; about 50 minutes (the eduSOC bench half an hour). Prints one line per run, logs in
 # work/logs/sanity/; exits 1 if any run fails.
 #
-# usage: [SEED=<n>|off] [SIMS="verilator janushdl icarus"] bash run-sanity.sh
+# usage: [SEED=<n>|off] [SIMS="janushdl icarus verilator"] bash run-sanity.sh
+#   SIMS  the simulators of the benches but eduSOC (default: these three)
 
 set -u
 cd "$(dirname "$0")"
 R=..
 LOG=work/logs/sanity
+export SIMS=${SIMS:-janushdl icarus verilator}
 mkdir -p $LOG
 fails=0
 
@@ -33,10 +35,10 @@ run() {  # name, command...
 run power-up  bash 1.core/run-power-up.sh
 run muldiv    env N_RAND=2000 IVL_RAND=100 JHDL_RAND=50 bash 1.core/run-muldiv.sh
 run halt      env N_PROG=50 JHDL_PROG=3 bash 1.core/run-halt.sh
-run soc       bash 2.soc-rtl/run-soc.sh
-run soc-native env CPU=native APPS="main rtc" bash 2.soc-rtl/run-soc.sh
-run soc-iss    env CPU=iss APPS="main rtc" bash 2.soc-rtl/run-soc.sh
-run soc-fcapz  env APPS=fcapz bash 2.soc-rtl/run-soc.sh
+run soc       env SIMS=verilator bash 2.soc-rtl/run-soc.sh
+run soc-native env SIMS=verilator CPU=native APPS="main rtc" bash 2.soc-rtl/run-soc.sh
+run soc-iss    env SIMS=verilator CPU=iss APPS="main rtc" bash 2.soc-rtl/run-soc.sh
+run soc-fcapz  env SIMS=verilator APPS=fcapz bash 2.soc-rtl/run-soc.sh
 run rtc       bash 3.blocks/run-rtc.sh
 run models    bash 0.models/example/run-example.sh
 run mcp       bash $R/3.formal/run-mcp-formal.sh source 1

@@ -12,18 +12,20 @@
 # bars (MARK_RUNS): the marker lines where that timing puts them; and once
 # with +WAV_LIVE, in live/, the sound to a silent player (I2S_WAV_PLAYER: a
 # copy to live.raw): the same samples as the .wav file, in several chunks.
-# Each simulator in SIMS that is on PATH: Verilator (DPI-C: the .cpp files
-# in the build), JanusHDL (DPI-C: the .cpp files as a library, --sv-lib).
-# The files stay in work/<simulator>/ next to this script.
+# Each simulator in SIMS (one not on PATH fails the run): JanusHDL (the
+# primary; DPI-C: the .cpp files as a library, --sv-lib), Verilator (the
+# backup; DPI-C: the .cpp files in the build). The files stay in
+# work/<simulator>/ next to this script.
 #
-# usage: [SIMS="verilator janushdl"] [SEED=<n>|off] bash run-example.sh
+# usage: [SIMS="janushdl verilator"] [SEED=<n>|off] bash run-example.sh
+#   SIMS  default janushdl
 #   SEED  Verilator's random start values of the registers (default: a
 #         random seed, printed); off: they start at 0
 # Exits 1 if a build, a run or a check fails.
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 M=$(cd "$HERE/.." && pwd)  # the models
-SIMS=${SIMS:-verilator janushdl}
+SIMS=${SIMS:-janushdl}
 SEED=${SEED:-$((RANDOM + 1))}
 VSEED=(+verilator+rand+reset+2 "+verilator+seed+$SEED")
 [ "$SEED" = off ] && VSEED=()
@@ -163,7 +165,7 @@ use() {
   case " $SIMS " in *" $s "*) ;; *) return 1 ;; esac
   shift
   for t; do
-    command -v "$t" > /dev/null || { echo "== $s: skipped, $t not found"; return 1; }
+    command -v "$t" > /dev/null || { echo "FAIL: $s: $t not found"; fails=$((fails + 1)); return 1; }
   done
   ran=$((ran + 1))
   rm -rf "$HERE/work/$s"
@@ -180,44 +182,6 @@ result() {  # a simulator's run and checks: the PASS line, then the files
     fails=$((fails + 1))
   fi
 }
-
-if use verilator verilator python3; then
-  if verilator --binary -j 0 --timescale 1ns/1ps -Wno-lint -Wno-style --top-module tb_example \
-    -Mdir obj "${SV[@]}" "${CPP[@]}" -LDFLAGS -lz > build.log 2>&1; then
-    ./obj/Vtb_example "${VSEED[@]}" > run.log 2>&1 || true
-    grep -aE '^(video_png|i2s_wav|PASS|FAIL)' run.log
-    result verilator
-    for i in "${!MARK_RUNS[@]}"; do
-      IFS='|' read -r g h v <<< "${MARK_RUNS[$i]}"
-      mkdir -p "markers$((i + 1))" && cd "markers$((i + 1))"
-      echo "== verilator, markers $((i + 1)): $g"
-      if verilator --binary -j 0 --timescale 1ns/1ps -Wno-lint -Wno-style --top-module tb_example \
-        -Mdir obj $(printf -- '-G%s ' $g) "${SV[@]}" "${CPP[@]}" -LDFLAGS -lz > build.log 2>&1 &&
-        ./obj/Vtb_example "${VSEED[@]}" > run.log 2>&1 && grep -aq '^PASS' run.log &&
-        check_markers "$h" "$v"; then
-        echo "== verilator, markers $((i + 1)): PASS"
-      else
-        echo "== verilator, markers $((i + 1)): FAIL (logs: $PWD)"
-        fails=$((fails + 1))
-      fi
-      cd ..
-    done
-    mkdir -p live && cd live
-    echo "== verilator, live"
-    if I2S_WAV_PLAYER='cat > live.raw' ../obj/Vtb_example "${VSEED[@]}" +WAV=live.wav +WAV_LIVE \
-      +WAV_LIVE_MS=10 > run.log 2>&1 && grep -aq '^PASS' run.log && check_live; then
-      echo "== verilator, live: PASS"
-    else
-      echo "== verilator, live: FAIL (logs: $PWD)"
-      fails=$((fails + 1))
-    fi
-    cd ..
-  else
-    tail -20 build.log
-    echo "== verilator: FAIL, the build (log: $PWD/build.log)"
-    fails=$((fails + 1))
-  fi
-fi
 
 if use janushdl jhdl g++ python3; then
   . "$M/../jhdl-flags.sh"
@@ -254,6 +218,44 @@ if use janushdl jhdl g++ python3; then
   else
     tail -20 build.log
     echo "== janushdl: FAIL, the library (log: $PWD/build.log)"
+    fails=$((fails + 1))
+  fi
+fi
+
+if use verilator verilator python3; then
+  if verilator --binary -j 0 --timescale 1ns/1ps -Wno-lint -Wno-style --top-module tb_example \
+    -Mdir obj "${SV[@]}" "${CPP[@]}" -LDFLAGS -lz > build.log 2>&1; then
+    ./obj/Vtb_example "${VSEED[@]}" > run.log 2>&1 || true
+    grep -aE '^(video_png|i2s_wav|PASS|FAIL)' run.log
+    result verilator
+    for i in "${!MARK_RUNS[@]}"; do
+      IFS='|' read -r g h v <<< "${MARK_RUNS[$i]}"
+      mkdir -p "markers$((i + 1))" && cd "markers$((i + 1))"
+      echo "== verilator, markers $((i + 1)): $g"
+      if verilator --binary -j 0 --timescale 1ns/1ps -Wno-lint -Wno-style --top-module tb_example \
+        -Mdir obj $(printf -- '-G%s ' $g) "${SV[@]}" "${CPP[@]}" -LDFLAGS -lz > build.log 2>&1 &&
+        ./obj/Vtb_example "${VSEED[@]}" > run.log 2>&1 && grep -aq '^PASS' run.log &&
+        check_markers "$h" "$v"; then
+        echo "== verilator, markers $((i + 1)): PASS"
+      else
+        echo "== verilator, markers $((i + 1)): FAIL (logs: $PWD)"
+        fails=$((fails + 1))
+      fi
+      cd ..
+    done
+    mkdir -p live && cd live
+    echo "== verilator, live"
+    if I2S_WAV_PLAYER='cat > live.raw' ../obj/Vtb_example "${VSEED[@]}" +WAV=live.wav +WAV_LIVE \
+      +WAV_LIVE_MS=10 > run.log 2>&1 && grep -aq '^PASS' run.log && check_live; then
+      echo "== verilator, live: PASS"
+    else
+      echo "== verilator, live: FAIL (logs: $PWD)"
+      fails=$((fails + 1))
+    fi
+    cd ..
+  else
+    tail -20 build.log
+    echo "== verilator: FAIL, the build (log: $PWD/build.log)"
     fails=$((fails + 1))
   fi
 fi

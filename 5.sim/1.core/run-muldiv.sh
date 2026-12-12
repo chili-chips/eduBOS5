@@ -7,10 +7,11 @@
 # corner and random operands against a reference, and a fixed count of clocks
 # per instruction. Both pipelines, and the 3-stage with RF_SYNC_READ, each
 # with STORE_WAITS_RDY 0 and 1 and with both multipliers (MUL_33X33 0 and 1),
-# in Verilator, in RTL (USE_DSP48E1=0). Icarus (after sv2v) runs fewer random
+# in RTL (USE_DSP48E1=0): in JanusHDL (the primary; 4-state, --strict,
+# --xprop merge) and in Verilator (the backup), which runs more random
+# vectors (it is about 50 times faster here). Icarus (after sv2v) runs fewer
 # vectors, with both RTL multipliers and, given AMD's simulation model, with
-# the DSP48E1 primitive (USE_DSP48E1=1). JanusHDL (4-state, --strict,
-# --xprop merge) runs fewer vectors too, with both RTL multipliers.
+# the DSP48E1 primitive (USE_DSP48E1=1).
 #
 # usage: [N_RAND=<n>] [IVL_RAND=<n>] [JHDL_RAND=<n>] [SIMS="<sims>"]
 #        [UNISIMS=<Vivado>/data/verilog/src] [SEED=<n>|off] [SIM_TIMEOUT=<s>]
@@ -20,21 +21,22 @@
 #   SEED         Verilator: the random start values of the registers (a missing
 #                reset shows) and the random operands; JanusHDL: the operands
 #                (default: a random seed, printed); off: the registers start at 0
-#   SIMS         the simulators to run (default "verilator janushdl icarus");
-#                one listed but not on PATH is skipped, said so; Verilator must be
+#   SIMS         the simulators to run: janushdl, icarus, verilator (default
+#                "janushdl icarus"; add verilator for the backup); one listed
+#                but not on PATH fails the run, but Icarus is skipped, said so
 #   UNISIMS      holds unisims/DSP48E1.v and glbl.v; default: from XILINX_VIVADO
 #   SIM_TIMEOUT  seconds a simulation may take (1200)
 # Exits 1 if any configuration does not build, crashes, hangs, reports a
 # failure or does not end in its PASS line.
-# Needs verilator; iverilog/vvp with sv2v for the Icarus runs, jhdl for the
-# JanusHDL runs. main() of the Verilator runs is vmain.cpp: the assertions go
+# Needs jhdl; iverilog/vvp with sv2v for the Icarus runs, verilator for the
+# Verilator runs. main() of the Verilator runs is vmain.cpp: the assertions go
 # on after the reset (tb_muldiv.sv).
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 C=$HERE/../../2.rtl/2.eduBOS5
 SRC=("$C"/edubos5_pkg.sv "$C"/edubos5_rf.sv "$C"/edubos5_alu.sv "$C"/edubos5.sv "$HERE"/tb_muldiv.sv)
 N_RAND=${N_RAND:-20000}
-SIMS=${SIMS:-verilator janushdl icarus}
+SIMS=${SIMS:-janushdl icarus}
 JHDL=${JHDL:-jhdl}
 . "$HERE/../jhdl-flags.sh"
 SEED=${SEED:-$((RANDOM + 1))}
@@ -60,7 +62,10 @@ use() {  # simulator, its commands: listed in SIMS and all on PATH
   case " $SIMS " in *" $s "*) ;; *) return 1 ;; esac
   shift
   for t; do
-    command -v "$t" > /dev/null || { echo "== $s: skipped, $t not found"; return 1; }
+    command -v "$t" > /dev/null && continue
+    if [ $s = icarus ]; then echo "== $s: skipped, $t not found"; else
+      echo "FAIL: $s: $t not found"; fails=$((fails + 1)); fi
+    return 1
   done
 }
 
@@ -80,24 +85,21 @@ sim() {  # log, command: a pass is exit 0, the bench's PASS line and no FAIL
   fi
 }
 
-command -v verilator > /dev/null || { echo "run-muldiv: verilator not found"; exit 1; }
-for m33 in 0 1; do
-  for cfg in 0:0 1:0 1:1; do  # EN_WAIT4REGS:RF_SYNC_READ
-    en=${cfg%:*}
-    rs=${cfg#*:}
-    for sw in 0 1; do
-      echo "== Verilator, EN_WAIT4REGS=$en RF_SYNC_READ=$rs STORE_WAIT=$sw MUL_33X33=$m33"
-      t=vl_$en${rs}_${sw}_$m33
-      if verilator --cc --exe --build --prefix Vtb --timing --timescale 1ns/10ps -Wno-fatal \
-        -Wno-lint -Wno-style -DRISCV_FORMAL -GEN_WAIT4REGS=$en -GRF_SYNC_READ=$rs -GSTORE_WAIT=$sw -GMUL_33X33=$m33 -GN_RAND="$N_RAND" \
-        --top-module tb_muldiv -Mdir $t "${SRC[@]}" "$HERE"/vmain.cpp > $t.log 2>&1; then
-        sim $t.out ./$t/Vtb "${VSEED[@]}"
-      else
-        build_failed $t.log
-      fi
+if use janushdl "$JHDL"; then
+  for m33 in 0 1; do
+    for cfg in 0:0 1:0 1:1; do  # EN_WAIT4REGS:RF_SYNC_READ
+      en=${cfg%:*}
+      rs=${cfg#*:}
+      for sw in 0 1; do
+        echo "== JanusHDL, EN_WAIT4REGS=$en RF_SYNC_READ=$rs STORE_WAIT=$sw MUL_33X33=$m33"
+        t=jh_$en${rs}_${sw}_$m33
+        sim $t.out "$JHDL" --top tb_muldiv --timescale 1ns/10ps "${JHDL_FLAGS[@]}" "${JSEED[@]}" \
+          +define+RISCV_FORMAL -gEN_WAIT4REGS=$en -gRF_SYNC_READ=$rs -gSTORE_WAIT=$sw \
+          -gMUL_33X33=$m33 -gN_RAND="$JHDL_RAND" "${SRC[@]}"
+      done
     done
   done
-done
+fi
 
 if use icarus iverilog vvp sv2v; then
   sv2v -DRISCV_FORMAL "${SRC[@]}" > all.v
@@ -125,16 +127,22 @@ if use icarus iverilog vvp sv2v; then
   done
 fi
 
-if use janushdl "$JHDL"; then
+if use verilator verilator; then
   for m33 in 0 1; do
     for cfg in 0:0 1:0 1:1; do  # EN_WAIT4REGS:RF_SYNC_READ
       en=${cfg%:*}
       rs=${cfg#*:}
-      echo "== JanusHDL, EN_WAIT4REGS=$en RF_SYNC_READ=$rs MUL_33X33=$m33"
-      t=jh_$en${rs}_$m33
-      sim $t.out "$JHDL" --top tb_muldiv --timescale 1ns/10ps "${JHDL_FLAGS[@]}" "${JSEED[@]}" \
-        +define+RISCV_FORMAL -gEN_WAIT4REGS=$en -gRF_SYNC_READ=$rs -gMUL_33X33=$m33 \
-        -gN_RAND="$JHDL_RAND" "${SRC[@]}"
+      for sw in 0 1; do
+        echo "== Verilator, EN_WAIT4REGS=$en RF_SYNC_READ=$rs STORE_WAIT=$sw MUL_33X33=$m33"
+        t=vl_$en${rs}_${sw}_$m33
+        if verilator --cc --exe --build --prefix Vtb --timing --timescale 1ns/10ps -Wno-fatal \
+          -Wno-lint -Wno-style -DRISCV_FORMAL -GEN_WAIT4REGS=$en -GRF_SYNC_READ=$rs -GSTORE_WAIT=$sw -GMUL_33X33=$m33 -GN_RAND="$N_RAND" \
+          --top-module tb_muldiv -Mdir $t "${SRC[@]}" "$HERE"/vmain.cpp > $t.log 2>&1; then
+          sim $t.out ./$t/Vtb "${VSEED[@]}"
+        else
+          build_failed $t.log
+        fi
+      done
     done
   done
 fi

@@ -23,16 +23,19 @@
 #                                   (0.models/song_wav.c), into lab 08's folder
 #   make sanity                     after every change, about 50 minutes
 #   make regression                 before a push, a few hours
-#   make waves                      the halt bench with its RVFI view, and a
-#                                   WaveCrux session for it, in 5.wavecrux/
-#   make rtc-waves                  the RTC bench with its view, and a
-#                                   WaveCrux session for it, in 5.wavecrux/
+#   make waves                      the halt bench with its RVFI view (JanusHDL),
+#                                   and a WaveCrux session for it, in 5.wavecrux/
+#   make rtc-waves                  the RTC bench with its view (JanusHDL), and
+#                                   a WaveCrux session for it, in 5.wavecrux/
 #   make clean                      removes work/ and the waveform
 #
 # Variables, passed on to the scripts when set:
-#   SEED   1 to 2147483647, or off: the random start values of the registers
-#          (Verilator) and the random stimulus; default a random one, printed
-#   SIMS   the simulators: "verilator janushdl icarus" (default: each on PATH; Verilator the primary)
+#   SEED   1 to 2147483647, or off: the random stimulus, and in Verilator the
+#          random start values of the registers; default a random one, printed
+#   SIMS   the simulators: janushdl (the primary), icarus, verilator (the
+#          backup); default: each bench's own, JanusHDL (and Icarus in the
+#          core and RTC benches); the eduSOC bench: Verilator (JanusHDL takes
+#          about 100 times as long there)
 #   RISCV_FORMAL  a riscv-formal clone, for make regression
 #   APPS   the programs of make soc*: "main rtc ..." (default: all but fcapz and tetris)
 
@@ -92,34 +95,36 @@ sanity:
 regression:
 	bash run-regression.sh
 
-# The halt bench, 2 programs, the 2-stage core, with WAVES=1: the reference
-# core's RVFI (5.wavecrux/soc_cpu_view.sv) to an FST, then a WaveCrux session
-# bound to it. Open 5.wavecrux/tb_halt.RISCV-ISA.wavecrux in WaveCrux.
-CORE = ../2.rtl/2.eduBOS5
+# The halt bench, 2 programs, the 2-stage core, with WAVES=1, in JanusHDL: the
+# reference core's RVFI (5.wavecrux/soc_cpu_view.sv) to an FST, then a
+# WaveCrux session bound to it. Open 5.wavecrux/tb_halt.RISCV-ISA.wavecrux in
+# WaveCrux.
+CORE = ../../2.rtl/2.eduBOS5
 WAVES_DIR = 5.wavecrux
+JHDL ?= jhdl
+JHDL_FLAGS := $(shell . ./jhdl-flags.sh && echo "$${JHDL_FLAGS[@]}")
+SEED1 = $(if $(filter-out off,$(SEED)),$(SEED),1)
 waves:
 	mkdir -p work/waves
-	verilator --cc --exe --build --prefix Vtb --timing --trace-fst --timescale 1ns/10ps \
-	  -Wno-fatal -Wno-lint -Wno-style -DRISCV_FORMAL -GN_PROG=2 -GWAVES=1 \
-	  --top-module tb_halt -Mdir work/waves/obj \
+	cd $(WAVES_DIR) && $(JHDL) --top tb_halt --timescale 1ns/10ps $(JHDL_FLAGS) --seed $(SEED1) \
+	  +define+RISCV_FORMAL -gN_PROG=2 -gWAVES=1 \
 	  $(CORE)/edubos5_pkg.sv $(CORE)/edubos5_rf.sv $(CORE)/edubos5_alu.sv $(CORE)/edubos5.sv \
-	  $(WAVES_DIR)/soc_cpu_view.sv 1.core/tb_halt.sv 1.core/vmain.cpp > work/waves/build.log 2>&1
-	cd $(WAVES_DIR) && ../work/waves/obj/Vtb +verilator+seed+$(if $(filter-out off,$(SEED)),$(SEED),1) | grep -E '^(PASS|FAIL)'
+	  soc_cpu_view.sv ../1.core/tb_halt.sv > ../work/waves/sim.log 2>&1
+	grep -E '^(PASS|FAIL)' work/waves/sim.log
 	python3 $(WAVES_DIR)/wavecrux-session.py tb_halt.g_waves.cpu_view \
 	  $(WAVES_DIR)/tb_halt.fst $(WAVES_DIR)/tb_halt.RISCV-ISA.wavecrux
 
-# The RTC bench (3.blocks/tb_rtc.sv) with WAVES=1 and 6 random loads: its
-# view (5.wavecrux/rtc_view.sv) to an FST, then a WaveCrux session bound to
-# it. Open 5.wavecrux/tb_rtc.RTC.wavecrux in WaveCrux (lab 1)
+# The RTC bench (3.blocks/tb_rtc.sv) with WAVES=1 and 6 random loads, in
+# JanusHDL: its view (5.wavecrux/rtc_view.sv) to an FST, then a WaveCrux
+# session bound to it. Open 5.wavecrux/tb_rtc.RTC.wavecrux in WaveCrux (lab 1)
 RTC_RTL = $(shell cd .. && . 6.build/hw_build.lint/sources.sh && \
-  for f in $$(edusoc_pkg_rtl 2.rtl) $$(csr_pkg_rtl 2.rtl) 2.rtl/1.lib/rtc.sv; do echo ../$$f; done)
+  for f in $$(edusoc_pkg_rtl 2.rtl) $$(csr_pkg_rtl 2.rtl) 2.rtl/1.lib/rtc.sv; do echo ../../$$f; done)
 rtc-waves:
 	mkdir -p work/rtc-waves
-	verilator --cc --exe --build --prefix Vtb --timing --trace-fst --timescale 1ns/10ps \
-	  -Wno-fatal -Wno-lint -Wno-style -GWAVES=1 -GN_RAND=6 --top-module tb_rtc \
-	  -Mdir work/rtc-waves/obj $(RTC_RTL) $(WAVES_DIR)/rtc_view.sv 3.blocks/tb_rtc.sv \
-	  1.core/vmain.cpp > work/rtc-waves/build.log 2>&1
-	cd $(WAVES_DIR) && ../work/rtc-waves/obj/Vtb +SEED=1 | grep -E '^PASS'
+	cd $(WAVES_DIR) && $(JHDL) --top tb_rtc --timescale 1ns/10ps $(JHDL_FLAGS) --seed 1 \
+	  -gWAVES=1 -gN_RAND=6 +SEED=1 $(RTC_RTL) rtc_view.sv ../3.blocks/tb_rtc.sv \
+	  > ../work/rtc-waves/sim.log 2>&1
+	grep -E '^PASS' work/rtc-waves/sim.log
 	python3 $(WAVES_DIR)/wavecrux-session-rtc.py tb_rtc.g_waves.rtc_view \
 	  $(WAVES_DIR)/tb_rtc.fst $(WAVES_DIR)/tb_rtc.RTC.wavecrux
 

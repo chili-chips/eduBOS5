@@ -5,8 +5,9 @@
 #
 # Regression, before a push (README.md, Simulation): the three core benches
 # in full, the eduSOC bench, the RTC block bench and the models' example
-# (0.models/example), in every simulator on
-# PATH, with the registers at 0 (SEED=off)
+# (0.models/example), in JanusHDL (the primary), Icarus (for learning) and
+# Verilator (the backup; the eduSOC bench: Verilator only), with the
+# registers at 0 (SEED=off)
 # and at SEEDS random seeds; the eduSOC bench once with VProc as the CPU
 # (native, ISS), the screen to PNG files and the melody to a .wav file,
 # TetriSaraj (a short game, LCD and HDMI),
@@ -21,7 +22,8 @@
 # Prints one line per run, logs in work/logs/regression/; exits 1 if any run
 # fails.
 #
-# usage: [SEEDS=<n>] [JOBS=<n>] [RISCV_FORMAL=<clone>] bash run-regression.sh
+# usage: [SEEDS=<n>] [JOBS=<n>] [SIMS=<sims>] [RISCV_FORMAL=<clone>] bash run-regression.sh
+#   SIMS   the simulators of the benches but eduSOC (default "janushdl icarus verilator")
 #   SEEDS  random seeds per bench, besides SEED=off (default 2)
 #   JOBS   parallel riscv-formal checks (default: all CPUs)
 
@@ -29,6 +31,7 @@ set -u
 cd "$(dirname "$0")"
 R=..
 LOG=work/logs/regression
+export SIMS=${SIMS:-janushdl icarus verilator}
 mkdir -p $LOG
 SEEDS=${SEEDS:-2}
 JOBS=${JOBS:-$(nproc)}
@@ -59,17 +62,17 @@ for s in $seeds; do
   run power-up.$s env SEED=$s bash 1.core/run-power-up.sh
   run muldiv.$s   env SEED=$s bash 1.core/run-muldiv.sh
   run halt.$s     env SEED=$s bash 1.core/run-halt.sh
-  run soc.$s      env SEED=$s bash 2.soc-rtl/run-soc.sh
+  run soc.$s      env SEED=$s SIMS=verilator bash 2.soc-rtl/run-soc.sh
   run rtc.$s      env SEED=$s bash 3.blocks/run-rtc.sh
   run models.$s   env SEED=$s bash 0.models/example/run-example.sh
 done
 
-run soc-native         env CPU=native bash 2.soc-rtl/run-soc.sh
-run soc-iss            env CPU=iss bash 2.soc-rtl/run-soc.sh
-run soc-video          env APPS=video PNG=2 bash 2.soc-rtl/run-soc.sh
-run soc-sound          env APPS=melody WAV=1 MELODY_MS=700 bash 2.soc-rtl/run-soc.sh
-run soc-tetris         env APPS=tetris PNG=2 bash 2.soc-rtl/run-soc.sh
-run soc-fcapz          env APPS=fcapz bash 2.soc-rtl/run-soc.sh
+run soc-native         env SIMS=verilator CPU=native bash 2.soc-rtl/run-soc.sh
+run soc-iss            env SIMS=verilator CPU=iss bash 2.soc-rtl/run-soc.sh
+run soc-video          env SIMS=verilator APPS=video PNG=2 bash 2.soc-rtl/run-soc.sh
+run soc-sound          env SIMS=verilator APPS=melody WAV=1 MELODY_MS=700 bash 2.soc-rtl/run-soc.sh
+run soc-tetris         env SIMS=verilator APPS=tetris PNG=2 bash 2.soc-rtl/run-soc.sh
+run soc-fcapz          env SIMS=verilator APPS=fcapz bash 2.soc-rtl/run-soc.sh
 
 for s in $R/1.labs/00.GPIO-LED-PushButton/LAB_[0-3]---*/2.sim/run-sim.sh \
          $R/1.labs/06.CPU123/LAB_0[1-5]---*/2.sim/run-sim.sh; do

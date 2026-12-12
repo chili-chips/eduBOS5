@@ -4,13 +4,15 @@
 # SPDX-License-Identifier: BSD-3-Clause
 #
 # The RTC bench (tb_rtc.sv): rtc.sv through its CSR ports, every clock against
-# the exact time. Verilator (the primary), JanusHDL (4-state, --strict,
-# --xprop merge) and Icarus (after sv2v), each that is on PATH.
+# the exact time. JanusHDL (the primary; 4-state, --strict, --xprop merge),
+# Icarus (after sv2v) and Verilator (the backup).
 #
-# usage: [SEED=<n>|off] [SIMS="verilator janushdl icarus"] bash run-rtc.sh
+# usage: [SEED=<n>|off] [SIMS="janushdl icarus verilator"] bash run-rtc.sh
 #   SEED  the random loads and reads, and in Verilator the random start values
 #         of the registers (default: a random seed, printed); off: seed 1,
 #         registers at 0
+#   SIMS  the simulators (default "janushdl icarus"); one listed but not on
+#         PATH fails the run, but Icarus is skipped, said so
 # Exits 1 if a simulator that runs does not end in the PASS line, or if none runs.
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -18,7 +20,7 @@ R=$(cd "$HERE/../.." && pwd)
 . "$R/6.build/hw_build.lint/sources.sh"
 . "$HERE/../jhdl-flags.sh"
 SRC=($(edusoc_pkg_rtl "$R/2.rtl") $(csr_pkg_rtl "$R/2.rtl") "$R/2.rtl/1.lib/rtc.sv" "$HERE/tb_rtc.sv")
-SIMS=${SIMS:-verilator janushdl icarus}
+SIMS=${SIMS:-janushdl icarus}
 SEED=${SEED:-$((RANDOM + 1))}
 S=$SEED
 VSEED=(+verilator+rand+reset+2 "+verilator+seed+$SEED")
@@ -39,7 +41,10 @@ use() {  # simulator, its commands: listed in SIMS and all on PATH
   case " $SIMS " in *" $s "*) ;; *) return 1 ;; esac
   shift
   for t; do
-    command -v "$t" > /dev/null || { echo "== $s: skipped, $t not found"; return 1; }
+    command -v "$t" > /dev/null && continue
+    if [ $s = icarus ]; then echo "== $s: skipped, $t not found"; else
+      echo "FAIL: $s: $t not found"; fails=$((fails + 1)); fi
+    return 1
   done
   ran=$((ran + 1))
 }
@@ -56,15 +61,6 @@ sim() {  # name, command: a pass is the PASS line and no error
   fi
 }
 
-if use verilator verilator; then
-  if verilator --cc --exe --build --prefix Vtb --timing --timescale 1ns/10ps -Wno-fatal -Wno-lint \
-    -Wno-style --top-module tb_rtc -Mdir vl "${SRC[@]}" "$R/5.sim/1.core/vmain.cpp" > vl.log 2>&1; then
-    sim verilator ./vl/Vtb "${VSEED[@]}" "+SEED=$S"
-  else
-    echo "FAIL: the Verilator build, see $W/vl.log"; fails=$((fails + 1))
-  fi
-fi
-
 if use janushdl jhdl; then
   sim janushdl jhdl --top tb_rtc --timescale 1ns/10ps "${JHDL_FLAGS[@]}" --seed "$S" \
     "+SEED=$S" "${SRC[@]}"
@@ -77,6 +73,15 @@ if use icarus iverilog vvp sv2v; then
     sim icarus vvp -n ivl.vvp "+SEED=$S"
   else
     echo "FAIL: the Icarus build, see $W/sv2v.log, $W/ivl.log"; fails=$((fails + 1))
+  fi
+fi
+
+if use verilator verilator; then
+  if verilator --cc --exe --build --prefix Vtb --timing --timescale 1ns/10ps -Wno-fatal -Wno-lint \
+    -Wno-style --top-module tb_rtc -Mdir vl "${SRC[@]}" "$R/5.sim/1.core/vmain.cpp" > vl.log 2>&1; then
+    sim verilator ./vl/Vtb "${VSEED[@]}" "+SEED=$S"
+  else
+    echo "FAIL: the Verilator build, see $W/vl.log"; fails=$((fails + 1))
   fi
 fi
 
