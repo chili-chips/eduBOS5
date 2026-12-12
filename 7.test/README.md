@@ -14,7 +14,7 @@ Then, with the console closed, the scripts here (Python 3, pyserial; `--port` pi
 |---|---|
 | `loopback.UART.py` | blocks of text to the console echo and back |
 | `busr.UART.py ADDR [COUNT]` | reads bus words: `busr.UART.py 0x20000000 4` (the CSR sys registers) |
-| `busw.UART.py ADDR DATA` | writes a bus word: `busw.UART.py 0x20000200 3` (both LEDs on, until the firmware writes them again) |
+| `busw.UART.py ADDR DATA` | writes a bus word: `busw.UART.py 0x2000000c 0x12345678` (csr.sys.scratch), then `busr.UART.py 0x2000000c` reads it back. Not the LEDs: the firmware writes them on every pass of its loop |
 | `imwr.UART.py ADDR DATA` | writes one IMEM word; the CPU restarts |
 | [`../6.build/imem.UART.py`](../6.build/imem.UART.py) | loads a whole program (`make -C 6.build load`) |
 

@@ -18,6 +18,8 @@ ap.add_argument('--port', default='/dev/ttyUSB1')
 ap.add_argument('--blocks', type=int, default=100)
 ap.add_argument('--length', type=int, default=60)
 a = ap.parse_args()
+if not 1 <= a.length <= 64:
+    ap.error('--length: 1 to 64 (the UART Rx FIFO)')
 
 block = bytes((ord('A') + i % 26) for i in range(a.length))
 with serial.Serial(a.port, 115200, timeout=1) as ser:

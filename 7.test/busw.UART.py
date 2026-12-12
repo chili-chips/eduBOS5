@@ -5,7 +5,7 @@
 # Write a bus word of a running eduSOC over the UART: DMEM, CSR, SDRAM.
 #
 # usage: python3 busw.UART.py [--port /dev/ttyUSB1] [--we 0xF] ADDR DATA
-#   e.g. busw.UART.py 0x20000200 3     csr.gpio.led: both LEDs on
+#   e.g. busw.UART.py 0x2000000c 0x12345678   csr.sys.scratch (busr.UART.py reads it back)
 
 import argparse
 
