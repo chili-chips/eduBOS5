@@ -3,16 +3,20 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
-# GPIO lab 0, the blinker, with Verilator:
+# GPIO lab 0, the blinker, in JanusHDL (Verilator the backup):
 #   1. lint of the chip, lab_0 (Verilator -Wall)
 #   2. the bench (tb_lab_0.sv): toggle, thermometer, S1 and S2
 #
-# env:  SEED       Verilator starts the registers at random values from it
-#                  (a missing reset shows); default 1
-#       WAVES      1: also 2.sim/tb_lab_0.fst (not in git) and its WaveCrux session,
+# env:  SIMS       the simulators: janushdl (default; 4-state, --strict,
+#                  --xprop merge), verilator (the backup), or both:
+#                  "janushdl verilator"
+#       SEED       default 1; Verilator starts the registers at random values
+#                  from it (a missing reset shows), JanusHDL at X
+#       WAVES      1: also 2.sim/tb_lab_0.fst (not in git), from the first
+#                  simulator of SIMS, and its WaveCrux session,
 #                  2.sim/tb_lab_0.wavecrux (in git: open it in WaveCrux)
-#       JHDL       1: also the bench in JanusHDL (jhdl), 4-state, --xprop merge
-#       VERILATOR  default verilator
+#       JHDL       default jhdl
+#       VERILATOR  default verilator (also the lint)
 # Output in 2.sim/output; exit 0 only when all pass.
 
 set -eu
@@ -20,10 +24,13 @@ cd "$(dirname "$0")"
 SIM=$(pwd)
 LAB=$(cd .. && pwd)
 REPO=$(cd ../../../.. && pwd)
+SIMS=${SIMS:-janushdl}
+JHDL=${JHDL:-jhdl}
 VERILATOR=${VERILATOR:-verilator}
 SEED=${SEED:-1}
 WAVES=${WAVES:-0}
-JHDL=${JHDL:-0}
+has() { case " $SIMS " in *" $1 "*) ;; *) return 1 ;; esac; }
+has janushdl || has verilator || { echo "SIMS: janushdl, verilator or both"; exit 1; }
 TOP=lab_0
 TB=tb_lab_0
 
@@ -60,32 +67,33 @@ if [ $found -ne 0 ]; then
 fi
 echo "clean"
 
-# 2. the bench
+# 2. the bench, in each simulator of SIMS; WAVES: the FST of the first
 rc=0
-echo "== sim: $TB, Verilator"
-"$VERILATOR" --binary --timing --timescale 1ns/1ps -O2 -Wno-fatal --top-module $TB \
-  --x-assign unique --x-initial unique \
-  $( [ "$WAVES" = 1 ] && echo --trace-fst --trace-structs ) \
-  -GSEED="$SEED" -GWAVES="$WAVES" \
-  --Mdir obj_dir -o Vtb "${RTL[@]}" "$SIM/$TB.sv" \
-  > build.log 2>&1 || { echo "build failed: $OUT/build.log"; exit 1; }
-obj_dir/Vtb +verilator+rand+reset+2 +verilator+seed+"$SEED" 2>&1 | tee sim.log
-grep -q '^PASS' sim.log || rc=1
+w=$WAVES
+if has janushdl; then
+  echo "== sim: $TB, JanusHDL --strict --xprop merge"
+  "$JHDL" --top $TB --strict --xprop merge --timescale 1ns/1ps -gSEED="$SEED" \
+    -gWAVES="$w" "${RTL[@]}" "$SIM/$TB.sv" 2>&1 | tee sim.jhdl.log
+  grep -q '^PASS' sim.jhdl.log || rc=1
+  w=0
+fi
+if has verilator; then
+  echo "== sim: $TB, Verilator"
+  "$VERILATOR" --binary --timing --timescale 1ns/1ps -O2 -Wno-fatal --top-module $TB \
+    --x-assign unique --x-initial unique \
+    $( [ "$w" = 1 ] && echo --trace-fst --trace-structs ) \
+    -GSEED="$SEED" -GWAVES="$w" \
+    --Mdir obj_dir -o Vtb "${RTL[@]}" "$SIM/$TB.sv" \
+    > build.log 2>&1 || { echo "build failed: $OUT/build.log"; exit 1; }
+  obj_dir/Vtb +verilator+rand+reset+2 +verilator+seed+"$SEED" 2>&1 | tee sim.log
+  grep -q '^PASS' sim.log || rc=1
+fi
 
 if [ "$WAVES" = 1 ] && [ $rc = 0 ]; then
   cp $TB.fst "$SIM/$TB.fst"  # beside its session, as the session names it
   python3 "$REPO/5.sim/5.wavecrux/wavecrux-session-lab.py" "$SIM/$TB.fst" "$SIM/$TB.wavecrux" --view-us 12 \
     $TB.clk_27:binary $TB.rst_btn:binary $TB.mode_btn:binary $TB.dut.srst:binary \
     $TB.dut.cnt:hexadecimal $TB.dut.strobe:binary $TB.dut.leds:binary $TB.led_n:binary
-fi
-
-if [ "$JHDL" = 1 ]; then
-  echo "== sim: $TB, JanusHDL --strict --xprop merge"
-  jhdl --top $TB --strict --xprop merge --timescale 1ns/1ps -gSEED="$SEED" \
-    -gWAVES=0 "${RTL[@]}" "$SIM/$TB.sv" \
-    > sim.jhdl.log 2>&1 || true
-  grep -E '^(lab|PASS|FAIL|ERROR)' sim.jhdl.log || tail -4 sim.jhdl.log
-  grep -q '^PASS' sim.jhdl.log || rc=1
 fi
 
 [ $rc = 0 ] && echo "ALL PASS" || echo "FAILED"

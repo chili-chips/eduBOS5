@@ -3,19 +3,25 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
-# CPU123 lab 2, the instruction decoder, with Verilator:
+# CPU123 lab 2, the instruction decoder, in JanusHDL
+# (Verilator the backup):
 #   1. lint of the chip, cpu123_lab2 (Verilator -Wall)
 #   2. the bench (tb_cpu123_lab2.sv): the ROM against the assembler, the
 #      decoder and the immediates against the RISC-V spec, and the LEDs
 #
-# env:  SEED       Verilator starts the registers at random values from it
-#                  (a missing reset shows); default 1
-#       WAVES      1: also 2.sim/tb_cpu123_lab2.fst (not in git) and its WaveCrux session,
+# env:  SIMS       the simulators: janushdl (default; 4-state, --strict,
+#                  --xprop merge), verilator (the backup), or both:
+#                  "janushdl verilator"
+#       SEED       default 1; Verilator starts the registers at random values
+#                  from it (a missing reset shows), JanusHDL at X
+#       WAVES      1: also 2.sim/tb_cpu123_lab2.fst (not in git), from the first
+#                  simulator of SIMS, and its WaveCrux session,
 #                  2.sim/tb_cpu123_lab2.wavecrux (in git: open it in WaveCrux)
-#       JHDL       1: also the bench in JanusHDL (jhdl), 4-state, --xprop merge
 #       PICS       1: then draw the pictures of 0.doc from this run
-#                  (0.common/draw-wave.py; Python 3 with matplotlib)
-#       VERILATOR  default verilator
+#                  (0.common/draw-wave.py; Python 3 with matplotlib; its
+#                  wave.csv from the first simulator of SIMS)
+#       JHDL       default jhdl
+#       VERILATOR  default verilator (also the lint)
 # Output in 2.sim/output; exit 0 only when all pass.
 
 set -eu
@@ -24,10 +30,13 @@ SIM=$(pwd)
 LAB=$(cd .. && pwd)
 COMMON=$(cd ../.. && pwd)/0.common
 REPO=$(cd ../../../.. && pwd)
+SIMS=${SIMS:-janushdl}
+JHDL=${JHDL:-jhdl}
 VERILATOR=${VERILATOR:-verilator}
 SEED=${SEED:-1}
 WAVES=${WAVES:-0}
-JHDL=${JHDL:-0}
+has() { case " $SIMS " in *" $1 "*) ;; *) return 1 ;; esac; }
+has janushdl || has verilator || { echo "SIMS: janushdl, verilator or both"; exit 1; }
 PICS=${PICS:-0}
 TOP=cpu123_lab2
 TB=tb_cpu123_lab2
@@ -68,17 +77,30 @@ if [ $found -ne 0 ]; then
 fi
 echo "clean"
 
-# 2. the bench
+# 2. the bench, in each simulator of SIMS
 rc=0
-echo "== sim: $TB, Verilator"
-"$VERILATOR" --binary --timing --timescale 1ns/1ps -O2 -Wno-fatal --top-module $TB \
-  --x-assign unique --x-initial unique \
-  $( [ "$WAVES" = 1 ] && echo --trace-fst --trace-structs ) \
-  -GSEED="$SEED" -GWAVES="$WAVES" -GTRACE="$PICS" \
-  --Mdir obj_dir -o Vtb "$MODELS" "${RTL[@]}" "$SIM/$TB.sv" \
-  > build.log 2>&1 || { echo "build failed: $OUT/build.log"; exit 1; }
-obj_dir/Vtb +verilator+rand+reset+2 +verilator+seed+"$SEED" 2>&1 | tee sim.log
-grep -q '^PASS' sim.log || rc=1
+w=$WAVES  # the FST and wave.csv (PICS) from the first simulator of SIMS
+t=$PICS
+if has janushdl; then
+  echo "== sim: $TB, JanusHDL --strict --xprop merge"
+  "$JHDL" --top $TB --strict --xprop merge --timescale 1ns/1ps -gSEED="$SEED" -gTRACE="$t" \
+    -gWAVES="$w" "$MODELS" "${RTL[@]}" "$SIM/$TB.sv" \
+    2>&1 | tee sim.jhdl.log
+  grep -q '^PASS' sim.jhdl.log || rc=1
+  w=0
+  t=0
+fi
+if has verilator; then
+  echo "== sim: $TB, Verilator"
+  "$VERILATOR" --binary --timing --timescale 1ns/1ps -O2 -Wno-fatal --top-module $TB \
+    --x-assign unique --x-initial unique \
+    $( [ "$w" = 1 ] && echo --trace-fst --trace-structs ) \
+    -GSEED="$SEED" -GWAVES="$w" -GTRACE="$t" \
+    --Mdir obj_dir -o Vtb "$MODELS" "${RTL[@]}" "$SIM/$TB.sv" \
+    > build.log 2>&1 || { echo "build failed: $OUT/build.log"; exit 1; }
+  obj_dir/Vtb +verilator+rand+reset+2 +verilator+seed+"$SEED" 2>&1 | tee sim.log
+  grep -q '^PASS' sim.log || rc=1
+fi
 
 if [ "$WAVES" = 1 ] && [ $rc = 0 ]; then
   cp $TB.fst "$SIM/$TB.fst"  # beside its session, as the session names it
@@ -90,15 +112,6 @@ if [ "$WAVES" = 1 ] && [ $rc = 0 ]; then
     $TB.dut.instr_decode.STORE:binary $TB.dut.instr_decode.SYSTEM:binary $TB.dut.imm_iload:hexadecimal \
     $TB.dut.imm_store:hexadecimal $TB.dut.imm_brnch:hexadecimal $TB.dut.imm_jump:hexadecimal \
     $TB.led_n:binary
-fi
-
-if [ "$JHDL" = 1 ]; then
-  echo "== sim: $TB, JanusHDL --strict --xprop merge"
-  jhdl --top $TB --strict --xprop merge --timescale 1ns/1ps -gSEED="$SEED" -gTRACE=0 \
-    -gWAVES=0 "$MODELS" "${RTL[@]}" "$SIM/$TB.sv" \
-    > sim.jhdl.log 2>&1 || true
-  grep -E '^(lab|PASS|FAIL|ERROR)' sim.jhdl.log || tail -4 sim.jhdl.log
-  grep -q '^PASS' sim.jhdl.log || rc=1
 fi
 
 if [ "$PICS" = 1 ] && [ $rc = 0 ]; then

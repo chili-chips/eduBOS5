@@ -3,23 +3,28 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
-# Lint and simulate one HDMI lab with Verilator: each lab's 2.sim/run-sim.sh
-# calls this script.
+# Lint (Verilator) and simulate (JanusHDL; Verilator the backup) one HDMI
+# lab: each lab's 2.sim/run-sim.sh calls this script.
 #   1. lint: verilator --lint-only -Wall of the lab's top and the HDMI core
 #      (the Gowin primitives from gowin_hdmi_models.sv, not linted)
 #   2. sim: tb_hdmi.sv runs the top in each mode of MODES and checks the
 #      HDMI signal at its pins (tb_hdmi.sv says what)
 #
 # usage:  run-hdmi-sim.sh <lab dir> <lab top .sv> [core .sv ...]
-# env:    MODES          hdmi_pkg mode numbers, default "1" (MODE_1280X720_RB2)
+# env:    SIMS           the simulators: janushdl (default; 4-state, --strict,
+#                        --xprop merge), verilator (the backup), or both:
+#                        "janushdl verilator"
+#         MODES          hdmi_pkg mode numbers, default "1" (MODE_1280X720_RB2)
 #         FRAMES         whole frames to check, default 2
 #         CHECK_PATTERN  1: check the test pattern too, default 0
 #         PRESS_S2       hold S2 from this frame on, for 5 frames; default -1
-#         WAVES          1: tb_hdmi.fst of the first mode, for WaveCrux
+#         WAVES          1: tb_hdmi.fst of the first mode, from the first
+#                        simulator of SIMS, for WaveCrux
 #         SESSION        with WAVES=1: a view of 1.labs/wavecrux-session.py (hdmi,
 #                        hdmi-game): <lab dir>/2.sim/tb_hdmi.wavecrux on that
 #                        FST (fst2vcd, fstminer on PATH); default none
-#         VERILATOR      default verilator
+#         JHDL           default jhdl
+#         VERILATOR      default verilator (also the lint)
 #
 # Output in <lab dir>/2.sim/output; exit 0 only when the lint is clean and
 # every mode passes.
@@ -39,7 +44,11 @@ CHECK_PATTERN=${CHECK_PATTERN:-0}
 PRESS_S2=${PRESS_S2:--1}
 WAVES=${WAVES:-0}
 SESSION=${SESSION:-}
+SIMS=${SIMS:-janushdl}
+JHDL=${JHDL:-jhdl}
 VERILATOR=${VERILATOR:-verilator}
+has() { case " $SIMS " in *" $1 "*) ;; *) return 1 ;; esac; }
+has janushdl || has verilator || { echo "SIMS: janushdl, verilator or both"; exit 1; }
 
 RTL=("$CORE/hdmi_pkg.sv" "$CORE/GOWIN/fpga_hdmi_pll.sv" "$CORE/GOWIN/fpga_oser10.sv"
      "$CORE/GOWIN/fpga_olvds.sv" "$CORE/hdmi_tmds_enc.sv" "$CORE/hdmi_backend.sv"
@@ -89,15 +98,26 @@ rc=0
 for m in $MODES; do
   w=$WAVES
   [ "$m" = "$(echo $MODES | cut -d' ' -f1)" ] || w=0
-  echo "== sim: $(basename "$LAB"), mode $m"
-  "$VERILATOR" --binary --timing --timescale 1ns/1ps -O2 -Wno-fatal --top-module tb_hdmi \
-    $( [ "$w" = 1 ] && echo --trace-fst ) \
-    -GMODE_SEL="$m" -GFRAMES="$FRAMES" -GCHECK_PATTERN="$CHECK_PATTERN" \
-    -GPRESS_S2="$PRESS_S2" -GWAVES="$w" \
-    --Mdir "obj_dir.$m" -o Vtb models.vlt "$MODELS" "${RTL[@]}" "$HERE/tb_hdmi.sv" \
-    > "build.$m.log" 2>&1 || { echo "build failed: $OUT/build.$m.log"; rc=1; continue; }
-  "obj_dir.$m/Vtb" 2>&1 | tee "sim.$m.log"
-  grep -q '^PASS' "sim.$m.log" || rc=1
+  if has janushdl; then
+    echo "== sim: $(basename "$LAB"), mode $m, JanusHDL --strict --xprop merge"
+    "$JHDL" --top tb_hdmi --strict --xprop merge --timescale 1ns/1ps \
+      -gMODE_SEL="$m" -gFRAMES="$FRAMES" -gCHECK_PATTERN="$CHECK_PATTERN" \
+      -gPRESS_S2="$PRESS_S2" -gWAVES="$w" \
+      "$MODELS" "${RTL[@]}" "$HERE/tb_hdmi.sv" 2>&1 | tee "sim.jhdl.$m.log"
+    grep -q '^PASS' "sim.jhdl.$m.log" || rc=1
+    w=0
+  fi
+  if has verilator; then
+    echo "== sim: $(basename "$LAB"), mode $m, Verilator"
+    "$VERILATOR" --binary --timing --timescale 1ns/1ps -O2 -Wno-fatal --top-module tb_hdmi \
+      $( [ "$w" = 1 ] && echo --trace-fst ) \
+      -GMODE_SEL="$m" -GFRAMES="$FRAMES" -GCHECK_PATTERN="$CHECK_PATTERN" \
+      -GPRESS_S2="$PRESS_S2" -GWAVES="$w" \
+      --Mdir "obj_dir.$m" -o Vtb models.vlt "$MODELS" "${RTL[@]}" "$HERE/tb_hdmi.sv" \
+      > "build.$m.log" 2>&1 || { echo "build failed: $OUT/build.$m.log"; rc=1; continue; }
+    "obj_dir.$m/Vtb" 2>&1 | tee "sim.$m.log"
+    grep -q '^PASS' "sim.$m.log" || rc=1
+  fi
 done
 
 [ "$WAVES" = 1 ] && [ -f tb_hdmi.fst ] && echo "waves: $OUT/tb_hdmi.fst (open it in WaveCrux)"
