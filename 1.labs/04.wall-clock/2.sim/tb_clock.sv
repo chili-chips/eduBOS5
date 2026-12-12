@@ -227,8 +227,11 @@ module tb_clock
     end
   endtask
 
+  // Two digits per field with every simulator: `%02d` pads with blanks in JanusHDL
+  // (IEEE 1800 21.2.1.3), with zeros in Verilator and Icarus (#9).
   function automatic string hhmmss(int tod);
-    return $sformatf("%02d:%02d:%02d", tod / 3600, tod / 60 % 60, tod % 60);
+    int h = tod / 3600, m = tod / 60 % 60, s = tod % 60;
+    return $sformatf("%0d%0d:%0d%0d:%0d%0d", h / 10, h % 10, m / 10, m % 10, s / 10, s % 10);
   endfunction
 
   //--------------------------------------
