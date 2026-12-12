@@ -2,20 +2,21 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
-# Simulation gate: the three core benches of 5.sim/1.core, each in its own
-# job, in Verilator (the primary simulator), power-up and muldiv also in
-# Icarus (after sv2v; for learning and completeness), and the eduSOC bench (5.sim/2.soc-rtl,
-# Verilator: the SoC runs its base firmware and every peripheral example
-# against device models), and the lab benches (1.labs, Verilator, each
-# self-checking: GPIO labs 0 to 3, the eight HDMI labs, the fake frame
-# buffer, the wall clock, the UART, CPU123 labs 1 to 5 (labs 4 and 5 also
-# check their ROM against their assembly, with Ubuntu's RISC-V binutils);
-# every lab joins as it gets a self-checking bench); the 5.sim benches with a
-# random SEED, printed in the log (rerun one locally with SEED=<n>), the lab
-# benches with a fixed one. JanusHDL, the backup simulator, runs locally only: its
-# download takes a manual step (README.md, Tools). Tools: Verilator built
-# from master at VERILATOR_REV (cached), as in lint.yml; Icarus from the OSS
-# CAD Suite; sv2v at SV2V_VERSION.
+# Simulation gate: the three core benches of 5.sim/1.core and the lab
+# benches (1.labs, each self-checking: GPIO labs 0 to 3, the eight HDMI
+# labs, the fake frame buffer, the wall clock, the UART, CPU123 labs 1 to 5
+# (labs 4 and 5 also check their ROM against their assembly, with Ubuntu's
+# RISC-V binutils); every lab joins as it gets a self-checking bench), each
+# in two jobs: JanusHDL (the primary; power-up and muldiv also in Icarus,
+# after sv2v, for learning) and Verilator (the backup). Both must pass. The
+# eduSOC bench (5.sim/2.soc-rtl: the SoC runs its base firmware and every
+# peripheral example against device models) runs in Verilator only: it
+# takes hours in JanusHDL. The 5.sim benches with a random SEED, printed in
+# the log (rerun one locally with SEED=<n>), the lab benches with a fixed
+# one. Tools: JanusHDL JANUSHDL_VERSION from que.no, its SHA-256 checked;
+# Verilator built from master at VERILATOR_REV (cached), as in lint.yml
+# (the lab scripts' lint needs it in both jobs); Icarus from the OSS CAD
+# Suite; sv2v at SV2V_VERSION.
 
 name: sim
 
@@ -25,6 +26,8 @@ on:
   workflow_dispatch:   # gitlab-mr-import.yml starts it on an imported branch
 
 env:
+  JANUSHDL_VERSION: 0.36.0
+  JANUSHDL_SHA256: 1d2f196026719b3fb182d5ab14358aa389fda6b97e49028063ae893113f4f19f
   VERILATOR_REV: v5.054-550-g7d00ea0d   # git describe; built from its hash
   VERILATOR_SHA: 7d00ea0d
   OSS_CAD_SUITE_VERSION: '2026-12-09'
@@ -38,6 +41,10 @@ jobs:
       matrix:
         bench: [power-up, muldiv, halt, soc, lab-gpio, lab-hdmi, lab-ffb, lab-clock, lab-uart,
                 lab-cpu123]
+        sim: [janushdl, verilator]
+        exclude:
+          - bench: soc       # hours in JanusHDL: Verilator only (run-soc.sh)
+            sim: janushdl
     steps:
       - uses: actions/checkout@v7
 
@@ -67,6 +74,14 @@ jobs:
           make -j"$(nproc)"
           make install
 
+      - name: Install JanusHDL ${{ env.JANUSHDL_VERSION }}
+        run: |
+          f=janushdl-${JANUSHDL_VERSION}-linux-x86_64.tar.gz
+          curl -sSfL -o "$RUNNER_TEMP/$f" "https://que.no/janushdl/downloads/$f"
+          echo "$JANUSHDL_SHA256  $RUNNER_TEMP/$f" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$f" -C "$HOME"
+          echo "$HOME/janushdl-${JANUSHDL_VERSION}-linux-x86_64/bin" >> "$GITHUB_PATH"
+
       - name: Install sv2v ${{ env.SV2V_VERSION }}
         run: |
           curl -sSfL -o "$RUNNER_TEMP/sv2v.zip" \
@@ -90,12 +105,14 @@ jobs:
         run: |
           verilator --version
           verilator --version | grep -q -- "$VERILATOR_REV"
+          jhdl --version
+          jhdl --version | grep -q -- "$JANUSHDL_VERSION"
           iverilog -V 2>&1 | head -1
           sv2v --version
 
-      - name: run-${{ matrix.bench }}
+      - name: run-${{ matrix.bench }}, ${{ matrix.sim }}
         env:
-          SIMS: verilator icarus
+          SIMS: ${{ matrix.sim == 'janushdl' && 'janushdl icarus' || 'verilator' }}
         run: |
           case "${{ matrix.bench }}" in
             soc)       bash 5.sim/2.soc-rtl/run-soc.sh ;;
