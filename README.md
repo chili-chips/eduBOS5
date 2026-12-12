@@ -109,12 +109,12 @@ The labs, in order ([`1.labs`](1.labs)):
 <table>
 <tr><th>#</th><th>Lab</th><th>Status</th><th>Topic</th></tr>
 <tr><td align="right">0</td><td><a href="1.labs/00.GPIO-LED-PushButton/README.md">GPIO-LED-PushButton</a></td><td>simulated</td><td>LED patterns from shift registers and FSMs; synchronizing and debouncing buttons</td></tr>
-<tr><td align="right">1</td><td><a href="1.labs/01.poor-student-RTC/README.md">poor-student-RTC</a></td><td>ready</td><td>the real-time clock: counters, carry, registers wider than the bus</td></tr>
-<tr><td align="right">2</td><td><a href="1.labs/02.HDMI123/README.md">HDMI123</a></td><td>ready</td><td>video on HDMI: test pattern, video modes, a small game in six steps</td></tr>
-<tr><td align="right">3</td><td><a href="1.labs/03.fake-frame-buffer/README.md">fake-frame-buffer</a></td><td>ready</td><td>a light frame buffer: 40x30 tiles, 16 characters, RAM latency</td></tr>
+<tr><td align="right">1</td><td><a href="1.labs/01.poor-student-RTC/README.md">poor-student-RTC</a></td><td>simulated</td><td>the real-time clock: counters, carry, registers wider than the bus</td></tr>
+<tr><td align="right">2</td><td><a href="1.labs/02.HDMI123/README.md">HDMI123</a></td><td>simulated</td><td>video on HDMI: test pattern, video modes, a small game in six steps</td></tr>
+<tr><td align="right">3</td><td><a href="1.labs/03.fake-frame-buffer/README.md">fake-frame-buffer</a></td><td>simulated</td><td>a light frame buffer: 40x30 tiles, 16 characters, RAM latency</td></tr>
 <tr><td align="right">4</td><td><a href="1.labs/04.wall-clock/README.md">wall-clock</a></td><td>simulated</td><td>a big HH:MM:SS clock from the RTC: long division, no-tearing updates, a clock crossing</td></tr>
 <tr><td align="right">5</td><td><a href="1.labs/05.debug-bringup/README.md">debug-bringup</a></td><td>simulated</td><td>inside the running chip: fCAPZ logic analyzer, virtual I/O, bring-up order</td></tr>
-<tr><td align="right">6</td><td><a href="#cpu123">CPU123</a></td><td>ready</td><td>the CPU, step by step (below)</td></tr>
+<tr><td align="right">6</td><td><a href="#cpu123">CPU123</a></td><td>1-5 simulated</td><td>the CPU, step by step (below)</td></tr>
 <tr><td align="right">7</td><td><a href="1.labs/07.UART/README.md">UART</a></td><td>simulated</td><td>a UART of your own: baud divider, mid-bit sampling, a FIFO; an echo with no CPU</td></tr>
 <tr><td align="right">8</td><td><a href="1.labs/08.TetriSaraj-Bare/README.md">TetriSaraj-Bare</a></td><td>simulated</td><td>the game on bare metal: superloop, screen cells, gamepad, I2S beeps</td></tr>
 <tr><td align="right">9</td><td><a href="1.labs/09.TetriSaraj-RTOS/README.md">TetriSaraj-RTOS</a></td><td>planned</td><td>the same game on FreeRTOS</td></tr>
@@ -172,7 +172,7 @@ The tools setup and the first blinkers (labs 0 to 2) are now part of [0. GPIO-LE
 | [15](1.labs/06.CPU123/LAB_15---Timer/README.md) | planned: the timer (`mtime`, `mtimecmp` on the RTC), a tick |
 | [16](1.labs/06.CPU123/LAB_16---ContextSwitch/README.md) | planned: a context switch: two tasks on one CPU, the step to FreeRTOS |
 
-Each lab: `README.md`, `0.doc` (the drawings and pictures; the old `.docx` notes, not kept up to date), `1.gowin` (Gowin EDA project, constraints, RTL, `run-gowin.tcl` for a batch build), `2.sim` (a self-checking bench: `run-sim.sh` prints PASS or FAIL; `WAVES=1` writes an FST and a WaveCrux session). Labs 1 to 5 run on the Tang Nano 20K and in CI; labs 6 to 10 are not yet ported.
+Each lab: `README.md`, `0.doc` (the drawings and pictures; the old `.docx` notes, not kept up to date), `1.gowin` (Gowin EDA project, constraints, RTL, `run-gowin.tcl` for a batch build), `2.sim` (a self-checking bench: `run-sim.sh` prints PASS or FAIL; `WAVES=1` writes an FST and a WaveCrux session). Labs 1 to 5 build for the Tang Nano 20K and their benches pass in CI; the board test is still to come. Labs 6 to 10 are older material, for the Tang Nano 9K, not yet ported.
 
 ## Simulation
 
@@ -263,7 +263,7 @@ bash $S/run-leq.sh <gold 2.rtl> 2.rtl    # prove a cleanup keeps the logic
 bash 6.build/lintcrux_build/run-lintcrux.sh --fail-on-new-violations   # LintCrux
 ```
 
-Lint runs every top in `LINT_TOPS` ([`sources.sh`](6.build/hw_build.lint/sources.sh)): eduBOS5 in each configuration (2-stage, 3-stage, block-RAM register file, RV32M with each multiplier, counters, waiting stores, ASIC x0) and `eduSOC_top` (as built, and with the RGB LCD, the SD bus and I2C at 400 kHz), whose pins the `iob` phase checks, as for every lab top (`1.labs`). The `ram` phase checks the memory mapping of AMD 7-series, Gowin GW2A and GateMate (eduSOC: Gowin). The `checkrtl` phase checks clock and reset domain crossings, reset synchronizers and registers that can stay X, and each top against its Gowin timing constraints, with plain-RTL [models](6.build/hw_build.lint/checkrtl_models/README.md) of the Gowin primitives that pass a clock on. LEQ runs the eduBOS5 configurations. LintCrux lints eduBOS5 and each lab top, a project each, the labs also against their pin constraints (`.cst`). Waivers, each with its reason: [`run-lint-waivers.txt`](6.build/hw_build.lint/run-lint-waivers.txt). Format only through `run-format.sh`.
+Lint runs every top in `LINT_TOPS` ([`sources.sh`](6.build/hw_build.lint/sources.sh)): eduBOS5 in each configuration (2-stage, 3-stage, block-RAM register file, RV32M with each multiplier, counters, waiting stores, ASIC x0) and `eduSOC_top` (as built; with the RGB LCD, the SD bus and I2C at 400 kHz; with on-chip debug, `FCAPZ=1`), whose pins the `iob` phase checks, as for every lab top (`1.labs`). The `ram` phase checks the memory mapping of AMD 7-series, Gowin GW2A and GateMate (eduSOC: Gowin). The `checkrtl` phase checks clock and reset domain crossings, reset synchronizers and registers that can stay X, and each top against its Gowin timing constraints, with plain-RTL [models](6.build/hw_build.lint/checkrtl_models/README.md) of the Gowin primitives that pass a clock on. LEQ runs the eduBOS5 configurations. LintCrux lints eduBOS5 and each lab top, a project each, the labs also against their pin constraints (`.cst`). Waivers, each with its reason: [`run-lint-waivers.txt`](6.build/hw_build.lint/run-lint-waivers.txt). Format only through `run-format.sh`.
 
 ## Results
 
@@ -277,7 +277,7 @@ WSL2 Ubuntu 26.04, 2026-12-05 (the eduSOC peripherals: 2026-12-06):
 | `run-mcp-formal.sh`: 3-stage, 3-stage with `RF_SYNC_READ` | proven (k-induction, about 30 s each); the 2-stage fails, as it must |
 | riscv-formal, `LEGAL=1`, bound 16 | 44 checks pass, both pipelines, also with `RF_SYNC_READ`; RV32IM (`MUL=1`): 52 |
 | riscv-formal, the 8 M `insn` checks, `MUL=1 LEGAL=1 DEPTH=44` (a divide retires within it) | 8 pass, both pipelines |
-| `run-lint.sh`, chip and simulation views, 7 configurations, `eduSOC_top` (2 configurations), every lab top | 0 findings |
+| `run-lint.sh`, chip and simulation views, 7 configurations, `eduSOC_top` (3 configurations), every lab top | 0 findings |
 | eduSOC bench (`run-soc.sh`), Verilator: `main` and 9 examples, 4 builds | PASS, `SEED=off` and random seeds |
 | RTC block bench (`run-rtc.sh`), 3 simulators | PASS, about 300k checks |
 | eduSOC, Gowin EDA 1.9.12.04, GW2AR-LV18QN88C8/I7 | timing met at 108 MHz, with the 3-stage multicycle paths: [`6.build`](6.build/README.md#bitstream) |
@@ -295,7 +295,7 @@ WSL2 Ubuntu 26.04, 2026-12-05 (the eduSOC peripherals: 2026-12-06):
 | [checkrtl](https://github.com/chipsalliance/uhdm2rtlil/tree/main/src/plugins/checkrtl) (Yosys plugin) | `0baf0e2e`, built for the Yosys in use | lint: clock and reset domain crossings, X-prone registers, timing constraints |
 | [SymbiYosys](https://github.com/YosysHQ/sby), ABC, Z3, [riscv-formal](https://github.com/YosysHQ/riscv-formal) | OSS CAD Suite 2026-12-09, riscv-formal `c992aa6` | formal |
 | [Verible](https://github.com/chipsalliance/verible) | v0.0-4302-gc6b29d62 | style lint, format |
-| [LintCrux](https://lintcrux.app) + svlint | 1.2.0, v0.9.5 | four linters, one baseline |
+| [LintCrux](https://lintcrux.app) + svlint | 1.2.0, v0.9.5 | four linters, one baseline; its Verilator: the OSS CAD Suite's, in CI too |
 | [WaveCrux](https://wavecrux.app) | Pro 1.2.0 | the primary waveform viewer: RISC-V decoder, RVFI inspector |
 | [PeakRDL](https://peakrdl.readthedocs.io) | 1.5.0 | eduSOC's CSR from SystemRDL |
 | [xPack RISC-V GCC](https://xpack-dev-tools.github.io/riscv-none-elf-gcc-xpack/) | 15.2.0-1 | eduSOC firmware |
@@ -487,7 +487,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). For AI agents: [AGENTS.md](AGENTS.md).
 
 ## License
 
-BSD-3-Clause ([LICENSE](LICENSE), [LICENSES](LICENSES), [REUSE.toml](REUSE.toml); `reuse lint` passes). Third-party files keep their own: riscv-tests in CPU123 lab 10 (BSD-3-Clause, the Regents of the University of California), Gowin-generated IP in the labs (Gowin Semiconductor), the I2C master core (MIT, Alex Forencich), the tool logos (their owners).
+BSD-3-Clause ([LICENSE](LICENSE), [LICENSES](LICENSES), [REUSE.toml](REUSE.toml); `reuse lint` passes). Third-party files keep their own license, named in their SPDX headers: wyvernSemi's VProc, rv32 ISS and memory model in [`5.sim/0.models/wyvernsemi`](5.sim/0.models/wyvernsemi) (GPL-3.0-or-later, Simon Southwell), fCAPZ in [`2.rtl/1.lib/fpgacapZero`](2.rtl/1.lib/fpgacapZero) (Apache-2.0, bard0 design and BrisbaneSilicon), the SDRAM controller [`sdram_ctrl.sv`](2.rtl/1.lib/sdram/sdram_ctrl.sv) (Apache-2.0, from nand2mario's sdram-tang-nano-20k), the I2C master core (MIT, Alex Forencich), the u-vga16 font of the screen monitor ([`video_png_font.h`](5.sim/0.models/video_png_font.h), Dmitry Bolkhovityanov), riscv-tests in CPU123 lab 10 (BSD-3-Clause, the Regents of the University of California), Gowin-generated IP in the labs (Gowin Semiconductor), the tool logos (their owners).
 
 ---
 ## GenAI
