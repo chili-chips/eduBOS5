@@ -198,8 +198,8 @@ make soc-native             # the same, the firmware on VProc; soc-iss: on the r
 make soc-video              # the HDMI screen to PNG files; soc-sound: the melody to a .wav file
 make halt SEED=1234         # one bench; SEED: the registers' random start values and the stimulus
 make halt SIMS=verilator    # one simulator
-make sanity                 # after every change: benches (short), eduSOC, RTC, multicycle proof, lint, format
-make regression             # before a push: everything, SEED=off and 2 random seeds, riscv-formal; ~1 h
+make sanity                 # after every change: benches (short), eduSOC, RTC, multicycle proof, lint, format; ~50 min
+make regression             # before a push: everything, SEED=off and 2 random seeds, riscv-formal; a few hours
 ```
 
 Your own design can use the same models (screen, speaker, devices) and VProc: [Use the models in your own project](5.sim/0.models/README.md).

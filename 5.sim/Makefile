@@ -21,8 +21,8 @@
 #                                   file, its notes checked (MELODY_MS, default 700)
 #   make songs                      TetriSaraj's songs to .wav files, on the PC
 #                                   (0.models/song_wav.c), into lab 08's folder
-#   make sanity                     after every change, a few minutes
-#   make regression                 before a push, about an hour
+#   make sanity                     after every change, about 50 minutes
+#   make regression                 before a push, a few hours
 #   make waves                      the halt bench with its RVFI view, and a
 #                                   WaveCrux session for it, in 5.wavecrux/
 #   make rtc-waves                  the RTC bench with its view, and a

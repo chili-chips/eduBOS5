@@ -10,7 +10,7 @@
 # native and on the ISS: main and rtc; with FCAPZ=1: the debugger at the
 # JTAG pins), the RTC block bench, the models' example (0.models/example), the
 # static multicycle proof, the lint (chip view) and
-# the format check; a few minutes. Prints one line per run, logs in
+# the format check; about 50 minutes (the eduSOC bench half an hour). Prints one line per run, logs in
 # work/logs/sanity/; exits 1 if any run fails.
 #
 # usage: [SEED=<n>|off] [SIMS="verilator janushdl icarus"] bash run-sanity.sh

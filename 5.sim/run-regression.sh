@@ -15,7 +15,7 @@
 # RF_SYNC_READ; the 2-stage must fail); riscv-formal with legal code on both
 # pipelines, RV32I and RV32IM (needs RISCV_FORMAL, a riscv-formal clone:
 # skipped, said so, without it); the lint in both views, the format check
-# and LintCrux (when lintcrux is on PATH). About an hour on 16 cores.
+# and LintCrux (when lintcrux is on PATH). A few hours on 16 cores.
 # Prints one line per run, logs in work/logs/regression/; exits 1 if any run
 # fails.
 #
