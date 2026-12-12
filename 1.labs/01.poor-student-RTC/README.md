@@ -14,7 +14,7 @@ It's a small block, but it shows three things every chip designer meets:
 2. **a register wider than the bus:** 94 bits of time, a 32-bit CPU;
 3. **one read takes it all, one write sets it all:** no torn values.
 
-No CPU yet: in this lab a small state machine plays the CPU's part. Once a second it reads the time the safe way (`nsec` first, then the seconds) and shows the seconds on the six LEDs in binary; S1 sets a preset time, all at once, through `ctrl.load`. The software part (section 3) comes back once there is a CPU ([06.CPU123](../06.CPU123) onward).
+No CPU yet, and no board design of its own: this lab is the block and its bench. The bench ([`tb_rtc.sv`](../../5.sim/3.blocks/tb_rtc.sv)) plays the CPU's part through the CSR ports: it reads the time the safe way (`nsec` first, then the seconds) and sets it, all at once, through `ctrl.load`. On the board, the block shows up in [lab 4](../04.wall-clock/README.md): a small state machine reads it and draws the time on HDMI. The software part (section 3) runs on eduSOC, the example `rtc.c`, once there is a CPU ([06.CPU123](../06.CPU123) onward).
 
 | Part | File |
 |---|---|
