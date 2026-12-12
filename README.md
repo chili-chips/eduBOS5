@@ -391,6 +391,28 @@ eduBOS5 as a poster and a talk: *eduBOS5: RISC-V uController Dev Experience. Fro
   <img width="73%" alt="The eduBOS5 poster presented at the FPGA Ignite Summer School 2024" src="0.doc/images/FPGA-Ignite-Summer-School-2024.jpg">
 </div>
 
+### Tool issues we filed
+
+What eduBOS5 and its labs found in the tools, and asked for. Thanks to the maintainers who fixed so many so fast.
+
+| Tool | Issue | What | State |
+|---|---|---|---|
+| Verilator | [verilator#9589](https://github.com/verilator/verilator/issues/9589) | `$dumpoff`/`$dumpon` ignored: lab wave files hold the whole run ([#8](https://github.com/chili-chips/eduBOS5/issues/8)) | open |
+| Icarus Verilog | [iverilog#1820](https://github.com/steveicarus/iverilog/issues/1820) | `unique if`, `unique0 if`, `priority if`: syntax error | open |
+| EBMC | [hw-cbmc#2341](https://github.com/diffblue/hw-cbmc/issues/2341) | 6.2 rejects a 1-bit enum | fixed |
+| EBMC | [hw-cbmc#2662](https://github.com/diffblue/hw-cbmc/issues/2662) | 6.3: a function imported with `import p::*;` is unknown | open |
+| Yosys | [yosys#6630](https://github.com/YosysHQ/yosys/issues/6630) | Gowin: `GW_JTAG` has no declaration | open |
+| Yosys | [yosys#6565](https://github.com/YosysHQ/yosys/issues/6565) | proposal: a native CDC check pass | closed |
+| OSS CAD Suite | [oss-cad-suite-build#228](https://github.com/YosysHQ/oss-cad-suite-build/issues/228) | ship the checkrtl plugin (CDC/RDC checks) | open |
+| checkrtl | [uhdm2rtlil#1916](https://github.com/chipsalliance/uhdm2rtlil/issues/1916), [#1923](https://github.com/chipsalliance/uhdm2rtlil/issues/1923) | data flops counted as unreset control | fixed |
+| checkrtl | [uhdm2rtlil#1952](https://github.com/chipsalliance/uhdm2rtlil/issues/1952) | check that timing exceptions are valid | done |
+| LintCrux | [lintcrux#22](https://github.com/Ferrite-Engineering/lintcrux/issues/22), [#23](https://github.com/Ferrite-Engineering/lintcrux/issues/23) | a parse failure ended "clean"; top-level parameters for every engine | fixed |
+| LintCrux | [lintcrux#58](https://github.com/Ferrite-Engineering/lintcrux/issues/58) | a rule for flops with no reset that lock at X | open |
+| WaveCrux | [wavecrux#117](https://github.com/Ferrite-Engineering/wavecrux/issues/117) | list the signals still X after reset | done |
+| WaveCrux | [wavecrux#124](https://github.com/Ferrite-Engineering/wavecrux/issues/124) | offer: HDMI frames and I2S sound from a simulation | open |
+| NetCrux | [netcrux#24](https://github.com/Ferrite-Engineering/netcrux/issues/24), [#25](https://github.com/Ferrite-Engineering/netcrux/issues/25), [#26](https://github.com/Ferrite-Engineering/netcrux/issues/26) | package imports, layout of the core, headless PNG/SVG | fixed |
+| SimCrux | [simcrux#17](https://github.com/Ferrite-Engineering/simcrux/issues/17), [#19](https://github.com/Ferrite-Engineering/simcrux/issues/19) | lost counterexamples; riscv-formal results | fixed |
+
 ### In the news and on LinkedIn
 
 - [Prvi bosanski RISC-V procesor](https://www.chili-chips.xyz/news/prvi-bosanski-risc-v-procesor/) (the first Bosnian RISC-V processor)
