@@ -49,7 +49,7 @@ def rises(fst, path):
                 scope.append(w[2])
             elif line.startswith('$upscope'):
                 scope.pop()
-            elif line.startswith('$var') and '.'.join(scope + [w[4]]) == path:
+            elif line.startswith('$var') and '.'.join(scope + [wcs.var_name(w)]) == path:
                 code = w[3]
             elif line.startswith('$enddefinitions'):
                 defs = False

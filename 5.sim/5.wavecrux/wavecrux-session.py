@@ -20,6 +20,7 @@
 
 import json
 import os
+import re
 import struct
 import subprocess
 import sys
@@ -33,6 +34,12 @@ ROWS = [('clk', 4283215696), ('valid', 4280731354), ('order', 4294962776),
         ('pc_rdata', 4293673082), ('insn', 4294944550), ('rd_addr', 4293848814),
         ('rd_wdata', 4293848814), ('mem_addr', 4283417591), ('mem_wmask', 4283417591),
         ('mem_wdata', 4283417591)]
+
+
+def var_name(w):
+    """a $var line's name (its words w): JanusHDL writes a vector as name[7:0],
+    Verilator as name [7:0]"""
+    return re.sub(r'\[\d+:\d+\]$', '', w[4])
 
 
 def fst_refs(fst):
@@ -50,7 +57,7 @@ def fst_refs(fst):
             scope.pop()
         elif line.startswith('$var'):
             h = handles.setdefault(w[3], str(len(handles)))
-            refs.setdefault('.'.join(scope + [w[4]]), h)
+            refs.setdefault('.'.join(scope + [var_name(w)]), h)
     p.kill()
     p.wait()
     return refs
