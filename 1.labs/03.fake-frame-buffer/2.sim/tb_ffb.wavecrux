@@ -5,7 +5,7 @@
     {
       "kind": "signal",
       "id": "ffb-0",
-      "ref": "23",
+      "ref": "4",
       "path": "tb_ffb.clk",
       "name": "clk",
       "color": 4283215696,
@@ -15,7 +15,7 @@
     {
       "kind": "signal",
       "id": "ffb-1",
-      "ref": "25",
+      "ref": "33",
       "path": "tb_ffb.x",
       "name": "x",
       "color": 4289773253,
@@ -25,7 +25,7 @@
     {
       "kind": "signal",
       "id": "ffb-2",
-      "ref": "26",
+      "ref": "34",
       "path": "tb_ffb.y",
       "name": "y",
       "color": 4289773253,
@@ -35,7 +35,7 @@
     {
       "kind": "signal",
       "id": "ffb-3",
-      "ref": "47",
+      "ref": "42",
       "path": "tb_ffb.dut.col",
       "name": "dut.col",
       "color": 4294961979,
@@ -45,7 +45,7 @@
     {
       "kind": "signal",
       "id": "ffb-4",
-      "ref": "46",
+      "ref": "55",
       "path": "tb_ffb.dut.px",
       "name": "dut.px",
       "color": 4294961979,
@@ -55,7 +55,7 @@
     {
       "kind": "signal",
       "id": "ffb-5",
-      "ref": "59",
+      "ref": "50",
       "path": "tb_ffb.dut.map_a_addr",
       "name": "dut.map_a_addr",
       "color": 4294961979,
@@ -65,7 +65,7 @@
     {
       "kind": "signal",
       "id": "ffb-6",
-      "ref": "61",
+      "ref": "52",
       "path": "tb_ffb.dut.map_a_rdata",
       "name": "dut.map_a_rdata",
       "color": 4294961979,
@@ -75,7 +75,7 @@
     {
       "kind": "signal",
       "id": "ffb-7",
-      "ref": "60",
+      "ref": "43",
       "path": "tb_ffb.dut.cs_a_addr",
       "name": "dut.cs_a_addr",
       "color": 4292886779,
@@ -85,7 +85,7 @@
     {
       "kind": "signal",
       "id": "ffb-8",
-      "ref": "62",
+      "ref": "45",
       "path": "tb_ffb.dut.cs_a_rdata",
       "name": "dut.cs_a_rdata",
       "color": 4292886779,
@@ -105,7 +105,7 @@
     {
       "kind": "signal",
       "id": "ffb-10",
-      "ref": "27",
+      "ref": "18",
       "path": "tb_ffb.pix",
       "name": "pix",
       "color": 4294938880,
