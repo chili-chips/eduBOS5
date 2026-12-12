@@ -406,7 +406,7 @@ What eduBOS5 and its labs found in the tools, and asked for. Thanks to the maint
 | EBMC | [hw-cbmc#2662](https://github.com/diffblue/hw-cbmc/issues/2662) | 6.3: a function imported with `import p::*;` is unknown | open |
 | Yosys | [yosys#6630](https://github.com/YosysHQ/yosys/issues/6630) | Gowin: `GW_JTAG` has no declaration | open |
 | Yosys | [yosys#6565](https://github.com/YosysHQ/yosys/issues/6565) | proposal: a native CDC check pass | closed |
-| OSS CAD Suite | [oss-cad-suite-build#228](https://github.com/YosysHQ/oss-cad-suite-build/issues/228) | ship the checkrtl plugin (CDC/RDC checks) | open |
+| OSS CAD Suite | [oss-cad-suite-build#228](https://github.com/YosysHQ/oss-cad-suite-build/issues/228) | ship the checkrtl plugin (CDC/RDC checks) | open; PR [#229](https://github.com/YosysHQ/oss-cad-suite-build/pull/229) |
 | checkrtl | [uhdm2rtlil#1916](https://github.com/chipsalliance/uhdm2rtlil/issues/1916), [#1923](https://github.com/chipsalliance/uhdm2rtlil/issues/1923) | data flops counted as unreset control | fixed |
 | checkrtl | [uhdm2rtlil#1952](https://github.com/chipsalliance/uhdm2rtlil/issues/1952) | check that timing exceptions are valid | done |
 | LintCrux | [lintcrux#22](https://github.com/Ferrite-Engineering/lintcrux/issues/22), [#23](https://github.com/Ferrite-Engineering/lintcrux/issues/23) | a parse failure ended "clean"; top-level parameters for every engine | fixed |
