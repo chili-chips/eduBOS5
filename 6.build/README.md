@@ -95,7 +95,7 @@ GW_SH=<Gowin>/IDE/bin/gw_sh.exe make hw_all VIDEO_OUT=LCD   # the RGB LCD
 | HDMI, `FCAPZ=1` | 116.2 MHz | 158.8 MHz | 7510 (37%) | 3864 | 30 | 1 MULT36X36 |
 | LCD, `FCAPZ=1` | 111.1 MHz | 180.3 MHz | 7148 (35%) | 3844 | 30 | 1 MULT36X36 |
 
-`FCAPZ=1` (fCAPZ: a 64-bit x 2048-sample ELA, an EIO, the TAP): about 1350 to 1560 LUT, 1240 FF and 7 BSRAM more. Its JTAG side runs on `clk_dbg` (108 / 4 = 27 MHz; Fmax 72.6 MHz HDMI, 83.7 MHz LCD). The `FCAPZ=0` builds are as before, to the LUT (2026-12-06). Place and route moves `clk_108` by a few MHz from one build to the next: the `FCAPZ=1` HDMI build is not faster because of fCAPZ.
+`FCAPZ=1` (fCAPZ: a 64-bit x 2048-sample ELA, an EIO, the TAP): 1345 to 1556 LUT, 1238 FF and 7 BSRAM more (the rows above, the builds' reports). The sample RAM alone is 128 Kbit, more than 7 BSRAM of 18 Kbit hold: Gowin must put part of it elsewhere; the next build's report is to show where. Its JTAG side runs on `clk_dbg` (108 / 4 = 27 MHz; Fmax 72.6 MHz HDMI, 83.7 MHz LCD). The `FCAPZ=0` builds are as before, to the LUT (2026-12-06). Place and route moves `clk_108` by a few MHz from one build to the next: the `FCAPZ=1` HDMI build is not faster because of fCAPZ.
 
 Phase A (the base, no peripherals): Fmax 111.6 MHz, 4120 LUT, 1580 FF, 12 BSRAM.
 

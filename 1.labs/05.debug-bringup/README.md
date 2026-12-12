@@ -25,7 +25,7 @@ The simulation passed, the bitstream is in, and the board does nothing. Now what
 | EIO | in: `halted`, LED0, LED1, S1, S2. Out: `halt` (stops the CPU), S1, S2 (virtual buttons) |
 | JTAG | the FPGA's own TAP (`GW_JTAG`), user chain ER1 (IR `0x42`). The EIO sits at register `0x8000` of the same chain |
 | clocks | the samples on `clk` (108 MHz); fCAPZ's JTAG side on `clk_dbg`, 108 / 4 = 27 MHz |
-| cost | Gowin 1.9.12.04, HDMI, fCAPZ `f7ad9bf` (2026-12-09): +1159 LUT, +1184 FF, +7 BSRAM (30 of 46); timing met at 108 MHz ([6.build](../../6.build/README.md#bitstream)) |
+| cost | Gowin 1.9.12.04 (2026-12-06, the table in [6.build](../../6.build/README.md#bitstream)): +1345 to +1556 LUT, +1238 FF, +7 BSRAM (30 of 46); timing met at 108 MHz |
 
 The probe map, [`6.build/eduSOC.fcapz.prob`](../../6.build/eduSOC.fcapz.prob) (fCAPZ's format, for its host tools):
 
