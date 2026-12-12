@@ -80,7 +80,7 @@ module hdmi_tmds_enc
     end
     else if (blank == 1'b1) begin
       dc_bias <= '0;
-      unique case (ctl)  // the control symbols: 5 ones and 5 zeros each
+      unique case (ctl)  // the control symbols: 7 or 8 transitions, a data symbol at most 5
         2'd0: begin
           tmds <= 10'b11_0101_0100;
         end
