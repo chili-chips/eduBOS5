@@ -69,6 +69,9 @@ module fpga_pll (
   //--------------------------------------------------
   logic  srst_n_pipe;
   logic  final_rst;
+  // Logic on an asynchronous set can glitch; here it is safe: force_rst is
+  // tied 0 in every design here, and LOCK changes slowly. A glitch would only
+  // set the synchronizer, a reset of a few clocks, never a false release
   assign final_rst = force_rst | ~pll_lock;
 
 

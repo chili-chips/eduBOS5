@@ -67,6 +67,9 @@ module fpga_lcd_pll (
   logic rst_n_pipe;
   logic rst_any_n;
 
+  // Logic on an asynchronous clear can glitch; here it is safe: both inputs
+  // are slow levels (the system reset from a flop, LOCK); a glitch would only
+  // clear the synchronizer, a reset of a few clocks, never a false release
   assign rst_any_n = arst_n & pll_lock;
 
   always_ff @(negedge rst_any_n or posedge clk_pix) begin : _rst

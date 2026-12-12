@@ -14,7 +14,7 @@
 //
 //   Two clock domains:
 //    - clk (bus.clk, 108 MHz): the fabric's reads and writes, the CSR
-//    - clk_pix (74.25 or 33.75 MHz, fpga_vpll): the screen
+//    - clk_pix (74.25 or 33.75 MHz, fpga_hdmi_pll or fpga_lcd_pll): the screen
 //   They meet only here, in the CDC points:
 //    - the frame buffer: dual-clock block RAMs (cells: two 8192 x 8, the
 //      glyph and the colours; glyphs: 4096 x 8). The fabric writes and

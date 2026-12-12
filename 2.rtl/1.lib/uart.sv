@@ -389,7 +389,7 @@ module uart
   // Upon detecting SW request to send, and given 8.68us bit period,
   // the FSM employs the following delay scheme to generate bits:
   // - START ideal end: 1*8.68us= 8.68us. Actual: 9(+9). Error: +0.32us
-  // - D0    ideal end: 2*8.68us=17.38us. Actual:17(+8). Error: -0.38us
+  // - D0    ideal end: 2*8.68us=17.36us. Actual:17(+8). Error: -0.36us
   // - D1    ideal end: 3*8.68us=26.04us. Actual:26(+9). Error: -0.04us
   // - D2    ideal end: 4*8.68us=34.72us. Actual:35(+9). Error: +0.28us
   // - D3    ideal end: 5*8.68us=43.40us. Actual:43(+8). Error: -0.40us

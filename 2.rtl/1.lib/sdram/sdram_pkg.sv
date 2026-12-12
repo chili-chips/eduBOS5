@@ -65,7 +65,7 @@ package sdram_pkg;
   //       These numbers are wrt to SDRAM posedge clock (i.e. Controller negedge)
   //
   //   tRC  = Active-to-Active, 60ns min
-  //   tRFC = AutoPrecharge, 60ns min. Since the same, we use tRC instead of tRFC
+  //   tRFC = Auto Refresh period, 60ns min. Since the same, we use tRC instead of tRFC
   //   tWR  = Write_Recovery, 1 CLK + 6ns min for AutoPrecharge. Otherwise 12ns min
   //                   FIXME: We can save a clock here by not using AP mode!
   //
