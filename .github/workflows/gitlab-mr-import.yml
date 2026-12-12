@@ -44,8 +44,14 @@ jobs:
         run: |
           set -u
           mrs="$RUNNER_TEMP/mrs.json"
-          curl -fsS --retry 3 \
-            "https://gitlab.com/api/v4/projects/${GITLAB_PROJECT//\//%2F}/merge_requests?state=opened&per_page=100" > "$mrs"
+          # every page, 100 merge requests each, into one list
+          echo '[]' > "$mrs"
+          for page in $(seq 1 50); do
+            curl -fsS --retry 3 \
+              "https://gitlab.com/api/v4/projects/${GITLAB_PROJECT//\//%2F}/merge_requests?state=opened&per_page=100&page=$page" > "$mrs.page"
+            [ "$(jq length "$mrs.page")" -gt 0 ] || break
+            jq -s 'add' "$mrs" "$mrs.page" > "$mrs.all" && mv "$mrs.all" "$mrs"
+          done
           echo "open GitLab merge requests: $(jq length "$mrs")"
           rc=0
 
