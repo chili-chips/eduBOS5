@@ -190,7 +190,7 @@ Checks:
 | the same, Icarus, 500 random pairs, the RTL multiplier and the DSP48E1 primitive (AMD's `unisims/DSP48E1.v`) | 0 errors, same clocks |
 | product reuse, in the same runs: per vector, 10 more multiplies that must reuse (`mul` after `mulh`, after another kind, `rd = x0`) or must not (other kind, `rd = rs1`, `addi` or `lw` to `rs2`), against the reference | 0 errors; each takes exactly the hit (3) or the miss (8) clocks (3-stage 4 or 9) |
 | riscv-formal, `MUL=1 LEGAL=1`, all checks, bound 16, with product reuse (2026-11-24) | 52 pass, both pipelines |
-| `run-mcp-formal.sh`, 3-stage, with product reuse (2026-11-24) | proved (785 s) |
+| `MUL=1 run-mcp-formal.sh`, 3-stage, with product reuse; the RV32M registers that load from the instruction port in the capture side (2026-12-12) | proven (k-induction, 24 s); with `MUL33=1` too (25 s) |
 | riscv-formal, `MUL=1 LEGAL=1 DEPTH=44`, the 8 M `insn` checks | 8 pass, both pipelines (2 to 17 s each) |
 | riscv-formal, `LEGAL=1`, `USE_HW_MUL=0` | 44 pass, both pipelines, as before |
 | `run-leq.sh`, `USE_HW_MUL=0` against the RTL before it | PASS, both pipelines: 79,377 (3-stage 79,341) `$equiv` cells proven, the whole design |
@@ -303,7 +303,7 @@ RISCV_FORMAL=<riscv-formal clone> HALT=1 LEGAL=1 bash 3.formal/run-riscv-formal.
 
 Two files set it up:
 
-- [`3.formal/rvfi_wrapper.sv`](../../3.formal/rvfi_wrapper.sv): free instruction and data memory, connected as the SOC does. A synchronous IMEM, and `dmem_rdy` only answers a pending read. `STORE_WAIT=1` sets `STORE_WAITS_RDY=1` and lets `dmem_rdy` hold a store for any number of clocks.
+- [`3.formal/rvfi_wrapper.sv`](../../3.formal/rvfi_wrapper.sv): free instruction and data memory, connected as a SoC does. A synchronous IMEM, and `dmem_rdy` answers a read in its request clock (a memory that is always ready) or any clock after it (eduSOC's DMEM, openPCIE's SOC), never with no read pending. `STORE_WAIT=1` sets `STORE_WAITS_RDY=1` and lets `dmem_rdy` hold a store for any number of clocks.
 - [`3.formal/checks.cfg`](../../3.formal/checks.cfg): RV32I, bounded to 16 clocks (about 7 instructions), ABC `bmc3`. Z3 replays a failure into a VCD.
 
 Results, 44 checks. Each run takes 9 to 14 s, with 12 checks in parallel:

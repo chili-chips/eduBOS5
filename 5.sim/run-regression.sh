@@ -14,7 +14,7 @@
 # runs them (GPIO labs 0 to 3, HDMI, fake frame buffer, wall clock, UART,
 # CPU123 labs 1 to 5);
 # the multicycle proofs (3-stage, also with
-# RF_SYNC_READ; the 2-stage must fail); riscv-formal with legal code on both
+# RF_SYNC_READ and with RV32M; the 2-stage must fail); riscv-formal with legal code on both
 # pipelines, RV32I and RV32IM (needs RISCV_FORMAL, a riscv-formal clone:
 # skipped, said so, without it); the lint in both views, the format check
 # and LintCrux (when lintcrux is on PATH). A few hours on 16 cores.
@@ -83,6 +83,7 @@ run lab.uart          bash $R/1.labs/07.UART/2.sim/run-sim.sh
 
 run mcp.3stg          bash $R/3.formal/run-mcp-formal.sh source 1
 run mcp.3stg-rfsync   env RF_SYNC=1 bash $R/3.formal/run-mcp-formal.sh source 1
+run mcp.3stg-mul33    env MUL=1 MUL33=1 bash $R/3.formal/run-mcp-formal.sh source 1
 fails_run mcp.2stg    bash $R/3.formal/run-mcp-formal.sh source 0
 
 if [ -n "${RISCV_FORMAL:-}" ]; then

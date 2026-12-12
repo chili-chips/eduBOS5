@@ -4,12 +4,14 @@
 
 //==========================================================================
 // riscv-formal wrapper for eduBOS5 (run-riscv-formal.sh): the core with free
-// memories, as the SOC (soc_top.sv) connects it.
+// memories, as a SoC connects it (eduSOC: 2.rtl/3.eduSOC/soc_cpu.sv).
 //  - IMEM: synchronous read; the word changes only if the address changed.
 //  - halt: 0, or free with EDUBOS5_HALT; the word may change while halted.
-//  - DMEM: free read data; dmem_rdy only answers a pending read (load_wait),
-//    the SOC's bus rule. EDUBOS5_STORE_WAIT (STORE_WAITS_RDY=1): it also
-//    answers a store, after any number of clocks.
+//  - DMEM: free read data; dmem_rdy only answers a read request, in its
+//    request clock (a memory that is always ready) or any clock after it
+//    (load_wait: eduSOC's DMEM, openPCIE's SOC), never with no read pending.
+//    EDUBOS5_STORE_WAIT (STORE_WAITS_RDY=1): it also answers a store, after
+//    any number of clocks.
 // Plain Verilog with the riscv-formal macros; the core is read by read_slang.
 //==========================================================================
 module rvfi_wrapper (
@@ -54,15 +56,17 @@ module rvfi_wrapper (
     if (!reset && !imem_free && imem_addr == imem_addr_q) assume (imem_word == imem_rdat);
   end
 
-  // DMEM: a read is a request without write strobes, as in the SOC
+  // DMEM: a read is a request without write strobes, as in the SoC. It is
+  // answered in its request clock or later (load_wait: not answered yet)
+  wire read_req = dmem_vld && dmem_we == 4'b0000;
   always @(posedge clock) begin
-    load_wait <= !reset && dmem_vld && dmem_we == 4'b0000 && !dmem_ready;
+    load_wait <= !reset && read_req && !dmem_ready;
   end
 `ifdef EDUBOS5_STORE_WAIT
   wire store_req = dmem_vld && dmem_we != 4'b0000;
-  assign dmem_rdy = dmem_ready & (load_wait | store_req);
+  assign dmem_rdy = dmem_ready & (load_wait | read_req | store_req);
 `else
-  assign dmem_rdy = dmem_ready & load_wait;
+  assign dmem_rdy = dmem_ready & (load_wait | read_req);
 `endif
 
 // Legal, aligned code: eduBOS5 has no illegal-instruction and no misaligned

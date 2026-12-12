@@ -6,9 +6,11 @@
 # Static proof of edubos5.3STG-ONLY.mcp.tcl with Yosys (read_slang) and ABC,
 # from the OSS CAD Suite or openXC7: a Yosys with read_slang built in.
 #
-# usage: [RF_SYNC=1] bash run-mcp-formal.sh [source|miter] [EN_WAIT4REGS] [engine]
+# usage: [RF_SYNC=1] [MUL=1 [MUL33=1]] bash run-mcp-formal.sh [source|miter] [EN_WAIT4REGS] [engine]
 #   RF_SYNC=1  RF_SYNC_READ=1 (source only): the register file reads on a clock,
 #              at the edge that ends WAIT4REGS, and is not a source
+#   MUL=1      USE_HW_MUL=1 (source only): RV32M, its registers in the capture side
+#   MUL33=1    with MUL=1: MUL_33X33=1, as eduSOC builds it
 #   source  edubos5_mcp_formal.sv: the sources change only at launch, hold 2 clocks,
 #           and nothing loads at the 1st edge after it (go2exec)
 #   miter   edubos5_mcp_miter.sv:  what is captured at the 1st edge is never used
@@ -26,6 +28,11 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 C=$HERE/../2.rtl/2.eduBOS5
 CHECK=${1:-source}
 RS=""; [ "${RF_SYNC:-0}" = 1 ] && RS="-G RF_SYNC_READ=1"  # source only
+if [ "${MUL:-0}" = 1 ]; then  # source only
+  RS="$RS -G USE_HW_MUL=1"; [ "${MUL33:-0}" = 1 ] && RS="$RS -G MUL_33X33=1"
+elif [ "${MUL33:-0}" = 1 ]; then
+  echo "run-mcp-formal: MUL33=1 needs MUL=1"; exit 1
+fi
 EN=${2:-1}
 case $CHECK in
   source) TOP=edubos5_mcp_formal DEFS="-D EDUBOS5_MCP_FORMAL" ENGINE=${3:-ind} ;;
@@ -78,5 +85,5 @@ fi
 # Project:     eduBOS5
 # Description: RISC-V CPU for teaching and FPGA SoCs
 # Version:     1.0
-# Date:        May 24, 2024
+# Date:        Oct 16, 2026
 # -----------------------------------------------------------------------------

@@ -12,8 +12,10 @@
 module edubos5_mcp_formal
   import edubos5_pkg::*;
 #(
-    parameter bit EN_WAIT4REGS = 1,  // 0: the 2-stage core (passes too: source side only)
-    parameter bit RF_SYNC_READ = 0   // 1: the register file reads on a clock (3-stage)
+    parameter bit EN_WAIT4REGS = 1,  // 0: the 2-stage core (must fail: the capture side)
+    parameter bit RF_SYNC_READ = 0,  // 1: the register file reads on a clock (3-stage)
+    parameter bit USE_HW_MUL   = 0,  // 1: RV32M, as eduSOC builds it
+    parameter bit MUL_33X33    = 0   // 1: with USE_HW_MUL, one 33x33 multiply (eduSOC)
 ) (
     input logic      clk,
     input cpu_data_t imem_word,  // the RAM contents at the address, free
@@ -46,7 +48,9 @@ module edubos5_mcp_formal
 
   edubos5 #(
       .EN_WAIT4REGS(EN_WAIT4REGS),
-      .EN_COUNTERS (1'b1),          // as the SOC builds it
+      .EN_COUNTERS (1'b1),          // as the SoCs build it
+      .USE_HW_MUL  (USE_HW_MUL),
+      .MUL_33X33   (MUL_33X33),
       .RF_SYNC_READ(RF_SYNC_READ)
   ) u_cpu (
       .clk        (clk),
@@ -78,6 +82,19 @@ module edubos5_mcp_formal
       assert (u_cpu.state == 3'd4 && !u_cpu.go2exec && u_cpu.instr_decode.SYSTEM);
     end
   end
+
+  // RV32M: the registers it loads from the instruction port (the rest of the
+  // capture side: EDUBOS5_MCP_CAPTURE in edubos5.sv) load nothing at the 1st
+  // edge after launch either. FETCH_INSTR is state 0, FETCH_TARGET 5
+  if (USE_HW_MUL) begin : g_md_capture
+    always @(posedge clk) begin
+      if ($past(u_cpu.fv_on, 2) && ($past(u_cpu.state, 2) == 3'd0 || $past(u_cpu.state, 2) == 3'd5)
+          && $past(u_cpu.state) != 3'd5) begin
+        assert ({u_cpu.g_md.md_same, u_cpu.g_md.md_rs1, u_cpu.g_md.md_rs2, u_cpu.g_md.md_sel} ==
+                $past({u_cpu.g_md.md_same, u_cpu.g_md.md_rs1, u_cpu.g_md.md_rs2, u_cpu.g_md.md_sel}));
+      end
+    end
+  end : g_md_capture
 endmodule : edubos5_mcp_formal
 
 // -----------------------------------------------------------------------------

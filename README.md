@@ -274,7 +274,7 @@ WSL2 Ubuntu 26.04, 2026-12-05 (the eduSOC peripherals: 2026-12-06):
 | `run-halt.sh`, 12 configurations x 400 programs (Verilator), 12 x 10 (JanusHDL) | PASS, `SEED=off` and random seeds |
 | `run-muldiv.sh`, 12 configurations (Verilator), 6 (JanusHDL), 6 (Icarus) | PASS, 0 errors |
 | `run-power-up.sh`, 3 configurations x 3 simulators | PASS |
-| `run-mcp-formal.sh`: 3-stage, 3-stage with `RF_SYNC_READ` | proven (k-induction, about 30 s each); the 2-stage fails, as it must |
+| `run-mcp-formal.sh`: 3-stage, 3-stage with `RF_SYNC_READ`, with RV32M (`MUL=1 MUL33=1`) | proven (k-induction, about 30 s each); the 2-stage fails, as it must |
 | riscv-formal, `LEGAL=1`, bound 16 | 44 checks pass, both pipelines, also with `RF_SYNC_READ`; RV32IM (`MUL=1`): 52 |
 | riscv-formal, the 8 M `insn` checks, `MUL=1 LEGAL=1 DEPTH=44` (a divide retires within it) | 8 pass, both pipelines |
 | `run-lint.sh`, chip and simulation views, 7 configurations, `eduSOC_top` (3 configurations), every lab top | 0 findings |

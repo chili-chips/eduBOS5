@@ -55,6 +55,7 @@ SW=0; [ "${STORE_WAIT:-0}" = 1 ] && SW=1
 CN=0; [ "${COUNTERS:-0}" = 1 ] && CN=1
 MU=0; MUD=""; [ "${MUL:-0}" = 1 ] && MU=1 && MUD="-D RISCV_FORMAL_ALTOPS"
 M3=0; [ "${MUL33:-0}" = 1 ] && M3=1
+[ "$M3" = 1 ] && [ "$MU" = 0 ] && { echo "run-riscv-formal: MUL33=1 needs MUL=1"; exit 1; }
 RS=0; [ "${RF_SYNC:-0}" = 1 ] && RS=1
 sed "s/@slang_defs@/-G EN_WAIT4REGS=$EN -G STORE_WAITS_RDY=$SW -G EN_COUNTERS=$CN -G USE_HW_MUL=$MU -G MUL_33X33=$M3 -G RF_SYNC_READ=$RS $MUD/" \
   "$HERE/checks.cfg" > "$W/cores/edubos5/checks.cfg"
@@ -109,5 +110,5 @@ echo "PASSED: $(echo "$res" | wc -l) checks"
 # Project:     eduBOS5
 # Description: RISC-V CPU for teaching and FPGA SoCs
 # Version:     1.0
-# Date:        May 24, 2024
+# Date:        Oct 16, 2026
 # -----------------------------------------------------------------------------

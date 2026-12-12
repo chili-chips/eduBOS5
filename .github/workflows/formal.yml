@@ -48,6 +48,13 @@ jobs:
           RF_SYNC: 1
         run: bash 3.formal/run-mcp-formal.sh source 1
 
+      - name: 3-stage with RV32M (MUL_33X33, as eduSOC) proven
+        if: always()
+        env:
+          MUL: 1
+          MUL33: 1
+        run: bash 3.formal/run-mcp-formal.sh source 1
+
       - name: 2-stage fails, as it must
         if: always()
         shell: bash  # bash -eo pipefail: without it the if sees tee's status, always 0
