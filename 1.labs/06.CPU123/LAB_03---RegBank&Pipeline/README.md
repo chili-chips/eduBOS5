@@ -107,7 +107,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.36.0, Gowin EDA 1.9.12.04, 2026-1
 |---|---|
 | Verilator lint of `cpu123_lab3` | clean |
 | `tb_cpu123_lab3`, Verilator and JanusHDL `--strict --xprop merge`: 24 instructions | PASS |
-| eduBOS5 `run-lint.sh`, all phases; `run-format.sh --check` | 0 findings; clean |
+| eduBOS5 `run-lint.sh`, all phases; `run-format.sh --check`; LintCrux | 0 findings; clean; clean |
 | Gowin, timing | met: 54 MHz, Fmax 295.9 MHz |
 | Gowin, resources | 51 logic (27 LUT, 24 ALU), 42 registers (6 in the I/O blocks), 1 PLL; the register file is optimized away (see above) |
 

@@ -152,7 +152,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.36.0, Gowin EDA 1.9.12.04, 2026-1
 | `tb_clock` midnight, Verilator: the day rolls over, seconds past 2^32 | PASS |
 | `tb_clock` midnight, JanusHDL `--xprop merge` | PASS |
 | Writes outside the blanking; screen behind the RTC | 0; under the bench limit of 19 ms |
-| eduBOS5 `run-lint.sh`, all phases incl. CDC (`checkrtl`); `run-format.sh --check` | 0 findings; clean |
+| eduBOS5 `run-lint.sh`, all phases incl. CDC (`checkrtl`); `run-format.sh --check`; LintCrux | 0 findings; clean; clean |
 | Gowin, 1280 x 720 RB2 | timing met: system clock 108 MHz, Fmax 108.7 MHz; pixel clock 60.48 MHz, Fmax 94.3 MHz |
 | Gowin resources | 1431 LUT+ALU (7%), 929 registers, 14 BSRAM (13 frame buffer, 1 pieces ROM), 2 PLLs |
 

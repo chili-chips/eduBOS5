@@ -91,7 +91,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.36.0, Gowin EDA 1.9.12.04, 2026-1
 |---|---|
 | Verilator lint of `lab_0` | clean |
 | `tb_lab_0`, Verilator and JanusHDL `--strict --xprop merge`: 5 toggles, 24 thermometer steps, 4 toggles, S1, 2 toggles; seeds 1 to 6 | PASS |
-| eduBOS5 `run-lint.sh`, all phases; `run-format.sh --check` | 0 findings (S1, an asynchronous reset pin, waived in `iob`); clean |
+| eduBOS5 `run-lint.sh`, all phases; `run-format.sh --check`; LintCrux | 0 findings (S1, an asynchronous reset pin, waived in `iob`); clean; clean |
 | Gowin, timing | met: 27 MHz, Fmax 293.0 MHz |
 | Gowin, resources | 44 logic, 39 registers (7 in the I/O blocks) |
 

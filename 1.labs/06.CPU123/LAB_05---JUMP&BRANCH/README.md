@@ -115,7 +115,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.36.0, Gowin EDA 1.9.12.04, 2026-1
 | Verilator lint of `cpu123_lab5` | clean |
 | `tb_cpu123_lab5`, Verilator and JanusHDL `--strict --xprop merge`: 200 instructions; taken: beq 1, bne 33, blt 32, bge 32, bltu 32, bgeu 32 | PASS |
 | the old JALR, `(imm >>> 2) + (rs1 >>> 2)`, in the same bench | FAIL: next PC 0x08, want 0x0c |
-| eduBOS5 `run-lint.sh`, all phases; `run-format.sh --check` | 0 findings; clean |
+| eduBOS5 `run-lint.sh`, all phases; `run-format.sh --check`; LintCrux | 0 findings; clean; clean |
 | Gowin, timing | met: 54 MHz, Fmax 57.6 MHz |
 | Gowin, resources | 1160 logic (908 LUT, 252 ALU), 155 registers (7 in the I/O blocks), 2 BSRAM (the register file), 1 PLL |
 

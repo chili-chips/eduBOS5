@@ -177,7 +177,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.36.0, Gowin EDA 1.9.12.04, 2026-1
 | `tb_lab_7`, Verilator, seeds 1 to 4: 204 bytes, every TX bit checked to the clock | PASS |
 | `tb_lab_7`, JanusHDL `--strict --xprop merge` | PASS |
 | +7 %: 'U' comes back as | 0x95 (wrong, as it must be) |
-| eduBOS5 `run-lint.sh`, all phases incl. CDC (`checkrtl`); `run-format.sh --check` | 0 findings; clean |
+| eduBOS5 `run-lint.sh`, all phases incl. CDC (`checkrtl`); `run-format.sh --check`; LintCrux | 0 findings; clean; clean |
 | Gowin, timing | met: 108 MHz, Fmax 154.5 MHz |
 | Gowin, resources | 246 logic (212 LUT, 22 ALU, 2 RAM16 for the FIFO), 157 registers (10 in the I/O blocks), 1 PLL |
 

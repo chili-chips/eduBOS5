@@ -263,7 +263,7 @@ bash $S/run-leq.sh <gold 2.rtl> 2.rtl    # prove a cleanup keeps the logic
 bash 6.build/lintcrux_build/run-lintcrux.sh --fail-on-new-violations   # LintCrux
 ```
 
-Lint runs every top in `LINT_TOPS` ([`sources.sh`](6.build/hw_build.lint/sources.sh)): eduBOS5 in each configuration (2-stage, 3-stage, block-RAM register file, RV32M with each multiplier, counters, waiting stores, ASIC x0) and `eduSOC_top` (as built, and with the RGB LCD, the SD bus and I2C at 400 kHz), whose pins the `iob` phase checks, as for the HDMI labs and lab 3 (the fake frame buffer). The `ram` phase checks the memory mapping of AMD 7-series, Gowin GW2A and GateMate (eduSOC: Gowin). The `checkrtl` phase checks clock and reset domain crossings, reset synchronizers and registers that can stay X, and each top against its Gowin timing constraints, with plain-RTL [models](6.build/hw_build.lint/checkrtl_models/README.md) of the Gowin primitives that pass a clock on. LEQ runs the eduBOS5 configurations; LintCrux lints eduBOS5. Waivers, each with its reason: [`run-lint-waivers.txt`](6.build/hw_build.lint/run-lint-waivers.txt). Format only through `run-format.sh`.
+Lint runs every top in `LINT_TOPS` ([`sources.sh`](6.build/hw_build.lint/sources.sh)): eduBOS5 in each configuration (2-stage, 3-stage, block-RAM register file, RV32M with each multiplier, counters, waiting stores, ASIC x0) and `eduSOC_top` (as built, and with the RGB LCD, the SD bus and I2C at 400 kHz), whose pins the `iob` phase checks, as for every lab top (`1.labs`). The `ram` phase checks the memory mapping of AMD 7-series, Gowin GW2A and GateMate (eduSOC: Gowin). The `checkrtl` phase checks clock and reset domain crossings, reset synchronizers and registers that can stay X, and each top against its Gowin timing constraints, with plain-RTL [models](6.build/hw_build.lint/checkrtl_models/README.md) of the Gowin primitives that pass a clock on. LEQ runs the eduBOS5 configurations. LintCrux lints eduBOS5 and each lab top, a project each, the labs also against their pin constraints (`.cst`). Waivers, each with its reason: [`run-lint-waivers.txt`](6.build/hw_build.lint/run-lint-waivers.txt). Format only through `run-format.sh`.
 
 ## Results
 
@@ -277,7 +277,7 @@ WSL2 Ubuntu 26.04, 2026-12-05 (the eduSOC peripherals: 2026-12-06):
 | `run-mcp-formal.sh`: 3-stage, 3-stage with `RF_SYNC_READ` | proven (k-induction, about 30 s each); the 2-stage fails, as it must |
 | riscv-formal, `LEGAL=1`, bound 16 | 44 checks pass, both pipelines, also with `RF_SYNC_READ`; RV32IM (`MUL=1`): 52 |
 | riscv-formal, the 8 M `insn` checks, `MUL=1 LEGAL=1 DEPTH=44` (a divide retires within it) | 8 pass, both pipelines |
-| `run-lint.sh`, chip and simulation views, 7 configurations, `eduSOC_top` (2 configurations), the HDMI labs, lab 3 | 0 findings |
+| `run-lint.sh`, chip and simulation views, 7 configurations, `eduSOC_top` (2 configurations), every lab top | 0 findings |
 | eduSOC bench (`run-soc.sh`), Verilator: `main` and 9 examples, 4 builds | PASS, `SEED=off` and random seeds |
 | RTC block bench (`run-rtc.sh`), 3 simulators | PASS, about 300k checks |
 | eduSOC, Gowin EDA 1.9.12.04, GW2AR-LV18QN88C8/I7 | timing met at 108 MHz, with the 3-stage multicycle paths: [`6.build`](6.build/README.md#bitstream) |

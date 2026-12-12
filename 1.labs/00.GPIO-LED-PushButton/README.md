@@ -109,7 +109,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.36.0, Gowin EDA 1.9.12.04, 2026-1
 | bench, debouncer in: 4 S1 and 4 S2 presses (one held long), 83 steps, 52 step times | PASS: one change per press; seeds 1 to 12 |
 | bench, debouncer out: 5 S1 presses | PASS: the pattern moved 49 times |
 | the same two runs in JanusHDL `--strict --xprop merge` | PASS |
-| eduBOS5 `run-lint.sh` (all phases); `run-format.sh --check` | 0 findings; clean |
+| eduBOS5 `run-lint.sh` (all phases); `run-format.sh --check`; LintCrux | 0 findings; clean; clean |
 | Gowin, GW2AR-18 | timing met: 108 MHz, Fmax 261 MHz; 92 LUT, 61 FF (8 of them in the I/O blocks), 1 PLL |
 
 Not yet tried on the board.

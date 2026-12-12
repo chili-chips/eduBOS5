@@ -179,7 +179,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.29.0, Gowin EDA 1.9.12.04, 2026-1
 | Verilator lint; HDMI pin bench (timing at the pins) | PASS |
 | `tb_ffb`, Verilator: 34 frames, 31 334 400 pixels, 33 line steps, 18 435 bus reads | PASS |
 | `tb_ffb`, JanusHDL `--xprop merge`: 2 frames | PASS |
-| eduBOS5 `run-lint.sh` phases (tags, verilator, yosys, reset, ram, iob, slang, verible); `run-format.sh --check` | 0 findings; clean |
+| eduBOS5 `run-lint.sh`, all phases; `run-format.sh --check`; LintCrux | 0 findings; clean; clean |
 | Gowin, 1280 x 720 RB2 | timing met: pixel clock 60.48 MHz, Fmax 93.6 MHz; 506 LUT+ALU, 179 FF, 13 BSRAM (1 map, 12 character set) |
 
 Gowin builds the 12288-word character set from 12 block RAMs of 16K x 1 (the depth is not a power of 2). Not yet seen on a monitor.

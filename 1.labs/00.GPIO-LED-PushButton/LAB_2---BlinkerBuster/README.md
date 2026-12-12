@@ -81,7 +81,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.36.0, Gowin EDA 1.9.12.04, 2026-1
 |---|---|
 | Verilator lint of `lab_2` (`CLK_FROM_CNT = 0`) | clean |
 | `tb_lab_2`, both ways, Verilator and JanusHDL `--strict --xprop merge`; seeds 1 to 6 | PASS |
-| eduBOS5 `run-lint.sh`, all phases; `run-format.sh --check` | 0 findings (S1 waived in `iob`, as lab 0); clean |
+| eduBOS5 `run-lint.sh`, all phases; `run-format.sh --check`; LintCrux | 0 findings (S1 waived in `iob`, as lab 0); clean; clean |
 | Gowin, `CLK_FROM_CNT = 0` | timing met: 27 MHz, Fmax 305.3 MHz; 37 logic, 40 registers (7 in the I/O blocks) |
 | Gowin, `CLK_FROM_CNT = 1` | built, with `WARN (TA1132) 'cnt[22]' was determined to be a clock but was not created`: the LED flops go untimed |
 
