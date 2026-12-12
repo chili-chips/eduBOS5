@@ -667,7 +667,6 @@ module tb_clock
       $dumpoff;
       wait (tod_now == d1);  // the RTC is at d1: its read, conversion, crossing
       wait (u_reader.state == 3'd2);  // S_READ
-      repeat (20) @(posedge clk);
       $dumpon;
       repeat (500) @(posedge clk);
       $dumpoff;

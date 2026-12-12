@@ -99,12 +99,12 @@ VIEWS = {
 }
 
 
-def edges(fst, refs, value, chain, after=0):
+def edges(fst, refs, value, chain, after=0, need=True):
     """the times (FST ticks) at which the 1-bit signals of chain, in turn,
     change to value ('0' or '1'): each one after the one before, the first
     after the given time. chain: (path, what it marks). One pass of
     fstminer, which names a signal by the first of its aliases: matched by
-    signal number (refs)."""
+    signal number (refs). need=False: None when the chain is not there."""
     p = subprocess.Popen(['fstminer', '-d', fst, '-m', value, '-c'], stdout=subprocess.PIPE,
                          text=True, errors='replace')
     times = []
@@ -121,6 +121,8 @@ def edges(fst, refs, value, chain, after=0):
     p.kill()
     p.wait()
     if len(times) < len(chain):
+        if not need:
+            return None
         sys.exit('wavecrux-session.py: no %s in %s' % (chain[len(times)][1], fst))
     return times
 
@@ -158,9 +160,13 @@ def window(view, fst, refs, scope, sec):
         c, = edges(fst, refs, '1', [(s('checking'), 'checked frame (checking)')])
         return c, c + 0.72 * us
     if view == 'clock':
-        _, c, n = edges(fst, refs, '1', [(s('u_rtc.ns_carry'), 'new second (u_rtc.ns_carry)'),
-                                         (s('conv_start'), 'conversion (conv_start)'),
-                                         (s('u_sync.new_b'), 'crossing (u_sync.new_b)')])
+        # after the new second; a simulator that keeps $dumpoff (JanusHDL)
+        # dumps from its read on, without the carry
+        sec = edges(fst, refs, '1', [(s('u_rtc.ns_carry'), 'new second (u_rtc.ns_carry)')],
+                    need=False)
+        c, n = edges(fst, refs, '1', [(s('conv_start'), 'conversion (conv_start)'),
+                                      (s('u_sync.new_b'), 'crossing (u_sync.new_b)')],
+                     after=sec[0] if sec else 0)
         return c - 0.2 * us, n + 0.4 * us
     if view == 'uart':
         r, = edges(fst, refs, '0', [(s('uart_rx'), 'start bit (uart_rx)')], after=2 * us)
