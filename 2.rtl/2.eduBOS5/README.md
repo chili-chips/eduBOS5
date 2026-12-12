@@ -486,7 +486,7 @@ The 2-stage column is the **negative test**. It must fail somewhere, and only a 
    1. `dmem_rdy` was already high in a load's `EXECUTE`, so the core skipped `LOAD_DATA` (the FSM's `EXECUTE` branch in `edubos5.sv`).
    2. It then selected the load's byte lane with a `dmem_addr` built from a 1st-edge value.
 
-   A real path through the multicycle constraint. But in openPCIE's SOC, `dmem_rdy` only follows a pending read (`soc_top.sv`, `load_wait`), so it cannot occur; the harness now assumes that bus rule: `dmem_rdy` only answers a read request (eduSOC answers in the request clock, which the harness covers too).
+   A real path through the multicycle constraint. But in openPCIE's SOC, `dmem_rdy` only follows a pending read (`soc_top.sv`, `load_wait`), so it cannot occur; the harness now assumes that bus rule: `dmem_rdy` only answers a read that is still waiting (eduSOC's memories and fabric answer a read that way too, a clock or more after its request).
 
    The next counterexample, at clock 10, needed a store with an illegal `funct3` (111). The core issues a bus cycle without write strobes; the SOC takes it for a read and answers with `dmem_rdy`, which reaches the next load's `EXECUTE`. GCC never emits that encoding, so the harness now assumes legal RV32I stores.
 
