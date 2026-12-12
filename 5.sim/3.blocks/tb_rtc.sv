@@ -20,7 +20,9 @@
 //      seconds of the last read of nsec, never newer ones
 // PASS or FAIL at the end.
 // WAVES: the RTC's view (5.sim/5.wavecrux/rtc_view.sv) to tb_rtc.fst, for
-// WaveCrux (make rtc-waves in 5.sim).
+// WaveCrux and the pictures of lab 1 (1.labs/01.poor-student-RTC/2.sim,
+// WAVES=1 bash run-sim.sh; make rtc-waves in 5.sim). Not the whole 1 ms of
+// step 1: its first 3 us, then from 20 clocks before the first load on.
 //==========================================================================
 
 module tb_rtc #(
@@ -35,7 +37,7 @@ module tb_rtc #(
   // the reset falls at 1 ns, not low from time 0: with random start values
   // (SEED) an asynchronous reset needs an edge before the first clock
   logic          arst_n = 1'b1;
-  logic          clk = 1'b0;
+  logic          clk;
   csr__out_t     from_csr;
   csr__rtc__in_t to_csr;
 
@@ -47,7 +49,10 @@ module tb_rtc #(
   );
 
   initial #1ns arst_n = 1'b0;
-  always #4.630ns clk = ~clk;  // about 108 MHz; only the count of clocks matters
+  initial begin
+    clk = 1'b0;
+    forever #4.630ns clk = ~clk;  // about 108 MHz; only the count of clocks matters
+  end
 
   //--------------------------------------------------------
   // the exact time: base + floor(n * 1000 / CLK_MHZ) ns
@@ -56,7 +61,7 @@ module tb_rtc #(
 
   function automatic void expected(input longint unsigned k, output longint unsigned sec,
                                    output longint unsigned ns);
-    longint unsigned t = base_ns + (k * 1000) / CLK_MHZ;
+    longint unsigned t = base_ns + (k * 1000) / 64'(CLK_MHZ);
     sec = base_sec + t / NS_PER_S;
     ns  = t % NS_PER_S;
   endfunction
@@ -192,6 +197,12 @@ module tb_rtc #(
     initial begin
       $dumpfile("tb_rtc.fst");
       $dumpvars(0, tb_rtc.g_waves.rtc_view);  // full name: JanusHDL 0.36 misses the short one
+      // step 1 is 1 ms of the same: its start, then its end (a simulator
+      // without $dumpoff dumps all of it)
+      #3us;
+      $dumpoff;
+      wait (n >= 64'(CLK_MHZ * 1000 - 20));
+      $dumpon;
     end
   end : g_waves
 
