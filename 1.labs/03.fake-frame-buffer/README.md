@@ -66,11 +66,11 @@ One flat map for every writer. Word addresses; a CPU's byte address is 4 x that.
 | map | `0x0000 + {row, col}` | character ID in bits 3:0 | `0x0_0000..0x0_1FFC` |
 | character set | `0x4000 + {id, py, px}` | RGB444 in bits 11:0 (R 11:8, G 7:4, B 3:0) | `0x1_0000..0x1_FFFC` |
 
-`{row, col}` means the fields side by side: `col` takes 6 bits (0..39), `row` 5 bits above it. So tile (col 5, row 2) is `2*64 + 5 = 0x085`. A row is 64 words, 40 of them on the screen. In a character, `px` takes 5 bits, `py` 5 bits (0..23; lines 24..31 are not stored: a write there does nothing, a read gives 0), `id` 4 bits. Character 3, pixel (px 4, py 1): `0x4000 + 3*1024 + 1*32 + 4 = 0x4C24`.
+The map decodes only the low 11 bits: word addresses `0x0800` to `0x3FFF` alias it. `{row, col}` means the fields side by side: `col` takes 6 bits (0..39), `row` 5 bits above it. So tile (col 5, row 2) is `2*64 + 5 = 0x085`. A row is 64 words, 40 of them on the screen. In a character, `px` takes 5 bits, `py` 5 bits (0..23; lines 24..31 are not stored: a write there does nothing, a read gives 0), `id` 4 bits. Character 3, pixel (px 4, py 1): `0x4000 + 3*1024 + 1*32 + 4 = 0x4C24`.
 
 Why fields and not `row*40 + col`? A multiply by a power of 2 is free: wires. No one, the hardware or a CPU, has to multiply.
 
-Today the FSM below drives this port. In [08.TetriSaraj-Bare](../08.TetriSaraj-Bare/README.md) the CPU will, through a small bus adapter: byte address to word address, an acknowledge the next clock, and a clock crossing, since eduSOC's bus does not run on the pixel clock.
+Today the FSM below drives this port. A CPU could, through a small bus adapter: byte address to word address, an acknowledge the next clock, and a clock crossing, since eduSOC's bus does not run on the pixel clock. ([08.TetriSaraj-Bare](../08.TetriSaraj-Bare/README.md) uses eduSOC's text screen instead: it needs no extra block RAM.)
 
 ## Address arithmetic with counters
 
@@ -144,7 +144,7 @@ The 9K variant of TetriSaraj showed the idea works on the large screen. Building
 |---|---|---|
 | `map_rdata*768 + (y%24)*32 + x[4:0]`, `(y/24)*40 + (x>>5)` | tile counters, power-of-2 fields | a divider and multipliers on the pixel path cost logic and timing |
 | the two RAM reads add 2 clocks; the second read takes `x`, `y` of a later pixel | counters 2 pixels ahead; `px`, `py` delayed with the reads | otherwise the picture shifts by a couple of pixels, and tile edges mix |
-| RAM reads on the CPU's clock, counters on the pixel clock | one clock, the pixel clock | one clock domain, no crossing on the video path; the bus adapter will cross once |
+| RAM reads on the CPU's clock, counters on the pixel clock | one clock, the pixel clock | one clock domain, no crossing on the video path; a bus adapter would cross once |
 | Verilog 2001, `ram_style` attributes | SystemVerilog, plain RAM code | any tool infers block RAM from it |
 | RGB444 to 888 with zeros (`F` to `F0`) | bits repeated (`F` to `FF`) | white is full white |
 

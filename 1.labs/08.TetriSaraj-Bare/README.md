@@ -117,7 +117,7 @@ A **voice** is a sequencer, an oscillator and an envelope (`voice_t`): the music
 
 ## The sound in clocks
 
-The CPU computes every sample; the I2S hardware only plays them. How much of the CPU does that take? [`synth_clocks.c`](../../4.sw/examples/synth_clocks.c) runs each block alone and counts its clocks with `rdcycle` (Zicntr). Measured on the eduSOC bench with eduBOS5's RTL (the 3-stage pipeline, RV32IM, as built for the board): `make soc-clocks` in `5.sim` (12 minutes; the ISS counts with a timing model, not the RTL's exact clocks).
+The CPU computes every sample; the I2S hardware only plays them. How much of the CPU does that take? [`synth_clocks.c`](../../4.sw/examples/synth_clocks.c) runs each block alone and counts its clocks with `rdcycle` (Zicntr). Measured on the eduSOC bench with eduBOS5's RTL (the 3-stage pipeline, RV32IM, as built for the board): `make soc-clocks` in `5.sim` (12 minutes). The RTL, not the ISS: the ISS would count with a timing model, not the RTL's exact clocks.
 
 | Function | Clocks a sample | Of the 4480 | Into hardware in |
 |---|---|---|---|

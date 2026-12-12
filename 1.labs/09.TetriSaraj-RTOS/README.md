@@ -28,8 +28,8 @@ The mindset: stop asking "what does my loop do next?" and ask "who waits for wha
 | Task | Job | Wakes on |
 |---|---|---|
 | input | read the buttons (or gamepad), debounce | a 10 ms period |
-| game | move and drop the piece, clear rows, score | an input event or the drop timer |
-| render | write the changes into the [frame buffer](../03.fake-frame-buffer) | a message from the game task, or the frame's end |
+| game | move and drop the piece, clear columns, score | an input event or the drop timer |
+| render | write the changes into eduSOC's screen cells, as in [lab 8](../08.TetriSaraj-Bare/README.md) | a message from the game task, or the frame's end |
 | sound (optional) | effects on the I2S amplifier | a message from the game task |
 
 ## What the hardware needs

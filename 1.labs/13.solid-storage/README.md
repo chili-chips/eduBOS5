@@ -30,7 +30,7 @@ Thousands of times more space, removable, and readable on a PC.
 - SPI mode: one data line, the simplest start;
 - the SD bus: 4 data lines, CRC7 on commands, CRC16 on data.
 
-**Software:** the card driver (`sd.c`): the start-up sequence (CMD0, CMD8, ACMD41), then 512-byte block reads and writes; and the simplest FAT (`fat.c`): find a file in the root directory and read it.
+**Software:** the card driver (`sd.c`): the start-up sequence (CMD0, CMD8, ACMD41), then 512-byte block reads (writes: a challenge; the SD bus host of eduSOC never drives D0-D3); and the simplest FAT (`fat.c`): find a file in the root directory and read it.
 
 **The real-life concept:** layers: a block device under a file system, and what a CRC is for.
 

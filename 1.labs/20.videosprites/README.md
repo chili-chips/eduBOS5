@@ -4,7 +4,7 @@
 
 Mario, Pac-Man's ghosts, the fighter in Galaga: none of them were drawn by the CPU. A piece of video hardware pasted them over the background, 60 times a second. Build that hardware.
 
-**What you'll build:** the picture twin of [18.soundsprites](../18.soundsprites): mega-characters on steroids. A tile of [03.fake-frame-buffer](../03.fake-frame-buffer) sits on the 32x24 grid; a sprite goes anywhere, to the pixel, and floats over the tiles.
+**What you'll build:** the picture twin of [18.soundsprites](../18.soundsprites): mega-characters on steroids. A tile of [03.fake-frame-buffer](../03.fake-frame-buffer) sits on the 40x30 grid of 32x24-pixel tiles; a sprite goes anywhere, to the pixel, and floats over the tiles.
 
 | | Mega-character (lab 3) | Sprite (this lab) |
 |---|---|---|

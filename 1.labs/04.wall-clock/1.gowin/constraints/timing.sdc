@@ -8,8 +8,10 @@
 // serial clock (27 x 56 / 5, MODE_1280X720_RB2) and the pixel clock, a
 // fifth of it (CLKDIV). The two meet only in hms_sync (a handshake): two
 // asynchronous groups. The names are Gowin's netlist names: the rPLL u_pll
-// in fpga_pll u_pll; in hdmi_backend u_hdmi, fpga_hdmi_pll's rPLL u_pll and
-// CLKDIV u_div. Synthesis renames each rPLL u_pll_s1.
+// in fpga_pll u_pll; in hdmi_backend u_hdmi, fpga_hdmi_pll u_pll, which holds
+// the rPLL u_pll and the CLKDIV u_div. Synthesis renames each rPLL u_pll_s1.
+// The serial clock's x56 / 5 is MODE_1280X720_RB2's: another MODE needs its
+// own multiply and divide here.
 //==========================================================================
 
 create_clock -name clk_27 -period 37.037 -waveform {0 18.518} [get_ports {clk_27}]

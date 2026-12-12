@@ -4,7 +4,7 @@
 
 //==========================================================================
 // Description:
-//   Lab 4, wall clock: the time of the RTC (lab 1) in big seven-segment
+//   Lab 4, wall clock: the time of the RTC (the RTC lab, 01) in big seven-segment
 //   digits on HDMI, through the fake frame buffer (lab 3). No CPU. Two
 //   clocks:
 //
@@ -149,7 +149,7 @@ module top
       led_n <= '1;
     end
     else begin
-      led_n <= ~ss;  // the seconds in binary, as in lab 1
+      led_n <= ~ss;  // the seconds in binary
     end
   end
 

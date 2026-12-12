@@ -5,7 +5,7 @@
 Sound out of the board: the Tang Nano 20K's MAX98357A amplifier takes digital audio over I2S and drives a small speaker.
 
 **Hardware:** eduSOC's `i2s_audio.sv`.
-- three wires: bit clock (BCLK), left/right select (LRCLK, one period per sample) and data, MSB first;
+- three wires: bit clock (BCLK), left/right select (LRCK, one period per sample) and data, MSB first;
 - the sample rate from the system clock: dividers, and the rounding error they leave;
 - a FIFO of samples, so the CPU can fill it in bursts.
 

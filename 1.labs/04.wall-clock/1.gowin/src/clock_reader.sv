@@ -5,7 +5,7 @@
 //==========================================================================
 // Description:
 //   The RTC's reader (no CPU): a hardware FSM that plays the CPU's part
-//   for the RTC of lab 1 (2.rtl/1.lib/rtc.sv), through the same CSR
+//   for the RTC of the RTC lab, 01 (2.rtl/1.lib/rtc.sv), through the same CSR
 //   ports a CPU would drive. On the system clock (108 MHz).
 //
 //     S_LOAD      after reset: set the RTC to START_SEC, START_NSEC
@@ -22,7 +22,7 @@
 //
 //   A press is like turning a clock's hands: + 1 minute at 59 also moves
 //   the hour on. The load takes the nsec of the read, so the press costs
-//   the clock the 3 clocks from the read to the load (28 ns).
+//   the clock the 4 clocks from the read to the load (37 ns).
 //==========================================================================
 
 module clock_reader

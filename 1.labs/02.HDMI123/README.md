@@ -69,7 +69,6 @@ WSL2 Ubuntu 26.04, Verilator 5.055, Gowin EDA 1.9.12.04, 2026-12-05:
 |---|---|
 | `run-all.sh`: lint and bench of every lab; lab 1 in all five modes | PASS |
 | eduBOS5 `run-lint.sh`, all phases, on each lab's top; `run-format.sh --check`; LintCrux | 0 findings; clean; clean |
-| `run-format.sh --check` | clean |
 | Gowin, lab 0, 1280x720 RB2 | timing met: pixel clock 60.48 MHz, Fmax 91.2 MHz; 503 LUT+ALU, 141 FF, 4 OSER10, 1 MULT18X18 |
 | Gowin, lab 1, 1280x720 CEA | timing met: 74.25 MHz, Fmax 91.7 MHz |
 | Gowin, lab 1 set to 1280x960 RB2 | timing met: 81.0 MHz, Fmax 98.5 MHz |

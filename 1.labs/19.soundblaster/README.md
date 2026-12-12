@@ -25,7 +25,7 @@ A bench needs to know the right answer. Three ways to get it:
 
 | How the bench knows | Example in these labs | Good for |
 |---|---|---|
-| hand-written expected values | lab 0: "after 3 steps, LED 3 is lit" | small blocks, corner cases |
+| hand-written expected values | GPIO lab 0: "S2 let go: all six LEDs toggle at once, a step every 16 clocks" | small blocks, corner cases |
 | properties: rules that must always hold | the RTC never goes backwards; lab 3's FSM writes only in the blanking | catching what no one thought to test |
 | a **golden model**: a second, independent design of the same thing | the ISS against eduBOS5 ([06.CPU123](../06.CPU123), lab 11); Nuked-OPL3 against the OPL3 here | big designs, where no one can write the expected values by hand |
 

@@ -22,7 +22,7 @@ Five steps, one block each:
 
 | Step | Block | Clock |
 |---|---|---|
-| 1. Count the time | [`rtc`](../../2.rtl/1.lib/rtc.sv), as in lab 1: 64-bit seconds, and nanoseconds | 108 MHz |
+| 1. Count the time | [`rtc`](../../2.rtl/1.lib/rtc.sv), as in [the RTC lab (01)](../01.poor-student-RTC/README.md): 64-bit seconds, and nanoseconds | 108 MHz |
 | 2. Read it, safely | [`clock_reader`](1.gowin/src/clock_reader.sv): an FSM, the CPU's stand-in | 108 MHz |
 | 3. Seconds to HH:MM:SS | [`sec_to_hms`](1.gowin/src/sec_to_hms.sv): long division, one bit a clock | 108 MHz |
 | 4. Cross to the screen's clock | [`hms_sync`](1.gowin/src/hms_sync.sv): a handshake | both |
@@ -38,7 +38,7 @@ The shared blocks are used, not copied: the HDMI core of [02.HDMI123](../02.HDMI
 
 **The reader** wakes every millisecond. It reads `nsec` first. That read makes the RTC copy its seconds in the same clock, so the seconds it reads next belong to the same moment. Read the seconds first, and they could change between the two reads: a torn time. [Lab 1](../01.poor-student-RTC/README.md) shows why.
 
-If the second is new, the reader starts the conversion and hands the digits on. A press waits for the next read. Then the reader loads the RTC with the time plus 3600 or 60 seconds, and the `nsec` it just read. All in one go, so the clock loses only the 3 clocks (28 ns) of the read.
+If the second is new, the reader starts the conversion and hands the digits on. A press waits for the next read. Then the reader loads the RTC with the time plus 3600 or 60 seconds, and the `nsec` it just read. All in one go, so the clock loses only the 4 clocks (37 ns) from the read to the load.
 
 Why every millisecond, and not once a second? The RTC has no "new second" signal. Polling every millisecond shows a new second at most 1 ms late. The screen still changes once a second.
 
