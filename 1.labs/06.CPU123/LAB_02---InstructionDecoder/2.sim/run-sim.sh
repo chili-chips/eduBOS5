@@ -14,8 +14,10 @@
 #                  "janushdl verilator"
 #       SEED       default 1; Verilator starts the registers at random values
 #                  from it (a missing reset shows), JanusHDL at X
-#       WAVES      1: also 2.sim/tb_cpu123_lab2.fst (not in git), from the first
-#                  simulator of SIMS, and its WaveCrux session,
+#       WAVES      1: also 2.sim/tb_cpu123_lab2.fst (not in git), from
+#                  Verilator (run for it if SIMS lacks it: JanusHDL 0.36
+#                  dumps the struct instr_decode as one vector, the session
+#                  shows its members), and its WaveCrux session,
 #                  2.sim/tb_cpu123_lab2.wavecrux (in git: open it in WaveCrux)
 #       PICS       1: then draw the pictures of 0.doc from this run
 #                  (0.common/draw-wave.py; Python 3 with matplotlib; its
@@ -79,15 +81,15 @@ echo "clean"
 
 # 2. the bench, in each simulator of SIMS
 rc=0
-w=$WAVES  # the FST and wave.csv (PICS) from the first simulator of SIMS
+w=$WAVES  # the FST from Verilator (header); wave.csv (PICS) from the first of SIMS
 t=$PICS
+[ "$WAVES" = 1 ] && SIMS="$SIMS verilator"
 if has janushdl; then
   echo "== sim: $TB, JanusHDL --strict --xprop merge"
   "$JHDL" --top $TB --strict --xprop merge --timescale 1ns/1ps -gSEED="$SEED" -gTRACE="$t" \
-    -gWAVES="$w" "$MODELS" "${RTL[@]}" "$SIM/$TB.sv" \
+    -gWAVES=0 "$MODELS" "${RTL[@]}" "$SIM/$TB.sv" \
     2>&1 | tee sim.jhdl.log
   grep -q '^PASS' sim.jhdl.log || rc=1
-  w=0
   t=0
 fi
 if has verilator; then
