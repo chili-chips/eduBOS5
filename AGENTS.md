@@ -15,7 +15,7 @@ eduBOS5, a RISC-V CPU (RV32I, optional M and Zicntr), and eduSOC around it. Layo
 
 ## Plan
 
-- The labs, in order: [README.md#labs](README.md#labs). Labs 0-4 use no CPU; 6 builds the CPU; 8 and 9 are the game (bare metal, then FreeRTOS); 10-13 the peripherals; 14-19 sound; 20 sprites; 21 the full game; 22 ML (planned).
+- The labs, in order: [README.md#labs](README.md#labs). Labs 0-4 and 7 use no CPU; 6 builds the CPU; 8 and 9 are the game (bare metal, then FreeRTOS); 10-13 the peripherals; 14-19 sound; 20 sprites; 21 the full game; 22 ML (planned).
 - **Sound:** one format in every lab, MIDI (`.mid`). The same three sevdalinkas play in each sound lab, richer each time: a square wave in C (8), oscillators and envelopes (15), filters (16), sines (17), wave tables (18), FM (19), all together (21), ML (22). The sample rate goes from 48,214 to 24,107 Hz, for twice the CPU clocks per sample.
 - **The song library** (`4.sw/music/library/`): public-domain Bosnian sevdah only, no Serbian, Croatian or other songs; when in doubt, leave it out. It is also the ML lab's training set.
 - Open work: the [issues](https://github.com/chili-chips/eduBOS5/issues).
@@ -37,7 +37,7 @@ Every push and Pull Request runs ([`.github/workflows`](.github/workflows)):
 |---|---|
 | `lint` | `run-lint.sh`: tags, Verilator, Yosys, reset, RAM, IOB, checkrtl (clock and reset crossings, clocks against the SDC; its model tests first), slang; each eduBOS5 configuration, `eduSOC_top` and the lab tops (not CPU123 labs 6 to 10); first its own self-tests (`tests/run-tests.sh`) |
 | `Verible` | `run-format.sh --check` and Verible lint |
-| `LintCrux` | LintCrux on eduBOS5 and each lab top; a new finding fails the job and goes to code scanning |
+| `LintCrux` | LintCrux on eduBOS5 and each lab top (not CPU123 labs 6 to 10); a new finding fails the job and goes to code scanning |
 | `sim` | the benches `power-up`, `muldiv`, `halt`, `soc`, and the lab benches: GPIO labs 0 to 3, HDMI, fake frame buffer, wall clock, UART, CPU123 labs 1 to 5 |
 | `formal` | the 3-stage multicycle proof (the 2-stage must fail it), riscv-formal per configuration |
 | `Mirror to GitLab` | a one-way copy of `main` to GitLab; `Import GitLab merge requests` turns GitLab merge requests into Pull Requests (daily) and starts the checks above on them |
@@ -46,7 +46,7 @@ A red job is fixed at the root before more work goes on top. Tool versions are p
 
 ## Rules
 
-- **RTL:** follow [CONTRIBUTING.md#rtl-coding-rules](CONTRIBUTING.md#rtl-coding-rules). No synthesis directives or tool pragmas: write RTL the tools infer from. Parameters, not macros, for features and test knobs (`-G` in the benches); only `SYNTHESIS`, `RISCV_FORMAL`, `EDUBOS5_MCP_CHECK`, `EDUBOS5_MCP_FORMAL` select views.
+- **RTL:** follow [CONTRIBUTING.md#rtl-coding-rules](CONTRIBUTING.md#rtl-coding-rules). No synthesis directives or tool pragmas: write RTL the tools infer from. Parameters, not macros, for features and test knobs (`-G` in the benches); only `SYNTHESIS`, `RISCV_FORMAL` (with riscv-formal's own `RISCV_FORMAL_ALTOPS`), `EDUBOS5_MCP_CHECK`, `EDUBOS5_MCP_FORMAL` select views. The legacy CPU123 labs 6 to 10 still use `SIM_ONLY`, until they are ported.
 - **Format:** only `bash 6.build/hw_build.lint/run-format.sh`. Never call `verible-verilog-format` on a repo file directly: another version or other flags rewrite the file.
 - **Lint:** `bash 6.build/hw_build.lint/run-lint.sh` must show 0 findings. Fix at the root; a waiver only for a false positive, with its reason, in `run-lint-waivers.txt`.
 - **Cleanups:** prove them with `run-leq.sh` (gold: a copy of `2.rtl` from before).

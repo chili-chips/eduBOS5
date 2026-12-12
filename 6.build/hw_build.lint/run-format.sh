@@ -57,7 +57,8 @@
 #                                       formatted; exit 1 if there are any
 #
 # Needs python3 and Verible (VERIBLE_FORMAT, VERIBLE_SYNTAX, VERIBLE_LINT can
-# override the commands). The files are own_rtl in sources.sh (eduBOS5, eduSOC);
+# override the commands). The files are own_rtl in sources.sh (eduBOS5, eduSOC,
+# the labs);
 # the CR and TAB check also covers the formal harnesses and the benches
 # (3.formal, 5.sim). Test benches keep their own layout otherwise.
 
