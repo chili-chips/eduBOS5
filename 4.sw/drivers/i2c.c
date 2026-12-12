@@ -28,6 +28,9 @@ static int i2c_done(void) {
 }
 
 int i2c_write(uint8_t addr, const uint8_t *buf, int n, int stop) {
+  if (n <= 0) {  // no byte: no command (a write_multiple needs a last byte)
+    return 0;
+  }
   i2c_cmd((addr & 0x7fu) | CSR__I2C__CMD__WRITE_MULTIPLE_bm | (stop ? CSR__I2C__CMD__STOP_bm : 0));
   for (int i = 0; i < n; i++) {
     while (!(CSR(csr.i2c.status) & CSR__I2C__STATUS__TX_READY_bm)) {
@@ -38,7 +41,7 @@ int i2c_write(uint8_t addr, const uint8_t *buf, int n, int stop) {
 }
 
 int i2c_read(uint8_t addr, uint8_t *buf, int n) {
-  int err = 0;
+  int err = 0;  // n <= 0: no command, 0
   for (int i = 0; i < n; i++) {
     // a read command for each byte; the last one with a stop (and a NACK)
     i2c_cmd((addr & 0x7fu) | CSR__I2C__CMD__READ_bm | (i == n - 1 ? CSR__I2C__CMD__STOP_bm : 0));

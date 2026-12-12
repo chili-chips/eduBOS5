@@ -1,7 +1,3 @@
-// -----------------------------------------------------------------------------
-// Project:     eduSOC
-// Description: eduBOS5 SoC for teaching, on the Sipeed Tang Nano 20K
-// -----------------------------------------------------------------------------
 // SPDX-FileCopyrightText: 2026 Chili.CHIPS
 //
 // SPDX-License-Identifier: BSD-3-Clause
@@ -871,3 +867,8 @@ int main(void) {
     sound_feed();
   }
 }
+
+// -----------------------------------------------------------------------------
+// Project:     eduSOC
+// Description: eduBOS5 SoC for teaching, on the Sipeed Tang Nano 20K
+// -----------------------------------------------------------------------------
