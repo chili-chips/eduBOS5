@@ -6,6 +6,10 @@ No graphics card, no CPU, no picture in memory, and still a game on your monitor
 
 **What you'll build:** eight short labs on the Tang Nano 20K's HDMI port: a test pattern, then video modes, then a Flappy Bird-style game built step by step, with the board's LEDs beating the bird's wings. Plain SystemVerilog, one HDMI core for all of them, Gowin EDA for the bitstream, JanusHDL for the bench (Verilator for the lint and the backup).
 
+<div align="center">
+  <img alt="One frame of each lab, from the simulation, in two rows of four. Lab 0: the test pattern, colour bars, a grey ramp, a tartan, the square near the top left. Lab 1: the same pattern in 800x600. Lab 2: the yellow ball in mid-air on the dark grey sky. Lab 3: the ball higher up, after a jump. Lab 4: the ball in the gap of the green pipe. Lab 5: the whole screen red: game over. Lab 6: the ball in the gap, and under it the board's six LEDs, LED0 and LED5 lit. Lab 7: the ball rising, the pipe at the right, and the LEDs mid-beat" width="100%" src="0.doc/hdmi-labs-frames.png">
+</div>
+
 **Where it lives:** the Atari 2600 (1977) had no frame buffer either: its programmers drew each line just in time, *racing the beam*. Here it's called *chasing the ray*. And the TMDS encoding you meet in lab 1 is what every HDMI and DVI cable carries today. The next lab, [03.fake-frame-buffer](../03.fake-frame-buffer/README.md), takes the picture from memory instead.
 
 | Lab | Topic | What you learn |
@@ -19,7 +23,11 @@ No graphics card, no CPU, no picture in memory, and still a game on your monitor
 | [6](LAB_6---ConstantFlight/README.md) | game 5: constant flight | the LEDs beat the bird's wings: a table and a frame counter |
 | [7](LAB_7---FlightOnClick/README.md) | game 6: flight on click | an edge detector: one wing beat per press |
 
-Each lab: `README.md` (the lesson), `1.gowin` (the Gowin project and `src/top.sv`), `2.sim` (`run-sim.sh`: Verilator lint, then the bench in JanusHDL; `SIMS=verilator`: in Verilator). Game labs 2 to 7 each add a few lines to the one before.
+Each lab: `README.md` (the lesson), `0.doc` (its pictures), `1.gowin` (the Gowin project and `src/top.sv`), `2.sim` (`run-sim.sh`: Verilator lint, then the bench in JanusHDL; `SIMS=verilator`: in Verilator). Game labs 2 to 7 each add a few lines to the one before:
+
+<div align="center">
+  <img alt="Eight labs, one shared HDMI core, 0.hdmi-core: hdmi_backend.sv (PLL, x/y counters, syncs, frame_done, TMDS, serializers), hdmi_tmds_enc.sv, hdmi_pkg.sv with the 5 video modes. Lab 0, test pattern: colour bars, a grey ramp, a tartan, a white frame and a 64x64 square that bounces 2 px a frame. Lab 1, video modes: the same pattern in another mode, picked by the MODE parameter, 1 of 5. The game, in six steps. Lab 2, animation: ball_y and falling, the ball flies up to TOP and down to GROUND, 3 px a frame on frame_done; a circle from dx squared + dy squared at most R squared, R = 50. Lab 3, jumping: ball_top, S2 sets it 100 px above the ball. Lab 4, obstacles: pipe_x, signed, a 40 px pipe moving 6 px a frame with a gap; pipe painted over ball over sky. Lab 5, hitbox: hit, the ball's box overlaps the pipe, four compares; game_over turns the screen red until S1. Lab 6, constant flight: a table of 8 wing phases, 16 frames each, beats the six LEDs. Lab 7, flight on click: an edge detector, s2_q, and beating: one wing beat per press, 4 frames a phase" width="100%" src="0.doc/hdmi-labs-map.png">
+</div>
 
 ## The HDMI core
 
@@ -33,7 +41,13 @@ Each lab: `README.md` (the lesson), `1.gowin` (the Gowin project and `src/top.sv
 | `hdmi_test_pattern.sv` | the test pattern of labs 0 and 1 |
 | `GOWIN/` | the GW2AR-18 parts: rPLL and CLKDIV (`fpga_hdmi_pll.sv`, the PLL settings of each mode), OSER10, ELVDS_OBUF |
 | `constraints/` | the Tang Nano 20K pins (`hdmi_tang_nano_20k.cst`) and the 27 MHz clock (`hdmi.sdc`) |
-| `sim/` | the bench `tb_hdmi.sv`, models of the Gowin parts, `run-hdmi-sim.sh` |
+| `sim/` | the bench `tb_hdmi.sv`, models of the Gowin parts, `run-hdmi-sim.sh`; the frame bench `tb_frames.sv` and the picture scripts |
+
+Your logic only paints: for each `x`, `y` it returns a colour. The back end does the rest, from the board's 27 MHz to the connector:
+
+<div align="center">
+  <img alt="The HDMI chain in 1280x720 RB2. Clocks on top: the board's 27 MHz oscillator on pin 4 feeds the rPLL, 27 x (55 + 1) / (4 + 1), which makes clk_ser at 302.4 MHz, 5x the pixel clock; CLKDIV divides it by 5 into clk_pix, 60.48 MHz, one pixel per clock. Clock 0: the x, y counters (x 0..1359, y 0..740) feed your logic, the lab's top, which returns pix = f(x, y) in the same clock. Clock 1: registers hold pix_q, hsync, vsync, blank and frame_done, all for the same x, y; frame_done goes back to your logic: the visible part is done, move things now. Clock 2: three TMDS encoders turn 8 bits into 10: channel 0 blue (in the blanking: vsync, hsync), channel 1 green, channel 2 red. Then three OSER10 serializers (10:1, bit 0 first) and ELVDS outputs drive the HDMI connector: data 0 on pins 35/36, data 1 on 37/38, data 2 on 39/40. A fourth OSER10 sends 00000_11111, the TMDS clock on pins 33/34: one period per pixel. Each data pair carries 10 bits a pixel x 60.48 MHz = 604.8 Mbit/s; three pairs: 1814.4 Mbit/s, for 24 bits of colour a pixel" width="100%" src="0.doc/hdmi-pipeline.png">
+</div>
 
 The top's `MODE` parameter picks the video mode: 1280x720 CEA-861 (TVs) or, in CVT reduced blanking v2 (PC monitors), 1280x720, 1024x768, 800x600 or 1280x960, all 60 Hz. The default is 1280x720 RB2; [lab 1](LAB_1---VideoModes/README.md) has the table.
 
@@ -58,9 +72,12 @@ bash LAB_0---TestPattern/2.sim/run-sim.sh   # one lab: lint, then the bench
 WAVES=1 bash LAB_0---TestPattern/2.sim/run-sim.sh   # also an FST (about 110 MB) and its WaveCrux session
 bash run-all.sh                             # every lab, side by side (JOBS); JanusHDL: about 20 min a mode
 SIMS=verilator bash run-all.sh              # the backup, Verilator: about a minute a lab
+PICS=1 SIMS=verilator bash run-all.sh       # also every lab's pictures (0.doc), from the frame bench
 ```
 
 [JanusHDL](https://que.no/janushdl/) (`--strict --xprop merge`), or [Verilator](https://verilator.org) 5 with `--timing`. The bench reads the HDMI pins as a monitor would: it recovers the bits, decodes the TMDS symbols and checks the line and frame timing of the mode, the sync widths and polarities, the pixel clock and the frame rate; in labs 0 and 1 also the test pattern's white frame, which catches a pixel shifted by one. Waves: with `WAVES=1`, open `2.sim/tb_hdmi.wavecrux` in [WaveCrux](https://wavecrux.app) (File > Open). Labs 0 and 1 open on the end of a line, labs 2 to 7 on the end of a frame, where the game takes its step.
+
+The pictures of the screen in these READMEs come from the simulation too. With `PICS=1`, `run-sim.sh` also runs the frame bench ([`tb_frames.sv`](0.hdmi-core/sim/tb_frames.sv), in Verilator: a few minutes a lab). It plays the buttons, decodes the TMDS symbols of every pixel and checks each one against what the top painted, then [`draw-frames.py`](0.hdmi-core/sim/draw-frames.py) draws the frames, a GIF of the game and its trace, frame by frame. With `WAVES=1 PICS=1`, labs 0 to 2 also redraw their wave pictures from the FST ([`draw-waves.py`](0.hdmi-core/sim/draw-waves.py)).
 
 ## Results
 
