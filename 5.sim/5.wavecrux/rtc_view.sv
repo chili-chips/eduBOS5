@@ -8,8 +8,9 @@
 // the order of lab 1 (1.labs/01.poor-student-RTC): the counters and their
 // carries, the read that latches the seconds, the load that sets them all.
 //
-// The RTC bench (5.sim/3.blocks/tb_rtc.sv, WAVES=1; make rtc-waves in
-// 5.sim) connects it (rtc_view) and dumps it to tb_rtc.fst.
+// The RTC bench (5.sim/3.blocks/tb_rtc.sv, WAVES=1: WAVES=1 bash
+// 1.labs/01.poor-student-RTC/2.sim/run-sim.sh, or make rtc-waves in 5.sim)
+// connects it (rtc_view) and dumps it to tb_rtc.fst.
 //==========================================================================
 
 module rtc_view (

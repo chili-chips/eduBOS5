@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "sourceFilePath": "tb_rtc.fst",
+  "sourceFilePath": "output/janushdl/tb_rtc.fst",
   "signals": [
     {
       "kind": "signal",
@@ -18,7 +18,7 @@
       "ref": "8",
       "path": "tb_rtc.g_waves.rtc_view.rtc_frac",
       "name": "rtc_frac",
-      "color": 4294962776,
+      "color": 4294961979,
       "format": "unsignedDecimal",
       "height": 30.0
     },
@@ -28,7 +28,7 @@
       "ref": "9",
       "path": "tb_rtc.g_waves.rtc_view.rtc_frac_carry",
       "name": "rtc_frac_carry",
-      "color": 4294962776,
+      "color": 4294961979,
       "format": "binary",
       "height": 30.0
     },
@@ -38,7 +38,7 @@
       "ref": "12",
       "path": "tb_rtc.g_waves.rtc_view.rtc_nsec",
       "name": "rtc_nsec",
-      "color": 4293673082,
+      "color": 4292886779,
       "format": "unsignedDecimal",
       "height": 30.0
     },
@@ -48,7 +48,7 @@
       "ref": "11",
       "path": "tb_rtc.g_waves.rtc_view.rtc_ns_carry",
       "name": "rtc_ns_carry",
-      "color": 4293673082,
+      "color": 4292886779,
       "format": "binary",
       "height": 30.0
     },
@@ -58,7 +58,7 @@
       "ref": "14",
       "path": "tb_rtc.g_waves.rtc_view.rtc_sec",
       "name": "rtc_sec",
-      "color": 4294944550,
+      "color": 4292886779,
       "format": "hexadecimal",
       "height": 30.0
     },
@@ -98,7 +98,7 @@
       "ref": "10",
       "path": "tb_rtc.g_waves.rtc_view.rtc_load",
       "name": "rtc_load",
-      "color": 4283417591,
+      "color": 4294922834,
       "format": "binary",
       "height": 30.0
     },
@@ -108,7 +108,7 @@
       "ref": "17",
       "path": "tb_rtc.g_waves.rtc_view.rtc_set_nsec",
       "name": "rtc_set_nsec",
-      "color": 4283417591,
+      "color": 4294922834,
       "format": "unsignedDecimal",
       "height": 30.0
     },
@@ -118,7 +118,7 @@
       "ref": "19",
       "path": "tb_rtc.g_waves.rtc_view.rtc_set_sec_lo",
       "name": "rtc_set_sec_lo",
-      "color": 4283417591,
+      "color": 4294922834,
       "format": "hexadecimal",
       "height": 30.0
     },
@@ -128,7 +128,7 @@
       "ref": "18",
       "path": "tb_rtc.g_waves.rtc_view.rtc_set_sec_hi",
       "name": "rtc_set_sec_hi",
-      "color": 4283417591,
+      "color": 4294922834,
       "format": "hexadecimal",
       "height": 30.0
     }
@@ -154,7 +154,7 @@
     "bottomDockTab": "transactions",
     "rightDockTab": "values",
     "sizes": {
-      "left": 166.4,
+      "left": 220.0,
       "right": 150.0,
       "bottom": 300.0
     }

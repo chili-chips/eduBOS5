@@ -26,7 +26,7 @@
 #   make waves                      the halt bench with its RVFI view (JanusHDL),
 #                                   and a WaveCrux session for it, in 5.wavecrux/
 #   make rtc-waves                  the RTC bench with its view (JanusHDL), and
-#                                   a WaveCrux session for it, in 5.wavecrux/
+#                                   a WaveCrux session for it, in lab 1's 2.sim/
 #   make clean                      removes work/ and the waveform
 #
 # Variables, passed on to the scripts when set:
@@ -114,19 +114,11 @@ waves:
 	python3 $(WAVES_DIR)/wavecrux-session.py tb_halt.g_waves.cpu_view \
 	  $(WAVES_DIR)/tb_halt.fst $(WAVES_DIR)/tb_halt.RISCV-ISA.wavecrux
 
-# The RTC bench (3.blocks/tb_rtc.sv) with WAVES=1 and 6 random loads, in
-# JanusHDL: its view (5.wavecrux/rtc_view.sv) to an FST, then a WaveCrux
-# session bound to it. Open 5.wavecrux/tb_rtc.RTC.wavecrux in WaveCrux (lab 1)
-RTC_RTL = $(shell cd .. && . 6.build/hw_build.lint/sources.sh && \
-  for f in $$(edusoc_pkg_rtl 2.rtl) $$(csr_pkg_rtl 2.rtl) 2.rtl/1.lib/rtc.sv; do echo ../../$$f; done)
+# The RTC bench with WAVES=1, as lab 1 runs it (JanusHDL): its view
+# (5.wavecrux/rtc_view.sv) to an FST, then a WaveCrux session bound to it.
+# Open 1.labs/01.poor-student-RTC/2.sim/tb_rtc.wavecrux in WaveCrux
 rtc-waves:
-	mkdir -p work/rtc-waves
-	cd $(WAVES_DIR) && $(JHDL) --top tb_rtc --timescale 1ns/10ps $(JHDL_FLAGS) --seed 1 \
-	  -gWAVES=1 -gN_RAND=6 +SEED=1 $(RTC_RTL) rtc_view.sv ../3.blocks/tb_rtc.sv \
-	  > ../work/rtc-waves/sim.log 2>&1
-	grep -E '^PASS' work/rtc-waves/sim.log
-	python3 $(WAVES_DIR)/wavecrux-session-rtc.py tb_rtc.g_waves.rtc_view \
-	  $(WAVES_DIR)/tb_rtc.fst $(WAVES_DIR)/tb_rtc.RTC.wavecrux
+	SEED=$(SEED1) SIMS=janushdl WAVES=1 bash ../1.labs/01.poor-student-RTC/2.sim/run-sim.sh
 
 clean:
-	rm -rf work $(WAVES_DIR)/tb_halt.fst $(WAVES_DIR)/tb_rtc.fst
+	rm -rf work $(WAVES_DIR)/tb_halt.fst

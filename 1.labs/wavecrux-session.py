@@ -12,7 +12,7 @@ to the session file; open the session in WaveCrux (File > Open).
 
 usage: python3 1.labs/wavecrux-session.py VIEW FST SESSION
 
-VIEW is one of the views below (gpio3, hdmi, hdmi-game, ffb, clock, uart).
+VIEW is one of the views below (rtc, gpio3, hdmi, hdmi-game, ffb, clock, uart).
 WaveCrux's decoders come with it: the uart view decodes both serial lines
 (UART decoder, 115200 8N1).
 A row whose signal is not in the FST is left out (the HDMI game labs grow
@@ -48,6 +48,16 @@ US = 1e-6
 
 # VIEW: (the scope, the rows: (path in the scope, format, colour))
 VIEWS = {
+    # lab 1, the RTC (5.sim/5.wavecrux/rtc_view.sv): the counters and their
+    # carries, the read that latches the seconds, the load that sets them
+    # all; the view on the carry from sec_lo into sec_hi
+    'rtc': ('tb_rtc.g_waves.rtc_view', [
+        ('rtc_clk', BIN, CLK),
+        ('rtc_frac', DEC, STEP1), ('rtc_frac_carry', BIN, STEP1),
+        ('rtc_nsec', DEC, STEP2), ('rtc_ns_carry', BIN, STEP2), ('rtc_sec', HEX, STEP2),
+        ('rtc_nsec_read', BIN, STEP3), ('rtc_sec_lo', HEX, STEP3), ('rtc_sec_hi', HEX, STEP3),
+        ('rtc_load', BIN, STATE), ('rtc_set_nsec', DEC, STATE), ('rtc_set_sec_lo', HEX, STATE),
+        ('rtc_set_sec_hi', HEX, STATE)]),
     # a bouncy press of S1: the synchronizer, the debouncer, one press
     # pulse, the next pattern on the LEDs
     'gpio3': ('tb_lab_3.dut', [
@@ -143,6 +153,12 @@ def window(view, fst, refs, scope, sec):
     """the view's first and last tick"""
     s = lambda n: scope + '.' + n
     us = US / sec
+    if view == 'rtc':
+        # the second load sets 0xFFFF_FFFF s, 500 ns before its end: the
+        # carry from sec_lo into sec_hi comes 500 ns later
+        _, t = edges(fst, refs, '1', [(s('rtc_load'), 'first load (rtc_load)'),
+                                      (s('rtc_load'), 'second load (rtc_load)')])
+        return t - 0.1 * us, t + 0.9 * us
     if view == 'gpio3':
         t, = edges(fst, refs, '1', [(s('next_pattern'), 'press pulse (next_pattern)')])
         return t - 1.4 * us, t + 12.6 * us
