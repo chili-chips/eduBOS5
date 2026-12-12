@@ -10,8 +10,8 @@ A design of its own ([`example/`](example)): colour bars with syncs ([`pattern_g
 
 ```sh
 cd 5.sim/0.models/example
-bash run-example.sh                  # Verilator and JanusHDL, each on PATH; a few seconds
-SIMS=verilator bash run-example.sh   # one simulator
+bash run-example.sh                  # JanusHDL; a few seconds
+SIMS=verilator bash run-example.sh   # the backup, Verilator; SIMS="janushdl verilator": both
 ```
 
 It writes `work/<simulator>/bars_0001.png`, `bars_0002.png` (80x54: the 64x48 picture and the blanking) and `tone.wav` (781 Hz, 50 ms), then checks them: the size, the eight bars, a porch, the syncs, the pitch ([`wav_notes.py`](wav_notes.py)). Needs `python3`, `g++`, `make` and zlib's headers (`zlib1g-dev`).
@@ -130,7 +130,9 @@ eduSOC can run its firmware without the CPU's RTL: [VProc](https://github.com/wy
 | 5b. ISS | `rv32/src/*.cpp` (`-D_REENTRANT`), [`iss/*.cpp`](../4.soc-vproc/iss) (`-I rv32/src -I iss -DCFGFILENAME="<path>/vusermain.cfg"`) | options in [`vusermain.cfg`](../4.soc-vproc/vusermain.cfg): `-t <ELF>` the program, `-x`/`-X` the addresses that are bus cycles, `-V` the timing model, `-g` gdb |
 | 6. link | Verilator: `-CFLAGS "-std=c++20 -Wno-attributes" -LDFLAGS "-Wl,-E -Wl,--whole-archive <your libs> -Wl,--no-whole-archive librv32.a -ldl -lpthread"` | VProc finds `VUserMain0` at run time; `librv32.a` for the ISS only |
 
-[`cosim-build.sh`](../4.soc-vproc/cosim-build.sh) does steps 1, 4 to 6 for eduSOC, with every flag: the recipe to copy. Set up for Verilator here; VProc itself supports other simulators (its README).
+JanusHDL instead of step 6: the same objects and the models' C++ as one shared library, `g++ -shared -fPIC -o libcosim.so -Wl,--whole-archive <your libs> -Wl,--no-whole-archive librv32.a video_png.cpp i2s_wav.cpp -lz -ldl -lpthread`, then `jhdl ... --sv-lib libcosim.so`.
+
+[`cosim-build.sh`](../4.soc-vproc/cosim-build.sh) does steps 1, 4 to 6 for eduSOC, with every flag, for both simulators (`verilator.args`, `jhdl.args`): the recipe to copy.
 
 ## Licence
 

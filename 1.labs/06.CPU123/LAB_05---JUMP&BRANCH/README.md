@@ -81,7 +81,7 @@ Simulation (WSL; [Verilator](https://verilator.org) 5; the assembler is optional
 
 ```sh
 bash 2.sim/run-sim.sh            # ROM.sv vs prog.S, lint, then the bench; output in 2.sim/output
-JHDL=1 bash 2.sim/run-sim.sh     # also the bench in JanusHDL, --xprop merge
+SIMS=verilator bash 2.sim/run-sim.sh # the backup: the same in Verilator
 WAVES=1 bash 2.sim/run-sim.sh    # also 2.sim/tb_cpu123_lab5.fst, for its WaveCrux session 2.sim/tb_cpu123_lab5.wavecrux
 PICS=1 bash 2.sim/run-sim.sh     # also draw 0.doc/lab5-wave.png (Python 3, matplotlib)
 SEED=7 bash 2.sim/run-sim.sh     # other start values for the registers

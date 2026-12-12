@@ -134,11 +134,11 @@ static inline int uart_getc(void) {                      // a byte, or -1 when t
 
 ## Run it
 
-Simulation (WSL or Linux; [Verilator](https://verilator.org) 5):
+Simulation (WSL or Linux; [JanusHDL](https://que.no/janushdl/), and [Verilator](https://verilator.org) 5 for the lint and the backup):
 
 ```sh
 bash 2.sim/run-sim.sh            # lint, then the bench; output in 2.sim/output
-JHDL=1 bash 2.sim/run-sim.sh     # also the bench in JanusHDL, --xprop merge
+SIMS=verilator bash 2.sim/run-sim.sh # the backup: the same in Verilator
 WAVES=1 bash 2.sim/run-sim.sh    # also tb_lab_7.fst and 2.sim/tb_lab_7.wavecrux, for WaveCrux
 PICS=1 bash 2.sim/run-sim.sh     # also draw the pictures of 0.doc (Python 3, matplotlib)
 SEED=7 bash 2.sim/run-sim.sh     # other bytes, timing, baud errors and register start values

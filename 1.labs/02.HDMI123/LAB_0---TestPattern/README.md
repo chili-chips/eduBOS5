@@ -25,7 +25,7 @@ Change the pattern in `hdmi_test_pattern.sv`: a circle, a checkerboard (`x[5] ^ 
 
 ```sh
 cd 1.gowin && gw_sh ../../run-gowin.tcl   # or open lab_0.gprj in the Gowin IDE, Run All
-bash 2.sim/run-sim.sh                     # Verilator lint, then the bench
+bash 2.sim/run-sim.sh                     # Verilator lint, then the bench in JanusHDL
 ```
 
 The bench ([`tb_hdmi.sv`](../0.hdmi-core/sim/tb_hdmi.sv)) reads the HDMI pins like a monitor: it recovers the bits, decodes the symbols and checks the timing, the white frame and the black bar next to it.

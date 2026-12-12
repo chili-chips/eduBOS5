@@ -71,12 +71,12 @@ Why does it work? A bounce here lasts less than two ticks. It can never give thr
 
 ## Run it
 
-Simulation (WSL or Linux; [Verilator](https://verilator.org) 5):
+Simulation (WSL or Linux; [JanusHDL](https://que.no/janushdl/), and [Verilator](https://verilator.org) 5 for the lint and the backup):
 
 ```sh
 cd LAB_3---PatternsAndButtons
 bash 2.sim/run-sim.sh           # lint, then the bench with and without the debouncer
-JHDL=1 bash 2.sim/run-sim.sh    # also in JanusHDL, 4-state, --xprop merge
+SIMS=verilator bash 2.sim/run-sim.sh # the backup: the same in Verilator
 WAVES=1 bash 2.sim/run-sim.sh   # also tb_lab_3.fst of each run, and 2.sim/tb_lab_3.wavecrux
 PICS=1 bash 2.sim/run-sim.sh    # also redraw led-patterns.png and bounce.png (matplotlib)
 ```

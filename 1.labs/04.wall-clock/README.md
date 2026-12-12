@@ -112,11 +112,11 @@ The time is made at 108 MHz and drawn at 60.48 MHz: two clocks with no fixed rel
 
 ## Run it
 
-Simulation (WSL or Linux; [Verilator](https://verilator.org) 5):
+Simulation (WSL or Linux; [JanusHDL](https://que.no/janushdl/), and [Verilator](https://verilator.org) 5 for the lint and the backup):
 
 ```sh
 bash 2.sim/run-sim.sh            # lint, HDMI pin bench, two clock benches; output in 2.sim/output
-JHDL=1 bash 2.sim/run-sim.sh     # also the midnight bench in JanusHDL, --xprop merge
+SIMS=verilator bash 2.sim/run-sim.sh # the backup: the same in Verilator
 WAVES=1 bash 2.sim/run-sim.sh    # also tb_clock.fst and 2.sim/tb_clock.wavecrux, for WaveCrux
 PICS=1 bash 2.sim/run-sim.sh     # also draw the pictures of 0.doc (Python 3, matplotlib)
 SEED=7 bash 2.sim/run-sim.sh     # other random register start values and clock phases

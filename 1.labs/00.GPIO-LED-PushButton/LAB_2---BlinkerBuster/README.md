@@ -57,12 +57,12 @@ cnt <= cnt + cnt_t'(1);
 
 ## Run it
 
-Simulation (WSL; [Verilator](https://verilator.org) 5):
+Simulation (WSL; [JanusHDL](https://que.no/janushdl/), and [Verilator](https://verilator.org) 5 for the lint and the backup):
 
 ```sh
 bash 2.sim/run-sim.sh            # lint, then the bench, both ways: PASS or FAIL
 WAVES=1 bash 2.sim/run-sim.sh    # also 2.sim/tb_lab_2.fst, for its WaveCrux session 2.sim/tb_lab_2.wavecrux
-JHDL=1 bash 2.sim/run-sim.sh     # also the bench in JanusHDL
+SIMS=verilator bash 2.sim/run-sim.sh # the backup: the same in Verilator
 ```
 
 **WaveCrux:** open `2.sim/tb_lab_2.wavecrux` (*File > Open*) after a `WAVES=1` run: the clock enable (`CLK_FROM_CNT = 0`): the counter, the one-clock `step` at each rise of its top bit, and the LEDs.

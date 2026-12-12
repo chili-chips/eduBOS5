@@ -9,7 +9,7 @@ Six LEDs blink on your board. Between your text file and those LEDs sit a simula
 **Where it lives:** every chip team works this way: RTL in text files, a bench that checks it, lint in CI, then the vendor's tools for the chip itself.
 
 <div align="center">
-  <img alt="The tool flow. In WSL2 Ubuntu: lab_0.sv, the RTL, and tb_lab_0.sv, the bench that drives the pins and checks the LEDs, go into run-sim.sh: Verilator lint, then the bench, JanusHDL with JHDL=1, PASS or FAIL. With WAVES=1 it writes tb_lab_0.fst and a tb_lab_0.wavecrux session, opened in WaveCrux on Windows with File, Open. lab_0.sv also goes to run-lint.sh, eduBOS5's lint and format, also in CI. On Windows: the same files reach Gowin EDA, synthesis and place and route with gw_sh run-gowin.tcl, which writes lab_0.fs. The .fs goes to the Gowin Programmer, or openFPGALoader in WSL with usbipd-win, then over USB-C to the Tang Nano 20K, the GW2AR-18C FPGA with LEDs, S1 and S2. Tera Term is the serial console, from the UART labs on" width="100%" src="0.doc/lab0-tools.png">
+  <img alt="The tool flow. In WSL2 Ubuntu: lab_0.sv, the RTL, and tb_lab_0.sv, the bench that drives the pins and checks the LEDs, go into run-sim.sh: Verilator lint, then the bench in JanusHDL (Verilator with SIMS=verilator), PASS or FAIL. With WAVES=1 it writes tb_lab_0.fst and a tb_lab_0.wavecrux session, opened in WaveCrux on Windows with File, Open. lab_0.sv also goes to run-lint.sh, eduBOS5's lint and format, also in CI. On Windows: the same files reach Gowin EDA, synthesis and place and route with gw_sh run-gowin.tcl, which writes lab_0.fs. The .fs goes to the Gowin Programmer, or openFPGALoader in WSL with usbipd-win, then over USB-C to the Tang Nano 20K, the GW2AR-18C FPGA with LEDs, S1 and S2. Tera Term is the serial console, from the UART labs on" width="100%" src="0.doc/lab0-tools.png">
 </div>
 
 ## Set up the tools
@@ -17,13 +17,21 @@ Six LEDs blink on your board. Between your text file and those LEDs sit a simula
 | Where | Tool | For | Get it |
 |---|---|---|---|
 | Windows | WSL2 with Ubuntu | the Linux side, for all the open-source tools | PowerShell as administrator: `wsl --install` |
-| WSL | Verilator 5 | the simulator: every bench, lint | `sudo apt install verilator make g++` (eduBOS5 is tested with 5.055: [Tools](../../../README.md#tools)) |
+| WSL | [JanusHDL](https://que.no/janushdl/) 0.36 | the simulator: every bench | below |
+| WSL | Verilator 5 | lint; the backup simulator | `sudo apt install verilator make g++` (eduBOS5 is tested with 5.055: [Tools](../../../README.md#tools)) |
 | WSL | git, Python 3 | the repository, scripts | `sudo apt install git python3` |
-| WSL | JanusHDL (optional) | a second simulator, 4-state | [que.no/janushdl](https://que.no/janushdl/) |
 | Windows | [WaveCrux](https://wavecrux.app) | the waveform viewer | the installer from its site |
 | Windows | Gowin EDA | synthesis, place and route; the Gowin Programmer | [gowinsemi.com](https://www.gowinsemi.com/en/support/download_eda/) (free account) |
 | WSL (option) | openFPGALoader + [usbipd-win](https://github.com/dorssel/usbipd-win) | load the board from WSL | `sudo apt install openfpgaloader`; usbipd-win on Windows |
 | Windows | [Tera Term](https://teratermproject.github.io/index-en.html) | the serial console, from the UART labs on | see [Console](../../../6.build/README.md#console) |
+
+JanusHDL, in WSL: download `janushdl-0.36.0-linux-x86_64.tar.gz` from [que.no/janushdl/download.html](https://que.no/janushdl/download.html) and check it against the SHA-256 printed there, then:
+
+```sh
+mkdir -p ~/opt && tar -xzf janushdl-0.36.0-linux-x86_64.tar.gz -C ~/opt
+echo 'export PATH=$HOME/opt/janushdl-0.36.0-linux-x86_64/bin:$PATH' >> ~/.bashrc
+. ~/.bashrc && jhdl --version     # jhdl 0.36.0
+```
 
 Then, in WSL:
 
@@ -54,7 +62,7 @@ The first design is a blinker: a counter, and six LEDs that take a step each tim
 ```sh
 bash 2.sim/run-sim.sh            # lint, then the bench: PASS or FAIL
 WAVES=1 bash 2.sim/run-sim.sh    # also 2.sim/tb_lab_0.fst, for its WaveCrux session 2.sim/tb_lab_0.wavecrux
-JHDL=1 bash 2.sim/run-sim.sh     # also the bench in JanusHDL
+SIMS=verilator bash 2.sim/run-sim.sh # the backup: the same in Verilator
 ```
 
 The bench, [`tb_lab_0.sv`](2.sim/tb_lab_0.sv), drives the chip's pins only, like your fingers. It checks each LED step: toggle, then the thermometer while S2 is held, then S1. The counter has 4 bits in the bench (`CNT_BITS = 4`), not 23, so a step takes 16 clocks, not 8 million. It prints `PASS` and exits 0, or names the first errors and exits 1. CI runs the same script on every push.

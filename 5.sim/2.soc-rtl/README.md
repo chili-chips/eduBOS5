@@ -2,11 +2,12 @@
 
 # 5.sim/2.soc-rtl
 
-The eduSOC bench, [`tb_soc.sv`](tb_soc.sv): the whole SoC (`eduSOC_top`) in Verilator runs a program, with a model of every device on the board ([`0.models`](../0.models)): the Gowin primitives, the SDRAM, the monitor's EDID, the SPI flash, the microSD card, the WS2812 LED, the I2S amplifier, the DS2 gamepad, the BL616 link.
+The eduSOC bench, [`tb_soc.sv`](tb_soc.sv): the whole SoC (`eduSOC_top`) in Verilator (or JanusHDL: `SIMS=janushdl`) runs a program, with a model of every device on the board ([`0.models`](../0.models)): the Gowin primitives, the SDRAM, the monitor's EDID, the SPI flash, the microSD card, the WS2812 LED, the I2S amplifier, the DS2 gamepad, the BL616 link.
 
 ```sh
 bash run-soc.sh                    # or: make soc (in 5.sim); SEED=<n>|off as for the core benches
 APPS="edid video" bash run-soc.sh  # some programs only
+SIMS=janushdl APPS=rtc bash run-soc.sh   # in JanusHDL: the same checks, 4-state; CPU=native, iss too
 ```
 
 | Program (`+APP=`) | What the bench checks |

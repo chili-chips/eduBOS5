@@ -74,12 +74,12 @@ Without a reset, a flop starts at whatever value: Verilator starts it at random,
 
 ## Run it
 
-Simulation (WSL; [Verilator](https://verilator.org) 5):
+Simulation (WSL; [JanusHDL](https://que.no/janushdl/), and [Verilator](https://verilator.org) 5 for the lint and the backup):
 
 ```sh
 bash 2.sim/run-sim.sh            # lint, then the bench: PASS or FAIL
 WAVES=1 bash 2.sim/run-sim.sh    # also 2.sim/tb_lab_1.fst, for its WaveCrux session 2.sim/tb_lab_1.wavecrux
-JHDL=1 bash 2.sim/run-sim.sh     # also the bench in JanusHDL
+SIMS=verilator bash 2.sim/run-sim.sh # the backup: the same in Verilator
 ```
 
 **WaveCrux:** open `2.sim/tb_lab_1.wavecrux` (*File > Open*) after a `WAVES=1` run: the clock, S1, S2, the reset, the counter, the strobe and the LEDs: toggles first, then the thermometer while S2 is held.

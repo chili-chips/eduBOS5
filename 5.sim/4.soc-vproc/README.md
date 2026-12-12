@@ -24,6 +24,8 @@ CPU=iss APPS="main rtc" bash ../2.soc-rtl/run-soc.sh
 - **ISS:** the [rv32 ISS](https://github.com/wyvernSemi/rv32) runs the firmware binary. At each release of the CPU reset, `soc_cpu.VPROC.sv` copies IMEM into the ISS's memory, so it runs what eduBOS5 would (the bench's program, a UART load). Fetches and IMEM constants come from that copy; DMEM, CSR, video and SDRAM are bus cycles ([`vusermain.cfg`](vusermain.cfg): `-x`, `-X`). The ISS counts clocks with eduBOS5's timing model and keeps the simulation in step. Options: `iss/vuserutils.cpp`; gdb: `-g`, then `target remote :49152`.
 - **The CPU reset** (the SoC's, or the UART loader's `IMWR`): the ISS starts again at 0; native code starts `main()` again. Native static variables keep their values.
 
+- **Simulators:** Verilator links the C side into the bench (`verilator.args`); JanusHDL loads it as a shared library, `libcosim.so`, through DPI-C (`jhdl.args`: `--sv-lib`). `cosim-build.sh` builds both; `SIMS=janushdl` picks JanusHDL.
+
 Write firmware for both: registers through `CSR()`, memories by index (`SDRAM[i]`, `SDRAM8[i]`), never through a pointer of your own. End a program with `idle_forever()`, not an empty `for (;;)`: native code runs on the simulator's thread, so a loop without a HAL call stops the simulation's time.
 
 ## The models

@@ -4,7 +4,7 @@
 
 No graphics card, no CPU, no picture in memory, and still a game on your monitor. 60 times a second, your logic decides every pixel as the screen asks for it.
 
-**What you'll build:** eight short labs on the Tang Nano 20K's HDMI port: a test pattern, then video modes, then a Flappy Bird-style game built step by step, with the board's LEDs beating the bird's wings. Plain SystemVerilog, one HDMI core for all of them, Gowin EDA for the bitstream, Verilator for the bench.
+**What you'll build:** eight short labs on the Tang Nano 20K's HDMI port: a test pattern, then video modes, then a Flappy Bird-style game built step by step, with the board's LEDs beating the bird's wings. Plain SystemVerilog, one HDMI core for all of them, Gowin EDA for the bitstream, JanusHDL for the bench (Verilator for the lint and the backup).
 
 **Where it lives:** the Atari 2600 (1977) had no frame buffer either: its programmers drew each line just in time, *racing the beam*. Here it's called *chasing the ray*. And the TMDS encoding you meet in lab 1 is what every HDMI and DVI cable carries today. The next lab, [03.fake-frame-buffer](../03.fake-frame-buffer/README.md), takes the picture from memory instead.
 
@@ -19,7 +19,7 @@ No graphics card, no CPU, no picture in memory, and still a game on your monitor
 | [6](LAB_6---ConstantFlight/README.md) | game 5: constant flight | the LEDs beat the bird's wings: a table and a frame counter |
 | [7](LAB_7---FlightOnClick/README.md) | game 6: flight on click | an edge detector: one wing beat per press |
 
-Each lab: `README.md` (the lesson), `1.gowin` (the Gowin project and `src/top.sv`), `2.sim` (`run-sim.sh`: Verilator lint and the bench). Game labs 2 to 7 each add a few lines to the one before.
+Each lab: `README.md` (the lesson), `1.gowin` (the Gowin project and `src/top.sv`), `2.sim` (`run-sim.sh`: Verilator lint, then the bench in JanusHDL; `SIMS=verilator`: in Verilator). Game labs 2 to 7 each add a few lines to the one before.
 
 ## The HDMI core
 
@@ -56,10 +56,11 @@ Gowin needs the project on a Windows path (not a WSL `~` path).
 ```sh
 bash LAB_0---TestPattern/2.sim/run-sim.sh   # one lab: lint, then the bench
 WAVES=1 bash LAB_0---TestPattern/2.sim/run-sim.sh   # also an FST (about 110 MB) and its WaveCrux session
-bash run-all.sh                             # every lab
+bash run-all.sh                             # every lab, side by side (JOBS); JanusHDL: about 20 min a mode
+SIMS=verilator bash run-all.sh              # the backup, Verilator: about a minute a lab
 ```
 
-[Verilator](https://verilator.org) 5 with `--timing`. The bench reads the HDMI pins as a monitor would: it recovers the bits, decodes the TMDS symbols and checks the line and frame timing of the mode, the sync widths and polarities, the pixel clock and the frame rate; in labs 0 and 1 also the test pattern's white frame, which catches a pixel shifted by one. Waves: with `WAVES=1`, open `2.sim/tb_hdmi.wavecrux` in [WaveCrux](https://wavecrux.app) (File > Open). Labs 0 and 1 open on the end of a line, labs 2 to 7 on the end of a frame, where the game takes its step.
+[JanusHDL](https://que.no/janushdl/) (`--strict --xprop merge`), or [Verilator](https://verilator.org) 5 with `--timing`. The bench reads the HDMI pins as a monitor would: it recovers the bits, decodes the TMDS symbols and checks the line and frame timing of the mode, the sync widths and polarities, the pixel clock and the frame rate; in labs 0 and 1 also the test pattern's white frame, which catches a pixel shifted by one. Waves: with `WAVES=1`, open `2.sim/tb_hdmi.wavecrux` in [WaveCrux](https://wavecrux.app) (File > Open). Labs 0 and 1 open on the end of a line, labs 2 to 7 on the end of a frame, where the game takes its step.
 
 ## Results
 

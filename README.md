@@ -30,7 +30,7 @@
 - **Options by parameter:** RV32M in a fixed clock count, Zicntr counters, register file in LUT RAM or block RAM, stores that wait for the bus, halt/halted for a debugger, x0 by RAM init (FPGA) or mux (ASIC).
 - **Checked against the ISA:** riscv-formal passes every instruction and the consistency checks, on both pipelines.
 - **eduSOC:** eduBOS5 with memories, CSR and peripherals, on the [Sipeed Tang Nano 20K](https://wiki.sipeed.com/hardware/en/tang/tang-nano-20k/nano-20k.html) (Gowin GW2AR-18) at 108 MHz. CPU, IMEM, DMEM, SDRAM, UART (console, program loader, bus master for a PC), LEDs and buttons, RTC, and the peripherals of the board: I2C (the monitor's EDID), SPI flash, microSD (SPI mode or the 4-bit SD bus), WS2812, I2S audio, DS2 gamepad, the BL616 link, and video on HDMI 1280x720p60 or the 5" 800x480 RGB LCD. Each has a driver and an example program; the [TetriSaraj game](1.labs/08.TetriSaraj-Bare/README.md) plays on it, bare metal. Simulated with device models, linted, built with Gowin EDA (both video outputs meet 108 MHz). Not yet tried on the board.
-- **[Labs](#labs):** 23 of them, from LED blinkers and HDMI games to a CPU built step by step, its peripherals, sound synthesis, sprites and the TetriSaraj game, on the Sipeed Tang Nano 9K and 20K, with Gowin EDA and Verilator.
+- **[Labs](#labs):** 23 of them, from LED blinkers and HDMI games to a CPU built step by step, its peripherals, sound synthesis, sprites and the TetriSaraj game, on the Sipeed Tang Nano 9K and 20K, with Gowin EDA, JanusHDL and Verilator.
 
 <table align="center"><tr>
 <td width="67%"><img width="100%" alt="The ray-chasing game on an HDMI monitor: rings in yellow, two cyan bars" src="0.doc/images/HDMI-teaser.jpg"><br><a href="5.sim/0.models/README.md"><img width="100%" alt="TetriSaraj in simulation, decoded at the HDMI pins: the whole 1650x750 raster, porches black, H sync blue, V sync magenta, markers X Y Z W at the measured timing" src="0.doc/images/TetriSaraj.sim-hdmi-raster.png"></a></td>
@@ -72,7 +72,7 @@ The core in depth (options, cycles per instruction, halt, RV32M, multicycle path
 | Path | What |
 |---|---|
 | [`0.doc/`](0.doc) | diagrams (`images/`, draw.io sources and PNGs) and logos (`artwork/`) |
-| [`1.labs/`](1.labs) | the labs: Gowin projects, constraints, RTL, Verilator benches, lab notes (.docx) |
+| [`1.labs/`](1.labs) | the labs: Gowin projects, constraints, RTL, self-checking benches, lab notes (.docx) |
 | [`2.rtl/`](2.rtl/README.md) | `2.eduBOS5` (the CPU), `3.eduSOC` (the SoC), `1.lib` (its peripherals and vendor wrappers) |
 | [`3.formal/`](3.formal) | multicycle proof (`run-mcp-formal.sh`) and riscv-formal (`run-riscv-formal.sh`) |
 | [`4.sw/`](4.sw) | the eduSOC firmware: start-up, linker script, drivers, `main.c`, examples, music (MIDI); built in `6.build` |
@@ -176,35 +176,37 @@ Each lab: `README.md`, `0.doc` (the drawings and pictures; the old `.docx` notes
 
 ## Simulation
 
-Verilator is the primary simulator: every bench, the default everywhere, CI. JanusHDL is the backup (4-state, X propagation). Icarus Verilog is in the stack for learning and completeness.
+JanusHDL is the primary simulator: 4-state, X propagation, the default of every bench but one, and the gating CI job. Verilator is the backup: the same benches by a switch (`SIMS=verilator`), also in CI, and the default of the eduSOC bench, where JanusHDL takes about 100 times as long. Icarus Verilog is in the stack for learning and completeness.
+
+`SIMS` picks the simulators of a bench script, the same way everywhere: `SIMS=janushdl` (default), `SIMS=verilator`, or both, `SIMS="janushdl verilator"`. A simulator listed but not installed fails the run (Icarus is skipped).
 
 Three benches of the core ([`5.sim/1.core`](5.sim/1.core)), each over both pipelines and the core's options:
 
-| Bench | What | Verilator (primary) | JanusHDL (backup) | Icarus (for learning) |
+| Bench | What | JanusHDL (primary) | Verilator (backup) | Icarus (for learning) |
 |---|---|---|---|---|
-| `run-halt.sh` | random RV32IM programs, the core halted at random, against a core that never is | yes, with SVA | yes, no SVA: no `$past` at run time (0.30) | no: no queue of structs (Icarus), no queues (sv2v) |
-| `run-muldiv.sh` | the 8 M instructions on corner and random operands, fixed clock counts | yes | yes | yes, after sv2v; also the DSP48E1 model, given Vivado |
+| `run-halt.sh` | random RV32IM programs, the core halted at random, against a core that never is | yes, 10 programs a configuration; no SVA: no `$past` at run time (0.36) | yes, 400 programs, with SVA | no: no queue of structs (Icarus), no queues (sv2v) |
+| `run-muldiv.sh` | the 8 M instructions on corner and random operands, fixed clock counts | yes, 200 random vectors | yes, 20000 | yes, after sv2v; also the DSP48E1 model, given Vivado |
 | `run-power-up.sh` | the core before reset acts, 2-state and 4-state | yes | yes | yes, after sv2v |
 
-The eduSOC bench ([`5.sim/2.soc-rtl`](5.sim/2.soc-rtl/README.md), Verilator): the whole SoC runs its firmware and each example program against device models (EDID monitor, SPI flash, microSD card, WS2812, I2S amplifier, DS2 pad, BL616); the bench checks what reaches each device and the console. The RTC has a block bench of its own ([`5.sim/3.blocks`](5.sim/3.blocks), all three simulators).
+The eduSOC bench ([`5.sim/2.soc-rtl`](5.sim/2.soc-rtl/README.md), Verilator by default; JanusHDL runs it too, with `SIMS=janushdl`, but takes an hour or more a program): the whole SoC runs its firmware and each example program against device models (EDID monitor, SPI flash, microSD card, WS2812, I2S amplifier, DS2 pad, BL616); the bench checks what reaches each device and the console. The RTC has a block bench of its own ([`5.sim/3.blocks`](5.sim/3.blocks), all three simulators).
 
 The same bench runs with a virtual CPU in eduBOS5's place ([`5.sim/4.soc-vproc`](5.sim/4.soc-vproc/README.md)): VProc running the firmware compiled for the PC, or the rv32 ISS running its RISC-V binary. And it shows what the board would: the HDMI screen as PNG files, decoded at the TMDS pins, and the speaker as a `.wav` file ([See the screen, hear the speaker](5.sim/2.soc-rtl/README.md#see-the-screen-hear-the-speaker)).
 
 ```sh
 cd 5.sim
-make sims                   # the three benches, every simulator on PATH (Verilator first)
+make sims                   # the three benches, JanusHDL (and Icarus)
 make soc                    # the eduSOC bench
 make soc-native             # the same, the firmware on VProc; soc-iss: on the rv32 ISS
 make soc-video              # the HDMI screen to PNG files; soc-sound: the melody to a .wav file
 make halt SEED=1234         # one bench; SEED: the registers' random start values and the stimulus
-make halt SIMS=verilator    # one simulator
+make halt SIMS=verilator    # the backup, Verilator
 make sanity                 # after every change: benches (short), eduSOC, RTC, multicycle proof, lint, format; ~50 min
 make regression             # before a push: everything, SEED=off and 2 random seeds, riscv-formal; a few hours
 ```
 
 Your own design can use the same models (screen, speaker, devices) and VProc: [Use the models in your own project](5.sim/0.models/README.md).
 
-Verilator starts the registers at random values (`SEED`, printed; `SEED=off`: 0), so a missing reset shows. JanusHDL runs 4-state with `--xprop merge`: an `if` or `case` on X runs every branch and merges the results; and with `--strict`: code IEEE 1800 forbids is an error (`5.sim/jhdl-flags.sh`). Logs and work folders are printed at the end of each run. Verilator ignores `$dumpoff`/`$dumpon`, so its wave files hold the whole run, not only a bench's windows ([verilator#9589](https://github.com/verilator/verilator/issues/9589), tracked in [#8](https://github.com/chili-chips/eduBOS5/issues/8)); JanusHDL's hold only the windows.
+JanusHDL runs 4-state with `--xprop merge`: an `if` or `case` on X runs every branch and merges the results; and with `--strict`: code IEEE 1800 forbids is an error (`5.sim/jhdl-flags.sh`). Verilator starts the registers at random values (`SEED`, printed; `SEED=off`: 0), so a missing reset shows there too. Logs and work folders are printed at the end of each run. `WAVES=1` writes the FST from the first simulator of `SIMS`: JanusHDL's holds only a bench's `$dumpon` windows, Verilator's the whole run ([verilator#9589](https://github.com/verilator/verilator/issues/9589), tracked in [#8](https://github.com/chili-chips/eduBOS5/issues/8)).
 
 The eduSOC bench takes three CPUs, swapped by one file ([`soc_cpu.VPROC.sv`](5.sim/4.soc-vproc/soc_cpu.VPROC.sv) for the RTL's `soc_cpu.sv`); the SoC around it stays RTL, and every check stays the same:
 
@@ -233,7 +235,7 @@ No CPU model at all: the firmware itself ([`4.sw`](4.sw)) is compiled for the PC
 
 ### Waveforms
 
-`make waves` (in `5.sim`) runs the halt bench with the RVFI view ([`soc_cpu_view.sv`](5.sim/5.wavecrux/soc_cpu_view.sv)) and writes `5.sim/5.wavecrux/tb_halt.fst` and its [WaveCrux](https://wavecrux.app) session, [`tb_halt.RISCV-ISA.wavecrux`](5.sim/5.wavecrux/tb_halt.RISCV-ISA.wavecrux). Open the session (File > Open): the RISC-V decoder shows each retired instruction, the RVFI Commit Inspector replays and checks the run. Pictures: [Watching the CPU in WaveCrux](2.rtl/2.eduBOS5/README.md#watching-the-cpu-in-wavecrux).
+`make waves` (in `5.sim`) runs the halt bench in JanusHDL with the RVFI view ([`soc_cpu_view.sv`](5.sim/5.wavecrux/soc_cpu_view.sv)) and writes `5.sim/5.wavecrux/tb_halt.fst` and its [WaveCrux](https://wavecrux.app) session, [`tb_halt.RISCV-ISA.wavecrux`](5.sim/5.wavecrux/tb_halt.RISCV-ISA.wavecrux). Open the session (File > Open): the RISC-V decoder shows each retired instruction, the RVFI Commit Inspector replays and checks the run. Pictures: [Watching the CPU in WaveCrux](2.rtl/2.eduBOS5/README.md#watching-the-cpu-in-wavecrux).
 
 **Video and sound in WaveCrux Pro's Stage.** Two short dumps of the eduSOC bench, with their sessions (File > Open):
 
@@ -288,8 +290,8 @@ WSL2 Ubuntu 26.04, 2026-12-05 (the eduSOC peripherals: 2026-12-06):
 
 | Tool | Version | For |
 |---|---|---|
-| [Verilator](https://verilator.org) | 5.055 (master `7d00ea0d`) | the primary simulator: every bench; lint |
-| [JanusHDL](https://que.no/janushdl/) | 0.31.0 | the backup simulator: the core benches, 4-state, `--xprop merge`, `--strict` (download by hand: not in CI) |
+| [JanusHDL](https://que.no/janushdl/) | 0.36.0 | the primary simulator: every bench but the eduSOC one, 4-state, `--xprop merge`, `--strict`; the C/C++ models and VProc through DPI-C (`--sv-lib`) |
+| [Verilator](https://verilator.org) | 5.055 (master `7d00ea0d`) | the backup simulator: every bench (`SIMS=verilator`), the eduSOC bench's default; lint |
 | [Icarus Verilog](https://github.com/steveicarus/iverilog) + [sv2v](https://github.com/zachjs/sv2v) | 14.0 devel, v0.0.13 | for learning and completeness: the core benches, 4-state |
 | [Yosys](https://github.com/YosysHQ/yosys) + [slang](https://github.com/MikePopoloski/slang) | OSS CAD Suite 2026-12-09 (Yosys 0.71+220) | lint, LEQ, formal |
 | [checkrtl](https://github.com/chipsalliance/uhdm2rtlil/tree/main/src/plugins/checkrtl) (Yosys plugin) | `0baf0e2e`, built for the Yosys in use | lint: clock and reset domain crossings, X-prone registers, timing constraints |
@@ -312,8 +314,8 @@ CI pins the same versions (`.github/workflows`).
 eduBOS5 is made with, and checked by, open-source and free tools. Thanks to their developers and communities.
 
 <div align="center">
-  <a href="https://verilator.org"><img width="25%" alt="Verilator logo" src="0.doc/artwork/Verilator.logo.png"></a>
   <a href="https://que.no/janushdl/"><img width="25%" alt="JanusHDL logo" src="0.doc/artwork/JanusHDL.logo.png"></a>
+  <a href="https://verilator.org"><img width="25%" alt="Verilator logo" src="0.doc/artwork/Verilator.logo.png"></a>
   <a href="https://github.com/steveicarus/iverilog"><img width="10%" alt="Icarus Verilog logo" src="0.doc/artwork/Icarus-Verilog.logo.png"></a>
 </div>
 
@@ -342,7 +344,7 @@ eduBOS5 is made with, and checked by, open-source and free tools. Thanks to thei
   <a href="https://riscv.org"><img width="10%" alt="RISC-V logo" src="0.doc/artwork/RISC-V-logo.svg"></a>
 </div>
 
-- **Simulators:** Verilator (primary), JanusHDL (backup), Icarus Verilog (for learning)
+- **Simulators:** JanusHDL (primary), Verilator (backup), Icarus Verilog (for learning)
 - **Waveforms, protocol decoders, checkers:** WaveCrux (Ferrite Engineering), the primary viewer
 - **Lint:** Verilator, Yosys + slang, Verible, LintCrux (Ferrite Engineering) with svlint
 - **Formal:** Yosys, ABC, SymbiYosys, riscv-formal, Z3

@@ -150,11 +150,11 @@ The 9K variant of TetriSaraj showed the idea works on the large screen. Building
 
 ## Run it
 
-Simulation (WSL or Linux; [Verilator](https://verilator.org) 5):
+Simulation (WSL or Linux; [JanusHDL](https://que.no/janushdl/), and [Verilator](https://verilator.org) 5 for the lint and the backup):
 
 ```sh
 bash 2.sim/run-sim.sh            # lint, HDMI pin bench, frame buffer bench; output in 2.sim/output
-JHDL=1 bash 2.sim/run-sim.sh     # also the frame buffer bench in JanusHDL, --xprop merge
+SIMS=verilator bash 2.sim/run-sim.sh # the backup: the same in Verilator
 WAVES=1 bash 2.sim/run-sim.sh    # also tb_ffb.fst and 2.sim/tb_ffb.wavecrux, for WaveCrux
 ```
 

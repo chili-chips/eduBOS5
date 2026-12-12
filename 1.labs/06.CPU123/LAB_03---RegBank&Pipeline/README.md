@@ -72,11 +72,11 @@ Look at the Gowin results: 42 registers, not 32 x 32 = 1024. The register file o
 
 ## Run it
 
-Simulation (WSL; [Verilator](https://verilator.org) 5):
+Simulation (WSL; [JanusHDL](https://que.no/janushdl/), and [Verilator](https://verilator.org) 5 for the lint and the backup):
 
 ```sh
 bash 2.sim/run-sim.sh            # lint, then the bench; output in 2.sim/output
-JHDL=1 bash 2.sim/run-sim.sh     # also the bench in JanusHDL, --xprop merge
+SIMS=verilator bash 2.sim/run-sim.sh # the backup: the same in Verilator
 WAVES=1 bash 2.sim/run-sim.sh    # also 2.sim/tb_cpu123_lab3.fst, for its WaveCrux session 2.sim/tb_cpu123_lab3.wavecrux
 PICS=1 bash 2.sim/run-sim.sh     # also draw 0.doc/lab3-wave.png (Python 3, matplotlib)
 ```
