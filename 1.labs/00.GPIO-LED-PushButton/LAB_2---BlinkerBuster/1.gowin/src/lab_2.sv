@@ -143,7 +143,7 @@ Version History:
 -----------------------------------------------------------------------------
  2022/08/23 TI: initial creation
  2026/12/11   : Tang Nano 20K; S1 and S2 high while pressed, synchronized;
-                CNT_WIDTH parameter for the SIM_ONLY macro; the top bit as a
+                CNT_WIDTH parameter (the bench: 4); the top bit as a
                 clock enable (CLK_FROM_CNT = 0), the clock of old as an
                 option; LEDs at the pins
 */

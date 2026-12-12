@@ -29,7 +29,7 @@ run all
 
 #--- timing: the Total Negative Slack Summary has a row per clock and
 # Setup or Hold: clock, type, TNS, failing endpoints. Every row must have
-# 0, and the PLL's clock must be among them
+# 0, and the clock clk_27 must be among them
 set rpt [file join impl pnr lab_0_tr_content.html]
 if {![file exists $rpt]} {
    puts "TIMING CHECK FAILED: no timing report $rpt"
@@ -51,7 +51,7 @@ if {$i < 0} {
    exit 3
 }
 set bad 0
-set pll 0  ;# 1: the clock is in the report
+set seen 0  ;# 1: the clock is in the report
 for {set k [expr {$i + 5}]} {$k + 3 < [llength $cells]} {incr k 4} {
    set clk [lindex $cells $k]
    set typ [lindex $cells [expr {$k + 1}]]
@@ -61,9 +61,9 @@ for {set k [expr {$i + 5}]} {$k + 3 < [llength $cells]} {incr k 4} {
       puts "Timing: $clk $typ: $n failing endpoint(s)"
       incr bad
    }
-   if {[string match "clk_27" $clk]} { set pll 1 }
+   if {[string match "clk_27" $clk]} { set seen 1 }
 }
-if {!$pll} {
+if {!$seen} {
    puts "TIMING CHECK FAILED: the clock clk_27 is not in the report"
    exit 4
 }

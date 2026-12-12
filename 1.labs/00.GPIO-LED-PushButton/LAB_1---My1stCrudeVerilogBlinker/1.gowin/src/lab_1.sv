@@ -103,5 +103,5 @@ Version History:
  2022/07/22 JI: initial creation
  2022/09/02 TI: edit
  2026/12/11   : Tang Nano 20K; S1 and S2 high while pressed, synchronized;
-                CNT_BITS parameter for the SIM_ONLY macro; LEDs at the pins
+                CNT_BITS parameter (the bench: 4); LEDs at the pins
 */
