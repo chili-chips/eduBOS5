@@ -14,6 +14,16 @@ module lab_8
    input  logic       arst_n,  // reset button
    output logic [6:1] led_n    // system LEDs
 );                              
+
+   // declared before their first use (IEEE 1800-2023 6.5)
+   typedef enum logic [1:0]{
+      FETCH_INSTR = 2'd0,
+      WAIT4REGS   = 2'd1,
+      EXECUTE     = 2'd2
+   } state_t;
+   cpu_pc_t inc_pc, next_pc;
+   state_t state;
+   cpu_data_t  aluin_1, aluin_2, alu_out; // 32-bit IO from the ALU
                                 
    logic              clk;     // final internal clock
 
@@ -125,7 +135,6 @@ module lab_8
 //-----------------------------------------------------
 // Program Counter control: Jumps and Branches
 //-----------------------------------------------------
-   cpu_pc_t inc_pc, next_pc;
 
    always_comb begin: _jmp_brnch      
 
@@ -168,13 +177,7 @@ module lab_8
 //-------------------------------------------------
 // Execution FSM
 //-------------------------------------------------
-   typedef enum logic [1:0]{ 
-      FETCH_INSTR = 2'd0, 
-      WAIT4REGS   = 2'd1,
-      EXECUTE     = 2'd2
-   } state_t;
 
-   state_t state;
 
    always_ff @(negedge arst_n or posedge clk) begin: _fsm
       if (arst_n == LO) begin 
@@ -213,7 +216,6 @@ module lab_8
 // The ALU
 //-------------------------------------------------
    logic [4:0] shamt;                     //SHift AMounT from immediate or rs2
-   cpu_data_t  aluin_1, aluin_2, alu_out; // 32-bit IO from the ALU
 
    always_comb begin: _alu
 

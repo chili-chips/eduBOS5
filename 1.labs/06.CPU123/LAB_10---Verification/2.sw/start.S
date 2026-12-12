@@ -35,15 +35,6 @@ addi x29, zero, 0
 addi x30, zero, 0
 addi x31, zero, 0
 
-# zero initialize entire scratchpad memory
-li a0, 0x00000000
-li a1, 0x00000000
-setmemloop:
-sw a1, 0(a0)
-addi a0, a0, 4
-blt a0, sp, setmemloop
-
-
 # # zero-init bss section
 la a0, __bss_start
 la a1, _end

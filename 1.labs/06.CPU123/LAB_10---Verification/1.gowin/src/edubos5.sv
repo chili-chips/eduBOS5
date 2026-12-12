@@ -30,6 +30,20 @@ module edubos5
  //Diagnostic LEDs
 );                                       
 
+   // declared before their first use (IEEE 1800-2023 6.5)
+   typedef enum logic [2:0]{
+      FETCH_INSTR = 3'd0,
+      WAIT4REGS   = 3'd1,
+      LOAD_DATA   = 3'd2,
+      WAIT_DATA   = 3'd3,
+      EXECUTE     = 3'd4
+   } state_t;
+   logic [31:0] alu_plus, shifter, shifter_in;
+   cpu_pc_t  inc_pc, next_pc, pc_imm;
+   state_t state;
+   cpu_data_t  aluin_1, aluin_2, alu_out; // 32-bit IO from the ALU
+   logic eq, lt, ltu;
+
    cpu_data_t         rs1, rs2, 
                       rf_wdat;
    logic              rf_we;    // write enable for the register file
@@ -223,7 +237,6 @@ module edubos5
 //-----------------------------------------------------
 // JUMP and Program counter control
 //-----------------------------------------------------
-   cpu_pc_t  inc_pc, next_pc, pc_imm;
 
    always_comb begin: _jmp_branch      
       inc_pc = cpu_pc_t'(pc + cpu_pc_t'(1));
@@ -266,15 +279,7 @@ module edubos5
 //-------------------------------------------------
 // Execution FSM
 //-------------------------------------------------
-   typedef enum logic [2:0]{ 
-      FETCH_INSTR = 3'd0, 
-      WAIT4REGS   = 3'd1,
-      LOAD_DATA   = 3'd2,
-      WAIT_DATA   = 3'd3,
-      EXECUTE     = 3'd4
-   } state_t;
 
-   state_t state;
 
    always_ff @(negedge arst_n or posedge clk) begin: _fsm
       if (arst_n == LO) begin 
@@ -341,10 +346,7 @@ function [31:0] flip32;
 endfunction
 
    logic [4:0] shamt;                     //SHift AMounT from immediate or rs2
-   cpu_data_t  aluin_1, aluin_2, alu_out; // 32-bit IO from the ALU
    logic [32:0] alu_minus;
-   logic [31:0] alu_plus, shifter, shifter_in;
-   logic eq, lt, ltu;
    always_comb begin: _alu
 
       aluin_1    = rs1;

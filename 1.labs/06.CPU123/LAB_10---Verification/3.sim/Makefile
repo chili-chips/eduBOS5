@@ -17,6 +17,8 @@ all:  clean sim wave
 lint: 
 	verilator \
 		--lint-only \
+		--timescale-override 1ns/1ns \
+		-I"$(HW_ROOT_DIR)/" \
 		--top-module ${TB_NAME} \
 		+define+SIM_ONLY \
 		--timing \
@@ -45,7 +47,7 @@ sim: verilate
 	./V${TB_NAME} | tee sim.log
 
 wave:
-	gtkwave ./output/waveform.fst
+	@echo "Waves: 3.sim/output/waveform.fst; open it in WaveCrux (File > Open)"
 
 tests:
 	@for file in $(wildcard $(TESTS_ROOT_DIR)/*.hex); do \

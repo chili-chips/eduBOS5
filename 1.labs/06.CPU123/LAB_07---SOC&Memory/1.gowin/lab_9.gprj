@@ -9,7 +9,6 @@
         <File path="src/edubos5.sv" type="file.verilog" enable="1"/>
         <File path="src/edubos5_pkg.sv" type="file.verilog" enable="1"/>
         <File path="src/fpgatech_lib/GOWIN/gowin_dpb/gowin_mem.v" type="file.verilog" enable="1"/>
-        <File path="src/i2c_master/i2c_master.v" type="file.verilog" enable="1"/>
         <File path="src/lab_9.sv" type="file.verilog" enable="1"/>
         <File path="constraints/lab_9.cst" type="file.cst" enable="1"/>
         <File path="constraints/lab9_timing.sdc" type="file.sdc" enable="1"/>

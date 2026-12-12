@@ -31,6 +31,19 @@ module edubos5
    output logic [6:1] led_cpu_n 
 );                                       
 
+   // declared before their first use (IEEE 1800-2023 6.5)
+   typedef enum logic [2:0]{
+      FETCH_INSTR = 3'd0,
+      WAIT4REGS   = 3'd1,
+      LOAD_DATA   = 3'd2,
+      WAIT_DATA   = 3'd3,
+      EXECUTE     = 3'd4
+   } state_t;
+   logic unaligned_access_next;
+   cpu_pc_t  inc_pc, next_pc;
+   state_t state;
+   cpu_data_t  aluin_1, aluin_2, alu_out; // 32-bit IO from the ALU
+
    cpu_data_t         rs1, rs2, 
                       rf_wdat;
    logic              rf_we;    // write enable for the register file
@@ -126,7 +139,6 @@ module edubos5
 
    logic [63:0] dmem_wdat_select;
    logic [7:0] dmem_we_select;
-   logic unaligned_access_next;
    logic unaligned_access; //sequential
    logic unaligned_half, unaligned_word;
    always_comb begin : _load_store
@@ -242,7 +254,6 @@ module edubos5
 //-----------------------------------------------------
 // JUMP and Program counter control
 //-----------------------------------------------------
-   cpu_pc_t  inc_pc, next_pc;
 
    always_comb begin: _jmp_branch      
       inc_pc = cpu_pc_t'(pc + cpu_pc_t'(1));
@@ -285,15 +296,7 @@ module edubos5
 //-------------------------------------------------
 // Execution FSM
 //-------------------------------------------------
-   typedef enum logic [2:0]{ 
-      FETCH_INSTR = 3'd0, 
-      WAIT4REGS   = 3'd1,
-      LOAD_DATA   = 3'd2,
-      WAIT_DATA   = 3'd3,
-      EXECUTE     = 3'd4
-   } state_t;
 
-   state_t state;
 
    always_ff @(negedge arst_n or posedge clk) begin: _fsm
       if (arst_n == LO) begin 
@@ -356,7 +359,6 @@ module edubos5
 // The ALU
 //-------------------------------------------------
    logic [4:0] shamt;                     //SHift AMounT from immediate or rs2
-   cpu_data_t  aluin_1, aluin_2, alu_out; // 32-bit IO from the ALU
 
    always_comb begin: _alu
 

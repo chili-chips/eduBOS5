@@ -50,7 +50,7 @@ always @(posedge clk_27) begin
 end
 assign reg_o = dut.u_edubos5.rf[11];
 assign reg_k = dut.u_edubos5.rf[12];
-lab_11 dut(.*);
+eduSOC_test dut(.*);
 
 
 endmodule

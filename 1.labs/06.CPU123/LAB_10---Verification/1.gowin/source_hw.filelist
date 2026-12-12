@@ -13,7 +13,7 @@ ${HW_ROOT_DIR}/edubos5.sv
 
 
 #---TOP
-${HW_ROOT_DIR}/lab_11.sv
+${HW_ROOT_DIR}/eduSOC_test.sv
 
 #---Constraints
 #${HW_ROOT_DIR}/constraints/top.pinout.cst

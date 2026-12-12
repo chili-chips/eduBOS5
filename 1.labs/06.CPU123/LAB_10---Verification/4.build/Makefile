@@ -7,8 +7,11 @@ RISCV64_INCLUDES_DIR   := ../2.sw/rv64ui/
 RISCV32_INCLUDES_DIR   := ../2.sw/riscv-tests/
 HW_SRC_DIR              = ../1.gowin
 
+# the compiler prefix (default: the xPack riscv-none-elf-)
+CROSS                  ?= riscv-none-elf-
+
 SW_BUILD_DIR            = sw_build
-TESTS_BUILD_DIR         = tests 
+TESTS_BUILD_DIR         = tests
 
 GREEN := $(shell tput -Txterm setaf 2)
 RESET := $(shell tput -Txterm sgr0)
@@ -30,16 +33,16 @@ sw: program.hex program.bin disassembly.txt
 	@echo "$(GREEN)Build successful.$(RESET)"; \
 
 program.hex: $(SW_BUILD_DIR)/program.elf
-	riscv64-unknown-elf-objcopy -O verilog $(SW_BUILD_DIR)/program.elf $(SW_BUILD_DIR)/program.hex
+	$(CROSS)objcopy -O verilog $(SW_BUILD_DIR)/program.elf $(SW_BUILD_DIR)/program.hex
 
 program.bin: $(SW_BUILD_DIR)/program.elf
-	riscv64-unknown-elf-objcopy -I elf32-littleriscv -O binary $(SW_BUILD_DIR)/program.elf $(SW_BUILD_DIR)/program.bin
+	$(CROSS)objcopy -I elf32-littleriscv -O binary $(SW_BUILD_DIR)/program.elf $(SW_BUILD_DIR)/program.bin
 
 disassembly.txt: $(SW_BUILD_DIR)/program.elf
-	riscv64-unknown-elf-objdump -D $(SW_BUILD_DIR)/program.elf > $(SW_BUILD_DIR)/disassembly.txt
+	$(CROSS)objdump -D $(SW_BUILD_DIR)/program.elf > $(SW_BUILD_DIR)/disassembly.txt
 
 $(SW_BUILD_DIR)/program.elf: $(SW_BUILD_DIR)
-	riscv64-unknown-elf-gcc $(COMPILER_FLAGS) $(COMPILER_FILES) -o $(SW_BUILD_DIR)/program.elf -lgcc
+	$(CROSS)gcc $(COMPILER_FLAGS) $(COMPILER_FILES) -o $(SW_BUILD_DIR)/program.elf -lgcc
 
 $(SW_BUILD_DIR):
 	mkdir -p $(SW_BUILD_DIR)
@@ -49,13 +52,13 @@ $(TESTS_BUILD_DIR)_dir:
 	mkdir -p $(TESTS_BUILD_DIR)
 
 tests/%.elf: $(SW_SRC_DIR)/riscv-tests/%.S $(TESTS_BUILD_DIR)_dir
-	riscv64-unknown-elf-gcc -I$(RISCV64_INCLUDES_DIR) $(COMPILER_FLAGS_TESTS) -o $@ $<
+	$(CROSS)gcc -I$(RISCV64_INCLUDES_DIR) $(COMPILER_FLAGS_TESTS) -o $@ $<
 
 tests/%.hex: tests/%.elf
-	riscv64-unknown-elf-objcopy -I elf32-littleriscv -O verilog $< $@
+	$(CROSS)objcopy -I elf32-littleriscv -O verilog $< $@
 
 tests/%.txt: tests/%.elf
-	riscv64-unknown-elf-objdump -D $< > $@
+	$(CROSS)objdump -D $< > $@
 
 tests: $(TESTS_BUILD_DIR)_dir $(patsubst $(SW_SRC_DIR)/riscv-tests/%.S,tests/%.elf,$(wildcard $(SW_SRC_DIR)/riscv-tests/*.S)) \
 		   $(patsubst $(SW_SRC_DIR)/riscv-tests/%.S,tests/%.txt,$(wildcard $(SW_SRC_DIR)/riscv-tests/*.S)) \

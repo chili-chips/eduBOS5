@@ -9,10 +9,10 @@
 #define reg_led (*(volatile uint32_t*)0x02000004)
 
 int main(int argc, char *argv[]){
-    int a = 0;
+    uint32_t a = 0;
     while (1) {
         a = a + 1;
-        reg_led = (uint32_t) a/100000;
+        reg_led = a / 100000;
     }
     return 0;
 }

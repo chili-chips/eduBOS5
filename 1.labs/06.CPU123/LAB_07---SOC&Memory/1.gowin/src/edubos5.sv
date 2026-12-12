@@ -30,6 +30,16 @@ module edubos5
    output logic [6:1] led_cpu_n 
 );                                       
 
+   // declared before their first use (IEEE 1800-2023 6.5)
+   typedef enum logic [1:0]{
+      FETCH_INSTR = 2'd0,
+      WAIT4REGS   = 2'd1,
+      EXECUTE     = 2'd2
+   } state_t;
+   cpu_pc_t inc_pc, next_pc;
+   state_t state;
+   cpu_data_t  aluin_1, aluin_2, alu_out; // 32-bit IO from the ALU
+
    cpu_data_t         rs1, rs2, 
                       rf_wdat;
    logic              rf_we;    // write enable for the register file
@@ -137,7 +147,6 @@ module edubos5
 //-----------------------------------------------------
 // Program Counter control: Jumps and Branches
 //-----------------------------------------------------
-   cpu_pc_t inc_pc, next_pc;
 
    always_comb begin: _jmp_brnch      
 
@@ -181,13 +190,7 @@ module edubos5
 //-------------------------------------------------
 // Execution FSM
 //-------------------------------------------------
-   typedef enum logic [1:0]{ 
-      FETCH_INSTR = 2'd0, 
-      WAIT4REGS   = 2'd1,
-      EXECUTE     = 2'd2
-   } state_t;
 
-   state_t state;
 
    always_ff @(negedge arst_n or posedge clk) begin: _fsm
       if (arst_n == LO) begin 
@@ -233,7 +236,6 @@ module edubos5
 // The ALU
 //-------------------------------------------------
    logic [4:0] shamt;                     //SHift AMounT from immediate or rs2
-   cpu_data_t  aluin_1, aluin_2, alu_out; // 32-bit IO from the ALU
 
    always_comb begin: _alu
 

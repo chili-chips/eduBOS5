@@ -160,11 +160,11 @@ The tools setup and the first blinkers (labs 0 to 2) are now part of [0. GPIO-LE
 | [3](1.labs/06.CPU123/LAB_03---RegBank&Pipeline/README.md) | the register file, and a 3-state machine: fetch, read registers, execute. Simulated |
 | [4](1.labs/06.CPU123/LAB_04---ALU/README.md) | the ALU: the RV32I arithmetic, logic and shifts. Simulated |
 | [5](1.labs/06.CPU123/LAB_05---JUMP&BRANCH/README.md) | jumps and branches: JAL, JALR, the six branches. Simulated |
-| [6](1.labs/06.CPU123/LAB_06---LUI&AUIPC&TimingAnalysis) | LUI, AUIPC, timing analysis |
-| [7](1.labs/06.CPU123/LAB_07---SOC&Memory) | SoC and memory |
-| [8](1.labs/06.CPU123/LAB_08---LOAD&STOREunaligned) | loads and stores, unaligned |
-| [9](1.labs/06.CPU123/LAB_09---SizeOptimization&Compiling) | size optimization, compiling C |
-| [10](1.labs/06.CPU123/LAB_10---Verification) | verification with riscv-tests |
+| [6](1.labs/06.CPU123/LAB_06---LUI&AUIPC&TimingAnalysis) | LUI, AUIPC, timing analysis. Legacy (9K): `2.sim/run-sim.sh` builds and runs, no checks |
+| [7](1.labs/06.CPU123/LAB_07---SOC&Memory) | SoC and memory. Legacy (9K): `2.sim/run-sim.sh` builds and runs, no checks |
+| [8](1.labs/06.CPU123/LAB_08---LOAD&STOREunaligned) | loads and stores, unaligned. Legacy (9K): `2.sim/run-sim.sh` builds and runs, no checks |
+| [9](1.labs/06.CPU123/LAB_09---SizeOptimization&Compiling) | size optimization, compiling C. Legacy (9K): `2.sim/run-sim.sh` builds and runs, no checks; `compiler_script.sh` builds the C |
+| [10](1.labs/06.CPU123/LAB_10---Verification) | verification with riscv-tests. Legacy (9K): `make -C 4.build tests`, then `make -C 3.sim tests` runs them (about an hour): 38 of 39 OK; `ma_data` fails, as this CPU does not do misaligned accesses |
 | [11](1.labs/06.CPU123/LAB_11---ISS/README.md) | planned: the ISS: the CPU as a C program, a golden reference for the RTL |
 | [12](1.labs/06.CPU123/LAB_12---VProc/README.md) | planned: VProc: C code driving the RTL's bus; with the ISS, firmware against real peripherals |
 | [13](1.labs/06.CPU123/LAB_13---CSRs&Traps/README.md) | planned: CSRs and traps (Zicsr, `mtvec`, `mepc`, `mcause`, `mret`; `ecall` as a trap) |
@@ -172,7 +172,7 @@ The tools setup and the first blinkers (labs 0 to 2) are now part of [0. GPIO-LE
 | [15](1.labs/06.CPU123/LAB_15---Timer/README.md) | planned: the timer (`mtime`, `mtimecmp` on the RTC), a tick |
 | [16](1.labs/06.CPU123/LAB_16---ContextSwitch/README.md) | planned: a context switch: two tasks on one CPU, the step to FreeRTOS |
 
-Each lab: `README.md`, `0.doc` (the drawings and pictures; the old `.docx` notes, not kept up to date), `1.gowin` (Gowin EDA project, constraints, RTL, `run-gowin.tcl` for a batch build), `2.sim` (a self-checking bench: `run-sim.sh` prints PASS or FAIL; `WAVES=1` writes an FST and a WaveCrux session). Labs 1 to 5 build for the Tang Nano 20K and their benches pass in CI; the board test is still to come. Labs 6 to 10 are older material, for the Tang Nano 9K, not yet ported.
+Each lab: `README.md`, `0.doc` (the drawings and pictures; the old `.docx` notes, not kept up to date), `1.gowin` (Gowin EDA project, constraints, RTL, `run-gowin.tcl` for a batch build), `2.sim` (a self-checking bench: `run-sim.sh` prints PASS or FAIL; `WAVES=1` writes an FST and a WaveCrux session). Labs 1 to 5 build for the Tang Nano 20K and their benches pass in CI; the board test is still to come. Labs 6 to 10 are older material, for the Tang Nano 9K (GW1NR-9), not yet ported: no README, no Tang Nano 20K build, in no CI gate; their simulations run as the table says.
 
 ## Simulation
 
