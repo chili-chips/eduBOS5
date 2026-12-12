@@ -23,7 +23,7 @@ make soc-iss                         # every program, checked as on the RTL
 make soc-iss APPS="main rtc"         # some
 ```
 
-The ISS's options (timing model, `-r` to disassemble as it runs, `-g` for gdb): [`5.sim/4.soc-vproc/vusermain.cfg`](../../../5.sim/4.soc-vproc/vusermain.cfg). How it works: [`5.sim/4.soc-vproc`](../../../5.sim/4.soc-vproc/README.md).
+The ISS's options (timing model, `-r` to disassemble as it runs, `-g` for gdb): set in [`5.sim/4.soc-vproc/vusermain.cfg`](../../../5.sim/4.soc-vproc/vusermain.cfg); the full list is the `-h` text in [`iss/vuserutils.cpp`](../../../5.sim/4.soc-vproc/iss/vuserutils.cpp). How it works: [`5.sim/4.soc-vproc`](../../../5.sim/4.soc-vproc/README.md).
 
 ## Go further
 

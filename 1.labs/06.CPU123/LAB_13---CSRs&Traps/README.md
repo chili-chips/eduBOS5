@@ -4,12 +4,12 @@
 
 What should a CPU do when it meets an instruction it cannot run? Today eduBOS5 just stops. A real CPU asks for help.
 
-Today eduBOS5 halts on `ecall`, `ebreak` and every CSR instruction. This lab gives it the machine-mode trap system of RISC-V.
+Today eduBOS5 halts on `ecall`, `ebreak` and every CSR instruction but the Zicntr counter reads (`EN_COUNTERS`, on in eduSOC). This lab gives it the machine-mode trap system of RISC-V.
 
 - **Zicsr:** `csrrw`, `csrrs`, `csrrc` and their immediate forms: read and change a CSR in one instruction;
 - **the trap CSRs:** `mtvec` (where the handler is), `mepc` (where to come back), `mcause` (why), `mtval` (the bad address or instruction), `mscratch` (a spare register for the handler), `mstatus`;
 - **taking a trap:** save the PC in `mepc`, jump to `mtvec`; `mret` back;
-- `ecall`, `ebreak`, an illegal instruction and a misaligned access become traps instead of a halt.
+- `ecall`, `ebreak` and an illegal instruction become traps instead of a halt; a misaligned access, a trap instead of silently using the aligned word.
 
 **Software:** a trap handler in assembly: save the registers, call C, restore, `mret`.
 

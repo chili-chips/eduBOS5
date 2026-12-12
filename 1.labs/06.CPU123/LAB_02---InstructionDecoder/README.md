@@ -41,7 +41,7 @@ A CPU reads a 32-bit number and knows what to do: add, jump, load. The secret is
 
 ### The package: names, not bit numbers
 
-[`edubos5_pkg`](1.gowin/src/edubos5_pkg.sv) describes each format as a `struct packed`, and puts them in a `union packed`: five views of the same 25 bits. With the opcode, that is `instr_t`. Now `instr.grp.reg2reg.rd` means "bits 11 to 7", and a typo is a compile error, not a silent bug.
+[`edubos5_pkg`](1.gowin/src/edubos5_pkg.sv) describes each format as a `struct packed`, and puts them in a `union packed`: six views of the same 25 bits. With the opcode, that is `instr_t`. Now `instr.grp.reg2reg.rd` means "bits 11 to 7", and a typo is a compile error, not a silent bug.
 
 ### The decoder: one bit per kind
 
@@ -85,7 +85,7 @@ PICS=1 bash 2.sim/run-sim.sh     # also draw 0.doc/lab2-wave.png (Python 3, matp
 The bench, [`tb_cpu123_lab2.sv`](2.sim/tb_cpu123_lab2.sv), runs the ROM 3 times. At each step it checks the PC, the instruction against what the assembler makes of the ROM's comment, the decoder's one bit, all five immediates against the RISC-V spec, and the LEDs.
 
 <div align="center">
-  <img alt="Timing diagram from the bench, clocks 1 to 10, a step every clock. pc counts 0, 4, 8, up to 0x20. instr shows nop, add x1,x0,x0, then addi x1,x1,1 four times, lw x2,0(x1), sw x2,0(x1), ebreak. Below, the decode bits: ALUREG is 1 for nop and add; ALUIMM for the four addi; LOAD for lw; STORE for sw; SYSTEM for ebreak. imm_iload is 1 for the addi, 0 for lw; imm_store is 2 for sw" width="100%" src="0.doc/lab2-wave.png">
+  <img alt="Timing diagram from the bench, clocks 1 to 10, a step every clock. pc counts 0, 4, 8, up to 0x20. instr shows nop, add x1,x0,x0, then addi x1,x1,1 four times, lw x2,0(x1), sw x2,0(x1), ebreak. Below, the decode bits: ALUREG is 1 for nop and add; ALUIMM for the four addi; LOAD for lw; STORE for sw; SYSTEM for ebreak. imm_iload is 1 for the addi, 0 for lw, 2 for sw; imm_store is 2 for lw (its rd bits), 0 for sw" width="100%" src="0.doc/lab2-wave.png">
 </div>
 
 **WaveCrux:** open `2.sim/tb_cpu123_lab2.wavecrux` (*File > Open*) after a `WAVES=1` run. Its RISC-V decoder (*View > Toggle Transactions Panel*) lists each instruction in assembly.

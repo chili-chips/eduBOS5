@@ -27,7 +27,7 @@ This is the lab where the CPU starts to compute. 19 of the 40 instructions of RV
 | **S1** | reset: back to the first instruction |
 | LED5, LED4 | ALUREG, ALUIMM |
 | LED3 to LED0 | the ALU result's bits 3 to 0 |
-| all off | anything else: past the program, the ROM holds 0, an illegal instruction |
+| all off | a SYSTEM or unknown opcode (past the program, the ROM holds 0) |
 
 ### One ALU, two kinds of input
 

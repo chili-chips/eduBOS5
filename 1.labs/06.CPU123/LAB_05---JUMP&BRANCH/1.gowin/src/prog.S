@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 #
 # CPU123 lab 5: jumps and branches. A jump forward, a jump back, then each
-# of the six branches taken once, and a loop over them for ever.
+# beq taken once, then the other five branches in a loop for ever.
 # Make the ROM:  bash ../../../0.common/make-rom.sh "CPU123 lab 5" prog.S ROM.sv
 
         .text

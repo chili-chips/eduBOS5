@@ -34,7 +34,7 @@ run all
 
 #--- timing: the Total Negative Slack Summary has a row per clock and
 # Setup or Hold: clock, type, TNS, failing endpoints. Every row must have
-# 0, and the PLL's clock must be among them
+# 0, and the design clock must be among them
 set rpt [file join impl pnr cpu123_lab1_tr_content.html]
 if {![file exists $rpt]} {
    puts "TIMING CHECK FAILED: no timing report $rpt"

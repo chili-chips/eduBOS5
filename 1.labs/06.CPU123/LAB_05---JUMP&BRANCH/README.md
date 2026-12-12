@@ -123,6 +123,8 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.36.0, Gowin EDA 1.9.12.04, 2026-1
 
 **Status:** simulated; board test pending.
 
+Next comes lab 11: labs 6 to 10 are older material, for the Tang Nano 9K, not yet ported (the [index](../../../README.md#cpu123) says what runs).
+
 ## Try it yourself
 
 1. Write a loop in `prog.S` that counts x1 from 0 to 10, and shows it on the LEDs. Which branch ends it?

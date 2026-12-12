@@ -84,7 +84,7 @@ PICS=1 bash 2.sim/run-sim.sh     # also draw 0.doc/lab3-wave.png (Python 3, matp
 The bench, [`tb_cpu123_lab3.sv`](2.sim/tb_cpu123_lab3.sv), runs the ROM 3 times. It checks the FSM's order, the PC, each instruction, the write enable (EXECUTE, an rd, not x0), that x0 and every register written read 0, and the LEDs.
 
 <div align="center">
-  <img alt="Timing diagram from the bench, clocks 1 to 15, a step every clock. state cycles FETCH_INSTR, FETCH_REGS, EXECUTE. pc stays 0 for three clocks, then 4, 8, 0xc, 0x10. instr: nop, add x1,x0,x0, then addi x1,x1,1. rs1 and rs2 hold random start values until the first FETCH_REGS, then 0. rf_we is 1 in each EXECUTE. rd is 1" width="100%" src="0.doc/lab3-wave.png">
+  <img alt="Timing diagram from the bench, clocks 1 to 15, a step every clock. state cycles FETCH_INSTR, FETCH_REGS, EXECUTE. pc stays 0 for the first instruction, then 4, 8, 0xc, 0x10. instr: nop, add x1,x0,x0, then addi x1,x1,1. rs1 and rs2 hold random start values until the first FETCH_REGS, then 0. rf_we is 1 in each EXECUTE. rd is 1" width="100%" src="0.doc/lab3-wave.png">
 </div>
 
 **WaveCrux:** open `2.sim/tb_cpu123_lab3.wavecrux` (*File > Open*) after a `WAVES=1` run; its RISC-V decoder lists the executed instructions.

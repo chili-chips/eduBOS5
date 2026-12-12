@@ -85,7 +85,7 @@ WAVES=1 bash 2.sim/run-sim.sh    # also 2.sim/tb_cpu123_lab1.fst, for its WaveCr
 PICS=1 bash 2.sim/run-sim.sh     # also draw 0.doc/lab1-wave.png (Python 3, matplotlib)
 ```
 
-Gowin does not publish the models of its IP, so the bench uses its own: [`bfm/Gowin_rPLL.sv`](2.sim/bfm/Gowin_rPLL.sv) and [`bfm/Gowin_CLKDIV.sv`](2.sim/bfm/Gowin_CLKDIV.sv) do what the settings say. The bench, [`tb_cpu123_lab1.sv`](2.sim/tb_cpu123_lab1.sv), measures both clocks, then checks the 32 patterns in order, twice round, a pattern every 2 clocks (`PATTERN_BITS = 1`), and S1.
+Gowin's simulation models are not open, so the bench uses its own: [`bfm/Gowin_rPLL.sv`](2.sim/bfm/Gowin_rPLL.sv) and [`bfm/Gowin_CLKDIV.sv`](2.sim/bfm/Gowin_CLKDIV.sv) do what the settings say. The bench, [`tb_cpu123_lab1.sv`](2.sim/tb_cpu123_lab1.sv), measures both clocks, then checks the 32 patterns in order, twice round, a pattern every 2 clocks (`PATTERN_BITS = 1`), and S1.
 
 <div align="center">
   <img alt="Timing diagram from the bench, clocks 3 to 18. srst is high until clock 6, then low. cnt counts 0, 1, 2 and up; rom_addr, its top bits, is 0, 0, 1, 1, 2, 2. pattern follows a clock after the address: 27, 4, 25, 28, 1, 59. leds show the same patterns as bits a clock later: 011011, 000100, 011001, 011100, 000001, 111011" width="100%" src="0.doc/lab1-wave.png">
