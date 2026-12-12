@@ -13,7 +13,7 @@
 #                 each matches paths, all with the 2-cycle relation (2 x
 #                 9.259 ns), all ending in the eduBOS5 core (u_cpu/u_cpu_0/),
 #                 and the DOB paths reach its instruction decode
-#   check_slack   clk_108 has no failing setup or hold endpoint
+#   check_slack   no clock has a failing setup or hold endpoint
 #
 # Either one failing stops gw_sh with a non-zero exit.
 #==========================================================================

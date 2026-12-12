@@ -5,7 +5,7 @@
 eduSOC on the board: a Tang Nano 20K with the bitstream of [`6.build`](../6.build/README.md), the hello firmware in IMEM.
 
 1. Program it: `openFPGALoader -b tangnano20k 6.build/hw_build/impl/pnr/eduSOC.fs`.
-2. Open the console in Tera Term, 115200 baud 8N1 ([6.build: Console](../6.build/README.md#console)). Press the reconfigure button (or program again): the firmware says hello, `CSR: pass`, `SDRAM: pass`.
+2. Open the console in Tera Term, 115200 baud 8N1 ([6.build: Console](../6.build/README.md#console)). Program the board again (or unplug it and plug it in): the firmware says hello, `CSR: pass`, `SDRAM: pass`.
 3. Type: the console echoes. LED0 blinks, LED1 lights while S1 is down, `[S1]` and `[S2]` show the presses.
 
 Then, with the console closed, the scripts here (Python 3, pyserial; `--port` picks the port):

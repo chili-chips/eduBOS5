@@ -25,7 +25,7 @@ make load APP=edid  # an example instead
 | [`imem.UART.py`](imem.UART.py) | loads a program over the UART, no new bitstream |
 | [`run-hwbuild.tcl`](run-hwbuild.tcl) | the Gowin batch flow, GW2AR-LV18QN88C8/I7 |
 | [`eduSOC.cst`](eduSOC.cst), [`eduSOC.sdc`](eduSOC.sdc) | pins of the Tang Nano 20K; clocks and the 3-stage multicycle paths |
-| `eduSOC.video_hdmi.*`, `eduSOC.video_lcd.*` | pins 33-40 and the pixel clocks of each video output; `make filelist VIDEO_OUT=...` copies one pair to `hw_build/video.*` |
+| `eduSOC.video_hdmi.*`, `eduSOC.video_lcd.*` | pins 33-40 and the pixel clocks of each video output; `make filelist VIDEO_OUT=...` appends one pair to `eduSOC.cst` and `.sdc`, into `hw_build/eduSOC.*` |
 | [`eduSOC.fcapz.sdc`](eduSOC.fcapz.sdc), [`eduSOC.fcapz.prob`](eduSOC.fcapz.prob) | `FCAPZ=1`: the debug clocks (fCAPZ's 27 MHz side, TCK) as asynchronous groups; the ELA's probe map, for fCAPZ's host ([lab 5](../1.labs/05.debug-bringup/README.md)) |
 | [`check-timing.tcl`](check-timing.tcl) | after place and route: the multicycle paths hit what they should, timing passes |
 
@@ -58,6 +58,7 @@ The examples (`../4.sw/examples`, `make load APP=<name>` into a running board), 
 
 | APP | Driver | What it does |
 |---|---|---|
+| `rtc` | `rtc` | sets the clock just before `sec_lo` carries into `sec_hi`, checks it against the cycle counter, prints the time once a second ([lab 1](../1.labs/01.poor-student-RTC/README.md)) |
 | `edid` | `i2c` | reads the monitor's EDID over the HDMI DDC lines: maker, name, preferred mode, standard and established modes |
 | `flash` | `flash` | the SPI flash: JEDEC ID, the first bytes; erase and program are refused below `FLASH_USER_START` (the end of the bitstream, `flash.h`); erases, programs and reads back a sector above it |
 | `rainbow` | `ws2812` | the RGB LED walks the colour wheel |
@@ -112,7 +113,7 @@ The board talks over the BL616: one USB-C cable gives the FPGA its bitstream (JT
 
 1. Plug in the board. Windows shows two new serial ports; the BL616's UART is usually the second one.
 2. Tera Term: *File > New connection > Serial*, pick that port. *Setup > Serial port*: 115200, 8 bits, no parity, 1 stop bit.
-3. Press the board's reconfigure button: the firmware says hello.
+3. Program the board again, or unplug it and plug it in: the firmware says hello.
 
 The Gowin Programmer and Tera Term share the cable, both on Windows. The scripts that talk to the board from WSL (`make load`, `7.test`) need the port in WSL: close Tera Term, pass the board to WSL with [usbipd-win](https://github.com/dorssel/usbipd-win) (`usbipd attach --wsl --busid <id>`), and the port is `/dev/ttyUSB1` there (`PORT=` for another). `usbipd detach` gives it back to Windows.
 

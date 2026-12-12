@@ -148,7 +148,8 @@ filelist:
 	cat eduSOC.sdc eduSOC.video_$(shell echo $(VIDEO_OUT) | tr A-Z a-z).sdc \
 	  $(if $(filter 1,$(FCAPZ)),eduSOC.fcapz.sdc) > hw_build/eduSOC.sdc
 
-hw_all: $(SW_BLD)/imem.INIT.vh filelist
+hw_all: filelist
+	$(MAKE) APP=main $(SW_BLD)/imem.INIT.vh
 	$(GW_SH) run-hwbuild.tcl
 
 load: $(OUT).bin
