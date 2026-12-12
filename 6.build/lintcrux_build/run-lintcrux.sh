@@ -47,9 +47,9 @@
 #
 # Exit status is lintcrux's, the worst of the projects: 0 clean or no gate
 # failed, 1 findings with --exit-code, 2 new findings with
-# --fail-on-new-violations, 3 the run failed (an engine missing or broken, or
-# the sourceFiles of eduBOS5.lintcrux not those of sources.sh: never a clean
-# result), 64 a usage error.
+# --fail-on-new-violations, 3 the run failed (a step of this script, an engine
+# missing or broken, or the sourceFiles of eduBOS5.lintcrux not those of
+# sources.sh: never a clean result), 64 a usage error.
 #
 # Tools: LINTCRUX (default lintcrux, the free open-core CLI), VERILATOR,
 # VERIBLE (verible-verilog-lint), SLANG, SVLINT, YOSYS (the constraints
@@ -60,7 +60,11 @@
 #
 # Generated inputs go to 6.build/lintcrux_build/generated (not tracked).
 
-set -eu
+set -eEu
+# a step of this script that fails (set -e) is a failed run, 3, never
+# lintcrux's 2 (new findings); off around the lintcrux calls themselves
+on_err() { trap 'echo "run-lintcrux.sh: line $LINENO failed" >&2; exit 3' ERR; }
+on_err
 HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$HERE/../.." && pwd)
 GEN=$HERE/generated
@@ -288,9 +292,11 @@ for t in $TOPS; do
   [ -z "$SARIF" ] || { s=(--sarif "$GEN/$name.sarif"); sarifs+=("$GEN/$name.sarif"); }
   echo "== $name"
   set +e
+  trap - ERR
   "$LINTCRUX" $ENGINES "${cfg[@]}" --baseline "$BASELINE" "${s[@]}" "${OPTS[@]}" "$proj"
   rc=$?
   set -e
+  on_err
   summary="$summary  $name: exit $rc"$'\n'
   # the worst: a failed run (3, 64, ...) over new findings (2) over findings (1)
   case $rc in
