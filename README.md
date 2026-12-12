@@ -398,6 +398,7 @@ What eduBOS5 and its labs found in the tools, and asked for. Thanks to the maint
 | Tool | Issue | What | State |
 |---|---|---|---|
 | Verilator | [verilator#9589](https://github.com/verilator/verilator/issues/9589) | `$dumpoff`/`$dumpon` ignored: lab wave files hold the whole run ([#8](https://github.com/chili-chips/eduBOS5/issues/8)) | open |
+| JanusHDL | [#9](https://github.com/chili-chips/eduBOS5/issues/9) | `%02d` pads with blanks, not zeros (the wall clock prints ` 0: 0: 0`) | open |
 | Icarus Verilog | [iverilog#1820](https://github.com/steveicarus/iverilog/issues/1820) | `unique if`, `unique0 if`, `priority if`: syntax error | open |
 | EBMC | [hw-cbmc#2341](https://github.com/diffblue/hw-cbmc/issues/2341) | 6.2 rejects a 1-bit enum | fixed |
 | EBMC | [hw-cbmc#2662](https://github.com/diffblue/hw-cbmc/issues/2662) | 6.3: a function imported with `import p::*;` is unknown | open |
