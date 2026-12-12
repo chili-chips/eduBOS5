@@ -1,4 +1,4 @@
-[< Prev: CPU123 lab 5: jumps and branches](../LAB_05---JUMP&BRANCH/README.md) · [Back to **eduBOS5**](../../../README.md)<!-- nav -->
+[< Prev: CPU123 lab 10: verification with riscv-tests](../LAB_10---Verification/README.md) · [Back to **eduBOS5**](../../../README.md)<!-- nav -->
 
 # CPU123 lab 11: the ISS (planned)
 

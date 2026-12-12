@@ -24,9 +24,11 @@
 #               gpio_lab3, top modules lab_0 to lab_3); the wall clock lab
 #               (1.labs/04.wall-clock, clock_lab4); the UART lab
 #               (1.labs/07.UART, uart_lab7, top module lab_7); the CPU123
-#               labs 1 to 5 (1.labs/06.CPU123/LAB_0<n>---*, top module
-#               cpu123_lab<n>, each with its own ROM; lab 1 with its Gowin IP
-#               Core Generator files, labs 2 to 5 each with its package)
+#               labs 1 to 9 (1.labs/06.CPU123/LAB_0<n>---*, top module
+#               cpu123_lab<n>; labs 1 to 6 each with its own ROM, labs 7 to 9
+#               with their own core, memory and program, prog_pkg; lab 1 with
+#               its Gowin IP Core Generator files, labs 2 to 9 each with its
+#               package; lab 10 runs riscv-tests on lab 9's chip)
 #   CHIP_TOPS   the tops that are a chip (FPGA pins): the iob phase checks them
 #   GOWIN_TOPS  the top modules that are Gowin designs: the ram phase maps
 #               them to Gowin only (their I/O primitives are Gowin's)
@@ -93,14 +95,15 @@ LINT_TOPS=${LINT_TOPS:-"edubos5
   gpio_lab3:lab_3
   clock_lab4:top
   uart_lab7:lab_7
-  cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4 cpu123_lab5"}
+  cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4 cpu123_lab5
+  cpu123_lab6 cpu123_lab7 cpu123_lab8 cpu123_lab9"}
 HDMI_LABS="hdmi_lab0:top hdmi_lab1:top hdmi_lab2:top hdmi_lab3:top
   hdmi_lab4:top hdmi_lab5:top hdmi_lab6:top hdmi_lab7:top"
 CHIP_TOPS="eduSOC_top edusoc_fcapz:eduSOC_top@FCAPZ=1 $HDMI_LABS ffb_lab3:top gpio_lab0:lab_0
   gpio_lab1:lab_1 gpio_lab2:lab_2 gpio_lab3:lab_3 clock_lab4:top uart_lab7:lab_7 cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4
-  cpu123_lab5"
+  cpu123_lab5 cpu123_lab6 cpu123_lab7 cpu123_lab8 cpu123_lab9"
 GOWIN_TOPS="eduSOC_top top lab_0 lab_1 lab_2 lab_3 lab_7 cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4
-  cpu123_lab5"
+  cpu123_lab5 cpu123_lab6 cpu123_lab7 cpu123_lab8 cpu123_lab9"
 INC_DIRS="6.build/sw_build 2.rtl/1.lib/fpgacapZero 1.labs/04.wall-clock/1.gowin/src"
 
 XILINX_PRIMS="DSP48E1"
@@ -109,7 +112,7 @@ GOWIN_FAMILY=gw2a
 LINTCRUX_GOWIN_PRIMS=""
 LINTCRUX_LAB_TOPS="$HDMI_LABS ffb_lab3:top gpio_lab0:lab_0 gpio_lab1:lab_1 gpio_lab2:lab_2
   gpio_lab3:lab_3 clock_lab4:top uart_lab7:lab_7 cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4
-  cpu123_lab5"
+  cpu123_lab5 cpu123_lab6 cpu123_lab7 cpu123_lab8 cpu123_lab9"
 RAM_FAMILIES="xilinx gowin gatemate"
 
 edubos5_rtl() {
@@ -228,7 +231,8 @@ fcapz_rtl() {
 }
 
 # the CPU123 labs (1.labs/06.CPU123), lab <n>: its folder; its package,
-# ROM and top, each lab its own; labs 2 to 5 share their PLL
+# ROM and top (labs 1 to 6), or package, program (prog_pkg), core, memory
+# and top (labs 7 to 9), each lab its own; labs 2 to 9 share their PLL
 # (0.common/cpu123_pll.sv); lab 1 has its own Gowin IP (gowin_*/, Gowin's
 # generated Verilog: not in own_rtl)
 cpu123_lab() {
@@ -239,13 +243,21 @@ cpu123_lab() {
     3) n="LAB_03---RegBank&Pipeline" ;;
     4) n="LAB_04---ALU" ;;
     5) n="LAB_05---JUMP&BRANCH" ;;
+    6) n="LAB_06---LUI&AUIPC&TimingAnalysis" ;;
+    7) n="LAB_07---SOC&Memory" ;;
+    8) n="LAB_08---LOAD&STOREunaligned" ;;
+    9) n="LAB_09---SizeOptimization&Compiling" ;;
   esac
   echo "$1/../1.labs/06.CPU123/$n"
 }
 cpu123_lab_own_rtl() {
   local s
   s=$(cpu123_lab "$1" "$2")/1.gowin/src
-  echo "$s/edubos5_pkg.sv $s/ROM.sv $s/cpu123_lab$2.sv"
+  case $2 in
+    [2-6]) echo "$s/edubos5_pkg.sv $s/ROM.sv $s/cpu123_lab$2.sv" ;;
+    *) echo "$s/edubos5_pkg.sv $s/prog_pkg.sv $s/cpu123_core.sv $s/cpu123_mem.sv" \
+            "$s/cpu123_lab$2.sv" ;;
+  esac
 }
 
 top_rtl() {
@@ -267,7 +279,7 @@ top_rtl() {
       l1=$(cpu123_lab "$1" 1)/1.gowin/src
       echo "$l1/gowin_rpll/gowin_rpll.v $l1/gowin_clkdiv/gowin_clkdiv.v $l1/ROM.sv" \
            "$l1/cpu123_lab1.sv" ;;
-    cpu123_lab[2-5])
+    cpu123_lab[2-9])
       echo "$1/../1.labs/06.CPU123/0.common/cpu123_pll.sv" \
            "$(cpu123_lab_own_rtl "$1" "${2#cpu123_lab}")" ;;
     *) echo "top_rtl: no file list for top $2 (sources.sh)" >&2; return 1 ;;
@@ -289,7 +301,7 @@ own_rtl() {
     uart_lab_own_rtl "$1"
     echo "$1/../1.labs/06.CPU123/0.common/cpu123_pll.sv"
     echo "$(cpu123_lab "$1" 1)/1.gowin/src/ROM.sv $(cpu123_lab "$1" 1)/1.gowin/src/cpu123_lab1.sv"
-    for n in 2 3 4 5; do cpu123_lab_own_rtl "$1" $n; done
+    for n in 2 3 4 5 6 7 8 9; do cpu123_lab_own_rtl "$1" $n; done
   } | tr -s ' ' '\n' | awk 'NF && !seen[$0]++'
 }
 
@@ -311,7 +323,7 @@ top_sdc() {
     lab_[0-2]) echo "$(gpio_lab_n_dir "$1" "${m##*lab_}")/constraints/timing.sdc" ;;
     lab_3) echo "$(gpio_lab "$1/2.rtl")/1.gowin/constraints/timing.sdc" ;;
     lab_7) echo "$(uart_lab "$1/2.rtl")/1.gowin/constraints/timing.sdc" ;;
-    cpu123_lab[1-5]) echo "$(cpu123_lab "$1/2.rtl" "${m##*cpu123_lab}")/1.gowin/constraints/timing.sdc" ;;
+    cpu123_lab[1-9]) echo "$(cpu123_lab "$1/2.rtl" "${m##*cpu123_lab}")/1.gowin/constraints/timing.sdc" ;;
     edubos5) ;;
     *) echo "top_sdc: no constraints for top $2 (sources.sh)" >&2; return 1 ;;
   esac
@@ -324,7 +336,7 @@ top_cst() {
     lab_[0-2]) echo "$(gpio_lab_n_dir "$1" "${m##*lab_}")/constraints/pinout.cst" ;;
     lab_3) echo "$(gpio_lab "$1/2.rtl")/1.gowin/constraints/pinout.cst" ;;
     lab_7) echo "$(uart_lab "$1/2.rtl")/1.gowin/constraints/pinout.cst" ;;
-    cpu123_lab[1-5]) echo "$(cpu123_lab "$1/2.rtl" "${m##*cpu123_lab}")/1.gowin/constraints/pinout.cst" ;;
+    cpu123_lab[1-9]) echo "$(cpu123_lab "$1/2.rtl" "${m##*cpu123_lab}")/1.gowin/constraints/pinout.cst" ;;
     *) echo "top_cst: no pin constraints for top $2 (sources.sh)" >&2; return 1 ;;
   esac
 }

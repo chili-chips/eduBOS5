@@ -229,12 +229,12 @@ mkdir -p "$W/1.labs/04.wall-clock/1.gowin" &&
 mkdir -p "$W/1.labs/07.UART/1.gowin" &&
   cp -r "$REPO/1.labs/07.UART/1.gowin/src" "$W/1.labs/07.UART/1.gowin/" ||
   { echo "run-lint.sh: cannot copy lab 7 (UART)" >&2; exit 2; }
-# the CPU123 labs: each lab's top, package and ROM (labs 1 to 5), and the
-# RTL they share (0.common)
+# the CPU123 labs: each lab's RTL (labs 1 to 9; lab 10 has none of its
+# own), and the RTL they share (0.common)
 mkdir -p "$W/1.labs/06.CPU123/0.common" &&
   cp "$REPO"/1.labs/06.CPU123/0.common/*.sv "$W/1.labs/06.CPU123/0.common/" ||
   { echo "run-lint.sh: cannot copy the CPU123 labs" >&2; exit 2; }
-for d in "$REPO"/1.labs/06.CPU123/LAB_0[1-5]---*/; do
+for d in "$REPO"/1.labs/06.CPU123/LAB_0[1-9]---*/; do
   mkdir -p "$W/1.labs/06.CPU123/$(basename "$d")/1.gowin" &&
     cp -r "$d/1.gowin/src" "$W/1.labs/06.CPU123/$(basename "$d")/1.gowin/" || exit 2
 done || { echo "run-lint.sh: cannot copy the CPU123 labs" >&2; exit 2; }
@@ -302,7 +302,7 @@ found() {  # $1 phase; one finding per line on stdin (not a pipe: RESULT must st
   # quote (Windows tools print \ in paths)
   if ! awk 'NR == FNR { ok[$0] = 1; next }
        { l = $0; gsub(/\\/, "/", l)
-         if (match(l, /[A-Za-z0-9_.\/-]+\.s?v:[0-9]+/)) {
+         if (match(l, /[A-Za-z0-9_.\/&-]+\.s?v:[0-9]+/)) {  # & too: CPU123 lab folders
            k = substr(l, RSTART, RLENGTH)
            if (match(l, /\047[A-Za-z_][A-Za-z0-9_]*\047/) && (k ":" substr(l, RSTART + 1, RLENGTH - 2)) in ok) next
          }

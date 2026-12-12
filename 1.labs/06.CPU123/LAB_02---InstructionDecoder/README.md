@@ -19,7 +19,7 @@ A CPU reads a 32-bit number and knows what to do: add, jump, load. The secret is
 | [`cpu123_lab2`](1.gowin/src/cpu123_lab2.sv) | the chip: clock and reset, step, pc, instruction register, decoder, immediates, LEDs |
 | [`edubos5_pkg`](1.gowin/src/edubos5_pkg.sv) | the instruction formats as packed structs, one union over them, the opcodes |
 | [`ROM`](1.gowin/src/ROM.sv) | 8 instructions, built by hand from their fields |
-| [`cpu123_pll`](../0.common/cpu123_pll.sv) | 27 MHz x 2 = 54 MHz, and a reset until the PLL locks (labs 2 to 5) |
+| [`cpu123_pll`](../0.common/cpu123_pll.sv) | 27 MHz x 2 = 54 MHz, and a reset until the PLL locks (labs 2 to 9) |
 
 | On the board | What it does |
 |---|---|

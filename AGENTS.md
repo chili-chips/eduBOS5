@@ -35,10 +35,10 @@ Every push and Pull Request runs ([`.github/workflows`](.github/workflows)):
 
 | Workflow | What it checks |
 |---|---|
-| `lint` | `run-lint.sh`: tags, Verilator, Yosys, reset, RAM, IOB, checkrtl (clock and reset crossings, clocks against the SDC; its model tests first), slang; each eduBOS5 configuration, `eduSOC_top` and the lab tops (not CPU123 labs 6 to 10); first its own self-tests (`tests/run-tests.sh`) |
+| `lint` | `run-lint.sh`: tags, Verilator, Yosys, reset, RAM, IOB, checkrtl (clock and reset crossings, clocks against the SDC; its model tests first), slang; each eduBOS5 configuration, `eduSOC_top` and the lab tops; first its own self-tests (`tests/run-tests.sh`) |
 | `Verible` | `run-format.sh --check` and Verible lint |
-| `LintCrux` | LintCrux on eduBOS5 and each lab top (not CPU123 labs 6 to 10); a new finding fails the job and goes to code scanning |
-| `sim` | the benches `power-up`, `muldiv`, `halt`, `soc`, and the lab benches: GPIO labs 0 to 3, HDMI, fake frame buffer, wall clock, UART, CPU123 labs 1 to 5 |
+| `LintCrux` | LintCrux on eduBOS5 and each lab top; a new finding fails the job and goes to code scanning |
+| `sim` | the benches `power-up`, `muldiv`, `halt`, `soc`, and the lab benches: GPIO labs 0 to 3, HDMI, fake frame buffer, wall clock, UART, CPU123 labs 1 to 10 |
 | `formal` | the 3-stage multicycle proof (the 2-stage must fail it), riscv-formal per configuration |
 | `Mirror to GitLab` | a one-way copy of `main` to GitLab; `Import GitLab merge requests` turns GitLab merge requests into Pull Requests (daily) and starts the checks above on them |
 
@@ -46,7 +46,7 @@ A red job is fixed at the root before more work goes on top. Tool versions are p
 
 ## Rules
 
-- **RTL:** follow [CONTRIBUTING.md#rtl-coding-rules](CONTRIBUTING.md#rtl-coding-rules). No synthesis directives or tool pragmas: write RTL the tools infer from. Parameters, not macros, for features and test knobs (`-G` in the benches); only `SYNTHESIS`, `RISCV_FORMAL` (with riscv-formal's own `RISCV_FORMAL_ALTOPS`), `EDUBOS5_MCP_CHECK`, `EDUBOS5_MCP_FORMAL` select views. The legacy CPU123 labs 6 to 10 still use `SIM_ONLY`, until they are ported.
+- **RTL:** follow [CONTRIBUTING.md#rtl-coding-rules](CONTRIBUTING.md#rtl-coding-rules). No synthesis directives or tool pragmas: write RTL the tools infer from. Parameters, not macros, for features and test knobs (`-G` in the benches); only `SYNTHESIS`, `RISCV_FORMAL` (with riscv-formal's own `RISCV_FORMAL_ALTOPS`), `EDUBOS5_MCP_CHECK`, `EDUBOS5_MCP_FORMAL` select views.
 - **Format:** only `bash 6.build/hw_build.lint/run-format.sh`. Never call `verible-verilog-format` on a repo file directly: another version or other flags rewrite the file.
 - **Lint:** `bash 6.build/hw_build.lint/run-lint.sh` must show 0 findings. Fix at the root; a waiver only for a false positive, with its reason, in `run-lint-waivers.txt`.
 - **Cleanups:** prove them with `run-leq.sh` (gold: a copy of `2.rtl` from before).

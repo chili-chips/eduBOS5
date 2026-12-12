@@ -114,7 +114,7 @@ The labs, in order ([`1.labs`](1.labs)):
 <tr><td align="right">3</td><td><a href="1.labs/03.fake-frame-buffer/README.md">fake-frame-buffer</a></td><td>simulated</td><td>a light frame buffer: 40x30 tiles, 16 characters, RAM latency</td></tr>
 <tr><td align="right">4</td><td><a href="1.labs/04.wall-clock/README.md">wall-clock</a></td><td>simulated</td><td>a big HH:MM:SS clock from the RTC: long division, no-tearing updates, a clock crossing</td></tr>
 <tr><td align="right">5</td><td><a href="1.labs/05.debug-bringup/README.md">debug-bringup</a></td><td>simulated</td><td>inside the running chip: fCAPZ logic analyzer, virtual I/O, bring-up order</td></tr>
-<tr><td align="right">6</td><td><a href="#cpu123">CPU123</a></td><td>1-5 simulated</td><td>the CPU, step by step (below)</td></tr>
+<tr><td align="right">6</td><td><a href="#cpu123">CPU123</a></td><td>1-10 simulated</td><td>the CPU, step by step (below)</td></tr>
 <tr><td align="right">7</td><td><a href="1.labs/07.UART/README.md">UART</a></td><td>simulated</td><td>a UART of your own: baud divider, mid-bit sampling, a FIFO; an echo with no CPU</td></tr>
 <tr><td align="right">8</td><td><a href="1.labs/08.TetriSaraj-Bare/README.md">TetriSaraj-Bare</a></td><td>simulated</td><td>the game on bare metal: superloop, screen cells, gamepad, I2S beeps</td></tr>
 <tr><td align="right">9</td><td><a href="1.labs/09.TetriSaraj-RTOS/README.md">TetriSaraj-RTOS</a></td><td>planned</td><td>the same game on FreeRTOS</td></tr>
@@ -160,11 +160,11 @@ The tools setup and the first blinkers (labs 0 to 2) are now part of [0. GPIO-LE
 | [3](1.labs/06.CPU123/LAB_03---RegBank&Pipeline/README.md) | the register file, and a 3-state machine: fetch, read registers, execute. Simulated |
 | [4](1.labs/06.CPU123/LAB_04---ALU/README.md) | the ALU: the RV32I arithmetic, logic and shifts. Simulated |
 | [5](1.labs/06.CPU123/LAB_05---JUMP&BRANCH/README.md) | jumps and branches: JAL, JALR, the six branches. Simulated |
-| [6](1.labs/06.CPU123/LAB_06---LUI&AUIPC&TimingAnalysis) | LUI, AUIPC, timing analysis. Legacy (9K): `2.sim/run-sim.sh` builds and runs, no checks |
-| [7](1.labs/06.CPU123/LAB_07---SOC&Memory) | SoC and memory. Legacy (9K): `2.sim/run-sim.sh` builds and runs, no checks |
-| [8](1.labs/06.CPU123/LAB_08---LOAD&STOREunaligned) | loads and stores, unaligned. Legacy (9K): `2.sim/run-sim.sh` builds and runs, no checks |
-| [9](1.labs/06.CPU123/LAB_09---SizeOptimization&Compiling) | size optimization, compiling C. Legacy (9K): `2.sim/run-sim.sh` builds and runs, no checks; `compiler_script.sh` builds the C |
-| [10](1.labs/06.CPU123/LAB_10---Verification) | verification with riscv-tests. Legacy (9K): `make -C 4.build tests`, then `make -C 3.sim tests` runs them (about 8 minutes): 38 of 39 OK; `ma_data` fails, as this CPU does not do misaligned accesses. `make -C 3.sim lint` needs the INIT files that `make tests` writes |
+| [6](1.labs/06.CPU123/LAB_06---LUI&AUIPC&TimingAnalysis/README.md) | LUI, AUIPC, and Gowin's timing report: the path that sets Fmax. Simulated |
+| [7](1.labs/06.CPU123/LAB_07---SOC&Memory/README.md) | a system on chip: the core, and the program in an 8 KB block RAM. Simulated |
+| [8](1.labs/06.CPU123/LAB_08---LOAD&STOREunaligned/README.md) | loads and stores: byte lanes, misaligned accesses in hardware. Simulated |
+| [9](1.labs/06.CPU123/LAB_09---SizeOptimization&Compiling/README.md) | a smaller core (shared adder and shifter), memory-mapped I/O, and C built with GCC. Simulated |
+| [10](1.labs/06.CPU123/LAB_10---Verification/README.md) | verification: the 39 riscv-tests (rv32ui) on lab 9's CPU, in step with a reference model: 39 pass. Simulated |
 | [11](1.labs/06.CPU123/LAB_11---ISS/README.md) | planned: the ISS: the CPU as a C program, a golden reference for the RTL |
 | [12](1.labs/06.CPU123/LAB_12---VProc/README.md) | planned: VProc: C code driving the RTL's bus; with the ISS, firmware against real peripherals |
 | [13](1.labs/06.CPU123/LAB_13---CSRs&Traps/README.md) | planned: CSRs and traps (Zicsr, `mtvec`, `mepc`, `mcause`, `mret`; `ecall` as a trap) |
@@ -172,7 +172,7 @@ The tools setup and the first blinkers (labs 0 to 2) are now part of [0. GPIO-LE
 | [15](1.labs/06.CPU123/LAB_15---Timer/README.md) | planned: the timer (`mtime`, `mtimecmp` on the RTC), a tick |
 | [16](1.labs/06.CPU123/LAB_16---ContextSwitch/README.md) | planned: a context switch: two tasks on one CPU, the step to FreeRTOS |
 
-Each lab: `README.md`, `0.doc` (the drawings and pictures; the old `.docx` notes, not kept up to date), `1.gowin` (Gowin EDA project, constraints, RTL, `run-gowin.tcl` for a batch build), `2.sim` (a self-checking bench: `run-sim.sh` prints PASS or FAIL; `WAVES=1` writes an FST and a WaveCrux session). Labs 1 to 5 build for the Tang Nano 20K and their benches pass in CI; the board test is still to come. Labs 6 to 10 are older material, for the Tang Nano 9K (GW1NR-9), not yet ported: no README, no Tang Nano 20K build, in no CI gate; their simulations run as the table says.
+Each lab: `README.md`, `0.doc` (the drawings and pictures; the old `.docx` notes, not kept up to date), `1.gowin` (Gowin EDA project, constraints, RTL, `run-gowin.tcl` for a batch build), `2.sim` (a self-checking bench: `run-sim.sh` prints PASS or FAIL; `WAVES=1` writes an FST and a WaveCrux session). Labs 1 to 9 build for the Tang Nano 20K, and the benches of labs 1 to 10 pass in CI; the board test is still to come. Lab 10 has no board build: `2.sw` holds the riscv-tests, and `3.sim/run-sim.sh` builds and runs them on lab 9's CPU.
 
 ## Simulation
 
