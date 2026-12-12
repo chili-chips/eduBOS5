@@ -5,7 +5,7 @@
     {
       "kind": "signal",
       "id": "edubos5-0",
-      "ref": "429",
+      "ref": "18",
       "path": "tb_halt.g_waves.cpu_view.rvfi_clk",
       "name": "rvfi_clk",
       "color": 4283215696,
@@ -15,7 +15,7 @@
     {
       "kind": "signal",
       "id": "edubos5-1",
-      "ref": "430",
+      "ref": "39",
       "path": "tb_halt.g_waves.cpu_view.rvfi_valid",
       "name": "rvfi_valid",
       "color": 4280731354,
@@ -25,7 +25,7 @@
     {
       "kind": "signal",
       "id": "edubos5-2",
-      "ref": "36",
+      "ref": "29",
       "path": "tb_halt.g_waves.cpu_view.rvfi_order",
       "name": "rvfi_order",
       "color": 4294962776,
@@ -35,7 +35,7 @@
     {
       "kind": "signal",
       "id": "edubos5-3",
-      "ref": "441",
+      "ref": "30",
       "path": "tb_halt.g_waves.cpu_view.rvfi_pc_rdata",
       "name": "rvfi_pc_rdata",
       "color": 4293673082,
@@ -45,7 +45,7 @@
     {
       "kind": "signal",
       "id": "edubos5-4",
-      "ref": "37",
+      "ref": "20",
       "path": "tb_halt.g_waves.cpu_view.rvfi_insn",
       "name": "rvfi_insn",
       "color": 4294944550,
@@ -55,7 +55,7 @@
     {
       "kind": "signal",
       "id": "edubos5-5",
-      "ref": "47",
+      "ref": "32",
       "path": "tb_halt.g_waves.cpu_view.rvfi_rd_addr",
       "name": "rvfi_rd_addr",
       "color": 4293848814,
@@ -65,7 +65,7 @@
     {
       "kind": "signal",
       "id": "edubos5-6",
-      "ref": "48",
+      "ref": "33",
       "path": "tb_halt.g_waves.cpu_view.rvfi_rd_wdata",
       "name": "rvfi_rd_wdata",
       "color": 4293848814,
@@ -75,7 +75,7 @@
     {
       "kind": "signal",
       "id": "edubos5-7",
-      "ref": "51",
+      "ref": "23",
       "path": "tb_halt.g_waves.cpu_view.rvfi_mem_addr",
       "name": "rvfi_mem_addr",
       "color": 4283417591,
@@ -85,7 +85,7 @@
     {
       "kind": "signal",
       "id": "edubos5-8",
-      "ref": "53",
+      "ref": "27",
       "path": "tb_halt.g_waves.cpu_view.rvfi_mem_wmask",
       "name": "rvfi_mem_wmask",
       "color": 4283417591,
@@ -95,7 +95,7 @@
     {
       "kind": "signal",
       "id": "edubos5-9",
-      "ref": "55",
+      "ref": "26",
       "path": "tb_halt.g_waves.cpu_view.rvfi_mem_wdata",
       "name": "rvfi_mem_wdata",
       "color": 4283417591,
@@ -147,67 +147,67 @@
             "widgetId": "riscv_commit",
             "bindings": {
               "rvfi_valid": {
-                "ref": "430"
+                "ref": "39"
               },
               "rvfi_order": {
-                "ref": "36"
+                "ref": "29"
               },
               "rvfi_insn": {
-                "ref": "37"
+                "ref": "20"
               },
               "rvfi_trap": {
-                "ref": "436"
+                "ref": "38"
               },
               "rvfi_halt": {
-                "ref": "437"
+                "ref": "19"
               },
               "rvfi_intr": {
-                "ref": "438"
+                "ref": "21"
               },
               "rvfi_mode": {
-                "ref": "439"
+                "ref": "28"
               },
               "rvfi_ixl": {
-                "ref": "440"
+                "ref": "22"
               },
               "rvfi_rs1_addr": {
-                "ref": "43"
+                "ref": "34"
               },
               "rvfi_rs2_addr": {
-                "ref": "44"
+                "ref": "36"
               },
               "rvfi_rs1_rdata": {
-                "ref": "45"
+                "ref": "35"
               },
               "rvfi_rs2_rdata": {
-                "ref": "46"
+                "ref": "37"
               },
               "rvfi_rd_addr": {
-                "ref": "47"
+                "ref": "32"
               },
               "rvfi_rd_wdata": {
-                "ref": "48"
+                "ref": "33"
               },
               "rvfi_pc_rdata": {
-                "ref": "441"
+                "ref": "30"
               },
               "rvfi_pc_wdata": {
-                "ref": "442"
+                "ref": "31"
               },
               "rvfi_mem_addr": {
-                "ref": "51"
+                "ref": "23"
               },
               "rvfi_mem_rmask": {
-                "ref": "52"
+                "ref": "25"
               },
               "rvfi_mem_wmask": {
-                "ref": "53"
+                "ref": "27"
               },
               "rvfi_mem_rdata": {
-                "ref": "54"
+                "ref": "24"
               },
               "rvfi_mem_wdata": {
-                "ref": "55"
+                "ref": "26"
               }
             },
             "x": 0.0,
@@ -226,10 +226,10 @@
       "instanceNumber": 2,
       "config": {
         "bindings": {
-          "clk": "429",
-          "instruction": "37",
-          "valid": "430",
-          "pc": "441"
+          "clk": "18",
+          "instruction": "20",
+          "valid": "39",
+          "pc": "30"
         },
         "parameters": {
           "xlen": "32",

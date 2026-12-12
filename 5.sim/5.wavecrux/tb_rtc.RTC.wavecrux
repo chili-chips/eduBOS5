@@ -5,7 +5,7 @@
     {
       "kind": "signal",
       "id": "rtc-0",
-      "ref": "4",
+      "ref": "7",
       "path": "tb_rtc.g_waves.rtc_view.rtc_clk",
       "name": "rtc_clk",
       "color": 4283215696,
@@ -15,7 +15,7 @@
     {
       "kind": "signal",
       "id": "rtc-1",
-      "ref": "82",
+      "ref": "8",
       "path": "tb_rtc.g_waves.rtc_view.rtc_frac",
       "name": "rtc_frac",
       "color": 4294962776,
@@ -25,7 +25,7 @@
     {
       "kind": "signal",
       "id": "rtc-2",
-      "ref": "85",
+      "ref": "9",
       "path": "tb_rtc.g_waves.rtc_view.rtc_frac_carry",
       "name": "rtc_frac_carry",
       "color": 4294962776,
@@ -35,7 +35,7 @@
     {
       "kind": "signal",
       "id": "rtc-3",
-      "ref": "81",
+      "ref": "12",
       "path": "tb_rtc.g_waves.rtc_view.rtc_nsec",
       "name": "rtc_nsec",
       "color": 4293673082,
@@ -45,7 +45,7 @@
     {
       "kind": "signal",
       "id": "rtc-4",
-      "ref": "88",
+      "ref": "11",
       "path": "tb_rtc.g_waves.rtc_view.rtc_ns_carry",
       "name": "rtc_ns_carry",
       "color": 4293673082,
@@ -55,7 +55,7 @@
     {
       "kind": "signal",
       "id": "rtc-5",
-      "ref": "79",
+      "ref": "14",
       "path": "tb_rtc.g_waves.rtc_view.rtc_sec",
       "name": "rtc_sec",
       "color": 4294944550,
@@ -65,7 +65,7 @@
     {
       "kind": "signal",
       "id": "rtc-6",
-      "ref": "97",
+      "ref": "13",
       "path": "tb_rtc.g_waves.rtc_view.rtc_nsec_read",
       "name": "rtc_nsec_read",
       "color": 4280731354,
@@ -75,7 +75,7 @@
     {
       "kind": "signal",
       "id": "rtc-7",
-      "ref": "98",
+      "ref": "16",
       "path": "tb_rtc.g_waves.rtc_view.rtc_sec_lo",
       "name": "rtc_sec_lo",
       "color": 4280731354,
@@ -85,7 +85,7 @@
     {
       "kind": "signal",
       "id": "rtc-8",
-      "ref": "99",
+      "ref": "15",
       "path": "tb_rtc.g_waves.rtc_view.rtc_sec_hi",
       "name": "rtc_sec_hi",
       "color": 4280731354,
@@ -95,7 +95,7 @@
     {
       "kind": "signal",
       "id": "rtc-9",
-      "ref": "100",
+      "ref": "10",
       "path": "tb_rtc.g_waves.rtc_view.rtc_load",
       "name": "rtc_load",
       "color": 4283417591,
@@ -105,7 +105,7 @@
     {
       "kind": "signal",
       "id": "rtc-10",
-      "ref": "101",
+      "ref": "17",
       "path": "tb_rtc.g_waves.rtc_view.rtc_set_nsec",
       "name": "rtc_set_nsec",
       "color": 4283417591,
@@ -115,7 +115,7 @@
     {
       "kind": "signal",
       "id": "rtc-11",
-      "ref": "102",
+      "ref": "19",
       "path": "tb_rtc.g_waves.rtc_view.rtc_set_sec_lo",
       "name": "rtc_set_sec_lo",
       "color": 4283417591,
@@ -125,7 +125,7 @@
     {
       "kind": "signal",
       "id": "rtc-12",
-      "ref": "103",
+      "ref": "18",
       "path": "tb_rtc.g_waves.rtc_view.rtc_set_sec_hi",
       "name": "rtc_set_sec_hi",
       "color": 4283417591,
