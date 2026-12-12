@@ -191,7 +191,7 @@ module tb_rtc #(
     );
     initial begin
       $dumpfile("tb_rtc.fst");
-      $dumpvars(0, rtc_view);
+      $dumpvars(0, tb_rtc.g_waves.rtc_view);  // full name: JanusHDL 0.36 misses the short one
     end
   end : g_waves
 

@@ -178,7 +178,7 @@ module soc_cpu
 
   // the bench's +APP: the program the native CPU runs
   initial begin
-    string app = "main";
+    static string app = "main";
     void'($value$plusargs("APP=%s", app));
     edusoc_cosim_app(app);
   end
