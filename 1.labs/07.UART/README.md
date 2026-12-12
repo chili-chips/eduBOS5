@@ -148,6 +148,12 @@ The bench, [`tb_lab_7.sv`](2.sim/tb_lab_7.sv), plays the PC. Its sender times ev
 
 **Waves.** `2.sim/tb_lab_7.wavecrux` opens in [WaveCrux](https://wavecrux.app) (File > Open) on the first byte of the hello line, `H` (0x48). The start bit pulls `uart_rx` low. `u_rx.sample` pulses in the middle of each bit, and `u_rx.shift` fills, the newest bit on top. After the stop bit, `rx_valid` writes the byte into the FIFO (`u_fifo.wp` steps), `tx_take` takes it at once, and `uart_tx` sends it back. The next byte, `e`, is already on its way in.
 
+The session also decodes both lines with WaveCrux's UART decoder (115200 8N1): the lane under the rows and the Transactions panel list the bytes.
+
+<div align="center">
+  <img alt="WaveCrux view of the first bytes, 20 to 210 µs: uart_rx with the start bit of H, u_rx.sample in the middle of each bit, u_rx.shift filling to 0x48, rx_valid, the FIFO pointers, tx_take, and uart_tx sending the echo. The UART decoder lane and the Transactions table list the bytes of each line, RX and TX; the two red rows are the bench's framing-error tests" width="100%" src="0.doc/tb_lab_7-wavecrux.png">
+</div>
+
 | Test | What must happen |
 |---|---|
 | hello | two lines at 115200 come back, byte for byte |

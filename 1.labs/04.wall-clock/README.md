@@ -133,6 +133,10 @@ It also checks that every pixel outside the clock is black, every write lands in
 
 **Waves.** `2.sim/tb_clock.wavecrux` opens in [WaveCrux](https://wavecrux.app) (File > Open) on the new second of the noon run, 12:34:56. The reader (`u_reader.state`) holds the new `sec_q`, 45296. `conv_start` starts sec_to_hms: in about 3.6 µs `u_conv.hms` fills with the digits 12 34 56 (read it in hex). `send` flips `req_a`; on the pixel clock `req_b` passes its flops, `new_b` pulses and `hms_b` takes the digits.
 
+<div align="center">
+  <img alt="WaveCrux view of the new second of the noon run: sec_q goes from 45295 to 45296, conv_start pulses, step counts 0 to 6, hms becomes 123456 and conv_done rises; then send, req_a and req_b, new_b and hms_b carry the new time to the screen" width="100%" src="0.doc/tb_clock-wavecrux.png">
+</div>
+
 Board (Gowin EDA 1.9.12, on a Windows path):
 
 ```sh

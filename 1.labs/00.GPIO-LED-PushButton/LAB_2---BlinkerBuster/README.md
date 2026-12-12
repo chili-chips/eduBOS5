@@ -67,7 +67,9 @@ JHDL=1 bash 2.sim/run-sim.sh     # also the bench in JanusHDL
 
 **WaveCrux:** open `2.sim/tb_lab_2.wavecrux` (*File > Open*) after a `WAVES=1` run: the clock enable (`CLK_FROM_CNT = 0`): the counter, the one-clock `step` at each rise of its top bit, and the LEDs.
 
-<!-- wave snapshot: 0.doc/tb_lab_2-wavecrux.png -->
+<div align="center">
+  <img alt="WaveCrux view of the bench, 0 to 12 µs: clk_27; a short press of rst_btn (S1) and the reset srst; cnt counting; a step pulse every 16 clocks; leds move one step on each pulse, and from about 3.5 µs, while mode_btn (S2) is held, they fill as a thermometer; led_n is leds inverted" width="100%" src="0.doc/tb_lab_2-wavecrux.png">
+</div>
 
 The bench, [`tb_lab_2.sv`](2.sim/tb_lab_2.sv), is lab 1's: the same steps, 16 clocks apart (`CNT_WIDTH = 4`). `run-sim.sh` runs it with `CLK_FROM_CNT` = 1, then 0. Both pass: a simulator has no wires and no skew. The difference shows only in the chip.
 

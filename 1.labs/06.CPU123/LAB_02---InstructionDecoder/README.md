@@ -90,7 +90,9 @@ The bench, [`tb_cpu123_lab2.sv`](2.sim/tb_cpu123_lab2.sv), runs the ROM 3 times.
 
 **WaveCrux:** open `2.sim/tb_cpu123_lab2.wavecrux` (*File > Open*) after a `WAVES=1` run. Its RISC-V decoder (*View > Toggle Transactions Panel*) lists each instruction in assembly.
 
-<!-- wave snapshot: 0.doc/tb_cpu123_lab2-wavecrux.png -->
+<div align="center">
+  <img alt="WaveCrux view of the bench, 2.0 to 3.0 µs, one instruction per step from about 2.05 µs. The rows show the lab's signals; the RISC-V decoder lane and the Transactions table below list each instruction with its PC in assembly: nop, add x1,x0,x0, addi x1,x1,1, lw x2,0(x1), sw x2,0(x1), ebreak. The first row is red: the instruction before the first step is not a valid one" width="100%" src="0.doc/tb_cpu123_lab2-wavecrux.png">
+</div>
 
 Board (Gowin EDA 1.9.12, on a Windows path):
 

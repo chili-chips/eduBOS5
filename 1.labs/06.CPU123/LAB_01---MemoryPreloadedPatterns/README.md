@@ -93,7 +93,9 @@ Gowin does not publish the models of its IP, so the bench uses its own: [`bfm/Go
 
 **WaveCrux:** open `2.sim/tb_cpu123_lab1.wavecrux` (*File > Open*) after a `WAVES=1` run: the three clocks, the counter, the ROM and the LEDs.
 
-<!-- wave snapshot: 0.doc/tb_cpu123_lab1-wavecrux.png -->
+<div align="center">
+  <img alt="WaveCrux view of the whole 20 ms bench: the clocks, the reset at the start and again at about 16 ms, the counter cnt, rom_addr stepping through the ROM, the pattern read from it, and led_n showing it" width="100%" src="0.doc/tb_cpu123_lab1-wavecrux.png">
+</div>
 
 Board (Gowin EDA 1.9.12, on a Windows path):
 

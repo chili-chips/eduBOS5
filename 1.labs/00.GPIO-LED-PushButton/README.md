@@ -85,6 +85,10 @@ The bench (`2.sim/tb_lab_3.sv`) drives the chip's pins only. It presses S1 and S
 
 **Waves.** Open `2.sim/tb_lab_3.wavecrux` in [WaveCrux](https://wavecrux.app) (File > Open). It shows one press of S1. The pin `u_s1.btn` bounces; `btn_sync` copies the bounces; `btn_clean` waits for a quiet tick and rises once. Then one `next_pattern` pulse, and `leds` jump to the next pattern. Zoom into the bounces: they last less than a microsecond.
 
+<div align="center">
+  <img alt="WaveCrux view of one press of S1, 221 to 235 µs: u_s1.btn bounces, btn_sync copies the bounces, btn_clean rises once; one next_pattern pulse moves the pattern from 0 to 1; tick pulses, and leds change from 010000 to 111110 at the next step" width="100%" src="LAB_3---PatternsAndButtons/0.doc/tb_lab_3-wavecrux.png">
+</div>
+
 Board (Gowin EDA 1.9.12, on a Windows path):
 
 ```sh

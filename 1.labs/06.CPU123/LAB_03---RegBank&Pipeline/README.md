@@ -89,7 +89,9 @@ The bench, [`tb_cpu123_lab3.sv`](2.sim/tb_cpu123_lab3.sv), runs the ROM 3 times.
 
 **WaveCrux:** open `2.sim/tb_cpu123_lab3.wavecrux` (*File > Open*) after a `WAVES=1` run; its RISC-V decoder lists the executed instructions.
 
-<!-- wave snapshot: 0.doc/tb_cpu123_lab3-wavecrux.png -->
+<div align="center">
+  <img alt="WaveCrux view of the bench, 2.0 to 3.0 µs, one instruction per step from about 2.05 µs. The rows show the lab's signals; the RISC-V decoder lane and the Transactions table below list each instruction with its PC in assembly: add, addi ra,ra,1, lw sp,0(ra), sw sp,0(ra)" width="100%" src="0.doc/tb_cpu123_lab3-wavecrux.png">
+</div>
 
 Board (Gowin EDA 1.9.12, on a Windows path):
 

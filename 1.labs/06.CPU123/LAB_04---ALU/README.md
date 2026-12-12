@@ -105,7 +105,9 @@ rs2 shows a random value for an `addi`: its bits 24 to 20 are part of the immedi
 
 **WaveCrux:** open `2.sim/tb_cpu123_lab4.wavecrux` (*File > Open*) after a `WAVES=1` run; its RISC-V decoder lists the executed instructions.
 
-<!-- wave snapshot: 0.doc/tb_cpu123_lab4-wavecrux.png -->
+<div align="center">
+  <img alt="WaveCrux view of the bench, 2.0 to 3.0 µs, one instruction per step from about 2.05 µs. The rows show the lab's signals; the RISC-V decoder lane and the Transactions table below list each instruction with its PC in assembly: li ra,1, mv sp,ra, then the ALU operations down to sub, sll and xori" width="100%" src="0.doc/tb_cpu123_lab4-wavecrux.png">
+</div>
 
 Board (Gowin EDA 1.9.12, on a Windows path):
 

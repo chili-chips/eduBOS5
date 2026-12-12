@@ -63,7 +63,9 @@ The bench, [`tb_lab_0.sv`](2.sim/tb_lab_0.sv), drives the chip's pins only, like
 
 Open WaveCrux, then *File > Open* `2.sim/tb_lab_0.wavecrux` (through the `\\wsl.localhost` path). It shows the clock, S1, S2, the reset, the counter, the step and the LEDs. Zoom until you see `cnt` count to 15 and `leds` change one clock later.
 
-<!-- wave snapshot: 0.doc/tb_lab_0-wavecrux.png -->
+<div align="center">
+  <img alt="WaveCrux view of the bench, 0 to 12 µs: clk_27; a short press of rst_btn (S1) and the reset srst; cnt counting; a strobe pulse every 16 clocks; leds move one step on each pulse, and from about 3.5 µs, while mode_btn (S2) is held, they fill as a thermometer; led_n is leds inverted" width="100%" src="0.doc/tb_lab_0-wavecrux.png">
+</div>
 
 ## Step 3: build (Windows)
 

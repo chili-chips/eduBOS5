@@ -84,7 +84,9 @@ JHDL=1 bash 2.sim/run-sim.sh     # also the bench in JanusHDL
 
 **WaveCrux:** open `2.sim/tb_lab_1.wavecrux` (*File > Open*) after a `WAVES=1` run: the clock, S1, S2, the reset, the counter, the strobe and the LEDs: toggles first, then the thermometer while S2 is held.
 
-<!-- wave snapshot: 0.doc/tb_lab_1-wavecrux.png -->
+<div align="center">
+  <img alt="WaveCrux view of the bench, 0 to 12 µs: clk_27; a short press of rst_btn (S1) and the reset srst; cnt counting; a strobe pulse every 16 clocks; leds move one step on each pulse, and from about 3.5 µs, while mode_btn (S2) is held, they fill as a thermometer; led_n is leds inverted" width="100%" src="0.doc/tb_lab_1-wavecrux.png">
+</div>
 
 The bench, [`tb_lab_1.sv`](2.sim/tb_lab_1.sv), is SystemVerilog too. It makes the 27 MHz clock (`forever #18.518ns clk_27 = ~clk_27`), presses S1 and S2 like a finger, and checks every LED step: its value, and that it comes 16 clocks after the one before (`CNT_BITS = 4`). It ends with `PASS`, or names the errors and exits 1.
 

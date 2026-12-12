@@ -95,7 +95,9 @@ The bench, [`tb_cpu123_lab5.sv`](2.sim/tb_cpu123_lab5.sv), checks 200 instructio
 
 **WaveCrux:** open `2.sim/tb_cpu123_lab5.wavecrux` (*File > Open*) after a `WAVES=1` run; its RISC-V decoder lists the executed instructions, jumps included.
 
-<!-- wave snapshot: 0.doc/tb_cpu123_lab5-wavecrux.png -->
+<div align="center">
+  <img alt="WaveCrux view of the bench, 2.0 to 3.0 µs, one instruction per step from about 2.05 µs. The rows show the lab's signals; the RISC-V decoder lane and the Transactions table below list each instruction with its PC in assembly: li ra,1, li sp,1, jal gp,12, addi t2,gp,-2, jalr tp,2(t2), li t0,1, beq ra,sp,12; takebranch and next_pc show each jump" width="100%" src="0.doc/tb_cpu123_lab5-wavecrux.png">
+</div>
 
 Board (Gowin EDA 1.9.12, on a Windows path):
 
