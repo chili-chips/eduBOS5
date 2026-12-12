@@ -1,5 +1,11 @@
 #!/bin/bash
-# Regression tests for run-lint.sh. Run from any directory:
+# SPDX-FileCopyrightText: 2026 Chili.CHIPS
+#
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# Regression tests for run-lint.sh (and one for run-leq.sh): each case runs it
+# with a fake tool or a broken setup and checks that it fails, not passes.
+# The lint workflow runs them. Run from any directory:
 #   bash 6.build/hw_build.lint/tests/run-tests.sh
 # Requires bash, awk, grep, flock, stat, readlink and python3 (run-lint uses them).
 set -u
@@ -25,7 +31,7 @@ F="$BASE/fixtures"
 mkdir -p "$F"
 cat > "$F/verible-style" <<'EOF'
 #!/bin/bash
-printf '%s\n' "1.hw/top.sv:10:3-8: A fixture style finding [Style: test] [line-length]"
+printf '%s\n' "2.rtl/2.eduBOS5/edubos5.sv:10:3-8: A fixture style finding [Style: test] [line-length]"
 exit 1
 EOF
 cat > "$F/verible-ok" <<'EOF'
@@ -39,13 +45,13 @@ exit 0
 EOF
 cat > "$F/verible-rc2" <<'EOF'
 #!/bin/bash
-printf '%s\n' "1.hw/top.sv:10:3-8: A fixture style finding [Style: test] [line-length]"
+printf '%s\n' "2.rtl/2.eduBOS5/edubos5.sv:10:3-8: A fixture style finding [Style: test] [line-length]"
 exit 2
 EOF
 cat > "$F/verible-slow" <<'EOF'
 #!/bin/bash
 sleep 2
-printf '%s\n' "1.hw/top.sv:10:3-8: A fixture style finding [Style: test] [line-length]"
+printf '%s\n' "2.rtl/2.eduBOS5/edubos5.sv:10:3-8: A fixture style finding [Style: test] [line-length]"
 exit 1
 EOF
 cat > "$F/vl-exit3" <<'EOF'
@@ -58,9 +64,8 @@ chmod +x "$F"/*
 mkdir -p "$BASE/bin"
 cat > "$BASE/bin/awk" <<EOF
 #!/bin/bash
-case "\$*" in
-  *'seen[\$0]'*) exit 1 ;;
-esac
+# fails found()'s dedup only (awk '!seen[\$0]++'), not the file-list awk
+[ "\$*" = '!seen[\$0]++' ] && exit 1
 exec "$REAL_AWK" "\$@"
 EOF
 chmod +x "$BASE/bin/awk"
@@ -195,10 +200,15 @@ if command -v yosys-config >/dev/null 2>&1 && command -v yosys >/dev/null 2>&1; 
   run_case D3-exit3 1 "$W" env VERILATOR="$F/vl-exit3" bash "$LINT" verilator
   expect_log D3-exit3 'FAILED.*exit 3'
 
-  G="$BASE/leq/g"; H="$BASE/leq/h"; rm -rf "$G" "$H"; mkdir -p "$G" "$H" "$BASE/tmp"
-  printf '${HW_SRC}/top.sv\n' > "$G/top.filelist"; cp "$G/top.filelist" "$H/top.filelist"
-  printf 'module top (input logic a);\nendmodule\n' > "$G/top.sv"; cp "$G/top.sv" "$H/top.sv"
-  ( cd "$REPO" && TMPDIR="$BASE/tmp" bash "$HERE/../run-leq.sh" "$G" "$H" ) > "$BASE/D7-empty-leq.log" 2>&1
+  # an eduBOS5 with no logic: nothing to compare must fail, not pass
+  G="$BASE/leq/g/2.rtl"; H="$BASE/leq/h/2.rtl"; rm -rf "$BASE/leq"
+  mkdir -p "$G/2.eduBOS5" "$BASE/tmp"
+  printf 'package edubos5_pkg;\nendpackage\n' > "$G/2.eduBOS5/edubos5_pkg.sv"
+  printf 'module edubos5_rf;\nendmodule\n' > "$G/2.eduBOS5/edubos5_rf.sv"
+  printf 'module edubos5_alu;\nendmodule\n' > "$G/2.eduBOS5/edubos5_alu.sv"
+  printf 'module edubos5 (input logic a);\nendmodule\n' > "$G/2.eduBOS5/edubos5.sv"
+  mkdir -p "$BASE/leq/h"; cp -r "$G" "$H"
+  ( cd "$REPO" && TMPDIR="$BASE/tmp" LEQ_TOPS=edubos5 bash "$HERE/../run-leq.sh" "$G" "$H" ) > "$BASE/D7-empty-leq.log" 2>&1
   if [ $? -eq 1 ]; then pass "D7-empty-leq"; else fail "D7-empty-leq" "expected exit 1"; fi
   expect_log D7-empty-leq 'No .equiv cells found|LEQ: FAILED'
 else

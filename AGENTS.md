@@ -35,7 +35,7 @@ Every push and Pull Request runs ([`.github/workflows`](.github/workflows)):
 
 | Workflow | What it checks |
 |---|---|
-| `lint` | `run-lint.sh`: tags, Verilator, Yosys, reset, RAM, IOB, checkrtl (clock and reset crossings, clocks against the SDC; its model tests first), slang; each eduBOS5 configuration and `eduSOC_top` |
+| `lint` | `run-lint.sh`: tags, Verilator, Yosys, reset, RAM, IOB, checkrtl (clock and reset crossings, clocks against the SDC; its model tests first), slang; each eduBOS5 configuration, `eduSOC_top` and the lab tops (not CPU123 labs 6 to 10); first its own self-tests (`tests/run-tests.sh`) |
 | `Verible` | `run-format.sh --check` and Verible lint |
 | `LintCrux` | LintCrux on eduBOS5 and each lab top; a new finding fails the job and goes to code scanning |
 | `sim` | the benches `power-up`, `muldiv`, `halt`, `soc`, and the lab benches: GPIO labs 0 to 3, HDMI, fake frame buffer, wall clock, UART, CPU123 labs 1 to 5 |
