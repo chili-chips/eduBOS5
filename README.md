@@ -164,7 +164,7 @@ The tools setup and the first blinkers (labs 0 to 2) are now part of [0. GPIO-LE
 | [7](1.labs/06.CPU123/LAB_07---SOC&Memory) | SoC and memory. Legacy (9K): `2.sim/run-sim.sh` builds and runs, no checks |
 | [8](1.labs/06.CPU123/LAB_08---LOAD&STOREunaligned) | loads and stores, unaligned. Legacy (9K): `2.sim/run-sim.sh` builds and runs, no checks |
 | [9](1.labs/06.CPU123/LAB_09---SizeOptimization&Compiling) | size optimization, compiling C. Legacy (9K): `2.sim/run-sim.sh` builds and runs, no checks; `compiler_script.sh` builds the C |
-| [10](1.labs/06.CPU123/LAB_10---Verification) | verification with riscv-tests. Legacy (9K): `make -C 4.build tests`, then `make -C 3.sim tests` runs them (about an hour): 38 of 39 OK; `ma_data` fails, as this CPU does not do misaligned accesses |
+| [10](1.labs/06.CPU123/LAB_10---Verification) | verification with riscv-tests. Legacy (9K): `make -C 4.build tests`, then `make -C 3.sim tests` runs them (about 8 minutes): 38 of 39 OK; `ma_data` fails, as this CPU does not do misaligned accesses. `make -C 3.sim lint` needs the INIT files that `make tests` writes |
 | [11](1.labs/06.CPU123/LAB_11---ISS/README.md) | planned: the ISS: the CPU as a C program, a golden reference for the RTL |
 | [12](1.labs/06.CPU123/LAB_12---VProc/README.md) | planned: VProc: C code driving the RTL's bus; with the ISS, firmware against real peripherals |
 | [13](1.labs/06.CPU123/LAB_13---CSRs&Traps/README.md) | planned: CSRs and traps (Zicsr, `mtvec`, `mepc`, `mcause`, `mret`; `ecall` as a trap) |
