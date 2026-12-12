@@ -10,7 +10,9 @@
 # and at SEEDS random seeds; the eduSOC bench once with VProc as the CPU
 # (native, ISS), the screen to PNG files and the melody to a .wav file,
 # TetriSaraj (a short game, LCD and HDMI),
-# and with FCAPZ=1 (the debugger at the JTAG pins);
+# and with FCAPZ=1 (the debugger at the JTAG pins); the lab benches, as CI
+# runs them (GPIO labs 0 to 3, HDMI, fake frame buffer, wall clock, UART,
+# CPU123 labs 1 to 5);
 # the multicycle proofs (3-stage, also with
 # RF_SYNC_READ; the 2-stage must fail); riscv-formal with legal code on both
 # pipelines, RV32I and RV32IM (needs RISCV_FORMAL, a riscv-formal clone:
@@ -68,6 +70,16 @@ run soc-video          env APPS=video PNG=2 bash 2.soc-rtl/run-soc.sh
 run soc-sound          env APPS=melody WAV=1 MELODY_MS=700 bash 2.soc-rtl/run-soc.sh
 run soc-tetris         env APPS=tetris PNG=2 bash 2.soc-rtl/run-soc.sh
 run soc-fcapz          env APPS=fcapz bash 2.soc-rtl/run-soc.sh
+
+for s in $R/1.labs/00.GPIO-LED-PushButton/LAB_[0-3]---*/2.sim/run-sim.sh \
+         $R/1.labs/06.CPU123/LAB_0[1-5]---*/2.sim/run-sim.sh; do
+  l=${s%/2.sim/run-sim.sh}
+  l=${l##*/LAB_}; run "lab.$(basename "${s%%/LAB_*}" | cut -d. -f2 | cut -d- -f1).${l%%---*}" bash "$s"
+done
+run lab.hdmi          bash $R/1.labs/02.HDMI123/run-all.sh
+run lab.ffb           bash $R/1.labs/03.fake-frame-buffer/2.sim/run-sim.sh
+run lab.clock         bash $R/1.labs/04.wall-clock/2.sim/run-sim.sh
+run lab.uart          bash $R/1.labs/07.UART/2.sim/run-sim.sh
 
 run mcp.3stg          bash $R/3.formal/run-mcp-formal.sh source 1
 run mcp.3stg-rfsync   env RF_SYNC=1 bash $R/3.formal/run-mcp-formal.sh source 1
