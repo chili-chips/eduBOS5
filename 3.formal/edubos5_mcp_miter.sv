@@ -42,8 +42,8 @@ module edubos5_mcp_miter
     end
   end
 
-  // the openPCIE SOC's data bus (soc_top.sv): ready reaches the core
-  // only in the cycle after a read that was still waiting
+  // the data bus of openPCIE's SOC (its soc_top.sv): ready reaches the
+  // core only in the cycle after a read that was still waiting
   logic load_wait = 1'b0;
   always_ff @(posedge clk) begin
     load_wait <= dmem_vld_a && dmem_we_a == NOWR && !dmem_rdy;

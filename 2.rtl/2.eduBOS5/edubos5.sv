@@ -3,7 +3,8 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 //==========================================================================
-// LOAD and STORE instructions
+// eduBOS5: a small RV32I / RV32IM RISC-V core, Harvard, 2- or 3-stage
+// (EN_WAIT4REGS). Parameters and options: README.md in this folder
 //==========================================================================
 
 module edubos5
@@ -64,7 +65,7 @@ module edubos5
     output logic      [31:0] rvfi_mem_wdata,
 `endif
 
-    //Intruction Memory access
+    //Instruction Memory access
     output cpu_pc_t          imem_addr,
     input  cpu_data_t        imem_rdat,
     input  logic             imem_rdy,        // IMEM answers in one cycle: not used
@@ -284,7 +285,7 @@ module edubos5
     };  //[0]
   end : _immediates
 
-  // flopping the immediates, solving timing by being inputs to combo strucutres
+  // flopping the immediates, solving timing by being inputs to combo structures
   funct3_brnch_t funct3_brnch;
   funct3_load_t  funct3_imm;
   logic          funct7_alu;
@@ -1243,7 +1244,7 @@ module edubos5
 `endif
 
 `ifdef EDUBOS5_MCP_FORMAL
-  // The same properties for a static proof (formal/run-mcp-formal.sh):
+  // The same properties for a static proof (3.formal/run-mcp-formal.sh):
   // open-source formal front ends take only immediate assertions, and Yosys
   // read_slang only $past, not $changed / $stable.
   logic fv_on;  // checked from the clock after reset on

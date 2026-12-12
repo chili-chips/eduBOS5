@@ -174,7 +174,7 @@ package edubos5_pkg;
     opcode_t opcode;  //[6:0]
   } instr_t;
 
-  //neccessary for the ALU shifts
+  //necessary for the ALU shifts
   function automatic logic [31:0] flip32(input logic [31:0] x);
     logic [31:0] y;
     for (int i = 0; i < 32; i++) begin

@@ -70,8 +70,8 @@ module tb_muldiv;
 
   logic [31:0] mem[MEM_WORDS];
 
-  // IMEM: synchronous read. DMEM: ready the clock after a request, as the SOC
-  // RAM; dmem_rdy only answers a pending read (soc_top.sv, load_wait). always,
+  // IMEM: synchronous read. DMEM: ready the clock after a request, as
+  // eduSOC's soc_ram.sv; dmem_rdy only answers a pending read (load_wait). always,
   // not always_ff: the initial block below loads mem too (IEEE 1800-2023
   // 9.2.2.4: what an always_ff writes, no other process does)
   logic ram_ready, load_wait, store_ok;

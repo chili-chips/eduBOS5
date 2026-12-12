@@ -3,7 +3,8 @@
 # SPDX-License-Identifier: BSD-3-Clause
 #
 # eduBOS5 3-stage pipeline (EN_WAIT4REGS=1) only: multicycle paths, Vivado.
-# Derived from the RTL, for the openPCIE SOC hierarchy (soc_top.sv).
+# Derived from the RTL, for openPCIE's Vivado build: the hierarchy of its
+# soc_top.sv (u_soc/ram_reg*, u_soc/cpu/u_rf). Not used by eduSOC (Gowin).
 #
 # In FETCH_INSTR the core drives pc + 1 to the instruction port; after a jump
 # or taken branch, FETCH_TARGET fetches again from pc. The fetched word, and the
@@ -20,7 +21,7 @@
 # cycle (a -from -to, which overrides the -from).
 #
 # Proof: assertions in edubos5.sv, for simulation (`define EDUBOS5_MCP_CHECK)
-# and formal (`define EDUBOS5_MCP_FORMAL, formal/run-mcp-formal.sh): both
+# and formal (`define EDUBOS5_MCP_FORMAL, 3.formal/run-mcp-formal.sh): both
 # sources change only on the edge that ends a fetch state and hold 2 clocks
 # from the edge into WAIT4REGS, and no register they feed loads at the 1st
 # edge after it (go2exec).

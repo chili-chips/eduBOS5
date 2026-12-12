@@ -3,8 +3,8 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 //==========================================================================
-// main() of the Verilator benches here: Verilator's own
-// (--binary), with the assertions off at the start. Registers may start at
+// main() of the Verilator benches here, in place of the one --binary
+// makes: the same, with the assertions off at the start. Registers may start at
 // random values (+verilator+rand+reset+2), and a `unique if' on a flop with
 // no reset would fire before the reset acts; $assertoff does not stop it
 // (Verilator 5.055). Each bench turns them on ($asserton) after its reset.

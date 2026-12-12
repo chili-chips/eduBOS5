@@ -30,8 +30,8 @@ module edubos5_rf
   // rf[0] is x0 and never written. FPGA: it reads 0 because the RAM starts at
   // 0, its INIT value. ASIC: no power-up value, so a read mux forces it.
   //
-  // A plain always, not always_ff, by design (the SOC's RAM rule, as for its
-  // ram in soc_top.sv): IEEE 1800-2017 9.2.2.4 forbids any other
+  // A plain always, not always_ff, by design (the RAM rule, as in eduSOC's
+  // imem.sv): IEEE 1800-2017 9.2.2.4 forbids any other
   // process to write a variable that an always_ff writes, and the initial
   // block that sets rf to 0 (the RAM's INIT) is such a process. Plain always
   // is the legal form, and the one in the Vivado and Yosys RAM templates, so
