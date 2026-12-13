@@ -23,7 +23,7 @@ eduBOS5, a RISC-V CPU (RV32I, optional M and Zicntr), and eduSOC around it. Layo
 ## Workflow
 
 - **The maintainer** (`@chili-chips`) works on `main` directly: no branch for a small change; a branch and a Pull Request only for big work that needs review, deleted once merged. Contributors fork, branch and open a Pull Request ([CONTRIBUTING.md](CONTRIBUTING.md)); the code owner reviews every one.
-- **Agents commit locally and never push:** the maintainer pushes. Commit only your own files (`git status` first: other agents may work in the same tree). End the message with the Co-Authored-By line the session gives.
+- **Agents commit locally and never push:** the maintainer pushes. Commit only your own files (`git status` first: other agents may work in the same tree). No footer: no Co-Authored-By line and no AI wording in commits, PRs or posts.
 - **The gate** is in the Rules below. A change to data only (a song table, a text) gets a host check, not an RTL simulation of the whole game.
 - **Long jobs** run in the background with a time limit; no loops that poll a log for a marker.
 - **Helpers you write** for a check (a renderer, a converter) are committed as tools, built from the real source, with a usage line in a README.
