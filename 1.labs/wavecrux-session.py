@@ -12,7 +12,8 @@ to the session file; open the session in WaveCrux (File > Open).
 
 usage: python3 1.labs/wavecrux-session.py VIEW FST SESSION
 
-VIEW is one of the views below (rtc, gpio3, hdmi, hdmi-game, ffb, clock, uart, fcapz).
+VIEW is one of the views below (rtc, gpio3, hdmi, hdmi-game, ffb, ffb-fsm, clock, uart,
+fcapz).
 WaveCrux's decoders come with it: the uart view decodes both serial lines
 (UART decoder, 115200 8N1).
 A row whose signal is not in the FST is left out (the HDMI game labs grow
@@ -81,14 +82,22 @@ VIEWS = {
         ('wing_phase', DEC, STEP3), ('led_n', BIN, PIN_OUT),
         ('u_hdmi.blank', BIN, STATE), ('u_hdmi.hsync', BIN, STATE),
         ('u_hdmi.vsync', BIN, STATE)]),
-    # the first two tiles of a line: x, the map read, the character set
-    # read, the pixel, two clocks later
+    # lab 3: the end of a line and the start of the next: x, the tile
+    # counters 2 pixels ahead, the map's answer (id), the character set's
+    # (rgb), the pixel, two clocks later
     'ffb': ('tb_ffb', [
         ('clk', BIN, CLK), ('x', DEC, COUNT), ('y', DEC, COUNT),
-        ('dut.col', DEC, STEP1), ('dut.px', DEC, STEP1),
-        ('dut.map_a_addr', HEX, STEP1), ('dut.map_a_rdata', DEC, STEP1),
-        ('dut.cs_a_addr', HEX, STEP2), ('dut.cs_a_rdata', HEX, STEP2),
-        ('dut.vis_qq', BIN, STEP3), ('pix', HEX, PIN_OUT)]),
+        ('dut.px', DEC, STEP1), ('dut.col', DEC, STEP1), ('dut.py', DEC, STEP1),
+        ('dut.row', DEC, STEP1), ('dut.id', DEC, STEP2), ('dut.px_q', DEC, STEP2),
+        ('dut.py_q', DEC, STEP2), ('dut.rgb', HEX, STEP3), ('dut.vis_qq', BIN, STEP3),
+        ('pix', HEX, PIN_OUT)]),
+    # lab 3, line_fsm: a step of the line in a blanking, the erase writes,
+    # then the draw writes one row down
+    'ffb-fsm': ('tb_ffb', [
+        ('clk', BIN, CLK), ('vblank', BIN, STATE), ('u_fsm.state', DEC, STATE),
+        ('u_fsm.frames', DEC, COUNT), ('u_fsm.c_col', DEC, STEP1), ('line_row', DEC, STEP1),
+        ('u_fsm.first', DEC, STEP1), ('fsm_req', BIN, STEP2), ('fsm_addr', HEX, STEP2),
+        ('fsm_wdata', HEX, STEP2)]),
     # the new second: the reader sees it, sec_to_hms divides it into
     # digits, hms_sync carries them to the pixel clock
     'clock': ('tb_clock', [
@@ -182,8 +191,15 @@ def window(view, fst, refs, scope, sec):
                                       (s('u_hdmi.vsync'), 'V sync')])
         return f - 5 * us, v + 5 * us
     if view == 'ffb':
+        # the first checked frame starts at x, y = 0, 0; from x 1352 of line 1
+        # (1280 x 720 RB2: 1360 clocks of 10 ns a line in the bench)
         c, = edges(fst, refs, '1', [(s('checking'), 'checked frame (checking)')])
-        return c, c + 0.72 * us
+        return c + 27.12 * us, c + 27.62 * us
+    if view == 'ffb-fsm':
+        # the blanking after the first checked frame: vblank rises
+        c, = edges(fst, refs, '1', [(s('checking'), 'checked frame (checking)')])
+        v, = edges(fst, refs, '1', [(s('vblank'), 'blanking (vblank)')], after=c)
+        return v - 0.05 * us, v + 0.9 * us
     if view == 'clock':
         # after the new second; a simulator that keeps $dumpoff (JanusHDL)
         # dumps from its read on, without the carry

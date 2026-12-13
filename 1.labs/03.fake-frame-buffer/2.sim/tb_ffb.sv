@@ -26,7 +26,9 @@
 //
 // DUMP_FRAME >= 0: that checked frame as frame.ppm (open it with an image
 // viewer; convert it with ImageMagick: convert frame.ppm frame.png).
-// WAVES=1: tb_ffb.fst of the first 3 lines of the first checked frame.
+// WAVES=1: tb_ffb.fst of three windows: the first blanking (the FSM paints,
+// clears, draws), the first 3 lines of the first checked frame (the pixel
+// pipeline), the first 2 lines of its blanking (the line one row down).
 //==========================================================================
 
 module tb_ffb
@@ -432,9 +434,17 @@ module tb_ffb
       $dumpfile("tb_ffb.fst");
       $dumpvars(0, tb_ffb);
       $dumpoff;
-      wait (checking);
+      wait (vblank == 1'b1);  // 1. the first blanking: paint, clear, draw
+      $dumpon;
+      wait (vblank == 1'b0);
+      $dumpoff;
+      wait (checking);  // 2. the first checked frame: its first 3 lines
       $dumpon;
       wait (y == 3);
+      $dumpoff;
+      wait (vblank == 1'b1);  // 3. its blanking: the line one row down
+      $dumpon;
+      repeat (2 * HT) @(posedge clk);
       $dumpoff;
     end
   end

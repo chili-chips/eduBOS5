@@ -18,9 +18,12 @@
 #                    the screen once); FFB_STEP its frames per step, default 1
 #       DUMP_FRAME   the frame for frame.ppm, default 2; -1: none
 #       WAVES        1: also tb_ffb.fst (and tb_hdmi.fst), from the first
-#                    simulator of SIMS, and the WaveCrux
-#                    session 2.sim/tb_ffb.wavecrux (1.labs/wavecrux-session.py;
-#                    fst2vcd, fstminer on PATH)
+#                    simulator of SIMS, and the WaveCrux sessions
+#                    2.sim/tb_ffb.wavecrux (the pixel pipeline) and
+#                    2.sim/tb_ffb-fsm.wavecrux (line_fsm)
+#                    (1.labs/wavecrux-session.py; fst2vcd, fstminer on PATH)
+#       PICS         1 (with WAVES=1): then draw the wave pictures of 0.doc
+#                    from this run (draw-waves.py; Python 3 with matplotlib)
 #       JHDL         default jhdl (0.31 or later)
 #       VERILATOR    default verilator (also the lint)
 # Output in 2.sim/output; exit 0 only when all pass.
@@ -37,12 +40,13 @@ FFB_FRAMES=${FFB_FRAMES:-34}
 FFB_STEP=${FFB_STEP:-1}
 DUMP_FRAME=${DUMP_FRAME:-2}
 WAVES=${WAVES:-0}
+PICS=${PICS:-0}
 has() { case " $SIMS " in *" $1 "*) ;; *) return 1 ;; esac; }
 has janushdl || has verilator || { echo "SIMS: janushdl, verilator or both"; exit 1; }
 export SIMS JHDL VERILATOR
 
 # 1. lint and the HDMI bench (it makes output/ afresh)
-MODES=1 bash "$HDMI/sim/run-hdmi-sim.sh" .. 1.gowin/src/top.sv \
+MODES=1 PICS=0 bash "$HDMI/sim/run-hdmi-sim.sh" .. 1.gowin/src/top.sv \
   ../../03.fake-frame-buffer/0.ffb-core/ffb_pkg.sv \
   ../../03.fake-frame-buffer/0.ffb-core/fake_frame_buffer.sv \
   ../../03.fake-frame-buffer/1.gowin/src/line_fsm.sv
@@ -78,6 +82,11 @@ fi
 if [ "$WAVES" = 1 ] && [ $rc = 0 ]; then
   python3 "$LAB/../wavecrux-session.py" ffb tb_ffb.fst "$SIM/tb_ffb.wavecrux" ||
     echo "no WaveCrux session (see above)"
+  python3 "$LAB/../wavecrux-session.py" ffb-fsm tb_ffb.fst "$SIM/tb_ffb-fsm.wavecrux" ||
+    echo "no WaveCrux session (see above)"
+  if [ "$PICS" = 1 ]; then
+    python3 "$SIM/draw-waves.py" tb_ffb.fst "$LAB/0.doc" || rc=1
+  fi
 fi
 
 [ $rc = 0 ] && echo "ALL PASS" || echo "FAILED"

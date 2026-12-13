@@ -35,16 +35,6 @@
     {
       "kind": "signal",
       "id": "ffb-3",
-      "ref": "42",
-      "path": "tb_ffb.dut.col",
-      "name": "dut.col",
-      "color": 4294961979,
-      "format": "unsignedDecimal",
-      "height": 30.0
-    },
-    {
-      "kind": "signal",
-      "id": "ffb-4",
       "ref": "55",
       "path": "tb_ffb.dut.px",
       "name": "dut.px",
@@ -54,20 +44,30 @@
     },
     {
       "kind": "signal",
-      "id": "ffb-5",
-      "ref": "50",
-      "path": "tb_ffb.dut.map_a_addr",
-      "name": "dut.map_a_addr",
+      "id": "ffb-4",
+      "ref": "42",
+      "path": "tb_ffb.dut.col",
+      "name": "dut.col",
       "color": 4294961979,
-      "format": "hexadecimal",
+      "format": "unsignedDecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "ffb-5",
+      "ref": "57",
+      "path": "tb_ffb.dut.py",
+      "name": "dut.py",
+      "color": 4294961979,
+      "format": "unsignedDecimal",
       "height": 30.0
     },
     {
       "kind": "signal",
       "id": "ffb-6",
-      "ref": "52",
-      "path": "tb_ffb.dut.map_a_rdata",
-      "name": "dut.map_a_rdata",
+      "ref": "65",
+      "path": "tb_ffb.dut.row",
+      "name": "dut.row",
       "color": 4294961979,
       "format": "unsignedDecimal",
       "height": 30.0
@@ -75,26 +75,46 @@
     {
       "kind": "signal",
       "id": "ffb-7",
-      "ref": "43",
-      "path": "tb_ffb.dut.cs_a_addr",
-      "name": "dut.cs_a_addr",
+      "ref": "47",
+      "path": "tb_ffb.dut.id",
+      "name": "dut.id",
       "color": 4292886779,
-      "format": "hexadecimal",
+      "format": "unsignedDecimal",
       "height": 30.0
     },
     {
       "kind": "signal",
       "id": "ffb-8",
-      "ref": "45",
-      "path": "tb_ffb.dut.cs_a_rdata",
-      "name": "dut.cs_a_rdata",
+      "ref": "56",
+      "path": "tb_ffb.dut.px_q",
+      "name": "dut.px_q",
       "color": 4292886779,
-      "format": "hexadecimal",
+      "format": "unsignedDecimal",
       "height": 30.0
     },
     {
       "kind": "signal",
       "id": "ffb-9",
+      "ref": "58",
+      "path": "tb_ffb.dut.py_q",
+      "name": "dut.py_q",
+      "color": 4292886779,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "ffb-10",
+      "ref": "64",
+      "path": "tb_ffb.dut.rgb",
+      "name": "dut.rgb",
+      "color": 4280731354,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "ffb-11",
       "ref": "69",
       "path": "tb_ffb.dut.vis_qq",
       "name": "dut.vis_qq",
@@ -104,7 +124,7 @@
     },
     {
       "kind": "signal",
-      "id": "ffb-10",
+      "id": "ffb-12",
       "ref": "18",
       "path": "tb_ffb.pix",
       "name": "pix",
@@ -119,8 +139,8 @@
   },
   "markers": {},
   "view": {
-    "ticksPerPixel": 553.0,
-    "panOffsetTicks": 10077645000.0,
+    "ticksPerPixel": 384.0,
+    "panOffsetTicks": 10104765000.0,
     "scrollOffset": 0.0
   },
   "panels": {
