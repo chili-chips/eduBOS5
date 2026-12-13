@@ -100,3 +100,30 @@ path = ["4.sw/music/library/**"]
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Chili.CHIPS"
 SPDX-License-Identifier = "BSD-3-Clause"
+
+# Photos of retro sound hardware, from Wikimedia Commons, each under its
+# author's licence (0.doc/images/retro-photos/CREDITS.md)
+[[annotations]]
+path = ["0.doc/images/retro-photos/c64.jpg", "0.doc/images/retro-photos/sid.jpg", "0.doc/images/retro-photos/amiga.jpg", "0.doc/images/retro-photos/midicable.jpg"]
+precedence = "override"
+SPDX-FileCopyrightText = "Evan-Amos, mariom990, Sernot, Ktjdragon (Wikimedia Commons)"
+SPDX-License-Identifier = "LicenseRef-Public-Domain"
+
+[[annotations]]
+path = ["0.doc/images/retro-photos/adlib.jpg", "0.doc/images/retro-photos/ym3812.jpg", "0.doc/images/retro-photos/scc1.jpg"]
+precedence = "override"
+SPDX-FileCopyrightText = "Austriacus, phreakindee (Wikimedia Commons)"
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = "0.doc/images/retro-photos/paula.jpg"
+precedence = "override"
+SPDX-FileCopyrightText = "Blake Patterson (Wikimedia Commons)"
+SPDX-License-Identifier = "CC-BY-2.0"
+
+# The retro formats picture: our drawing with those photos in it
+[[annotations]]
+path = ["0.doc/images/retro-music-formats.png", "0.doc/images/retro-music-formats.drawio"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Chili.CHIPS", "Blake Patterson, Evan-Amos, mariom990, Sernot, Ktjdragon, Austriacus, phreakindee (Wikimedia Commons)"]
+SPDX-License-Identifier = "BSD-3-Clause AND CC-BY-2.0 AND CC0-1.0 AND LicenseRef-Public-Domain"
