@@ -377,9 +377,10 @@ We bring FPGAs, RISC-V and these labs to [Maker Faire Sarajevo](https://sarajevo
   <img width="33%" alt="The eduSOC block diagram on the main stage of Maker Faire Sarajevo" src="0.doc/images/MakerFaire-Sarajevo.4.jpg">
 </div>
 
-### fCAPZ on Gowin, open tools only
+### On LinkedIn
 
-[On LinkedIn](https://lnkd.in/p/gZCkcmWd): a Gowin FPGA from RTL to waveform without a single proprietary tool (Yosys, nextpnr, Apicula, fpgacapZero). fCAPZ is the on-chip debugger of [lab 5](1.labs/05.debug-bringup/README.md).
+- [fCAPZ on Gowin, open tools only](https://lnkd.in/p/gZCkcmWd): a Gowin FPGA from RTL to waveform without a single proprietary tool (Yosys, nextpnr, Apicula, fpgacapZero). fCAPZ is the on-chip debugger of [lab 5](1.labs/05.debug-bringup/README.md).
+- [A RISC-V CPU from scratch, debugged from a web browser](https://lnkd.in/p/guAPAAXT): a 32-bit RISC-V processor built from scratch, the path the [CPU123 labs](#cpu123) walk.
 
 ### ETFPGA Student Club
 
