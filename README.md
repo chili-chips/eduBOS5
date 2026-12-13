@@ -137,14 +137,9 @@ The labs, in order ([`1.labs`](1.labs)):
 
 **One soundtrack, richer lab by lab.** TetriSaraj plays three sevdalinkas, traditional love songs of Bosnia and Herzegovina, from Franjo Kuhač's 1878 collection. In [lab 8](1.labs/08.TetriSaraj-Bare/README.md#the-sound) they are as simple as sound gets: the CPU computes every sample, one square wave with a decaying pluck ([listen](1.labs/08.TetriSaraj-Bare/TetriSaraj-song-3-ja-posetah-sefteli-sokakom.wav)). Each sound lab after it plays the same three songs, with its new technique in hardware: oscillators and envelopes (15), filters (16), sums of sines (17), wave tables (18), FM (19), all together in the full game (21), and at last tunes and timbres learned by a small neural network (22). Play one song lab after lab and hear the sound grow.
 
-**How retro games stored their music.**
-
-| Format | Stores | Pros | Cons |
-|---|---|---|---|
-| Chip music (SID, NSF, SPC) | the game's own player code and note data | the smallest: 1 to 10 KB a song | tied to one chip; plays only on that chip or its emulator |
-| Register logs (VGM, IMF) | every write to the sound chip, timed | exact: the chip plays what the game played | tied to one chip (OPL, YM2612, ...); 10 to 100 KB |
-| Tracker modules (MOD, XM, IT) | note patterns and the instruments' recordings | rich: real instruments, effects; the same sound everywhere | 20 to 500 KB, mostly the recordings; needs a sample player |
-| MIDI (`.mid`) | notes: which, when, how loud, on which instrument | small (2 to 30 KB); any synth plays it, from a square wave to FM to recordings | sounds only as good as the synth that plays it |
+<div align="center">
+  <img alt="How retro games stored their music, four formats. Chip music (SID, NSF, SPC): the game's player code and note data, 1 to 10 KB a song; the smallest, but plays only on its chip. Register logs (VGM, IMF): every write to the sound chip, timed, 10 to 100 KB; exact, but tied to one chip. Tracker modules (MOD, XM, IT): note patterns and the instruments' recordings, 20 to 500 KB; real instruments, the same everywhere, but big, mostly recordings. MIDI (.mid), ours: notes, which, when, how loud, which instrument, 2 to 30 KB; any synth plays it, but it sounds only as good as its synth" width="100%" src="0.doc/images/retro-music-formats.png">
+</div>
 
 **Ours: MIDI, in every lab.** MIDI is the score, not the sound, so the same `.mid` file plays on each lab's synth: the CPU's square wave (8), the hardware oscillators and envelopes (15), filters (16), sines (17), recordings (18) and FM (19). One format, learned once, and the change you hear is the synth's alone. It also has the largest library: tens of thousands of game themes ([VGMusic](https://www.vgmusic.com)) and much of the classical repertoire ([Mutopia](https://www.mutopiaproject.org)) are free to download and play on your own eduSOC.
 
