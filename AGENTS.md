@@ -12,6 +12,7 @@ eduBOS5, a RISC-V CPU (RV32I, optional M and Zicntr), and eduSOC around it. Layo
 - **Algorithm acceleration** is the thread through the labs, and our specialty: a function starts in C on eduBOS5, then moves one for one into RTL, with the CPU clocks it costs measured before and after. Keep software split into small functions named after the hardware blocks that will replace them.
 - **Open tools end to end:** JanusHDL is the primary simulator (the eduSOC bench: Verilator by default, for speed), Verilator the backup, Icarus for learning and completeness; WaveCrux is the waveform viewer; Gowin EDA builds today, Apicula (Yosys, nextpnr-himbaechel) is planned.
 - **A light, engaging read:** each lab opens with a hook, says what you build and where the idea lives in the real world, and ends with challenges and links. Short sentences: engaging is not long. Planned labs stay marked "(planned)".
+- **Every lab is illustrated:** each idea that can be drawn gets a picture: a block diagram, an FSM, timing and waves from the lab's own simulation, the screen or board it drives. A draw.io source next to each diagram's PNG, in the house style. A lab is not done until its README has them.
 
 ## Plan
 
