@@ -1,4 +1,4 @@
-[Back to **6.build**](../../6.build/README.md)
+[Back to **4.sw**](../README.md)
 
 # Music: MIDI files for the firmware
 

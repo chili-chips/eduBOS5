@@ -76,7 +76,7 @@ The core in depth (options, cycles per instruction, halt, RV32M, multicycle path
 | [`1.labs/`](1.labs) | the labs: Gowin projects, constraints, RTL, self-checking benches, lab notes (.docx) |
 | [`2.rtl/`](2.rtl/README.md) | `2.eduBOS5` (the CPU), `3.eduSOC` (the SoC), `1.lib` (its peripherals and vendor wrappers) |
 | [`3.formal/`](3.formal/README.md) | multicycle proof (`run-mcp-formal.sh`) and riscv-formal (`run-riscv-formal.sh`) |
-| [`4.sw/`](4.sw) | the eduSOC firmware: start-up, linker script, drivers, `main.c`, examples, music (MIDI); built in `6.build` |
+| [`4.sw/`](4.sw/README.md) | the eduSOC firmware: start-up, linker script, drivers, `main.c`, examples, music (MIDI); built in `6.build` |
 | [`5.sim/`](5.sim/README.md) | `1.core`: the core benches; `2.soc-rtl`: the eduSOC bench; `4.soc-vproc`: VProc and the ISS as its CPU; `0.models`: its models, the screen and speaker monitors, wyvernSemi's VProc and ISS; `5.wavecrux`: the RVFI and RTC views, session generators, pictures; `make sanity`, `make regression` |
 | [`6.build/`](6.build/README.md) | eduSOC: CSR (PeakRDL), the firmware build (`sw_build`), Gowin bitstream; `hw_build.lint`: lint, format, LEQ; `lintcrux_build`: LintCrux |
 | [`7.test/`](7.test/README.md) | eduSOC on the board: the console, UART scripts |
@@ -90,7 +90,7 @@ The core in depth (options, cycles per instruction, halt, RV32M, multicycle path
   <img alt="eduSOC block diagram" width="100%" src="0.doc/images/eduSOC.block-diagram.png">
 </div>
 
-The SoC in depth: [`2.rtl`](2.rtl/README.md), the firmware and its drivers: [`6.build`](6.build/README.md).
+The SoC in depth: [`2.rtl`](2.rtl/README.md), the firmware and its drivers: [`4.sw`](4.sw/README.md).
 
 **The board.** The Sipeed Tang Nano 20K: a GW2AR-18 FPGA with 8 MB SDRAM inside, HDMI, an RGB LCD connector, microSD, a speaker amplifier, six LEDs and two buttons. A BL616 on the board loads the FPGA and gives it a UART over USB-C. First a tour, then every header pin and what eduSOC does with it (pin data: Sipeed; eduSOC's pins: [`6.build/eduSOC.cst`](6.build/eduSOC.cst)).
 
@@ -137,18 +137,13 @@ The labs, in order ([`1.labs`](1.labs)):
 
 **One soundtrack, richer lab by lab.** TetriSaraj plays three sevdalinkas, traditional love songs of Bosnia and Herzegovina, from Franjo Kuhač's 1878 collection. In [lab 8](1.labs/08.TetriSaraj-Bare/README.md#the-sound) they are as simple as sound gets: the CPU computes every sample, one square wave with a decaying pluck ([listen](1.labs/08.TetriSaraj-Bare/TetriSaraj-song-3-ja-posetah-sefteli-sokakom.wav)). Each sound lab after it plays the same three songs, with its new technique in hardware: oscillators and envelopes ([15](1.labs/15.soundbeeps/README.md)), filters ([16](1.labs/16.soundmath-minus/README.md)), sums of sines ([17](1.labs/17.soundmath-plus/README.md)), wave tables ([18](1.labs/18.soundsprites/README.md)), FM ([19](1.labs/19.soundblaster/README.md)), all together in the full game ([21](1.labs/21.TetriSaraj-Full/README.md)), and at last tunes and timbres learned by a small neural network ([22](1.labs/22.soundmind/README.md)). Play one song lab after lab and hear the sound grow.
 
-<div align="center">
-  <img alt="How retro games stored their music, four formats. Chip music (SID, NSF, SPC): the game's player code and note data, 1 to 10 KB a song; the smallest, but plays only on its chip. Register logs (VGM, IMF): every write to the sound chip, timed, 10 to 100 KB; exact, but tied to one chip. Tracker modules (MOD, XM, IT): note patterns and the instruments' recordings, 20 to 500 KB; real instruments, the same everywhere, but big, mostly recordings. MIDI (.mid), ours: notes, which, when, how loud, which instrument, 2 to 30 KB; any synth plays it, but it sounds only as good as its synth" width="100%" src="0.doc/images/retro-music-formats.png">
-</div>
-
 **Ours: MIDI, in every lab.** MIDI is the score, not the sound, so the same `.mid` file plays on each lab's synth: the CPU's square wave (8), the hardware oscillators and envelopes (15), filters (16), sines (17), recordings (18) and FM (19). One format, learned once, and the change you hear is the synth's alone. It also has the largest library: tens of thousands of game themes ([VGMusic](https://www.vgmusic.com)) and much of the classical repertoire ([Mutopia](https://www.mutopiaproject.org)) are free to download and play on your own eduSOC.
 
 <div align="center">
   <img alt="One score, every synth: song.mid, a score of notes, feeds six sound labs, each drawn with its own waveform: lab 8 the CPU's decaying square wave, 15 oscillators and envelopes, 16 filters, 17 sums of sines, 18 wave tables of recordings, 19 FM; the score stays, the sound grows" width="100%" src="0.doc/images/MIDI.one-score.png">
 </div>
 
-> [!TIP]
-> **Sample rates.** The chips of the '80s made sound at their own clock, not at a sample rate: the SID (C64) and the NES at about 1 MHz. Sampled sound came later and lower: MOD files at 8 to 29 kHz (the Amiga), Sound Blaster games at 11 or 22 kHz, the SNES at 32 kHz. The OPL FM chips of the AdLib and the Sound Blaster ran at 49,716 Hz. eduSOC plays 24,107 Hz (108 MHz / (2 x 70 x 32)), half the 48 kHz standard, near the Sound Blaster's 22 kHz. Why: the sound labs start with the CPU computing every sample, and half the rate is twice the CPU's time for each: about 4,480 clocks. The highest tone it can play is 12 kHz, plenty for the board's small speaker. The MAX98357A takes 8 to 96 kHz; 24 kHz is still to be tried on the board. (`BCLK_HALF = 35` in [`i2s_audio.sv`](2.rtl/1.lib/i2s_audio.sv) gives 48,214 Hz.)
+How retro games stored their music, from the C64 to the Amiga, why MIDI, and eduSOC's sample rate: [`4.sw`](4.sw/README.md#music).
 
 #### CPU123
 

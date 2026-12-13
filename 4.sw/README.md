@@ -1,0 +1,52 @@
+[Back to **README**](../README.md)
+
+# 4.sw: the eduSOC firmware
+
+Bare-metal C on eduBOS5: no OS, no interrupts, a superloop. RV32IM with Zicntr, built with the xPack `riscv-none-elf-gcc` in [`6.build`](../6.build/README.md#firmware), which also loads it into a running board.
+
+| File | What |
+|---|---|
+| [`boot.s`](boot.s), [`link.lds`](link.lds) | start-up and linker script: IMEM, DMEM, the stack |
+| [`edusoc.h`](edusoc.h) | the SoC for C: `CSR()`, `SDRAM[]`, `VCELL[]`, `cycles()`; the same header runs [native on the PC](../5.sim/README.md#native-c) |
+| [`main.c`](main.c) | the default program: says hello, checks the CSR and the SDRAM, blinks LED0, shows S1 on LED1, echoes the console |
+| [`string.c`](string.c) | `memcpy`, `memmove`, `memset`, `memcmp`: the four GCC may call by itself; there is no C library |
+| [`drivers/`](drivers) | one driver per peripheral (below) |
+| [`examples/`](examples) | one program per driver (below) |
+| [`music/`](music/README.md) | the songs and effects, as MIDI files, and their converter to C |
+
+## Rules
+
+- **Registers only through `CSR()`** (`edusoc.h`): one 32-bit load or store. The generated structs are packed; a dereference through them becomes byte accesses on RV32.
+- **eduBOS5 halts** on `ecall`, `ebreak` and CSR instructions other than the counters: no interrupts, no traps.
+- **Write firmware for both** the chip and the [native simulation](../5.sim/README.md#native-c): memories by index (`SDRAM[i]`), never through a pointer of your own; end a program with `idle_forever()`, not an empty `for (;;)`.
+
+## Examples
+
+`make load APP=<name>` (in `6.build`) loads one into a running board. Each runs on a driver of `drivers/`:
+
+| APP | Driver | What it does |
+|---|---|---|
+| `rtc` | `rtc` | sets the clock just before `sec_lo` carries into `sec_hi`, checks it against the cycle counter, prints the time once a second ([lab 1](../1.labs/01.poor-student-RTC/README.md)) |
+| `edid` | `i2c` | reads the monitor's EDID over the HDMI DDC lines: maker, name, preferred mode, standard and established modes |
+| `flash` | `flash` | the SPI flash: JEDEC ID, the first bytes; erase and program are refused below `FLASH_USER_START` (the end of the bitstream, `flash.h`); erases, programs and reads back a sector above it |
+| `rainbow` | `ws2812` | the RGB LED walks the colour wheel |
+| `gamepad` | `gamepad` | a DS2 pad in analog mode: buttons and sticks, printed when they change |
+| `melody` | `audio` | a square-wave melody on the speaker |
+| `synth_clocks` | `audio` | the synth of `synth.h` block by block, in CPU clocks a sample ([lab 8](../1.labs/08.TetriSaraj-Bare/README.md#the-sound-in-clocks)) |
+| `sdcard` | `sd`, `fat` | starts the card (SPI mode or the SD bus, the same calls), mounts FAT16 or FAT32, lists the root, prints `HELLO.TXT`, adds up `DATA.BIN` |
+| `hspi` | `hspi` | echoes each byte from the BL616, plus one (needs BL616 firmware: below) |
+| `video` | `video` | a title, the 16 colours, the tiles, a bouncing ball |
+| `tetris` | `video`, `gamepad`, `audio` | the TetriSaraj game ([lab 8](../1.labs/08.TetriSaraj-Bare/README.md)) |
+
+The BL616 link (`hspi`): the FPGA side is done and simulated against a model of the BL616 as master. The BL616's stock firmware (the board's USB debugger and UART) does not drive these lines; the link needs BL616 firmware of its own (Bouffalo SDK, SPI master on GPIO0-3: CSN, SCLK, DIR, DAT), not in this repo. GPIO2 (DIR) is the BL616's boot strap: the FPGA never drives it.
+
+## Music
+
+The songs and effects are MIDI files, turned into C tables by [`music/mid2c.py`](music/mid2c.py): [`music`](music/README.md). Why MIDI, among the ways retro games stored their music:
+
+<div align="center">
+  <img alt="How retro games stored their music, four formats. Chip music (SID, NSF, SPC), Commodore 64 and its SID chip: the game's player code and note data, 1 to 10 KB a song; the smallest, but plays only on its chip. Register logs (VGM, IMF), the AdLib card and its Yamaha YM3812: every write to the sound chip, timed, 10 to 100 KB; exact, but tied to one chip. Tracker modules (MOD, XM, IT), the Amiga and its Paula chip: note patterns and the instruments' recordings, 20 to 500 KB; real instruments, the same everywhere, but big, mostly recordings. MIDI (.mid), ours, the Roland SCC-1 and a MIDI cable: notes, which, when, how loud, which instrument, 2 to 30 KB; any synth plays it, but it sounds only as good as its synth" width="100%" src="../0.doc/images/retro-music-formats.png">
+</div>
+
+> [!TIP]
+> **Sample rates.** The chips of the '80s made sound at their own clock, not at a sample rate: the SID (C64) and the NES at about 1 MHz. Sampled sound came later and lower: MOD files at 8 to 29 kHz (the Amiga), Sound Blaster games at 11 or 22 kHz, the SNES at 32 kHz. The OPL FM chips of the AdLib and the Sound Blaster ran at 49,716 Hz. eduSOC plays 24,107 Hz (108 MHz / (2 x 70 x 32)), half the 48 kHz standard, near the Sound Blaster's 22 kHz. Why: the sound labs start with the CPU computing every sample, and half the rate is twice the CPU's time for each: about 4,480 clocks. The highest tone it can play is 12 kHz, plenty for the board's small speaker. The MAX98357A takes 8 to 96 kHz; 24 kHz is still to be tried on the board. (`BCLK_HALF = 35` in [`i2s_audio.sv`](../2.rtl/1.lib/i2s_audio.sv) gives 48,214 Hz.)

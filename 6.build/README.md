@@ -54,27 +54,7 @@ The video frame buffer is on its own page: `0x3000_0000` the cells (a word each,
 
 RV32IM with Zicntr, the xPack `riscv-none-elf-gcc` (`CROSS=` for another). The program in `../4.sw/main.c` says hello, checks the CSR and the SDRAM, then blinks LED0, shows S1 on LED1, reports button presses and echoes the console. Console: 115200 baud, 8N1, in Tera Term ([Console](#console)).
 
-The examples (`../4.sw/examples`, `make load APP=<name>` into a running board), each on a driver of `../4.sw/drivers`:
-
-| APP | Driver | What it does |
-|---|---|---|
-| `rtc` | `rtc` | sets the clock just before `sec_lo` carries into `sec_hi`, checks it against the cycle counter, prints the time once a second ([lab 1](../1.labs/01.poor-student-RTC/README.md)) |
-| `edid` | `i2c` | reads the monitor's EDID over the HDMI DDC lines: maker, name, preferred mode, standard and established modes |
-| `flash` | `flash` | the SPI flash: JEDEC ID, the first bytes; erase and program are refused below `FLASH_USER_START` (the end of the bitstream, `flash.h`); erases, programs and reads back a sector above it |
-| `rainbow` | `ws2812` | the RGB LED walks the colour wheel |
-| `gamepad` | `gamepad` | a DS2 pad in analog mode: buttons and sticks, printed when they change |
-| `melody` | `audio` | a square-wave melody on the speaker |
-| `synth_clocks` | `audio` | the synth of `synth.h` block by block, in CPU clocks a sample ([lab 8](../1.labs/08.TetriSaraj-Bare/README.md#the-sound-in-clocks)) |
-| `sdcard` | `sd`, `fat` | starts the card (SPI mode or the SD bus, the same calls), mounts FAT16 or FAT32, lists the root, prints `HELLO.TXT`, adds up `DATA.BIN` |
-| `hspi` | `hspi` | echoes each byte from the BL616, plus one (needs BL616 firmware: below) |
-| `video` | `video` | a title, the 16 colours, the tiles, a bouncing ball |
-| `tetris` | `video`, `gamepad`, `audio` | the TetriSaraj game ([lab 8](../1.labs/08.TetriSaraj-Bare/README.md)) |
-
-The BL616 link (`hspi`): the FPGA side is done and simulated against a model of the BL616 as master. The BL616's stock firmware (the board's USB debugger and UART) does not drive these lines; the link needs BL616 firmware of its own (Bouffalo SDK, SPI master on GPIO0-3: CSN, SCLK, DIR, DAT), not in this repo. GPIO2 (DIR) is the BL616's boot strap: the FPGA never drives it.
-
-Register access only through `CSR()` (`edusoc.h`): one 32-bit load or store. The generated structs are packed; a dereference through them becomes byte accesses on RV32.
-
-eduBOS5 halts on `ecall`, `ebreak` and CSR instructions other than the counters: no interrupts, no traps.
+The examples load into a running board with `make load APP=<name>`. The firmware itself, its drivers, the examples and the rules for register access: [`4.sw`](../4.sw/README.md).
 
 ## Bitstream
 
