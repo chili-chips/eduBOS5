@@ -7,7 +7,8 @@
 [![LintCrux](https://badgen.net/github/checks/chili-chips/eduBOS5/main/lintcrux?label=LintCrux)](https://github.com/chili-chips/eduBOS5/actions/workflows/lintcrux.yml)
 [![Sim](https://github.com/chili-chips/eduBOS5/actions/workflows/sim.yml/badge.svg)](https://github.com/chili-chips/eduBOS5/actions/workflows/sim.yml)
 [![Formal](https://badgen.net/github/checks/chili-chips/eduBOS5/main/mcp?label=Formal)](https://github.com/chili-chips/eduBOS5/actions/workflows/formal.yml)
-[![riscv-formal:Pass](https://badgen.net/badge/riscv-formal/Pass/green)](2.rtl/2.eduBOS5/README.md#riscv-formal-every-instruction-against-the-isa)
+[![riscv-formal:Pass](https://badgen.net/badge/riscv-formal/Pass/green)](3.formal/README.md#riscv-formal)
+[![Multicycle:Proven](https://badgen.net/badge/Multicycle/Proven/green)](3.formal/README.md#multicycle-proof)
 [![JanusHDL:Primary](https://badgen.net/badge/JanusHDL/Primary/green)](#simulation)
 [![Verilator:Backup](https://badgen.net/badge/Verilator/Backup/green)](#simulation)
 [![Icarus:Learning](https://badgen.net/badge/Icarus/Learning/green)](#simulation)
@@ -28,7 +29,7 @@
 
 - **Two pipelines:** 2-stage (2 clocks per instruction) or 3-stage, built for Fmax, with a multicycle constraint proven formally.
 - **Options by parameter:** RV32M in a fixed clock count, Zicntr counters, register file in LUT RAM or block RAM, stores that wait for the bus, halt/halted for a debugger, x0 by RAM init (FPGA) or mux (ASIC).
-- **Checked against the ISA:** riscv-formal passes every instruction and the consistency checks, on both pipelines.
+- **Checked against the ISA:** riscv-formal passes every instruction and the consistency checks, on both pipelines ([`3.formal`](3.formal/README.md)).
 - **eduSOC:** eduBOS5 with memories, CSR and peripherals, on the [Sipeed Tang Nano 20K](https://wiki.sipeed.com/hardware/en/tang/tang-nano-20k/nano-20k.html) (Gowin GW2AR-18) at 108 MHz. CPU, IMEM, DMEM, SDRAM, UART (console, program loader, bus master for a PC), LEDs and buttons, RTC, and the peripherals of the board: I2C (the monitor's EDID), SPI flash, microSD (SPI mode or the 4-bit SD bus), WS2812, I2S audio, DS2 gamepad, the BL616 link, and video on HDMI 1280x720p60 or the 5" 800x480 RGB LCD. Each has a driver and an example program; the [TetriSaraj game](1.labs/08.TetriSaraj-Bare/README.md) plays on it, bare metal. Simulated with device models, linted, built with Gowin EDA (both video outputs meet 108 MHz). Not yet tried on the board.
 - **[Labs](#labs):** 23 of them, from LED blinkers and HDMI games to a CPU built step by step, its peripherals, sound synthesis, sprites and the TetriSaraj game, on the Sipeed Tang Nano 9K and 20K, with Gowin EDA, JanusHDL and Verilator.
 
@@ -74,7 +75,7 @@ The core in depth (options, cycles per instruction, halt, RV32M, multicycle path
 | [`0.doc/`](0.doc) | diagrams (`images/`, draw.io sources and PNGs) and logos (`artwork/`) |
 | [`1.labs/`](1.labs) | the labs: Gowin projects, constraints, RTL, self-checking benches, lab notes (.docx) |
 | [`2.rtl/`](2.rtl/README.md) | `2.eduBOS5` (the CPU), `3.eduSOC` (the SoC), `1.lib` (its peripherals and vendor wrappers) |
-| [`3.formal/`](3.formal) | multicycle proof (`run-mcp-formal.sh`) and riscv-formal (`run-riscv-formal.sh`) |
+| [`3.formal/`](3.formal/README.md) | multicycle proof (`run-mcp-formal.sh`) and riscv-formal (`run-riscv-formal.sh`) |
 | [`4.sw/`](4.sw) | the eduSOC firmware: start-up, linker script, drivers, `main.c`, examples, music (MIDI); built in `6.build` |
 | [`5.sim/`](5.sim) | `1.core`: the core benches; `2.soc-rtl`: the eduSOC bench; `4.soc-vproc`: VProc and the ISS as its CPU; `0.models`: its models, the screen and speaker monitors, wyvernSemi's VProc and ISS; `5.wavecrux`: the RVFI and RTC views, session generators, pictures; `make sanity`, `make regression` |
 | [`6.build/`](6.build/README.md) | eduSOC: CSR (PeakRDL), the firmware build (`sw_build`), Gowin bitstream; `hw_build.lint`: lint, format, LEQ; `lintcrux_build`: LintCrux |
@@ -255,13 +256,7 @@ No CPU model at all: the firmware itself ([`4.sw`](4.sw)) is compiled for the PC
 
 ## Formal
 
-```sh
-bash 3.formal/run-mcp-formal.sh source 1                 # 3-stage multicycle proof, seconds
-RISCV_FORMAL=<riscv-formal clone> LEGAL=1 bash 3.formal/run-riscv-formal.sh 0   # 44 checks, 2-stage
-RISCV_FORMAL=<riscv-formal clone> MUL=1 LEGAL=1 bash 3.formal/run-riscv-formal.sh 1   # RV32IM, 3-stage
-```
-
-All options and results: [riscv-formal](2.rtl/2.eduBOS5/README.md#riscv-formal-every-instruction-against-the-isa), [formal proving, a worked example](2.rtl/2.eduBOS5/README.md#getting-started-with-formal-proving-a-worked-example).
+eduBOS5 is proven, not only simulated: riscv-formal checks every instruction against the ISA on both pipelines, and a proof shows the 3-stage core's multicycle paths really have 2 clocks. How to run them, the results, and a worked example to learn formal from: [`3.formal`](3.formal/README.md).
 
 ## Lint, format, LEQ
 
@@ -278,22 +273,15 @@ Lint runs every top in `LINT_TOPS` ([`sources.sh`](6.build/hw_build.lint/sources
 
 ## Results
 
-WSL2 Ubuntu 26.04, 2026-12-05 (the eduSOC peripherals: 2026-12-06):
+WSL2 Ubuntu 26.04, 2026-12-05 (eduSOC: 2026-12-06):
 
-| Check | Result |
+| Check | |
 |---|---|
-| `run-halt.sh`, 12 configurations x 400 programs (Verilator), 12 x 10 (JanusHDL) | PASS, `SEED=off` and random seeds |
-| `run-muldiv.sh`, 12 configurations (Verilator), 6 (JanusHDL), 6 (Icarus) | PASS, 0 errors |
-| `run-power-up.sh`, 3 configurations x 3 simulators | PASS |
-| `run-mcp-formal.sh`: 3-stage, 3-stage with `RF_SYNC_READ`, with RV32M (`MUL=1 MUL33=1`) | proven (k-induction, about 30 s each); the 2-stage fails, as it must |
-| riscv-formal, `LEGAL=1`, bound 16 | 44 checks pass, both pipelines, also with `RF_SYNC_READ`; RV32IM (`MUL=1`): 52 |
-| riscv-formal, the 8 M `insn` checks, `MUL=1 LEGAL=1 DEPTH=44` (a divide retires within it) | 8 pass, both pipelines |
-| `run-lint.sh`, chip and simulation views, 7 configurations, `eduSOC_top` (3 configurations), every lab top | 0 findings |
-| eduSOC bench (`run-soc.sh`), Verilator: `main` and 9 examples, 4 builds | PASS, `SEED=off` and random seeds |
-| RTC block bench (`run-rtc.sh`), 3 simulators | PASS, about 300k checks |
-| eduSOC, Gowin EDA 1.9.12.04, GW2AR-LV18QN88C8/I7 | timing met at 108 MHz, with the 3-stage multicycle paths: [`6.build`](6.build/README.md#bitstream) |
-| `run-format.sh --check`, LintCrux | clean |
-| `run-leq.sh`, the RTL against itself, 7 configurations | PASS |
+| core benches: halt (12 configurations), muldiv, power-up; 3 simulators | ✅ |
+| eduSOC bench: `main` and 9 examples, 4 builds; RTC bench | ✅ |
+| formal: riscv-formal and the multicycle proof ([`3.formal`](3.formal/README.md)) | ✅ |
+| lint, format, LintCrux, LEQ: every configuration and lab top | ✅ 0 findings |
+| eduSOC on Gowin EDA 1.9.12.04: 108 MHz ([`6.build`](6.build/README.md#bitstream)) | ✅ timing met |
 
 ---
 ---
