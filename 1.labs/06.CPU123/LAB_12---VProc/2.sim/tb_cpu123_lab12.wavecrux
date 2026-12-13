@@ -1,0 +1,180 @@
+{
+  "version": 4,
+  "sourceFilePath": "tb_cpu123_lab12.fst",
+  "signals": [
+    {
+      "kind": "signal",
+      "id": "lab-0",
+      "ref": "31",
+      "path": "tb_cpu123_lab12.clk",
+      "name": "clk",
+      "color": 4283215696,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-1",
+      "ref": "79",
+      "path": "tb_cpu123_lab12.vp_addr",
+      "name": "vp_addr",
+      "color": 4280731354,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-2",
+      "ref": "40",
+      "path": "tb_cpu123_lab12.vp_we",
+      "name": "vp_we",
+      "color": 4294962776,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-3",
+      "ref": "75",
+      "path": "tb_cpu123_lab12.vp_rd",
+      "name": "vp_rd",
+      "color": 4293673082,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-4",
+      "ref": "80",
+      "path": "tb_cpu123_lab12.vp_wdat",
+      "name": "vp_wdat",
+      "color": 4294944550,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-5",
+      "ref": "76",
+      "path": "tb_cpu123_lab12.vp_wack",
+      "name": "vp_wack",
+      "color": 4293848814,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-6",
+      "ref": "77",
+      "path": "tb_cpu123_lab12.vp_rack",
+      "name": "vp_rack",
+      "color": 4283417591,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-7",
+      "ref": "81",
+      "path": "tb_cpu123_lab12.vp_rdat",
+      "name": "vp_rdat",
+      "color": 4283215696,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-8",
+      "ref": "39",
+      "path": "tb_cpu123_lab12.req",
+      "name": "req",
+      "color": 4280731354,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-9",
+      "ref": "40",
+      "path": "tb_cpu123_lab12.we",
+      "name": "we",
+      "color": 4294962776,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-10",
+      "ref": "41",
+      "path": "tb_cpu123_lab12.addr",
+      "name": "addr",
+      "color": 4293673082,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-11",
+      "ref": "42",
+      "path": "tb_cpu123_lab12.wdata",
+      "name": "wdata",
+      "color": 4294944550,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-12",
+      "ref": "43",
+      "path": "tb_cpu123_lab12.rdata",
+      "name": "rdata",
+      "color": 4293848814,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-13",
+      "ref": "38",
+      "path": "tb_cpu123_lab12.vblank",
+      "name": "vblank",
+      "color": 4283417591,
+      "format": "binary",
+      "height": 30.0
+    }
+  ],
+  "cursor": {
+    "primary": null,
+    "secondary": null
+  },
+  "markers": {},
+  "view": {
+    "ticksPerPixel": 1538.0,
+    "panOffsetTicks": 0.0,
+    "scrollOffset": 0.0
+  },
+  "panels": {
+    "signalTree": false,
+    "valueColumn": true,
+    "transactionView": false,
+    "stageView": false,
+    "statisticsStrip": false,
+    "cocotbLogPanel": false,
+    "rtlSource": false,
+    "bottomDockTab": "transactions",
+    "rightDockTab": "values",
+    "sizes": {
+      "left": 166.4,
+      "right": 150.0,
+      "bottom": 300.0
+    }
+  },
+  "signalTreeState": {
+    "expanded": [],
+    "selected": [],
+    "scroll": 0.0
+  },
+  "translateFilters": {},
+  "activeTheme": "wavecrux-dark",
+  "decoders": []
+}
