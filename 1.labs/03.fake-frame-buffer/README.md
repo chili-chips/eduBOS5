@@ -42,9 +42,19 @@ The same idea as [TetriSaraj](https://github.com/chili-chips/openXC7-TetriSaraj#
 
 The [9K variant of TetriSaraj](https://github.com/chili-chips/openXC7-TetriSaraj/tree/main/99.more-boards/0.tang-nano-9k) first did 1280 x 720 this way.
 
+Follow one pixel, x 170, y 50, on the 24" HDMI monitor. Across, 32 is a power of 2: `col` and `px` are just bits of `x`. Down, 24 is not: `row` and `py` come from counters (below). The tile's map entry is `{row, col}`: 0x085.
+
+<div align="center">
+  <img alt="The 1280 x 720 screen as 40 x 30 tiles, with the blanking right and below it: 21 lines of V blanking, where vblank is 1 and the FSM writes. Tile col 5, row 2 up close: 32 x 24 pixels, the pixel x 170, y 50 at px 10, py 2. x = 170 in 11 bits: col = x[10:5] = 5, px = x[4:0] = 10. y = 50: row = 50 / 24 = 2, py = 50 % 24 = 2, from counters. The map address {row, col} = 2 x 64 + 5 = 0x085; then the charset word {id, py, px}" width="100%" src="0.doc/ffb-screen-map.png">
+</div>
+
 ## The IP
 
-[`0.ffb-core`](0.ffb-core): `fake_frame_buffer.sv` and its package `ffb_pkg.sv`. One clock, the pixel clock. Two sides:
+[`0.ffb-core`](0.ffb-core): `fake_frame_buffer.sv` and its package `ffb_pkg.sv`. One clock, the pixel clock. Two sides: the video side reads, the bus side writes.
+
+<div align="center">
+  <img alt="Block diagram. hdmi_backend gives x, y to the tile counters, 2 pixels ahead. The counters address the map RAM (2048 x 4 bit) with {row, col}; its answer, id, addresses the charset RAM (12288 x 12 bit); its rgb goes through RGB444 to 888 as pix, back to hdmi_backend, then HDMI to the monitor. That is port B. Port A, the bus side: line_fsm sends req, we, addr, wdata; addr[14] picks the RAM; rdata comes back the next clock. The counters also give vblank to line_fsm: write then" width="100%" src="0.doc/ffb-ip.png">
+</div>
 
 | Port | Dir | What |
 |---|---|---|
@@ -93,6 +103,10 @@ A `+1` and a compare per counter. Then the two RAM addresses are the counters si
 
 `id` is the map's answer. The bus side sees the character set as `{id, py, px}`; the IP just reorders the wires.
 
+<div align="center">
+  <img alt="The counters: px 0 to 31 every pixel, at 31 back to 0 and col + 1; col 0 to 39, then in_x = 0 and they hold. py 0 to 23 every line, at 23 back to 0 and row + 1; row 0 to 29, then in_y = 0: vblank. At x = 1357 the counters start the next line, 2 pixels ahead. The map RAM address is {row, col}, 11 bits; the charset RAM address {py, id, px}, 14 bits, py on top so 12288 words exactly; the bus sees {1, id, py, px}: the same wires in another order" width="100%" src="0.doc/ffb-counters.png">
+</div>
+
 ## RAM latency, and how to hide it
 
 A block RAM answers one clock after its address. A pixel needs two reads, one after the other: the map gives the ID, the ID picks the character set address. So the pixel comes **2 clocks** late.
@@ -109,9 +123,19 @@ The fix: read ahead. The tile counters run 2 pixels ahead of `x`:
 
 Each line, when `x` is `total - 3` (1357 at 1280 x 720 RB2), the counters start the next line: one clock later they point at its pixel 0. The bench checks every pixel, so a shift by one fails at once (`LAT` 1 or 3: try it).
 
+The bench's own waves, a clock a column. Follow pixel 32 down the red boxes:
+
+<div align="center">
+  <img alt="Waves from the bench, the end of line 1 and the start of line 2, x 1352 to 41. At x 1358 the counters start the new line: col 39 to 0, py 1 to 2. When x is 30 the counters already point at x 32: px 0, col 1. One clock later id, the map's answer, turns from 1 to 2. One clock after that, at x 32, rgb, the character set's answer, is 740, the dark border of the orange character, and pix is 774400 in the same clock. pix is black (000) in the blanking, 770000 and FF0000 for the red character 1" width="100%" src="0.doc/ffb-latency.png">
+</div>
+
 ## The FSM that draws
 
 [`1.gowin/src/line_fsm.sv`](1.gowin/src/line_fsm.sv), outside the IP, writes through the bus only while `vblank` is 1:
+
+<div align="center">
+  <img alt="line_fsm's states. After reset S_PAINT writes every pixel of the 16 characters, 12288 writes; when id 15 is done, S_CLEAR writes every map entry to 0, 2048 writes; then S_DRAW writes the line, one row of characters 1, 2, 3 and so on, 40 writes; at col 39 S_WAIT waits STEP_FRAMES frames, counting vblank rises, not while S2 is held; then S_ERASE writes the line's row back to 0, 40 writes; at col 39 one row down, back to S_DRAW. S1 restarts from S_CLEAR in any state but S_PAINT. All writes only while vblank is 1" width="100%" src="0.doc/ffb-fsm.png">
+</div>
 
 | State | Does |
 |---|---|
@@ -121,7 +145,11 @@ Each line, when `x` is `total - 3` (1357 at 1280 x 720 RB2), the counters start 
 | `S_WAIT` | `STEP_FRAMES` frames (6: 10 rows a second) |
 | `S_ERASE` | that row back to 0; one row down; `S_DRAW` |
 
-Its counters walk the same order as the address, so the address is again just counters side by side. The whole character set (12288 writes) fits in one blanking (21 lines x 1360 = 28560 clocks).
+Its counters walk the same order as the address, so the address is again just counters side by side. The whole character set (12288 writes) fits in one blanking (21 lines x 1360 = 28560 clocks), and the map and the line too: the bench's waves show it.
+
+<div align="center">
+  <img alt="Waves from the bench. 1: the first blanking, 28560 clocks: S_PAINT from clock 0, S_CLEAR from 12288, S_DRAW from 14336, S_WAIT from 14376; req is 1 until then. 2: the next blanking: vblank rises at clock 0, S_ERASE writes 0 to map addresses 0x00 to 0x27, row 0, clocks 1 to 40; then line_row is 1 and S_DRAW writes 0x40 to 0x67, characters 2, 3, ... F, 1, 2 ... B, clocks 41 to 80; then S_WAIT. 3: up close, the last erase writes, 0x24 to 0x27 with data 0, then the first draw writes, 0x40 with character 2, 0x41 with 3" width="100%" src="0.doc/ffb-fsm-waves.png">
+</div>
 
 | Button, LED | |
 |---|---|
@@ -130,10 +158,10 @@ Its counters walk the same order as the address, so the address is again just co
 | LED0..LED4 | the line's row, in binary |
 | LED5 | on while paused |
 
-The bench's picture of frame 2:
+What the HDMI monitor shows, from the bench (`frame.ppm`, frame 2 at one step a frame: the line on row 2):
 
 <div align="center">
-  <img alt="A simulated frame: the tile grid and a line of coloured characters" width="80%" src="0.doc/sim-frame.png">
+  <img alt="A simulated 1280 x 720 frame: the dark blue tile grid and, on tile row 2, a line of coloured blocks starting with yellow, character 3" width="80%" src="0.doc/sim-frame.png">
 </div>
 
 ## What we do differently, and why
@@ -155,12 +183,18 @@ Simulation (WSL or Linux; [JanusHDL](https://que.no/janushdl/), and [Verilator](
 ```sh
 bash 2.sim/run-sim.sh            # lint, HDMI pin bench, frame buffer bench; output in 2.sim/output
 SIMS=verilator bash 2.sim/run-sim.sh # the backup: the same in Verilator
-WAVES=1 bash 2.sim/run-sim.sh    # also tb_ffb.fst and 2.sim/tb_ffb.wavecrux, for WaveCrux
+WAVES=1 bash 2.sim/run-sim.sh    # also tb_ffb.fst and two WaveCrux sessions in 2.sim
+WAVES=1 PICS=1 FFB_FRAMES=2 bash 2.sim/run-sim.sh  # also draw the wave pictures of 0.doc (matplotlib)
 ```
 
 The frame buffer bench (`tb_ffb.sv`) keeps its own copy of both RAMs from the bus writes and checks every pixel of 34 frames against it, the slow way (`x / 32`, `y % 24`). It also checks black off the tiles, that the FSM writes only in the blanking, that the line moves one row per step and comes back to the top, and the bus read-back. It writes `2.sim/output/frame.ppm`: open it with any image viewer, or `convert frame.ppm frame.png`.
 
-**Waves.** `2.sim/tb_ffb.wavecrux` opens in [WaveCrux](https://wavecrux.app) (File > Open) on the first pixels of a checked frame. Follow one pixel down the rows: `x` and `y`, its tile column `col` and the pixel in the tile `px`; the map read (`map_a_addr`, `map_a_rdata`: which character); the character set read (`cs_a_addr`, `cs_a_rdata`: its colour); then `pix`, two clocks after its `x`. At x = 32 the next tile starts.
+**Waves.** `tb_ffb.fst` holds three windows: the first blanking (the FSM paints, clears, draws), the first lines of the first checked frame, and the blanking after it (a step of the line). Open a session in [WaveCrux](https://wavecrux.app) (File > Open):
+
+- `2.sim/tb_ffb.wavecrux`, the pixel pipeline, the end of line 1: `x`, `y`; the counters `px`, `col`, `py`, `row`, 2 pixels ahead; the map's answer `id` (with `px_q`, `py_q`); the character set's answer `rgb`; then `pix`, two clocks after its counters. The picture under [RAM latency](#ram-latency-and-how-to-hide-it).
+- `2.sim/tb_ffb-fsm.wavecrux`, `line_fsm`: `vblank`, `state`, `c_col`, `line_row`, and its bus writes `fsm_req`, `fsm_addr`, `fsm_wdata`. The picture under [The FSM that draws](#the-fsm-that-draws).
+
+(`map_a_*` and `cs_a_*` are the bus port, port A: they show the FSM's writes, not the screen's reads.)
 
 Board (Gowin EDA 1.9.12, on a Windows path):
 
@@ -178,7 +212,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.29.0, Gowin EDA 1.9.12.04, 2026-1
 |---|---|
 | Verilator lint; HDMI pin bench (timing at the pins) | PASS |
 | `tb_ffb`, Verilator: 34 frames, 31 334 400 pixels, 33 line steps, 18 435 bus reads | PASS |
-| `tb_ffb`, JanusHDL `--xprop merge`: 2 frames | PASS |
+| `tb_ffb`, JanusHDL 0.36.0 `--xprop merge` (2026-12-13): the same 34 frames, about 10 minutes | PASS |
 | eduBOS5 `run-lint.sh`, all phases; `run-format.sh --check`; LintCrux | 0 findings; clean; clean |
 | Gowin, 1280 x 720 RB2 | timing met: pixel clock 60.48 MHz, Fmax 93.6 MHz; 506 LUT+ALU, 179 FF, 13 BSRAM (1 map, 12 character set) |
 
