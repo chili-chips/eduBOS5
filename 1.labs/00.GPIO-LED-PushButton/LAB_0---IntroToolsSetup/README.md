@@ -18,7 +18,7 @@ Six LEDs blink on your board. Between your text file and those LEDs sit a simula
 |---|---|---|---|
 | Windows | WSL2 with Ubuntu | the Linux side, for all the open-source tools | PowerShell as administrator: `wsl --install` |
 | WSL | [JanusHDL](https://que.no/janushdl/) 0.36 | the simulator: every bench | below |
-| WSL | Verilator 5 | lint; the backup simulator | `sudo apt install verilator make g++` (eduBOS5 is tested with 5.055: [Tools](../../../README.md#tools)) |
+| WSL | Verilator 5 | lint; the backup simulator | `sudo apt install verilator make g++` (eduBOS5 is tested with 5.055: [Tools](../../../README.md#free-and-opensource-tooling)) |
 | WSL | git, Python 3 | the repository, scripts | `sudo apt install git python3` |
 | Windows | [WaveCrux](https://wavecrux.app) | the waveform viewer | the installer from its site |
 | Windows | Gowin EDA | synthesis, place and route; the Gowin Programmer | [gowinsemi.com](https://www.gowinsemi.com/en/support/download_eda/) (free account) |

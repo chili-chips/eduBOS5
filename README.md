@@ -147,7 +147,12 @@ The labs, in order ([`1.labs`](1.labs)):
 
 **Ours: MIDI, in every lab.** MIDI is the score, not the sound, so the same `.mid` file plays on each lab's synth: the CPU's square wave (8), the hardware oscillators and envelopes (15), filters (16), sines (17), recordings (18) and FM (19). One format, learned once, and the change you hear is the synth's alone. It also has the largest library: tens of thousands of game themes ([VGMusic](https://www.vgmusic.com)) and much of the classical repertoire ([Mutopia](https://www.mutopiaproject.org)) are free to download and play on your own eduSOC.
 
-**Sample rates.** The chips of the '80s made sound at their own clock, not at a sample rate: the SID (C64) and the NES at about 1 MHz. Sampled sound came later and lower: MOD files at 8 to 29 kHz (the Amiga), Sound Blaster games at 11 or 22 kHz, the SNES at 32 kHz. The OPL FM chips of the AdLib and the Sound Blaster ran at 49,716 Hz. eduSOC plays 24,107 Hz (108 MHz / (2 x 70 x 32)), half the 48 kHz standard, near the Sound Blaster's 22 kHz. Why: the sound labs start with the CPU computing every sample, and half the rate is twice the CPU's time for each: about 4,480 clocks. The highest tone it can play is 12 kHz, plenty for the board's small speaker. The MAX98357A takes 8 to 96 kHz; 24 kHz is still to be tried on the board. (`BCLK_HALF = 35` in [`i2s_audio.sv`](2.rtl/1.lib/i2s_audio.sv) gives 48,214 Hz.)
+<div align="center">
+  <img alt="One score, every synth: song.mid, a score of notes, feeds six sound labs, each drawn with its own waveform: lab 8 the CPU's decaying square wave, 15 oscillators and envelopes, 16 filters, 17 sums of sines, 18 wave tables of recordings, 19 FM; the score stays, the sound grows" width="100%" src="0.doc/images/MIDI.one-score.png">
+</div>
+
+> [!TIP]
+> **Sample rates.** The chips of the '80s made sound at their own clock, not at a sample rate: the SID (C64) and the NES at about 1 MHz. Sampled sound came later and lower: MOD files at 8 to 29 kHz (the Amiga), Sound Blaster games at 11 or 22 kHz, the SNES at 32 kHz. The OPL FM chips of the AdLib and the Sound Blaster ran at 49,716 Hz. eduSOC plays 24,107 Hz (108 MHz / (2 x 70 x 32)), half the 48 kHz standard, near the Sound Blaster's 22 kHz. Why: the sound labs start with the CPU computing every sample, and half the rate is twice the CPU's time for each: about 4,480 clocks. The highest tone it can play is 12 kHz, plenty for the board's small speaker. The MAX98357A takes 8 to 96 kHz; 24 kHz is still to be tried on the board. (`BCLK_HALF = 35` in [`i2s_audio.sv`](2.rtl/1.lib/i2s_audio.sv) gives 48,214 Hz.)
 
 #### CPU123
 
@@ -177,6 +182,10 @@ Each lab: `README.md`, `0.doc` (the drawings and pictures; the old `.docx` notes
 ## Simulation
 
 JanusHDL is the primary simulator: 4-state, X propagation, the default of every bench but one, and the gating CI job. Verilator is the backup: the same benches by a switch (`SIMS=verilator`), also in CI, and the default of the eduSOC bench, where JanusHDL takes about 100 times as long. Icarus Verilog is in the stack for learning and completeness.
+
+<div align="center">
+  <img alt="One bench: swap the CPU, keep the SoC. The CPU socket of the eduSOC bench takes eduBOS5's RTL, the rv32 ISS or native C through VProc (wyvernSemi); the SoC runs on JanusHDL (primary) or Verilator (backup); out come waves in WaveCrux with its RISC-V decoder, the HDMI screen as PNG and the speaker as .wav" width="100%" src="0.doc/images/simulation.one-bench.png">
+</div>
 
 `SIMS` picks the simulators of a bench script, the same way everywhere: `SIMS=janushdl` (default), `SIMS=verilator`, or both, `SIMS="janushdl verilator"`. A simulator listed but not installed fails the run (Icarus is skipped).
 
@@ -286,32 +295,11 @@ WSL2 Ubuntu 26.04, 2026-12-05 (the eduSOC peripherals: 2026-12-06):
 | `run-format.sh --check`, LintCrux | clean |
 | `run-leq.sh`, the RTL against itself, 7 configurations | PASS |
 
-## Tools
-
-| Tool | Version | For |
-|---|---|---|
-| [JanusHDL](https://que.no/janushdl/) | 0.36.0 | the primary simulator: every bench but the eduSOC one, 4-state, `--xprop merge`, `--strict`; the C/C++ models and VProc through DPI-C (`--sv-lib`) |
-| [Verilator](https://verilator.org) | 5.055 (master `7d00ea0d`) | the backup simulator: every bench (`SIMS=verilator`), the eduSOC bench's default; lint |
-| [Icarus Verilog](https://github.com/steveicarus/iverilog) + [sv2v](https://github.com/zachjs/sv2v) | 14.0 devel, v0.0.13 | for learning and completeness: the core benches, 4-state |
-| [Yosys](https://github.com/YosysHQ/yosys) + [slang](https://github.com/MikePopoloski/slang) | OSS CAD Suite 2026-12-09 (Yosys 0.71+220) | lint, LEQ, formal |
-| [checkrtl](https://github.com/chipsalliance/uhdm2rtlil/tree/main/src/plugins/checkrtl) (Yosys plugin) | `0baf0e2e`, built for the Yosys in use | lint: clock and reset domain crossings, X-prone registers, timing constraints |
-| [SymbiYosys](https://github.com/YosysHQ/sby), ABC, Z3, [riscv-formal](https://github.com/YosysHQ/riscv-formal) | OSS CAD Suite 2026-12-09, riscv-formal `c992aa6` | formal |
-| [Verible](https://github.com/chipsalliance/verible) | v0.0-4302-gc6b29d62 | style lint, format |
-| [LintCrux](https://lintcrux.app) + svlint | 1.2.0, v0.9.5 | four linters, one baseline; its Verilator: the OSS CAD Suite's, in CI too |
-| [WaveCrux](https://wavecrux.app) | Pro 1.2.0 | the primary waveform viewer: RISC-V decoder, RVFI inspector |
-| [PeakRDL](https://peakrdl.readthedocs.io) | 1.5.0 | eduSOC's CSR from SystemRDL |
-| [xPack RISC-V GCC](https://xpack-dev-tools.github.io/riscv-none-elf-gcc-xpack/) | 15.2.0-1 | eduSOC firmware |
-| Gowin EDA | 1.9.12.04 | labs and eduSOC bitstreams |
-| [Yosys](https://github.com/YosysHQ/yosys) + [nextpnr](https://github.com/YosysHQ/nextpnr) + [Apicula](https://github.com/YosysHQ/apicula), [openFPGALoader](https://github.com/trabucayre/openFPGALoader) | | open-source Gowin flow and programming: planned for the labs and eduSOC |
-| [fpgacapZero](https://github.com/lcapossio/fpgacapZero) (fCAPZ) | | on-chip debug in eduSOC (`FCAPZ=1`): built and simulated; on the board: planned |
-
-CI pins the same versions (`.github/workflows`).
-
 ---
 ---
-# Opensource Tooling
+# Free and Opensource Tooling
 
-eduBOS5 is made with, and checked by, open-source and free tools. Thanks to their developers and communities.
+eduBOS5 is made with, and checked by, free and open-source tools. Thanks to their developers and communities. CI pins the same versions (`.github/workflows`).
 
 <div align="center">
   <a href="https://que.no/janushdl/"><img width="25%" alt="JanusHDL logo" src="0.doc/artwork/JanusHDL.logo.png"></a>
@@ -344,12 +332,22 @@ eduBOS5 is made with, and checked by, open-source and free tools. Thanks to thei
   <a href="https://riscv.org"><img width="10%" alt="RISC-V logo" src="0.doc/artwork/RISC-V-logo.svg"></a>
 </div>
 
-- **Simulators:** JanusHDL (primary), Verilator (backup), Icarus Verilog (for learning)
-- **Waveforms, protocol decoders, checkers:** WaveCrux (Ferrite Engineering), the primary viewer
-- **Lint:** Verilator, Yosys + slang, Verible, LintCrux (Ferrite Engineering) with svlint
-- **Formal:** Yosys, ABC, SymbiYosys, riscv-formal, Z3
-- **On-chip debug:** fpgacapZero (fCAPZ), in eduSOC with `FCAPZ=1`; on the board: planned
-- **Bitstream:** Gowin EDA today; Yosys, nextpnr-himbaechel, Apicula and openFPGALoader planned
+| Tool | Version | For |
+|---|---|---|
+| [JanusHDL](https://que.no/janushdl/) | 0.36.0 | the primary simulator: every bench but the eduSOC one, 4-state, `--xprop merge`, `--strict`; the C/C++ models and VProc through DPI-C (`--sv-lib`) |
+| [Verilator](https://verilator.org) | 5.055 (master `7d00ea0d`) | the backup simulator: every bench (`SIMS=verilator`), the eduSOC bench's default; lint |
+| [Icarus Verilog](https://github.com/steveicarus/iverilog) + [sv2v](https://github.com/zachjs/sv2v) | 14.0 devel, v0.0.13 | for learning and completeness: the core benches, 4-state |
+| [Yosys](https://github.com/YosysHQ/yosys) + [slang](https://github.com/MikePopoloski/slang) | OSS CAD Suite 2026-12-09 (Yosys 0.71+220) | lint, LEQ, formal |
+| [checkrtl](https://github.com/chipsalliance/uhdm2rtlil/tree/main/src/plugins/checkrtl) (Yosys plugin) | `0baf0e2e`, built for the Yosys in use | lint: clock and reset domain crossings, X-prone registers, timing constraints |
+| [SymbiYosys](https://github.com/YosysHQ/sby), ABC, Z3, [riscv-formal](https://github.com/YosysHQ/riscv-formal) | OSS CAD Suite 2026-12-09, riscv-formal `c992aa6` | formal |
+| [Verible](https://github.com/chipsalliance/verible) | v0.0-4302-gc6b29d62 | style lint, format |
+| [LintCrux](https://lintcrux.app) (Ferrite Engineering) + svlint | 1.2.0, v0.9.5 | four linters, one baseline; its Verilator: the OSS CAD Suite's, in CI too |
+| [WaveCrux](https://wavecrux.app) (Ferrite Engineering) | Pro 1.2.0 | the primary waveform viewer: RISC-V decoder, RVFI inspector |
+| [PeakRDL](https://peakrdl.readthedocs.io) | 1.5.0 | eduSOC's CSR from SystemRDL |
+| [xPack RISC-V GCC](https://xpack-dev-tools.github.io/riscv-none-elf-gcc-xpack/) | 15.2.0-1 | eduSOC firmware |
+| Gowin EDA | 1.9.12.04 | labs and eduSOC bitstreams |
+| [Yosys](https://github.com/YosysHQ/yosys) + [nextpnr](https://github.com/YosysHQ/nextpnr) + [Apicula](https://github.com/YosysHQ/apicula), [openFPGALoader](https://github.com/trabucayre/openFPGALoader) | | open-source Gowin flow and programming: planned for the labs and eduSOC |
+| [fpgacapZero](https://github.com/lcapossio/fpgacapZero) (fCAPZ) | | on-chip debug in eduSOC (`FCAPZ=1`): built and simulated; on the board: planned |
 
 # Community Outreach
 
