@@ -18,7 +18,7 @@
 [![Apicula:Planned](https://badgen.net/badge/Apicula/Planned/orange)](https://github.com/YosysHQ/apicula)
 [![FreeRTOS:WIP](https://badgen.net/badge/FreeRTOS/WIP/orange)](1.labs/09.TetriSaraj-RTOS/README.md)
 [![TinyMaix:Planned](https://badgen.net/badge/TinyMaix/Planned/orange)](https://github.com/sipeed/TinyMaix)
-[![microTVM (AOT C):Planned](https://badgen.net/badge/microTVM%20%28AOT%20C%29/Planned/orange)](https://tvm.apache.org/docs/topic/microtvm/index.html)
+[![microTVM (AOT C):Planned](https://badgen.net/badge/microTVM%20%28AOT%20C%29/Planned/orange)](https://github.com/apache/tvm/tree/v0.18.0/python/tvm/micro)
 
 # eduBOS5
 
@@ -255,7 +255,7 @@ eduBOS5 is made with, and checked by, free and open-source tools. Thanks to thei
   <a href="https://www.drawio.com"><img width="18%" alt="draw.io logo" src="0.doc/artwork/drawio.logo.png"></a>
   <a href="https://www.freertos.org"><img width="14%" alt="FreeRTOS logo" src="0.doc/artwork/FreeRTOS.logo.png"></a>
   <a href="https://github.com/sipeed/TinyMaix"><img width="12%" alt="TinyMaix logo" src="0.doc/artwork/TinyMaix.logo.png"></a>
-  <a href="https://tvm.apache.org/docs/topic/microtvm/index.html"><img width="14%" alt="microTVM logo" src="0.doc/artwork/microTVM.logo.png"></a>
+  <a href="https://github.com/apache/tvm/tree/v0.18.0/python/tvm/micro"><img width="14%" alt="microTVM logo" src="0.doc/artwork/microTVM.logo.png"></a>
   <a href="https://riscv.org"><img width="10%" alt="RISC-V logo" src="0.doc/artwork/RISC-V-logo.svg"></a>
 </div>
 
@@ -276,8 +276,8 @@ eduBOS5 is made with, and checked by, free and open-source tools. Thanks to thei
 | [Yosys](https://github.com/YosysHQ/yosys) + [nextpnr](https://github.com/YosysHQ/nextpnr) + [Apicula](https://github.com/YosysHQ/apicula), [openFPGALoader](https://github.com/trabucayre/openFPGALoader) | | open-source Gowin flow and programming: planned for the labs and eduSOC |
 | [fpgacapZero](https://github.com/lcapossio/fpgacapZero) (fCAPZ) | | on-chip debug in eduSOC (`FCAPZ=1`): built and simulated; on the board: planned |
 | [FreeRTOS](https://www.freertos.org) | | the RTOS of TetriSaraj in [lab 9](1.labs/09.TetriSaraj-RTOS/README.md): work in progress |
-| [TinyMaix](https://github.com/sipeed/TinyMaix) (Sipeed) | | the 8-bit inference library for the networks of [lab 22](1.labs/22.soundmind/README.md) on eduBOS5: planned |
-| [microTVM](https://tvm.apache.org/docs/topic/microtvm/index.html) (Apache TVM), AOT C | | the same networks compiled ahead of time to plain C, to compare with TinyMaix in [lab 22](1.labs/22.soundmind/README.md): planned |
+| [TinyMaix](https://github.com/sipeed/TinyMaix) (Sipeed) | | the 8-bit inference library for the networks of [lab 22](1.labs/22.soundmind/README.md) on eduBOS5: planned ([plan](1.labs/22.soundmind/README.md#plan)) |
+| [microTVM](https://github.com/apache/tvm/tree/v0.18.0/python/tvm/micro) (Apache TVM), AOT C | v0.18.0, its last | the same networks compiled ahead of time to plain C, to compare with TinyMaix in [lab 22](1.labs/22.soundmind/README.md): planned ([plan](1.labs/22.soundmind/README.md#plan)) |
 
 # Community Outreach
 
