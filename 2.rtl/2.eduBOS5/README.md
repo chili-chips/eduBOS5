@@ -4,7 +4,7 @@
   <a href="https://github.com/chili-chips/eduBOS5"><img alt="eduBOS5 logo" width="25%" src="../../0.doc/artwork/eduBOS5.logo.png"></a>
 </div>
 
-> Many results below were measured in [openPCIE](https://github.com/chili-chips/openPCIE), where eduBOS5 grew up: "the SOC", `soc_top.sv`, `soc_csr.sv`, `SOC_*` defines and commands with `make run`, `CPU=`, `CORE=` or `5.sim` are openPCIE's and run there. This repository's own commands: [README](../../README.md#simulation).
+> Many results below were measured in [openPCIE](https://github.com/chili-chips/openPCIE), where eduBOS5 grew up: "the SOC", `soc_top.sv`, `soc_csr.sv`, `SOC_*` defines and commands with `make run`, `CPU=`, `CORE=` or `5.sim` are openPCIE's and run there. This repository's own commands: [5.sim](../../5.sim/README.md).
 
 eduBOS5 is Chili.CHIPS' compact RV32I RISC-V core, open source under BSD-3-Clause. The openPCIE SOC runs eduBOS5 (default) or PicoRV32:
 
