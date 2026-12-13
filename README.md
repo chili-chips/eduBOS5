@@ -165,14 +165,14 @@ The tools setup and the first blinkers (labs 0 to 2) are now part of [0. GPIO-LE
 | [8](1.labs/06.CPU123/LAB_08---LOAD&STOREunaligned/README.md) | loads and stores: byte lanes, misaligned accesses in hardware. Simulated |
 | [9](1.labs/06.CPU123/LAB_09---SizeOptimization&Compiling/README.md) | a smaller core (shared adder and shifter), memory-mapped I/O, and C built with GCC. Simulated |
 | [10](1.labs/06.CPU123/LAB_10---Verification/README.md) | verification: the 39 riscv-tests (rv32ui) on lab 9's CPU, in step with a reference model: 39 pass. Simulated |
-| [11](1.labs/06.CPU123/LAB_11---ISS/README.md) | planned: the ISS: the CPU as a C program, a golden reference for the RTL |
-| [12](1.labs/06.CPU123/LAB_12---VProc/README.md) | planned: VProc: C code driving the RTL's bus; with the ISS, firmware against real peripherals |
-| [13](1.labs/06.CPU123/LAB_13---CSRs&Traps/README.md) | planned: CSRs and traps (Zicsr, `mtvec`, `mepc`, `mcause`, `mret`; `ecall` as a trap) |
-| [14](1.labs/06.CPU123/LAB_14---Interrupts/README.md) | planned: interrupts (`mstatus`, `mie`, `mip`; an external line) |
-| [15](1.labs/06.CPU123/LAB_15---Timer/README.md) | planned: the timer (`mtime`, `mtimecmp` on the RTC), a tick |
-| [16](1.labs/06.CPU123/LAB_16---ContextSwitch/README.md) | planned: a context switch: two tasks on one CPU, the step to FreeRTOS |
+| [11](1.labs/06.CPU123/LAB_11---ISS/README.md) | the ISS: lab 10's programs on wyvernSemi's rv32 ISS and on lab 9's RTL, the traces compared; a planted ALU bug found. Simulated |
+| [12](1.labs/06.CPU123/LAB_12---VProc/README.md) | VProc: a C driver writes to the fake frame buffer through VProc, no CPU; every pixel checked. Simulated |
+| [13](1.labs/06.CPU123/LAB_13---CSRs&Traps/README.md) | CSRs and traps: Zicsr, `mtvec`, `mepc`, `mcause`, `mret`; `ecall` as a system call; a UART console; 51 riscv-tests pass. Simulated |
+| [14](1.labs/06.CPU123/LAB_14---Interrupts/README.md) | interrupts: `mstatus`, `mie`, `mip`, WFI; button S2, debounced; the latency measured. Simulated |
+| [15](1.labs/06.CPU123/LAB_15---Timer/README.md) | the timer: `mtime`, `mtimecmp`, a 1 ms tick without drift, the safe 64-bit write. Simulated |
+| [16](1.labs/06.CPU123/LAB_16---ContextSwitch/README.md) | a context switch: three tasks on lab 15's chip, round robin by the tick, yield by `ecall`. Simulated |
 
-Each lab: `README.md`, `0.doc` (the drawings and pictures; the old `.docx` notes, not kept up to date), `1.gowin` (Gowin EDA project, constraints, RTL, `run-gowin.tcl` for a batch build), `2.sim` (a self-checking bench: `run-sim.sh` prints PASS or FAIL; `WAVES=1` writes an FST and a WaveCrux session). Labs 1 to 9 build for the Tang Nano 20K, and the benches of labs 1 to 10 pass in CI; the board test is still to come. Lab 10 has no board build: `2.sw` holds the riscv-tests, and `3.sim/run-sim.sh` builds and runs them on lab 9's CPU.
+Each lab: `README.md`, `0.doc` (the drawings and pictures; the old `.docx` notes, not kept up to date), `1.gowin` (Gowin EDA project, constraints, RTL, `run-gowin.tcl` for a batch build), `2.sim` (a self-checking bench: `run-sim.sh` prints PASS or FAIL; `WAVES=1` writes an FST and a WaveCrux session). Labs 1 to 9 and 13 to 16 build for the Tang Nano 20K, and the benches of labs 1 to 16 pass in CI; the board test is still to come. Labs 10 to 12 have no board build: lab 10's `2.sw` holds the riscv-tests, and `3.sim/run-sim.sh` builds and runs them on lab 9's CPU; lab 11 runs them on the ISS too (`2.iss`, `3.sim`); lab 12 has only C (`2.sw`) and a bench. Lab 16 is a program for lab 15's chip.
 
 ## Simulation
 

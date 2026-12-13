@@ -5,8 +5,10 @@
 # Simulation gate: the three core benches of 5.sim/1.core and the lab
 # benches (1.labs, each self-checking: GPIO labs 0 to 3, the RTC, the eight
 # HDMI labs, the fake frame buffer, the wall clock, the UART, CPU123 labs 1
-# to 10 (labs 4 to 8 also check their program against their assembly, lab 9
-# builds its C, lab 10 its riscv-tests, with Ubuntu's RISC-V GCC); every lab
+# to 16 (labs 4 to 8 also check their program against their assembly, labs
+# 9 and 12 to 16 build their C, labs 10, 11 and 13 to 15 the riscv-tests,
+# with Ubuntu's RISC-V GCC; lab 11 builds the ISS, lab 12 VProc, with the
+# runner's g++ and gcc); every lab
 # joins as it gets a self-checking bench), each in two jobs: JanusHDL (the
 # primary; power-up and muldiv also in Icarus, after sv2v, for learning)
 # and Verilator (the backup). Both must pass. The eduSOC bench
@@ -95,7 +97,7 @@ jobs:
           echo "$HOME/sv2v" >> "$GITHUB_PATH"
           echo "$HOME/verilator/bin" >> "$GITHUB_PATH"
 
-      - name: RISC-V GCC (CPU123 labs 4 to 10)
+      - name: RISC-V GCC (CPU123 labs 4 to 16)
         if: matrix.bench == 'lab-cpu123'
         run: |
           sudo apt-get update -q
@@ -123,7 +125,8 @@ jobs:
               done ;;
             lab-cpu123)
               for s in 1.labs/06.CPU123/LAB_0[1-9]---*/2.sim/run-sim.sh \
-                       1.labs/06.CPU123/LAB_10---*/3.sim/run-sim.sh; do
+                       1.labs/06.CPU123/LAB_1[01]---*/3.sim/run-sim.sh \
+                       1.labs/06.CPU123/LAB_1[2-6]---*/2.sim/run-sim.sh; do
                 bash "$s" || exit 1
               done ;;
             lab-rtc)   bash 1.labs/01.poor-student-RTC/2.sim/run-sim.sh ;;

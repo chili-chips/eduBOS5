@@ -229,12 +229,12 @@ mkdir -p "$W/1.labs/04.wall-clock/1.gowin" &&
 mkdir -p "$W/1.labs/07.UART/1.gowin" &&
   cp -r "$REPO/1.labs/07.UART/1.gowin/src" "$W/1.labs/07.UART/1.gowin/" ||
   { echo "run-lint.sh: cannot copy lab 7 (UART)" >&2; exit 2; }
-# the CPU123 labs: each lab's RTL (labs 1 to 9; lab 10 has none of its
+# the CPU123 labs: each lab's RTL (labs 1 to 9 and 13 to 15; labs 10 to 12
 # own), and the RTL they share (0.common)
 mkdir -p "$W/1.labs/06.CPU123/0.common" &&
   cp "$REPO"/1.labs/06.CPU123/0.common/*.sv "$W/1.labs/06.CPU123/0.common/" ||
   { echo "run-lint.sh: cannot copy the CPU123 labs" >&2; exit 2; }
-for d in "$REPO"/1.labs/06.CPU123/LAB_0[1-9]---*/; do
+for d in "$REPO"/1.labs/06.CPU123/LAB_0[1-9]---*/ "$REPO"/1.labs/06.CPU123/LAB_1[3-5]---*/; do
   mkdir -p "$W/1.labs/06.CPU123/$(basename "$d")/1.gowin" &&
     cp -r "$d/1.gowin/src" "$W/1.labs/06.CPU123/$(basename "$d")/1.gowin/" || exit 2
 done || { echo "run-lint.sh: cannot copy the CPU123 labs" >&2; exit 2; }
@@ -570,7 +570,7 @@ run_ram() {
   for f in $RAM_FAMILIES; do
     for t in $TOPS; do
       # a Gowin design (GOWIN_TOPS: its I/O primitives) maps to Gowin only
-      if [[ " $GOWIN_TOPS " == *" $(t_mod "$t") "* ]] && [ "$f" != gowin ]; then continue; fi
+      if [[ " $(echo $GOWIN_TOPS) " == *" $(t_mod "$t") "* ]] && [ "$f" != gowin ]; then continue; fi
       g=$f.$(t_tag "$t")
       steps=$(ram_steps "$f" "$(t_mod "$t")") || { failed ram "unknown family $f (RAM_FAMILIES)"; return; }
       "$YOSYS" $YOSYS_ARGS -q -l ram.$g.log -p "$(slang_read "$t"); hierarchy -check -top $(t_mod "$t"); \

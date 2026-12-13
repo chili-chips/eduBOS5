@@ -13,7 +13,7 @@
 # TetriSaraj (a short game, LCD and HDMI),
 # and with FCAPZ=1 (the debugger at the JTAG pins); the lab benches, as CI
 # runs them (GPIO labs 0 to 3, HDMI, fake frame buffer, wall clock, UART,
-# CPU123 labs 1 to 10);
+# CPU123 labs 1 to 16);
 # the multicycle proofs (3-stage, also with
 # RF_SYNC_READ and with RV32M; the 2-stage must fail); riscv-formal with legal code on both
 # pipelines, RV32I and RV32IM (needs RISCV_FORMAL, a riscv-formal clone:
@@ -80,6 +80,10 @@ for s in $R/1.labs/00.GPIO-LED-PushButton/LAB_[0-3]---*/2.sim/run-sim.sh \
   l=${l##*/LAB_}; run "lab.$(basename "${s%%/LAB_*}" | cut -d. -f2 | cut -d- -f1).${l%%---*}" bash "$s"
 done
 run lab.cpu123.10     bash $R/1.labs/06.CPU123/LAB_10---Verification/3.sim/run-sim.sh
+run lab.cpu123.11     bash $R/1.labs/06.CPU123/LAB_11---ISS/3.sim/run-sim.sh
+for n in 12---VProc "13---CSRs&Traps" 14---Interrupts 15---Timer 16---ContextSwitch; do
+  run "lab.cpu123.${n%%---*}" bash "$R/1.labs/06.CPU123/LAB_$n/2.sim/run-sim.sh"
+done
 run lab.hdmi          bash $R/1.labs/02.HDMI123/run-all.sh
 run lab.ffb           bash $R/1.labs/03.fake-frame-buffer/2.sim/run-sim.sh
 run lab.clock         bash $R/1.labs/04.wall-clock/2.sim/run-sim.sh
