@@ -12,7 +12,7 @@ to the session file; open the session in WaveCrux (File > Open).
 
 usage: python3 1.labs/wavecrux-session.py VIEW FST SESSION
 
-VIEW is one of the views below (rtc, gpio3, hdmi, hdmi-game, ffb, clock, uart).
+VIEW is one of the views below (rtc, gpio3, hdmi, hdmi-game, ffb, clock, uart, fcapz).
 WaveCrux's decoders come with it: the uart view decodes both serial lines
 (UART decoder, 115200 8N1).
 A row whose signal is not in the FST is left out (the HDMI game labs grow
@@ -106,6 +106,15 @@ VIEWS = {
         ('u_fifo.wp', DEC, STEP2), ('u_fifo.rp', DEC, STEP2), ('fifo_empty', BIN, STEP2),
         ('tx_take', BIN, STEP3), ('tx_data', HEX, STEP3), ('u_tx.state', DEC, STEP3),
         ('uart_tx', BIN, PIN_OUT)]),
+    # lab 5, a capture of fCAPZ's ELA as its host saves it (2.sim/draw-sim.py
+    # vcd): the probes by name, a sample a clock of 108 MHz; all of it in view
+    'fcapz': ('ela', [
+        ('sample_clk', BIN, CLK), ('s1', BIN, PIN_IN), ('s2', BIN, PIN_IN),
+        ('halt', BIN, STATE), ('halted', BIN, STATE),
+        ('bus_vld', BIN, STEP2), ('bus_rdy', BIN, STEP2), ('write', BIN, STEP2),
+        ('addr', HEX, STEP2), ('wdat', HEX, STEP2), ('dmem_vld', BIN, STEP2),
+        ('led0', BIN, PIN_OUT), ('led1', BIN, PIN_OUT), ('pc', HEX, STEP1),
+        ('uart_vld', BIN, STEP3), ('cpu_rst_n', BIN, STEP3), ('nsec_hi', HEX, COUNT)]),
 }
 
 
@@ -184,6 +193,11 @@ def window(view, fst, refs, scope, sec):
                                       (s('u_sync.new_b'), 'crossing (u_sync.new_b)')],
                      after=sec[0] if sec else 0)
         return c - 0.2 * us, n + 0.4 * us
+    if view == 'fcapz':
+        # the whole capture: from 0 to its last time stamp
+        p = subprocess.run(['fst2vcd', fst], capture_output=True, text=True, errors='replace')
+        last = max(int(w[1:]) for w in p.stdout.split() if w[:1] == '#' and w[1:].isdigit())
+        return 0, last
     if view == 'uart':
         r, = edges(fst, refs, '0', [(s('uart_rx'), 'start bit (uart_rx)')], after=2 * us)
         return r - 4 * us, r + 190 * us

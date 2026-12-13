@@ -23,7 +23,7 @@
 #
 # usage: [SIMS="janushdl verilator"] [SEED=<n>|off] [APPS="main video ..."]
 #        [CPU=rtl|native|iss] [PNG=<frames> [MARKERS=1]] [WAV=1 [MELODY_MS=<ms>]]
-#        [LIVE=1] bash run-soc.sh
+#        [LIVE=1] [TB_PARAMS=<-G...>] [WORK=<dir>] bash run-soc.sh
 #   SIMS  the simulators: verilator (default), janushdl (4-state, --strict,
 #         --xprop merge; the C/C++ models and VProc through DPI-C, --sv-lib),
 #         or both. JanusHDL is the primary simulator elsewhere, but here it
@@ -45,6 +45,11 @@
 #         MELODY_MS more of it, then its notes checked (wav_notes.py)
 #   LIVE  1: the speaker also to a player while it is simulated, in chunks
 #         (WAV=1 implied; the player: I2S_WAV_PLAYER, 5.sim/0.models/i2s_wav.cpp)
+#   TB_PARAMS  more of tb_soc's parameters, -G<name>=<value> (e.g.
+#         -GTETRIS_SHORT=1)
+#   WORK  the work folder (default: a new one in TMPDIR, deleted when the run
+#         passes and made no PNG or WAV files); one given is always kept: a
+#         lab bench reads its logs ($WORK/<build>.<program>.<simulator>.log)
 # Exits 1 if a build fails or a run does not print PASS.
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -67,14 +72,19 @@ has() { case " $SIMS " in *" $1 "*) ;; *) return 1 ;; esac; }
 has janushdl || has verilator || { echo "run-soc: SIMS: janushdl, verilator or both"; exit 1; }
 ! has janushdl || command -v "$JHDL" > /dev/null || { echo "run-soc: $JHDL not found"; exit 1; }
 ! has verilator || command -v verilator > /dev/null || { echo "run-soc: verilator not found"; exit 1; }
-W=$(mktemp -d "${TMPDIR:-/tmp}/soc_edusoc.XXXX")
+if [ -n "${WORK:-}" ]; then
+  W=$WORK
+  mkdir -p "$W"
+else
+  W=$(mktemp -d "${TMPDIR:-/tmp}/soc_edusoc.XXXX")
+fi
 # the work folder goes when the run passes and made no PNG or WAV files; when
 # it fails or is stopped, it stays and its path is printed
 PASSED=0
 leave() {
   if [ $PASSED = 0 ]; then echo "work folder kept: $W"
   elif [ "$PNG" != 0 ] || [ "${WAV:-0}" = 1 ]; then echo "work folder (PNG, WAV): $W"
-  else rm -rf "$W"; fi
+  elif [ -z "${WORK:-}" ]; then rm -rf "$W"; fi
 }
 trap leave EXIT
 trap 'echo; echo "run-soc: stopped"; exit 130' INT TERM
@@ -123,6 +133,7 @@ fi
 # a build: its name, its parameters, the programs it runs
 bench() {
   local name=$1 params=$2 progs=() a
+  params="$params ${TB_PARAMS:-}"  # the bench's own options, as -G<name>=<value>
   shift 2
   for a in "$@"; do
     case " $APPS " in *" $a "*) progs+=("$a") ;; esac

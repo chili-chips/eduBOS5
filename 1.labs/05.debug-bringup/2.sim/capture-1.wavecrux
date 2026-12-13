@@ -1,0 +1,210 @@
+{
+  "version": 4,
+  "sourceFilePath": "output/capture-1.fst",
+  "signals": [
+    {
+      "kind": "signal",
+      "id": "fcapz-0",
+      "ref": "0",
+      "path": "ela.sample_clk",
+      "name": "sample_clk",
+      "color": 4283215696,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "fcapz-1",
+      "ref": "11",
+      "path": "ela.s1",
+      "name": "s1",
+      "color": 4282434815,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "fcapz-2",
+      "ref": "12",
+      "path": "ela.s2",
+      "name": "s2",
+      "color": 4282434815,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "fcapz-3",
+      "ref": "2",
+      "path": "ela.halt",
+      "name": "halt",
+      "color": 4294922834,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "fcapz-4",
+      "ref": "3",
+      "path": "ela.halted",
+      "name": "halted",
+      "color": 4294922834,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "fcapz-5",
+      "ref": "5",
+      "path": "ela.bus_vld",
+      "name": "bus_vld",
+      "color": 4292886779,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "fcapz-6",
+      "ref": "6",
+      "path": "ela.bus_rdy",
+      "name": "bus_rdy",
+      "color": 4292886779,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "fcapz-7",
+      "ref": "7",
+      "path": "ela.write",
+      "name": "write",
+      "color": 4292886779,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "fcapz-8",
+      "ref": "15",
+      "path": "ela.addr",
+      "name": "addr",
+      "color": 4292886779,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "fcapz-9",
+      "ref": "16",
+      "path": "ela.wdat",
+      "name": "wdat",
+      "color": 4292886779,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "fcapz-10",
+      "ref": "4",
+      "path": "ela.dmem_vld",
+      "name": "dmem_vld",
+      "color": 4292886779,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "fcapz-11",
+      "ref": "9",
+      "path": "ela.led0",
+      "name": "led0",
+      "color": 4294938880,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "fcapz-12",
+      "ref": "10",
+      "path": "ela.led1",
+      "name": "led1",
+      "color": 4294938880,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "fcapz-13",
+      "ref": "1",
+      "path": "ela.pc",
+      "name": "pc",
+      "color": 4294961979,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "fcapz-14",
+      "ref": "8",
+      "path": "ela.uart_vld",
+      "name": "uart_vld",
+      "color": 4280731354,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "fcapz-15",
+      "ref": "13",
+      "path": "ela.cpu_rst_n",
+      "name": "cpu_rst_n",
+      "color": 4280731354,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "fcapz-16",
+      "ref": "14",
+      "path": "ela.nsec_hi",
+      "name": "nsec_hi",
+      "color": 4289773253,
+      "format": "hexadecimal",
+      "height": 30.0
+    }
+  ],
+  "cursor": {
+    "primary": null,
+    "secondary": null
+  },
+  "markers": {},
+  "view": {
+    "ticksPerPixel": 3539.0,
+    "panOffsetTicks": 0.0,
+    "scrollOffset": 0.0
+  },
+  "panels": {
+    "signalTree": false,
+    "valueColumn": true,
+    "transactionView": false,
+    "stageView": false,
+    "statisticsStrip": false,
+    "cocotbLogPanel": false,
+    "rtlSource": false,
+    "bottomDockTab": "transactions",
+    "rightDockTab": "values",
+    "sizes": {
+      "left": 220.0,
+      "right": 150.0,
+      "bottom": 300.0
+    }
+  },
+  "signalTreeState": {
+    "expanded": [],
+    "selected": [],
+    "scroll": 0.0
+  },
+  "translateFilters": {},
+  "activeTheme": "wavecrux-dark",
+  "decoders": []
+}

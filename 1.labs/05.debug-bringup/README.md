@@ -8,12 +8,16 @@ The simulation passed, the bitstream is in, and the board does nothing. Now what
 
 **Where it lives:** the JTAG port you use here was made for testing circuit boards (IEEE 1149.1, 1990) and is now on most processors and FPGAs. Debugging from far away is a whole craft: in 2024 NASA engineers found a failed memory chip in Voyager 1's flight data computer, 24 billion km away, and moved its code around the broken part.
 
+<div align="center">
+  <img alt="The debug path. Your PC runs fCAPZ's host over OpenOCD and talks USB to the BL616, the board's debugger chip, which looks like an FT2232. The BL616 drives the FPGA's JTAG pins: TCK 6, TMS 5, TDI 7, and reads TDO 8. Inside the GW2AR-18: GW_JTAG, the FPGA's own TAP (IDCODE 0x0000081B; IR 0x42 selects ER1, the user chain), then jtag_reg_iface (a 49-bit scan, on clk_dbg at 27 MHz), then a register mux: the ELA at 0x0000, the EIO at 0x8000. eduSOC on clk, 108 MHz: eduBOS5, the bus, GPIO, the RTC send 64 probes to the ELA; the EIO sends halt to the CPU and S1, S2 to the GPIO, and reads halted, the LEDs and the buttons" width="100%" src="0.doc/lab5-debug-path.png">
+</div>
+
 **The tool:** [fCAPZ](https://github.com/lcapossio/fpgacapZero) (fpgacapZero, Apache-2.0), an open, vendor-neutral embedded logic analyzer in plain Verilog, with a Gowin TAP wrapper, driven over JTAG from the PC:
-- **ELA**, the logic analyzer: pick signals, a trigger (a value, an edge, a sequence), a depth; the samples go to block RAM, then to the PC as a waveform for [WaveCrux](https://wavecrux.app);
+- **ELA**, the logic analyzer: pick signals, a trigger (a value or an edge; a sequence of them is a build option, not used here), a depth; the samples go to block RAM, then to the PC as a waveform (fCAPZ's host saves VCD) for [WaveCrux](https://wavecrux.app);
 - **EIO**, virtual I/O: read internal signals and drive inputs from the PC, buttons and LEDs without wires;
 - the bus bridge, later: read and write eduSOC's memory map from the PC, no CPU needed.
 
-**Status:** eduSOC has fCAPZ built in (`FCAPZ=1`). It builds, meets timing and passes in simulation. The board part is still planned: nothing below has run on a Tang Nano 20K yet.
+**Status:** eduSOC has fCAPZ built in (`FCAPZ=1`). It builds, meets timing and passes in simulation: the lab's bench runs in CI, in Verilator and, a shorter script, in JanusHDL. The board part is still planned: nothing here has run on a Tang Nano 20K yet ([To check first](#to-check-first-on-the-board)).
 
 ## What is in eduSOC
 
@@ -27,7 +31,13 @@ The simulation passed, the bitstream is in, and the board does nothing. Now what
 | clocks | the samples on `clk` (108 MHz); fCAPZ's JTAG side on `clk_dbg`, 108 / 4 = 27 MHz |
 | cost | Gowin 1.9.12.04 (2026-12-06, the table in [6.build](../../6.build/README.md#bitstream)): +1345 to +1556 LUT, +1238 FF, +7 BSRAM (30 of 46); timing met at 108 MHz |
 
-The probe map, [`6.build/eduSOC.fcapz.prob`](../../6.build/eduSOC.fcapz.prob) (fCAPZ's format, for its host tools):
+### The probes
+
+<div align="center">
+  <img alt="The 64 probe bits, in two rows of 32. Bits 63 to 48: wdat, the store data. 47 to 32: addr, the data address. 31 to 26: nsec_hi from the RTC. 25: cpu_rst_n. 24 to 21: s2, s1, led1, led0. 20: uart_vld. 19: write. 18: bus_rdy. 17: bus_vld. 16: dmem_vld. 15: halted. 14: halt. 13 to 0: pc. The trigger compares bits 31 to 0" width="100%" src="0.doc/lab5-probes.png">
+</div>
+
+The probe map, [`6.build/eduSOC.fcapz.prob`](../../6.build/eduSOC.fcapz.prob) (fCAPZ's format, for its host tools; the picture is drawn from it):
 
 | Bits | Name | What |
 |---|---|---|
@@ -43,6 +53,22 @@ The probe map, [`6.build/eduSOC.fcapz.prob`](../../6.build/eduSOC.fcapz.prob) (f
 | 47:32 | `addr` | the CPU's data address: its page (47:44), the low 12 bits of the offset as a word address (43:34; 33:32 are 0). In a page, addresses 4 KB apart look the same |
 | 63:48 | `wdat` | the store data, low half |
 
+### How the PC talks to it
+
+<div align="center">
+  <img alt="One register access: a 49-bit scan of ER1, shifted in on TDI, bit 0 first: data[31:0], then addr[15:0], then the write bit. A write is one scan, for example data 0x0000_0001 to address 0x0004 (CTRL) arms the ELA. A read is two scans: the first names the address, the second brings its data out on TDO. About 55 TCKs a scan, 22 us at 2.5 MHz" width="100%" src="0.doc/lab5-scan.png">
+</div>
+
+Every register of the ELA and the EIO is one scan away: 49 bits in, the answer to the scan before comes out. A capture of n samples is 2n + 1 scans, 64 bits a sample.
+
+### The trigger and its window
+
+<div align="center">
+  <img alt="The trigger window. Armed, the ELA writes a sample every clock into a ring of 2048. When the trigger matches (LED1 = 1 in capture 1), it keeps PRETRIG samples before it, the trigger sample (sample 0), and POSTTRIG after it, then stops: done. The trigger is a value match, (probes and MASK) equals (VALUE and MASK) on bits 31 to 0; TRIG_MODE bit 1 makes it an edge. The PC polls armed, triggered, done, then reads the samples oldest first" width="100%" src="0.doc/lab5-window.png">
+</div>
+
+The ELA records all the time; the trigger only says which samples to keep. That is the trick: you can look back in time, before the moment you noticed.
+
 **Clock crossings.** fCAPZ's Gowin TAP clocks nothing with TCK. It samples TCK and the TAP's outputs on `clk_dbg` through two flops, and acts on TCK's falling edge. TDO comes from a `clk_dbg` flop that holds still between two falling edges. So TCK must stay below `clk_dbg` / 10: 2.7 MHz. Between `clk_dbg` and `clk`, the ELA uses toggle synchronizers (arm, reset), a handshake (the capture's length and start) and a dual-clock RAM (the samples); the settings it takes at the arm were written long before. Three status bits (armed, triggered, overflow) it reads straight from `clk`: a poll may see one a clock early or late, and the next poll is right. The EIO's inputs cross in fCAPZ, its outputs (`halt`, the buttons) through two flops in `eduSOC_top`. `eduSOC.fcapz.sdc` makes the three clocks asynchronous groups.
 
 **Reset.** The SoC's reset clears the debugger. The CPU's reset (the UART loader) does not, so a capture can see the CPU start.
@@ -56,19 +82,50 @@ GW_SH=<Gowin>/IDE/bin/gw_sh.exe make -C 6.build hw_all FCAPZ=1   # HDMI; VIDEO_O
 
 `make filelist FCAPZ=1` adds fCAPZ's files ([`2.rtl/1.lib/fpgacapZero`](../../2.rtl/1.lib/fpgacapZero/README.md), `main` at `f7ad9bf`, unmodified) and the debug clocks (`eduSOC.fcapz.sdc`). The JTAG pins need no constraint: `GW_JTAG` takes the FPGA's dedicated pins 5 to 8.
 
-## What the simulation shows
+## Simulate it
 
 ```sh
-make -C 5.sim soc-fcapz     # about a minute
+bash 2.sim/run-sim.sh                           # JanusHDL, the short script; output in 2.sim/output
+SIMS=verilator bash 2.sim/run-sim.sh            # Verilator, the full script, about a minute
+SIMS=verilator WAVES=1 bash 2.sim/run-sim.sh    # also each capture as a waveform, and its WaveCrux session
+SIMS=verilator PICS=1 bash 2.sim/run-sim.sh     # also draw the pictures of 0.doc (Python 3, matplotlib)
 ```
 
-The SoC bench builds with `FCAPZ=1` and runs `main.c`. It plays the PC: it drives the JTAG pins of a `GW_JTAG` model ([`gw_jtag.sv`](../../5.sim/0.models/gw_jtag.sv)) at 2.5 MHz, as fCAPZ's host would, and:
+The bench is the eduSOC bench ([`tb_soc.sv`](../../5.sim/2.soc-rtl/tb_soc.sv), `APP=fcapz`), built with `FCAPZ=1`. The SoC runs [`main.c`](../../4.sw/main.c). The bench plays the PC: it drives the JTAG pins of a `GW_JTAG` model ([`gw_jtag.sv`](../../5.sim/0.models/gw_jtag.sv)) at 2.5 MHz, as fCAPZ's host would, and reads every answer back.
 
-1. reads the IDCODE (`0x0000081B`, GW2AR-18), selects ER1, reads the ELA's and the EIO's identity and size;
-2. arms the ELA on LED1 and presses S1 through the EIO. The capture shows S1 (debounced), then the CPU's store to the LED register (`0x2000_0200`, LED1's bit set), then LED1;
-3. arms the ELA on `halted` and raises `halt` through the EIO. The capture shows `halt`, then `halted`, then a CPU that stands still: the same `pc`, no load or store. A character sent on the console is not echoed until the bench releases `halt`.
+**Two scripts.** JTAG is slow: every sample read back takes 4 scans, 88 µs at 2.5 MHz, and capture 1 has 497 samples. JanusHDL, the 4-state simulator, would need hours for the full script: in 2 h 20 min it got only 7 ms into main.c ([#10](https://github.com/chili-chips/eduBOS5/issues/10)). So JanusHDL runs the short one (`FCAPZ_SHORT`): while `main.c` boots, the TAP, the cores and capture 2, 12 samples before and 4 after. Verilator runs the full script, every step below. CI runs both. `FULL=1` gives JanusHDL the full one too.
+
+| Step | What must happen |
+|---|---|
+| the TAP | IDCODE `0x0000081B` (GW2AR-18); IR `0x42` selects ER1 |
+| the cores | ELA version `0x00054C41` ("LA", 0.5), 64 bits x 2048 samples; EIO `0x0005494F` ("IO", 0.5), 5 inputs, 3 outputs; `halted` is 0 |
+| capture 1 (full script) | armed on LED1 (bit 22), 480 samples before, 16 after; S1 pressed through the EIO. In this order: S1 rises, the CPU stores `[`, `S`, `1`, `]` to the UART, then LED1's bit to the LED register (`0x2000_0200`), then LED1 rises at sample 0. The pc moves |
+| capture 2 | armed on `halted` (bit 15), 16 before, 16 after (the short script: 12 and 4); `halt` raised through the EIO. `halt` comes first (or in the same sample), then `halted`; from sample 0 on, the same pc and no load or store |
+| the console (full script) | `[S1]` arrives; a key sent while halted gets no echo, until `halt` goes; then it comes back |
+
+### Capture 1: a button, seen from inside
+
+<div align="center">
+  <img alt="Capture 1 from the simulation, 497 samples. S1 rises at sample -371. Then the CPU stores four characters to the UART, one store each: [, S, 1, ]. Then it stores LED1's bit to 0x2000_0200, and LED1 rises at sample 0, the trigger. Below, up close from sample -24: the store to address 2..200 with data 2 starts at sample -2, LED1 follows" width="100%" src="0.doc/lab5-capture-1.png">
+</div>
+
+S1 rose 371 samples (3.4 µs) before LED1. Where did the time go? The firmware saw the new press and printed `[S1]` first: four stores to the UART. Only then did it write the LEDs. The capture shows the code's order, not the code: you read it straight from the bus.
+
+### Capture 2: stop the CPU
+
+<div align="center">
+  <img alt="Capture 2 from the simulation, 33 samples. halt and halted rise together at sample 0: the CPU was between two instructions. From there, pc stays at the same value in every sample, and neither dmem_vld nor bus_vld comes again" width="100%" src="0.doc/lab5-capture-2.png">
+</div>
+
+`halt` stops the CPU before its next instruction. Here it was between two, so `halted` came in the same sample. In the middle of a load or store it would finish that access first: run it with another `SEED`, or change the time of the press, and look.
+
+**Waves.** `WAVES=1` writes each capture as fCAPZ's host would save it, a VCD with the probes by name, and turns it into `2.sim/output/capture-1.fst` and `capture-2.fst`. Open `2.sim/capture-1.wavecrux` or `capture-2.wavecrux` in [WaveCrux](https://wavecrux.app) (File > Open): the probes in groups of colour, the whole capture in view, sample 0 at the trigger.
 
 ## Bring-up, in order
+
+<div align="center">
+  <img alt="Bring-up as a flow, five steps left to right, each with a yes arrow to the next and a no arrow down to what to look at. 1. Clock and reset: is anything counting? If not: the pins, the constraints, the reset polarity. 2. The PLL: locked? If not: the input clock, the PLL settings, its reset. 3. One interface at a time, the simplest first. If not: pins, levels, baud rate. 4. Capture: trigger on the first wrong value, look back in time. If nothing: the trigger, the probes, arm again with a wider window. 5. Compare with the simulation: where they part is the bug" width="100%" src="0.doc/lab5-bringup.png">
+</div>
 
 1. the clock and the reset: is anything counting? (a blinking LED is a debug tool too);
 2. the PLL locked?
@@ -78,15 +135,29 @@ The SoC bench builds with `FCAPZ=1` and runs `main.c`. It plays the PC: it drive
 
 **The real-life concept:** observability: what it costs (block RAM, logic, a timing path) and why designers build it in from the start.
 
+## Results
+
+WSL2 Ubuntu 26.04, JanusHDL 0.36.0, Verilator 5.055, 2026-12-12. Simulated; the board is still to do.
+
+| Check | Result |
+|---|---|
+| `run-sim.sh`, JanusHDL `--strict --xprop merge`: the short script | PASS, 118 s |
+| `SIMS=verilator run-sim.sh`: the full script, every check above | PASS, 69 s |
+| a planted bug: the EIO's `halted` input wired to LED0 | FAIL on both, as it must: "EIO reads halted" |
+| Gowin, `FCAPZ=1`, HDMI and LCD (2026-12-06) | timing met at 108 MHz ([6.build](../../6.build/README.md#bitstream)) |
+| on the board | not yet ([To check first](#to-check-first-on-the-board)) |
+
 ## Try it yourself
 
 1. Trigger on an RTC carry ([01.poor-student-RTC](../01.poor-student-RTC): `nsec_hi` back to 0).
-2. Capture lab 3's frame buffer reads around a tile's first pixel.
-3. Bold: a friend plants a bug in a lab. Find it with the logic analyzer, without re-reading the code.
+2. Capture 1 kept 480 samples before LED1. Make it 300: what is missing now? Then find the smallest window that still shows S1 rise.
+3. Capture lab 3's frame buffer reads around a tile's first pixel.
+4. Bold: a friend plants a bug in a lab. Find it with the logic analyzer, without re-reading the code.
 
 ## Go further
 
-- [Logic analyzer](https://en.wikipedia.org/wiki/Logic_analyzer) and [JTAG](https://en.wikipedia.org/wiki/JTAG).
+- [Logic analyzer](https://en.wikipedia.org/wiki/Logic_analyzer) and [JTAG](https://en.wikipedia.org/wiki/JTAG): the TAP state machine and boundary scan.
+- [fpgacapZero](https://github.com/lcapossio/fpgacapZero): the cores, the host (Python, CLI, web), VCD export.
 - [Voyager 1 sends engineering data again](https://www.jpl.nasa.gov/news/nasas-voyager-1-resumes-sending-engineering-updates-to-earth/) (NASA JPL, 2024): bring-up from 24 billion km.
 
 ## To check first (on the board)

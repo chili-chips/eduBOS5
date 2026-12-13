@@ -26,7 +26,9 @@
 //            bench reads the samples back and checks them (check_fcapz)
 // Parameters: VIDEO_OUT (the bench's default: the LCD, the faster to
 // simulate; 1: HDMI), SD_BUS (sd_card's mode), I2C_KHZ (i2c_master's bus
-// clock, 100 or 400), FCAPZ (the on-chip debug), TIMEOUT_US.
+// clock, 100 or 400), FCAPZ (the on-chip debug), TIMEOUT_US, FCAPZ_SHORT
+// (fcapz: from 200 us on, while the firmware boots: the TAP, the
+// cores, capture 2 with a shorter window; for JanusHDL, lab 5).
 // PNG_FRAMES > 0: the monitor (5.sim/0.models/video_png.sv) writes that
 // many frames of the screen to PNG_DIR (soc_<n>.png), OVERSCAN with the
 // blanking. With HDMI it sees the TMDS pins through tmds_rx.sv, and the
@@ -47,7 +49,8 @@ module tb_soc #(
     parameter string PNG_DIR    = ".",
     parameter bit    OVERSCAN   = 1'b1,   // the PNG files with the blanking
     parameter bit    WAV        = 1'b0,   // the speaker's sound to a .wav file (+WAV=<file>)
-    parameter int    MELODY_MS  = 0       // melody: this much more sound after the checks
+    parameter int    MELODY_MS  = 0,      // melody: this much more sound after the checks
+    parameter bit    FCAPZ_SHORT  = 1'b0   // fcapz: no wait for main.c, no capture 1
 );
   localparam realtime BIT = 1s / 115200;
   localparam string   ECHO = "eduSOC 123";
@@ -1294,7 +1297,10 @@ module tb_soc #(
   // 6.build/eduSOC.fcapz.prob. TCK: 2.5 MHz (fCAPZ's Gowin TAP needs its
   // clock, clk_dbg at 27 MHz, at 10 x TCK or more)
   localparam realtime TCK_HALF = 200ns;
-  localparam int ELA_PRE = 24, ELA_POST = 8;  // samples before, after the trigger
+  // the samples before and after the trigger: capture 1 looks back far
+  // enough to see S1 rise (the firmware prints "[S1]" before it lights LED1:
+  // about 370 samples), capture 2 a little each way
+  localparam int ELA_PRE1 = 480, ELA_POST1 = 16, ELA_PRE2 = 16, ELA_POST2 = 16;
   localparam logic [15:0] ELA_CTRL = 16'h0004, ELA_STATUS = 16'h0008, ELA_SAMPLE_W = 16'h000C,
                           ELA_DEPTH = 16'h0010, ELA_PRETRIG = 16'h0014, ELA_POSTTRIG = 16'h0018,
                           ELA_CAPTURE_LEN = 16'h001C, ELA_TRIG_MODE = 16'h0020,
@@ -1303,6 +1309,7 @@ module tb_soc #(
   // the probe bits (eduSOC.fcapz.prob)
   localparam int P_HALT = 14, P_HALTED = 15, P_DMEM_VLD = 16, P_BUS_VLD = 17, P_WRITE = 19,
                  P_LED1 = 22, P_S1 = 23;
+  int ela_pre, ela_post;  // the window of the capture armed last
 
   // one TCK: TMS and TDI change while TCK is low, TDO is read before it rises
   task automatic tck(input logic tms, input logic tdi, output logic tdo);
@@ -1366,12 +1373,15 @@ module tb_soc #(
     end
   endtask
 
-  // arm the ELA: trigger when the probe bit is 1 (a value match on it)
-  task automatic ela_arm(input int bit_i);
+  // arm the ELA: trigger when the probe bit is 1 (a value match on it); pre
+  // and post samples kept before and after it
+  task automatic ela_arm(input int bit_i, input int pre, input int post);
     logic [31:0] st;
+    ela_pre  = pre;
+    ela_post = post;
     fc_write(ELA_CTRL, 32'h2);  // reset
-    fc_write(ELA_PRETRIG, ELA_PRE);
-    fc_write(ELA_POSTTRIG, ELA_POST);
+    fc_write(ELA_PRETRIG, pre);
+    fc_write(ELA_POSTTRIG, post);
     fc_write(ELA_TRIG_MODE, 32'h1);  // value match
     fc_write(ELA_TRIG_VALUE, 32'(1) << bit_i);
     fc_write(ELA_TRIG_MASK, 32'(1) << bit_i);
@@ -1381,6 +1391,8 @@ module tb_soc #(
   endtask
 
   // wait for the capture, read it back
+  int n_capture = 0;
+
   task automatic ela_capture(output logic [63:0] s[]);
     logic [31:0] st, len;
     st = '0;
@@ -1388,23 +1400,35 @@ module tb_soc #(
       fc_read(ELA_STATUS, st);
     end
     fc_read(ELA_CAPTURE_LEN, len);
-    check(st[2:1] == 2'b11 && len == ELA_PRE + ELA_POST + 1,
+    check(st[2:1] == 2'b11 && len == ela_pre + ela_post + 1,
           $sformatf("fcapz: ELA triggered and done, %0d samples", len));
-    ela_samples(ELA_PRE + ELA_POST + 1, s);
+    ela_samples(ela_pre + ela_post + 1, s);
+    // the samples to the log, as the PC reads them (lab 5 draws them):
+    // their number from the trigger (0), each 64 bits
+    n_capture++;
+    foreach (s[i]) begin
+      $display("fcapz: capture %0d sample %0d %016h", n_capture, i - ela_pre, s[i]);
+    end
   endtask
 
   task automatic check_fcapz();
     logic [63:0] o, s[];
     logic [31:0] d;
     bit ok;
-    int n;
+    int n, n_uart, r_s1;
+    string chars;
 
     if (!FCAPZ) begin
       check(0, "fcapz: the bench was built without FCAPZ");
       return;
     end
-    wait (has(text, {"echoes.", 8'h0d, 8'h0a}));
-    check(has(text, "SDRAM: pass"), "main.c is up");
+    if (FCAPZ_SHORT) begin
+      #200us;  // the CPU boots main.c: it printed its first byte at 173 us
+    end
+    else begin
+      wait (has(text, {"echoes.", 8'h0d, 8'h0a}));
+      check(has(text, "SDRAM: pass"), "main.c is up");
+    end
 
     // the TAP: IDCODE after Test-Logic-Reset, then ER1, fCAPZ's chain
     for (int i = 0; i < 5; i++) begin
@@ -1434,26 +1458,53 @@ module tb_soc #(
     fc_read(EIO + 16'h0010, d);
     check(d[0] == 1'b0, $sformatf("fcapz: EIO inputs %05b, the CPU runs", d[4:0]));
 
-    // 1. S1 pressed through the EIO: the firmware lights LED1. Trigger on
-    // LED1; before it, S1 (debounced), and the CPU's store to the LED
-    // register (0x2000_0200) with LED1's bit
+    // 2. only (FCAPZ_SHORT): each sample read back takes 4 scans, 88 us
+    if (FCAPZ_SHORT) begin
+      check_fcapz_halt(12, 4);
+      return;
+    end
+
+    // 1. S1 pressed through the EIO: the firmware prints "[S1]" and lights
+    // LED1. Trigger on LED1; before it, in this order: S1 rises (debounced),
+    // the CPU stores [, S, 1, ] to the UART (0x2000_0104), then LED1's bit to
+    // the LED register (0x2000_0200), then LED1. A store starts at the first
+    // sample with bus_vld and write
     text = "";
-    ela_arm(P_LED1);
+    ela_arm(P_LED1, ELA_PRE1, ELA_POST1);
     fc_write(EIO + 16'h0100, 32'b010);
     ela_capture(s);
-    check(s[ELA_PRE][P_LED1] == 1'b1 && s[ELA_PRE-1][P_LED1] == 1'b0,
+    check(s[ela_pre][P_LED1] == 1'b1 && s[ela_pre-1][P_LED1] == 1'b0,
           "fcapz: the trigger sample is LED1's rise");
-    check(s[ELA_PRE-1][P_S1] == 1'b1, "fcapz: S1 pressed before it");
-    n = -1;
-    for (int i = 0; i < ELA_PRE; i++) begin
-      if (s[i][P_BUS_VLD] && s[i][P_WRITE] && s[i][47:32] == 16'h2200 && s[i][49]) begin
-        n = i;
+    r_s1 = -1;
+    for (int i = 1; i < ela_pre; i++) begin
+      if (s[i][P_S1] && !s[i-1][P_S1]) begin
+        r_s1 = i;
       end
     end
-    check(n >= 0, $sformatf("fcapz: the store to 0x2000_0200 with LED1, %0d samples before",
-                            ELA_PRE - n));
+    check(r_s1 > 0 && s[ela_pre][P_S1], $sformatf(
+          "fcapz: 1. S1 rises, %0d samples before the trigger, and stays", ela_pre - r_s1));
+    chars = "";
+    n_uart = -1;
+    n = -1;
+    for (int i = (r_s1 > 0 ? r_s1 : 0); i < ela_pre; i++) begin
+      if (s[i][P_BUS_VLD] && s[i][P_WRITE] && !(s[i-1][P_BUS_VLD] && s[i-1][P_WRITE])) begin
+        if (s[i][47:32] == 16'h2104 && n < 0) begin
+          chars  = {chars, string'(s[i][55:48])};
+          n_uart = i;
+        end
+        else if (s[i][47:32] == 16'h2200 && s[i][49]) begin
+          n = i;
+        end
+      end
+    end
+    check(chars == "[S1]" && n_uart < n, $sformatf(
+          "fcapz: 2. then the CPU stores \"%s\" to the UART, %0d samples before", chars,
+          ela_pre - n_uart));
+    check(n > n_uart, $sformatf(
+          "fcapz: 3. then the store to 0x2000_0200 with LED1, %0d samples before; 4. LED1",
+          ela_pre - n));
     ok = 1'b0;
-    for (int i = 1; i <= ELA_PRE + ELA_POST; i++) begin
+    for (int i = 1; i <= ela_pre + ela_post; i++) begin
       ok |= (s[i][13:0] != s[0][13:0]);
     end
     check(ok, "fcapz: the pc moves, the CPU runs");
@@ -1463,21 +1514,7 @@ module tb_soc #(
     wait_for("[S1]", 1);
     check(has(text, "[S1]"), "fcapz: the firmware saw S1");
 
-    // 2. halt through the EIO: trigger on halted. Before it the request,
-    // after it the CPU stopped: the pc holds, no load or store
-    ela_arm(P_HALTED);
-    fc_write(EIO + 16'h0100, 32'b001);
-    ela_capture(s);
-    check(s[ELA_PRE][P_HALTED] == 1'b1 && s[ELA_PRE-1][P_HALTED] == 1'b0
-          && s[ELA_PRE-1][P_HALT] == 1'b1, "fcapz: halt, then halted");
-    ok = 1'b1;
-    for (int i = ELA_PRE; i <= ELA_PRE + ELA_POST; i++) begin
-      ok &= s[i][P_HALTED] && s[i][13:0] == s[ELA_PRE][13:0] && !s[i][P_BUS_VLD]
-            && !s[i][P_DMEM_VLD];
-    end
-    check(ok, $sformatf("fcapz: stopped at pc %04h, no access", s[ELA_PRE][13:0]));
-    fc_read(EIO + 16'h0010, d);
-    check(d[0] == 1'b1, "fcapz: EIO reads halted");
+    check_fcapz_halt(ELA_PRE2, ELA_POST2);
     text = "";
     send("x");
     #(BIT * 20);
@@ -1487,6 +1524,39 @@ module tb_soc #(
     check(d[0] == 1'b0, "fcapz: released, EIO reads running");
     #(BIT * 20);
     check(text == "x", $sformatf("fcapz: the echo after the release: \"%s\"", text));
+  endtask
+
+  // 2. halt through the EIO: trigger on halted. Before it the request, after
+  // it the CPU stopped: the pc holds, no load or store. It stays halted
+  task automatic check_fcapz_halt(input int pre, input int post);
+    logic [63:0] s[];
+    logic [31:0] d;
+    bit ok;
+    int r_halt;
+
+    ela_arm(P_HALTED, pre, post);
+    fc_write(EIO + 16'h0100, 32'b001);
+    ela_capture(s);
+    // halt first (or in the same sample, when the CPU is between two
+    // instructions), then halted; halted never without halt
+    r_halt = -1;
+    ok   = s[ela_pre][P_HALTED] && !s[ela_pre-1][P_HALTED];
+    for (int i = 0; i <= ela_pre + ela_post; i++) begin
+      ok &= !s[i][P_HALTED] || s[i][P_HALT];
+      if (r_halt < 0 && s[i][P_HALT]) begin
+        r_halt = i;
+      end
+    end
+    check(ok && r_halt >= 0 && r_halt <= ela_pre, $sformatf(
+          "fcapz: halt, then halted %0d sample(s) later", ela_pre - r_halt));
+    ok = 1'b1;
+    for (int i = ela_pre; i <= ela_pre + ela_post; i++) begin
+      ok &= s[i][P_HALTED] && s[i][13:0] == s[ela_pre][13:0] && !s[i][P_BUS_VLD]
+            && !s[i][P_DMEM_VLD];
+    end
+    check(ok, $sformatf("fcapz: stopped at pc %04h, no access", s[ela_pre][13:0]));
+    fc_read(EIO + 16'h0010, d);
+    check(d[0] == 1'b1, "fcapz: EIO reads halted");
   endtask
 
   //--------------------------------------------------------
