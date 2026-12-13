@@ -26,8 +26,9 @@
 //            bench reads the samples back and checks them (check_fcapz)
 // Parameters: VIDEO_OUT (the bench's default: the LCD, the faster to
 // simulate; 1: HDMI), SD_BUS (sd_card's mode), I2C_KHZ (i2c_master's bus
-// clock, 100 or 400), FCAPZ (the on-chip debug), TIMEOUT_US, FCAPZ_SHORT
-// (fcapz: from 200 us on, while the firmware boots: the TAP, the
+// clock, 100 or 400), FCAPZ (the on-chip debug), TIMEOUT_US, TETRIS_SHORT
+// (tetris: only the start, up to the title; for JanusHDL, lab 8),
+// FCAPZ_SHORT (fcapz: from 200 us on, while the firmware boots: the TAP, the
 // cores, capture 2 with a shorter window; for JanusHDL, lab 5).
 // PNG_FRAMES > 0: the monitor (5.sim/0.models/video_png.sv) writes that
 // many frames of the screen to PNG_DIR (soc_<n>.png), OVERSCAN with the
@@ -50,7 +51,8 @@ module tb_soc #(
     parameter bit    OVERSCAN   = 1'b1,   // the PNG files with the blanking
     parameter bit    WAV        = 1'b0,   // the speaker's sound to a .wav file (+WAV=<file>)
     parameter int    MELODY_MS  = 0,      // melody: this much more sound after the checks
-    parameter bit    FCAPZ_SHORT  = 1'b0   // fcapz: no wait for main.c, no capture 1
+    parameter bit    FCAPZ_SHORT  = 1'b0,  // fcapz: no wait for main.c, no capture 1
+    parameter bit    TETRIS_SHORT = 1'b0  // tetris: stop after the title
 );
   localparam realtime BIT = 1s / 115200;
   localparam string   ECHO = "eduSOC 123";
@@ -1031,17 +1033,22 @@ module tb_soc #(
   localparam int T_BW = (VIDEO_OUT != 0) ? 4 : 2, T_BH = (VIDEO_OUT != 0) ? 2 : 1;
   localparam int T_COL0 = (VIDEO_OUT != 0) ? 0 : 10, T_ROW0 = (VIDEO_OUT != 0) ? 1 : 2;
   localparam int T_YTOP = (VIDEO_OUT != 0) ? 1 : 0;
+  localparam int T_STATUS_N = 46;  // the status line: its text, 3 hearts, the next piece
 
-  // the cells' colour bytes ({background, foreground}), as the fabric
-  // writes them into the frame buffer. A copy, not a look into the video
+  // the cells' colour bytes ({background, foreground}) and glyphs, as the
+  // fabric writes them into the frame buffer. A copy, not a look into the video
   // RAM: a hierarchical read of that RAM makes the whole bench several
   // times slower in Verilator
-  logic [7:0] t_colours[8192];
+  logic [7:0] t_colours[8192], t_glyphs[8192];
 
   always @(posedge dut.bus_video.clk) begin
-    if (dut.bus_video.vld === 1'b1 && dut.bus_video.we[1] === 1'b1 &&
-        dut.bus_video.addr[16] === 1'b0) begin
-      t_colours[dut.bus_video.addr[14:2]] <= dut.bus_video.wdat[15:8];
+    if (dut.bus_video.vld === 1'b1 && dut.bus_video.addr[16] === 1'b0) begin
+      if (dut.bus_video.we[1] === 1'b1) begin
+        t_colours[dut.bus_video.addr[14:2]] <= dut.bus_video.wdat[15:8];
+      end
+      if (dut.bus_video.we[0] === 1'b1) begin
+        t_glyphs[dut.bus_video.addr[14:2]] <= dut.bus_video.wdat[7:0];
+      end
     end
   end
 
@@ -1101,6 +1108,39 @@ module tb_soc #(
     end
     return -1;
   endfunction
+
+  // the status line (row 0), from the field's first cell: its text, a heart
+  // as "*" (VIDEO_HEART, 0x0d) when lit (light red), "-" when lost (dark grey)
+  function automatic string t_status(input int n);
+    string s = "";
+    for (int c = T_COL0; c < T_COL0 + n; c++) begin
+      if (t_glyphs[c] == 8'h0d) begin
+        s = {s, t_colours[c][3:0] == 4'd12 ? "*" : t_colours[c][3:0] == 4'd8 ? "-" : "?"};
+      end
+      else if (t_glyphs[c] >= 8'h20 && t_glyphs[c] < 8'h7f) begin
+        s = {s, string'(t_glyphs[c])};
+      end
+      else begin
+        s = {s, "#"};  // one of the program's own glyphs (the next piece)
+      end
+    end
+    return s;
+  endfunction
+
+  // the field as the screen shows it, rows 0-23 (HDMI: 1-22), to the log, a
+  // character a block: . empty, the piece's letter, = the wall, # a full
+  // column (lab 8 draws it: 1.labs/08.TetriSaraj-Bare/2.sim/draw-sim.py)
+  task automatic t_field_log(input string tag);
+    string ids = ".ITOZSLJ?=?????#";
+    for (int y = T_YTOP; y <= (T_YTOP != 0 ? 22 : 23); y++) begin
+      string s = "";
+      for (int x = 0; x < 40; x++) begin
+        int b = block_at(x, y);
+        s = {s, b < 0 ? "?" : string'(ids[b])};
+      end
+      $display("tetris: field %s %2d %s", tag, y, s);
+    end
+  endtask
 
   // n frames: each has drawn in its blanking (csr.video.frame counts)
   task automatic t_frames(input int n);
@@ -1168,7 +1208,7 @@ module tb_soc #(
     string cfg = (VIDEO_OUT != 0) ? "160x45 cells, HDMI, blocks of 4x2 cells" :
                                     "100x30 cells, LCD, blocks of 2x1 cells";
     bit    lcd = (VIDEO_OUT == 0);
-    int    xr, amp0, loud, mixed, over;
+    int    xr, amp0, loud, mixed, over, n;
     string s;
 
     wait_for("tetris: press START", 30);
@@ -1178,6 +1218,9 @@ module tb_soc #(
     check(block_at(0, 4) == 2 && block_at(21, 4) == 7 && block_at(11, 13) == 1 &&
           block_at(3, 4) == 0, "tetris: the title on the screen");
     t_png(1'b0);
+    if (TETRIS_SHORT) begin
+      return;  // the start only: the title (JanusHDL, lab 8)
+    end
 
     // a game with the fixed seed, started on the gamepad (on the console with HDMI)
     t_keys("0");
@@ -1196,6 +1239,8 @@ module tb_soc #(
 
     // piece 1, from the right: moved, then 5 steps toward the wall, then the drop
     check_says({"piece 1: ", T_SPAWN[0]});
+    t_frames(2);
+    t_field_log("entry1");
     for (int i = 0; i < T_MOVES[0].len(); i++) begin
       if (lcd) begin
         t_pad(T_MOVES[0][i] == "r" ? 16'h4000 : 16'h0010);  // CROSS, UP
@@ -1211,6 +1256,10 @@ module tb_soc #(
     check(xr == 38 && t_right_edge() == 33 && t_blocks() == 4,
           $sformatf("tetris: piece 1 falls 5 steps: its edge at column %0d, then %0d", xr,
                     t_right_edge()));
+    t_field_log("piece1");
+    s = t_status(T_STATUS_N);
+    check(s == " SCORE 000000  LINES 000  LIVES ***  NEXT ####",
+          {"tetris: the status line: \"", s, "\" (* a heart, # the next piece)"});
     if (!lcd) begin
       // HDMI, several times slower to simulate: the layout is checked; the
       // rest of the game runs on the LCD build
@@ -1225,6 +1274,8 @@ module tb_soc #(
     // piece 2 on the buttons: S1 is up (the console drops it)
     wait_for({"piece 2: ", T_SPAWN[1]}, 30);
     check_says({"piece 2: ", T_SPAWN[1]});
+    t_frames(2);
+    t_field_log("entry2");
     for (int i = 0; i < T_MOVES[1].len(); i++) begin
       t_btn(T_MOVES[1][i] == "w" ? 2'b01 : T_MOVES[1][i] == "s" ? 2'b10 : 2'b11);
     end
@@ -1240,6 +1291,7 @@ module tb_soc #(
         check(t_blocks() == 4 * T_N && t_wall_ok(),
               $sformatf("tetris: %0d pieces stacked, piece %0d entered: %0d blocks (%0d)", T_N - 1,
                         T_N, t_blocks(), 4 * T_N));
+        t_field_log("stacked");
         amp0 = u_amp.left.size();
       end
       t_keys({T_MOVES[k], " "});
@@ -1248,6 +1300,14 @@ module tb_soc #(
     // piece 15 fills column 18: it flashes, then clears; 15 pieces + 2 x 20
     wait_for($sformatf("lines 1: score %0d", T_N + 40), 30);
     check_says($sformatf("lines 1: score %0d", T_N + 40));
+    // the column flashes for 6 frames: white, all 22 blocks of it
+    t_frames(2);
+    t_field_log("flash");
+    n = 0;  // column 18, counted from 1: x = 17
+    for (int y = 1; y <= 22; y++) begin
+      n += (block_at(17, y) == 15);
+    end
+    check(n == 22, $sformatf("tetris: column 18 full, it flashes: %0d of 22 blocks white", n));
     wait_for($sformatf("piece %0d: %s", T_N + 1, T_SPAWN[T_N]), 200);
     check_says($sformatf("piece %0d: %s", T_N + 1, T_SPAWN[T_N]));
     // 15 pieces less the 22 blocks of the column, and piece 16
@@ -1259,6 +1319,11 @@ module tb_soc #(
       s = {s, $sformatf("%0d", block_at(x, 1) < 0 ? 8 : block_at(x, 1) % 10)};
     end
     check(s == "0000000000000000003", {"tetris: row 1 after the clear: ", s});
+    t_field_log("cleared");
+    s = t_status(T_STATUS_N);
+    check(s == " SCORE 000055  LINES 001  LIVES ***  NEXT ####",
+          {"tetris: the status line: \"", s, "\""});
+    check(!has(all, "game over"), "tetris: no life lost");
     t_png(1'b1);
 
     // the line's sound: the amplifier got the notes. An effect is +-3000,

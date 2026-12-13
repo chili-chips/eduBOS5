@@ -45,6 +45,7 @@
 #         MELODY_MS more of it, then its notes checked (wav_notes.py)
 #   LIVE  1: the speaker also to a player while it is simulated, in chunks
 #         (WAV=1 implied; the player: I2S_WAV_PLAYER, 5.sim/0.models/i2s_wav.cpp)
+#   BUILDS  the builds to run (default: all, as APPS needs them), e.g. lcd
 #   TB_PARAMS  more of tb_soc's parameters, -G<name>=<value> (e.g.
 #         -GTETRIS_SHORT=1)
 #   WORK  the work folder (default: a new one in TMPDIR, deleted when the run
@@ -135,6 +136,7 @@ bench() {
   local name=$1 params=$2 progs=() a
   params="$params ${TB_PARAMS:-}"  # the bench's own options, as -G<name>=<value>
   shift 2
+  case " ${BUILDS:-$name} " in *" $name "*) ;; *) return 0 ;; esac
   for a in "$@"; do
     case " $APPS " in *" $a "*) progs+=("$a") ;; esac
   done

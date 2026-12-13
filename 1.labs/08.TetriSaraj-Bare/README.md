@@ -11,6 +11,14 @@ The [openXC7-TetriSaraj](https://github.com/chili-chips/openXC7-TetriSaraj) game
 
 TetriSaraj is Tetris with a twist: the pieces enter from the left or the right side, at random, and "fall" sideways to the wall in the middle. A full **column** clears.
 
+<div align="center">
+  <img alt="Three simulated fields: piece 1, an O, enters at the right edge in row 6; five steps later it is five columns closer to the middle wall; then piece 1 has dropped to the wall, and piece 2, an O, enters at the left edge in row 11" width="100%" src="0.doc/lab8-entry.png">
+</div>
+
+**What you'll build:** nothing new in the RTL. A C program turns eduSOC's text screen into a game field, reads three kinds of input, and plays music while it waits for the next frame.
+
+**Where it lives:** the first Tetris (Alexey Pajitnov, Moscow, 1984) ran on an Elektronika 60, a computer with no graphics: its pieces were brackets and spaces, text characters. Here the blocks are text cells too, with glyphs of our own.
+
 **Credit:** the game logic of TetriSaraj (piece rotation, the fit test, the field) follows javidx9's [Code-It-Yourself Tetris](https://github.com/OneLoneCoder/Javidx9/blob/master/SimplyCode/OneLoneCoder_Tetris.cpp) ([OneLoneCoder](https://www.onelonecoder.com), [YouTube](https://www.youtube.com/javidx9)). `tetris.c` is a new program, written for eduSOC.
 
 **The real-life concept:** bare-metal firmware: the superloop, polling, drawing in the blanking, timing by frames and by counting cycles.
@@ -44,11 +52,19 @@ TetriSaraj draws a 40 x 30 grid of "mega-characters" (16 of them, 32 x 24 pixels
 | field shown | 40 x 22 blocks (the play rows), cell rows 1-44 | 40 x 24 blocks (with the top and bottom walls), cell columns 10-89, rows 2-25 |
 | status line | row 0 | row 0; the controls in rows 27-29 |
 
+<div align="center">
+  <img alt="The field on the two screens: HDMI, 160 x 45 cells, a block 4 x 2 cells; the LCD, 100 x 30 cells, a block 2 x 1 cells; the glyphs 0x80 to 0x83 that draw every block" width="100%" src="0.doc/lab8-cells.png">
+</div>
+
 The field is 40 x 24 blocks: rows 0 and 23 are walls, so are columns 19 and 20. A block's ID picks its colours: the fill is the cells' background, the edge their foreground. The program draws four glyphs at the start (in the free range 0x80-0xff): the top edge (`0x80`), the top and the right edge (`0x81`), the right edge (`0x82`), a dot (`0x83`, an empty block). So a block has TetriSaraj's look, a darker edge on top and on the right, in two colours. Sixteen more glyphs (`0x90`-`0x9f`) show the next piece small, in the status line.
 
 Why not the [fake frame buffer](../03.fake-frame-buffer) of lab 3? It would need 13 more block RAMs and a bus adapter, and eduSOC's video can already do it: the firmware chooses the glyphs. The RTL is unchanged.
 
 ## The superloop
+
+<div align="center">
+  <img alt="The superloop as a flow: a new frame? yes: render, draw_status, frame_step; then, either way, console_poll, buttons_poll, pad_poll, sound_feed, and round again. Nothing waits" width="80%" src="0.doc/lab8-superloop.png">
+</div>
 
 ```c
 for (;;) {
@@ -159,39 +175,53 @@ Hear them without the board: `make songs` in `5.sim` renders one loop of each to
 ## Simulate it
 
 ```sh
-cd 5.sim
-make soc-tetris                                   # LCD and HDMI, two frames of each to PNG files
+bash 2.sim/run-sim.sh                          # JanusHDL: the start on the LCD build, up to the title
+SIMS=verilator bash 2.sim/run-sim.sh           # Verilator: HDMI up to piece 1's fall, then the whole game on the LCD
+SIMS=verilator PICS=1 bash 2.sim/run-sim.sh    # also two frames of each screen to PNG files, and the field pictures of 0.doc
+cd ../../5.sim && make soc-tetris              # the same two builds from 5.sim
 APPS=tetris CPU=native bash 2.soc-rtl/run-soc.sh  # the firmware on VProc; CPU=iss: on the rv32 ISS
 ```
 
-The bench (`check_tetris` in [`tb_soc.sv`](../../5.sim/2.soc-rtl/tb_soc.sv)) plays a short game with the fixed seed. The moves for its first 15 pieces were planned so that piece 15 fills column 18. On the LCD build it starts the game and plays piece 1 on the gamepad, piece 2 on the buttons, the rest on the console. HDMI is several times slower to simulate: there it checks the title and piece 1, played on the console, until it falls. It reads the screen from the frame buffer and checks:
+**Two builds, two scripts.** Every pixel is simulated, and a 720p frame has 2.4 times the pixels of an 800x480 one. So the HDMI build, the main screen, plays the start: the title, then piece 1 until it falls, and the status line. The LCD build plays the whole game, about 0.5 s of the board's time: Verilator runs both in 84 min. The game is the same C code on both: only the block size and the screen layout differ. JanusHDL, the 4-state simulator, is far slower ([#10](https://github.com/chili-chips/eduBOS5/issues/10)): it runs the start only (`TETRIS_SHORT`), on the LCD build: its layout and the title, in 27 min. `FULL=1` gives it the whole game too (many hours). CI runs both.
+
+The bench (`check_tetris` in [`tb_soc.sv`](../../5.sim/2.soc-rtl/tb_soc.sv)) plays a short game with the fixed seed. The moves for its first 15 pieces were planned so that piece 15 fills column 18. On HDMI it plays piece 1 on the console. On the LCD it starts the game and plays piece 1 on the gamepad, piece 2 on the buttons, the rest on the console. It reads the screen from the frame buffer and checks:
 
 - the title in blocks;
 - each piece's shape, side and row on the console;
-- piece 1 falls: 5 steps toward the wall move it 5 columns;
+- piece 1 falls: 5 steps toward the wall move it 5 columns; the status line: score 0, three hearts, the next piece;
 - the pieces stack: 14 landed and piece 15, 60 blocks on the screen, the middle wall whole;
-- piece 15 clears column 18: `lines 1: score 55`; 38 blocks left (42 with piece 16), moved to the wall;
+- piece 15 fills column 18 (counted from the left edge): it flashes white; `lines 1: score 55`; 38 blocks left (42 with piece 16), moved to the wall; the status line: score 55, one line, still three hearts;
 - the sound of the clear at the amplifier, the music mixed under it.
 
-The LCD frames at the pins: the title, and the field after the clear (the status line on top, the controls below).
+On HDMI, decoded at the TMDS pins: the title, and piece 1 after its 5 steps, blocks of 32 x 32 pixels.
+
+<div align="center">
+  <img alt="Simulated HDMI frame: the TetriSaraj title in blocks" width="49%" src="sim-hdmi-title.png">
+  <img alt="Simulated HDMI frame: piece 1 near the right edge, the middle wall" width="49%" src="sim-hdmi-play.png">
+</div>
+
+The field around the clear, as the bench reads it from the frame buffer and drawn as HDMI shows it (the play rows 1 to 22). The clear runs on the LCD build in the bench, but the field is the same 40 x 24 blocks on both screens:
+
+<div align="center">
+  <img alt="Three simulated fields. 1: 14 pieces stacked against the left side of the middle wall, piece 15, a Z, enters at the left edge. 2: it landed; column 18 is full and flashes white. 3: the column is gone, everything left of it moved one column toward the wall, piece 16, a T, enters" width="100%" src="0.doc/lab8-clear.png">
+</div>
+
+The LCD, the small second screen, at its pins: the title, and the field after the clear (the status line on top, the controls below).
 
 <div align="center">
   <img alt="Simulated LCD frame: the TetriSaraj title in blocks" width="49%" src="sim-title.png">
   <img alt="Simulated LCD frame: the field after column 18 cleared" width="49%" src="sim-line-clear.png">
 </div>
 
-On HDMI, decoded at the TMDS pins: piece 1 after its 5 steps, blocks of 32 x 32 pixels.
-
-<div align="center">
-  <img alt="Simulated HDMI frame: piece 1 near the right edge, the middle wall" width="80%" src="sim-hdmi-play.png">
-</div>
-
 ## Results
 
-WSL2 Ubuntu 26.04, Verilator 5.055, Gowin EDA 1.9.12.04, 2026-12-08 (with the music):
+WSL2 Ubuntu 26.04, JanusHDL 0.36.0, Verilator 5.055, Gowin EDA 1.9.12.04, 2026-12-08 (with the music) and 2026-12-13 (the lab bench):
 
 | Check | Result |
 |---|---|
+| `2.sim/run-sim.sh`, JanusHDL `--strict --xprop merge`: the start on the LCD, up to the title (2026-12-13) | PASS, 27 min |
+| `SIMS=verilator 2.sim/run-sim.sh`: HDMI up to piece 1, the LCD the whole game, every check above (2026-12-13) | PASS, 84 min |
+| a planted bug: SARAJ in the title drawn in another colour (`tetris.c`), the short script on both simulators (2026-12-13) | FAIL, as it must: "the title on the screen" |
 | `make soc-tetris`, LCD: the whole game above, 0.49 s of the board's time | PASS |
 | `make soc-tetris`, HDMI: the title, piece 1 and its fall | PASS |
 | the same with `CPU=native` (VProc), LCD and HDMI | PASS |
@@ -210,6 +240,13 @@ Not yet played on the board.
 4. Two players: one steers the pieces from the left, the other those from the right.
 5. Add a song: a `.mid` file (from [`library/`](../../4.sw/music/library), or written in a notation program such as MuseScore) in `4.sw/music`, `make -C 6.build music`, and a line in `songs[]`.
 6. Give the music a saw wave (`wave_saw()`: the phase itself) or a slower decay, and measure it with `synth_clocks`.
+7. **Bold:** a column clear that falls like a real Tetris row: animate the blocks moving one column per frame, still drawing only in the blanking.
+
+## Go further
+
+- [Tetris](https://en.wikipedia.org/wiki/Tetris): its history; the first one, on an Elektronika 60, drew its pieces with text characters.
+- [Text mode](https://en.wikipedia.org/wiki/Text_mode): screens of character cells, and programs that redefine the glyphs to draw pictures, as this lab does.
+- [Vertical blanking interval](https://en.wikipedia.org/wiki/Vertical_blanking_interval): the pause between two frames, the time to change what is shown without tearing.
 
 [Next: 9. TetriSaraj on an RTOS >](../09.TetriSaraj-RTOS/README.md): the same game on FreeRTOS.<!-- nav -->
 
