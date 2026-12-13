@@ -1,0 +1,237 @@
+{
+  "version": 4,
+  "sourceFilePath": "tb_cpu123_lab16.fst",
+  "signals": [
+    {
+      "kind": "signal",
+      "id": "lab-0",
+      "ref": "14",
+      "path": "tb_cpu123_lab16.dut.clk",
+      "name": "clk",
+      "color": 4283215696,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-1",
+      "ref": "139",
+      "path": "tb_cpu123_lab16.dut.u_core.state",
+      "name": "state",
+      "color": 4280731354,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-2",
+      "ref": "211",
+      "path": "tb_cpu123_lab16.wave_pc",
+      "name": "wave_pc",
+      "color": 4294962776,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-3",
+      "ref": "212",
+      "path": "tb_cpu123_lab16.wave_insn",
+      "name": "wave_insn",
+      "color": 4293673082,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-4",
+      "ref": "150",
+      "path": "tb_cpu123_lab16.dut.u_core.retire",
+      "name": "retire",
+      "color": 4294944550,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-5",
+      "ref": "145",
+      "path": "tb_cpu123_lab16.dut.u_core.trap",
+      "name": "trap",
+      "color": 4293848814,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-6",
+      "ref": "147",
+      "path": "tb_cpu123_lab16.dut.u_core.intr",
+      "name": "intr",
+      "color": 4283417591,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-7",
+      "ref": "48",
+      "path": "tb_cpu123_lab16.dut.mtip",
+      "name": "mtip",
+      "color": 4283215696,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-8",
+      "ref": "172",
+      "path": "tb_cpu123_lab16.dut.u_core.mepc",
+      "name": "mepc",
+      "color": 4280731354,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-9",
+      "ref": "173",
+      "path": "tb_cpu123_lab16.dut.u_core.mcause",
+      "name": "mcause",
+      "color": 4294962776,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-10",
+      "ref": "125",
+      "path": "tb_cpu123_lab16.dut.u_core.rf_we",
+      "name": "rf_we",
+      "color": 4293673082,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-11",
+      "ref": "124",
+      "path": "tb_cpu123_lab16.dut.u_core.rf_wdat",
+      "name": "rf_wdat",
+      "color": 4294944550,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-12",
+      "ref": "40",
+      "path": "tb_cpu123_lab16.dut.u_core.dmem_addr",
+      "name": "dmem_addr",
+      "color": 4293848814,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-13",
+      "ref": "45",
+      "path": "tb_cpu123_lab16.dut.dmem_we",
+      "name": "dmem_we",
+      "color": 4283417591,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-14",
+      "ref": "43",
+      "path": "tb_cpu123_lab16.dut.dmem_wdat",
+      "name": "dmem_wdat",
+      "color": 4283215696,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-15",
+      "ref": "199",
+      "path": "tb_cpu123_lab16.dut.led",
+      "name": "led",
+      "color": 4280731354,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-16",
+      "ref": "218",
+      "path": "tb_cpu123_lab16.cur",
+      "name": "cur",
+      "color": 4294962776,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    }
+  ],
+  "cursor": {
+    "primary": null,
+    "secondary": null
+  },
+  "markers": {},
+  "view": {
+    "ticksPerPixel": 3076.0,
+    "panOffsetTicks": 60000000.0,
+    "scrollOffset": 0.0
+  },
+  "panels": {
+    "signalTree": false,
+    "valueColumn": true,
+    "transactionView": true,
+    "stageView": false,
+    "statisticsStrip": false,
+    "cocotbLogPanel": false,
+    "rtlSource": false,
+    "bottomDockTab": "transactions",
+    "rightDockTab": "values",
+    "sizes": {
+      "left": 166.4,
+      "right": 150.0,
+      "bottom": 300.0
+    }
+  },
+  "signalTreeState": {
+    "expanded": [],
+    "selected": [],
+    "scroll": 0.0
+  },
+  "translateFilters": {},
+  "activeTheme": "wavecrux-dark",
+  "decoders": [
+    {
+      "decoderId": "riscv",
+      "instanceNumber": 1,
+      "config": {
+        "bindings": {
+          "clk": "14",
+          "instruction": "212",
+          "valid": "210",
+          "pc": "211"
+        },
+        "bindingPaths": {
+          "clk": "tb_cpu123_lab16.dut.clk",
+          "instruction": "tb_cpu123_lab16.wave_insn",
+          "valid": "tb_cpu123_lab16.wave_valid",
+          "pc": "tb_cpu123_lab16.wave_pc"
+        },
+        "parameters": {
+          "xlen": "32",
+          "ext_m": false,
+          "ext_a": false,
+          "ext_f": false,
+          "ext_d": false,
+          "ext_c": false
+        }
+      }
+    }
+  ]
+}
