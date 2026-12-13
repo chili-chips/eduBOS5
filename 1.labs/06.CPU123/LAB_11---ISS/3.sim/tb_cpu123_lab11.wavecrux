@@ -1,0 +1,167 @@
+{
+  "version": 4,
+  "sourceFilePath": "tb_cpu123_lab11.fst",
+  "signals": [
+    {
+      "kind": "signal",
+      "id": "lab-0",
+      "ref": "10",
+      "path": "tb_cpu123_lab11.dut.clk",
+      "name": "clk",
+      "color": 4283215696,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-1",
+      "ref": "6",
+      "path": "tb_cpu123_lab11.rst_btn",
+      "name": "rst_btn",
+      "color": 4280731354,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-2",
+      "ref": "120",
+      "path": "tb_cpu123_lab11.dut.u_core.state",
+      "name": "state",
+      "color": 4294962776,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-3",
+      "ref": "157",
+      "path": "tb_cpu123_lab11.wave_pc",
+      "name": "wave_pc",
+      "color": 4293673082,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-4",
+      "ref": "158",
+      "path": "tb_cpu123_lab11.wave_insn",
+      "name": "wave_insn",
+      "color": 4294944550,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-5",
+      "ref": "123",
+      "path": "tb_cpu123_lab11.dut.u_core.retire",
+      "name": "retire",
+      "color": 4293848814,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-6",
+      "ref": "105",
+      "path": "tb_cpu123_lab11.dut.u_core.rf_we",
+      "name": "rf_we",
+      "color": 4283417591,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-7",
+      "ref": "104",
+      "path": "tb_cpu123_lab11.dut.u_core.rf_wdat",
+      "name": "rf_wdat",
+      "color": 4283215696,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-8",
+      "ref": "114",
+      "path": "tb_cpu123_lab11.dut.u_core.ls_addr",
+      "name": "ls_addr",
+      "color": 4280731354,
+      "format": "hexadecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "lab-9",
+      "ref": "122",
+      "path": "tb_cpu123_lab11.dut.u_core.next_pc",
+      "name": "next_pc",
+      "color": 4294962776,
+      "format": "hexadecimal",
+      "height": 30.0
+    }
+  ],
+  "cursor": {
+    "primary": null,
+    "secondary": null
+  },
+  "markers": {},
+  "view": {
+    "ticksPerPixel": 1538.0,
+    "panOffsetTicks": 2000000.0,
+    "scrollOffset": 0.0
+  },
+  "panels": {
+    "signalTree": false,
+    "valueColumn": true,
+    "transactionView": true,
+    "stageView": false,
+    "statisticsStrip": false,
+    "cocotbLogPanel": false,
+    "rtlSource": false,
+    "bottomDockTab": "transactions",
+    "rightDockTab": "values",
+    "sizes": {
+      "left": 166.4,
+      "right": 150.0,
+      "bottom": 300.0
+    }
+  },
+  "signalTreeState": {
+    "expanded": [],
+    "selected": [],
+    "scroll": 0.0
+  },
+  "translateFilters": {},
+  "activeTheme": "wavecrux-dark",
+  "decoders": [
+    {
+      "decoderId": "riscv",
+      "instanceNumber": 1,
+      "config": {
+        "bindings": {
+          "clk": "10",
+          "instruction": "158",
+          "valid": "123",
+          "pc": "157"
+        },
+        "bindingPaths": {
+          "clk": "tb_cpu123_lab11.dut.clk",
+          "instruction": "tb_cpu123_lab11.wave_insn",
+          "valid": "tb_cpu123_lab11.wave_valid",
+          "pc": "tb_cpu123_lab11.wave_pc"
+        },
+        "parameters": {
+          "xlen": "32",
+          "ext_m": false,
+          "ext_a": false,
+          "ext_f": false,
+          "ext_d": false,
+          "ext_c": false
+        }
+      }
+    }
+  ]
+}
