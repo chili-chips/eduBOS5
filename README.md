@@ -484,6 +484,7 @@ Posts, newest first:
 - [riscv-formal](https://github.com/YosysHQ/riscv-formal), YosysHQ: the formal checks of RISC-V cores through RVFI
 - [riscv-tests](https://github.com/riscv-software-src/riscv-tests): the ISA tests of CPU123 lab 10
 - [NandTier](https://www.nandtier.com) ([GitHub](https://github.com/NandTier/nandtier)): "Gates to Games", a course from one logic gate to an RV32IM SoC with HDMI, SD card and games on the Tang Nano 9K
+- [CS2300: Foundations of Computer Systems Design](https://cse.iitm.ac.in/~ayon/courses/CS2300/CS2300.html), IIT Madras: a course on how a computer is built, with its TARA16 lab
 - [HaDes-V](https://github.com/tscheipel/HaDes-V), TU Graz: an open course (MIT) in which students build a pipelined RV32 processor in SystemVerilog, stage by stage against golden models, on a Basys3
 - [openPCIE](https://github.com/chili-chips/openPCIE): where eduBOS5 grew up; its SoC, co-simulation and ISS timing model of the core
 - [openXC7-TetriSaraj](https://github.com/chili-chips/openXC7-TetriSaraj): our Tetris on a RISC-V SoC with HDMI; eduSOC runs it ([lab 8](1.labs/08.TetriSaraj-Bare/README.md))
