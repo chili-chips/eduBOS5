@@ -377,6 +377,10 @@ We bring FPGAs, RISC-V and these labs to [Maker Faire Sarajevo](https://sarajevo
   <img width="33%" alt="The eduSOC block diagram on the main stage of Maker Faire Sarajevo" src="0.doc/images/MakerFaire-Sarajevo.4.jpg">
 </div>
 
+### fCAPZ on Gowin, open tools only
+
+[On LinkedIn](https://lnkd.in/p/gZCkcmWd): a Gowin FPGA from RTL to waveform without a single proprietary tool (Yosys, nextpnr, Apicula, fpgacapZero). fCAPZ is the on-chip debugger of [lab 5](1.labs/05.debug-bringup/README.md).
+
 ### ETFPGA Student Club
 
 ETFPGA is the FPGA student club at the [Faculty of Electrical Engineering, University of Sarajevo](https://www.etf.unsa.ba). Its motto: *Sklopi svoj hardver* (put your own hardware together); its banner: open-source, open-hardware, open mind. The members meet in the faculty's lab and build with FPGAs, RISC-V and the eduBOS5 labs.
