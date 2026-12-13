@@ -16,6 +16,7 @@
 [![Verible:YES](https://badgen.net/badge/Verible/YES/green)](https://github.com/chipsalliance/verible)
 [![fCAPZ:Planned](https://badgen.net/badge/fCAPZ/Planned/orange)](https://github.com/lcapossio/fpgacapZero)
 [![Apicula:Planned](https://badgen.net/badge/Apicula/Planned/orange)](https://github.com/YosysHQ/apicula)
+[![FreeRTOS:WIP](https://badgen.net/badge/FreeRTOS/WIP/orange)](1.labs/09.TetriSaraj-RTOS/README.md)
 
 # eduBOS5
 
@@ -250,6 +251,7 @@ eduBOS5 is made with, and checked by, free and open-source tools. Thanks to thei
   <a href="https://www.chipsalliance.org/projects"><img width="12%" alt="Chips Alliance SV Tools logo" src="0.doc/artwork/ChipsAlliance-SV-Tools.logo.png"></a>
   <a href="https://peakrdl.readthedocs.io"><img width="12%" alt="PeakRDL logo" src="0.doc/artwork/PeakRDL.logo.png"></a>
   <a href="https://www.drawio.com"><img width="18%" alt="draw.io logo" src="0.doc/artwork/drawio.logo.png"></a>
+  <a href="https://www.freertos.org"><img width="14%" alt="FreeRTOS logo" src="0.doc/artwork/FreeRTOS.logo.png"></a>
   <a href="https://riscv.org"><img width="10%" alt="RISC-V logo" src="0.doc/artwork/RISC-V-logo.svg"></a>
 </div>
 
@@ -269,6 +271,7 @@ eduBOS5 is made with, and checked by, free and open-source tools. Thanks to thei
 | Gowin EDA | 1.9.12.04 | labs and eduSOC bitstreams |
 | [Yosys](https://github.com/YosysHQ/yosys) + [nextpnr](https://github.com/YosysHQ/nextpnr) + [Apicula](https://github.com/YosysHQ/apicula), [openFPGALoader](https://github.com/trabucayre/openFPGALoader) | | open-source Gowin flow and programming: planned for the labs and eduSOC |
 | [fpgacapZero](https://github.com/lcapossio/fpgacapZero) (fCAPZ) | | on-chip debug in eduSOC (`FCAPZ=1`): built and simulated; on the board: planned |
+| [FreeRTOS](https://www.freertos.org) | | the RTOS of TetriSaraj in [lab 9](1.labs/09.TetriSaraj-RTOS/README.md): work in progress |
 
 # Community Outreach
 
