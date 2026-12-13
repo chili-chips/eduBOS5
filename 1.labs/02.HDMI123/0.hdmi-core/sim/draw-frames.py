@@ -68,7 +68,7 @@ SCENES = {
     7: dict(frames=98, first=0, step=2, gif="clicks",
             s2=held((8, 11), (22, 25), (46, 49), (80, 83))),
 }
-STILL = {0: 60, 2: 102, 3: 150, 4: 117, 5: 333, 6: 117, 7: 30}  # the mosaic's frames
+STILL = {0: 60, 2: 102, 3: 150, 4: 117, 5: 318, 6: 117, 7: 30}  # the mosaic's frames
 TITLE = {0: "0 test pattern", 1: "1 video modes", 2: "2 animation", 3: "3 jumping",
          4: "4 obstacles", 5: "5 hitbox", 6: "6 constant flight", 7: "7 flight on click"}
 
