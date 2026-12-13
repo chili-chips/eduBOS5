@@ -19,39 +19,64 @@ The sound labs so far made the sound; the notes came from MIDI files people wrot
 
 **Software:** the two models in C, the same code on the PC (to check against Python) and on eduBOS5; the MAC array's driver; a "compose" key in TetriSaraj.
 
-**Measured:** per note for the composer (a note lasts 75 ms or more: 8 million clocks), per sample for the voice (4,480 clocks at 24 kHz): in software, then with the MAC array.
+**Measured:** per note for the composer (a note lasts 75 ms or more: 8 million clocks), per frame for the voice (4 ms: 432,000 clocks): in software, then with the MAC array.
 
 **The real-life concept:** inference on a small chip (TinyML): quantized weights, multiply-accumulate as the one operation that matters, and an accelerator sized to its budget of multipliers, memory and clocks.
 
 ## Plan
 
-| Stage | With | On eduSOC |
+Our own C first, then hardware, with libraries only to compare against. The models are small enough that the code stays readable: a dense layer is about 30 lines of C, and that inner loop is what the hardware replaces.
+
+| Step | What | Answers |
 |---|---|---|
-| 1. CPU baseline | [TinyMaix](https://github.com/sipeed/TinyMaix) (Sipeed) | INT8 models in C on eduBOS5 (RV32IM), weights in SDRAM |
-| 2. MAC array | microTVM, AOT C ([Apache TVM v0.18.0](https://github.com/apache/tvm/tree/v0.18.0/python/tvm/micro)) | its `dense` layers call the MAC array's driver |
-| 3. Verification | the eduSOC bench ([`5.sim`](../../5.sim/README.md)) | outputs against Python, bit for bit; clocks counted, then the board |
+| 0 | a Markov chain composer | what plain note statistics already do |
+| 1 | the two networks in our own int8 C | clocks a note and a frame on eduBOS5, in software |
+| 2 | the same models in [emlearn](https://github.com/emlearn/emlearn) and [TinyMaix](https://github.com/sipeed/TinyMaix) | how our C compares with two libraries |
+| 3 | a MAC array, through the CSR | the speed-up of a coprocessor |
+| 4 | the same MAC as a RISC-V `custom-0` instruction | coprocessor or instruction: which wins, and why |
 
-### 1. CPU baseline: TinyMaix
+**Tools** (December 2026): Python 3.14, Keras 3.16 on TensorFlow 2.22, mido 1.3.3 (MIDI), emlearn 0.23.2, TinyMaix at its last commit `0532eceb` (February 2025; no releases). [CFU Playground](https://github.com/google/CFU-Playground) (Google) is the reference for step 4.
 
-1. **Models TinyMaix can run.** It has dense, conv2d, ReLU, softmax; no RNN. So the composer sees a window of the last notes (16, say), not a recurrent state. The voice is a small dense network: pitch and loudness in, harmonic levels out.
-2. **Train on the PC.** Keras, then TFLite INT8, then TinyMaix's converter (`.tmdl`).
-3. **Port.** TinyMaix's C goes into `4.sw` (Apache-2.0, REUSE annotated). `tm_port.h`: `TM_ARCH_CPU`, `TM_OPT0`, `TM_GET_US` from `cycles()`, static buffers, no `malloc`. Its INT8 path still uses a few floats (scales): soft float from `-lgcc`, already linked, and measured.
-4. **Fit the memories.** IMEM is 16 KB, DMEM 4 KB. TinyMaix's code at `-Os` is measured first: if it and the firmware do not fit in IMEM, that decides the rest. Weights go in SDRAM (8 MB), loaded from the SD card; activations in DMEM if they fit, else SDRAM.
-5. **Measure.** Clocks per note (composer) and per sample (voice, budget 4,480).
+### 0. Markov chain
 
-### 2. MAC array and microTVM (AOT C)
+The sevdalinka library ([`4.sw/music/library`](../../4.sw/music)), read with mido, counted in Python: how often each pitch and length follows the last two. The table goes into C; the composer draws from it. About 20 lines on eduBOS5. Every network below must sound better than this, or it is not worth its clocks.
 
-1. **The MAC array in RTL.** Its registers in `csr.rdl` (PeakRDL): weights' and inputs' addresses, length, start, done, result. A block bench in `5.sim/3.blocks` checks it against a C model, in JanusHDL and Verilator.
-2. **microTVM.** Removed from Apache TVM after v0.18.0, so the plan pins v0.18.0 in a Python venv on the PC. It only generates code. The AOT executor writes the models as plain C, with no runtime. BYOC sends each `dense` to one C function, `edusoc_mac_dense()`, the MAC array's driver.
-3. **Fallback.** If v0.18.0 does not build or run: TinyMaix's dense kernel calls the same driver instead. The same hardware, less tooling.
-4. **Compare.** The same models, three ways: TinyMaix on the CPU, AOT C on the CPU, AOT C with the MAC array. Clocks, code size, and the multipliers left for eduBOS5.
+### 1. Our int8 C
 
-### 3. Verification
+1. **The composer:** a dense network on a window of the last 16 notes (pitch and length), out the odds of the next pitch and length; softmax, then one drawn by chance. A window, not a recurrent state: a dense layer is all the hardware has to do.
+2. **The voice:** pitch and loudness in, the levels of lab 17's harmonics out. Like DDSP, it runs once a frame (4 ms, 96 samples: 432,000 clocks), not once a sample; the synth makes the samples between.
+3. **Training:** Keras on the PC, in float.
+4. **Quantization, ours:** weights and activations int8, sums int32, each layer's scale a power of two. So the chip only shifts: no floats, no division. A Python copy of the int8 model, in NumPy, is the reference, equal to the C bit for bit.
+5. **Export:** a Python script writes the weights as C arrays, as [`mid2c.py`](../../4.sw/music/mid2c.py) writes the songs.
+6. **Memories:** IMEM is 16 KB, DMEM 4 KB. The weights go in SDRAM, loaded from the SD card; the activations, a few hundred bytes, in DMEM.
 
-1. **Python is the reference.** The same INT8 inputs, the outputs equal bit for bit, on the PC (native C) and in the bench.
-2. **Clocks** from `CPU=rtl` (exact) and `CPU=iss` (eduBOS5's timing model, faster). `CPU=native` runs on the PC: for logic and debugging, not for clocks.
-3. **Hear it.** `make soc-sound` writes the voice to a `.wav`; the composer's notes print on the console.
-4. **Then the board** (GW2AR-18): the same clocks, measured with `cycles()`.
+### 2. emlearn and TinyMaix
+
+The same trained models through both libraries, on eduBOS5:
+
+- **emlearn** (MIT, active): Keras `Sequential` of dense layers to C, with a fixed-point version.
+- **TinyMaix** (Apache-2.0, Sipeed): TFLite INT8 to its `.tmdl` format. Its INT8 path still uses float scales: soft float from `-lgcc`, already linked.
+
+Each is measured for clocks, code size (does it fit IMEM beside the firmware?) and outputs against ours. If one does not fit in 16 KB, that is a result too.
+
+### 3. MAC array, through the CSR
+
+1. **RTL:** N multipliers of 8 x 8 bits and an adder tree, int32 sums; it reads weights from SDRAM or block RAM, inputs from its own buffer. N is sized to the GW2AR-18's 48 DSP multipliers, minus RV32M's.
+2. **Registers** in `csr.rdl` (PeakRDL): addresses, length, shift, start, done, result. The driver is one function, `mac_dense()`, called where step 1's inner loop was.
+3. **Block bench** in [`5.sim/3.blocks`](../../5.sim/3.blocks), against the NumPy model, in JanusHDL and Verilator.
+
+### 4. The same MAC as an instruction
+
+eduBOS5 gets an option, a `custom-0` instruction: 4 int8 products added to a register, in the pipeline, no bus. CFU Playground does this for VexRiscv; here it is eduBOS5's own. The core halts on unknown instructions today, so the option also teaches how a CPU is extended: the decoder, the hazards, and what riscv-formal must be told about an opcode the ISA does not define.
+
+Then the comparison the lab is for: the same layer, through the CSR (step 3) and as an instruction (step 4), in clocks and in LUTs.
+
+### Verification, at every step
+
+1. **Bit for bit:** NumPy's int8 model, the C on the PC (`CPU=native`) and the C in the bench give the same outputs for the same inputs.
+2. **Clocks** from `CPU=rtl` (exact) and `CPU=iss` (eduBOS5's timing model, faster); `CPU=native` runs on the PC, so it has no clocks of eduBOS5.
+3. **Hear it:** `make soc-sound` writes the voice to a `.wav`; the composer's notes print on the console and play on the earlier synths.
+4. **The board:** the same clocks, measured with `cycles()`.
 
 -----------
 #### End-of-Document
