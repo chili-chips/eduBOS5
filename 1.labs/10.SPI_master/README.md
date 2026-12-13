@@ -1,4 +1,4 @@
-[< Prev: 9. TetriSaraj on an RTOS](../09.TetriSaraj-RTOS/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
+[< Prev: 9. TetriSaraj on an RTOS (WIP)](../09.TetriSaraj-RTOS/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
 
 # SPI master (planned)
 

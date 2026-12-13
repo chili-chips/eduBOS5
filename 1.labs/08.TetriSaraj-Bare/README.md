@@ -248,7 +248,7 @@ Not yet played on the board.
 - [Text mode](https://en.wikipedia.org/wiki/Text_mode): screens of character cells, and programs that redefine the glyphs to draw pictures, as this lab does.
 - [Vertical blanking interval](https://en.wikipedia.org/wiki/Vertical_blanking_interval): the pause between two frames, the time to change what is shown without tearing.
 
-[Next: 9. TetriSaraj on an RTOS >](../09.TetriSaraj-RTOS/README.md): the same game on FreeRTOS.<!-- nav -->
+[Next: 9. TetriSaraj on an RTOS (WIP) >](../09.TetriSaraj-RTOS/README.md): the same game on FreeRTOS.<!-- nav -->
 
 -----------
 #### End-of-Document

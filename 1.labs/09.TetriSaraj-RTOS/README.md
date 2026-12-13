@@ -1,6 +1,6 @@
 [< Prev: 8. TetriSaraj on bare metal](../08.TetriSaraj-Bare/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
 
-# TetriSaraj on an RTOS (planned)
+# TetriSaraj on an RTOS (WIP)
 
 In 1997 Mars Pathfinder kept resetting itself on Mars. The cause was a classic real-time bug, priority inversion, and the fix was uploaded from Earth. This lab is where you meet that kind of bug, on a much smaller planet.
 

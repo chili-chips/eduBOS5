@@ -119,7 +119,7 @@ The labs, in order ([`1.labs`](1.labs)):
 <tr><td align="right">6</td><td><a href="#cpu123">CPU123</a></td><td>1-10 simulated</td><td>the CPU, step by step (below)</td></tr>
 <tr><td align="right">7</td><td><a href="1.labs/07.UART/README.md">UART</a></td><td>simulated</td><td>a UART of your own: baud divider, mid-bit sampling, a FIFO; an echo with no CPU</td></tr>
 <tr><td align="right">8</td><td><a href="1.labs/08.TetriSaraj-Bare/README.md">TetriSaraj-Bare</a></td><td>simulated</td><td>the game on bare metal: superloop, screen cells, gamepad, I2S beeps</td></tr>
-<tr><td align="right">9</td><td><a href="1.labs/09.TetriSaraj-RTOS/README.md">TetriSaraj-RTOS</a></td><td>planned</td><td>the same game on FreeRTOS</td></tr>
+<tr><td align="right">9</td><td><a href="1.labs/09.TetriSaraj-RTOS/README.md">TetriSaraj-RTOS</a></td><td>WIP</td><td>the same game on FreeRTOS</td></tr>
 <tr><td align="right">10</td><td><a href="1.labs/10.SPI_master/README.md">SPI_master</a></td><td>planned</td><td>SPI, to the flash that holds the bitstream</td></tr>
 <tr><td align="right">11</td><td><a href="1.labs/11.I2C_master/README.md">I2C_master</a></td><td>planned</td><td>I2C: the monitor's EDID over the HDMI DDC lines</td></tr>
 <tr><td align="right">12</td><td><a href="1.labs/12.SDRAM/README.md">SDRAM</a></td><td>planned</td><td>64 Mbit SDRAM: rows, banks, latency, refresh; the memory hierarchy</td></tr>
