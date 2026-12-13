@@ -12,8 +12,8 @@
 # (native, ISS), the screen to PNG files and the melody to a .wav file,
 # TetriSaraj (a short game, LCD and HDMI),
 # and with FCAPZ=1 (the debugger at the JTAG pins); the lab benches, as CI
-# runs them (GPIO labs 0 to 3, HDMI, fake frame buffer, wall clock, UART,
-# CPU123 labs 1 to 16);
+# runs them (GPIO labs 0 to 3, HDMI, fake frame buffer, wall clock, debug
+# (fCAPZ), UART, CPU123 labs 1 to 16, TetriSaraj);
 # the multicycle proofs (3-stage, also with
 # RF_SYNC_READ and with RV32M; the 2-stage must fail); riscv-formal with legal code on both
 # pipelines, RV32I and RV32IM (needs RISCV_FORMAL, a riscv-formal clone:
@@ -87,7 +87,9 @@ done
 run lab.hdmi          bash $R/1.labs/02.HDMI123/run-all.sh
 run lab.ffb           bash $R/1.labs/03.fake-frame-buffer/2.sim/run-sim.sh
 run lab.clock         bash $R/1.labs/04.wall-clock/2.sim/run-sim.sh
+run lab.fcapz         bash $R/1.labs/05.debug-bringup/2.sim/run-sim.sh
 run lab.uart          bash $R/1.labs/07.UART/2.sim/run-sim.sh
+run lab.tetris        bash $R/1.labs/08.TetriSaraj-Bare/2.sim/run-sim.sh
 
 run mcp.3stg          bash $R/3.formal/run-mcp-formal.sh source 1
 run mcp.3stg-rfsync   env RF_SYNC=1 bash $R/3.formal/run-mcp-formal.sh source 1
