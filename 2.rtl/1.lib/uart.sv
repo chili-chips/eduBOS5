@@ -1234,7 +1234,10 @@ module uart
 
   // CSR status, in one process
   always_comb begin
-    to_csr.rx.data.next  = rx_fifo_dout;
+    // the data 0 while the FIFO is empty: its RAM has no reset, so a 4-state
+    // simulator reads X there, and the CPU's compare on the whole word (a
+    // bgez on valid, bit 31) turns X too
+    to_csr.rx.data.next  = rx_fifo_dout & {8{~rx_fifo_empty}};
     to_csr.rx.oflow.next = rx_oflow;
     to_csr.rx.valid.next = ~rx_fifo_empty;
     to_csr.tx.busy.next  = uart_tx_busy;
