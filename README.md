@@ -84,10 +84,10 @@ The core in depth (options, cycles per instruction, halt, RV32M, multicycle path
 <tr>
 <td>🔨 <b><a href="6.build/README.md"><code>6.build</code></a></b><br><sub>CSR, firmware, bitstream (Gowin EDA, Apicula), lint</sub></td>
 <td>🔌 <b><a href="7.test/README.md"><code>7.test</code></a></b><br><sub>on the board: console, UART scripts</sub></td>
-<td>⚙️ <b><a href=".github/workflows"><code>.github</code></a></b><br><sub>CI: lint, sim, formal, GitLab mirror</sub></td>
+<td>🧩 <b><a href="8.litex/README.md"><code>8.litex</code></a></b><br><sub>eduBOS5 in LiteX (WIP)</sub></td>
 </tr>
 <tr>
-<td>🧩 <b><a href="8.litex/README.md"><code>8.litex</code></a></b><br><sub>eduBOS5 in LiteX (WIP)</sub></td>
+<td>⚙️ <b><a href=".github/workflows"><code>.github</code></a></b><br><sub>CI: lint, sim, formal, GitLab mirror</sub></td>
 <td></td>
 <td></td>
 </tr>
