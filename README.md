@@ -359,7 +359,7 @@ eduBOS5 as a poster and a talk: *eduBOS5: RISC-V uController Dev Experience. Fro
 
 ### Our involvement: feedback, ideas, testing, ...
 
-What eduBOS5 and its labs found in the tools, and asked for. Thanks to the maintainers who fixed so many so fast.
+What eduBOS5 and its labs found in the tools, and asked for. Thanks to the maintainers who attended to them.
 
 <table>
 <tr><th><sub>Tool</sub></th><th><sub>Issue</sub></th><th><sub>What</sub></th><th><sub>State</sub></th></tr>
@@ -385,8 +385,8 @@ What eduBOS5 and its labs found in the tools, and asked for. Thanks to the maint
 ### In the news
 
 - [Prvi bosanski RISC-V procesor](https://www.chili-chips.xyz/news/prvi-bosanski-risc-v-procesor/) (the first Bosnian RISC-V processor)
-- [fCAPZ on Gowin, open tools only](https://lnkd.in/p/gZCkcmWd): a Gowin FPGA from RTL to waveform without a single proprietary tool (Yosys, nextpnr, Apicula, fpgacapZero). fCAPZ is the on-chip debugger of [lab 5](1.labs/05.debug-bringup/README.md).
-- [A RISC-V CPU from scratch, debugged from a web browser](https://lnkd.in/p/guAPAAXT): a 32-bit RISC-V processor built from scratch, the path the [CPU123 labs](#cpu123) walk.
+- [fCAPZ on Gowin, open tools only](https://lnkd.in/p/gZCkcmWd): Gowin from RTL to waveform, open tools only; fCAPZ is the [lab 5](1.labs/05.debug-bringup/README.md) on-chip debugger.
+- [A RISC-V CPU from scratch, debugged from a web browser](https://lnkd.in/p/guAPAAXT): the path the [CPU123 labs](#cpu123) walk.
 
 Posts' sampler, looking back:
 
