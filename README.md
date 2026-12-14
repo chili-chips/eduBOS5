@@ -203,6 +203,14 @@ The tools setup and the first blinkers (labs 0 to 2) are now part of [0. GPIO-LE
 
 Each lab: `README.md`, `0.doc` (the drawings and pictures; the old `.docx` notes, not kept up to date), `1.gowin` (Gowin EDA project, constraints, RTL, `run-gowin.tcl` for a batch build), `2.sim` (a self-checking bench: `run-sim.sh` prints PASS or FAIL; `WAVES=1` writes an FST and a WaveCrux session). Labs 1 to 9 and 13 to 16 build for the Tang Nano 20K, and the benches of labs 1 to 16 pass in CI; the board test is still to come. Labs 10 to 12 have no board build: lab 10's `2.sw` holds the riscv-tests, and `3.sim/run-sim.sh` builds and runs them on lab 9's CPU; lab 11 runs them on the ISS too (`2.iss`, `3.sim`); lab 12 has only C (`2.sw`) and a bench. Lab 16 is a program for lab 15's chip.
 
+#### On the soundmap: TinyML for the pure and HW-accelerated CPU
+
+[Lab 22](1.labs/22.soundmind/README.md), planned: how the tools hand over, one to the next, from the PC to eduSOC.
+
+<div align="center">
+  <img alt="On the soundmap: TinyML for the pure and HW-accelerated CPU. Lab 22, planned: small networks compose new sevdalinkas and voice them with a real instrument's timbre. On the PC, once: 1, the song library, sevdalinkas as MIDI files read with mido in Python; 2, training, Keras on TensorFlow, in float; 3, 8-bit integers, with a NumPy model as the reference, bit for bit; 4, weights in C, our own arrays, with emlearn and TinyMaix to compare. On eduSOC, live: 5, software, int8 C on eduBOS5 built with xPack GCC; 6, hardware, the inner loop as a MAC array, registers by PeakRDL or a custom-0 instruction; 7, checked, in JanusHDL and Verilator, lint, LEQ, formal; 8, built and played, Gowin EDA or Yosys, nextpnr and Apicula, new tunes on the synths of labs 8, 15 to 17 and 19. Measured at every step: clocks in software, then in hardware" width="100%" src="0.doc/images/soundmind.teaser.png">
+</div>
+
 ## Simulation
 
 Every bench runs on JanusHDL, the primary simulator (4-state, X propagation), and on Verilator, the backup; Icarus is there for learning. The eduSOC bench runs the whole SoC with its firmware against device models of the board, and turns its HDMI and speaker pins into PNG and `.wav` files. Its CPU socket takes eduBOS5's RTL, the rv32 ISS, or the firmware compiled for the PC through VProc.
@@ -243,28 +251,6 @@ Lint runs every top in `LINT_TOPS` ([`sources.sh`](6.build/hw_build.lint/sources
 <a href="https://github.com/enjoy-digital/litex"><img align="right" width="22%" alt="LiteX logo" src="0.doc/artwork/LiteX.logo.png"></a>
 
 eduBOS5 as a CPU option of [LiteX](https://github.com/enjoy-digital/litex), Enjoy-Digital's SoC builder: a LiteX SoC, with its cores for SDRAM, Ethernet or PCIe, then runs on eduBOS5. Work in progress ([#11](https://github.com/chili-chips/eduBOS5/issues/11)): [`8.litex`](8.litex/README.md).
-
-## Coming next: Soundmind
-
-[Lab 22](1.labs/22.soundmind/README.md) (planned) closes the arc: small neural networks compose new sevdalinkas and voice them with a real instrument's timbre, on eduSOC. Every tool above has a part in it, one handing to the next:
-
-```mermaid
-flowchart LR
-  subgraph PC["On the PC, once"]
-    MIDI["sevdalinka MIDI library"] -->|mido| PY["Python"]
-    PY -->|"Keras on TensorFlow"| NET["trained network, float"]
-    NET -->|"int8, NumPy reference"| C["weights as C arrays"]
-    NET -.->|"emlearn, TinyMaix"| C
-  end
-  subgraph CHIP["On eduSOC, live"]
-    C -->|"xPack GCC"| SW["int8 C on eduBOS5"]
-    SW -->|"the inner loop moves to RTL"| MAC["MAC array: CSR by PeakRDL, or a custom-0 instruction"]
-    MAC -->|"JanusHDL, Verilator, lint, LEQ"| BIT["bitstream: Gowin EDA, or Yosys + nextpnr + Apicula"]
-    BIT --> SND["new tunes, played on the synths of labs 8, 15-17 and 19"]
-  end
-```
-
-Each step is measured in clocks, first in software, then in hardware: the same before and after as in every sound lab.
 
 ---
 ---
@@ -394,6 +380,7 @@ What eduBOS5 and its labs found in the tools, and asked for. Thanks to the maint
 <tr><td><sub>EBMC</sub></td><td><sub><a href="https://github.com/diffblue/hw-cbmc/issues/2662">hw-cbmc#2662</a></sub></td><td><sub>6.3: a function imported with <code>import p::*;</code> is unknown (<a href="https://github.com/chili-chips/eduBOS5/issues/16">#16</a>)</sub></td><td><sub>open; fix in PR <a href="https://github.com/diffblue/hw-cbmc/pull/2691">#2691</a></sub></td></tr>
 <tr><td><sub>Yosys</sub></td><td><sub><a href="https://github.com/YosysHQ/yosys/issues/6630">yosys#6630</a></sub></td><td><sub>Gowin: <code>GW_JTAG</code> has no declaration (<a href="https://github.com/chili-chips/eduBOS5/issues/17">#17</a>)</sub></td><td><sub>open</sub></td></tr>
 <tr><td><sub>Yosys</sub></td><td><sub><a href="https://github.com/YosysHQ/yosys/issues/6565">yosys#6565</a></sub></td><td><sub>proposal: a native CDC check pass</sub></td><td><sub>closed</sub></td></tr>
+<tr><td><sub>Yosys</sub></td><td><sub><a href="https://github.com/YosysHQ/yosys/issues/6660">yosys#6660</a></sub></td><td><sub><code>synth_gowin</code>: carry chains in series, 35 logic levels where Gowin needs 8; the wall clock at 80.4 of 108 MHz (<a href="https://github.com/chili-chips/eduBOS5/issues/22">#22</a>)</sub></td><td><sub>open</sub></td></tr>
 <tr><td><sub>Apicula</sub></td><td><sub><a href="https://github.com/YosysHQ/apicula/issues/710">apicula#710</a></sub></td><td><sub>a <code>defparam</code> string reaches <code>gowin_pack</code> as bits (rPLL <code>FCLKIN</code>) (<a href="https://github.com/chili-chips/eduBOS5/issues/13">#13</a>)</sub></td><td><sub>open</sub></td></tr>
 <tr><td><sub>nextpnr</sub></td><td><sub><a href="https://github.com/YosysHQ/nextpnr/issues/1988">nextpnr#1988</a></sub></td><td><sub>Gowin: the pin pair form <code>IO_LOC "x_p[n]" P,N</code> leaves a bus bit's N side unconstrained (<a href="https://github.com/chili-chips/eduBOS5/issues/14">#14</a>)</sub></td><td><sub>open</sub></td></tr>
 <tr><td><sub>nextpnr</sub></td><td><sub><a href="https://github.com/YosysHQ/nextpnr/issues/1989">nextpnr#1989</a></sub></td><td><sub>Gowin: <code>--placer sa</code> segfaults at its first iteration, even on a 6-line blinker (<a href="https://github.com/chili-chips/eduBOS5/issues/21">#21</a>)</sub></td><td><sub>open</sub></td></tr>

@@ -10,37 +10,37 @@
 module edubos5
   import edubos5_pkg::*;
 #(
-    parameter int EN_WAIT4REGS = 0,  // 0 for 2-stage CPU pipeline
-    parameter bit TARGET_IS_ASIC = 1'b0,  // 1: x0 forced to 0 by a read mux, not RAM init
+    parameter int EN_WAIT4REGS    = 0,         // 0 for 2-stage CPU pipeline
+    parameter bit TARGET_IS_ASIC  = 1'b0,      // 1: x0 forced to 0 by a read mux, not RAM init
     // 1: a STORE holds its request until dmem_rdy, stalling the core; for a
     // bus that can make a store wait. 0: a STORE is a one-cycle request
     parameter bit STORE_WAITS_RDY = 1'b0,
     // 1: the Zicntr counters, read with csrrs/csrrc rd, csr, x0 (rdcycle,
     // rdtime, rdinstret and the h halves; time is cycle, at the fixed clock).
     // Any other SYSTEM instruction halts the core, as with 0
-    parameter bit EN_COUNTERS = 1'b0,
+    parameter bit EN_COUNTERS     = 1'b0,
     // 1: RV32M (mul, mulh, mulhsu, mulhu, div, divu, rem, remu), each in a
     // fixed count of clocks whatever its operands; firmware -march=rv32im.
     // 0: RV32I only, no logic
-    parameter bit USE_HW_MUL = 1'b0,
+    parameter bit USE_HW_MUL      = 1'b0,
     // USE_HW_MUL: 1 multiplies in a DSP48E1 primitive (Xilinx 7-series), 0 in
     // plain RTL with the same registers and timing
-    parameter bit USE_DSP48E1 = 1'b0,
+    parameter bit USE_DSP48E1     = 1'b0,
     // USE_HW_MUL: 1 forms the product in one 33x33 multiply in plain RTL,
     // with operand, product and output registers, for a DSP that takes it in
     // one primitive (Gowin MULT36X36): 4 EXECUTE clocks, not 7. Overrides
     // USE_DSP48E1. 0: four 17-bit partial products, as above
-    parameter bit MUL_33X33 = 1'b0,
+    parameter bit MUL_33X33       = 1'b0,
     // 1: the register file reads on a clock (edubos5_rf SYNC_READ), in
     // WAIT4REGS, so it maps to block RAM: for an FPGA with no LUT RAM
     // (GateMate). Needs EN_WAIT4REGS = 1. Reset enters WAIT4REGS, 1 clock
     // later than EXECUTE, so the first instruction reads its registers too
-    parameter bit RF_SYNC_READ = 1'b0,
+    parameter bit RF_SYNC_READ    = 1'b0,
     // 1: what FreeRTOS needs, and no more: Zicsr on mstatus, mie, mip, mtvec,
     // mepc and mcause (any other CSR reads 0), ecall, mret, and the timer and
     // external interrupts. wfi is a NOP; ebreak still halts. 0: no logic.
     // The default is edubos5_pkg's PLUS_RTOS, the project's setting
-    parameter bit EN_PLUS_RTOS = PLUS_RTOS
+    parameter bit EN_PLUS_RTOS    = PLUS_RTOS
 ) (
     input logic clk,
     input logic arst_n, // reset button
@@ -694,10 +694,10 @@ module edubos5
       cpu_pc_t   mepc;  // where mret goes back to
       mcause_t   mcause;  // why the last trap came
 
-      logic exec_step;  // EXECUTE ends at this edge: no store holds it
+      logic      exec_step;  // EXECUTE ends at this edge: no store holds it
       logic csr_write, trap_take, mret_take;
       logic ext_pend, timer_pend;  // requested and enabled
-      logic store_pend;  // the store before may still hold EXECUTE (STORE_WAITS_RDY)
+      logic      store_pend;  // the store before may still hold EXECUTE (STORE_WAITS_RDY)
       csr_addr_t csr_addr;
       cpu_data_t csr_src;  // rs1, or the 5-bit uimm
       csr_t      csr_wdat;  // the CSR's new value
@@ -720,10 +720,13 @@ module edubos5
       // dmem_rdy (store_stall) in. Hence store_pend, the flop half of
       // store_stall: after a store not yet done, the interrupt waits for the
       // next instruction. Then exec_step is high whenever irq_take is
-      assign ext_pend   = mie.mei & mip.mei;
+      assign ext_pend = mie.mei & mip.mei;
       assign timer_pend = mie.mti & mip.mti;
       assign store_pend = STORE_WAITS_RDY & dmem_vld & (dmem_we != NOWR);
-      assign irq_take   = (state == EXECUTE) & ~exec_q & ~store_pend & mstatus.mie
+      assign irq_take   = (state == EXECUTE)
+                        & ~exec_q
+                        & ~store_pend
+                        & mstatus.mie
                         & (ext_pend | timer_pend);
 
       assign trap_take = exec_step & instr_decode.TRAP;
@@ -844,14 +847,14 @@ module edubos5
     end : g_rtos
     else begin : g_no_rtos
       logic [1:0] NC_irq;  // irq_timer, irq_ext: no interrupts without it
-      assign is_csr      = 1'b0;
-      assign is_ecall    = 1'b0;
-      assign is_mret     = 1'b0;
-      assign is_wfi      = 1'b0;
-      assign irq_take    = 1'b0;
-      assign csr_rdat    = cnt_rdat;
-      assign jump_target = pc_imm;
-      assign NC_irq      = {irq_timer, irq_ext};
+      assign      is_csr      = 1'b0;
+      assign      is_ecall    = 1'b0;
+      assign      is_mret     = 1'b0;
+      assign      is_wfi      = 1'b0;
+      assign      irq_take    = 1'b0;
+      assign      csr_rdat    = cnt_rdat;
+      assign      jump_target = pc_imm;
+      assign      NC_irq      = {irq_timer, irq_ext};
     end : g_no_rtos
   endgenerate
 

@@ -220,7 +220,7 @@ package edubos5_pkg;
   //------------------------------------------------------------------
   // The project default; edubos5 takes it as its EN_PLUS_RTOS parameter,
   // which a bench or a SoC may override
-  parameter bit PLUS_RTOS = 1'b0;
+  localparam bit PLUS_RTOS = 1'b0;
 
   //mstatus: only MIE and MPIE are kept, the rest reads as constants
   typedef struct packed {
