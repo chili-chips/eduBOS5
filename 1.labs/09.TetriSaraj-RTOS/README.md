@@ -186,13 +186,26 @@ The bench (`check_freertos` in [`tb_soc.sv`](../../5.sim/2.soc-rtl/tb_soc.sv)) w
 
 ## Results
 
-@@RESULTS@@
+WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.36.0 and 0.37.0, 2026-12-14. The bench only: not yet on the board.
+
+| Check | Result |
+|---|---|
+| `freertos`, Verilator: LED0 6 changes, each 2 ms; the UART's byte by its interrupt; the costs; the stacks | ✅ 9 min |
+| `freertos`, JanusHDL 0.36.0 `--strict --xprop merge`: the same | ✅ 42 min |
+| `freertos_full`, Verilator: each option's cost measured, each under 65536 clocks | ✅ 7 min |
+| `tetris_rtos`, Verilator, lab 8's checks unchanged: HDMI to piece 1; the LCD the whole game (16 pieces, the column cleared, score 55, the sound) | ✅ 83 min |
+| `tetris_rtos`, JanusHDL 0.37.0, lab 8's short game (to the title) | ✅ 28 min (0.36.0 too, with the first stack sizes: ✅ 29 min) |
+| lab 8's `tetris` after the 4-bit well: Verilator, the whole game; `CPU=native`, LCD and HDMI | ✅ |
+| a planted bug: LED0 every 3 ticks, not 2 (`freertos.c`), Verilator | ❌ as it must: "LED0 changed 6 times, every 2 ms (once after 3000 us)" |
+| `make sanity` (the soc bench runs `freertos` and `freertos_full`) | ✅ 14 of 14 (the soc bench 28 min) |
+| `run-format.sh --check`, `run-lintcrux.sh --fail-on-new-violations`, `reuse lint` | ✅ 0 findings, 0 new violations, compliant |
 
 ## Try it yourself
 
 1. Give `blink` priority 2. Does the LED change? Does `print` still get the CPU?
 2. Make one task's stack 40 words. How does it fail, and how would you find out on the board?
-3. Bold: cause a priority inversion on purpose (three tasks, one mutex), then fix it with priority inheritance (`configUSE_MUTEXES`).
+3. In `tetris_rtos.c`, give `input` priority 3, above the game. When can a gamepad poll (0.45 ms) now delay the drawing past the blanking?
+4. Bold: cause a priority inversion on purpose (three tasks, one mutex), then fix it with priority inheritance (`configUSE_MUTEXES`).
 
 ## Go further
 

@@ -1091,7 +1091,7 @@ module tb_soc #(
   endtask
 
   //--------------------------------------------------------
-  // tetris: a short game with the fixed seed (4.sw/examples/tetris.c)
+  // tetris, tetris_rtos: a short game with the fixed seed (4.sw/examples/tetris_game.h)
   //--------------------------------------------------------
   // The pieces the fixed seed gives, and the moves for each, planned so that
   // piece 15 fills column 18: r rotate, w up, s down, then the drop. Piece 1
@@ -1107,7 +1107,7 @@ module tb_soc #(
   localparam string T_MOVES[T_N] = '{
       "rw", "wwwwwwwwwww", "rwwwwwwwwwwwwwww", "rs", "ssssssss", "rwwwwwwwwwwww", "", "", "rs",
       "rssssssssssssssssss", "rssssssssssss", "rss", "", "rrrsss", "rs"};
-  // the screen's layout (tetris.c, main): cells a row, a block's cells, the
+  // the screen's layout (tetris_game.h, tetris_init): cells a row, a block's cells, the
   // field's first cell and first row shown
   localparam int T_COLS = (VIDEO_OUT != 0) ? 160 : 100;
   localparam int T_BW = (VIDEO_OUT != 0) ? 4 : 2, T_BH = (VIDEO_OUT != 0) ? 2 : 1;

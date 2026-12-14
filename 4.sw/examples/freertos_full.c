@@ -182,7 +182,8 @@ static void measure(void *arg) {
   uart_puts(", peer ");
   uart_putdec(STACK_WORDS - uxTaskGetStackHighWaterMark(peer_task));
   uart_puts(", timer ");
-  uart_putdec(configTIMER_TASK_STACK_DEPTH - uxTaskGetStackHighWaterMark(xTimerGetTimerDaemonTaskHandle()));
+  TaskHandle_t timer_task = xTimerGetTimerDaemonTaskHandle();
+  uart_putdec(configTIMER_TASK_STACK_DEPTH - uxTaskGetStackHighWaterMark(timer_task));
   uart_puts(" of ");
   uart_putdec(STACK_WORDS);
   uart_puts(", ");
