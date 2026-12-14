@@ -388,30 +388,30 @@ What eduBOS5 and its labs found in the tools, and asked for. Thanks to the maint
 - [fCAPZ on Gowin, open tools only](https://lnkd.in/p/gZCkcmWd): a Gowin FPGA from RTL to waveform without a single proprietary tool (Yosys, nextpnr, Apicula, fpgacapZero). fCAPZ is the on-chip debugger of [lab 5](1.labs/05.debug-bringup/README.md).
 - [A RISC-V CPU from scratch, debugged from a web browser](https://lnkd.in/p/guAPAAXT): a 32-bit RISC-V processor built from scratch, the path the [CPU123 labs](#cpu123) walk.
 
-LinkedIn posts, newest first:
+Posts' sampler, in chronological order:
 
 <table>
 <tr><th><sub>Date</sub></th><th><sub>Topics</sub></th></tr>
-<tr><td><sub>2025-02-22</sub></td><td><sub><a href="https://lnkd.in/p/gfA-PDVW">open source, FPGA</a></sub></td></tr>
-<tr><td><sub>2024-10-16</sub></td><td><sub><a href="https://lnkd.in/p/gmPtFQf4">TetriSaraj, GateMate, open source</a></sub></td></tr>
-<tr><td><sub>2024-08-06</sub></td><td><sub><a href="https://lnkd.in/p/gYxCatup">FPGA, RISC-V, eduBOS5</a></sub></td></tr>
-<tr><td><sub>2024-08-01</sub></td><td><sub><a href="https://lnkd.in/p/g_XGWTQ5">a student's post: RISC-V, FPGA, algorithms</a></sub></td></tr>
-<tr><td><sub>2023-08-17</sub></td><td><sub><a href="https://lnkd.in/p/gBxTCCTF">education, FPGA, SoC</a></sub></td></tr>
-<tr><td><sub>2023-08-05</sub></td><td><sub><a href="https://lnkd.in/p/g3Kwhz_F">FPGA, HLS, RTL</a></sub></td></tr>
-<tr><td><sub>2023-06-19</sub></td><td><sub><a href="https://lnkd.in/p/ggidk2MG">FPGA, ASIC, open source</a></sub></td></tr>
-<tr><td><sub>2023-06-05</sub></td><td><sub><a href="https://lnkd.in/p/gVuj64wF">education, FPGA, RISC-V</a></sub></td></tr>
-<tr><td><sub>2023-06-03</sub></td><td><sub><a href="https://lnkd.in/p/gAiyZ8m2">FPGA, RISC-V, SoC</a></sub></td></tr>
-<tr><td><sub>2023-05-31</sub></td><td><sub><a href="https://lnkd.in/p/gX-Pbq5B">FPGA, FOSS, Yosys</a></sub></td></tr>
-<tr><td><sub>2023-04-19</sub></td><td><sub><a href="https://lnkd.in/p/gTjUXcsy">education, FPGA, Tang Nano 9K</a></sub></td></tr>
-<tr><td><sub>2023-01-02</sub></td><td><sub><a href="https://lnkd.in/p/gENgfg4w">RISC-V, FPGA, ASIC</a></sub></td></tr>
-<tr><td><sub>2022-12-30</sub></td><td><sub><a href="https://lnkd.in/p/gc7tgarn">education, Gowin, FPGA</a></sub></td></tr>
-<tr><td><sub>2022-12-16</sub></td><td><sub><a href="https://lnkd.in/p/g3sw5CUr">RISC-V, FPGA, Gowin</a></sub></td></tr>
-<tr><td><sub>2022-12-09</sub></td><td><sub><a href="https://lnkd.in/p/g5iFcR5Z">Gowin, education, FPGA</a></sub></td></tr>
-<tr><td><sub>2022-10-11</sub></td><td><sub><a href="https://lnkd.in/p/g-xvkvHP">FPGA, HDMI, video</a></sub></td></tr>
-<tr><td><sub>2022-09-02</sub></td><td><sub><a href="https://lnkd.in/p/g6AsyuDA">FPGA, education, RISC-V</a></sub></td></tr>
-<tr><td><sub>2022-07-26</sub></td><td><sub><a href="https://lnkd.in/p/g-sBBAZE">chip, FPGA, embedded</a></sub></td></tr>
-<tr><td><sub>2022-05-29</sub></td><td><sub><a href="https://lnkd.in/p/gjfXcSUK">maker, FPGA, BiH</a></sub></td></tr>
 <tr><td><sub>2022-05-16</sub></td><td><sub><a href="https://lnkd.in/p/gMVGy3T3">Sarajevo Maker Faire</a></sub></td></tr>
+<tr><td><sub>2022-05-29</sub></td><td><sub><a href="https://lnkd.in/p/gjfXcSUK">maker, FPGA, BiH</a></sub></td></tr>
+<tr><td><sub>2022-07-26</sub></td><td><sub><a href="https://lnkd.in/p/g-sBBAZE">chip, FPGA, embedded</a></sub></td></tr>
+<tr><td><sub>2022-09-02</sub></td><td><sub><a href="https://lnkd.in/p/g6AsyuDA">FPGA, education, RISC-V</a></sub></td></tr>
+<tr><td><sub>2022-10-11</sub></td><td><sub><a href="https://lnkd.in/p/g-xvkvHP">FPGA, HDMI, video</a></sub></td></tr>
+<tr><td><sub>2022-12-09</sub></td><td><sub><a href="https://lnkd.in/p/g5iFcR5Z">Gowin, education, FPGA</a></sub></td></tr>
+<tr><td><sub>2022-12-16</sub></td><td><sub><a href="https://lnkd.in/p/g3sw5CUr">RISC-V, FPGA, Gowin</a></sub></td></tr>
+<tr><td><sub>2022-12-30</sub></td><td><sub><a href="https://lnkd.in/p/gc7tgarn">education, Gowin, FPGA</a></sub></td></tr>
+<tr><td><sub>2023-01-02</sub></td><td><sub><a href="https://lnkd.in/p/gENgfg4w">RISC-V, FPGA, ASIC</a></sub></td></tr>
+<tr><td><sub>2023-04-19</sub></td><td><sub><a href="https://lnkd.in/p/gTjUXcsy">education, FPGA, Tang Nano 9K</a></sub></td></tr>
+<tr><td><sub>2023-05-31</sub></td><td><sub><a href="https://lnkd.in/p/gX-Pbq5B">FPGA, FOSS, Yosys</a></sub></td></tr>
+<tr><td><sub>2023-06-03</sub></td><td><sub><a href="https://lnkd.in/p/gAiyZ8m2">FPGA, RISC-V, SoC</a></sub></td></tr>
+<tr><td><sub>2023-06-05</sub></td><td><sub><a href="https://lnkd.in/p/gVuj64wF">education, FPGA, RISC-V</a></sub></td></tr>
+<tr><td><sub>2023-06-19</sub></td><td><sub><a href="https://lnkd.in/p/ggidk2MG">FPGA, ASIC, open source</a></sub></td></tr>
+<tr><td><sub>2023-08-05</sub></td><td><sub><a href="https://lnkd.in/p/g3Kwhz_F">FPGA, HLS, RTL</a></sub></td></tr>
+<tr><td><sub>2023-08-17</sub></td><td><sub><a href="https://lnkd.in/p/gBxTCCTF">education, FPGA, SoC</a></sub></td></tr>
+<tr><td><sub>2024-08-01</sub></td><td><sub><a href="https://lnkd.in/p/g_XGWTQ5">a student's post: RISC-V, FPGA, algorithms</a></sub></td></tr>
+<tr><td><sub>2024-08-06</sub></td><td><sub><a href="https://lnkd.in/p/gYxCatup">FPGA, RISC-V, eduBOS5</a></sub></td></tr>
+<tr><td><sub>2024-10-16</sub></td><td><sub><a href="https://lnkd.in/p/gmPtFQf4">TetriSaraj, GateMate, open source</a></sub></td></tr>
+<tr><td><sub>2025-02-22</sub></td><td><sub><a href="https://lnkd.in/p/gfA-PDVW">open source, FPGA</a></sub></td></tr>
 </table>
 
 ## Acknowledgments
