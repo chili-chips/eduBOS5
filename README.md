@@ -268,7 +268,6 @@ eduBOS5 is made with, and checked by, free and open-source tools. Thanks to thei
 <div align="center">
   <a href="https://www.yosyshq.com"><img width="22%" alt="YosysHQ logo" src="0.doc/artwork/YosysHQ.logo.png"></a>
   <a href="https://github.com/MikePopoloski/slang"><img width="20%" alt="slang logo" src="0.doc/artwork/slang.logo.png"></a>
-  <a href="https://github.com/openXC7"><img width="25%" alt="openXC7 logo" src="0.doc/artwork/openXC7.logo.png"></a>
   <a href="https://github.com/YosysHQ/apicula"><img width="10%" alt="Apicula logo" src="0.doc/artwork/Apicula.logo.png"></a>
 </div>
 
