@@ -45,6 +45,20 @@ RISCV_FORMAL=<riscv-formal clone> MUL=1 LEGAL=1 bash 3.formal/run-riscv-formal.s
 
 `LEGAL=1` assumes the code GCC emits: legal store encodings, natural alignment. Without it some checks fail, as expected: eduBOS5 has no trap for a misaligned access. All options (`ALIGNED`, `EXTRA`, `DEPTH`, `MODE=cover`, `HALT`, ...), every result and why each failure is expected: [riscv-formal: every instruction against the ISA](../2.rtl/2.eduBOS5/README.md#riscv-formal-every-instruction-against-the-isa).
 
+## All results
+
+Every check of the repository, formal and the rest.
+
+WSL2 Ubuntu 26.04, 2026-12-05 (eduSOC: 2026-12-06):
+
+| Check | |
+|---|---|
+| core benches: halt (12 configurations), muldiv, power-up; 3 simulators | ✅ |
+| eduSOC bench: `main` and 9 examples, 4 builds; RTC bench | ✅ |
+| formal: riscv-formal and the multicycle proof (above) | ✅ |
+| lint, format, LintCrux, LEQ: every configuration and lab top | ✅ 0 findings |
+| eduSOC on Gowin EDA 1.9.12.04: 108 MHz ([`6.build`](../6.build/README.md#bitstream)) | ✅ timing met |
+
 ## Learn it
 
 New to formal? [Getting started with formal proving: a worked example](../2.rtl/2.eduBOS5/README.md#getting-started-with-formal-proving-a-worked-example) proves one property of eduBOS5 from scratch, with the counterexamples a tool gives back and the open-source tools that run it.

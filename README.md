@@ -15,7 +15,7 @@
 [![WaveCrux:Primary](https://badgen.net/badge/WaveCrux/Primary/green)](5.sim/README.md#waveforms)
 [![Verible:YES](https://badgen.net/badge/Verible/YES/green)](https://github.com/chipsalliance/verible)
 [![fCAPZ:Planned](https://badgen.net/badge/fCAPZ/Planned/orange)](https://github.com/lcapossio/fpgacapZero)
-[![Apicula:Planned](https://badgen.net/badge/Apicula/Planned/orange)](https://github.com/YosysHQ/apicula)
+[![Apicula:WIP](https://badgen.net/badge/Apicula/WIP/orange)](https://github.com/YosysHQ/apicula)
 [![FreeRTOS:WIP](https://badgen.net/badge/FreeRTOS/WIP/orange)](1.labs/09.TetriSaraj-RTOS/README.md)
 [![TinyMaix:Planned](https://badgen.net/badge/TinyMaix/Planned/orange)](https://github.com/sipeed/TinyMaix)
 [![emlearn:Planned](https://badgen.net/badge/emlearn/Planned/orange)](https://github.com/emlearn/emlearn)
@@ -33,7 +33,7 @@
 - **Two pipelines:** 2-stage (2 clocks per instruction) or 3-stage, built for Fmax, with a multicycle constraint proven formally.
 - **Options by parameter:** RV32M in a fixed clock count, Zicntr counters, register file in LUT RAM or block RAM, stores that wait for the bus, halt/halted for a debugger, x0 by RAM init (FPGA) or mux (ASIC).
 - **Checked against the ISA:** riscv-formal passes every instruction and the consistency checks, on both pipelines ([`3.formal`](3.formal/README.md)).
-- **eduSOC:** eduBOS5 with memories, CSR and peripherals, on the [Sipeed Tang Nano 20K](https://wiki.sipeed.com/hardware/en/tang/tang-nano-20k/nano-20k.html) (Gowin GW2AR-18) at 108 MHz. CPU, IMEM, DMEM, SDRAM, UART (console, program loader, bus master for a PC), LEDs and buttons, RTC, and the peripherals of the board: I2C (the monitor's EDID), SPI flash, microSD (SPI mode or the 4-bit SD bus), WS2812, I2S audio, DS2 gamepad, the BL616 link, and video on HDMI 1280x720p60 or the 5" 800x480 RGB LCD. Each has a driver and an example program; the [TetriSaraj game](1.labs/08.TetriSaraj-Bare/README.md) plays on it, bare metal. Simulated with device models, linted, built with Gowin EDA (both video outputs meet 108 MHz) and, planned, with the open-source [Apicula](https://github.com/YosysHQ/apicula) flow (Yosys + nextpnr).
+- **eduSOC:** eduBOS5 with memories, CSR and peripherals, on the [Sipeed Tang Nano 20K](https://wiki.sipeed.com/hardware/en/tang/tang-nano-20k/nano-20k.html) (Gowin GW2AR-18) at 108 MHz. CPU, IMEM, DMEM, SDRAM, UART (console, program loader, bus master for a PC), LEDs and buttons, RTC, and the peripherals of the board: I2C (the monitor's EDID), SPI flash, microSD (SPI mode or the 4-bit SD bus), WS2812, I2S audio, DS2 gamepad, the BL616 link, and video on HDMI 1280x720p60 or the 5" 800x480 RGB LCD. Each has a driver and an example program; the [TetriSaraj game](1.labs/08.TetriSaraj-Bare/README.md) plays on it, bare metal. Simulated with device models, linted, built with Gowin EDA (both video outputs meet 108 MHz) and, in progress, with the open-source [Apicula](https://github.com/YosysHQ/apicula) flow (Yosys + nextpnr).
 
 > [!IMPORTANT]
 > **[23 hands-on labs](#labs)**, from LED blinkers and HDMI games to a CPU built step by step, its peripherals, sound synthesis, sprites and the TetriSaraj game. On the Sipeed Tang Nano 9K and 20K, with Gowin EDA, JanusHDL and Verilator.
@@ -216,7 +216,7 @@ The benches, the three CPUs, the simulator flags and WaveCrux: [`5.sim`](5.sim/R
 
 ## Formal
 
-eduBOS5 is proven, not only simulated: riscv-formal checks every instruction against the ISA on both pipelines, and a proof shows the 3-stage core's multicycle paths really have 2 clocks. How to run them, the results, and a worked example to learn formal from: [`3.formal`](3.formal/README.md).
+eduBOS5 is proven, not only simulated: riscv-formal checks every instruction against the ISA on both pipelines, and a proof shows the 3-stage core's multicycle paths really have 2 clocks. How to run them, the results of every check (simulation, formal, lint, build), and a worked example to learn formal from: [`3.formal`](3.formal/README.md).
 
 ## Lint, format, LEQ
 
@@ -230,18 +230,6 @@ bash 6.build/lintcrux_build/run-lintcrux.sh --fail-on-new-violations   # LintCru
 ```
 
 Lint runs every top in `LINT_TOPS` ([`sources.sh`](6.build/hw_build.lint/sources.sh)): eduBOS5 in each configuration (2-stage, 3-stage, block-RAM register file, RV32M with each multiplier, counters, waiting stores, ASIC x0) and `eduSOC_top` (as built; with the RGB LCD, the SD bus and I2C at 400 kHz; with on-chip debug, `FCAPZ=1`), whose pins the `iob` phase checks, as for every lab top (`1.labs`). The `ram` phase checks the memory mapping of AMD 7-series, Gowin GW2A and GateMate (eduSOC: Gowin). The `checkrtl` phase checks clock and reset domain crossings, reset synchronizers and registers that can stay X, and each top against its Gowin timing constraints, with plain-RTL [models](6.build/hw_build.lint/checkrtl_models/README.md) of the Gowin primitives that pass a clock on. LEQ runs the eduBOS5 configurations. LintCrux lints eduBOS5 and each lab top, a project each, the labs also against their pin constraints (`.cst`). Waivers, each with its reason: [`run-lint-waivers.txt`](6.build/hw_build.lint/run-lint-waivers.txt). Format only through `run-format.sh`.
-
-## Results
-
-WSL2 Ubuntu 26.04, 2026-12-05 (eduSOC: 2026-12-06):
-
-| Check | |
-|---|---|
-| core benches: halt (12 configurations), muldiv, power-up; 3 simulators | ✅ |
-| eduSOC bench: `main` and 9 examples, 4 builds; RTC bench | ✅ |
-| formal: riscv-formal and the multicycle proof ([`3.formal`](3.formal/README.md)) | ✅ |
-| lint, format, LintCrux, LEQ: every configuration and lab top | ✅ 0 findings |
-| eduSOC on Gowin EDA 1.9.12.04: 108 MHz ([`6.build`](6.build/README.md#bitstream)) | ✅ timing met |
 
 ---
 ---
@@ -297,7 +285,7 @@ eduBOS5 is made with, and checked by, free and open-source tools. Thanks to thei
 | [PeakRDL](https://peakrdl.readthedocs.io) | 1.5.0 | eduSOC's CSR from SystemRDL |
 | [xPack RISC-V GCC](https://xpack-dev-tools.github.io/riscv-none-elf-gcc-xpack/) | 15.2.0-1 | eduSOC firmware |
 | Gowin EDA | 1.9.12.04 | labs and eduSOC bitstreams |
-| [Yosys](https://github.com/YosysHQ/yosys) + [nextpnr](https://github.com/YosysHQ/nextpnr) + [Apicula](https://github.com/YosysHQ/apicula), [openFPGALoader](https://github.com/trabucayre/openFPGALoader) | | open-source Gowin flow and programming: planned for the labs and eduSOC |
+| [Yosys](https://github.com/YosysHQ/yosys) + [nextpnr](https://github.com/YosysHQ/nextpnr) + [Apicula](https://github.com/YosysHQ/apicula), [openFPGALoader](https://github.com/trabucayre/openFPGALoader) | | open-source Gowin flow and programming for the labs and eduSOC: work in progress |
 | [fpgacapZero](https://github.com/lcapossio/fpgacapZero) (fCAPZ) | | on-chip debug in eduSOC (`FCAPZ=1`): built and simulated; on the board: planned |
 | [FreeRTOS](https://www.freertos.org) | | the RTOS of TetriSaraj in [lab 9](1.labs/09.TetriSaraj-RTOS/README.md): work in progress |
 | [TinyMaix](https://github.com/sipeed/TinyMaix) (Sipeed) | `0532eceb` | an int8 inference library, compared with our own int8 C in [lab 22](1.labs/22.soundmind/README.md): planned ([plan](1.labs/22.soundmind/README.md#plan)) |
