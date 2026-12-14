@@ -127,3 +127,10 @@ path = ["0.doc/images/retro-music-formats.png", "0.doc/images/retro-music-format
 precedence = "override"
 SPDX-FileCopyrightText = ["2026 Chili.CHIPS", "Blake Patterson, Evan-Amos, mariom990, Sernot, Ktjdragon, Austriacus, phreakindee (Wikimedia Commons)"]
 SPDX-License-Identifier = "BSD-3-Clause AND CC-BY-2.0 AND CC0-1.0 AND LicenseRef-Public-Domain"
+
+# TetriSaraj banner: the openXC7-TetriSaraj team picture (BSD-3-Clause, that repo) with snapshots of the game
+[[annotations]]
+path = "1.labs/08.TetriSaraj-Bare/0.doc/TetriSaraj.banner.png"
+precedence = "override"
+SPDX-FileCopyrightText = ["2023 AE Studentski Tim ETF-a", "2022-2026 Chili.CHIPS"]
+SPDX-License-Identifier = "BSD-3-Clause"

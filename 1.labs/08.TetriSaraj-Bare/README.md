@@ -5,8 +5,8 @@
 The [openXC7-TetriSaraj](https://github.com/chili-chips/openXC7-TetriSaraj) game on eduSOC: eduBOS5 plays, the video frame buffer shows the field, the gamepad, the buttons or the console steer, the speaker beeps. One C program, no operating system: [`tetris.c`](../../4.sw/examples/tetris.c).
 
 <div align="center">
-  <img alt="TetriSaraj on a monitor: the field, the middle wall, the score in blocks" width="49%" src="../../0.doc/images/TetriSaraj.teaser-1.jpg">
-  <img alt="TetriSaraj's lives: three hearts drawn in blocks" width="49%" src="../../0.doc/images/TetriSaraj.teaser-2.jpg">
+  <img alt="TetriSaraj: the openXC7-TetriSaraj team picture, faded, with the openXC7 and TetriSaraj logos, the team's photos and an arrow from openXC7 to eduBOS5; over it, real snapshots of the game: the field on a monitor with the middle wall and the score in blocks, the title screen TETRISARAJ START, and three hearts for the lives" width="70%" src="0.doc/TetriSaraj.banner.png">
+  <br><sub>Behind the game: the openXC7-TetriSaraj team (AE Studentski Tim ETF-a, 2023), who first built it on openXC7.</sub>
 </div>
 
 TetriSaraj is Tetris with a twist: the pieces enter from the left or the right side, at random, and "fall" sideways to the wall in the middle. A full **column** clears.
