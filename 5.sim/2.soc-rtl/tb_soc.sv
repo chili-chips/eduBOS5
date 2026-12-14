@@ -652,6 +652,65 @@ module tb_soc #(
   endtask
 
   //--------------------------------------------------------
+  // freertos (PLUS_RTOS): FreeRTOS, two tasks. blink turns LED0 on or off every
+  // 2 ticks (2 ms), print prints it; then a byte from the PC, taken by the
+  // UART's interrupt; then the kernel's costs, measured by the firmware
+  //--------------------------------------------------------
+  // LED0's changes at the pin, from 0 to 1 or 1 to 0 (not from X)
+  realtime led0_at[$];
+  logic    led0_was = 1'bx;
+  always @(led_n[0]) begin
+    if (!$isunknown(led0_was) && !$isunknown(led_n[0])) begin
+      led0_at.push_back($realtime);
+    end
+    led0_was = led_n[0];
+  end
+
+  task automatic check_freertos();
+    int  tick, yield, slice, used_b, used_p, worst;
+    real gap;
+    wait_for("freertos: FreeRTOS", 5);
+    led0_at.delete();  // from here: the reset's change is not blink's
+    wait_for("freertos: send a byte", 10);
+    send(8'h52);  // "R"
+    wait_for("freertos: done", 80);
+    check_says("freertos: FreeRTOS V11.3.3, two tasks");
+    check_says("freertos: got 52");
+    // the tick, at the pin: 6 changes, 2 ms apart, whatever the printer does
+    worst = 0;
+    for (int i = 1; i < led0_at.size(); i++) begin
+      gap = (led0_at[i] - led0_at[i-1]) / 1us;
+      if (gap < 1990 || gap > 2010) begin
+        worst = int'(gap);
+      end
+    end
+    check(led0_at.size() == 6 && worst == 0,
+          $sformatf("freertos: LED0 changed %0d times, every 2 ms%s", led0_at.size(),
+                    worst == 0 ? "" : $sformatf(" (once after %0d us)", worst)));
+    tick   = num_after(all, "freertos: costs: tick ");
+    yield  = num_after(all, " cycles, a yield switch ");
+    slice  = num_after(all, ", a tick switch ");
+    used_b = num_after(all, "in words: blink ");
+    used_p = num_after(all, ", print ");
+    check(tick > 0 && yield > 0 && slice > 0,
+          $sformatf("freertos: costs: the tick %0d cycles, a yield switch %0d, a tick switch %0d", tick,
+                    yield, slice));
+    check(used_b > 0 && used_b <= 64 && used_p > 0 && used_p <= 64,
+          $sformatf("freertos: stacks: blink used %0d, print %0d of 72 words (64 at most)", used_b,
+                    used_p));
+    check_says("freertos: pass");
+  endtask
+
+  // freertos_full: FreeRTOS with queues, mutexes, timers, heap_4 and the stack
+  // check; the firmware measures what each costs, the bench reports it
+  task automatic check_freertos_full();
+    wait_for("freertos_full: done", 80);
+    check_says("freertos_full: FreeRTOS V11.3.3, the options' costs");
+    check_says("freertos_full: stacks used, in words: main ");
+    check_says("freertos_full: pass");  // each cost measured, each under 65536 cycles
+  endtask
+
+  //--------------------------------------------------------
   // rainbow: the first colours of the wheel on the LED
   //--------------------------------------------------------
   function automatic logic [23:0] wheel(logic [7:0] pos);
@@ -1664,7 +1723,9 @@ module tb_soc #(
       "video":   check_video();
       "rtc":     check_rtc();
       "irq":     check_irq();
-      "tetris":  check_tetris();
+      "freertos":    check_freertos();
+      "freertos_full": check_freertos_full();
+      "tetris", "tetris_rtos": check_tetris();
       "fcapz":   check_fcapz();
       default:   check(0, {"no checks for APP=", app});
     endcase

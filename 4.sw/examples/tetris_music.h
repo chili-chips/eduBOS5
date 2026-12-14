@@ -7,8 +7,8 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 //==========================================================================
-// TetriSaraj's music (tetris.c): the songs and the music's voice. Included
-// by tetris.c, synth_clocks.c and the host renderer
+// TetriSaraj's music (tetris_game.h): the songs and the music's voice. Included
+// by tetris_game.h, synth_clocks.c and the host renderer
 // 5.sim/0.models/song_wav.c, so what it renders is what the firmware plays.
 // Set synth_rate (synth.h) before music_start().
 //==========================================================================

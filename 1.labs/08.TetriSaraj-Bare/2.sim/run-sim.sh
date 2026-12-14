@@ -37,6 +37,8 @@
 #              matplotlib), from the first simulator of SIMS that ran the
 #              full game
 #       JHDL   default jhdl
+#       APP    default tetris; tetris_rtos: the same game on FreeRTOS (lab 9)
+#       OUT    default 2.sim/output
 # Output in 2.sim/output; exit 0 only when all pass.
 
 set -eu
@@ -51,7 +53,8 @@ PICS=${PICS:-0}
 has() { case " $SIMS " in *" $1 "*) ;; *) return 1 ;; esac; }
 has janushdl || has verilator || { echo "SIMS: janushdl, verilator or both"; exit 1; }
 
-OUT=$SIM/output
+APP=${APP:-tetris}
+OUT=${OUT:-$SIM/output}
 rm -rf "$OUT"
 mkdir -p "$OUT"
 
@@ -67,15 +70,15 @@ for s in janushdl verilator; do
   # whole game); the short game: the LCD only
   builds="hdmi lcd"
   [ $short = 1 ] && builds=lcd
-  echo "== sim: tb_soc APP=tetris, $s, $([ $short = 1 ] && echo "the LCD, the short game" ||
+  echo "== sim: tb_soc APP=$APP, $s, $([ $short = 1 ] && echo "the LCD, the short game" ||
     echo "HDMI: piece 1; the LCD: the whole game")"
   t0=$SECONDS
-  WORK=$OUT/$s SIMS=$s SEED=$SEED APPS=tetris BUILDS="$builds" CPU=rtl PNG=$png \
+  WORK=$OUT/$s SIMS=$s SEED=$SEED APPS=$APP BUILDS="$builds" CPU=rtl PNG=$png \
     TB_PARAMS="-GTETRIS_SHORT=$short" bash "$REPO/5.sim/2.soc-rtl/run-soc.sh" > "$OUT/$s.log" 2>&1 ||
     true
   echo "   $((SECONDS - t0)) s"
   for b in $builds; do
-    log=$OUT/$s/$b.tetris.$s.log
+    log=$OUT/$s/$b.$APP.$s.log
     if [ -f "$log" ]; then
       grep -aoE '(ok  |FAIL): .*|^(PASS|FAIL).*' "$log" || true
     else

@@ -22,7 +22,7 @@
 //   i2s_out      the sample into the I2S FIFO (drivers/audio.h)
 //
 // A voice is seq + osc + env: the music and the effects are two voices.
-// Used by tetris.c and synth_clocks.c, and on the PC by
+// Used by tetris_game.h and synth_clocks.c, and on the PC by
 // 5.sim/0.models/song_wav.c (make songs), so a render is what the board
 // plays. Set synth_rate (Hz) before a voice starts.
 //==========================================================================

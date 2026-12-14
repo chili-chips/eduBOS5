@@ -23,10 +23,13 @@ SIMS=janushdl APPS=rtc bash run-soc.sh   # in JanusHDL: the same checks, 4-state
 | `video` | the top 320x112 pixels of the screen, pixel by pixel, on the LCD and on HDMI (TMDS decoded) |
 | `rtc` | the carry into `sec_hi`, the times read, the RTC against the cycle counter |
 | `irq` | `PLUS_RTOS`: 20 timer interrupts of 100 us (the handler rearms `mtimecmp`), `mtime` against the cycle counter; a byte the bench sends, taken by the UART interrupt. Not with `CPU=native`, `iss`: VProc takes no interrupts |
+| `freertos` | FreeRTOS: LED0 at the pin every 2 ms (6 changes) while the other task prints; a byte the bench sends, by the UART interrupt; the stacks used; the tick and switch costs, measured by the firmware. `PLUS_RTOS`, `CPU=rtl` only |
+| `freertos_full` | FreeRTOS with queues, mutexes, timers, heap_4: each one's cost, measured by the firmware. `PLUS_RTOS`, `CPU=rtl` only |
 | `tetris` | a short game with the fixed seed: the title, piece 1 on the gamepad, piece 2 on the buttons, the rest on the console (HDMI, the slower: the title, then piece 1 on the console until it falls); each piece's shape, side and row; a piece falls, 15 pieces stack, piece 15 clears column 18 (score 55), the clear's sound and the music under it; the blocks read from the frame buffer ([lab 8](../../1.labs/08.TetriSaraj-Bare/README.md)). Not in the default `APPS`: about 0.5 s of the board's time; `make soc-tetris` |
+| `tetris_rtos` | the same game on FreeRTOS, as three tasks: the same checks as `tetris` ([lab 9](../../1.labs/09.TetriSaraj-RTOS/README.md)). `PLUS_RTOS`, `CPU=rtl` only; not in the default `APPS` |
 | `fcapz` | `main` with `FCAPZ=1`: the bench is the PC's debugger at the JTAG pins (a `GW_JTAG` model, [`gw_jtag.sv`](../0.models/gw_jtag.sv)). It reads the IDCODE and fCAPZ's cores, captures S1 pressed through the EIO (the store to the LED register, then LED1) and the CPU halted through it (the `pc` holds, no access), and checks the samples ([lab 5](../../1.labs/05.debug-bringup/README.md)) |
 
-Five builds: the LCD with microSD in SPI mode and I2C at 100 kHz (every program but `fcapz`), the SD bus (`sdcard`), HDMI (`video`, `tetris`), I2C at 400 kHz (`edid`), `FCAPZ=1` (`fcapz`: not in the default `APPS`; `make soc-fcapz`, eduBOS5 only). After a change to the firmware: `make -C 6.build sw_all apps`.
+Five builds: the LCD with microSD in SPI mode and I2C at 100 kHz (every program but `fcapz`), the SD bus (`sdcard`), HDMI (`video`, `tetris`, `tetris_rtos`), I2C at 400 kHz (`edid`), `FCAPZ=1` (`fcapz`: not in the default `APPS`; `make soc-fcapz`, eduBOS5 only). After a change to the firmware: `make -C 6.build sw_all apps`.
 
 `CPU=native` or `CPU=iss`: VProc runs the firmware in eduBOS5's place, the same checks ([`4.soc-vproc`](../4.soc-vproc/README.md)).
 

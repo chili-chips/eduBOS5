@@ -17,7 +17,8 @@ OUTPUT_FORMAT("elf32-littleriscv")
 OUTPUT_ARCH("riscv")
 ENTRY(_start)
 
-STACK_SIZE = 0x400;
+/* main's stack: 1 KB, or what the program sets (--defsym STACK_SIZE=...) */
+PROVIDE(STACK_SIZE = 0x400);
 
 MEMORY {
   IMEM (rx) : ORIGIN = 0x00000000, LENGTH = IMEM_BYTES
@@ -55,6 +56,8 @@ SECTIONS {
   } > DMEM
 
   _stack_top = ORIGIN(DMEM) + LENGTH(DMEM);
+  /* FreeRTOS: main's stack, the interrupts' once the scheduler runs */
+  PROVIDE(__freertos_irq_stack_top = _stack_top);
   ASSERT(_bss_end + STACK_SIZE <= _stack_top, "DMEM is too small for .data, .bss and the stack")
 
   /DISCARD/ : {

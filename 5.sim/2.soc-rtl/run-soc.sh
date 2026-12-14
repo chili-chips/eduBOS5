@@ -12,7 +12,8 @@
 #
 # Five builds of the bench, each run with its programs:
 #   lcd     the RGB LCD, microSD in SPI mode (FAT16), I2C at 100 kHz: every
-#           program (irq: the timer and UART interrupts, PLUS_RTOS)
+#           program (PLUS_RTOS: irq, the timer and UART interrupts; freertos,
+#           freertos_full, FreeRTOS)
 #   sdbus   microSD on the 4-bit SD bus (FAT32): sdcard
 #   hdmi    HDMI 1280x720: video, tetris
 #   i2c400  I2C at 400 kHz (fast mode): edid
@@ -33,8 +34,8 @@
 #   SEED  the random stimulus, and in Verilator the random start values of
 #         the registers (default: a random seed, printed); off: they start at 0
 #   APPS  the programs to run (default: all but fcapz, tetris and synth_clocks,
-#         the slow ones: make soc-fcapz, soc-tetris, soc-clocks; and irq only
-#         with CPU=rtl: VProc takes no interrupts)
+#         the slow ones: make soc-fcapz, soc-tetris, soc-clocks; and irq, freertos,
+#         freertos_full only with CPU=rtl: VProc takes no interrupts)
 #   CPU   rtl: eduBOS5 (default); native or iss: VProc in its place, the
 #         firmware for the PC or on the rv32 ISS (5.sim/4.soc-vproc)
 #   PNG   video: that many frames of the screen to PNG files, in the work
@@ -59,8 +60,8 @@ R=$(cd "$HERE/../.." && pwd)
 . "$R/6.build/hw_build.lint/sources.sh"
 SRC=($(cd "$R" && top_rtl 2.rtl eduSOC_top && ls 5.sim/0.models/*.sv) 5.sim/2.soc-rtl/tb_soc.sv)
 SRC_FCAPZ=($(cd "$R" && top_rtl 2.rtl edusoc_fcapz && ls 5.sim/0.models/*.sv) 5.sim/2.soc-rtl/tb_soc.sv)
-# irq: eduBOS5's interrupts (PLUS_RTOS); VProc (CPU=native, iss) takes none
-APPS=${APPS:-main edid flash rainbow gamepad melody sdcard hspi video rtc$([ "${CPU:-rtl}" = rtl ] && echo " irq")}
+# irq, freertos, freertos_full: eduBOS5's interrupts (PLUS_RTOS); VProc (CPU=native, iss) takes none
+APPS=${APPS:-main edid flash rainbow gamepad melody sdcard hspi video rtc$([ "${CPU:-rtl}" = rtl ] && echo " irq freertos freertos_full")}
 SEED=${SEED:-$((RANDOM + 1))}
 CPU=${CPU:-rtl}
 PNG=${PNG:-0}
@@ -126,8 +127,8 @@ LIVE=${LIVE:-0}
 [ "$LIVE" = 1 ] && WAV=1
 MELODY_MS=${MELODY_MS:-0}
 TIMEOUT_US=$((150000 + 1000 * MELODY_MS))
-# tetris plays a short game: about 0.5 s of the board's time
-case " $APPS " in *" tetris "*) TIMEOUT_US=$((TIMEOUT_US + 600000)) ;; esac
+# tetris (and tetris_rtos) plays a short game: about 0.5 s of the board's time
+case " $APPS " in *" tetris "* | *" tetris_rtos "*) TIMEOUT_US=$((TIMEOUT_US + 600000)) ;; esac
 WAV_ARGS=()
 if [ "$WAV" = 1 ]; then
   mkdir -p "$W/wav"
@@ -195,9 +196,9 @@ bench() {
 }
 
 bench lcd "-GVIDEO_OUT=0 -GSD_BUS=0" main edid flash rainbow gamepad melody synth_clocks sdcard hspi video rtc \
-  irq tetris
+  irq freertos freertos_full tetris tetris_rtos
 bench sdbus "-GVIDEO_OUT=0 -GSD_BUS=1" sdcard
-bench hdmi "-GVIDEO_OUT=1 -GSD_BUS=0" video tetris
+bench hdmi "-GVIDEO_OUT=1 -GSD_BUS=0" video tetris tetris_rtos
 bench i2c400 "-GVIDEO_OUT=0 -GSD_BUS=0 -GI2C_KHZ=400" edid
 if [ "$CPU" = rtl ]; then
   bench fcapz "-GVIDEO_OUT=0 -GSD_BUS=0 -GFCAPZ=1" fcapz

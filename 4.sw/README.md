@@ -12,12 +12,13 @@ Bare-metal C on eduBOS5: no OS, no interrupts, a superloop. RV32IM with Zicntr, 
 | [`string.c`](string.c) | `memcpy`, `memmove`, `memset`, `memcmp`: the four GCC may call by itself; there is no C library |
 | [`drivers/`](drivers) | one driver per peripheral (below) |
 | [`examples/`](examples) | one program per driver (below) |
+| [`freertos/`](freertos/README.md) | the FreeRTOS kernel, V11.3.3, and its settings for eduSOC |
 | [`music/`](music/README.md) | the songs and effects, as MIDI files, and their converter to C |
 
 ## Rules
 
 - **Registers only through `CSR()`** (`edusoc.h`): one 32-bit load or store. The generated structs are packed; a dereference through them becomes byte accesses on RV32.
-- **Traps:** eduSOC builds eduBOS5 with `PLUS_RTOS`: the machine CSRs, `ecall`, `mret`, the timer and UART interrupts ([`irq`](examples/irq.c), [6.build](../6.build/README.md#interrupts-plus_rtos)). `ebreak` halts it.
+- **Traps:** eduSOC builds eduBOS5 with `PLUS_RTOS`: the machine CSRs, `ecall`, `mret`, the timer and UART interrupts ([`irq`](examples/irq.c), [6.build](../6.build/README.md#interrupts-plus_rtos)); FreeRTOS on them ([`freertos`](examples/freertos.c)). `ebreak` halts it.
 - **Write firmware for both** the chip and the [native simulation](../5.sim/README.md#native-c): memories by index (`SDRAM[i]`), never through a pointer of your own; end a program with `idle_forever()`, not an empty `for (;;)`.
 
 ## Examples
@@ -27,6 +28,8 @@ Bare-metal C on eduBOS5: no OS, no interrupts, a superloop. RV32IM with Zicntr, 
 | APP | Driver | What it does |
 |---|---|---|
 | `irq` | none | timer interrupts every 100 us, the handler rearms `mtimecmp` as FreeRTOS does; a UART byte by its interrupt |
+| `freertos` | FreeRTOS ([`freertos`](freertos/README.md)) | two tasks: LED0 every 2 ms while the other prints; a UART byte by its interrupt; the kernel's costs in cycles ([lab 9](../1.labs/09.TetriSaraj-RTOS/README.md)) |
+| `freertos_full` | FreeRTOS | queues, mutexes, timers, heap_4: what each costs, in cycles ([lab 9](../1.labs/09.TetriSaraj-RTOS/README.md)) |
 | `rtc` | `rtc` | sets the clock just before `sec_lo` carries into `sec_hi`, checks it against the cycle counter, prints the time once a second ([lab 1](../1.labs/01.poor-student-RTC/README.md)) |
 | `edid` | `i2c` | reads the monitor's EDID over the HDMI DDC lines: maker, name, preferred mode, standard and established modes |
 | `flash` | `flash` | the SPI flash: JEDEC ID, the first bytes; erase and program are refused below `FLASH_USER_START` (the end of the bitstream, `flash.h`); erases, programs and reads back a sector above it |
@@ -37,7 +40,8 @@ Bare-metal C on eduBOS5: no OS, no interrupts, a superloop. RV32IM with Zicntr, 
 | `sdcard` | `sd`, `fat` | starts the card (SPI mode or the SD bus, the same calls), mounts FAT16 or FAT32, lists the root, prints `HELLO.TXT`, adds up `DATA.BIN` |
 | `hspi` | `hspi` | echoes each byte from the BL616, plus one (needs BL616 firmware: below) |
 | `video` | `video` | a title, the 16 colours, the tiles, a bouncing ball |
-| `tetris` | `video`, `gamepad`, `audio` | the TetriSaraj game ([lab 8](../1.labs/08.TetriSaraj-Bare/README.md)) |
+| `tetris` | `video`, `gamepad`, `audio` | the TetriSaraj game ([lab 8](../1.labs/08.TetriSaraj-Bare/README.md)): a superloop around [`tetris_game.h`](examples/tetris_game.h), the game |
+| `tetris_rtos` | FreeRTOS, `video`, `gamepad`, `audio` | the same game as three tasks: game, input, sound ([lab 9](../1.labs/09.TetriSaraj-RTOS/README.md)) |
 
 The BL616 link (`hspi`): the FPGA side is done and simulated against a model of the BL616 as master. The BL616's stock firmware (the board's USB debugger and UART) does not drive these lines; the link needs BL616 firmware of its own (Bouffalo SDK, SPI master on GPIO0-3: CSN, SCLK, DIR, DAT), not in this repo. GPIO2 (DIR) is the BL616's boot strap: the FPGA never drives it.
 

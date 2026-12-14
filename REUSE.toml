@@ -83,6 +83,26 @@ precedence = "override"
 SPDX-FileCopyrightText = ["2004-2025 Simon Southwell", "2026 Chili.CHIPS"]
 SPDX-License-Identifier = "GPL-3.0-or-later"
 
+# The FreeRTOS kernel, V11.3.3, as upstream (4.sw/freertos/README.md);
+# tasks.c and task.h also carry Arm's line
+[[annotations]]
+path = ["4.sw/freertos/kernel/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "2021 Amazon.com, Inc. or its affiliates"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "4.sw/freertos/kernel/tasks.c"
+precedence = "override"
+SPDX-FileCopyrightText = ["2021 Amazon.com, Inc. or its affiliates", "2026 Arm Limited and/or its affiliates"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "4.sw/freertos/kernel/include/task.h"
+precedence = "override"
+SPDX-FileCopyrightText = ["2021 Amazon.com, Inc. or its affiliates", "2025 Arm Limited and/or its affiliates"]
+SPDX-License-Identifier = "MIT"
+
 # TetriSaraj's songs as rendered by 5.sim/0.models/song_wav.c (make songs):
 # the tunes are public domain, from Franjo Kuhač, "Južno-slovjenske narodne
 # popievke", vol. I, Zagreb, 1878; the rendering is ours

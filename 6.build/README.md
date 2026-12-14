@@ -51,7 +51,7 @@ At `0x2000_0000`, a page of `0x100` bytes per peripheral:
 
 ### Interrupts (`PLUS_RTOS`)
 
-eduSOC builds eduBOS5 with [`PLUS_RTOS`](../2.rtl/2.eduBOS5/README.md#plus_rtos-what-freertos-needs) (`soc_pkg.sv` `PLUS_RTOS_BUILD`, on; `eduSOC_top` `PLUS_RTOS=0` builds without it). Example: [`4.sw/examples/irq.c`](../4.sw/examples/irq.c).
+eduSOC builds eduBOS5 with [`PLUS_RTOS`](../2.rtl/2.eduBOS5/README.md#plus_rtos-what-freertos-needs) (`soc_pkg.sv` `PLUS_RTOS_BUILD`, on; `eduSOC_top` `PLUS_RTOS=0` builds without it). Examples: [`4.sw/examples/irq.c`](../4.sw/examples/irq.c), and FreeRTOS on it, [`freertos.c`](../4.sw/examples/freertos.c) ([lab 9](../1.labs/09.TetriSaraj-RTOS/README.md)).
 
 | Interrupt | `mcause` | Source | Cleared by |
 |---|---|---|---|

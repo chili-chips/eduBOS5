@@ -2,7 +2,7 @@
 
 # TetriSaraj on bare metal
 
-The [openXC7-TetriSaraj](https://github.com/chili-chips/openXC7-TetriSaraj) game on eduSOC: eduBOS5 plays, the video frame buffer shows the field, the gamepad, the buttons or the console steer, the speaker beeps. One C program, no operating system: [`tetris.c`](../../4.sw/examples/tetris.c).
+The [openXC7-TetriSaraj](https://github.com/chili-chips/openXC7-TetriSaraj) game on eduSOC: eduBOS5 plays, the video frame buffer shows the field, the gamepad, the buttons or the console steer, the speaker beeps. One C program, no operating system: [`tetris.c`](../../4.sw/examples/tetris.c), the game in [`tetris_game.h`](../../4.sw/examples/tetris_game.h).
 
 <div align="center">
   <img alt="TetriSaraj: real snapshots of the game, the three hearts for the lives, the title screen TETRISARAJ START, and the field on a monitor with the middle wall and the score in blocks, over the openXC7-TetriSaraj team picture, faded: the team's photos and an arrow from openXC7 to eduBOS5" width="70%" src="0.doc/TetriSaraj.banner.png">
@@ -19,7 +19,7 @@ TetriSaraj is Tetris with a twist: the pieces enter from the left or the right s
 
 **Where it lives:** the first Tetris (Alexey Pajitnov, Moscow, 1984) ran on an Elektronika 60, a computer with no graphics: its pieces were brackets and spaces, text characters. Here the blocks are text cells too, with glyphs of our own.
 
-**Credit:** the game logic of TetriSaraj (piece rotation, the fit test, the field) follows javidx9's [Code-It-Yourself Tetris](https://github.com/OneLoneCoder/Javidx9/blob/master/SimplyCode/OneLoneCoder_Tetris.cpp) ([OneLoneCoder](https://www.onelonecoder.com), [YouTube](https://www.youtube.com/javidx9)). `tetris.c` is a new program, written for eduSOC.
+**Credit:** the game logic of TetriSaraj (piece rotation, the fit test, the field) follows javidx9's [Code-It-Yourself Tetris](https://github.com/OneLoneCoder/Javidx9/blob/master/SimplyCode/OneLoneCoder_Tetris.cpp) ([OneLoneCoder](https://www.onelonecoder.com), [YouTube](https://www.youtube.com/javidx9)). `tetris.c` and `tetris_game.h` are new code, written for eduSOC.
 
 **The real-life concept:** bare-metal firmware: the superloop, polling, drawing in the blanking, timing by frames and by counting cycles.
 
@@ -80,13 +80,13 @@ for (;;) {
 }
 ```
 
-- **Draw in the blanking.** `shown[][]` keeps what the screen shows; `render()` writes only the blocks that differ from `field[][]`. A moving piece is a few blocks, so its update fits in the blanking (0.67 ms on HDMI, 1.4 ms on the LCD). A whole new screen (the title, *GAME OVER*, a clear on a full side) takes longer: one frame shows it half drawn. So does a console line (1.7 ms at 115200 baud) printed just before the blanking. The piece is put into the field to draw, then taken out again.
+- **Draw in the blanking.** `shown[][]` keeps what the screen shows; `render()` writes only the blocks that differ from `field[][]`. Both hold 4 bits a block, two blocks a byte (`get()`, `put()` in [`tetris_game.h`](../../4.sw/examples/tetris_game.h)): lab 9 needed the room. A moving piece is a few blocks, so its update fits in the blanking (0.67 ms on HDMI, 1.4 ms on the LCD). A whole new screen (the title, *GAME OVER*, a clear on a full side) takes longer: one frame shows it half drawn. So does a console line (1.7 ms at 115200 baud) printed just before the blanking. The piece is put into the field to draw, then taken out again.
 - **Timing by frames.** 60 frames a second: the fall counts frames, the full columns flash for 6 frames, *GAME OVER* stays 120.
 - **Polling.** A gamepad poll takes about 0.45 ms (9 bytes at 250 kHz), so it runs only in the first 13 ms of a frame, never across the blanking.
 - **Sound without waiting.** `audio_put()` would wait for room in the FIFO; `sound_feed()` puts samples only while there is room and goes on. A click when a piece lands, a rising arpeggio for a column, a falling one for a lost life, a melody under them ([The sound](#the-sound)).
 - **The console** prints each piece (`piece 3: S L y18`: its shape, its side, its row) and each clear (`lines 1: score 55`).
 
-Sizes: 9.3 KB of the 16 KB IMEM (9564 bytes); 2.1 KB of the 4 KB DMEM (the field and what is shown: 1920 bytes), and 1 KB of stack.
+Sizes: 10 KB of the 16 KB IMEM (10192 bytes); 1.2 KB of the 4 KB DMEM (the field and what is shown: 960 bytes), and 1 KB of stack. The game is [`tetris_game.h`](../../4.sw/examples/tetris_game.h); [`tetris.c`](../../4.sw/examples/tetris.c) is the superloop around it.
 
 ## The sound
 
@@ -125,7 +125,7 @@ score -> seq_next -> osc_step -> wave_square -> vca -> mix -> i2s_out
 | `mix()` | mixer | the two voices added, clipped to 16 bits: effects at 3000, music at most 1200, so it never clips | [15.soundbeeps](../15.soundbeeps) |
 | `i2s_out()` | I2S FIFO | the sample into the FIFO, only while it has room: the game never waits | [14.I2S_master](../14.I2S_master) |
 
-A **voice** is a sequencer, an oscillator and an envelope (`voice_t`): the music is one voice, the effects another, with the same code. `sound_feed()` in `tetris.c` runs them and the mixer while the FIFO has room.
+A **voice** is a sequencer, an oscillator and an envelope (`voice_t`): the music is one voice, the effects another, with the same code. `sound_feed()` in `tetris_game.h` runs them and the mixer while the FIFO has room.
 
 **Pitch: 12 numbers, not 128.** An octave up doubles the frequency. So `pitch_step()` keeps only the top octave (C9 to B9, in Hz x 16) and shifts it right by the octaves below: 48 bytes instead of the 512 of a table for all 128 notes, and the same table and shifter a hardware note table uses. The low notes lose a few bits: under a cent for the notes we play.
 
@@ -221,6 +221,7 @@ WSL2 Ubuntu 26.04, JanusHDL 0.36.0, Verilator 5.055, Gowin EDA 1.9.12.04, 2026-1
 |---|---|
 | `2.sim/run-sim.sh`, JanusHDL `--strict --xprop merge`: the start on the LCD, up to the title (2026-12-13) | ✅ 27 min |
 | `SIMS=verilator 2.sim/run-sim.sh`: HDMI up to piece 1, the LCD the whole game, every check above (2026-12-13) | ✅ 84 min |
+| the same, after the well became 4-bit blocks and the game moved to `tetris_game.h` (lab 9, 2026-12-14) | ✅ 74 min; `CPU=native`, LCD and HDMI ✅ |
 | a planted bug: SARAJ in the title drawn in another colour (`tetris.c`), the short script on both simulators (2026-12-13) | ❌ as it must: "the title on the screen" |
 | `make soc-tetris`, LCD: the whole game above, 0.49 s of the board's time | ✅ |
 | `make soc-tetris`, HDMI: the title, piece 1 and its fall | ✅ |

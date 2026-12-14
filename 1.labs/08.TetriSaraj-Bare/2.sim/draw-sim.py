@@ -29,14 +29,14 @@ import matplotlib.pyplot as plt  # noqa: E402
 BG = "#FFFEF2"
 INK = "#222222"
 RED = "#C00000"
-# the 16 CGA colours of eduSOC's video (4.sw/drivers/video.h), as tetris.c
+# the 16 CGA colours of eduSOC's video (4.sw/drivers/video.h), as tetris_game.h
 # uses them: a block's fill, its edge (top and right)
 CGA = {"black": "#000000", "blue": "#0000AA", "green": "#00AA00", "cyan": "#00AAAA",
        "red": "#AA0000", "magenta": "#AA00AA", "brown": "#AA5500", "light_grey": "#AAAAAA",
        "dark_grey": "#555555", "light_blue": "#5555FF", "light_green": "#55FF55",
        "light_cyan": "#55FFFF", "light_red": "#FF5555", "light_magenta": "#FF55FF",
        "yellow": "#FFFF55", "white": "#FFFFFF"}
-# block_fill and block_edge of tetris.c, by the log's character
+# block_fill and block_edge of tetris_game.h, by the log's character
 LOOK = {"I": ("light_green", "green"), "T": ("light_blue", "blue"), "O": ("light_red", "red"),
         "Z": ("yellow", "brown"), "S": ("magenta", "blue"), "L": ("light_magenta", "magenta"),
         "J": ("brown", "red"), "=": ("light_grey", "dark_grey"), "#": ("white", "light_grey")}

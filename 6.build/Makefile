@@ -65,6 +65,32 @@ else
   OUT     := $(SW_BLD)/$(APP)/$(APP)
 endif
 
+# FreeRTOS (../4.sw/freertos): the examples that run on it get the kernel,
+# its RISC-V port and our FreeRTOSConfig.h; freertos_full also queue.c,
+# timers.c and heap_4.c, the options it measures (RTOS_FULL)
+RTOS_APPS := freertos freertos_full tetris_rtos
+RTOS      := $(SW)/freertos
+RTOS_PORT := $(RTOS)/kernel/portable/GCC/RISC-V
+# main's stack (link.lds), the interrupts' once the scheduler runs: 1 KB;
+# tetris_rtos: 320 bytes, what they used in the bench (49 words) and 24 more,
+# rounded up to 8 (lab 9)
+RTOS_STACK := 0x400
+ifeq ($(APP),tetris_rtos)
+  RTOS_STACK := 0x140
+endif
+ifneq ($(filter $(APP),$(RTOS_APPS)),)
+  APP_SRC += $(addprefix $(RTOS)/kernel/,tasks.c list.c) \
+             $(RTOS_PORT)/port.c $(RTOS_PORT)/portASM.S
+  HEADERS  += $(RTOS)/FreeRTOSConfig.h $(RTOS)/edusoc_rtos.h
+  RTOS_INC := -I$(RTOS) -I$(RTOS)/kernel/include -I$(RTOS_PORT) \
+              -I$(RTOS_PORT)/chip_specific_extensions/RISCV_MTIME_CLINT_no_extensions
+  RTOS_LD  := -Wl,--defsym,STACK_SIZE=$(RTOS_STACK)
+endif
+ifeq ($(APP),freertos_full)
+  APP_SRC  += $(addprefix $(RTOS)/kernel/,queue.c timers.c portable/MemMang/heap_4.c)
+  RTOS_INC += -DRTOS_FULL=1
+endif
+
 soc_int = $(shell $(PYTHON) -c "import re,sys; t=open('$(SOC_PKG)').read(); \
   m=re.search(r'localparam\s+int\s+$(1)\s*=\s*([0-9_* ]+);', t); \
   print(eval(m.group(1).replace('_','')) if m else sys.exit('$(1) not in $(SOC_PKG)'))")
@@ -73,9 +99,9 @@ DMEM_BYTES := $(call soc_int,DMEM_BYTES)
 
 CFLAGS  := -march=rv32im_zicsr_zicntr -mabi=ilp32 -Os -std=gnu11 -Wall -Wextra -Werror \
            -ffreestanding -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-           -ffunction-sections -fdata-sections -I$(SW) -I$(SW)/drivers -I$(CSR_GEN)
+           -ffunction-sections -fdata-sections -I$(SW) -I$(SW)/drivers -I$(CSR_GEN) $(RTOS_INC)
 LDFLAGS  = -nostdlib -nostartfiles -static -Wl,--gc-sections,--no-relax-gp \
-           -Wl,-T,$(SW_BLD)/main.lds,-Map,$(OUT).map
+           -Wl,-T,$(SW_BLD)/main.lds,-Map,$(OUT).map $(RTOS_LD)
 
 .PHONY: all csr_all sw_all app apps music font filelist hw_all load clean
 

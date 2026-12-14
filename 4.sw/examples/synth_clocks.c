@@ -23,7 +23,7 @@
 
 #define N 120  // calls a block; twice N fit in the FIFO (256)
 
-static voice_t          fx;    // the effects' voice, as in tetris.c
+static voice_t          fx;    // the effects' voice, as in tetris_game.h
 static volatile int32_t sink;  // the results, so that no call is left out
 
 typedef int32_t (*block_fn)(uint32_t);
@@ -71,7 +71,7 @@ static BLOCK int32_t t_voice(uint32_t i) {
   (void)i;
   return voice_sample(&mus);
 }
-// a whole sample, as tetris.c's sound_feed() makes it: two voices, mixed,
+// a whole sample, as tetris_game.h's sound_feed() makes it: two voices, mixed,
 // into the FIFO
 static BLOCK int32_t t_sample(uint32_t i) {
   (void)i;
