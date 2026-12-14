@@ -409,6 +409,7 @@ Posts' sampler, looking back:
 
 <table>
 <tr><th><sub>Date</sub></th><th><sub>Topics</sub></th></tr>
+<tr><td><sub>2026-12-12</sub></td><td><sub><a href="https://lnkd.in/p/ghkNKMxH">Dilshan Jayakody's post: Tetris on an FPGA with no CPU, all in logic</a></sub></td></tr>
 <tr><td><sub>2025-02-22</sub></td><td><sub><a href="https://lnkd.in/p/gfA-PDVW">open source, FPGA</a></sub></td></tr>
 <tr><td><sub>2024-10-16</sub></td><td><sub><a href="https://lnkd.in/p/gmPtFQf4">TetriSaraj, GateMate, open source</a></sub></td></tr>
 <tr><td><sub>2024-08-06</sub></td><td><sub><a href="https://lnkd.in/p/gYxCatup">FPGA, RISC-V, eduBOS5</a></sub></td></tr>
