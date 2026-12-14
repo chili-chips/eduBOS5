@@ -134,7 +134,7 @@ The labs, in order ([`1.labs`](1.labs)):
 <td width="25%">🟢 <b>8</b> <a href="1.labs/08.TetriSaraj-Bare/README.md">TetriSaraj-Bare</a><br><sub>the game on bare metal</sub></td>
 <td width="25%">🟡 <b>9</b> <a href="1.labs/09.TetriSaraj-RTOS/README.md">TetriSaraj-RTOS</a><br><sub>the same game on FreeRTOS</sub></td>
 <td width="25%">🟢 <b>10</b> <a href="1.labs/10.SPI_master/README.md">SPI_master</a><br><sub>SPI modes, SCK by counting, the flash</sub></td>
-<td width="25%">⚪ <b>11</b> <a href="1.labs/11.I2C_master/README.md">I2C_master</a><br><sub>I2C: the monitor's EDID</sub></td>
+<td width="25%">🟢 <b>11</b> <a href="1.labs/11.I2C_master/README.md">I2C_master</a><br><sub>open drain, ACKs: the monitor's EDID</sub></td>
 </tr>
 <tr>
 <td width="25%">⚪ <b>12</b> <a href="1.labs/12.SDRAM/README.md">SDRAM</a><br><sub>rows, banks, latency, refresh</sub></td>
@@ -479,7 +479,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). For AI agents: [AGENTS.md](AGENTS.md).
 
 ## License
 
-BSD-3-Clause ([LICENSE](LICENSE), [LICENSES](LICENSES), [REUSE.toml](REUSE.toml); `reuse lint` passes). Third-party files keep their own license, named in their SPDX headers: wyvernSemi's VProc, rv32 ISS and memory model in [`5.sim/0.models/wyvernsemi`](5.sim/0.models/wyvernsemi) (GPL-3.0-or-later, Simon Southwell), fCAPZ in [`2.rtl/1.lib/fpgacapZero`](2.rtl/1.lib/fpgacapZero) (Apache-2.0, bard0 design and BrisbaneSilicon), the SDRAM controller [`sdram_ctrl.sv`](2.rtl/1.lib/sdram/sdram_ctrl.sv) (Apache-2.0, from nand2mario's sdram-tang-nano-20k), the I2C master core (MIT, Alex Forencich), the u-vga16 font of the screen monitor ([`video_png_font.h`](5.sim/0.models/video_png_font.h), Dmitry Bolkhovityanov), riscv-tests in CPU123 lab 10 (BSD-3-Clause, the Regents of the University of California), Gowin-generated IP in the labs (Gowin Semiconductor), the tool logos (their owners).
+BSD-3-Clause ([LICENSE](LICENSE), [LICENSES](LICENSES), [REUSE.toml](REUSE.toml); `reuse lint` passes). Third-party files keep their own license, named in their SPDX headers: wyvernSemi's VProc, rv32 ISS and memory model in [`5.sim/0.models/wyvernsemi`](5.sim/0.models/wyvernsemi) (GPL-3.0-or-later, Simon Southwell), fCAPZ in [`2.rtl/1.lib/fpgacapZero`](2.rtl/1.lib/fpgacapZero) (Apache-2.0, bard0 design and BrisbaneSilicon), the SDRAM controller [`sdram_ctrl.sv`](2.rtl/1.lib/sdram/sdram_ctrl.sv) (Apache-2.0, from nand2mario's sdram-tang-nano-20k), the u-vga16 font of the screen monitor ([`video_png_font.h`](5.sim/0.models/video_png_font.h), Dmitry Bolkhovityanov), riscv-tests in CPU123 lab 10 (BSD-3-Clause, the Regents of the University of California), Gowin-generated IP in the labs (Gowin Semiconductor), the tool logos (their owners).
 
 ---
 ## GenAI
