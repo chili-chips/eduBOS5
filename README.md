@@ -152,7 +152,7 @@ The labs, in order ([`1.labs`](1.labs)):
 <td width="25%">⚪ <b>20</b> <a href="1.labs/20.videosprites/README.md">videosprites</a><br><sub>sprites like the C64's VIC-II, more and bigger</sub></td>
 <td width="25%">⚪ <b>21</b> <a href="1.labs/21.TetriSaraj-Full/README.md">TetriSaraj-Full</a><br><sub>all of it: tiles, sprites, FM music</sub></td>
 <td width="25%">⚪ <b>22</b> <a href="1.labs/22.soundmind/README.md">soundmind</a><br><sub>machine learning: tunes, timbres, a MAC array</sub></td>
-<td width="25%"><sub>🟢 simulated<br>🟡 work in progress<br>⚪ planned</sub></td>
+<td width="25%"><sub>🟢 Rdy2Play<br>🟡 work in progress<br>⚪ planned</sub></td>
 </tr>
 </table>
 
