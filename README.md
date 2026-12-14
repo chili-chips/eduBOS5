@@ -165,7 +165,7 @@ The labs, in order ([`1.labs`](1.labs)):
 **How we store music?** We score it with MIDI, which is a playbook, not the sounds, so the same `.mid` file plays on each lab's synth: the CPU's square wave (8), the hardware oscillators and envelopes (15), filters (16), sines (17), recordings (18) and FM (19). One format, learned once, and the change you hear is the synth's alone. It also has the largest library: tens of thousands of game themes ([VGMusic](https://www.vgmusic.com)) and much of the classical repertoire ([Mutopia](https://www.mutopiaproject.org)) are free to download and play on your own eduSOC.
 
 <div align="center">
-  <img alt="One score, every synth: song.mid, a score of notes, feeds eight sound labs, each drawn with its own waveform: lab 8 a plucked square wave, the CPU computing every sample; in hardware, 15 oscillators and envelopes, 16 filters (subtractive), 17 a sum of sines (additive), 18 wave tables of recordings, 19 FM; 21 all together in the full game; 22 timbres learned by a small neural network. Play one song lab after lab and hear the sound grow" width="100%" src="0.doc/images/MIDI.one-score.png">
+  <img alt="One score, every synth: song.mid, a score of notes, feeds eight sound labs, each drawn with its own waveform: lab 8 a plucked square wave, the CPU computing every sample; in hardware, 15 oscillators and envelopes, 16 filters (subtractive), 17 a sum of sines (additive), 18 wave tables of recordings, 19 FM; 21 all together in the full game; 22 machine-learned timbres, from a small neural network. Play one song lab after lab and hear the sound grow" width="100%" src="0.doc/images/MIDI.one-score.png">
 </div>
 
 The songs as MIDI files, and eduSOC's sample rate: [`4.sw`](4.sw/README.md#music).
