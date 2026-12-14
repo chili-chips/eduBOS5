@@ -341,11 +341,6 @@ We bring FPGAs, RISC-V and these labs to [Maker Faire Sarajevo](https://sarajevo
   <img width="33%" alt="The eduSOC block diagram on the main stage of Maker Faire Sarajevo" src="0.doc/images/MakerFaire-Sarajevo.4.jpg">
 </div>
 
-### On LinkedIn
-
-- [fCAPZ on Gowin, open tools only](https://lnkd.in/p/gZCkcmWd): a Gowin FPGA from RTL to waveform without a single proprietary tool (Yosys, nextpnr, Apicula, fpgacapZero). fCAPZ is the on-chip debugger of [lab 5](1.labs/05.debug-bringup/README.md).
-- [A RISC-V CPU from scratch, debugged from a web browser](https://lnkd.in/p/guAPAAXT): a 32-bit RISC-V processor built from scratch, the path the [CPU123 labs](#cpu123) walk.
-
 ### ETFPGA Student Club
 
 ETFPGA is the FPGA student club at the [Faculty of Electrical Engineering, University of Sarajevo](https://www.etf.unsa.ba). Its motto: *Sklopi svoj hardver* (put your own hardware together); its banner: open-source, open-hardware, open mind. The members meet in the faculty's lab and build with FPGAs, RISC-V and the eduBOS5 labs.
@@ -390,6 +385,8 @@ What eduBOS5 and its labs found in the tools, and asked for. Thanks to the maint
 ### In the news
 
 - [Prvi bosanski RISC-V procesor](https://www.chili-chips.xyz/news/prvi-bosanski-risc-v-procesor/) (the first Bosnian RISC-V processor)
+- [fCAPZ on Gowin, open tools only](https://lnkd.in/p/gZCkcmWd): a Gowin FPGA from RTL to waveform without a single proprietary tool (Yosys, nextpnr, Apicula, fpgacapZero). fCAPZ is the on-chip debugger of [lab 5](1.labs/05.debug-bringup/README.md).
+- [A RISC-V CPU from scratch, debugged from a web browser](https://lnkd.in/p/guAPAAXT): a 32-bit RISC-V processor built from scratch, the path the [CPU123 labs](#cpu123) walk.
 
 LinkedIn posts, newest first:
 
