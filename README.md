@@ -152,13 +152,17 @@ The labs, in order ([`1.labs`](1.labs)):
 
 **One soundtrack, richer lab by lab.** TetriSaraj plays three sevdalinkas, traditional love songs of Bosnia and Herzegovina, from Franjo Kuhač's 1878 collection: first on the CPU in [lab 8](1.labs/08.TetriSaraj-Bare/README.md#the-sound) ([listen](1.labs/08.TetriSaraj-Bare/TetriSaraj-song-3-ja-posetah-sefteli-sokakom.wav)), then on the new synth of each sound lab: [15](1.labs/15.soundbeeps/README.md), [16](1.labs/16.soundmath-minus/README.md), [17](1.labs/17.soundmath-plus/README.md), [18](1.labs/18.soundsprites/README.md), [19](1.labs/19.soundblaster/README.md), [21](1.labs/21.TetriSaraj-Full/README.md), [22](1.labs/22.soundmind/README.md).
 
+<div align="center">
+  <img alt="How retro games stored their music, four formats. Chip music (SID, NSF, SPC), Commodore 64 and its SID chip: the game's player code and note data, 1 to 10 KB a song; the smallest, but plays only on its chip. Register logs (VGM, IMF), the AdLib card and its Yamaha YM3812: every write to the sound chip, timed, 10 to 100 KB; exact, but tied to one chip. Tracker modules (MOD, XM, IT), the Amiga and its Paula chip: note patterns and the instruments' recordings, 20 to 500 KB; real instruments, the same everywhere, but big, mostly recordings. MIDI (.mid), ours, the Roland SCC-1 and a MIDI cable: notes, which, when, how loud, which instrument, 2 to 30 KB; any synth plays it, but it sounds only as good as its synth" width="90%" src="0.doc/images/retro-music-formats.png">
+</div>
+
 **Ours: MIDI, in every lab.** MIDI is the score, not the sound, so the same `.mid` file plays on each lab's synth: the CPU's square wave (8), the hardware oscillators and envelopes (15), filters (16), sines (17), recordings (18) and FM (19). One format, learned once, and the change you hear is the synth's alone. It also has the largest library: tens of thousands of game themes ([VGMusic](https://www.vgmusic.com)) and much of the classical repertoire ([Mutopia](https://www.mutopiaproject.org)) are free to download and play on your own eduSOC.
 
 <div align="center">
   <img alt="One score, every synth: song.mid, a score of notes, feeds eight sound labs, each drawn with its own waveform: lab 8 a plucked square wave, the CPU computing every sample; in hardware, 15 oscillators and envelopes, 16 filters, 17 sums of sines, 18 wave tables of recordings, 19 FM; 21 all together in the full game; 22 timbres learned by a small neural network. Play one song lab after lab and hear the sound grow" width="100%" src="0.doc/images/MIDI.one-score.png">
 </div>
 
-How retro games stored their music, from the C64 to the Amiga, why MIDI, and eduSOC's sample rate: [`4.sw`](4.sw/README.md#music).
+The songs as MIDI files, and eduSOC's sample rate: [`4.sw`](4.sw/README.md#music).
 
 #### CPU123
 
