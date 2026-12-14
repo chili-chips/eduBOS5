@@ -277,10 +277,17 @@ eduBOS5 is made with, and checked by, free and open-source tools. Thanks to thei
   <a href="https://peakrdl.readthedocs.io"><img width="12%" alt="PeakRDL logo" src="0.doc/artwork/PeakRDL.logo.png"></a>
   <a href="https://www.drawio.com"><img width="18%" alt="draw.io logo" src="0.doc/artwork/drawio.logo.png"></a>
   <a href="https://www.freertos.org"><img width="14%" alt="FreeRTOS logo" src="0.doc/artwork/FreeRTOS.logo.png"></a>
-  <a href="https://www.edgeaifoundation.org"><img width="18%" alt="EDGE AI Foundation logo (formerly the tinyML Foundation)" src="0.doc/artwork/EdgeAI.logo.png"></a>
-  <a href="https://github.com/sipeed/TinyMaix"><img width="12%" alt="TinyMaix logo" src="0.doc/artwork/TinyMaix.logo.png"></a>
-  <a href="https://github.com/emlearn/emlearn"><img width="14%" alt="emlearn logo" src="0.doc/artwork/emlearn.logo.png"></a>
   <a href="https://riscv.org"><img width="10%" alt="RISC-V logo" src="0.doc/artwork/RISC-V-logo.svg"></a>
+</div>
+
+<div align="center">
+  <a href="https://www.edgeaifoundation.org"><img width="17%" alt="EDGE AI Foundation logo (formerly the tinyML Foundation)" src="0.doc/artwork/EdgeAI.logo.png"></a>
+  <a href="https://github.com/sipeed/TinyMaix"><img width="10%" alt="TinyMaix logo" src="0.doc/artwork/TinyMaix.logo.png"></a>
+  <a href="https://github.com/emlearn/emlearn"><img width="11%" alt="emlearn logo" src="0.doc/artwork/emlearn.logo.png"></a>
+  <a href="https://keras.io"><img width="12%" alt="Keras logo" src="0.doc/artwork/Keras.logo.png"></a>
+  <a href="https://numpy.org"><img width="11%" alt="NumPy logo" src="0.doc/artwork/NumPy.logo.png"></a>
+  <a href="https://ai.google.dev/edge/litert"><img width="12%" alt="LiteRT logo (formerly TensorFlow Lite)" src="0.doc/artwork/LiteRT.logo.png"></a>
+  <a href="https://github.com/mido/mido"><img width="4%" alt="mido logo" src="0.doc/artwork/mido.logo.png"></a>
 </div>
 
 | Tool | Version | For |
@@ -303,7 +310,7 @@ eduBOS5 is made with, and checked by, free and open-source tools. Thanks to thei
 | **TinyML** ([EDGE AI Foundation](https://www.edgeaifoundation.org), formerly the tinyML Foundation; [Harvard's TinyMLx](https://tinyml.seas.harvard.edu)) | | small networks on eduSOC in [lab 22](1.labs/22.soundmind/README.md): planned ([plan](1.labs/22.soundmind/README.md#plan)) |
 | &emsp;[TinyMaix](https://github.com/sipeed/TinyMaix) (Sipeed) | `0532eceb` | an int8 inference library, compared with our own int8 C |
 | &emsp;[emlearn](https://github.com/emlearn/emlearn) | 0.23.2 | Keras networks to C, compared with our own int8 C |
-| &emsp;[Keras](https://keras.io) on [TensorFlow](https://www.tensorflow.org) | 3.16, 2.22 | training on the PC; the TFLite export TinyMaix reads |
+| &emsp;[Keras](https://keras.io) on [TensorFlow](https://www.tensorflow.org) | 3.16, 2.22 | training on the PC; the TFLite model TinyMaix reads ([LiteRT](https://ai.google.dev/edge/litert), formerly TensorFlow Lite) |
 | &emsp;[NumPy](https://numpy.org) | 2.5.5 | the int8 reference model, equal to the C bit for bit |
 | &emsp;[mido](https://github.com/mido/mido) | 1.3.3 | reads the sevdalinka MIDI library to train on |
 

@@ -134,3 +134,10 @@ path = "1.labs/08.TetriSaraj-Bare/0.doc/TetriSaraj.banner.png"
 precedence = "override"
 SPDX-FileCopyrightText = ["2023 AE Studentski Tim ETF-a", "2022-2026 Chili.CHIPS"]
 SPDX-License-Identifier = "BSD-3-Clause"
+
+# mido's logo, from its repository (logo/mido.png.license)
+[[annotations]]
+path = "0.doc/artwork/mido.logo.png"
+precedence = "override"
+SPDX-FileCopyrightText = "2020 Ole Martin Bjorndalen"
+SPDX-License-Identifier = "CC-BY-4.0"
