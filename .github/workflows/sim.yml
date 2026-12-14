@@ -47,7 +47,7 @@ jobs:
       fail-fast: false
       matrix:
         bench: [power-up, muldiv, halt, rtos, soc, mtimer, lab-gpio, lab-rtc, lab-hdmi, lab-ffb,
-                lab-clock, lab-fcapz, lab-uart, lab-cpu123, lab-tetris]
+                lab-clock, lab-fcapz, lab-uart, lab-spi, lab-cpu123, lab-tetris]
         sim: [janushdl, verilator]
         exclude:
           - bench: soc       # hours in JanusHDL: Verilator only (run-soc.sh)
@@ -146,6 +146,7 @@ jobs:
             lab-clock) bash 1.labs/04.wall-clock/2.sim/run-sim.sh ;;
             lab-fcapz) bash 1.labs/05.debug-bringup/2.sim/run-sim.sh ;;
             lab-uart)  bash 1.labs/07.UART/2.sim/run-sim.sh ;;
+            lab-spi)   bash 1.labs/10.SPI_master/2.sim/run-sim.sh ;;
             lab-tetris) bash 1.labs/08.TetriSaraj-Bare/2.sim/run-sim.sh ;;
             *)         bash 5.sim/1.core/run-${{ matrix.bench }}.sh ;;
           esac
