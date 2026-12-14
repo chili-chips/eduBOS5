@@ -5,7 +5,7 @@
 The [openXC7-TetriSaraj](https://github.com/chili-chips/openXC7-TetriSaraj) game on eduSOC: eduBOS5 plays, the video frame buffer shows the field, the gamepad, the buttons or the console steer, the speaker beeps. One C program, no operating system: [`tetris.c`](../../4.sw/examples/tetris.c).
 
 <div align="center">
-  <img alt="TetriSaraj: the openXC7-TetriSaraj team picture, faded, with the openXC7 and TetriSaraj logos, the team's photos and an arrow from openXC7 to eduBOS5; over it, real snapshots of the game: the field on a monitor with the middle wall and the score in blocks, the title screen TETRISARAJ START, and three hearts for the lives" width="70%" src="0.doc/TetriSaraj.banner.png">
+  <img alt="TetriSaraj: real snapshots of the game, the three hearts for the lives, the title screen TETRISARAJ START, and the field on a monitor with the middle wall and the score in blocks, over the openXC7-TetriSaraj team picture, faded: the team's photos and an arrow from openXC7 to eduBOS5" width="70%" src="0.doc/TetriSaraj.banner.png">
   <br><sub>Behind the game: the openXC7-TetriSaraj team (AE Studentski Tim ETF-a, 2023), who first built it on openXC7.</sub>
 </div>
 
