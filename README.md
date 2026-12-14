@@ -133,7 +133,7 @@ The labs, in order ([`1.labs`](1.labs)):
 <tr>
 <td width="25%">🟢 <b>8</b> <a href="1.labs/08.TetriSaraj-Bare/README.md">TetriSaraj-Bare</a><br><sub>the game on bare metal</sub></td>
 <td width="25%">🟡 <b>9</b> <a href="1.labs/09.TetriSaraj-RTOS/README.md">TetriSaraj-RTOS</a><br><sub>the same game on FreeRTOS</sub></td>
-<td width="25%">⚪ <b>10</b> <a href="1.labs/10.SPI_master/README.md">SPI_master</a><br><sub>SPI, to the bitstream's flash</sub></td>
+<td width="25%">🟢 <b>10</b> <a href="1.labs/10.SPI_master/README.md">SPI_master</a><br><sub>SPI modes, SCK by counting, the flash</sub></td>
 <td width="25%">⚪ <b>11</b> <a href="1.labs/11.I2C_master/README.md">I2C_master</a><br><sub>I2C: the monitor's EDID</sub></td>
 </tr>
 <tr>
