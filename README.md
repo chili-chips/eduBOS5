@@ -16,6 +16,7 @@
 [![Verible:YES](https://badgen.net/badge/Verible/YES/green)](https://github.com/chipsalliance/verible)
 [![fCAPZ:Planned](https://badgen.net/badge/fCAPZ/Planned/orange)](https://github.com/lcapossio/fpgacapZero)
 [![Apicula:WIP](https://badgen.net/badge/Apicula/WIP/orange)](https://github.com/YosysHQ/apicula)
+[![LiteX:WIP](https://badgen.net/badge/LiteX/WIP/orange)](8.litex/README.md)
 [![FreeRTOS:WIP](https://badgen.net/badge/FreeRTOS/WIP/orange)](1.labs/09.TetriSaraj-RTOS/README.md)
 [![TinyMaix:Planned](https://badgen.net/badge/TinyMaix/Planned/orange)](https://github.com/sipeed/TinyMaix)
 [![emlearn:Planned](https://badgen.net/badge/emlearn/Planned/orange)](https://github.com/emlearn/emlearn)
@@ -84,6 +85,11 @@ The core in depth (options, cycles per instruction, halt, RV32M, multicycle path
 <td>🔨 <b><a href="6.build/README.md"><code>6.build</code></a></b><br><sub>CSR, firmware, bitstream, lint, LintCrux</sub></td>
 <td>🔌 <b><a href="7.test/README.md"><code>7.test</code></a></b><br><sub>on the board: console, UART scripts</sub></td>
 <td>⚙️ <b><a href=".github/workflows"><code>.github</code></a></b><br><sub>CI: lint, sim, formal, GitLab mirror</sub></td>
+</tr>
+<tr>
+<td>🧩 <b><a href="8.litex/README.md"><code>8.litex</code></a></b><br><sub>eduBOS5 in LiteX (WIP)</sub></td>
+<td></td>
+<td></td>
 </tr>
 </table>
 
@@ -230,6 +236,12 @@ bash 6.build/lintcrux_build/run-lintcrux.sh --fail-on-new-violations   # LintCru
 ```
 
 Lint runs every top in `LINT_TOPS` ([`sources.sh`](6.build/hw_build.lint/sources.sh)): eduBOS5 in each configuration (2-stage, 3-stage, block-RAM register file, RV32M with each multiplier, counters, waiting stores, ASIC x0) and `eduSOC_top` (as built; with the RGB LCD, the SD bus and I2C at 400 kHz; with on-chip debug, `FCAPZ=1`), whose pins the `iob` phase checks, as for every lab top (`1.labs`). The `ram` phase checks the memory mapping of AMD 7-series, Gowin GW2A and GateMate (eduSOC: Gowin). The `checkrtl` phase checks clock and reset domain crossings, reset synchronizers and registers that can stay X, and each top against its Gowin timing constraints, with plain-RTL [models](6.build/hw_build.lint/checkrtl_models/README.md) of the Gowin primitives that pass a clock on. LEQ runs the eduBOS5 configurations. LintCrux lints eduBOS5 and each lab top, a project each, the labs also against their pin constraints (`.cst`). Waivers, each with its reason: [`run-lint-waivers.txt`](6.build/hw_build.lint/run-lint-waivers.txt). Format only through `run-format.sh`.
+
+## LiteX Integration
+
+<a href="https://github.com/enjoy-digital/litex"><img align="right" width="22%" alt="LiteX logo" src="0.doc/artwork/LiteX.logo.png"></a>
+
+eduBOS5 as a CPU option of [LiteX](https://github.com/enjoy-digital/litex), Enjoy-Digital's SoC builder: a LiteX SoC, with its cores for SDRAM, Ethernet or PCIe, then runs on eduBOS5. Work in progress ([#11](https://github.com/chili-chips/eduBOS5/issues/11)): [`8.litex`](8.litex/README.md).
 
 ---
 ---
