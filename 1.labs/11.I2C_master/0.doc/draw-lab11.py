@@ -498,7 +498,7 @@ def draw_blocks():
     # the loop: 128 bytes
     xr, xa = xs[5], xs[6]
     d.line([(xa + w / 2, y + 70), (xa + w / 2, y + 110), (xr + w / 2, y + 110), (xr + w / 2, y + 70)],
-           wire_style(arrow=True), "ACK: 128 times")
+           wire_style(arrow=True), "ACK: bytes 0-126")
     # no ACK: from each of the three writes to the STOP
     for k in (1, 2, 4):
         d.line([(xs[k] + w / 2, y), (xs[k] + w / 2, y - 25)], wire_style("#B85450", 2, dashed=True))
