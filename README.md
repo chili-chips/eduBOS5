@@ -14,12 +14,12 @@
 [![Icarus:Learning](https://badgen.net/badge/Icarus/Learning/green)](#simulation)
 [![WaveCrux:Primary](https://badgen.net/badge/WaveCrux/Primary/green)](5.sim/README.md#waveforms)
 [![Verible:YES](https://badgen.net/badge/Verible/YES/green)](https://github.com/chipsalliance/verible)
-[![fCAPZ:Planned](https://badgen.net/badge/fCAPZ/Planned/orange)](https://github.com/lcapossio/fpgacapZero)
+[![fCAPZ:Planned](https://badgen.net/badge/fCAPZ/Planned/gray)](https://github.com/lcapossio/fpgacapZero)
 [![Apicula:WIP](https://badgen.net/badge/Apicula/WIP/orange)](https://github.com/YosysHQ/apicula)
 [![LiteX:WIP](https://badgen.net/badge/LiteX/WIP/orange)](8.litex/README.md)
 [![FreeRTOS:WIP](https://badgen.net/badge/FreeRTOS/WIP/orange)](1.labs/09.TetriSaraj-RTOS/README.md)
-[![TinyMaix:Planned](https://badgen.net/badge/TinyMaix/Planned/orange)](https://github.com/sipeed/TinyMaix)
-[![emlearn:Planned](https://badgen.net/badge/emlearn/Planned/orange)](https://github.com/emlearn/emlearn)
+[![TinyMaix:Planned](https://badgen.net/badge/TinyMaix/Planned/gray)](https://github.com/sipeed/TinyMaix)
+[![emlearn:Planned](https://badgen.net/badge/emlearn/Planned/gray)](https://github.com/emlearn/emlearn)
 
 # eduBOS5
 
