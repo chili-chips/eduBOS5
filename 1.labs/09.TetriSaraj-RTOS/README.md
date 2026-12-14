@@ -26,6 +26,8 @@ In 1997 Mars Pathfinder kept resetting itself on Mars. The cause was a classic r
 
 > 💡 **The mindset:** stop asking "what does my loop do next?" and ask "who waits for what, and how soon must they answer?"
 
+<img src="0.doc/lab9-loop-vs-tasks.png" alt="Lab 8's superloop: a new frame, the console, the buttons, the gamepad, the sound FIFO, round and round. Lab 9: a scheduler runs the highest ready task of game, input, sound and idle" width="100%">
+
 ## How FreeRTOS runs on eduBOS5
 
 FreeRTOS [V11.3.3](../../4.sw/freertos/README.md), its RISC-V port, unmodified. eduBOS5's [`PLUS_RTOS`](../../2.rtl/2.eduBOS5/README.md#plus_rtos-what-freertos-needs) gives the port what it needs, and eduSOC adds the [machine timer](../../6.build/README.md#interrupts-plus_rtos):
@@ -44,6 +46,8 @@ FreeRTOS [V11.3.3](../../4.sw/freertos/README.md), its RISC-V port, unmodified. 
 **The tick.** For `0x8000_0007` it moves `mtimecmp` one tick on (`hi` all ones, `lo`, then `hi`: never below the old value in between), then calls `xTaskIncrementTick()`. If that woke a task of higher priority, or another task of the same priority is ready (time slicing), it calls `vTaskSwitchContext()`. 1 tick = 1 ms: `configCPU_CLOCK_HZ` is `mtime`'s 1 MHz, not the CPU's 108 MHz.
 
 **A context switch.** `vTaskSwitchContext()` only changes `pxCurrentTCB`, the pointer to the running task. On the way out the handler loads the stack pointer from the new TCB, pops that task's 31 words, writes `mepc` and returns with `mret`. The CPU is now in the other task, where it was when that task last stopped. `taskYIELD()` does the same through `ecall`.
+
+<img src="0.doc/lab9-switch.png" alt="A task switch in five steps: a trap; A's 31 words pushed on A's stack; A's stack pointer saved in its TCB; the scheduler picks B; B's stack pointer loaded, its 31 words popped, mret" width="100%">
 
 **Memory: static only.** Every task's stack and TCB is an array in [`freertos.c`](../../4.sw/examples/freertos.c), so the linker counts them, and a program that does not fit fails to build. No heap, no `malloc`.
 
@@ -111,7 +115,7 @@ Sizes: `freertos.c` built with one option on. Clocks: measured by [`freertos_ful
 
 [`tetris_rtos.c`](../../4.sw/examples/tetris_rtos.c) runs lab 8's game, the same code ([`tetris_game.h`](../../4.sw/examples/tetris_game.h), shared with lab 8's [`tetris.c`](../../4.sw/examples/tetris.c)), as three tasks instead of the superloop:
 
-<img src="../../0.doc/images/tetris_rtos.tasks.png" alt="The three tasks of tetris_rtos: game, input and sound, the hardware that wakes them and the outputs they drive" width="100%">
+<img src="0.doc/lab9-tasks.png" alt="The three tasks of tetris_rtos: game, input and sound, the hardware that wakes them and the outputs they drive" width="100%">
 
 | Task | Priority | Job | Wakes on |
 |---|---|---|---|
@@ -123,6 +127,10 @@ Sizes: `freertos.c` built with one option on. Clocks: measured by [`freertos_ful
 - **The game has the highest priority.** Its drawing must end in the vertical blank; a gamepad poll (0.45 ms) must not delay it.
 - **No queue.** Data goes from task to task in small rings with one writer each (the console's bytes, the actions); a task notification wakes the reader.
 - **The same game.** `input()` is the only change in the game's code: lab 8 acts at once, lab 9 hands the action to the game task. The bench runs lab 8's checks on it, unchanged.
+
+One frame, as the bench saw it (the task switches, read off the bus), against lab 8's loop:
+
+<img src="0.doc/lab9-timeline.png" alt="One 16 ms frame. Lab 8: draw and step for 3.7 ms, then the loop round and round. Lab 9, measured: game draws 3.7 ms; input runs 13 us each 1 ms tick and 0.47 ms each 5 ms for the gamepad; sound fills the FIFO the rest of the time; idle never runs" width="100%">
 
 ### Fitting it into 4 KB of DMEM
 
@@ -157,6 +165,8 @@ The measure is the high-water mark: each stack is filled with a pattern at the s
 | start-up and `.data`'s first values | 124 | 4 |
 | the interrupts' stack | | 320 |
 | **total** | **15928 of 16384** | **3420 of 4096** |
+
+<img src="0.doc/lab9-memory.png" alt="DMEM 4 KB: kernel 484, the well 960, game data 332, three tasks 1324, interrupts' stack 320, spare 676. IMEM 16 KB: kernel 4790, the game 11138, spare 456" width="100%">
 
 IMEM is now the tight one: 456 bytes spare. A next feature would need `configASSERT` out (−296), or the game's code made smaller.
 

@@ -135,6 +135,8 @@ A **voice** is a sequencer, an oscillator and an envelope (`voice_t`): the music
 
 The CPU computes every sample; the I2S hardware only plays them. How much of the CPU does that take? [`synth_clocks.c`](../../4.sw/examples/synth_clocks.c) runs each block alone and counts its clocks with `rdcycle` (Zicntr). Measured on the eduSOC bench with eduBOS5's RTL (the 3-stage pipeline, RV32IM, as built for the board): `make soc-clocks` in `5.sim` (12 minutes). The RTL, not the ISS: the ISS would count with a timing model, not the RTL's exact clocks.
 
+<img src="0.doc/lab8-sound-clocks.png" alt="Where a sample's clocks go: a voice's blocks, seq_next 29, osc_step 24, wave_square 9.5, env_step 36.1, vca 18, mix 26, i2s_out 47. Of a sample's 4480 clocks the sound takes 359: two voices of 135, mix 26, i2s_out 47, the rest 16; 4121 free for the game" width="100%">
+
 | Function | Clocks a sample | Of the 4480 | Into hardware in |
 |---|---|---|---|
 | `seq_next()` | 29.0 | 0.6% | [15](../15.soundbeeps): the note's length counted by the hardware, the CPU acts once a note; [21](../21.TetriSaraj-Full): the whole sequencer |
