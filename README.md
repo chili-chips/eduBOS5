@@ -277,6 +277,7 @@ eduBOS5 is made with, and checked by, free and open-source tools. Thanks to thei
   <a href="https://peakrdl.readthedocs.io"><img width="12%" alt="PeakRDL logo" src="0.doc/artwork/PeakRDL.logo.png"></a>
   <a href="https://www.drawio.com"><img width="18%" alt="draw.io logo" src="0.doc/artwork/drawio.logo.png"></a>
   <a href="https://www.freertos.org"><img width="14%" alt="FreeRTOS logo" src="0.doc/artwork/FreeRTOS.logo.png"></a>
+  <a href="https://www.edgeaifoundation.org"><img width="18%" alt="EDGE AI Foundation logo (formerly the tinyML Foundation)" src="0.doc/artwork/EdgeAI.logo.png"></a>
   <a href="https://github.com/sipeed/TinyMaix"><img width="12%" alt="TinyMaix logo" src="0.doc/artwork/TinyMaix.logo.png"></a>
   <a href="https://github.com/emlearn/emlearn"><img width="14%" alt="emlearn logo" src="0.doc/artwork/emlearn.logo.png"></a>
   <a href="https://riscv.org"><img width="10%" alt="RISC-V logo" src="0.doc/artwork/RISC-V-logo.svg"></a>
