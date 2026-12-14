@@ -55,7 +55,7 @@ The sevdalinka library ([`4.sw/music/library`](../../4.sw/music)), read with mid
 The same trained models through both libraries, on eduBOS5:
 
 - **emlearn** (MIT, active): Keras `Sequential` of dense layers to C, with a fixed-point version.
-- **TinyMaix** (Apache-2.0, Sipeed): TFLite INT8 to its `.tmdl` format. Its INT8 path still uses float scales: soft float from `-lgcc`, already linked.
+- **TinyMaix** (Apache-2.0, Sipeed): TFLite INT8 to its `.tmdl` format. Sipeed's [MaixHub](https://maixhub.com) collects data, trains models online and shares them, for tinyML on its boards. Its INT8 path still uses float scales: soft float from `-lgcc`, already linked.
 
 Each is measured for clocks, code size (does it fit IMEM beside the firmware?) and outputs against ours. If one does not fit in 16 KB, that is a result too.
 
