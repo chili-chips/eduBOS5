@@ -219,15 +219,15 @@ WSL2 Ubuntu 26.04, JanusHDL 0.36.0, Verilator 5.055, Gowin EDA 1.9.12.04, 2026-1
 
 | Check | Result |
 |---|---|
-| `2.sim/run-sim.sh`, JanusHDL `--strict --xprop merge`: the start on the LCD, up to the title (2026-12-13) | PASS, 27 min |
-| `SIMS=verilator 2.sim/run-sim.sh`: HDMI up to piece 1, the LCD the whole game, every check above (2026-12-13) | PASS, 84 min |
-| a planted bug: SARAJ in the title drawn in another colour (`tetris.c`), the short script on both simulators (2026-12-13) | FAIL, as it must: "the title on the screen" |
-| `make soc-tetris`, LCD: the whole game above, 0.49 s of the board's time | PASS |
-| `make soc-tetris`, HDMI: the title, piece 1 and its fall | PASS |
-| the same with `CPU=native` (VProc), LCD and HDMI | PASS |
+| `2.sim/run-sim.sh`, JanusHDL `--strict --xprop merge`: the start on the LCD, up to the title (2026-12-13) | ✅ 27 min |
+| `SIMS=verilator 2.sim/run-sim.sh`: HDMI up to piece 1, the LCD the whole game, every check above (2026-12-13) | ✅ 84 min |
+| a planted bug: SARAJ in the title drawn in another colour (`tetris.c`), the short script on both simulators (2026-12-13) | ❌ as it must: "the title on the screen" |
+| `make soc-tetris`, LCD: the whole game above, 0.49 s of the board's time | ✅ |
+| `make soc-tetris`, HDMI: the title, piece 1 and its fall | ✅ |
+| the same with `CPU=native` (VProc), LCD and HDMI | ✅ |
 | Gowin, HDMI and LCD, with `tetris` as IMEM's image (2026-12-07, before the music) | timing met; LUT, FF, BSRAM and Fmax the same as with `main.c` ([`6.build`](../../6.build/README.md#bitstream)): the firmware changes only IMEM's contents |
 | `make songs` at 24107 Hz against the 48214 Hz renders before the MIDI files (onsets, lengths, pitch by zero crossings) | the same notes and lengths: within 0.8 ms, pitch within 4.4 cents (equal temperament now, whole Hz before) |
-| `make soc-clocks`: the table above (2026-12-08) | PASS |
+| `make soc-clocks`: the table above (2026-12-08) | ✅ |
 | `run-lint.sh`, `run-format.sh --check`, `reuse lint` | clean |
 
 Not yet played on the board.
