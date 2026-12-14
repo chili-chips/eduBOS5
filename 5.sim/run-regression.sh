@@ -62,6 +62,7 @@ for s in $seeds; do
   run power-up.$s env SEED=$s bash 1.core/run-power-up.sh
   run muldiv.$s   env SEED=$s bash 1.core/run-muldiv.sh
   run halt.$s     env SEED=$s bash 1.core/run-halt.sh
+  run rtos.$s     env SEED=$s SIMS="janushdl icarus verilator" bash 1.core/run-rtos.sh
   run soc.$s      env SEED=$s SIMS=verilator bash 2.soc-rtl/run-soc.sh
   run rtc.$s      env SEED=$s bash 3.blocks/run-rtc.sh
   run models.$s   env SEED=$s bash 0.models/example/run-example.sh

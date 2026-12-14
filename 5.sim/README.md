@@ -37,13 +37,14 @@ JanusHDL runs 4-state with `--xprop merge`: an `if` or `case` on X runs every br
 
 ## The core benches
 
-Three benches of the core ([`1.core`](1.core)), each over both pipelines and the core's options:
+Four benches of the core ([`1.core`](1.core)), each over both pipelines and the core's options:
 
 | Bench | What | JanusHDL (primary) | Verilator (backup) | Icarus (for learning) |
 |---|---|---|---|---|
 | `run-halt.sh` | random RV32IM programs, the core halted at random, against a core that never is | yes, 10 programs a configuration; no SVA: no `$past` at run time (0.36) | yes, 400 programs, with SVA | no: no queue of structs (Icarus), no queues (sv2v) |
 | `run-muldiv.sh` | the 8 M instructions on corner and random operands, fixed clock counts | yes, 200 random vectors | yes, 20000 | yes, after sv2v; also the DSP48E1 model, given Vivado |
 | `run-power-up.sh` | the core before reset acts, 2-state and 4-state | yes | yes | yes, after sv2v |
+| `run-rtos.sh` | `EN_PLUS_RTOS=1`: every Zicsr form, `ecall`, `mret`, `wfi`, and a loop under random timer and external interrupts, whose sums must match | yes | yes | yes, after sv2v |
 
 ## The eduSOC bench
 

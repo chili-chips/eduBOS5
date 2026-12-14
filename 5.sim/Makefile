@@ -43,7 +43,7 @@ SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 export SEED SIMS RISCV_FORMAL APPS
 
-.PHONY: power-up muldiv halt sims soc soc-native soc-iss soc-video soc-tetris soc-clocks soc-sound soc-fcapz songs \
+.PHONY: power-up muldiv halt rtos sims soc soc-native soc-iss soc-video soc-tetris soc-clocks soc-sound soc-fcapz songs \
 	sanity regression waves rtc-waves clean
 
 power-up:
@@ -55,7 +55,10 @@ muldiv:
 halt:
 	bash 1.core/run-halt.sh
 
-sims: power-up muldiv halt
+rtos:
+	bash 1.core/run-rtos.sh
+
+sims: power-up muldiv halt rtos
 
 soc:
 	bash 2.soc-rtl/run-soc.sh

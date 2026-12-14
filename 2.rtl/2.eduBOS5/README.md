@@ -21,6 +21,7 @@ eduBOS5 is Chili.CHIPS' compact RV32I RISC-V core, open source under BSD-3-Claus
 | counters (Zicntr) | `EN_COUNTERS=1`: `rdcycle`, `rdtime` (= cycle), `rdinstret` and the `h` halves, 64-bit (`csrrs`/`csrrc` with `x0`, or `csrrsi`/`csrrci` with 0); any other CSR access halts; no extra cycle. 0 (default): none, no logic. openPCIE's SOC sets 1 (`make COUNTERS=0` for none) | `ENABLE_COUNTERS`: the same, set by the SOC alike |
 | multiply, divide (RV32M) | `USE_HW_MUL=1`: all 8 M instructions, each in a fixed count of clocks, whatever its operands; `USE_DSP48E1=1` multiplies in one DSP48E1 primitive (Xilinx 7-series); `MUL_33X33=1` in one 33x33 multiply, 3 clocks fewer (Gowin). 0 (default): RV32I, no logic. openPCIE's SOC sets both to 1 (`make MUL=0`: 0; [RV32M](#rv32m-multiply-and-divide-use_hw_mul)) | `ENABLE_MUL`, `ENABLE_DIV`: openPCIE's SOC sets both to 1 (`make MUL=0`: 0) |
 | stopped from outside | `halt` (request) and `halted` (grant), between two instructions ([below](#stopping-the-cpu-halt-halted)). openPCIE's SOC ties `halt` low | none |
+| traps, interrupts (FreeRTOS) | `EN_PLUS_RTOS=1`: Zicsr on the machine CSRs FreeRTOS uses, `ecall`, `mret`, the timer and external interrupts ([below](#plus_rtos-what-freertos-needs)). 0 (default: `PLUS_RTOS` in `edubos5_pkg`): none, no logic | `ENABLE_IRQ`: its own interrupt scheme, not RISC-V's |
 | register file in block RAM | `RF_SYNC_READ=1`, 3-stage only: for an FPGA with no LUT RAM, e.g. GateMate ([below](#register-file-in-block-ram-rf_sync_read)). openPCIE's SOC: `` `define SOC_EDUBOS5_RF_SYNC `` | LUT RAM or flip-flops |
 
 x0 is never written, so it must read 0 from the start: an FPGA RAM has a power-up value (its INIT), an ASIC does not, hence the mux.
@@ -37,7 +38,7 @@ openPCIE's `soc_top.sv` connects eduBOS5 to the dual-port SOC RAM, no instructio
 | `edubos5_pkg.sv` | common types and opcodes |
 | [`3.formal/`](../../3.formal) | the multicycle proof ([formal proving](#getting-started-with-formal-proving-a-worked-example)) and [riscv-formal](#riscv-formal-every-instruction-against-the-isa): harnesses and scripts |
 | [`5.sim/5.wavecrux/`](../../5.sim/5.wavecrux) | the CPU's RVFI view and its pictures ([WaveCrux](#watching-the-cpu-in-wavecrux)) |
-| [`5.sim/1.core/`](../../5.sim/1.core) | the core before reset acts, in Icarus and Verilator ([below](#a-retirement-before-reset-seen-only-in-simulation)); the RV32M test ([below](#rv32m-multiply-and-divide-use_hw_mul)); the [halt test](#stopping-the-cpu-halt-halted) |
+| [`5.sim/1.core/`](../../5.sim/1.core) | the core before reset acts, in Icarus and Verilator ([below](#a-retirement-before-reset-seen-only-in-simulation)); the RV32M test ([below](#rv32m-multiply-and-divide-use_hw_mul)); the [halt test](#stopping-the-cpu-halt-halted); the [PLUS_RTOS test](#plus_rtos-what-freertos-needs) |
 
 Cycles per instruction (`EN_WAIT4REGS` selects the pipeline):
 
@@ -204,6 +205,40 @@ Checks:
 
 riscv-formal runs with `RISCV_FORMAL_ALTOPS`: for M, the core returns riscv-formal's stand-in results (sum or difference XOR a constant). So it checks decode, operands, timing, write-back and the PC, not the arithmetic: a SAT solver cannot prove a 32-bit multiplier or divider in reasonable time. The arithmetic is the simulation's job. `MODE=cover` shows a multiply retires within bound 16, a divide only within 44: at 16 the divide checks pass without being exercised. A test of the test: a wrong stand-in for `div` or `mulhu` fails its check.
 
+## `PLUS_RTOS`: what FreeRTOS needs
+
+`EN_PLUS_RTOS=1` adds what FreeRTOS's RISC-V port uses, and no more. A task yields with `ecall`; the tick is the timer interrupt; the kernel saves `mepc` and `mstatus` per task and switches with `mret`. The project's setting is `PLUS_RTOS` in `edubos5_pkg` (0), the default of the core's `EN_PLUS_RTOS`; a SoC or a bench sets that.
+
+| Added | What it does |
+|---|---|
+| Zicsr | `csrrw`, `csrrs`, `csrrc` and the `i` forms, on the CSRs below; a counter read (`EN_COUNTERS`) as before; any other CSR reads 0 and ignores writes (`mhartid`: hart 0) |
+| `mstatus` | `MIE`, `MPIE`; `MPP` reads 3: machine mode only |
+| `mie`, `mip` | `MTIE`/`MTIP` (bit 7) and `MEIE`/`MEIP` (bit 11); `mip` shows the inputs `irq_timer`, `irq_ext`, registered |
+| `mtvec` | the handler's address, direct mode: every trap goes there |
+| `mepc`, `mcause` | where from and why: `ecall` (11), or an interrupt (`0x8000_0007` timer, `0x8000_000B` external). `mcause` is read only |
+| `ecall`, `mret` | into the handler, and back. `wfi` is a NOP; `ebreak` still halts |
+
+**Traps.** An interrupt is taken in place of the instruction in `EXECUTE`, in its 1st clock: never in the middle of a multiply, a divide or a halt, nor while the store before it still waits (`STORE_WAITS_RDY`). That instruction does nothing, and runs after `mret` (`mepc` = its address). An `ecall` traps the same way. The CSRs, the trap entry and `mret` all act at the edge that ends `EXECUTE`: one place, so a trap is precise. The external interrupt wins over the timer, as the privileged spec orders them. `irq_timer` and `irq_ext` are levels, high until the handler clears their source.
+
+**Off the critical path.** A trap or `mret` jumps as `jal` does: `pc_imm_reg` holds `mtvec` or `mepc`, so the `next_pc` mux, on the instruction address path, gets no new input. A CSR read is written back through the counters' path, as a `LW`: no new input on the register file's write mux either. Taking an interrupt is a few gates from flops (`mip`, `mie`, `mstatus`, the state), never from an input such as `dmem_rdy`: it feeds the decode.
+
+**Not added:** `mtval`, `mscratch`, vectored `mtvec`, traps on an illegal or misaligned instruction, `minstret` that skips trapped instructions. FreeRTOS does not use them. riscv-formal runs without it (its RVFI shows no traps).
+
+Cost in eduSOC (3-stage, RV32M, counters), Gowin EDA 1.9.12, GW2AR-18, `irq_*` driven:
+
+| eduSOC | LUT | FF | `clk_108` Fmax |
+|---|---|---|---|
+| `PLUS_RTOS=0` | 5094 | 2512 | 111.5 MHz |
+| `PLUS_RTOS=1` | 5249 (+155) | 2588 (+76) | 116.7 MHz |
+
+Fmax moves by place-and-route noise. Both meet 108 MHz, with the multicycle paths checked. `PLUS_RTOS=0` matches the build before it.
+
+| Check | Result |
+|---|---|
+| [`5.sim/1.core/run-rtos.sh`](../../5.sim/1.core/run-rtos.sh): every Zicsr form, `ecall`, `wfi`, `mret`, and a loop of adds, multiplies, stores, loads and branches under hundreds of random timer and external interrupts, whose sums must match; both pipelines, `RF_SYNC_READ`, `STORE_WAITS_RDY`; JanusHDL, Verilator, Icarus | PASS |
+| mutations: `mepc` one instruction on; an interrupt in any `EXECUTE` clock; `mstatus.MIE` not cleared on a trap; `csrrw` written back as an `LH` | each caught |
+| `run-leq.sh`, `EN_PLUS_RTOS=0` against the RTL before it: every eduBOS5 configuration and `eduSOC_top` | PASS. `instr_decode_reg` grew by 2 bits, so its old 12 are paired by hand: `LEQ_EXTRA` with `equiv_add -try \instr_decode_reg_gold \instr_decode_reg_gate[11:0]` |
+
 ## Watching the CPU in WaveCrux
 
 [WaveCrux](https://github.com/Ferrite-Engineering/wavecrux) by Ferrite Engineering disassembles each retired instruction, and its RVFI Commit Inspector replays and cross-checks the whole run. Both read RVFI, the [riscv-formal](https://github.com/YosysHQ/riscv-formal) interface: standard `rvfi_*` signals a core raises once per retired instruction.
@@ -255,7 +290,7 @@ With these views, the instruction trace, register writes and memory accesses com
 
 What to know:
 - eduBOS5 retires an instruction in `FETCH_INSTR`, one every 2 clocks. The CPU starts at 75.3 µs: it waits in reset until the PCIE link is up.
-- eduBOS5 has no traps or interrupts, and runs in machine mode: `rvfi_trap`, `rvfi_halt`, `rvfi_intr` stay 0. A `SYSTEM` instruction halts the core and does not retire, except a counter read (`EN_COUNTERS=1`), which retires as a `LW` would.
+- eduBOS5 has no traps or interrupts (without [`PLUS_RTOS`](#plus_rtos-what-freertos-needs)), and runs in machine mode: `rvfi_trap`, `rvfi_halt`, `rvfi_intr` stay 0. A `SYSTEM` instruction halts the core and does not retire, except a counter read (`EN_COUNTERS=1`), which retires as a `LW` would.
 - The decoder row on the waveform shows only a tick per instruction, because WaveCrux gives each one zero width. Read the disassembly in the Transactions panel.
 
 To set it up by hand, on another VCD:

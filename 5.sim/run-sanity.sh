@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
-# Sanity, after every change (README.md, Simulation): the three core benches
+# Sanity, after every change (README.md, Simulation): the four core benches
 # with fewer programs and vectors, in JanusHDL (the primary), Icarus (for
 # learning: not the halt bench) and Verilator (the backup), the eduSOC bench
 # (Verilator: the base firmware and every example; with VProc as the CPU,
@@ -35,6 +35,7 @@ run() {  # name, command...
 run power-up  bash 1.core/run-power-up.sh
 run muldiv    env N_RAND=2000 IVL_RAND=100 JHDL_RAND=50 bash 1.core/run-muldiv.sh
 run halt      env N_PROG=50 JHDL_PROG=3 bash 1.core/run-halt.sh
+run rtos      bash 1.core/run-rtos.sh
 run soc       env SIMS=verilator bash 2.soc-rtl/run-soc.sh
 run soc-native env SIMS=verilator CPU=native APPS="main rtc" bash 2.soc-rtl/run-soc.sh
 run soc-iss    env SIMS=verilator CPU=iss APPS="main rtc" bash 2.soc-rtl/run-soc.sh

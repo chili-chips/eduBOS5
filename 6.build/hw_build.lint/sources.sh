@@ -12,7 +12,8 @@
 #               module is "top"). eduBOS5 in each
 #               configuration a user can build (2.rtl/2.eduBOS5/README.md):
 #               2-stage, 3-stage, register file in block RAM, RV32M with
-#               each multiplier, the counters, stores that wait, ASIC x0;
+#               each multiplier, the counters, stores that wait, ASIC x0,
+#               EN_PLUS_RTOS (2- and 3-stage);
 #               and eduSOC_top, the SoC on the Tang Nano 20K: as built (HDMI,
 #               microSD in SPI mode, I2C at 100 kHz), and with the other
 #               choices (the RGB LCD, the SD bus, 400 kHz), and with on-chip
@@ -87,6 +88,8 @@ LINT_TOPS=${LINT_TOPS:-"edubos5
   edubos5@EN_WAIT4REGS=1,USE_HW_MUL=1,MUL_33X33=1,EN_COUNTERS=1
   edubos5@USE_HW_MUL=1,USE_DSP48E1=1
   edubos5@TARGET_IS_ASIC=1
+  edubos5@EN_PLUS_RTOS=1,EN_COUNTERS=1,STORE_WAITS_RDY=1
+  edubos5@EN_WAIT4REGS=1,EN_PLUS_RTOS=1,USE_HW_MUL=1
   eduSOC_top
   eduSOC_top@VIDEO_OUT=0,SD_BUS=1,I2C_KHZ=400
   edusoc_fcapz:eduSOC_top@FCAPZ=1

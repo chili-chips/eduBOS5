@@ -10,78 +10,88 @@
 module edubos5
   import edubos5_pkg::*;
 #(
-    parameter int EN_WAIT4REGS    = 0,     // 0 for 2-stage CPU pipeline
-    parameter bit TARGET_IS_ASIC  = 1'b0,  // 1: x0 forced to 0 by a read mux, not RAM init
+    parameter int EN_WAIT4REGS = 0,  // 0 for 2-stage CPU pipeline
+    parameter bit TARGET_IS_ASIC = 1'b0,  // 1: x0 forced to 0 by a read mux, not RAM init
     // 1: a STORE holds its request until dmem_rdy, stalling the core; for a
     // bus that can make a store wait. 0: a STORE is a one-cycle request
     parameter bit STORE_WAITS_RDY = 1'b0,
     // 1: the Zicntr counters, read with csrrs/csrrc rd, csr, x0 (rdcycle,
     // rdtime, rdinstret and the h halves; time is cycle, at the fixed clock).
     // Any other SYSTEM instruction halts the core, as with 0
-    parameter bit EN_COUNTERS     = 1'b0,
+    parameter bit EN_COUNTERS = 1'b0,
     // 1: RV32M (mul, mulh, mulhsu, mulhu, div, divu, rem, remu), each in a
     // fixed count of clocks whatever its operands; firmware -march=rv32im.
     // 0: RV32I only, no logic
-    parameter bit USE_HW_MUL      = 1'b0,
+    parameter bit USE_HW_MUL = 1'b0,
     // USE_HW_MUL: 1 multiplies in a DSP48E1 primitive (Xilinx 7-series), 0 in
     // plain RTL with the same registers and timing
-    parameter bit USE_DSP48E1     = 1'b0,
+    parameter bit USE_DSP48E1 = 1'b0,
     // USE_HW_MUL: 1 forms the product in one 33x33 multiply in plain RTL,
     // with operand, product and output registers, for a DSP that takes it in
     // one primitive (Gowin MULT36X36): 4 EXECUTE clocks, not 7. Overrides
     // USE_DSP48E1. 0: four 17-bit partial products, as above
-    parameter bit MUL_33X33       = 1'b0,
+    parameter bit MUL_33X33 = 1'b0,
     // 1: the register file reads on a clock (edubos5_rf SYNC_READ), in
     // WAIT4REGS, so it maps to block RAM: for an FPGA with no LUT RAM
     // (GateMate). Needs EN_WAIT4REGS = 1. Reset enters WAIT4REGS, 1 clock
     // later than EXECUTE, so the first instruction reads its registers too
-    parameter bit RF_SYNC_READ    = 1'b0
+    parameter bit RF_SYNC_READ = 1'b0,
+    // 1: what FreeRTOS needs, and no more: Zicsr on mstatus, mie, mip, mtvec,
+    // mepc and mcause (any other CSR reads 0), ecall, mret, and the timer and
+    // external interrupts. wfi is a NOP; ebreak still halts. 0: no logic.
+    // The default is edubos5_pkg's PLUS_RTOS, the project's setting
+    parameter bit EN_PLUS_RTOS = PLUS_RTOS
 ) (
-    input  logic             clk,
-    input  logic             arst_n,          // reset button
+    input logic clk,
+    input logic arst_n, // reset button
+
+    // PLUS_RTOS: interrupt requests, levels, synchronous to clk: high until
+    // the handler clears their source. Unused without it
+    input logic irq_timer = 1'b0,  // mtime >= mtimecmp
+    input logic irq_ext = 1'b0,
 
 `ifdef RISCV_FORMAL
     // RVFI (riscv-formal): one retired instruction per rvfi_valid
-    output logic             rvfi_valid,
-    output logic      [63:0] rvfi_order,
-    output logic      [31:0] rvfi_insn,
-    output logic             rvfi_trap,
-    output logic             rvfi_halt,
-    output logic             rvfi_intr,
-    output logic      [ 1:0] rvfi_mode,
-    output logic      [ 1:0] rvfi_ixl,
-    output logic      [ 4:0] rvfi_rs1_addr,
-    output logic      [ 4:0] rvfi_rs2_addr,
-    output logic      [31:0] rvfi_rs1_rdata,
-    output logic      [31:0] rvfi_rs2_rdata,
-    output logic      [ 4:0] rvfi_rd_addr,
-    output logic      [31:0] rvfi_rd_wdata,
-    output logic      [31:0] rvfi_pc_rdata,
-    output logic      [31:0] rvfi_pc_wdata,
-    output logic      [31:0] rvfi_mem_addr,
-    output logic      [ 3:0] rvfi_mem_rmask,
-    output logic      [ 3:0] rvfi_mem_wmask,
-    output logic      [31:0] rvfi_mem_rdata,
-    output logic      [31:0] rvfi_mem_wdata,
+    output logic        rvfi_valid,
+    output logic [63:0] rvfi_order,
+    output logic [31:0] rvfi_insn,
+    output logic        rvfi_trap,
+    output logic        rvfi_halt,
+    output logic        rvfi_intr,
+    output logic [ 1:0] rvfi_mode,
+    output logic [ 1:0] rvfi_ixl,
+    output logic [ 4:0] rvfi_rs1_addr,
+    output logic [ 4:0] rvfi_rs2_addr,
+    output logic [31:0] rvfi_rs1_rdata,
+    output logic [31:0] rvfi_rs2_rdata,
+    output logic [ 4:0] rvfi_rd_addr,
+    output logic [31:0] rvfi_rd_wdata,
+    output logic [31:0] rvfi_pc_rdata,
+    output logic [31:0] rvfi_pc_wdata,
+    output logic [31:0] rvfi_mem_addr,
+    output logic [ 3:0] rvfi_mem_rmask,
+    output logic [ 3:0] rvfi_mem_wmask,
+    output logic [31:0] rvfi_mem_rdata,
+    output logic [31:0] rvfi_mem_wdata,
 `endif
 
     //Instruction Memory access
-    output cpu_pc_t          imem_addr,
-    input  cpu_data_t        imem_rdat,
-    input  logic             imem_rdy,        // IMEM answers in one cycle: not used
-    output logic             imem_vld,
+    output cpu_pc_t   imem_addr,
+    input  cpu_data_t imem_rdat,
+    input  logic      imem_rdy,   // IMEM answers in one cycle: not used
+    output logic      imem_vld,
 
 
     //Data Memory access
     (* checkrtl_data *)
-    output cpu_addr_t        dmem_addr,
-    output we_bs_t           dmem_we,
-    output logic             dmem_strobe,
-    output cpu_data_t        dmem_wdat,
-    input  cpu_data_t        dmem_rdat,
+    output cpu_addr_t dmem_addr,
+    output we_bs_t    dmem_we,
+    output logic      dmem_strobe,
+    output cpu_data_t dmem_wdat,
+    input  cpu_data_t dmem_rdat,
 
-    input  logic             dmem_rdy,
-    output logic             dmem_vld,
+    input  logic dmem_rdy,
+    output logic dmem_vld,
 
     // halt: a level request from an agent that needs the CPU's memories for
     // itself. The core finishes its instruction, a waiting store included, and
@@ -95,8 +105,8 @@ module edubos5
     // halted for its own.
     // halted is also high, until reset, after a SYSTEM instruction (other than
     // a counter read). The cycle counter runs on in both cases
-    input  logic             halt,
-    output logic             halted
+    input  logic halt,
+    output logic halted
 
 );
 
@@ -108,6 +118,7 @@ module edubos5
   cpu_pc_t inc_pc, next_pc, pc_imm, pc_auipc;
   cpu_pc_t pc4ret;  // pc + 1 (pc + 4), registered: the JAL/JALR return address
   logic    pc_jump;  // next_pc is not inc_pc: JAL, JALR, a taken branch
+  logic    trap_jump;  // PLUS_RTOS: a trap or mret retires, next_pc is mtvec or mepc
 
   // STOREs wait on dmem_rdy only with STORE_WAITS_RDY (store_stall below)
   typedef enum logic [2:0] {
@@ -155,6 +166,12 @@ module edubos5
   instr_decode_t       instr_decode;
   logic                cnt_rd;  // a SYSTEM instruction that reads a counter
 
+  // PLUS_RTOS, the SYSTEM instructions it runs (section "Machine mode" below);
+  // all 0 without it, so these are no logic then
+  logic                is_csr;  // a Zicsr access to a machine CSR (not a counter read)
+  logic is_ecall, is_mret, is_wfi;
+  logic irq_take;  // an interrupt takes the place of the instruction in EXECUTE
+
   always_comb begin : _instr_decode
 
     instr_decode = '0;
@@ -171,11 +188,21 @@ module edubos5
       STORE:   instr_decode.STORE = HI;
       FENCE:   instr_decode.FENCE = HI;
       SYSTEM: begin
-        instr_decode.SYSTEM = ~cnt_rd;  // a halt
-        instr_decode.CNT    = cnt_rd;
+        instr_decode.SYSTEM = ~(cnt_rd | is_csr | is_ecall | is_mret | is_wfi);  // a halt
+        instr_decode.CNT    = cnt_rd | is_csr;  // both written back the same way
+        instr_decode.TRAP   = is_ecall;
+        instr_decode.MRET   = is_mret;
+        instr_decode.FENCE  = is_wfi;  // wfi: a NOP, as FENCE
       end
       default: instr_decode.SYSTEM = HI;
     endcase
+
+    // PLUS_RTOS: an interrupt replaces the instruction in EXECUTE, which then
+    // does nothing; it comes back to it after mret. irq_take is from flops:
+    // one gate after the opcode decode, none on the ALU's paths
+    if (irq_take) begin
+      instr_decode = '{TRAP: HI, default: LO};
+    end
   end : _instr_decode
 
   instr_decode_t instr_decode_reg;
@@ -186,6 +213,7 @@ module edubos5
   // Zicntr counters (EN_COUNTERS)
   //-------------------------------------------------
   cpu_data_t cnt_rdat;  // the counter the instruction reads
+  cpu_data_t csr_rdat;  // the CSR it reads: that counter, or (PLUS_RTOS) a machine CSR
 
   generate
     if (EN_COUNTERS == 1'b1) begin : g_cnt
@@ -292,6 +320,7 @@ module edubos5
 
   cpu_data_t     imm_uload_reg;
   cpu_pc_t       pc_imm_reg;
+  cpu_pc_t       jump_target;  // what pc_imm_reg loads: pc_imm, or (PLUS_RTOS) mtvec, mepc
 
   assign NC_imm_low = {imm_brnch[1:0], imm_jump[1:0], imm_uload_reg[1:0]};
 
@@ -305,13 +334,15 @@ module edubos5
     else if (go2exec) begin
       funct3_brnch <= instr.grp.brnch.func3;
       funct7_alu   <= instr.grp.reg2reg.func7[5];
-      funct3_imm   <= instr.grp.imm.func3;
+      // PLUS_RTOS: a CSR read is written back as a LW, else csrrw (funct3
+      // 001) would be an LH
+      funct3_imm   <= (EN_PLUS_RTOS & instr_decode.CNT) ? LW : instr.grp.imm.func3;
     end
   end
 
   always_ff @(posedge clk) begin
     if (go2exec) begin
-      pc_imm_reg    <= pc_imm;
+      pc_imm_reg    <= jump_target;  // pc_imm, or (PLUS_RTOS) mtvec or mepc
       imm_uload_reg <= imm_uload;
     end
   end
@@ -485,14 +516,20 @@ module edubos5
   //-----------------------------------------------------
 
   always_comb begin : _next_pc
-    inc_pc   = pc + cpu_pc_t'(1);
+    inc_pc = pc + cpu_pc_t'(1);
 
     pc_auipc = pc + imm_uload_reg[31:2];
-    pc_imm   = pc + (instr[3] ? imm_jump[31:2] : imm_brnch[31:2]);
+    pc_imm = pc + (instr[3] ? imm_jump[31:2] : imm_brnch[31:2]);
 
-    pc_jump  = |{instr_decode_reg.JAL, instr_decode_reg.BRNCH & take_brnch, instr_decode_reg.JALR};
+    // PLUS_RTOS: a trap or mret jumps as JAL does, to pc_imm_reg, which holds
+    // mtvec or mepc: no new input on the next_pc mux, the imem address path.
+    // EN_PLUS_RTOS = 0: no logic, provably (run-leq.sh), even though the
+    // decode flops of TRAP and MRET are only 0 from reset on
+    trap_jump = EN_PLUS_RTOS & (instr_decode_reg.TRAP | instr_decode_reg.MRET);
+    pc_jump  = |{instr_decode_reg.JAL, instr_decode_reg.BRNCH & take_brnch, instr_decode_reg.JALR,
+                 trap_jump};
 
-    unique if (instr_decode_reg.JAL | (instr_decode_reg.BRNCH & take_brnch)) begin
+    unique if (instr_decode_reg.JAL | (instr_decode_reg.BRNCH & take_brnch) | trap_jump) begin
       next_pc = pc_imm_reg;
     end
     else if (instr_decode_reg.JALR) begin
@@ -637,6 +674,186 @@ module edubos5
   assign halted = ~dmem_vld
                 & (((state == FETCH_TARGET) & halt)
                  | ((state == EXECUTE) & (exec_q | (EN_WAIT4REGS == 1)) & instr_decode_reg.SYSTEM));
+
+  //-------------------------------------------------
+  // Machine mode: CSRs, traps, interrupts (PLUS_RTOS)
+  //-------------------------------------------------
+  // All of it acts at one edge, the one that ends EXECUTE: a CSR write, the
+  // trap entry, mret. The instruction then retires in FETCH_INSTR as any
+  // other, where a trap or mret jumps, as JAL does. One edge for all keeps a
+  // trap precise: the instruction before it is done, the one in EXECUTE does
+  // nothing. 3-stage: the CSRs load only there, the 2nd edge after the fetch,
+  // as the pipeline registers do (EDUBOS5_MCP_CAPTURE): the multicycle paths
+  // hold for them too
+  generate
+    if (EN_PLUS_RTOS == 1'b1) begin : g_rtos
+      mstatus_t  mstatus;
+      irq_bits_t mie;  // the interrupts enabled
+      irq_bits_t mip;  // the interrupts requested: irq_ext, irq_timer
+      cpu_pc_t   mtvec;  // the trap handler, direct mode: every trap goes there
+      cpu_pc_t   mepc;  // where mret goes back to
+      mcause_t   mcause;  // why the last trap came
+
+      logic exec_step;  // EXECUTE ends at this edge: no store holds it
+      logic csr_write, trap_take, mret_take;
+      logic ext_pend, timer_pend;  // requested and enabled
+      logic store_pend;  // the store before may still hold EXECUTE (STORE_WAITS_RDY)
+      csr_addr_t csr_addr;
+      cpu_data_t csr_src;  // rs1, or the 5-bit uimm
+      csr_t      csr_wdat;  // the CSR's new value
+
+      // The SYSTEM instructions, from funct3 and the 12-bit field only: the
+      // decode needs no more to tell them apart (rs1, rd of ecall, mret not
+      // looked at)
+      always_comb begin : _sys_decode
+        is_csr   = (instr.grp.csr.func3.op != CSR_PRIV) & ~cnt_rd;
+        is_ecall = (instr.grp.csr.func3.op == CSR_PRIV) & (instr.grp.csr.csr == ECALL);
+        is_mret  = (instr.grp.csr.func3.op == CSR_PRIV) & (instr.grp.csr.csr == MRET);
+        is_wfi   = (instr.grp.csr.func3.op == CSR_PRIV) & (instr.grp.csr.csr == WFI);
+      end : _sys_decode
+
+      assign exec_step = (state == EXECUTE) & ~store_stall;
+
+      // An interrupt is taken only in the 1st EXECUTE clock (exec_q), so never
+      // in the middle of a multiply, a divide or a halt. irq_take is from
+      // flops only, a few gates: it feeds the decode, so it must not carry
+      // dmem_rdy (store_stall) in. Hence store_pend, the flop half of
+      // store_stall: after a store not yet done, the interrupt waits for the
+      // next instruction. Then exec_step is high whenever irq_take is
+      assign ext_pend   = mie.mei & mip.mei;
+      assign timer_pend = mie.mti & mip.mti;
+      assign store_pend = STORE_WAITS_RDY & dmem_vld & (dmem_we != NOWR);
+      assign irq_take   = (state == EXECUTE) & ~exec_q & ~store_pend & mstatus.mie
+                        & (ext_pend | timer_pend);
+
+      assign trap_take = exec_step & instr_decode.TRAP;
+      assign mret_take = exec_step & instr_decode.MRET;
+      assign csr_write = exec_step & instr_decode.CNT & ~cnt_rd;  // an interrupt clears CNT
+
+      // CSR read: the old value, written back to rd. A counter (EN_COUNTERS)
+      // or a machine CSR; any other reads 0 (mhartid: hart 0)
+      always_comb begin : _csr_read
+        csr_addr = csr_addr_t'(instr.grp.csr.csr);
+        unique case (csr_addr)
+          CSR_MSTATUS: csr_rdat = mstatus;
+          CSR_MIE:     csr_rdat = mie;
+          CSR_MIP:     csr_rdat = mip;
+          CSR_MTVEC:   csr_rdat = {mtvec, 2'b00};
+          CSR_MEPC:    csr_rdat = {mepc, 2'b00};
+          CSR_MCAUSE:  csr_rdat = mcause;
+          default:     csr_rdat = cnt_rd ? cnt_rdat : '0;
+        endcase
+      end : _csr_read
+
+      // CSR write: the new value, from rs1 or the uimm
+      always_comb begin : _csr_wdat
+        csr_src = instr.grp.csr.func3.uimm ? cpu_data_t'(instr.grp.csr.rs1) : rs1;
+        unique case (instr.grp.csr.func3.op)
+          CSR_RS:  csr_wdat = csr_rdat | csr_src;
+          CSR_RC:  csr_wdat = csr_rdat & ~csr_src;
+          default: csr_wdat = csr_src;  // CSR_RW
+        endcase
+      end : _csr_wdat
+
+      // mstatus: the trap entry and mret are mirror images. A trap turns
+      // interrupts off and keeps in MPIE what they were; mret puts them back
+      always_ff @(negedge arst_n or posedge clk) begin : _mstatus
+        if (arst_n == LO) begin
+          mstatus <= '{mpp: M_MODE, default: '0};
+        end
+        else if (trap_take) begin
+          mstatus.mpie <= mstatus.mie;
+          mstatus.mie  <= LO;
+        end
+        else if (mret_take) begin
+          mstatus.mie  <= mstatus.mpie;
+          mstatus.mpie <= HI;
+        end
+        else if (csr_write & (csr_addr == CSR_MSTATUS)) begin
+          mstatus.mie  <= csr_wdat.mstatus.mie;
+          mstatus.mpie <= csr_wdat.mstatus.mpie;
+        end
+      end : _mstatus
+
+      // The trap entry: where from and why. mepc is the instruction in
+      // EXECUTE: the ecall, or the one the interrupt replaced, run after
+      // mret. The external interrupt first, as the privileged spec orders
+      // them. mcause is read only: FreeRTOS never writes it
+      always_ff @(negedge arst_n or posedge clk) begin : _trap_entry
+        if (arst_n == LO) begin
+          mepc   <= '0;
+          mcause <= '0;
+        end
+        else if (trap_take) begin
+          mepc <= pc;
+          if (irq_take) begin
+            mcause <= '{intr: HI, code: ext_pend ? M_EXT : M_TIMER, default: '0};
+          end
+          else begin
+            mcause <= '{intr: LO, code: ECALL_M, default: '0};
+          end
+        end
+        else if (csr_write & (csr_addr == CSR_MEPC)) begin
+          mepc <= csr_wdat.word[31:2];
+        end
+      end : _trap_entry
+
+      // The handler's setup: its address and the interrupts it takes
+      always_ff @(negedge arst_n or posedge clk) begin : _mtvec_mie
+        if (arst_n == LO) begin
+          mtvec <= '0;
+          mie   <= '0;
+        end
+        else if (csr_write) begin
+          if (csr_addr == CSR_MTVEC) begin
+            mtvec <= csr_wdat.word[31:2];
+          end
+          if (csr_addr == CSR_MIE) begin
+            mie.mei <= csr_wdat.irq.mei;
+            mie.mti <= csr_wdat.irq.mti;
+          end
+        end
+      end : _mtvec_mie
+
+      // mip: the requests, registered, so the SoC's compare (mtime >=
+      // mtimecmp) and its wires stay off the core's paths
+      always_ff @(negedge arst_n or posedge clk) begin : _mip
+        if (arst_n == LO) begin
+          mip <= '0;
+        end
+        else begin
+          mip.mei <= irq_ext;
+          mip.mti <= irq_timer;
+        end
+      end : _mip
+
+      // Where a trap or mret jumps: pc_imm_reg holds it, the next_pc mux
+      // gets no new input (_next_pc). This mux is on the pc_imm adder's
+      // output, a path that ends at a flop: off the imem address path
+      always_comb begin : _jump_target
+        unique if (instr_decode.MRET) begin
+          jump_target = mepc;
+        end
+        else if (instr_decode.TRAP) begin
+          jump_target = mtvec;
+        end
+        else begin
+          jump_target = pc_imm;
+        end
+      end : _jump_target
+    end : g_rtos
+    else begin : g_no_rtos
+      logic [1:0] NC_irq;  // irq_timer, irq_ext: no interrupts without it
+      assign is_csr      = 1'b0;
+      assign is_ecall    = 1'b0;
+      assign is_mret     = 1'b0;
+      assign is_wfi      = 1'b0;
+      assign irq_take    = 1'b0;
+      assign csr_rdat    = cnt_rdat;
+      assign jump_target = pc_imm;
+      assign NC_irq      = {irq_timer, irq_ext};
+    end : g_no_rtos
+  endgenerate
 
   //-------------------------------------------------
   // Pipeline register load enable
@@ -1158,9 +1375,9 @@ module edubos5
       dmem_rdat_reg <= dmem_rdat;
     end
     else if (instr_decode.CNT & (state == EXECUTE)) begin
-      // a counter read, written back whole, as a LW (funct3 01x or 11x): no
-      // new input on the timing-critical rf_wdat mux
-      dmem_rdat_reg <= cnt_rdat;
+      // a CSR read, written back whole, as a LW (funct3 01x or 11x; PLUS_RTOS
+      // makes it LW): no new input on the timing-critical rf_wdat mux
+      dmem_rdat_reg <= csr_rdat;
     end
   end : _dmem_connection
 
@@ -1307,6 +1524,8 @@ module edubos5
   // rs2_reg its operands, and the load/store logic its memory access. A
   // SYSTEM instruction halts the core in EXECUTE and never retires. No traps,
   // no interrupts; machine mode, 32-bit. Memory: word-aligned address, masks.
+  // PLUS_RTOS's CSRs, traps and interrupts are not shown here: riscv-formal
+  // runs without it.
   logic rvfi_rs1_used, rvfi_rs2_used;
 
   always_comb begin : _rvfi
@@ -1374,7 +1593,9 @@ module edubos5
     end
     else begin
       fv_cycle <= fv_cycle + 64'd1;
-      if (EN_COUNTERS && rvfi_valid && instr_decode_reg.CNT && rvfi_rd_addr != 5'd0) begin
+      // a counter, at 0xCxx: PLUS_RTOS's machine CSRs are CNT too
+      if (EN_COUNTERS && rvfi_valid && instr_decode_reg.CNT && rvfi_insn[31:28] == 4'hC &&
+          rvfi_rd_addr != 5'd0) begin
         assert (rvfi_rd_wdata == (rvfi_insn[27] ? fv_cnt[63:32] : fv_cnt[31:0]));
       end
     end

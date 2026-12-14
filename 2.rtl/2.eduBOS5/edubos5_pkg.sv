@@ -39,7 +39,9 @@ package edubos5_pkg;
   } opcode_t;
 
   typedef struct packed {
-    logic CNT;     //[11] a counter read (EN_COUNTERS): SYSTEM, but no halt
+    logic MRET;    //[13] PLUS_RTOS: back from a trap, to mepc
+    logic TRAP;    //[12] PLUS_RTOS: ecall, or an interrupt taken in place of the instruction
+    logic CNT;     //[11] a CSR read: a counter (EN_COUNTERS) or a machine CSR (PLUS_RTOS); no halt
     logic ALUREG;  //[10]
     logic ALUIMM;  //[9]
 
@@ -157,6 +159,44 @@ package edubos5_pkg;
     logic [4:0]   rd;        // [11:7]
   } grp_jump_t;  // for JUMP instruction
 
+  //funct3 of a SYSTEM instruction (Zicsr): the CSR operation, and its source
+  typedef enum logic [1:0] {
+    CSR_PRIV = 2'b00,  // not a CSR access: ecall, ebreak, mret, wfi
+    CSR_RW   = 2'b01,  // csrrw:  CSR = src
+    CSR_RS   = 2'b10,  // csrrs:  CSR = CSR | src (a set)
+    CSR_RC   = 2'b11   // csrrc:  CSR = CSR & ~src (a clear)
+  } csr_op_t;
+
+  typedef struct packed {
+    logic    uimm;  //[14] 1: src is the 5-bit rs1 field itself (csrr*i)
+    csr_op_t op;    //[13:12]
+  } funct3_csr_t;
+
+  //the CSRs PLUS_RTOS keeps; any other reads as 0 (mhartid: hart 0)
+  typedef enum logic [11:0] {
+    CSR_MSTATUS = 12'h300,
+    CSR_MIE     = 12'h304,
+    CSR_MTVEC   = 12'h305,
+    CSR_MEPC    = 12'h341,
+    CSR_MCAUSE  = 12'h342,
+    CSR_MIP     = 12'h344
+  } csr_addr_t;
+
+  //the privileged instructions: SYSTEM, funct3 CSR_PRIV, told apart by [31:20]
+  typedef enum logic [11:0] {
+    ECALL  = 12'h000,
+    EBREAK = 12'h001,
+    WFI    = 12'h105,
+    MRET   = 12'h302
+  } funct12_priv_t;
+
+  typedef struct packed {
+    logic [11:0] csr;    // [31:20] a csr_addr_t, or a funct12_priv_t
+    logic [4:0]  rs1;    // [19:15] or the uimm of csrr*i
+    funct3_csr_t func3;  // [14:12]
+    logic [4:0]  rd;     // [11:7]
+  } grp_csr_t;  // for SYSTEM instructions
+
   //union declaration for variable parts of instruction, [31:7]
   typedef union packed {
     grp_reg2reg_t reg2reg;  //[31:7]-InstrGroup#1
@@ -165,6 +205,7 @@ package edubos5_pkg;
     grp_store_t   store;    //[31:7]-InstrGroup#4
     grp_brnch_t   brnch;    //[31:7]-InstrGroup#5
     grp_jump_t    jump;     //[31:7]-InstrGroup#6
+    grp_csr_t     csr;      //[31:7]-InstrGroup#7
   } grp_t;
 
   //complete instruction contains invariable opcode
@@ -173,6 +214,59 @@ package edubos5_pkg;
     grp_t    grp;     //[31:7]
     opcode_t opcode;  //[6:0]
   } instr_t;
+
+  //------------------------------------------------------------------
+  // PLUS_RTOS: machine-mode traps and interrupts, what FreeRTOS needs
+  //------------------------------------------------------------------
+  // The project default; edubos5 takes it as its EN_PLUS_RTOS parameter,
+  // which a bench or a SoC may override
+  parameter bit PLUS_RTOS = 1'b0;
+
+  //mstatus: only MIE and MPIE are kept, the rest reads as constants
+  typedef struct packed {
+    logic [18:0] wpri_31_13;  //[31:13] 0
+    logic [1:0]  mpp;         //[12:11] machine mode, always: M_MODE
+    logic [2:0]  wpri_10_8;   //[10:8]  0
+    logic        mpie;        //[7]     MIE before the trap
+    logic [2:0]  wpri_6_4;    //[6:4]   0
+    logic        mie;         //[3]     interrupts on
+    logic [2:0]  wpri_2_0;    //[2:0]   0
+  } mstatus_t;
+
+  localparam logic [1:0] M_MODE = 2'b11;
+
+  //mie (enabled) and mip (pending) share one layout: a bit per interrupt
+  typedef struct packed {
+    logic [19:0] zero_31_12;  //[31:12]
+    logic        mei;         //[11] the external interrupt
+    logic [2:0]  zero_10_8;   //[10:8]
+    logic        mti;         //[7]  the timer interrupt
+    logic [6:0]  zero_6_0;    //[6:0]
+  } irq_bits_t;
+
+  //mcause: an interrupt, or an exception (ecall), and which
+  typedef enum logic [3:0] {
+    M_TIMER = 4'd7,  // interrupt: the timer, mtime >= mtimecmp
+    M_EXT   = 4'd11  // interrupt: the external one
+  } irq_code_t;
+
+  typedef enum logic [3:0] {
+    ECALL_M = 4'd11  // exception: an ecall from machine mode
+  } exc_code_t;
+
+  typedef struct packed {
+    logic        intr;  //[31]    1: an interrupt (irq_code_t), 0: an exception (exc_code_t)
+    logic [26:0] zero;  //[30:4]
+    logic [3:0]  code;  //[3:0]
+  } mcause_t;
+
+  //a CSR value, as each CSR sees it: csr_wdat.mstatus.mie, csr_wdat.irq.mti
+  typedef union packed {
+    cpu_data_t word;
+    mstatus_t  mstatus;
+    irq_bits_t irq;      // mie, mip
+    mcause_t   mcause;
+  } csr_t;
 
   //necessary for the ALU shifts
   function automatic logic [31:0] flip32(input logic [31:0] x);
