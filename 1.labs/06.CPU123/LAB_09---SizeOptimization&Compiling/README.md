@@ -107,7 +107,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.36.0, xPack riscv-none-elf-gcc 15
 |---|---|
 | `prog_pkg.sv` is `main.c` built now: 106 words (424 bytes) | same |
 | Verilator lint of `cpu123_lab9` | clean |
-| `tb_cpu123_lab9`, Verilator and JanusHDL `--strict --xprop merge`: 8497 instructions, 2362 tick reads, 32 LED values | PASS |
+| `tb_cpu123_lab9`, Verilator and JanusHDL `--strict --xprop merge`: 8497 instructions, 2362 tick reads, 32 LED values | ✅ |
 | lab 10: the riscv-tests on this CPU | 39 of 39 pass |
 | eduBOS5 `run-lint.sh`, all phases; `run-format.sh --check`; LintCrux | 0 findings; clean; clean |
 | Gowin, timing | met: 54 MHz, Fmax 54.7 MHz |

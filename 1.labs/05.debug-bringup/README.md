@@ -141,9 +141,9 @@ WSL2 Ubuntu 26.04, JanusHDL 0.36.0, Verilator 5.055, 2026-12-12. Simulated; the 
 
 | Check | Result |
 |---|---|
-| `run-sim.sh`, JanusHDL `--strict --xprop merge`: the short script | PASS, 118 s |
-| `SIMS=verilator run-sim.sh`: the full script, every check above | PASS, 69 s |
-| a planted bug: the EIO's `halted` input wired to LED0 | FAIL on both, as it must: "EIO reads halted" |
+| `run-sim.sh`, JanusHDL `--strict --xprop merge`: the short script | ✅ 118 s |
+| `SIMS=verilator run-sim.sh`: the full script, every check above | ✅ 69 s |
+| a planted bug: the EIO's `halted` input wired to LED0 | ❌ on both, as it must: "EIO reads halted" |
 | Gowin, `FCAPZ=1`, HDMI and LCD (2026-12-06) | timing met at 108 MHz ([6.build](../../6.build/README.md#bitstream)) |
 | on the board | not yet ([To check first](#to-check-first-on-the-board)) |
 

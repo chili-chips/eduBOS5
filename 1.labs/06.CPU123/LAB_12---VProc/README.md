@@ -96,8 +96,8 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.36.0, gcc 15.2, 2026-12-12:
 
 | Check | Result |
 |---|---|
-| 11,264 bus writes from C; 4 frames, every pixel | PASS in JanusHDL (131 s) and Verilator (2.4 s) |
-| writes only in the blanking, read-back errors | PASS, 0 |
+| 11,264 bus writes from C; 4 frames, every pixel | ✅ in JanusHDL (131 s) and Verilator (2.4 s) |
+| writes only in the blanking, read-back errors | ✅ 0 |
 
 **Status:** simulated. No board build: there is no CPU yet to run the driver; [08.TetriSaraj-Bare](../../08.TetriSaraj-Bare) does it on eduBOS5.
 

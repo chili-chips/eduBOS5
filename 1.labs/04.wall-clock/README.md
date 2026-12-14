@@ -151,10 +151,10 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.36.0, Gowin EDA 1.9.12.04, 2026-1
 
 | Check | Result |
 |---|---|
-| Verilator lint; HDMI pin bench (timing at the pins) | PASS |
-| `tb_clock` noon, Verilator: 14 frames, 4 times shown, every pixel checked | PASS |
-| `tb_clock` midnight, Verilator: the day rolls over, seconds past 2^32 | PASS |
-| `tb_clock` midnight, JanusHDL `--xprop merge` | PASS |
+| Verilator lint; HDMI pin bench (timing at the pins) | ✅ |
+| `tb_clock` noon, Verilator: 14 frames, 4 times shown, every pixel checked | ✅ |
+| `tb_clock` midnight, Verilator: the day rolls over, seconds past 2^32 | ✅ |
+| `tb_clock` midnight, JanusHDL `--xprop merge` | ✅ |
 | Writes outside the blanking; screen behind the RTC | 0; under the bench limit of 19 ms |
 | eduBOS5 `run-lint.sh`, all phases incl. CDC (`checkrtl`); `run-format.sh --check`; LintCrux | 0 findings; clean; clean |
 | Gowin, 1280 x 720 RB2 | timing met: system clock 108 MHz, Fmax 108.7 MHz; pixel clock 60.48 MHz, Fmax 94.3 MHz |

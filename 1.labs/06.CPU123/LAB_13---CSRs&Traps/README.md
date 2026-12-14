@@ -138,7 +138,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.36.0, xPack riscv-none-elf-gcc 15
 | Check | Result |
 |---|---|
 | Verilator lint of `cpu123_lab13` | clean |
-| `tb_cpu123_lab13`, JanusHDL `--strict --xprop merge` and Verilator: 5976 instructions, 8 traps, 283 console characters | PASS |
+| `tb_cpu123_lab13`, JanusHDL `--strict --xprop merge` and Verilator: 5976 instructions, 8 traps, 283 console characters | ✅ |
 | riscv-tests: 39 `rv32ui` + 12 `rv32mi`, in step with the reference | 51 of 51 PASS |
 | mutation: `mepc` one instruction off; `ecall`'s cause given as `ebreak`'s | both caught by the bench |
 | Gowin, timing | met: 54 MHz, Fmax 54.2 MHz |

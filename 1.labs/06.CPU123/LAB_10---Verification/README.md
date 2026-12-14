@@ -74,8 +74,8 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.36.0, xPack riscv-none-elf-gcc 15
 | Check | Result |
 |---|---|
 | 39 riscv-tests (rv32ui, no fence_i) on lab 9's chip, JanusHDL `--strict --xprop merge` and Verilator: 10799 instructions, each in step with the reference | 39 of 39 PASS |
-| `ma_data`: misaligned loads and stores | PASS |
-| a wrong SLTU, on purpose | FAIL: bgeu, bltu, sltiu, sltu |
+| `ma_data`: misaligned loads and stores | ✅ |
+| a wrong SLTU, on purpose | ❌ bgeu, bltu, sltiu, sltu |
 
 **Status:** simulated. No board build: the tests run in the bench.
 

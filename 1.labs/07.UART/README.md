@@ -180,8 +180,8 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.36.0, Gowin EDA 1.9.12.04, 2026-1
 | Check | Result |
 |---|---|
 | Verilator lint of `lab_7` | clean |
-| `tb_lab_7`, Verilator, seeds 1 to 4: 204 bytes, every TX bit checked to the clock | PASS |
-| `tb_lab_7`, JanusHDL `--strict --xprop merge` | PASS |
+| `tb_lab_7`, Verilator, seeds 1 to 4: 204 bytes, every TX bit checked to the clock | ✅ |
+| `tb_lab_7`, JanusHDL `--strict --xprop merge` | ✅ |
 | +7 %: 'U' comes back as | 0x95 (wrong, as it must be) |
 | eduBOS5 `run-lint.sh`, all phases incl. CDC (`checkrtl`); `run-format.sh --check`; LintCrux | 0 findings; clean; clean |
 | Gowin, timing | met: 108 MHz, Fmax 154.5 MHz |

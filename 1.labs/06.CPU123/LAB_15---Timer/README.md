@@ -113,7 +113,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.36.0, xPack riscv-none-elf-gcc 15
 | Check | Result |
 |---|---|
 | Verilator lint of `cpu123_lab15` | clean |
-| `tb_cpu123_lab15`, JanusHDL `--strict --xprop merge` and Verilator: 3100 instructions, 13 ticks 1000 counts apart, `mtime` across 2^32 | PASS |
+| `tb_cpu123_lab15`, JanusHDL `--strict --xprop merge` and Verilator: 3100 instructions, 13 ticks 1000 counts apart, `mtime` across 2^32 | ✅ |
 | `mtime` − `mtimecmp` at the tick | 2 in `wfi` (8 ticks); 1 to 3 running (4 ticks) |
 | S2 and the tick in the same clock | the external interrupt first, then the tick |
 | riscv-tests: lab 13's 51 (`rv32ui` + `rv32mi`), interrupt lines low | 51 of 51 PASS |

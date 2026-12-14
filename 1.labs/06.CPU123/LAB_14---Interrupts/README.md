@@ -121,7 +121,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.36.0, xPack riscv-none-elf-gcc 15
 | Check | Result |
 |---|---|
 | Verilator lint of `cpu123_lab14` | clean |
-| `tb_cpu123_lab14`, JanusHDL `--strict --xprop merge` and Verilator: 3990 instructions, 3 interrupts, each in the clock the reference says; the glitch: no press | PASS |
+| `tb_cpu123_lab14`, JanusHDL `--strict --xprop merge` and Verilator: 3990 instructions, 3 interrupts, each in the clock the reference says; the glitch: no press | ✅ |
 | latency, pin to pending / pending to interrupt | 10 / 1 (in WFI), 10 / 1 (in WFI), 10 / 0 (running) |
 | riscv-tests: lab 13's 51 (`rv32ui` + `rv32mi`), interrupt line low | 51 of 51 PASS |
 | mutation: the interrupt ignores `mstatus.MIE`; WFI never wakes | both caught by the bench |

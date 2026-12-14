@@ -115,8 +115,8 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.36.0, xPack riscv-none-elf-gcc 15
 
 | Check | Result |
 |---|---|
-| `tb_cpu123_lab16`, Verilator: 27,602 instructions, 83 switches (80 by the tick, 4 by yield); a task came back 84 times, all 31 registers and its PC as it left them | PASS |
-| the same, JanusHDL `--strict --xprop merge`: 26,981 instructions, 80 switches (78, 3), 81 returns (the presses fall at other random clocks) | PASS |
+| `tb_cpu123_lab16`, Verilator: 27,602 instructions, 83 switches (80 by the tick, 4 by yield); a task came back 84 times, all 31 registers and its PC as it left them | ✅ |
+| the same, JanusHDL `--strict --xprop merge`: 26,981 instructions, 80 switches (78, 3), 81 returns (the presses fall at other random clocks) | ✅ |
 | the register tests' own count | 0 errors in A and B |
 | mutation: `trap_entry` does not restore x31; a yield returns to the `ecall` | both caught by the bench |
 | Gowin, timing (lab 15's chip) | met: 54 MHz, Fmax 54.1 MHz |
