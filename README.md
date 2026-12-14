@@ -224,12 +224,13 @@ The benches, the three CPUs, the simulator flags and WaveCrux: [`5.sim`](5.sim/R
 
 eduBOS5 is proven, not only simulated: riscv-formal checks every instruction against the ISA on both pipelines, and a proof shows the 3-stage core's multicycle paths really have 2 clocks. How to run them, the results of every check (simulation, formal, lint, build), and a worked example to learn formal from: [`3.formal`](3.formal/README.md).
 
-## Lint, format, LEQ
+## Lint, CDC, Format, LEQ
 
 ```sh
 S=6.build/hw_build.lint
 bash $S/run-lint.sh                  # tags, verilator, yosys, reset, ram, iob, checkrtl, slang, verible
 VIEW=sim bash $S/run-lint.sh         # the simulation view: RVFI and SVA compiled in
+bash $S/run-lint.sh checkrtl         # CDC, RDC, reset and clock checks: the checkrtl Yosys plugin
 bash $S/run-format.sh --check        # Verible format; without --check it formats
 bash $S/run-leq.sh <gold 2.rtl> 2.rtl    # prove a cleanup keeps the logic
 bash 6.build/lintcrux_build/run-lintcrux.sh --fail-on-new-violations   # LintCrux

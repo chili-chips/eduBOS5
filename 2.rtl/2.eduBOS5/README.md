@@ -104,7 +104,7 @@ The rows for openPCIE runs give the versions measured there. This repository's o
 | SymbiYosys (`sby`) + ABC `bmc3` | v0.69 | riscv-formal: RV32I against the ISA, bounded | [`3.formal/run-riscv-formal.sh`](../../3.formal/run-riscv-formal.sh) |
 | Z3 | 5.3.1, pip `z3-solver` | replays a riscv-formal failure into a VCD | [`3.formal/run-riscv-formal.sh`](../../3.formal/run-riscv-formal.sh) |
 
-The scripts named `run-*.sh` are in [6.build/hw_build.lint](../../6.build/hw_build.lint) (lint, format, LEQ), [3.formal](../../3.formal) and [5.sim/1.core](../../5.sim/1.core). eduSOC builds and meets timing on the Tang Nano 20K; it is not yet tried on the board.
+The scripts named `run-*.sh` are in [6.build/hw_build.lint](../../6.build/hw_build.lint) (lint, CDC, format, LEQ), [3.formal](../../3.formal) and [5.sim/1.core](../../5.sim/1.core). eduSOC builds and meets timing on the Tang Nano 20K; it is not yet tried on the board.
 
 ## CPU options compared: the SOC only
 
