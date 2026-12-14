@@ -69,17 +69,23 @@ The core in depth (options, cycles per instruction, halt, RV32M, multicycle path
 
 ### File Structure
 
-| Path | What |
-|---|---|
-| [`0.doc/`](0.doc) | diagrams (`images/`, draw.io sources and PNGs) and logos (`artwork/`) |
-| [`1.labs/`](1.labs) | the labs: Gowin projects, constraints, RTL, self-checking benches, lab notes (.docx) |
-| [`2.rtl/`](2.rtl/README.md) | `2.eduBOS5` (the CPU), `3.eduSOC` (the SoC), `1.lib` (its peripherals and vendor wrappers) |
-| [`3.formal/`](3.formal/README.md) | multicycle proof (`run-mcp-formal.sh`) and riscv-formal (`run-riscv-formal.sh`) |
-| [`4.sw/`](4.sw/README.md) | the eduSOC firmware: start-up, linker script, drivers, `main.c`, examples, music (MIDI); built in `6.build` |
-| [`5.sim/`](5.sim/README.md) | `1.core`: the core benches; `2.soc-rtl`: the eduSOC bench; `4.soc-vproc`: VProc and the ISS as its CPU; `0.models`: its models, the screen and speaker monitors, wyvernSemi's VProc and ISS; `5.wavecrux`: the RVFI and RTC views, session generators, pictures; `make sanity`, `make regression` |
-| [`6.build/`](6.build/README.md) | eduSOC: CSR (PeakRDL), the firmware build (`sw_build`), Gowin bitstream; `hw_build.lint`: lint, format, LEQ; `lintcrux_build`: LintCrux |
-| [`7.test/`](7.test/README.md) | eduSOC on the board: the console, UART scripts |
-| `.github/workflows/` | CI: lint, Verible, LintCrux, sim, formal, the GitLab mirror |
+<table>
+<tr>
+<td width="33%">📚 <b><a href="0.doc"><code>0.doc</code></a></b><br><sub>diagrams (draw.io and PNG), logos</sub></td>
+<td width="33%">🧪 <b><a href="1.labs"><code>1.labs</code></a></b><br><sub>the labs: projects, RTL, benches, notes</sub></td>
+<td width="33%">🧠 <b><a href="2.rtl/README.md"><code>2.rtl</code></a></b><br><sub>the CPU, the SoC, its peripherals</sub></td>
+</tr>
+<tr>
+<td>✅ <b><a href="3.formal/README.md"><code>3.formal</code></a></b><br><sub>multicycle proof, riscv-formal</sub></td>
+<td>💾 <b><a href="4.sw/README.md"><code>4.sw</code></a></b><br><sub>firmware: drivers, examples, music</sub></td>
+<td>📈 <b><a href="5.sim/README.md"><code>5.sim</code></a></b><br><sub>benches, device models, VProc and ISS, WaveCrux</sub></td>
+</tr>
+<tr>
+<td>🔨 <b><a href="6.build/README.md"><code>6.build</code></a></b><br><sub>CSR, firmware, bitstream, lint, LintCrux</sub></td>
+<td>🔌 <b><a href="7.test/README.md"><code>7.test</code></a></b><br><sub>on the board: console, UART scripts</sub></td>
+<td>⚙️ <b><a href=".github/workflows"><code>.github</code></a></b><br><sub>CI: lint, sim, formal, GitLab mirror</sub></td>
+</tr>
+</table>
 
 ### eduSOC
 
