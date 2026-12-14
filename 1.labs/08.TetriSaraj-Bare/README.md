@@ -37,6 +37,8 @@ make load APP=tetris       # into a running eduSOC (HDMI or LCD bitstream), over
 | console | `w` `s`, arrows | `a` `d`, arrows | `r`, `x` | space | Enter, `p` |
 | buttons | S1 up, S2 down | (gravity) | S1 + S2 together | | any, out of play |
 
+<img src="0.doc/lab8-controls.png" alt="Three ways to play, the five actions in five colours: Move (blue), Toward the wall (orange), Rotate (purple), Drop (red), Start and pause (green). The DS2 gamepad: D-pad up and down move, left and right toward the wall, circle and cross rotate, square and triangle drop, START. The keyboard: W S and the up and down arrows move, A D and left and right toward the wall, R X rotate, space drops, Enter and P start and pause. The board: S1 up, S2 down, both together rotate, any starts" width="100%">
+
 A button acts when it is released, so two buttons give three actions. A held D-pad direction repeats after 200 ms. On the console, `0` makes the next game use the fixed seed: the same pieces every time, good for comparing scores (and for the bench); `m` turns the music off or on.
 
 Score: 1 for each piece, 40 for one column, 80 for two, 160 for three, 320 for four. Every 50 pieces the fall gets faster (0.75 s a step at first, 0.45 s at the most). Three lives: a piece that cannot enter costs one; then *GAME OVER* with the hearts left, and after the last one *THE END*.
