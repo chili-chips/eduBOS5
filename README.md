@@ -60,8 +60,8 @@ eduBOS5 is the CPU of these open-source projects:
 | Project | FPGA | eduBOS5 there |
 |---|---|---|
 | [openPCIE](https://github.com/chili-chips/openPCIE) | AMD Artix-7 | default CPU of the PCIE Root Complex SoC: 2-stage, 3-stage at x4 Gen2 |
-| [openCologne-PCIE](https://github.com/chili-chips/openCologne-PCIE) | Cologne Chip GateMate | SoC CPU; the 3-stage with its register file in block RAM (`RF_SYNC_READ`) |
 | [wireguard-fpga](https://github.com/chili-chips/wireguard-fpga) | AMD Artix-7 | default CPU of the WireGuard control plane, RV32IM |
+| [openCologne-PCIE](https://github.com/chili-chips/openCologne-PCIE) | Cologne Chip GateMate | SoC CPU; the 3-stage with its register file in block RAM (`RF_SYNC_READ`) |
 
 ### How is it made?!
 
