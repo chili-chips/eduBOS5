@@ -387,34 +387,35 @@ What eduBOS5 and its labs found in the tools, and asked for. Thanks to the maint
 <tr><td><sub>SimCrux</sub></td><td><sub><a href="https://github.com/Ferrite-Engineering/simcrux/issues/17">simcrux#17</a>, <a href="https://github.com/Ferrite-Engineering/simcrux/issues/19">#19</a></sub></td><td><sub>lost counterexamples; riscv-formal results</sub></td><td><sub>fixed</sub></td></tr>
 </table>
 
-### In the news and on LinkedIn
+### In the news
 
 - [Prvi bosanski RISC-V procesor](https://www.chili-chips.xyz/news/prvi-bosanski-risc-v-procesor/) (the first Bosnian RISC-V processor)
 
-Posts, newest first:
+LinkedIn posts, newest first:
 
-| Date | Topics |
-|---|---|
-| 2025-02-22 | [open source, FPGA](https://lnkd.in/p/gfA-PDVW) |
-| 2024-10-16 | [TetriSaraj, GateMate, open source](https://lnkd.in/p/gmPtFQf4) |
-| 2024-08-06 | [FPGA, RISC-V, eduBOS5](https://lnkd.in/p/gYxCatup) |
-| 2024-08-01 | [a student's post: RISC-V, FPGA, algorithms](https://lnkd.in/p/g_XGWTQ5) |
-| 2023-08-17 | [education, FPGA, SoC](https://lnkd.in/p/gBxTCCTF) |
-| 2023-08-05 | [FPGA, HLS, RTL](https://lnkd.in/p/g3Kwhz_F) |
-| 2023-06-19 | [FPGA, ASIC, open source](https://lnkd.in/p/ggidk2MG) |
-| 2023-06-05 | [education, FPGA, RISC-V](https://lnkd.in/p/gVuj64wF) |
-| 2023-06-03 | [FPGA, RISC-V, SoC](https://lnkd.in/p/gAiyZ8m2) |
-| 2023-05-31 | [FPGA, FOSS, Yosys](https://lnkd.in/p/gX-Pbq5B) |
-| 2023-04-19 | [education, FPGA, Tang Nano 9K](https://lnkd.in/p/gTjUXcsy) |
-| 2023-01-02 | [RISC-V, FPGA, ASIC](https://lnkd.in/p/gENgfg4w) |
-| 2022-12-30 | [education, Gowin, FPGA](https://lnkd.in/p/gc7tgarn) |
-| 2022-12-16 | [RISC-V, FPGA, Gowin](https://lnkd.in/p/g3sw5CUr) |
-| 2022-12-09 | [Gowin, education, FPGA](https://lnkd.in/p/g5iFcR5Z) |
-| 2022-10-11 | [FPGA, HDMI, video](https://lnkd.in/p/g-xvkvHP) |
-| 2022-09-02 | [FPGA, education, RISC-V](https://lnkd.in/p/g6AsyuDA) |
-| 2022-07-26 | [chip, FPGA, embedded](https://lnkd.in/p/g-sBBAZE) |
-| 2022-05-29 | [maker, FPGA, BiH](https://lnkd.in/p/gjfXcSUK) |
-| 2022-05-16 | [Sarajevo Maker Faire](https://lnkd.in/p/gMVGy3T3) |
+<table>
+<tr><th><sub>Date</sub></th><th><sub>Topics</sub></th></tr>
+<tr><td><sub>2025-02-22</sub></td><td><sub><a href="https://lnkd.in/p/gfA-PDVW">open source, FPGA</a></sub></td></tr>
+<tr><td><sub>2024-10-16</sub></td><td><sub><a href="https://lnkd.in/p/gmPtFQf4">TetriSaraj, GateMate, open source</a></sub></td></tr>
+<tr><td><sub>2024-08-06</sub></td><td><sub><a href="https://lnkd.in/p/gYxCatup">FPGA, RISC-V, eduBOS5</a></sub></td></tr>
+<tr><td><sub>2024-08-01</sub></td><td><sub><a href="https://lnkd.in/p/g_XGWTQ5">a student's post: RISC-V, FPGA, algorithms</a></sub></td></tr>
+<tr><td><sub>2023-08-17</sub></td><td><sub><a href="https://lnkd.in/p/gBxTCCTF">education, FPGA, SoC</a></sub></td></tr>
+<tr><td><sub>2023-08-05</sub></td><td><sub><a href="https://lnkd.in/p/g3Kwhz_F">FPGA, HLS, RTL</a></sub></td></tr>
+<tr><td><sub>2023-06-19</sub></td><td><sub><a href="https://lnkd.in/p/ggidk2MG">FPGA, ASIC, open source</a></sub></td></tr>
+<tr><td><sub>2023-06-05</sub></td><td><sub><a href="https://lnkd.in/p/gVuj64wF">education, FPGA, RISC-V</a></sub></td></tr>
+<tr><td><sub>2023-06-03</sub></td><td><sub><a href="https://lnkd.in/p/gAiyZ8m2">FPGA, RISC-V, SoC</a></sub></td></tr>
+<tr><td><sub>2023-05-31</sub></td><td><sub><a href="https://lnkd.in/p/gX-Pbq5B">FPGA, FOSS, Yosys</a></sub></td></tr>
+<tr><td><sub>2023-04-19</sub></td><td><sub><a href="https://lnkd.in/p/gTjUXcsy">education, FPGA, Tang Nano 9K</a></sub></td></tr>
+<tr><td><sub>2023-01-02</sub></td><td><sub><a href="https://lnkd.in/p/gENgfg4w">RISC-V, FPGA, ASIC</a></sub></td></tr>
+<tr><td><sub>2022-12-30</sub></td><td><sub><a href="https://lnkd.in/p/gc7tgarn">education, Gowin, FPGA</a></sub></td></tr>
+<tr><td><sub>2022-12-16</sub></td><td><sub><a href="https://lnkd.in/p/g3sw5CUr">RISC-V, FPGA, Gowin</a></sub></td></tr>
+<tr><td><sub>2022-12-09</sub></td><td><sub><a href="https://lnkd.in/p/g5iFcR5Z">Gowin, education, FPGA</a></sub></td></tr>
+<tr><td><sub>2022-10-11</sub></td><td><sub><a href="https://lnkd.in/p/g-xvkvHP">FPGA, HDMI, video</a></sub></td></tr>
+<tr><td><sub>2022-09-02</sub></td><td><sub><a href="https://lnkd.in/p/g6AsyuDA">FPGA, education, RISC-V</a></sub></td></tr>
+<tr><td><sub>2022-07-26</sub></td><td><sub><a href="https://lnkd.in/p/g-sBBAZE">chip, FPGA, embedded</a></sub></td></tr>
+<tr><td><sub>2022-05-29</sub></td><td><sub><a href="https://lnkd.in/p/gjfXcSUK">maker, FPGA, BiH</a></sub></td></tr>
+<tr><td><sub>2022-05-16</sub></td><td><sub><a href="https://lnkd.in/p/gMVGy3T3">Sarajevo Maker Faire</a></sub></td></tr>
+</table>
 
 ## Acknowledgments
 
