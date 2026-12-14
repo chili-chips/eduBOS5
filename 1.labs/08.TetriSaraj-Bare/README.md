@@ -31,6 +31,14 @@ make app APP=tetris        # -> sw_build/tetris/tetris.bin
 make load APP=tetris       # into a running eduSOC (HDMI or LCD bitstream), over the UART
 ```
 
+### Connect it
+
+<img src="0.doc/lab8-connect.png" alt="Connect it. The PC, with a terminal on the board's USB serial port at 115200 baud 8N1, by a USB-C cable to the Tang Nano 20K. The DS2 gamepad's cable into the socket of Sipeed's Joystick to DIP adapter, which plugs into the left header's last six pins at the HDMI end: 17 CLK, 20 CMD, 19 DAT, 18 ATT, 3V3, GND. LED2 to LED5 stay dark. Not the right header: eduSOC uses its pins 52 and 53 for the monitor's EDID" width="100%">
+
+1. **The keyboard:** the USB-C cable from the PC to the board. Open its serial port in a terminal, 115200 baud, 8N1 ([Console](../../6.build/README.md#console), as in [lab 7](../07.UART/README.md)). `make load` runs from WSL and needs that port: close the terminal for it, then open it again.
+2. **The DS2 gamepad:** on Sipeed's joystick adapter, from the Tang Nano 20K's [retro game kit](https://wiki.sipeed.com/hardware/en/tang/tang-nano-20k/example/unbox.html) (its photo shows the adapters on a breadboard). It goes on the left header's last six pins, at the HDMI end: 17 CLK, 20 CMD, 19 DAT, 18 ATT, 3V3, GND ([the pinout](../../0.doc/images/tang-nano-20k.pinout.png); the same pins as [NESTang](https://github.com/nand2mario/nestang/blob/master/src/boards/nano20k.cst)). LED2-LED5 share these pins, so they stay dark. Not the kit's second place, on the right header: eduSOC uses its pins 52 and 53 for the monitor's EDID.
+3. **The buttons:** S1 and S2 are on the board.
+
 | | Move | Toward the wall | Rotate | Drop | Start, pause |
 |---|---|---|---|---|---|
 | DS2 gamepad | D-pad (or left stick) up, down | D-pad left or right | CROSS, CIRCLE | SQUARE, TRIANGLE | START |
@@ -38,6 +46,8 @@ make load APP=tetris       # into a running eduSOC (HDMI or LCD bitstream), over
 | buttons | S1 up, S2 down | (gravity) | S1 + S2 together | | any, out of play |
 
 <img src="0.doc/lab8-controls.png" alt="Three ways to play, the five actions in five colours: Move (blue), Toward the wall (orange), Rotate (purple), Drop (red), Start and pause (green). The DS2 gamepad: D-pad up and down move, left and right toward the wall, circle and cross rotate, square and triangle drop, START. The keyboard: W S and the up and down arrows move, A D and left and right toward the wall, R X rotate, space drops, Enter and P start and pause. The board: S1 up, S2 down, both together rotate, any starts" width="100%">
+
+**All three work at once, in both bitstreams (HDMI and LCD): no build switch.** The game polls each one every pass; a gamepad left unplugged reads as no button pressed.
 
 A button acts when it is released, so two buttons give three actions. A held D-pad direction repeats after 200 ms. On the console, `0` makes the next game use the fixed seed: the same pieces every time, good for comparing scores (and for the bench); `m` turns the music off or on.
 
