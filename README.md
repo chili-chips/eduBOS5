@@ -34,7 +34,9 @@
 - **Options by parameter:** RV32M in a fixed clock count, Zicntr counters, register file in LUT RAM or block RAM, stores that wait for the bus, halt/halted for a debugger, x0 by RAM init (FPGA) or mux (ASIC).
 - **Checked against the ISA:** riscv-formal passes every instruction and the consistency checks, on both pipelines ([`3.formal`](3.formal/README.md)).
 - **eduSOC:** eduBOS5 with memories, CSR and peripherals, on the [Sipeed Tang Nano 20K](https://wiki.sipeed.com/hardware/en/tang/tang-nano-20k/nano-20k.html) (Gowin GW2AR-18) at 108 MHz. CPU, IMEM, DMEM, SDRAM, UART (console, program loader, bus master for a PC), LEDs and buttons, RTC, and the peripherals of the board: I2C (the monitor's EDID), SPI flash, microSD (SPI mode or the 4-bit SD bus), WS2812, I2S audio, DS2 gamepad, the BL616 link, and video on HDMI 1280x720p60 or the 5" 800x480 RGB LCD. Each has a driver and an example program; the [TetriSaraj game](1.labs/08.TetriSaraj-Bare/README.md) plays on it, bare metal. Simulated with device models, linted, built with Gowin EDA (both video outputs meet 108 MHz). Not yet tried on the board.
-- **[Labs](#labs):** 23 of them, from LED blinkers and HDMI games to a CPU built step by step, its peripherals, sound synthesis, sprites and the TetriSaraj game, on the Sipeed Tang Nano 9K and 20K, with Gowin EDA, JanusHDL and Verilator.
+
+> [!IMPORTANT]
+> **[23 hands-on labs](#labs)**, from LED blinkers and HDMI games to a CPU built step by step, its peripherals, sound synthesis, sprites and the TetriSaraj game. On the Sipeed Tang Nano 9K and 20K, with Gowin EDA, JanusHDL and Verilator.
 
 <table align="center"><tr>
 <td width="67%"><img width="100%" alt="The ray-chasing game on an HDMI monitor: rings in yellow, two cyan bars" src="0.doc/images/HDMI-teaser.jpg"><br><a href="5.sim/0.models/README.md"><img width="100%" alt="TetriSaraj in simulation, decoded at the HDMI pins: the whole 1650x750 raster, porches black, H sync blue, V sync magenta, markers X Y Z W at the measured timing" src="0.doc/images/TetriSaraj.sim-hdmi-raster.png"></a></td>
