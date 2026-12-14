@@ -12,18 +12,19 @@ In 1997 Mars Pathfinder kept resetting itself on Mars. The cause was a classic r
 
 ## From bare metal to an RTOS
 
-| | Bare metal (lab 8) | RTOS (this lab) |
-|---|---|---|
-| structure | one `for (;;)` loop does everything, in turn | tasks, each with one job and its own loop |
-| who decides what runs | your loop's order | the scheduler, by priority |
-| waiting | busy-wait: `delay_us()`, polling a flag | block: `vTaskDelay()`, wait on a notification; the CPU runs something else |
-| timing | "fast enough" if the loop is short | a period per task, its worst case you can analyse |
-| sharing data | global variables | notifications, queues; a mutex where data must be shared |
-| an event | checked when the loop gets there | wakes the task waiting for it |
-| memory | one stack | a stack per task: size each one |
-| new bugs | a long branch slows everything | race conditions, priority inversion, a stack too small, deadlock |
+<table>
+<tr><th></th><th>🔁 Bare metal (lab 8)</th><th>🗓️ RTOS (this lab)</th></tr>
+<tr><td>🧱 <b>Structure</b></td><td>one <code>for (;;)</code> loop does everything, in turn</td><td>tasks, each with one job and its own loop</td></tr>
+<tr><td>🎯 <b>Who decides what runs</b></td><td>your loop's order</td><td>the scheduler, by priority</td></tr>
+<tr><td>⏳ <b>Waiting</b></td><td>busy-wait: <code>delay_us()</code>, polling a flag</td><td>block: <code>vTaskDelay()</code>, a notification; the CPU runs something else</td></tr>
+<tr><td>⏱️ <b>Timing</b></td><td>"fast enough" if the loop is short</td><td>a period per task, its worst case you can analyse</td></tr>
+<tr><td>🤝 <b>Sharing data</b></td><td>global variables</td><td>notifications, queues; a mutex where data must be shared</td></tr>
+<tr><td>⚡ <b>An event</b></td><td>checked when the loop gets there</td><td>wakes the task waiting for it</td></tr>
+<tr><td>📚 <b>Memory</b></td><td>one stack</td><td>a stack per task: size each one</td></tr>
+<tr><td>🐞 <b>New bugs</b></td><td>a long branch slows everything</td><td>race conditions, priority inversion, a stack too small, deadlock</td></tr>
+</table>
 
-The mindset: stop asking "what does my loop do next?" and ask "who waits for what, and how soon must they answer?"
+> 💡 **The mindset:** stop asking "what does my loop do next?" and ask "who waits for what, and how soon must they answer?"
 
 ## How FreeRTOS runs on eduBOS5
 
@@ -66,65 +67,51 @@ freertos: stacks used, in words: blink 57, print 57 of 72; idle 33 of 48; interr
 freertos: pass
 ```
 
-## Memory
+## Minimal or full
 
-`freertos.c` and the minimal kernel, against eduSOC's 16 KB IMEM and 4 KB DMEM (the link map, bytes):
+The minimal kernel is what lab 9 runs; `RTOS_FULL=1` ([`FreeRTOSConfig.h`](../../4.sw/freertos/FreeRTOSConfig.h)) switches the rest on. Against eduSOC's 16 KB IMEM and 4 KB DMEM:
 
-| | IMEM | DMEM |
+| | Minimal (`freertos`) | Full (`freertos_full`) |
 |---|---|---|
-| the kernel: `tasks.c`, `list.c`, the port (with the trap handler's 256-byte alignment) | 4792 | 484 (the idle task's TCB and 192-byte stack in it) |
-| the demo: two tasks, the cost measurements, the console | 2157 | 780: 2 stacks of 72 words (288 bytes), 2 TCBs of 72 bytes |
-| start-up, `string.c`, `.data`'s first values | 159 | |
-| the interrupts' stack (main's) | | 1024 reserved ([`link.lds`](../../4.sw/link.lds)); 100 used |
-| **total** | **7108 of 16384** | **2288 of 4096** |
+| **Gives you** | tasks, delays, task notifications | + queues, mutexes, timers, a heap, a stack check |
+| **IMEM** | 7.1 KB | 14.3 KB |
+| **DMEM** | 2.3 KB | 3.6 KB |
+| **A task switch** | 501 clocks (4.6 us) | 607 clocks (5.6 us) |
+| **TetriSaraj fits** | ✅ | ❌ |
 
-**Static or heap?** Static. A heap (`heap_4.c`) costs 1080 bytes of IMEM, and its DMEM is a block sized by hand (`configTOTAL_HEAP_SIZE`) that holds the same stacks and TCBs plus 8 bytes each. Static arrays cost no code, the linker checks that they fit, and nothing can run out at run time.
-
-**Stacks.** Sized from the high-water mark the bench measures (`uxTaskGetStackHighWaterMark()`): each task uses 57 words of its 72, the idle task 33 of its 48 (`configMINIMAL_STACK_SIZE`). The 31-word context a switch pushes is in every stack. The margin, 15 words, is one more call level of the deepest function; the bench fails above 64 used. `configCHECK_FOR_STACK_OVERFLOW` is 0: in the bench the high-water mark finds a stack too small, at no cost on the chip. Method 1 (64 bytes) or 2 (112) are the first thing to switch on when a task misbehaves on the board.
+- **Static, no heap.** Stacks and task blocks are plain arrays: no code, the linker checks they fit, nothing runs out at run time.
+- **Stacks sized by measure.** The bench reads each stack's high-water mark (`uxTaskGetStackHighWaterMark()`) and fails if the margin gets thin.
 
 ## The costs
 
-Measured by the firmware with `cycles()` in the bench (Verilator), at 108 MHz:
+Measured with `cycles()` in the bench, at 108 MHz:
 
-| Event | Clocks | Time | Share of the CPU |
-|---|---|---|---|
-| the tick, no task changes | 602 | 5.6 us | 0.56% at 1 kHz (`configTICK_RATE_HZ` 1000), 0.056% at 100 Hz |
-| a switch by `taskYIELD()` (`ecall`) | 501 | 4.6 us | per switch |
-| a switch by the tick (time slicing) | 759 | 7.0 us | 0.70% at 1 kHz with two busy tasks of one priority, 0.070% at 100 Hz |
+| Event | Clocks | Share of the CPU |
+|---|---|---|
+| the tick, no switch | 602 | 0.56% at 1 kHz |
+| a switch by `taskYIELD()` | 501 | per switch |
+| a switch by the tick | 759 | 0.70% at 1 kHz, two busy tasks |
 
-How to read it: the time an event takes × how many come a second = the share of the CPU. The tick at 1 kHz: 602 × 1000 / 108 000 000 = 0.56%.
+The rule: clocks × events a second ÷ 108 000 000. A 100 Hz tick cuts each share by 10.
 
 ## The options
 
-The minimal kernel leaves out what the programs do not need. Each option, switched on in [`FreeRTOSConfig.h`](../../4.sw/freertos/FreeRTOSConfig.h), costs:
+| Option | Gives you | IMEM | CPU |
+|---|---|---|---|
+| queues | data between tasks and interrupts | +2.5 KB | ~500 clocks a send |
+| mutexes | safe sharing, priority inheritance | +0.9 KB | ~700 clocks take + give |
+| software timers | a call later, or every N ticks | +4.4 KB | ~1900 clocks a callback |
+| a heap (`heap_1`, `heap_4`) | create tasks and queues at run time | +0.4, +1.1 KB | ~150, ~560 clocks a `malloc` |
+| stack check (method 1, 2) | an overflow caught at a switch | +64, +112 B | +15, +106 clocks a switch |
+| no `configASSERT` | the kernel's checks out | −296 B | a few clocks a call |
 
-| Option | What it gives you | IMEM | DMEM | CPU time, at 108 MHz |
-|---|---|---|---|---|
-| queues (`queue.c`) | copy data from task to task, or from an interrupt; a task waits on an empty queue | +2516 | +96 a queue of 4 words | send 496, receive 386 clocks; a send that wakes a waiting task, to it running: 1570. 1000 messages/s: 0.8% |
-| mutexes, priority inheritance (`configUSE_MUTEXES`) | share data safely; the holder of a mutex runs at its waiter's priority (the Pathfinder fix) | +936 over queues | +80 a mutex | take and give, nobody waiting: 695 clocks |
-| software timers (`timers.c` + queues, a timer task) | call a function later or every N ticks, without a task of your own | +4415 (with queues) | +648: the timer task's 384-byte stack, its TCB, its queue | from the tick to the callback: 1875 clocks (the tick's 602 included). 100 callbacks/s: 0.17% |
-| event groups (`event_groups.c`) | a task waits for several events at once, as bits | +1116 | +24 a group | about a queue's send (est., from its code) |
-| stream and message buffers (`stream_buffer.c`) | bytes or messages from one task, or an interrupt, to one other | +2780 | +73 a 32-byte buffer | about a queue's send and receive, plus a copy (est.) |
-| a heap: `heap_1` | `malloc` only, never `free`: create everything at the start | +400 | the heap, sized by hand (`configTOTAL_HEAP_SIZE`) | about 150 clocks a `malloc` (est.: some 40 instructions × 3-4 clocks) |
-| `heap_2` | `free` too, blocks not merged: fragments | +740 | the heap | between `heap_1` and `heap_4` (est.) |
-| `heap_4` | `free` merges neighbours: the usual choice | +1080 | the heap | `malloc` 563, `free` 505 clocks (32 bytes) |
-| stack overflow check, method 1 | a stack pointer past its stack's end, seen at each switch | +64 | 0 | about 15 clocks a switch (est.: 4 instructions) |
-| method 2 | also the last 16 bytes of the stack still the fill pattern | +112 | 0 | +106 clocks a switch (a yield: 607, not 501; mutexes on too) |
-| trace facility | task numbers for a debugger or tracer | +4 | +12 a TCB | none |
-| run-time statistics | each task's CPU time, from `cycles()` | +64 | +8 a TCB | about 30 clocks a switch (est.: 8 instructions) |
-| tickless idle | no ticks while every task waits: power | the RISC-V port has none: you write `portSUPPRESS_TICKS_AND_SLEEP` (about 300 bytes, est.) | 0 | saves the tick's 0.56% (1 kHz) while idle |
-| the FPU context | saves the float registers at a switch | not on eduBOS5: RV32IM, no F | | |
-| cooperative (`configUSE_PREEMPTION` 0) | a task runs until it yields or waits: no races from preemption, but one long task holds up all | −204 | 0 | no switch at the tick; a task late to yield delays every other |
-| no time slicing (`configUSE_TIME_SLICING` 0) | tasks of one priority switch only when one waits | −36 | 0 | no tick switch (759) between them |
-| no `configASSERT` | the kernel's checks out | −296 | 0 | a few clocks a call |
-| `configUSE_PORT_OPTIMISED_TASK_SELECTION` 1 | the next task by "count leading zeros" | +488: libgcc's table, eduBOS5 has no `clz` | 0 | faster only with many priorities |
-| `configTICK_RATE_HZ` 100 (not 1000) | a 10 ms tick | 0 | 0 | the tick 0.056% of the CPU, not 0.56%; delays in steps of 10 ms |
-
-Sizes: scratch builds of `freertos.c`, each with one option on and a few calls that use it, against `freertos.c` (7089 bytes of code and constants, 1264 of data, without the trap handler's alignment). Clocks: measured by [`freertos_full.c`](../../4.sw/examples/freertos_full.c) in the bench (queues, mutexes, timers, `heap_4` and the stack check 2 on together: 14332 bytes of IMEM, 2612 of DMEM and the 1 KB stack), the smallest of 4 to 8 runs; "est." from the instructions in the disassembly × 3 to 4 clocks each (eduSOC's 3-stage eduBOS5). The share of the CPU: the clocks of one event × events a second / 108 000 000.
+Sizes: `freertos.c` built with one option on. Clocks: measured by [`freertos_full.c`](../../4.sw/examples/freertos_full.c), the rest estimated from the disassembly.
 
 ## TetriSaraj as tasks
 
 [`tetris_rtos.c`](../../4.sw/examples/tetris_rtos.c) runs lab 8's game, the same code ([`tetris_game.h`](../../4.sw/examples/tetris_game.h), shared with lab 8's [`tetris.c`](../../4.sw/examples/tetris.c)), as three tasks instead of the superloop:
+
+<img src="../../0.doc/images/tetris_rtos.tasks.png" alt="The three tasks of tetris_rtos: game, input and sound, the hardware that wakes them and the outputs they drive" width="100%">
 
 | Task | Priority | Job | Wakes on |
 |---|---|---|---|
@@ -209,8 +196,12 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.36.0 and 0.37.0, 2026-12-14. The 
 
 ## Go further
 
-- [Priority inversion](https://en.wikipedia.org/wiki/Priority_inversion) and the [Mars Pathfinder](https://en.wikipedia.org/wiki/Mars_Pathfinder) story.
-- [Real-time operating system](https://en.wikipedia.org/wiki/Real-time_operating_system).
+For the in-depth, in a light and hands-on style:
+
+- [Mastering the FreeRTOS Real Time Kernel](https://www.freertos.org/Documentation/02-Kernel/07-Books-and-manual/01-RTOS_book): the official hands-on guide, free; tasks, queues, interrupts, with small examples.
+- [Introduction to RTOS](https://www.youtube.com/playlist?list=PLEBQazB0HUyQ4hAPU1cJED6t3DU0h34bz): Digi-Key's short videos, each with an exercise; FreeRTOS on an ESP32.
+- [What really happened on Mars](https://www.cs.cornell.edu/courses/cs614/1999sp/papers/pathfinder.html): priority inversion on Pathfinder, and how a mutex fixed it.
+- [Measuring stack usage the hard way](https://interrupt.memfault.com/blog/measuring-stack-usage): Memfault's blog on high-water marks, the bench's method.
 
 ## References
 
