@@ -39,7 +39,7 @@ Every push and Pull Request runs ([`.github/workflows`](.github/workflows)):
 | `lint` | `run-lint.sh`: tags, Verilator, Yosys, reset, RAM, IOB, checkrtl (clock and reset crossings, clocks against the SDC; its model tests first), slang; each eduBOS5 configuration, `eduSOC_top` and the lab tops; first its own self-tests (`tests/run-tests.sh`) |
 | `Verible` | `run-format.sh --check` and Verible lint |
 | `LintCrux` | LintCrux on eduBOS5 and each lab top; a new finding fails the job and goes to code scanning |
-| `sim` | the benches `power-up`, `muldiv`, `halt`, `soc`, and the lab benches: GPIO labs 0 to 3, HDMI, fake frame buffer, wall clock, debug (fCAPZ), UART, SPI, CPU123 labs 1 to 16, TetriSaraj |
+| `sim` | the benches `power-up`, `muldiv`, `halt`, `soc`, and the lab benches: GPIO labs 0 to 3, HDMI, fake frame buffer, wall clock, debug (fCAPZ), UART, SPI, I2C, CPU123 labs 1 to 16, TetriSaraj |
 | `formal` | the 3-stage multicycle proof (the 2-stage must fail it), riscv-formal per configuration |
 | `Mirror to GitLab` | a one-way copy of `main` to GitLab; `Import GitLab merge requests` turns GitLab merge requests into Pull Requests (daily) and starts the checks above on them |
 

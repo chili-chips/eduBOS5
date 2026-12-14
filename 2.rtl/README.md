@@ -23,7 +23,7 @@ The lint, format and LEQ scripts are in [`6.build/hw_build.lint`](../6.build/hw_
 | `gpio` | LED0, LED1; buttons S1, S2, synchronized and debounced on their own tick |
 | `rtc` | seconds and nanoseconds |
 | `soc_sdram` | the 8 MB SDRAM in the package, 54 MHz |
-| `i2c_master` | I2C on the HDMI DDC lines (EDID), 100 or 400 kHz by parameter (`I2C_KHZ`; 400 runs at 380 kHz, so SCL low meets 1.3 us), start, stop and bus free times to the spec; Alex Forencich's core and our CSR glue in one file (MIT) |
+| `i2c_master` | I2C on the HDMI DDC lines (EDID), 100 or 400 kHz by parameter (`I2C_KHZ`), timing from the spec ([`i2c_pkg`](1.lib/i2c/i2c_pkg.sv)), clock stretching; [`i2c_engine`](1.lib/i2c/i2c_engine.sv) (START, a byte, ACK, STOP; also [lab 11](../1.labs/11.I2C_master/README.md)) behind the CSR |
 | `spi_master` | generic SPI master, a byte each way; CPOL, CPHA, LSB first by parameter. Two of them: the SPI flash (mode 0, MSPI pins as user I/O), the DS2 gamepad (mode 3, LSB first, pins 17-20) |
 | `sd_card` | microSD: SPI mode (`SD_BUS = 0`, default) or the native SD bus (`SD_BUS = 1`): CMD with CRC7, 1 or 4 data lines with CRC16, a 512-byte block buffer; read only |
 | `ws2812` | the RGB LED (pin 79): a colour FIFO, 0.35/0.8 us bits, the 300 us latch |
