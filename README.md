@@ -232,16 +232,16 @@ The benches, the three CPUs, the simulator flags and WaveCrux: [`5.sim`](5.sim/R
 
 eduBOS5 is proven, not only simulated: riscv-formal checks every instruction against the ISA on both pipelines, and a proof shows the 3-stage core's multicycle paths really have 2 clocks. How to run them, the results of every check (simulation, formal, lint, build), and a worked example to learn formal from: [`3.formal`](3.formal/README.md).
 
-## Lint, CDC, Format, LEQ
+## Format, Lint, CDC, LEQ
 
 ```sh
 S=6.build/hw_build.lint
+bash $S/run-format.sh --check        # Verible format; without --check it formats
 bash $S/run-lint.sh                  # tags, verilator, yosys, reset, ram, iob, checkrtl, slang, verible
 VIEW=sim bash $S/run-lint.sh         # the simulation view: RVFI and SVA compiled in
-bash $S/run-lint.sh checkrtl         # CDC, RDC, reset and clock checks: the checkrtl Yosys plugin
-bash $S/run-format.sh --check        # Verible format; without --check it formats
-bash $S/run-leq.sh <gold 2.rtl> 2.rtl    # prove a cleanup keeps the logic
 bash $S/run-lintcrux.sh --fail-on-new-violations   # LintCrux
+bash $S/run-lint.sh checkrtl         # CDC, RDC, reset and clock checks: the checkrtl Yosys plugin
+bash $S/run-leq.sh <gold 2.rtl> 2.rtl    # prove a cleanup keeps the logic
 ```
 
 Lint runs every top in `LINT_TOPS` ([`sources.sh`](6.build/hw_build.lint/sources.sh)): eduBOS5 in each configuration (2-stage, 3-stage, block-RAM register file, RV32M with each multiplier, counters, waiting stores, ASIC x0) and `eduSOC_top` (as built; with the RGB LCD, the SD bus and I2C at 400 kHz; with on-chip debug, `FCAPZ=1`), whose pins the `iob` phase checks, as for every lab top (`1.labs`). The `ram` phase checks the memory mapping of AMD 7-series, Gowin GW2A and GateMate (eduSOC: Gowin). The `checkrtl` phase checks clock and reset domain crossings, reset synchronizers and registers that can stay X, and each top against its Gowin timing constraints, with plain-RTL [models](6.build/hw_build.lint/checkrtl_models/README.md) of the Gowin primitives that pass a clock on. LEQ runs the eduBOS5 configurations. LintCrux lints eduBOS5 and each lab top, a project each, the labs also against their pin constraints (`.cst`). Waivers, each with its reason: [`run-lint-waivers.txt`](6.build/hw_build.lint/run-lint-waivers.txt). Format only through `run-format.sh`.
