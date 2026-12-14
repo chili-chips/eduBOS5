@@ -169,8 +169,11 @@ bench() {
            "${JCOSIM[@]}" "${src[@]}")
     else
       # --timescale-override: as above
+      # -O3 -march=native: runs 1.3x faster for ~6 s more build; --threads ran
+      # slower (one clock, --timing), so the model stays single-threaded
       echo "== Verilator build $name: $params (log: $W/$name.build.log)"
       verilator --cc --exe --build -j 4 --prefix Vtb --timing --timescale 1ns/10ps -Wno-fatal \
+        -MAKEFLAGS OPT_FAST=-O3 -CFLAGS -march=native \
         -Wno-lint -Wno-style -Wno-MULTIDRIVEN --timescale-override 1ns/10ps -I6.build/sw_build \
         -I2.rtl/1.lib/fpgacapZero --top-module tb_soc \
         -Mdir "$W/$name" -GTIMEOUT_US=$TIMEOUT_US $params "${png[@]}" "${WAV_ARGS[@]}" \
