@@ -88,7 +88,7 @@ Behavioural models at the pins. The bench reads their counters and queues by hie
 | [`ds2_model.sv`](ds2_model.sv) | a DS2 (PlayStation 2) gamepad: digital, analog, config mode | `clk att_n cmd dat` | `buttons` (active low), `rx ry lx ly`, `polls` |
 | [`bl616_hspi_model.sv`](bl616_hspi_model.sv) | the BL616's end of eduSOC's HSPI link: an SPI master | `sclk csn dir dat`; `HALF` | tasks `write(bytes)`, `read(n, bytes)` |
 | [`gw_jtag.sv`](gw_jtag.sv) | Gowin `GW_JTAG`: the JTAG TAP with user registers ER1, ER2 | Gowin's ports; `IDCODE` | the bench drives `tck_pad_i tms_pad_i tdi_pad_i`, reads `tdo_pad_o` |
-| [`gowin_prims.sv`](gowin_prims.sv) | Gowin `rPLL IOBUF OBUF CLKDIV ODDR OSER10 ELVDS_OBUF`: what eduSOC uses | Gowin's | (clocks, serial video) |
+| [`gowin_prims.sv`](gowin_prims.sv) | Gowin `rPLL IOBUF OBUF CLKDIV ODDR OSER10 TLVDS_OBUF`: what eduSOC uses | Gowin's | (clocks, serial video) |
 
 `en`: the model ignores the pins until the design's reset has reached them. Every file's header says more.
 

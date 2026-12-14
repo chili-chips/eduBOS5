@@ -203,14 +203,6 @@ The tools setup and the first blinkers (labs 0 to 2) are now part of [0. GPIO-LE
 
 Each lab: `README.md`, `0.doc` (the drawings and pictures; the old `.docx` notes, not kept up to date), `1.gowin` (Gowin EDA project, constraints, RTL, `run-gowin.tcl` for a batch build), `2.sim` (a self-checking bench: `run-sim.sh` prints PASS or FAIL; `WAVES=1` writes an FST and a WaveCrux session). Labs 1 to 9 and 13 to 16 build for the Tang Nano 20K, and the benches of labs 1 to 16 pass in CI; the board test is still to come. Labs 10 to 12 have no board build: lab 10's `2.sw` holds the riscv-tests, and `3.sim/run-sim.sh` builds and runs them on lab 9's CPU; lab 11 runs them on the ISS too (`2.iss`, `3.sim`); lab 12 has only C (`2.sw`) and a bench. Lab 16 is a program for lab 15's chip.
 
-#### On the soundmap: TinyML for the pure and HW-accelerated CPU
-
-[Lab 22](1.labs/22.soundmind/README.md), planned: how the tools hand over, one to the next, from the PC to eduSOC.
-
-<div align="center">
-  <img alt="On the soundmap: TinyML for the pure and HW-accelerated CPU. Lab 22, planned: small networks compose new sevdalinkas and voice them with a real instrument's timbre. On the PC, once: 1, the song library, sevdalinkas as MIDI files read with mido in Python; 2, training, Keras on TensorFlow, in float; 3, 8-bit integers, with a NumPy model as the reference, bit for bit; 4, weights in C, our own arrays, with emlearn and TinyMaix to compare. On eduSOC, live: 5, software, int8 C on eduBOS5 built with xPack GCC; 6, hardware, the inner loop as a MAC array, registers by PeakRDL or a custom-0 instruction; 7, checked, in JanusHDL and Verilator, lint, LEQ, formal; 8, built and played, Gowin EDA or Yosys, nextpnr and Apicula, new tunes on the synths of labs 8, 15 to 17 and 19. Measured at every step: clocks in software, then in hardware" width="100%" src="0.doc/images/soundmind.teaser.png">
-</div>
-
 ## Simulation
 
 Every bench runs on JanusHDL, the primary simulator (4-state, X propagation), and on Verilator, the backup; Icarus is there for learning. The eduSOC bench runs the whole SoC with its firmware against device models of the board, and turns its HDMI and speaker pins into PNG and `.wav` files. Its CPU socket takes eduBOS5's RTL, the rv32 ISS, or the firmware compiled for the PC through VProc.
@@ -227,6 +219,14 @@ make regression     # before a push; a few hours
 ```
 
 The benches, the three CPUs, the simulator flags and WaveCrux: [`5.sim`](5.sim/README.md).
+
+## On the soundmap: TinyML for the pure and HW-accelerated CPU
+
+[Lab 22](1.labs/22.soundmind/README.md), planned: how the tools hand over, one to the next, from the PC to eduSOC.
+
+<div align="center">
+  <img alt="On the soundmap: TinyML for the pure and HW-accelerated CPU. Lab 22, planned: small networks compose new sevdalinkas and voice them with a real instrument's timbre. On the PC, once: 1, the song library, sevdalinkas as MIDI files read with mido in Python; 2, training, Keras on TensorFlow, in float; 3, 8-bit integers, with a NumPy model as the reference, bit for bit; 4, weights in C, our own arrays, with emlearn and TinyMaix to compare. On eduSOC, live: 5, software, int8 C on eduBOS5 built with xPack GCC; 6, hardware, the inner loop as a MAC array, registers by PeakRDL or a custom-0 instruction; 7, checked, in JanusHDL and Verilator, lint, LEQ, formal; 8, built and played, Gowin EDA or Yosys, nextpnr and Apicula, new tunes on the synths of labs 8, 15 to 17 and 19. Measured at every step: clocks in software, then in hardware" width="100%" src="0.doc/images/soundmind.teaser.png">
+</div>
 
 ## Formal
 

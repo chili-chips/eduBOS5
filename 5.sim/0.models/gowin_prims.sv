@@ -14,7 +14,7 @@
 //   ODDR   Q0 is D0 while CLK is high, D1 while it is low
 //   OSER10 the 10 bits taken at PCLK go out on Q, D0 first, one at each
 //          edge of FCLK (5 x PCLK)
-//   ELVDS_OBUF  O = I, OB = ~I
+//   TLVDS_OBUF  O = I, OB = ~I
 //==========================================================================
 
 module rPLL #(
@@ -182,14 +182,14 @@ module OSER10 #(
   end
 endmodule : OSER10
 
-module ELVDS_OBUF (
+module TLVDS_OBUF (
     output logic O,
     output logic OB,
     input  logic I
 );
   assign O  = I;
   assign OB = ~I;
-endmodule : ELVDS_OBUF
+endmodule : TLVDS_OBUF
 
 // -----------------------------------------------------------------------------
 // Project:     eduSOC
