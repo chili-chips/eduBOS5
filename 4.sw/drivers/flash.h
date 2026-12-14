@@ -7,7 +7,7 @@
 // (csr.spi). The FPGA loads its bitstream from the start of this flash, so
 // erase and program refuse any address below FLASH_USER_START.
 //
-// FLASH_USER_START: above the eduSOC bitstream. hw_build/impl/pnr/eduSOC.bin
+// FLASH_USER_START: above the eduSOC bitstream. 6.build/top_build.GowinEDA/hw_build/impl/pnr/eduSOC.bin
 // is 907418 bytes (0x0DD89A; Gowin EDA 1.9.12.04, HDMI or LCD: eduSOC does
 // not compress, 6.build/README.md), so 1 MB leaves room for a bigger design.
 //==========================================================================

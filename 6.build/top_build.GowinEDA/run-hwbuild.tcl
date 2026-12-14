@@ -7,7 +7,7 @@
 # SUG100: Tcl commands). Run in 6.build:
 #
 #   make hw_all               (writes hw_build/filelist.f, then runs gw_sh)
-#   gw_sh run-hwbuild.tcl     (after make filelist)
+#   gw_sh run-hwbuild.tcl     (in this folder, after make filelist)
 #
 # Sources: hw_build/filelist.f, the RTL files of eduSOC_top in compile order,
 # from sources.sh (the same list as the lint and the bench). The firmware
@@ -20,15 +20,16 @@
 # timing report: hw_build/impl/pnr/eduSOC_tr_content.html.
 #==========================================================================
 
-set BLD [file normalize [pwd]]
+set GW  [file normalize [pwd]]   ;# top_build.GowinEDA: the project hw_build/ goes here
+set BLD [file dirname $GW]       ;# 6.build: the file list's paths, sw_build
 
-set fl [file join $BLD hw_build filelist.f]
+set fl [file join $GW hw_build filelist.f]
 if {![file exists $fl]} {
    puts "run-hwbuild.tcl: no $fl; run 'make filelist' first"
    exit 1
 }
 
-create_project -name hw_build -dir $BLD -pn GW2AR-LV18QN88C8/I7 -device_version C -force
+create_project -name hw_build -dir $GW -pn GW2AR-LV18QN88C8/I7 -device_version C -force
 
 set fh [open $fl r]
 foreach f [split [read $fh] "\n"] {
@@ -39,8 +40,8 @@ foreach f [split [read $fh] "\n"] {
 close $fh
 # the pins and the timing, each with the video output's (make filelist
 # VIDEO_OUT=HDMI or LCD): one file each, as Gowin takes one .cst
-add_file [file join $BLD hw_build eduSOC.cst]
-add_file [file join $BLD hw_build eduSOC.sdc]
+add_file [file join $GW hw_build eduSOC.cst]
+add_file [file join $GW hw_build eduSOC.sdc]
 
 #--- synthesis
 set_option -top_module            eduSOC_top
@@ -76,8 +77,8 @@ set_option -bit_incl_bsram_init   1
 run all
 
 # the multicycle paths matched what they are meant for, and timing passes
-source [file join $BLD check-timing.tcl]
-set rpt [file join $BLD hw_build impl pnr eduSOC_tr_content.html]
+source [file join $GW check-timing.tcl]
+set rpt [file join $GW hw_build impl pnr eduSOC_tr_content.html]
 check_mcp   $rpt
 check_slack $rpt
 

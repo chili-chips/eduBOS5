@@ -9,7 +9,7 @@
 
 // The black boxes, linted as third party; with them the generated code a lab
 // project copies there (Gowin's IP, the PeakRDL CSR package)
-lint_off -file "*/lintcrux_build/generated/*"
+lint_off -file "*/hw_build.lint/generated/*"
 
 // The CSR structs are packed: each block takes the whole from_csr and reads
 // only its own fields (the RTC in the wall clock lab)

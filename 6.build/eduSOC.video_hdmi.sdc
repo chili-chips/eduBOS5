@@ -4,7 +4,7 @@
 
 //==========================================================================
 // eduSOC video clocks, HDMI (make filelist appends it to eduSOC.sdc, in
-// hw_build/eduSOC.sdc): the video PLL's 371.25 MHz serial clock (27 MHz x
+// top_build.GowinEDA/hw_build/eduSOC.sdc): the video PLL's 371.25 MHz serial clock (27 MHz x
 // 55 / 4) and the pixel clock, a fifth of it (CLKDIV). They meet clk_108
 // only in video.sv's CDC points (dual-clock RAMs, synchronizers):
 // asynchronous groups. The names are Gowin's: video.sv's generate block

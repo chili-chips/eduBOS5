@@ -4,7 +4,7 @@
 
 //==========================================================================
 // eduSOC video clock, the RGB LCD (make filelist VIDEO_OUT=LCD appends it
-// to eduSOC.sdc, in hw_build/eduSOC.sdc): the video PLL's 33.75 MHz pixel
+// to eduSOC.sdc, in top_build.GowinEDA/hw_build/eduSOC.sdc): the video PLL's 33.75 MHz pixel
 // clock (27 MHz x 5 / 4). It meets clk_108 only in video.sv's CDC points
 // (dual-clock RAMs, synchronizers): asynchronous groups. The names are
 // Gowin's: video.sv's generate block g_lcd, fpga_lcd_pll's rPLL u_pll.

@@ -115,7 +115,7 @@ run lint.chip   bash $R/6.build/hw_build.lint/run-lint.sh
 run lint.sim    env VIEW=sim bash $R/6.build/hw_build.lint/run-lint.sh
 run format      bash $R/6.build/hw_build.lint/run-format.sh --check
 if command -v lintcrux > /dev/null; then
-  run lintcrux  bash $R/6.build/lintcrux_build/run-lintcrux.sh --fail-on-new-violations
+  run lintcrux  bash $R/6.build/hw_build.lint/run-lintcrux.sh --fail-on-new-violations
 else
   echo "lintcrux: skipped (not on PATH)"
 fi

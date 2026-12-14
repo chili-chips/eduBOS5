@@ -6,7 +6,7 @@
 // eduSOC video on the 5" RGB LCD (VIDEO_OUT = VIDEO_LCD, make hw_all
 // VIDEO_OUT=LCD): pins 33-40 single ended, the LCD's R5-R7 and G2-G6
 // (video.sv). make filelist appends it to eduSOC.cst, in
-// hw_build/eduSOC.cst.
+// top_build.GowinEDA/hw_build/eduSOC.cst.
 //==========================================================================
 
 IO_LOC  "vid_p[0]" 33;  // G6

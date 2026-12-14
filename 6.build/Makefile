@@ -16,15 +16,15 @@
 #                  firmware build checks that it is up to date
 #   make font      sw_build/font.INIT.vh, the video glyphs (FONT: the
 #                  console font Lat15-VGA16, from console-setup)
-#   make filelist  hw_build/filelist.f: the RTL of eduSOC_top for Gowin, from
+#   make filelist  $(GW)/hw_build/filelist.f: the RTL of eduSOC_top for Gowin, from
 #                  hw_build.lint/sources.sh (the list of the lint and the bench);
-#                  hw_build/eduSOC.cst, eduSOC.sdc: eduSOC.cst and .sdc
+#                  $(GW)/hw_build/eduSOC.cst, eduSOC.sdc: eduSOC.cst and .sdc
 #                  with the pins and clocks of VIDEO_OUT (HDMI, the default,
 #                  or LCD), one file each (Gowin takes one .cst a project, and
 #                  reads several .sdc in an order of its own). FCAPZ=1: with
 #                  on-chip debug, fCAPZ's files and eduSOC.fcapz.sdc (the
 #                  JTAG clock) too
-#   make hw_all    the bitstream, Gowin EDA in batch mode (run-hwbuild.tcl);
+#   make hw_all    the bitstream, Gowin EDA in batch mode ($(GW)/run-hwbuild.tcl);
 #                  GW_SH: its gw_sh (gw_sh.exe on Windows). VIDEO_OUT=LCD:
 #                  the RGB LCD instead of HDMI. FCAPZ=1: with fCAPZ, the logic
 #                  analyzer and virtual I/O on JTAG (eduSOC.fcapz.prob)
@@ -38,6 +38,7 @@ SHELL     := /bin/bash
 CROSS     ?= riscv-none-elf-
 PYTHON    ?= python3
 GW_SH     ?= gw_sh
+GW        := top_build.GowinEDA# the Gowin EDA flow: run-hwbuild.tcl, and its project hw_build/
 PORT      ?= /dev/ttyUSB1
 APP       ?= main
 VIDEO_OUT ?= HDMI
@@ -120,44 +121,44 @@ font:
 	$(PYTHON) font.INIT.py $(FONT) $(SW_BLD)/font.INIT.vh
 
 # VIDEO_OUT=LCD: soc_pkg.sv's VIDEO_OUT_BUILD becomes VIDEO_LCD, FCAPZ=1:
-# FCAPZ_BUILD becomes 1'b1, in a copy in hw_build/ that the file list names
+# FCAPZ_BUILD becomes 1'b1, in a copy in $(GW)/hw_build/ that the file list names
 # instead. FCAPZ=1 lists fCAPZ's files too (edusoc_fcapz in sources.sh)
 filelist:
 	@[ "$(VIDEO_OUT)" = HDMI ] || [ "$(VIDEO_OUT)" = LCD ] || \
 	  { echo "make filelist: VIDEO_OUT=HDMI or LCD"; exit 1; }
 	@[ "$(FCAPZ)" = 0 ] || [ "$(FCAPZ)" = 1 ] || \
 	  { echo "make filelist: FCAPZ=0 or 1"; exit 1; }
-	@mkdir -p hw_build
+	@mkdir -p $(GW)/hw_build
 	cd .. && . 6.build/hw_build.lint/sources.sh && \
 	  for f in $$(top_rtl 2.rtl $(if $(filter 1,$(FCAPZ)),edusoc_fcapz,eduSOC_top)); do \
-	    echo "../$$f"; done > 6.build/hw_build/filelist.f
+	    echo "../$$f"; done > 6.build/$(GW)/hw_build/filelist.f
 	if [ "$(VIDEO_OUT)" = LCD ] || [ "$(FCAPZ)" = 1 ]; then \
-	  cp $(SOC_PKG) hw_build/soc_pkg.sv; \
+	  cp $(SOC_PKG) $(GW)/hw_build/soc_pkg.sv; \
 	  if [ "$(VIDEO_OUT)" = LCD ]; then \
-	    sed -i 's/VIDEO_OUT_BUILD = VIDEO_HDMI;/VIDEO_OUT_BUILD = VIDEO_LCD;/' hw_build/soc_pkg.sv; \
-	    grep -q 'VIDEO_OUT_BUILD = VIDEO_LCD;' hw_build/soc_pkg.sv; \
+	    sed -i 's/VIDEO_OUT_BUILD = VIDEO_HDMI;/VIDEO_OUT_BUILD = VIDEO_LCD;/' $(GW)/hw_build/soc_pkg.sv; \
+	    grep -q 'VIDEO_OUT_BUILD = VIDEO_LCD;' $(GW)/hw_build/soc_pkg.sv; \
 	  fi; \
 	  if [ "$(FCAPZ)" = 1 ]; then \
-	    sed -i "s/FCAPZ_BUILD     = 1'b0;/FCAPZ_BUILD     = 1'b1;/" hw_build/soc_pkg.sv; \
-	    grep -q "FCAPZ_BUILD     = 1'b1;" hw_build/soc_pkg.sv; \
+	    sed -i "s/FCAPZ_BUILD     = 1'b0;/FCAPZ_BUILD     = 1'b1;/" $(GW)/hw_build/soc_pkg.sv; \
+	    grep -q "FCAPZ_BUILD     = 1'b1;" $(GW)/hw_build/soc_pkg.sv; \
 	  fi; \
-	  sed -i 's|^\.\./2\.rtl/3\.eduSOC/soc_pkg\.sv$$|hw_build/soc_pkg.sv|' hw_build/filelist.f; \
-	  grep -qx 'hw_build/soc_pkg.sv' hw_build/filelist.f; \
+	  sed -i 's|^\.\./2\.rtl/3\.eduSOC/soc_pkg\.sv$$|$(GW)/hw_build/soc_pkg.sv|' $(GW)/hw_build/filelist.f; \
+	  grep -qx '$(GW)/hw_build/soc_pkg.sv' $(GW)/hw_build/filelist.f; \
 	fi
-	cat eduSOC.cst eduSOC.video_$(shell echo $(VIDEO_OUT) | tr A-Z a-z).cst > hw_build/eduSOC.cst
+	cat eduSOC.cst eduSOC.video_$(shell echo $(VIDEO_OUT) | tr A-Z a-z).cst > $(GW)/hw_build/eduSOC.cst
 	cat eduSOC.sdc eduSOC.video_$(shell echo $(VIDEO_OUT) | tr A-Z a-z).sdc \
-	  $(if $(filter 1,$(FCAPZ)),eduSOC.fcapz.sdc) > hw_build/eduSOC.sdc
+	  $(if $(filter 1,$(FCAPZ)),eduSOC.fcapz.sdc) > $(GW)/hw_build/eduSOC.sdc
 
 hw_all: filelist
 	$(MAKE) APP=main $(SW_BLD)/imem.INIT.vh
-	$(GW_SH) run-hwbuild.tcl
+	cd $(GW) && $(GW_SH) run-hwbuild.tcl
 
 load: $(OUT).bin
 	$(PYTHON) imem.UART.py --port $(PORT) $<
 
 clean:
 	rm -f $(SW_BLD)/main.*
-	rm -rf hw_build $(foreach a,$(APPS),$(SW_BLD)/$(a)/$(a).*)
+	rm -rf $(GW)/hw_build $(foreach a,$(APPS),$(SW_BLD)/$(a)/$(a).*)
 
 # -----------------------------------------------------------------------------
 # Project:     eduSOC

@@ -94,7 +94,7 @@ IO_PORT "edid_scl" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
 IO_LOC  "edid_sda" 52;
 IO_PORT "edid_sda" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
 
-// the SPI flash (spi_master): the MSPI pins as user I/O (run-hwbuild.tcl)
+// the SPI flash (spi_master): the MSPI pins as user I/O (top_build.GowinEDA/run-hwbuild.tcl)
 IO_LOC  "flash_sck" 59;
 IO_PORT "flash_sck" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
 IO_LOC  "flash_cs_n" 60;

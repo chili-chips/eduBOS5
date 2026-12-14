@@ -23,7 +23,7 @@
 #   a lab top    label:top as in LINT_TOPS, e.g. gpio_lab0:lab_0: a project
 #                this script writes from top_rtl (sources.sh), so it holds the
 #                files run-lint.sh elaborates for that top, to
-#                6.build/lintcrux_build/generated/<label>.lintcrux (open it in
+#                6.build/hw_build.lint/generated/<label>.lintcrux (open it in
 #                the LintCrux app too). The labs share module names (top, ROM,
 #                edubos5_pkg), so each is a project of its own. Gowin IP Core
 #                Generator files (gowin_*/) and the PeakRDL CSR package are
@@ -58,7 +58,7 @@
 # a different engine release can word a finding differently and make it new.
 # Run with the same versions.
 #
-# Generated inputs go to 6.build/lintcrux_build/generated (not tracked).
+# Generated inputs go to 6.build/hw_build.lint/generated (not tracked).
 
 set -eEu
 # a step of this script that fails (set -e) is a failed run, 3, never
@@ -117,7 +117,7 @@ case " $TOPS " in *" eduBOS5 "*)
   want=$(cd "$REPO" && lintcrux_rtl 2.rtl | sort -u)
   have=$("$PYTHON" -c 'import json, sys
 for f in json.load(open(sys.argv[1]))["sourceFiles"]:
-    if not f.startswith("6.build/lintcrux_build/generated/"):
+    if not f.startswith("6.build/hw_build.lint/generated/"):
         print(f)' "$PROJECT" | sort -u)
   if [ "$want" != "$have" ]; then
     echo "run-lintcrux.sh: the sourceFiles of eduBOS5.lintcrux differ from lintcrux_rtl (sources.sh)" \

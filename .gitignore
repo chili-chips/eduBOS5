@@ -17,8 +17,8 @@
 # Gowin EDA: build output and per-user settings
 impl/
 *.gprj.user
-# 6.build/run-hwbuild.tcl makes this project, and builds into it
-6.build/hw_build/
+# 6.build/top_build.GowinEDA/run-hwbuild.tcl makes this project, and builds into it
+6.build/top_build.GowinEDA/hw_build/
 
 # Verilator and other simulator output
 obj_dir/
@@ -54,8 +54,8 @@ __pycache__/
 # Word temporary files
 ~WRL*.tmp
 
-# LintCrux run (6.build/lintcrux_build/run-lintcrux.sh)
-6.build/lintcrux_build/generated/
+# LintCrux run (6.build/hw_build.lint/run-lintcrux.sh)
+6.build/hw_build.lint/generated/
 2.rtl/.rules.verible_lint
 1.labs/.rules.verible_lint
 

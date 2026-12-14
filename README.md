@@ -82,7 +82,7 @@ The core in depth (options, cycles per instruction, halt, RV32M, multicycle path
 <td>📈 <b><a href="5.sim/README.md"><code>5.sim</code></a></b><br><sub>benches, device models, VProc and ISS, WaveCrux</sub></td>
 </tr>
 <tr>
-<td>🔨 <b><a href="6.build/README.md"><code>6.build</code></a></b><br><sub>CSR, firmware, bitstream, lint, LintCrux</sub></td>
+<td>🔨 <b><a href="6.build/README.md"><code>6.build</code></a></b><br><sub>CSR, firmware, bitstream (Gowin EDA, Apicula), lint</sub></td>
 <td>🔌 <b><a href="7.test/README.md"><code>7.test</code></a></b><br><sub>on the board: console, UART scripts</sub></td>
 <td>⚙️ <b><a href=".github/workflows"><code>.github</code></a></b><br><sub>CI: lint, sim, formal, GitLab mirror</sub></td>
 </tr>
@@ -233,7 +233,7 @@ VIEW=sim bash $S/run-lint.sh         # the simulation view: RVFI and SVA compile
 bash $S/run-lint.sh checkrtl         # CDC, RDC, reset and clock checks: the checkrtl Yosys plugin
 bash $S/run-format.sh --check        # Verible format; without --check it formats
 bash $S/run-leq.sh <gold 2.rtl> 2.rtl    # prove a cleanup keeps the logic
-bash 6.build/lintcrux_build/run-lintcrux.sh --fail-on-new-violations   # LintCrux
+bash $S/run-lintcrux.sh --fail-on-new-violations   # LintCrux
 ```
 
 Lint runs every top in `LINT_TOPS` ([`sources.sh`](6.build/hw_build.lint/sources.sh)): eduBOS5 in each configuration (2-stage, 3-stage, block-RAM register file, RV32M with each multiplier, counters, waiting stores, ASIC x0) and `eduSOC_top` (as built; with the RGB LCD, the SD bus and I2C at 400 kHz; with on-chip debug, `FCAPZ=1`), whose pins the `iob` phase checks, as for every lab top (`1.labs`). The `ram` phase checks the memory mapping of AMD 7-series, Gowin GW2A and GateMate (eduSOC: Gowin). The `checkrtl` phase checks clock and reset domain crossings, reset synchronizers and registers that can stay X, and each top against its Gowin timing constraints, with plain-RTL [models](6.build/hw_build.lint/checkrtl_models/README.md) of the Gowin primitives that pass a clock on. LEQ runs the eduBOS5 configurations. LintCrux lints eduBOS5 and each lab top, a project each, the labs also against their pin constraints (`.cst`). Waivers, each with its reason: [`run-lint-waivers.txt`](6.build/hw_build.lint/run-lint-waivers.txt). Format only through `run-format.sh`.

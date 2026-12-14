@@ -2,14 +2,14 @@
 
 # 6.build
 
-eduSOC's builds: the CSR, the firmware, the Gowin bitstream. Also the lint, format and LEQ scripts ([`hw_build.lint`](hw_build.lint)) and LintCrux ([`lintcrux_build`](lintcrux_build)).
+eduSOC's builds: the CSR, the firmware, the bitstream. The bitstream flows: [`top_build.GowinEDA`](top_build.GowinEDA/README.md) (Gowin EDA) and [`top_build.Apicula`](top_build.Apicula/README.md) (Yosys + nextpnr + Apicula, in progress); both use the pins and timing here. The lint, CDC, format, LEQ and LintCrux scripts: [`hw_build.lint`](hw_build.lint).
 
 ```sh
 cd 6.build
 make csr_all        # csr_build/csr.rdl -> generated-files/ (PeakRDL)
 make sw_all         # ../4.sw/main.c -> sw_build/main.elf, .bin, .dump; sw_build/imem.INIT.vh
 make apps           # ../4.sw/examples/*.c -> sw_build/<name>/: .elf, .bin, .dump; imem.hex (the bench)
-make hw_all         # Gowin EDA, batch: hw_build/impl/pnr/eduSOC.fs (HDMI; VIDEO_OUT=LCD: the LCD)
+make hw_all         # Gowin EDA, batch: top_build.GowinEDA/hw_build/impl/pnr/eduSOC.fs (HDMI; VIDEO_OUT=LCD: the LCD)
 make hw_all FCAPZ=1 # the same, with on-chip debug: fCAPZ's logic analyzer and virtual I/O on JTAG
 make load           # sw_build/main.bin into a running board, over the UART
 make load APP=edid  # an example instead
@@ -23,11 +23,11 @@ make load APP=edid  # an example instead
 | [`imem.INIT.py`](imem.INIT.py) | `main.bin` to `sw_build/imem.INIT.vh`, IMEM's initial value (tracked: lint, bench and bitstream use it); an example's `.bin` to `sw_build/<name>/imem.hex` (tracked: the bench loads it) |
 | [`font.INIT.py`](font.INIT.py) | `sw_build/font.INIT.vh`, the video glyphs: ASCII from the console font Lat15-VGA16 (its notice: `LICENSES/LicenseRef-u-vga16.txt`), our tiles (tracked) |
 | [`imem.UART.py`](imem.UART.py) | loads a program over the UART, no new bitstream |
-| [`run-hwbuild.tcl`](run-hwbuild.tcl) | the Gowin batch flow, GW2AR-LV18QN88C8/I7 |
+| [`top_build.GowinEDA/run-hwbuild.tcl`](top_build.GowinEDA/run-hwbuild.tcl) | the Gowin batch flow, GW2AR-LV18QN88C8/I7; its project and output go to `top_build.GowinEDA/hw_build/` |
 | [`eduSOC.cst`](eduSOC.cst), [`eduSOC.sdc`](eduSOC.sdc) | pins of the Tang Nano 20K; clocks and the 3-stage multicycle paths |
-| `eduSOC.video_hdmi.*`, `eduSOC.video_lcd.*` | pins 33-40 and the pixel clocks of each video output; `make filelist VIDEO_OUT=...` appends one pair to `eduSOC.cst` and `.sdc`, into `hw_build/eduSOC.*` |
+| `eduSOC.video_hdmi.*`, `eduSOC.video_lcd.*` | pins 33-40 and the pixel clocks of each video output; `make filelist VIDEO_OUT=...` appends one pair to `eduSOC.cst` and `.sdc`, into `top_build.GowinEDA/hw_build/eduSOC.*` |
 | [`eduSOC.fcapz.sdc`](eduSOC.fcapz.sdc), [`eduSOC.fcapz.prob`](eduSOC.fcapz.prob) | `FCAPZ=1`: the debug clocks (fCAPZ's 27 MHz side, TCK) as asynchronous groups; the ELA's probe map, for fCAPZ's host ([lab 5](../1.labs/05.debug-bringup/README.md)) |
-| [`check-timing.tcl`](check-timing.tcl) | after place and route: the multicycle paths hit what they should, timing passes |
+| [`top_build.GowinEDA/check-timing.tcl`](top_build.GowinEDA/check-timing.tcl) | after place and route: the multicycle paths hit what they should, timing passes |
 
 ## CSR map
 
@@ -66,7 +66,7 @@ GW_SH=<Gowin>/IDE/bin/gw_sh.exe make hw_all                 # HDMI
 GW_SH=<Gowin>/IDE/bin/gw_sh.exe make hw_all VIDEO_OUT=LCD   # the RGB LCD
 ```
 
-`make filelist` writes `hw_build/eduSOC.cst` and `.sdc`: `eduSOC.cst`, `.sdc` and those of the video output in one file each (Gowin takes one `.cst` a project). `check-timing.tcl` fails the build unless the 3-stage multicycle paths of `eduSOC.sdc` match the core's paths and every clock meets timing. Gowin EDA 1.9.12.04, 2026-12-06:
+`make filelist` writes `top_build.GowinEDA/hw_build/eduSOC.cst` and `.sdc`: `eduSOC.cst`, `.sdc` and those of the video output in one file each (Gowin takes one `.cst` a project). `check-timing.tcl` fails the build unless the 3-stage multicycle paths of `eduSOC.sdc` match the core's paths and every clock meets timing. Gowin EDA 1.9.12.04, 2026-12-06:
 
 | Build | clk_108 Fmax (108 needed) | Pixel clock Fmax | LUT | FF | BSRAM (of 46) | DSP |
 |---|---|---|---|---|---|---|
@@ -81,7 +81,7 @@ Phase A (the base, no peripherals): Fmax 111.6 MHz, 4120 LUT, 1580 FF, 12 BSRAM.
 
 `FCAPZ=1` builds also need `-looplimit 8192`: fCAPZ's sample RAM clears its 2048 words in a loop, over Gowin's default limit of 2000. The JTAG pins (5 to 8) need no `IO_LOC`: `GW_JTAG` takes them; without `FCAPZ`, Gowin drops the `jtag_*` ports.
 
-Options: the MSPI and SSPI pins are user I/O (`-use_mspi_as_gpio`, `-use_sspi_as_gpio`), for the SPI flash (`spi_master`) and the HDMI DDC lines (`i2c_master`). Program `hw_build/impl/pnr/eduSOC.fs` with openFPGALoader (`-b tangnano20k`) or the Gowin Programmer.
+Options: the MSPI and SSPI pins are user I/O (`-use_mspi_as_gpio`, `-use_sspi_as_gpio`), for the SPI flash (`spi_master`) and the HDMI DDC lines (`i2c_master`). Program `top_build.GowinEDA/hw_build/impl/pnr/eduSOC.fs` with openFPGALoader (`-b tangnano20k`) or the Gowin Programmer.
 
 **Bitstream compression: a poor man's one.** Gowin's `-bit_compress 1` only shrinks runs of zero bytes (8, 4 or 2), each into a one-byte code, and the three codes must be byte values that occur nowhere in the configuration frames. eduSOC's frames use all 256 byte values, so no code is free and Gowin silently writes the full bitstream (7.26 MB `.fs`, header `//Compress: OFF`, no warning in any log). Small designs such as the [HDMI labs](../1.labs/02.HDMI123) leave bytes free and compress to about 2/3 (lab 0: 4.62 MB to 3.33 MB). The option stays on: it costs nothing and takes effect whenever a build qualifies.
 
