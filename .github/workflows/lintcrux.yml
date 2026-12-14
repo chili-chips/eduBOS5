@@ -63,16 +63,18 @@ jobs:
         run: |
           T=~/lintcrux-tools
           mkdir -p "$T/bin"
-          curl -fsSL -o lintcrux-cli.tar.gz \
+          curl -fsSL --retry 3 --retry-all-errors -o lintcrux-cli.tar.gz \
             "https://updates.lintcrux.app/${LINTCRUX_VERSION}/lintcrux-cli-${LINTCRUX_VERSION}-linux-x64.tar.gz"
           echo "${LINTCRUX_SHA256}  lintcrux-cli.tar.gz" | sha256sum -c -
           tar -xzf lintcrux-cli.tar.gz -C "$T/bin" ./lintcrux
           rm lintcrux-cli.tar.gz
-          curl -fsSL "https://github.com/chipsalliance/verible/releases/download/${VERIBLE_VERSION}/verible-${VERIBLE_VERSION}-linux-static-x86_64.tar.gz" |
-            tar -xz -C "$T"
+          curl -fsSL --retry 3 --retry-all-errors -o verible.tar.gz \
+            "https://github.com/chipsalliance/verible/releases/download/${VERIBLE_VERSION}/verible-${VERIBLE_VERSION}-linux-static-x86_64.tar.gz"
+          tar -xzf verible.tar.gz -C "$T"
+          rm verible.tar.gz
           mv "$T/verible-${VERIBLE_VERSION}/bin/verible-verilog-lint" "$T/bin/"
           rm -rf "$T/verible-${VERIBLE_VERSION}"
-          curl -fsSL -o svlint.zip \
+          curl -fsSL --retry 3 --retry-all-errors -o svlint.zip \
             "https://github.com/dalance/svlint/releases/download/${SVLINT_VERSION}/svlint-${SVLINT_VERSION}-x86_64-lnx.zip"
           unzip -q -j -o svlint.zip bin/svlint -d "$T/bin"
           rm svlint.zip

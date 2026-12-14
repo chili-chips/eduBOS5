@@ -84,14 +84,20 @@ jobs:
       - name: Install JanusHDL ${{ env.JANUSHDL_VERSION }}
         run: |
           f=janushdl-${JANUSHDL_VERSION}-linux-x86_64.tar.gz
-          curl -sSfL -o "$RUNNER_TEMP/$f" "https://que.no/janushdl/downloads/$f"
-          echo "$JANUSHDL_SHA256  $RUNNER_TEMP/$f" | sha256sum -c -
+          # up to 3 tries: a cut-off download fails the checksum, not curl
+          for try in 1 2 3; do
+            curl -sSfL --retry 3 --retry-all-errors -o "$RUNNER_TEMP/$f" \
+              "https://que.no/janushdl/downloads/$f" &&
+              echo "$JANUSHDL_SHA256  $RUNNER_TEMP/$f" | sha256sum -c - && break
+            [ "$try" = 3 ] && exit 1
+            sleep 10
+          done
           tar -xzf "$RUNNER_TEMP/$f" -C "$HOME"
           echo "$HOME/janushdl-${JANUSHDL_VERSION}-linux-x86_64/bin" >> "$GITHUB_PATH"
 
       - name: Install sv2v ${{ env.SV2V_VERSION }}
         run: |
-          curl -sSfL -o "$RUNNER_TEMP/sv2v.zip" \
+          curl -sSfL --retry 3 --retry-all-errors -o "$RUNNER_TEMP/sv2v.zip" \
             "https://github.com/zachjs/sv2v/releases/download/${SV2V_VERSION}/sv2v-Linux.zip"
           unzip -q -j -o "$RUNNER_TEMP/sv2v.zip" sv2v-Linux/sv2v -d "$HOME/sv2v"
           chmod +x "$HOME/sv2v/sv2v"
