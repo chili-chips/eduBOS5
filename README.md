@@ -362,29 +362,30 @@ eduBOS5 as a poster and a talk: *eduBOS5: RISC-V uController Dev Experience. Fro
   <img width="73%" alt="The eduBOS5 poster presented at the FPGA Ignite Summer School 2024" src="0.doc/images/FPGA-Ignite-Summer-School-2024.jpg">
 </div>
 
-### Tool issues we filed
+### Our involvement: feedback, ideas, testing, ...
 
 What eduBOS5 and its labs found in the tools, and asked for. Thanks to the maintainers who fixed so many so fast.
 
-| Tool | Issue | What | State |
-|---|---|---|---|
-| Verilator | [verilator#9589](https://github.com/verilator/verilator/issues/9589) | `$dumpoff`/`$dumpon` ignored: lab wave files hold the whole run ([#8](https://github.com/chili-chips/eduBOS5/issues/8)) | open |
-| JanusHDL | [#9](https://github.com/chili-chips/eduBOS5/issues/9) | `%02d` pads with blanks, not zeros (the wall clock printed ` 0: 0: 0`) | closed: JanusHDL follows IEEE 1800 21.2.1.2 (Questa pads with blanks too); the bench prints each digit with `%0d` (cd94aaf); JanusHDL will flag `%0Nd` under `--portability` |
-| JanusHDL | [#10](https://github.com/chili-chips/eduBOS5/issues/10) | the long lab benches (HDMI, fake frame buffer, wall clock) run 15 to 30 times slower than on Verilator: 23-26 min against 0.75-1.7 min | open |
-| Icarus Verilog | [iverilog#1820](https://github.com/steveicarus/iverilog/issues/1820) | `unique if`, `unique0 if`, `priority if`: syntax error | open |
-| EBMC | [hw-cbmc#2341](https://github.com/diffblue/hw-cbmc/issues/2341) | 6.2 rejects a 1-bit enum | fixed |
-| EBMC | [hw-cbmc#2662](https://github.com/diffblue/hw-cbmc/issues/2662) | 6.3: a function imported with `import p::*;` is unknown | open |
-| Yosys | [yosys#6630](https://github.com/YosysHQ/yosys/issues/6630) | Gowin: `GW_JTAG` has no declaration | open |
-| Yosys | [yosys#6565](https://github.com/YosysHQ/yosys/issues/6565) | proposal: a native CDC check pass | closed |
-| OSS CAD Suite | [oss-cad-suite-build#228](https://github.com/YosysHQ/oss-cad-suite-build/issues/228) | ship the checkrtl plugin (CDC/RDC checks) | open; PR [#229](https://github.com/YosysHQ/oss-cad-suite-build/pull/229) |
-| checkrtl | [uhdm2rtlil#1916](https://github.com/chipsalliance/uhdm2rtlil/issues/1916), [#1923](https://github.com/chipsalliance/uhdm2rtlil/issues/1923) | data flops counted as unreset control | fixed |
-| checkrtl | [uhdm2rtlil#1952](https://github.com/chipsalliance/uhdm2rtlil/issues/1952) | check that timing exceptions are valid | done |
-| LintCrux | [lintcrux#22](https://github.com/Ferrite-Engineering/lintcrux/issues/22), [#23](https://github.com/Ferrite-Engineering/lintcrux/issues/23) | a parse failure ended "clean"; top-level parameters for every engine | fixed |
-| LintCrux | [lintcrux#58](https://github.com/Ferrite-Engineering/lintcrux/issues/58) | a rule for flops with no reset that lock at X | open |
-| WaveCrux | [wavecrux#117](https://github.com/Ferrite-Engineering/wavecrux/issues/117) | list the signals still X after reset | done |
-| WaveCrux | [wavecrux#124](https://github.com/Ferrite-Engineering/wavecrux/issues/124) | offer: HDMI frames and I2S sound from a simulation | open |
-| NetCrux | [netcrux#24](https://github.com/Ferrite-Engineering/netcrux/issues/24), [#25](https://github.com/Ferrite-Engineering/netcrux/issues/25), [#26](https://github.com/Ferrite-Engineering/netcrux/issues/26) | package imports, layout of the core, headless PNG/SVG | fixed |
-| SimCrux | [simcrux#17](https://github.com/Ferrite-Engineering/simcrux/issues/17), [#19](https://github.com/Ferrite-Engineering/simcrux/issues/19) | lost counterexamples; riscv-formal results | fixed |
+<table>
+<tr><th><sub>Tool</sub></th><th><sub>Issue</sub></th><th><sub>What</sub></th><th><sub>State</sub></th></tr>
+<tr><td><sub>Verilator</sub></td><td><sub><a href="https://github.com/verilator/verilator/issues/9589">verilator#9589</a></sub></td><td><sub><code>$dumpoff</code>/<code>$dumpon</code> ignored: lab wave files hold the whole run (<a href="https://github.com/chili-chips/eduBOS5/issues/8">#8</a>)</sub></td><td><sub>fixed</sub></td></tr>
+<tr><td><sub>JanusHDL</sub></td><td><sub><a href="https://github.com/chili-chips/eduBOS5/issues/9">#9</a></sub></td><td><sub><code>%02d</code> pads with blanks, not zeros (the wall clock printed <code> 0: 0: 0</code>)</sub></td><td><sub>closed: JanusHDL follows IEEE 1800 21.2.1.2 (Questa pads with blanks too); the bench prints each digit with <code>%0d</code> (cd94aaf); JanusHDL will flag <code>%0Nd</code> under <code>--portability</code></sub></td></tr>
+<tr><td><sub>JanusHDL</sub></td><td><sub><a href="https://github.com/chili-chips/eduBOS5/issues/10">#10</a></sub></td><td><sub>the long lab benches (HDMI, fake frame buffer, wall clock) run 15 to 30 times slower than on Verilator: 23-26 min against 0.75-1.7 min</sub></td><td><sub>open</sub></td></tr>
+<tr><td><sub>Icarus Verilog</sub></td><td><sub><a href="https://github.com/steveicarus/iverilog/issues/1820">iverilog#1820</a></sub></td><td><sub><code>unique if</code>, <code>unique0 if</code>, <code>priority if</code>: syntax error</sub></td><td><sub>open</sub></td></tr>
+<tr><td><sub>EBMC</sub></td><td><sub><a href="https://github.com/diffblue/hw-cbmc/issues/2341">hw-cbmc#2341</a></sub></td><td><sub>6.2 rejects a 1-bit enum</sub></td><td><sub>fixed</sub></td></tr>
+<tr><td><sub>EBMC</sub></td><td><sub><a href="https://github.com/diffblue/hw-cbmc/issues/2662">hw-cbmc#2662</a></sub></td><td><sub>6.3: a function imported with <code>import p::*;</code> is unknown</sub></td><td><sub>open; fix in PR <a href="https://github.com/diffblue/hw-cbmc/pull/2691">#2691</a></sub></td></tr>
+<tr><td><sub>Yosys</sub></td><td><sub><a href="https://github.com/YosysHQ/yosys/issues/6630">yosys#6630</a></sub></td><td><sub>Gowin: <code>GW_JTAG</code> has no declaration</sub></td><td><sub>open</sub></td></tr>
+<tr><td><sub>Yosys</sub></td><td><sub><a href="https://github.com/YosysHQ/yosys/issues/6565">yosys#6565</a></sub></td><td><sub>proposal: a native CDC check pass</sub></td><td><sub>closed</sub></td></tr>
+<tr><td><sub>OSS CAD Suite</sub></td><td><sub><a href="https://github.com/YosysHQ/oss-cad-suite-build/issues/228">oss-cad-suite-build#228</a></sub></td><td><sub>ship the checkrtl plugin (CDC/RDC checks)</sub></td><td><sub>open; PR <a href="https://github.com/YosysHQ/oss-cad-suite-build/pull/229">#229</a></sub></td></tr>
+<tr><td><sub>checkrtl</sub></td><td><sub><a href="https://github.com/chipsalliance/uhdm2rtlil/issues/1916">uhdm2rtlil#1916</a>, <a href="https://github.com/chipsalliance/uhdm2rtlil/issues/1923">#1923</a></sub></td><td><sub>data flops counted as unreset control</sub></td><td><sub>fixed</sub></td></tr>
+<tr><td><sub>checkrtl</sub></td><td><sub><a href="https://github.com/chipsalliance/uhdm2rtlil/issues/1952">uhdm2rtlil#1952</a></sub></td><td><sub>check that timing exceptions are valid</sub></td><td><sub>done</sub></td></tr>
+<tr><td><sub>LintCrux</sub></td><td><sub><a href="https://github.com/Ferrite-Engineering/lintcrux/issues/22">lintcrux#22</a>, <a href="https://github.com/Ferrite-Engineering/lintcrux/issues/23">#23</a></sub></td><td><sub>a parse failure ended "clean"; top-level parameters for every engine</sub></td><td><sub>fixed</sub></td></tr>
+<tr><td><sub>LintCrux</sub></td><td><sub><a href="https://github.com/Ferrite-Engineering/lintcrux/issues/58">lintcrux#58</a></sub></td><td><sub>a rule for flops with no reset that lock at X</sub></td><td><sub>open</sub></td></tr>
+<tr><td><sub>WaveCrux</sub></td><td><sub><a href="https://github.com/Ferrite-Engineering/wavecrux/issues/117">wavecrux#117</a></sub></td><td><sub>list the signals still X after reset</sub></td><td><sub>done</sub></td></tr>
+<tr><td><sub>WaveCrux</sub></td><td><sub><a href="https://github.com/Ferrite-Engineering/wavecrux/issues/124">wavecrux#124</a></sub></td><td><sub>offer: HDMI frames and I2S sound from a simulation</sub></td><td><sub>open</sub></td></tr>
+<tr><td><sub>NetCrux</sub></td><td><sub><a href="https://github.com/Ferrite-Engineering/netcrux/issues/24">netcrux#24</a>, <a href="https://github.com/Ferrite-Engineering/netcrux/issues/25">#25</a>, <a href="https://github.com/Ferrite-Engineering/netcrux/issues/26">#26</a></sub></td><td><sub>package imports, layout of the core, headless PNG/SVG</sub></td><td><sub>fixed</sub></td></tr>
+<tr><td><sub>SimCrux</sub></td><td><sub><a href="https://github.com/Ferrite-Engineering/simcrux/issues/17">simcrux#17</a>, <a href="https://github.com/Ferrite-Engineering/simcrux/issues/19">#19</a></sub></td><td><sub>lost counterexamples; riscv-formal results</sub></td><td><sub>fixed</sub></td></tr>
+</table>
 
 ### In the news and on LinkedIn
 
