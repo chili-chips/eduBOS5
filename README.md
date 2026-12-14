@@ -338,7 +338,7 @@ The paper is on the eduBOS5 core: how its SystemVerilog is structured, and how i
 
 ### Maker Faire Sarajevo
 
-We bring FPGAs, RISC-V and these labs to [Maker Faire Sarajevo](https://sarajevo.makerfaire.com): a stand where visitors try the boards, and a talk, *Računar baš po mojoj mjeri* (a computer made just to my measure): RISC-V, FPGA, Verilog, C. Our maker entries: [68](https://sarajevo.makerfaire.com/maker/entry/68/), [143](https://sarajevo.makerfaire.com/maker/entry/143/), [230](https://sarajevo.makerfaire.com/maker/entry/230/).
+We bring FPGAs, RISC-V and these labs to [Maker Faire Sarajevo](https://sarajevo.makerfaire.com): a stand where visitors try the boards, and a talk, *Računar baš po mojoj mjeri* (A computer made exactly per my measures): RISC-V, FPGA, Verilog, C. Our maker entries: [68](https://sarajevo.makerfaire.com/maker/entry/68/), [143](https://sarajevo.makerfaire.com/maker/entry/143/), [230](https://sarajevo.makerfaire.com/maker/entry/230/).
 
 <div align="center">
   <img width="38%" alt="The Chili.CHIPS stand at Maker Faire Sarajevo" src="0.doc/images/MakerFaire-Sarajevo.2.web.jpg">
