@@ -119,15 +119,15 @@ The labs, in order ([`1.labs`](1.labs)):
 
 <table>
 <tr>
-<td width="25%">🟢 <b>0</b> <a href="1.labs/00.GPIO-LED-PushButton/README.md">GPIO-LED-PushButton</a><br><sub>LED patterns, FSMs, debounced buttons</sub></td>
+<td width="25%">🟢 <b>0</b> <a href="1.labs/00.GPIO-LED-PushButton/README.md">GPIO-LED-PushButton</a><br><sub><b>suite of 4 labs:</b> LED patterns, FSMs, debounced buttons</sub></td>
 <td width="25%">🟢 <b>1</b> <a href="1.labs/01.poor-student-RTC/README.md">poor-student-RTC</a><br><sub>real-time clock: counters, carry, wide registers</sub></td>
-<td width="25%">🟢 <b>2</b> <a href="1.labs/02.HDMI123/README.md">HDMI123</a><br><sub>HDMI: test pattern, video modes, a small game</sub></td>
+<td width="25%">🟢 <b>2</b> <a href="1.labs/02.HDMI123/README.md">HDMI123</a><br><sub><b>suite of 8 labs:</b> HDMI: test pattern, video modes, a small game</sub></td>
 <td width="25%">🟢 <b>3</b> <a href="1.labs/03.fake-frame-buffer/README.md">fake-frame-buffer</a><br><sub>a light frame buffer: 40x30 tiles, RAM latency</sub></td>
 </tr>
 <tr>
 <td width="25%">🟢 <b>4</b> <a href="1.labs/04.wall-clock/README.md">wall-clock</a><br><sub>a big HH:MM:SS clock, a clock crossing</sub></td>
 <td width="25%">🟢 <b>5</b> <a href="1.labs/05.debug-bringup/README.md">debug-bringup</a><br><sub>inside the chip: fCAPZ, virtual I/O</sub></td>
-<td width="25%">🟢 <b>6</b> <a href="#cpu123">CPU123</a><br><sub>the CPU, step by step (below)</sub></td>
+<td width="25%">🟢 <b>6</b> <a href="#cpu123">CPU123</a><br><sub><b>suite of 16 labs:</b> the CPU, step by step (below)</sub></td>
 <td width="25%">🟢 <b>7</b> <a href="1.labs/07.UART/README.md">UART</a><br><sub>baud divider, mid-bit sampling, a FIFO</sub></td>
 </tr>
 <tr>
