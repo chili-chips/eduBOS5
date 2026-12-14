@@ -55,7 +55,7 @@ CHIP=("$CORE/GOWIN/fpga_hdmi_pll.sv" "$CORE/GOWIN/fpga_oser10.sv" "$CORE/GOWIN/f
       "$CORE/hdmi_tmds_enc.sv" "$CORE/hdmi_backend.sv" "$REPO/2.rtl/1.lib/0.vendor/GOWIN/fpga_pll.sv"
       "$REPO/2.rtl/1.lib/debounce.sv"
       "$REPO/1.labs/00.GPIO-LED-PushButton/LAB_3---PatternsAndButtons/1.gowin/src/button_press.sv")
-MODELS=$CORE/sim/gowin_hdmi_models.sv  # rPLL, CLKDIV, OSER10, ELVDS_OBUF
+MODELS=$CORE/sim/gowin_hdmi_models.sv  # rPLL, CLKDIV, OSER10, TLVDS_OBUF
 
 OUT=$SIM/output
 rm -rf "$OUT"

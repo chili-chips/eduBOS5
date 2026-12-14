@@ -115,7 +115,7 @@ GOWIN_TOPS="eduSOC_top top lab_0 lab_1 lab_2 lab_3 lab_7 cpu123_lab1 cpu123_lab2
 INC_DIRS="6.build/sw_build 2.rtl/1.lib/fpgacapZero 1.labs/04.wall-clock/1.gowin/src"
 
 XILINX_PRIMS="DSP48E1"
-GOWIN_PRIMS="rPLL CLKDIV IOBUF OBUF ODDR OSER10 ELVDS_OBUF GW_JTAG"
+GOWIN_PRIMS="rPLL CLKDIV IOBUF OBUF ODDR OSER10 ELVDS_OBUF TLVDS_OBUF GW_JTAG"
 GOWIN_FAMILY=gw2a
 LINTCRUX_GOWIN_PRIMS=""
 LINTCRUX_LAB_TOPS="$HDMI_LABS ffb_lab3:top gpio_lab0:lab_0 gpio_lab1:lab_1 gpio_lab2:lab_2

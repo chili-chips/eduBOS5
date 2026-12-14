@@ -156,7 +156,7 @@ The labs, in order ([`1.labs`](1.labs)):
 </tr>
 </table>
 
-**One soundtrack, richer lab by lab.** TetriSaraj plays three sevdalinkas, traditional love songs of Bosnia and Herzegovina, from Franjo Kuhač's 1878 collection: first on the CPU in [lab 8](1.labs/08.TetriSaraj-Bare/README.md#the-sound) ([listen](1.labs/08.TetriSaraj-Bare/TetriSaraj-song-3-ja-posetah-sefteli-sokakom.wav)), then on the new synth of each sound lab: [15](1.labs/15.soundbeeps/README.md), [16](1.labs/16.soundmath-minus/README.md), [17](1.labs/17.soundmath-plus/README.md), [18](1.labs/18.soundsprites/README.md), [19](1.labs/19.soundblaster/README.md), [21](1.labs/21.TetriSaraj-Full/README.md), [22](1.labs/22.soundmind/README.md).
+**One soundtrack, richer lab by lab.** TetriSaraj plays three sevdalinkas, traditional love songs of Bosnia and Herzegovina: first on the CPU in [lab 8](1.labs/08.TetriSaraj-Bare/README.md#the-sound) ([listen](1.labs/08.TetriSaraj-Bare/TetriSaraj-song-3-ja-posetah-sefteli-sokakom.wav)), then on the new synth of each sound lab: [15](1.labs/15.soundbeeps/README.md), [16](1.labs/16.soundmath-minus/README.md), [17](1.labs/17.soundmath-plus/README.md), [18](1.labs/18.soundsprites/README.md), [19](1.labs/19.soundblaster/README.md), [21](1.labs/21.TetriSaraj-Full/README.md), [22](1.labs/22.soundmind/README.md).
 
 <div align="center">
   <img alt="How retro games stored their music, four formats. Chip music (SID, NSF, SPC), Commodore 64 and its SID chip: the game's player code and note data, 1 to 10 KB a song; the smallest, but plays only on its chip. Register logs (VGM, IMF), the AdLib card and its Yamaha YM3812: every write to the sound chip, timed, 10 to 100 KB; exact, but tied to one chip. Tracker modules (MOD, XM, IT), the Amiga and its Paula chip: note patterns and the instruments' recordings, 20 to 500 KB; real instruments, the same everywhere, but big, mostly recordings. MIDI (.mid), ours, the Roland SCC-1 and a MIDI cable: notes, which, when, how loud, which instrument, 2 to 30 KB; any synth plays it, but it sounds only as good as its synth" width="90%" src="0.doc/images/retro-music-formats.png">
@@ -165,7 +165,7 @@ The labs, in order ([`1.labs`](1.labs)):
 **Ours: MIDI, in every lab.** MIDI is the score, not the sound, so the same `.mid` file plays on each lab's synth: the CPU's square wave (8), the hardware oscillators and envelopes (15), filters (16), sines (17), recordings (18) and FM (19). One format, learned once, and the change you hear is the synth's alone. It also has the largest library: tens of thousands of game themes ([VGMusic](https://www.vgmusic.com)) and much of the classical repertoire ([Mutopia](https://www.mutopiaproject.org)) are free to download and play on your own eduSOC.
 
 <div align="center">
-  <img alt="One score, every synth: song.mid, a score of notes, feeds eight sound labs, each drawn with its own waveform: lab 8 a plucked square wave, the CPU computing every sample; in hardware, 15 oscillators and envelopes, 16 filters, 17 sums of sines, 18 wave tables of recordings, 19 FM; 21 all together in the full game; 22 timbres learned by a small neural network. Play one song lab after lab and hear the sound grow" width="100%" src="0.doc/images/MIDI.one-score.png">
+  <img alt="One score, every synth: song.mid, a score of notes, feeds eight sound labs, each drawn with its own waveform: lab 8 a plucked square wave, the CPU computing every sample; in hardware, 15 oscillators and envelopes, 16 filters (subtractive), 17 a sum of sines (additive), 18 wave tables of recordings, 19 FM; 21 all together in the full game; 22 timbres learned by a small neural network. Play one song lab after lab and hear the sound grow" width="100%" src="0.doc/images/MIDI.one-score.png">
 </div>
 
 The songs as MIDI files, and eduSOC's sample rate: [`4.sw`](4.sw/README.md#music).
@@ -243,6 +243,28 @@ Lint runs every top in `LINT_TOPS` ([`sources.sh`](6.build/hw_build.lint/sources
 <a href="https://github.com/enjoy-digital/litex"><img align="right" width="22%" alt="LiteX logo" src="0.doc/artwork/LiteX.logo.png"></a>
 
 eduBOS5 as a CPU option of [LiteX](https://github.com/enjoy-digital/litex), Enjoy-Digital's SoC builder: a LiteX SoC, with its cores for SDRAM, Ethernet or PCIe, then runs on eduBOS5. Work in progress ([#11](https://github.com/chili-chips/eduBOS5/issues/11)): [`8.litex`](8.litex/README.md).
+
+## Coming next: Soundmind
+
+[Lab 22](1.labs/22.soundmind/README.md) (planned) closes the arc: small neural networks compose new sevdalinkas and voice them with a real instrument's timbre, on eduSOC. Every tool above has a part in it, one handing to the next:
+
+```mermaid
+flowchart LR
+  subgraph PC["On the PC, once"]
+    MIDI["sevdalinka MIDI library"] -->|mido| PY["Python"]
+    PY -->|"Keras on TensorFlow"| NET["trained network, float"]
+    NET -->|"int8, NumPy reference"| C["weights as C arrays"]
+    NET -.->|"emlearn, TinyMaix"| C
+  end
+  subgraph CHIP["On eduSOC, live"]
+    C -->|"xPack GCC"| SW["int8 C on eduBOS5"]
+    SW -->|"the inner loop moves to RTL"| MAC["MAC array: CSR by PeakRDL, or a custom-0 instruction"]
+    MAC -->|"JanusHDL, Verilator, lint, LEQ"| BIT["bitstream: Gowin EDA, or Yosys + nextpnr + Apicula"]
+    BIT --> SND["new tunes, played on the synths of labs 8, 15-17 and 19"]
+  end
+```
+
+Each step is measured in clocks, first in software, then in hardware: the same before and after as in every sound lab.
 
 ---
 ---
@@ -367,18 +389,22 @@ What eduBOS5 and its labs found in the tools, and asked for. Thanks to the maint
 <tr><td><sub>Verilator</sub></td><td><sub><a href="https://github.com/verilator/verilator/issues/9589">verilator#9589</a></sub></td><td><sub><code>$dumpoff</code>/<code>$dumpon</code> ignored: lab wave files hold the whole run (<a href="https://github.com/chili-chips/eduBOS5/issues/8">#8</a>)</sub></td><td><sub>fixed</sub></td></tr>
 <tr><td><sub>JanusHDL</sub></td><td><sub><a href="https://github.com/chili-chips/eduBOS5/issues/9">#9</a></sub></td><td><sub><code>%02d</code> pads with blanks, not zeros (the wall clock printed <code> 0: 0: 0</code>)</sub></td><td><sub>closed: JanusHDL follows IEEE 1800 21.2.1.2 (Questa pads with blanks too); the bench prints each digit with <code>%0d</code> (cd94aaf); JanusHDL will flag <code>%0Nd</code> under <code>--portability</code></sub></td></tr>
 <tr><td><sub>JanusHDL</sub></td><td><sub><a href="https://github.com/chili-chips/eduBOS5/issues/10">#10</a></sub></td><td><sub>the long lab benches (HDMI, fake frame buffer, wall clock) run 15 to 30 times slower than on Verilator: 23-26 min against 0.75-1.7 min</sub></td><td><sub>open</sub></td></tr>
-<tr><td><sub>Icarus Verilog</sub></td><td><sub><a href="https://github.com/steveicarus/iverilog/issues/1820">iverilog#1820</a></sub></td><td><sub><code>unique if</code>, <code>unique0 if</code>, <code>priority if</code>: syntax error</sub></td><td><sub>open</sub></td></tr>
+<tr><td><sub>Icarus Verilog</sub></td><td><sub><a href="https://github.com/steveicarus/iverilog/issues/1820">iverilog#1820</a></sub></td><td><sub><code>unique if</code>, <code>unique0 if</code>, <code>priority if</code>: syntax error (<a href="https://github.com/chili-chips/eduBOS5/issues/15">#15</a>)</sub></td><td><sub>open</sub></td></tr>
 <tr><td><sub>EBMC</sub></td><td><sub><a href="https://github.com/diffblue/hw-cbmc/issues/2341">hw-cbmc#2341</a></sub></td><td><sub>6.2 rejects a 1-bit enum</sub></td><td><sub>fixed</sub></td></tr>
-<tr><td><sub>EBMC</sub></td><td><sub><a href="https://github.com/diffblue/hw-cbmc/issues/2662">hw-cbmc#2662</a></sub></td><td><sub>6.3: a function imported with <code>import p::*;</code> is unknown</sub></td><td><sub>open; fix in PR <a href="https://github.com/diffblue/hw-cbmc/pull/2691">#2691</a></sub></td></tr>
-<tr><td><sub>Yosys</sub></td><td><sub><a href="https://github.com/YosysHQ/yosys/issues/6630">yosys#6630</a></sub></td><td><sub>Gowin: <code>GW_JTAG</code> has no declaration</sub></td><td><sub>open</sub></td></tr>
+<tr><td><sub>EBMC</sub></td><td><sub><a href="https://github.com/diffblue/hw-cbmc/issues/2662">hw-cbmc#2662</a></sub></td><td><sub>6.3: a function imported with <code>import p::*;</code> is unknown (<a href="https://github.com/chili-chips/eduBOS5/issues/16">#16</a>)</sub></td><td><sub>open; fix in PR <a href="https://github.com/diffblue/hw-cbmc/pull/2691">#2691</a></sub></td></tr>
+<tr><td><sub>Yosys</sub></td><td><sub><a href="https://github.com/YosysHQ/yosys/issues/6630">yosys#6630</a></sub></td><td><sub>Gowin: <code>GW_JTAG</code> has no declaration (<a href="https://github.com/chili-chips/eduBOS5/issues/17">#17</a>)</sub></td><td><sub>open</sub></td></tr>
 <tr><td><sub>Yosys</sub></td><td><sub><a href="https://github.com/YosysHQ/yosys/issues/6565">yosys#6565</a></sub></td><td><sub>proposal: a native CDC check pass</sub></td><td><sub>closed</sub></td></tr>
-<tr><td><sub>OSS CAD Suite</sub></td><td><sub><a href="https://github.com/YosysHQ/oss-cad-suite-build/issues/228">oss-cad-suite-build#228</a></sub></td><td><sub>ship the checkrtl plugin (CDC/RDC checks)</sub></td><td><sub>open; PR <a href="https://github.com/YosysHQ/oss-cad-suite-build/pull/229">#229</a></sub></td></tr>
+<tr><td><sub>Apicula</sub></td><td><sub><a href="https://github.com/YosysHQ/apicula/issues/710">apicula#710</a></sub></td><td><sub>a <code>defparam</code> string reaches <code>gowin_pack</code> as bits (rPLL <code>FCLKIN</code>) (<a href="https://github.com/chili-chips/eduBOS5/issues/13">#13</a>)</sub></td><td><sub>open</sub></td></tr>
+<tr><td><sub>nextpnr</sub></td><td><sub><a href="https://github.com/YosysHQ/nextpnr/issues/1988">nextpnr#1988</a></sub></td><td><sub>Gowin: the pin pair form <code>IO_LOC "x_p[n]" P,N</code> leaves a bus bit's N side unconstrained (<a href="https://github.com/chili-chips/eduBOS5/issues/14">#14</a>)</sub></td><td><sub>open</sub></td></tr>
+<tr><td><sub>nextpnr</sub></td><td><sub><a href="https://github.com/YosysHQ/nextpnr/issues/1989">nextpnr#1989</a></sub></td><td><sub>Gowin: <code>--placer sa</code> segfaults at its first iteration, even on a 6-line blinker (<a href="https://github.com/chili-chips/eduBOS5/issues/21">#21</a>)</sub></td><td><sub>open</sub></td></tr>
+<tr><td><sub>nextpnr</sub></td><td><sub><a href="https://github.com/YosysHQ/nextpnr/issues/1863">nextpnr#1863</a></sub></td><td><sub>Gowin: PLL and CLKDIV clocks not derived; our HDMI case added (<a href="https://github.com/chili-chips/eduBOS5/issues/12">#12</a>)</sub></td><td><sub>open</sub></td></tr>
+<tr><td><sub>OSS CAD Suite</sub></td><td><sub><a href="https://github.com/YosysHQ/oss-cad-suite-build/issues/228">oss-cad-suite-build#228</a></sub></td><td><sub>ship the checkrtl plugin (CDC/RDC checks) (<a href="https://github.com/chili-chips/eduBOS5/issues/18">#18</a>)</sub></td><td><sub>open; PR <a href="https://github.com/YosysHQ/oss-cad-suite-build/pull/229">#229</a></sub></td></tr>
 <tr><td><sub>checkrtl</sub></td><td><sub><a href="https://github.com/chipsalliance/uhdm2rtlil/issues/1916">uhdm2rtlil#1916</a>, <a href="https://github.com/chipsalliance/uhdm2rtlil/issues/1923">#1923</a></sub></td><td><sub>data flops counted as unreset control</sub></td><td><sub>fixed</sub></td></tr>
 <tr><td><sub>checkrtl</sub></td><td><sub><a href="https://github.com/chipsalliance/uhdm2rtlil/issues/1952">uhdm2rtlil#1952</a></sub></td><td><sub>check that timing exceptions are valid</sub></td><td><sub>done</sub></td></tr>
 <tr><td><sub>LintCrux</sub></td><td><sub><a href="https://github.com/Ferrite-Engineering/lintcrux/issues/22">lintcrux#22</a>, <a href="https://github.com/Ferrite-Engineering/lintcrux/issues/23">#23</a></sub></td><td><sub>a parse failure ended "clean"; top-level parameters for every engine</sub></td><td><sub>fixed</sub></td></tr>
-<tr><td><sub>LintCrux</sub></td><td><sub><a href="https://github.com/Ferrite-Engineering/lintcrux/issues/58">lintcrux#58</a></sub></td><td><sub>a rule for flops with no reset that lock at X</sub></td><td><sub>open</sub></td></tr>
+<tr><td><sub>LintCrux</sub></td><td><sub><a href="https://github.com/Ferrite-Engineering/lintcrux/issues/58">lintcrux#58</a></sub></td><td><sub>a rule for flops with no reset that lock at X (<a href="https://github.com/chili-chips/eduBOS5/issues/19">#19</a>)</sub></td><td><sub>open</sub></td></tr>
 <tr><td><sub>WaveCrux</sub></td><td><sub><a href="https://github.com/Ferrite-Engineering/wavecrux/issues/117">wavecrux#117</a></sub></td><td><sub>list the signals still X after reset</sub></td><td><sub>done</sub></td></tr>
-<tr><td><sub>WaveCrux</sub></td><td><sub><a href="https://github.com/Ferrite-Engineering/wavecrux/issues/124">wavecrux#124</a></sub></td><td><sub>offer: HDMI frames and I2S sound from a simulation</sub></td><td><sub>open</sub></td></tr>
+<tr><td><sub>WaveCrux</sub></td><td><sub><a href="https://github.com/Ferrite-Engineering/wavecrux/issues/124">wavecrux#124</a></sub></td><td><sub>offer: HDMI frames and I2S sound from a simulation (<a href="https://github.com/chili-chips/eduBOS5/issues/20">#20</a>)</sub></td><td><sub>open</sub></td></tr>
 <tr><td><sub>NetCrux</sub></td><td><sub><a href="https://github.com/Ferrite-Engineering/netcrux/issues/24">netcrux#24</a>, <a href="https://github.com/Ferrite-Engineering/netcrux/issues/25">#25</a>, <a href="https://github.com/Ferrite-Engineering/netcrux/issues/26">#26</a></sub></td><td><sub>package imports, layout of the core, headless PNG/SVG</sub></td><td><sub>fixed</sub></td></tr>
 <tr><td><sub>SimCrux</sub></td><td><sub><a href="https://github.com/Ferrite-Engineering/simcrux/issues/17">simcrux#17</a>, <a href="https://github.com/Ferrite-Engineering/simcrux/issues/19">#19</a></sub></td><td><sub>lost counterexamples; riscv-formal results</sub></td><td><sub>fixed</sub></td></tr>
 </table>

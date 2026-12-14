@@ -4,8 +4,9 @@
 
 //==========================================================================
 // Description:
-//   Gowin emulated LVDS output (ELVDS_OBUF): a differential pair from two
-//   single-ended pins, o = i, ob = ~i.
+//   Gowin true LVDS output (TLVDS_OBUF): a differential pair, o = i,
+//   ob = ~i. The Tang Nano 20K's HDMI pins are true-LVDS pairs: Apicula
+//   takes only TLVDS_OBUF there (Gowin EDA takes ELVDS_OBUF too).
 //==========================================================================
 
 module fpga_olvds (
@@ -14,7 +15,7 @@ module fpga_olvds (
     output logic ob
 );
 
-  ELVDS_OBUF u_olvds (
+  TLVDS_OBUF u_olvds (
       .I  (i),
       .O  (o),
       .OB (ob)

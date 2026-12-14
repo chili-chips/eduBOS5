@@ -12,7 +12,7 @@
 //   CLKDIV      HCLKIN / 5 (DIV_MODE "5" only), from RESETN high
 //   OSER10      10:1 serializer: D0..D9 taken on PCLK, sent D0 first, one
 //               bit per FCLK edge (FCLK = 5x PCLK)
-//   ELVDS_OBUF  O = I, OB = ~I
+//   TLVDS_OBUF  O = I, OB = ~I
 //==========================================================================
 
 module rPLL #(
@@ -154,14 +154,14 @@ module OSER10 #(
   end
 endmodule : OSER10
 
-module ELVDS_OBUF (
+module TLVDS_OBUF (
     output logic O,
     output logic OB,
     input  logic I
 );
   assign O  = I;
   assign OB = ~I;
-endmodule : ELVDS_OBUF
+endmodule : TLVDS_OBUF
 
 // -----------------------------------------------------------------------------
 // Project:     eduBOS5 HDMI labs

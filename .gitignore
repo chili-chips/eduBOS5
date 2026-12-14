@@ -70,3 +70,5 @@ __pycache__/
 # that lives inside the lab .docx files
 /0.doc/images/eduSOC.block-diagram.REFERENCE.drawio
 /0.doc/artwork/Chili-CHIPS.logo.png
+# Apicula builds of the labs
+1.labs/**/3.apicula/build/

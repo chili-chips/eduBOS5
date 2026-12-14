@@ -6,7 +6,7 @@
 // HDMI labs: pins on the Sipeed Tang Nano 20K (GW2AR-LV18QN88C8/I7). The
 // names are eduSOC's (6.build/eduSOC.cst); the HDMI pins are from the
 // board's schematic (v3921): TMDS clock 33/34, data 0..2 on 35/36, 37/38,
-// 39/40, each pair P,N, emulated LVDS (ELVDS_OBUF) in bank 4.
+// 39/40, each pair P,N, true LVDS (TLVDS_OBUF) in bank 4.
 //==========================================================================
 
 // 27 MHz oscillator
@@ -35,10 +35,10 @@ IO_PORT "led_n[5]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
 
 // HDMI: TMDS clock and data 0 (blue, syncs), 1 (green), 2 (red)
 IO_LOC  "hdmi_clk_p"    33,34;
-IO_PORT "hdmi_clk_p"    PULL_MODE=NONE DRIVE=8;
+IO_PORT "hdmi_clk_p"    IO_TYPE=LVDS25 PULL_MODE=NONE DRIVE=3.5;
 IO_LOC  "hdmi_dat_p[0]" 35,36;
-IO_PORT "hdmi_dat_p[0]" PULL_MODE=NONE DRIVE=8;
+IO_PORT "hdmi_dat_p[0]" IO_TYPE=LVDS25 PULL_MODE=NONE DRIVE=3.5;
 IO_LOC  "hdmi_dat_p[1]" 37,38;
-IO_PORT "hdmi_dat_p[1]" PULL_MODE=NONE DRIVE=8;
+IO_PORT "hdmi_dat_p[1]" IO_TYPE=LVDS25 PULL_MODE=NONE DRIVE=3.5;
 IO_LOC  "hdmi_dat_p[2]" 39,40;
-IO_PORT "hdmi_dat_p[2]" PULL_MODE=NONE DRIVE=8;
+IO_PORT "hdmi_dat_p[2]" IO_TYPE=LVDS25 PULL_MODE=NONE DRIVE=3.5;
