@@ -386,7 +386,7 @@ What eduBOS5 and its labs found in the tools, and asked for. Thanks to the maint
 ### In the news
 
 - [Prvi bosanski RISC-V procesor](https://www.chili-chips.xyz/news/prvi-bosanski-risc-v-procesor/) (the first Bosnian RISC-V processor)
-- [fCAPZ on Gowin, open tools only](https://lnkd.in/p/gZCkcmWd): Gowin from RTL to waveform, open tools only; fCAPZ is the [lab 5](1.labs/05.debug-bringup/README.md) on-chip debugger.
+- [fCAPZ on Gowin, open tools only](https://lnkd.in/p/gZCkcmWd): Gowin from RTL to waveform, open tools only; fCAPZ is an FPGA-agnostic on-chip debugger.
 - [A RISC-V CPU from scratch, debugged from a web browser](https://lnkd.in/p/guAPAAXT): the path the [CPU123 labs](#cpu123) walk.
 
 Posts' sampler, looking back:
