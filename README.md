@@ -299,8 +299,12 @@ eduBOS5 is made with, and checked by, free and open-source tools. Thanks to thei
 | [Yosys](https://github.com/YosysHQ/yosys) + [nextpnr](https://github.com/YosysHQ/nextpnr) + [Apicula](https://github.com/YosysHQ/apicula), [openFPGALoader](https://github.com/trabucayre/openFPGALoader) | | open-source Gowin flow and programming for the labs and eduSOC: work in progress |
 | [fpgacapZero](https://github.com/lcapossio/fpgacapZero) (fCAPZ) | | on-chip debug in eduSOC (`FCAPZ=1`): built and simulated; on the board: planned |
 | [FreeRTOS](https://www.freertos.org) | | the RTOS of TetriSaraj in [lab 9](1.labs/09.TetriSaraj-RTOS/README.md): work in progress |
-| [TinyMaix](https://github.com/sipeed/TinyMaix) (Sipeed) | `0532eceb` | an int8 inference library, compared with our own int8 C in [lab 22](1.labs/22.soundmind/README.md): planned ([plan](1.labs/22.soundmind/README.md#plan)) |
-| [emlearn](https://github.com/emlearn/emlearn) | 0.23.2 | Keras networks to C, compared with our own int8 C in [lab 22](1.labs/22.soundmind/README.md): planned ([plan](1.labs/22.soundmind/README.md#plan)) |
+| **TinyML** ([EDGE AI Foundation](https://www.edgeaifoundation.org), formerly the tinyML Foundation; [Harvard's TinyMLx](https://tinyml.seas.harvard.edu)) | | small networks on eduSOC in [lab 22](1.labs/22.soundmind/README.md): planned ([plan](1.labs/22.soundmind/README.md#plan)) |
+| &emsp;[TinyMaix](https://github.com/sipeed/TinyMaix) (Sipeed) | `0532eceb` | an int8 inference library, compared with our own int8 C |
+| &emsp;[emlearn](https://github.com/emlearn/emlearn) | 0.23.2 | Keras networks to C, compared with our own int8 C |
+| &emsp;[Keras](https://keras.io) on [TensorFlow](https://www.tensorflow.org) | 3.16, 2.22 | training on the PC; the TFLite export TinyMaix reads |
+| &emsp;[NumPy](https://numpy.org) | 2.5.5 | the int8 reference model, equal to the C bit for bit |
+| &emsp;[mido](https://github.com/mido/mido) | 1.3.3 | reads the sevdalinka MIDI library to train on |
 
 # Community Outreach
 
