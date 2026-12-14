@@ -220,12 +220,12 @@ make regression     # before a push; a few hours
 
 The benches, the three CPUs, the simulator flags and WaveCrux: [`5.sim`](5.sim/README.md).
 
-## On the soundmap: TinyML for the pure and HW-accelerated CPU
+## On the soundmap
 
 [Lab 22](1.labs/22.soundmind/README.md), planned: how the tools hand over, one to the next, from the PC to eduSOC.
 
 <div align="center">
-  <img alt="On the soundmap: TinyML for the pure and HW-accelerated CPU. Lab 22, planned: small networks compose new sevdalinkas and voice them with a real instrument's timbre. On the PC, once: 1, the song library, sevdalinkas as MIDI files read with mido in Python; 2, training, Keras on TensorFlow, in float; 3, 8-bit integers, with a NumPy model as the reference, bit for bit; 4, weights in C, our own arrays, with emlearn and TinyMaix to compare. On eduSOC, live: 5, software, int8 C on eduBOS5 built with xPack GCC; 6, hardware, the inner loop as a MAC array, registers by PeakRDL or a custom-0 instruction; 7, checked, in JanusHDL and Verilator, lint, LEQ, formal; 8, built and played, Gowin EDA or Yosys, nextpnr and Apicula, new tunes on the synths of labs 8, 15 to 17 and 19. Measured at every step: clocks in software, then in hardware" width="100%" src="0.doc/images/soundmind.teaser.png">
+  <img alt="TinyML for the pure and HW-accelerated CPU. Lab 22, planned: small networks compose new sevdalinkas and voice them with a real instrument's timbre. On the PC, once: 1, the song library, sevdalinkas as MIDI files read with mido in Python; 2, training, Keras on TensorFlow, in float; 3, 8-bit integers, with a NumPy model as the reference, bit for bit; 4, weights in C, our own arrays, with emlearn and TinyMaix to compare. On eduSOC, live: 5, software, int8 C on eduBOS5 built with xPack GCC; 6, hardware, the inner loop as a MAC array, registers by PeakRDL or a custom-0 instruction; 7, checked, in JanusHDL and Verilator, lint, LEQ, formal; 8, built and played, Gowin EDA or Yosys, nextpnr and Apicula, new tunes on the synths of labs 8, 15 to 17 and 19. Measured at every step: clocks in software, then in hardware" width="100%" src="0.doc/images/soundmind.teaser.png">
 </div>
 
 ## Formal
