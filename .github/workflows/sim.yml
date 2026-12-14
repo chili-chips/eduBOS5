@@ -46,8 +46,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        bench: [power-up, muldiv, halt, rtos, soc, lab-gpio, lab-rtc, lab-hdmi, lab-ffb, lab-clock,
-                lab-fcapz, lab-uart, lab-cpu123, lab-tetris]
+        bench: [power-up, muldiv, halt, rtos, soc, mtimer, lab-gpio, lab-rtc, lab-hdmi, lab-ffb,
+                lab-clock, lab-fcapz, lab-uart, lab-cpu123, lab-tetris]
         sim: [janushdl, verilator]
         exclude:
           - bench: soc       # hours in JanusHDL: Verilator only (run-soc.sh)
@@ -123,6 +123,7 @@ jobs:
         run: |
           case "${{ matrix.bench }}" in
             soc)       bash 5.sim/2.soc-rtl/run-soc.sh ;;
+            mtimer)    bash 5.sim/3.blocks/run-mtimer.sh ;;
             lab-gpio)
               for s in 1.labs/00.GPIO-LED-PushButton/LAB_[0-3]---*/2.sim/run-sim.sh; do
                 bash "$s" || exit 1

@@ -5,7 +5,7 @@ package csr_pkg;
 
     localparam CSR_DATA_WIDTH = 32;
     localparam CSR_MIN_ADDR_WIDTH = 12;
-    localparam CSR_SIZE = 'hb10;
+    localparam CSR_SIZE = 'hc10;
 
     typedef struct packed {
         logic [7:0] next;
@@ -425,6 +425,27 @@ package csr_pkg;
     } csr__video__in_t;
 
     typedef struct packed {
+        logic [31:0] next;
+    } csr__mtimer__mtime_lo__count__in_t;
+
+    typedef struct packed {
+        csr__mtimer__mtime_lo__count__in_t count;
+    } csr__mtimer__mtime_lo__in_t;
+
+    typedef struct packed {
+        logic [31:0] next;
+    } csr__mtimer__mtime_hi__count__in_t;
+
+    typedef struct packed {
+        csr__mtimer__mtime_hi__count__in_t count;
+    } csr__mtimer__mtime_hi__in_t;
+
+    typedef struct packed {
+        csr__mtimer__mtime_lo__in_t mtime_lo;
+        csr__mtimer__mtime_hi__in_t mtime_hi;
+    } csr__mtimer__in_t;
+
+    typedef struct packed {
         csr__uart__in_t uart;
         csr__gpio__in_t gpio;
         csr__rtc__in_t rtc;
@@ -436,6 +457,7 @@ package csr_pkg;
         csr__gamepad__in_t gamepad;
         csr__hspi__in_t hspi;
         csr__video__in_t video;
+        csr__mtimer__in_t mtimer;
     } csr__in_t;
 
     typedef struct packed {
@@ -914,6 +936,27 @@ package csr_pkg;
     } csr__video__out_t;
 
     typedef struct packed {
+        logic [31:0] value;
+    } csr__mtimer__mtimecmp_lo__cmp__out_t;
+
+    typedef struct packed {
+        csr__mtimer__mtimecmp_lo__cmp__out_t cmp;
+    } csr__mtimer__mtimecmp_lo__out_t;
+
+    typedef struct packed {
+        logic [31:0] value;
+    } csr__mtimer__mtimecmp_hi__cmp__out_t;
+
+    typedef struct packed {
+        csr__mtimer__mtimecmp_hi__cmp__out_t cmp;
+    } csr__mtimer__mtimecmp_hi__out_t;
+
+    typedef struct packed {
+        csr__mtimer__mtimecmp_lo__out_t mtimecmp_lo;
+        csr__mtimer__mtimecmp_hi__out_t mtimecmp_hi;
+    } csr__mtimer__out_t;
+
+    typedef struct packed {
         csr__uart__out_t uart;
         csr__gpio__out_t gpio;
         csr__rtc__out_t rtc;
@@ -925,5 +968,6 @@ package csr_pkg;
         csr__gamepad__out_t gamepad;
         csr__hspi__out_t hspi;
         csr__video__out_t video;
+        csr__mtimer__out_t mtimer;
     } csr__out_t;
 endpackage

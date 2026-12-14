@@ -24,6 +24,8 @@
 //     hspi         the link to the BL616
 //     video        HDMI 1280x720p60 or the 5" RGB LCD (VIDEO_OUT): text and
 //                  tiles from a frame buffer, on its own pixel clock
+//     mtimer       PLUS_RTOS: the machine timer, mtime in microseconds, its
+//                  interrupt; the UART's received byte is the external one
 //
 //   The pins are in 6.build/eduSOC.cst (and eduSOC.video_*.cst, by
 //   VIDEO_OUT). The SDRAM ports keep the names Gowin gives the SDRAM
@@ -46,7 +48,8 @@ module eduSOC_top
     parameter int I2C_KHZ           = 100,              // i2c_master: 100 or 400 kHz
     parameter bit SD_BUS            = 1'b0,             // sd_card: 0 SPI mode, 1 the SD bus
     parameter int VIDEO_OUT         = VIDEO_OUT_BUILD,  // VIDEO_HDMI or VIDEO_LCD
-    parameter bit FCAPZ             = FCAPZ_BUILD       // 1: fCAPZ, the on-chip debug
+    parameter bit FCAPZ             = FCAPZ_BUILD,      // 1: fCAPZ, the on-chip debug
+    parameter bit PLUS_RTOS         = PLUS_RTOS_BUILD   // 1: traps, interrupts, mtimer (FreeRTOS)
 ) (
     input  logic        clk_27,         // 27 MHz oscillator
 
@@ -176,11 +179,17 @@ module eduSOC_top
   logic [        PC_W-1:2] cpu_pc;
   logic [SOC_ADDRW-1:PC_W] NC_fetch_hi;
 
-  soc_cpu u_cpu (
+  logic irq_timer, irq_ext;  // PLUS_RTOS: the interrupts (below)
+
+  soc_cpu #(
+      .PLUS_RTOS (PLUS_RTOS)
+  ) u_cpu (
       .bus        (bus_cpu),
       .dmem       (bus_dmem_cpu),
       .imem_wr    (imem_wr),
       .cpu_rst_n  (cpu_rst_n),
+      .irq_timer  (irq_timer),
+      .irq_ext    (irq_ext),
       .halt       (cpu_halt),
       .halted     (cpu_halted),
       .fetch_addr ({NC_fetch_hi, cpu_pc})
@@ -245,6 +254,32 @@ module eduSOC_top
       .from_csr (from_csr),
       .to_csr   (to_csr.rtc)
   );
+
+  //--------------------------------------------------------
+  // PLUS_RTOS: the interrupts. The timer: mtimer, mtime >= mtimecmp. The
+  // external one: the UART holds a received byte (csr.uart.rx.valid), a
+  // level the firmware clears by reading the bytes. Both are levels on clk,
+  // and the core registers them again (mip). Without PLUS_RTOS: no timer,
+  // csr.mtimer.mtime reads 0
+  //--------------------------------------------------------
+  if (PLUS_RTOS == 1'b1) begin : g_mtimer
+    mtimer u_mtimer (
+        .arst_n    (srst_n),
+        .clk       (clk),
+        .tick_1us  (tick_1us),
+        .from_csr  (from_csr),
+        .to_csr    (to_csr.mtimer),
+        .irq_timer (irq_timer)
+    );
+
+    assign irq_ext = to_csr.uart.rx.valid.next;
+  end : g_mtimer
+
+  else begin : g_no_mtimer
+    assign to_csr.mtimer = '0;
+    assign irq_timer     = 1'b0;
+    assign irq_ext       = 1'b0;
+  end : g_no_mtimer
 
   soc_sdram u_sdram (
       .sdram_clk    (O_sdram_clk),

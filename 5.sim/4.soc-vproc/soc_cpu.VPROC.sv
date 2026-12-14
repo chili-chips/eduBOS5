@@ -40,12 +40,15 @@ module soc_cpu
   import soc_pkg::*;
 #(
     parameter int NUM_WORDS_IMEM = IMEM_WORDS,
-    parameter int NODE           = 0  // the VProc node: VUserMain<NODE>
+    parameter int NODE           = 0,  // the VProc node: VUserMain<NODE>
+    parameter bit PLUS_RTOS      = PLUS_RTOS_BUILD  // as soc_cpu.sv's; VProc takes no interrupts
 ) (
     soc_if.MST       bus,        // the fabric
     soc_if.MST       dmem,       // DMEM port A
     input  imem_wr_t imem_wr,    // the UART loader's IMEM writes
     input  logic     cpu_rst_n,  // 0: the UART loader holds the CPU in reset
+    input  logic     irq_timer,  // VProc takes no interrupts: not used
+    input  logic     irq_ext,    // the same
     input  logic     halt,       // a debugger's request: VProc does not stop for it
     output logic     halted,     // VProc never halts
     output soc_addr_t fetch_addr // VProc fetches no instructions: 0

@@ -160,6 +160,12 @@ module csr (
             logic frame;
             logic status;
         } video;
+        struct packed {
+            logic mtime_lo;
+            logic mtime_hi;
+            logic mtimecmp_lo;
+            logic mtimecmp_hi;
+        } mtimer;
     } decoded_reg_strb_t;
     decoded_reg_strb_t decoded_reg_strb;
     logic decoded_err;
@@ -234,6 +240,10 @@ module csr (
         decoded_reg_strb.video.ctrl = cpuif_req_masked & (cpuif_addr == 12'hb04);
         decoded_reg_strb.video.frame = cpuif_req_masked & (cpuif_addr == 12'hb08) & !cpuif_req_is_wr;
         decoded_reg_strb.video.status = cpuif_req_masked & (cpuif_addr == 12'hb0c) & !cpuif_req_is_wr;
+        decoded_reg_strb.mtimer.mtime_lo = cpuif_req_masked & (cpuif_addr == 12'hc00) & !cpuif_req_is_wr;
+        decoded_reg_strb.mtimer.mtime_hi = cpuif_req_masked & (cpuif_addr == 12'hc04) & !cpuif_req_is_wr;
+        decoded_reg_strb.mtimer.mtimecmp_lo = cpuif_req_masked & (cpuif_addr == 12'hc08);
+        decoded_reg_strb.mtimer.mtimecmp_hi = cpuif_req_masked & (cpuif_addr == 12'hc0c);
         decoded_err = '0;
     end
 
@@ -536,6 +546,20 @@ module csr (
                 } backlight;
             } ctrl;
         } video;
+        struct packed {
+            struct packed {
+                struct packed {
+                    logic [31:0] next;
+                    logic load_next;
+                } cmp;
+            } mtimecmp_lo;
+            struct packed {
+                struct packed {
+                    logic [31:0] next;
+                    logic load_next;
+                } cmp;
+            } mtimecmp_hi;
+        } mtimer;
     } field_combo_t;
     field_combo_t field_combo;
 
@@ -778,6 +802,18 @@ module csr (
                 } backlight;
             } ctrl;
         } video;
+        struct packed {
+            struct packed {
+                struct packed {
+                    logic [31:0] value;
+                } cmp;
+            } mtimecmp_lo;
+            struct packed {
+                struct packed {
+                    logic [31:0] value;
+                } cmp;
+            } mtimecmp_hi;
+        } mtimer;
     } field_storage_t;
     field_storage_t field_storage;
 
@@ -1980,6 +2016,52 @@ module csr (
         end
     end
     assign hwif_out.video.ctrl.backlight.value = field_storage.video.ctrl.backlight.value;
+    // Field: csr.mtimer.mtimecmp_lo.cmp
+    always_comb begin
+        automatic logic [31:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.mtimer.mtimecmp_lo.cmp.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.mtimer.mtimecmp_lo && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.mtimer.mtimecmp_lo.cmp.value & ~decoded_wr_biten[31:0]) | (decoded_wr_data[31:0] & decoded_wr_biten[31:0]);
+            load_next_c = '1;
+        end
+        field_combo.mtimer.mtimecmp_lo.cmp.next = next_c;
+        field_combo.mtimer.mtimecmp_lo.cmp.load_next = load_next_c;
+    end
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
+            field_storage.mtimer.mtimecmp_lo.cmp.value <= 32'hffffffff;
+        end else begin
+            if(field_combo.mtimer.mtimecmp_lo.cmp.load_next) begin
+                field_storage.mtimer.mtimecmp_lo.cmp.value <= field_combo.mtimer.mtimecmp_lo.cmp.next;
+            end
+        end
+    end
+    assign hwif_out.mtimer.mtimecmp_lo.cmp.value = field_storage.mtimer.mtimecmp_lo.cmp.value;
+    // Field: csr.mtimer.mtimecmp_hi.cmp
+    always_comb begin
+        automatic logic [31:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.mtimer.mtimecmp_hi.cmp.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.mtimer.mtimecmp_hi && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.mtimer.mtimecmp_hi.cmp.value & ~decoded_wr_biten[31:0]) | (decoded_wr_data[31:0] & decoded_wr_biten[31:0]);
+            load_next_c = '1;
+        end
+        field_combo.mtimer.mtimecmp_hi.cmp.next = next_c;
+        field_combo.mtimer.mtimecmp_hi.cmp.load_next = load_next_c;
+    end
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
+            field_storage.mtimer.mtimecmp_hi.cmp.value <= 32'hffffffff;
+        end else begin
+            if(field_combo.mtimer.mtimecmp_hi.cmp.load_next) begin
+                field_storage.mtimer.mtimecmp_hi.cmp.value <= field_combo.mtimer.mtimecmp_hi.cmp.next;
+            end
+        end
+    end
+    assign hwif_out.mtimer.mtimecmp_hi.cmp.value = field_storage.mtimer.mtimecmp_hi.cmp.value;
 
     //--------------------------------------------------------------------------
     // Write response
@@ -2240,6 +2322,18 @@ module csr (
         end
         if(ad_low(rd_mux_addr) == ad_low(12'hb0c)) begin
             readback_data_var[ad_hi(12'hb0c)][0] = hwif_in.video.status.hpd.next;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'hc00)) begin
+            readback_data_var[ad_hi(12'hc00)][31:0] = hwif_in.mtimer.mtime_lo.count.next;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'hc04)) begin
+            readback_data_var[ad_hi(12'hc04)][31:0] = hwif_in.mtimer.mtime_hi.count.next;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'hc08)) begin
+            readback_data_var[ad_hi(12'hc08)][31:0] = field_storage.mtimer.mtimecmp_lo.cmp.value;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'hc0c)) begin
+            readback_data_var[ad_hi(12'hc0c)][31:0] = field_storage.mtimer.mtimecmp_hi.cmp.value;
         end
         readback_data_rt_c = readback_data_var;
     end

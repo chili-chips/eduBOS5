@@ -1152,6 +1152,62 @@ typedef struct __attribute__ ((__packed__)) {
     csr__video__status_t status;
 } csr__video_t;
 
+// reg - csr::mtimer::mtime_lo
+#define CSR__MTIMER__MTIME_LO__COUNT_bm 0xffffffff
+#define CSR__MTIMER__MTIME_LO__COUNT_bp 0
+#define CSR__MTIMER__MTIME_LO__COUNT_bw 32
+#define CSR__MTIMER__MTIME_LO__COUNT_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t count :32;
+    } f;
+    uint32_t w;
+} csr__mtimer__mtime_lo_t;
+
+// reg - csr::mtimer::mtime_hi
+#define CSR__MTIMER__MTIME_HI__COUNT_bm 0xffffffff
+#define CSR__MTIMER__MTIME_HI__COUNT_bp 0
+#define CSR__MTIMER__MTIME_HI__COUNT_bw 32
+#define CSR__MTIMER__MTIME_HI__COUNT_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t count :32;
+    } f;
+    uint32_t w;
+} csr__mtimer__mtime_hi_t;
+
+// reg - csr::mtimer::mtimecmp_lo
+#define CSR__MTIMER__MTIMECMP_LO__CMP_bm 0xffffffff
+#define CSR__MTIMER__MTIMECMP_LO__CMP_bp 0
+#define CSR__MTIMER__MTIMECMP_LO__CMP_bw 32
+#define CSR__MTIMER__MTIMECMP_LO__CMP_reset 0xffffffff
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t cmp :32;
+    } f;
+    uint32_t w;
+} csr__mtimer__mtimecmp_lo_t;
+
+// reg - csr::mtimer::mtimecmp_hi
+#define CSR__MTIMER__MTIMECMP_HI__CMP_bm 0xffffffff
+#define CSR__MTIMER__MTIMECMP_HI__CMP_bp 0
+#define CSR__MTIMER__MTIMECMP_HI__CMP_bw 32
+#define CSR__MTIMER__MTIMECMP_HI__CMP_reset 0xffffffff
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t cmp :32;
+    } f;
+    uint32_t w;
+} csr__mtimer__mtimecmp_hi_t;
+
+// regfile - csr::mtimer
+typedef struct __attribute__ ((__packed__)) {
+    csr__mtimer__mtime_lo_t mtime_lo;
+    csr__mtimer__mtime_hi_t mtime_hi;
+    csr__mtimer__mtimecmp_lo_t mtimecmp_lo;
+    csr__mtimer__mtimecmp_hi_t mtimecmp_hi;
+} csr__mtimer_t;
+
 // addrmap - csr
 typedef struct __attribute__ ((__packed__)) {
     csr__sys_t sys;
@@ -1177,6 +1233,8 @@ typedef struct __attribute__ ((__packed__)) {
     csr__hspi_t hspi;
     uint8_t RESERVED_a10_aff[0xf0];
     csr__video_t video;
+    uint8_t RESERVED_b10_bff[0xf0];
+    csr__mtimer_t mtimer;
 } csr_t;
 
 // mem - eduSOC::vcell
@@ -1201,7 +1259,7 @@ typedef struct __attribute__ ((__packed__)) {
     eduSOC__dmem_t dmem;
     uint8_t RESERVED_10001000_1fffffff[0xffff000];
     csr_t csr;
-    uint8_t RESERVED_20000b10_2fffffff[0xffff4f0];
+    uint8_t RESERVED_20000c10_2fffffff[0xffff3f0];
     eduSOC__vcell_t vcell;
     uint8_t RESERVED_30008000_3000ffff[0x8000];
     eduSOC__vglyph_t vglyph;

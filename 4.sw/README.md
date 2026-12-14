@@ -17,7 +17,7 @@ Bare-metal C on eduBOS5: no OS, no interrupts, a superloop. RV32IM with Zicntr, 
 ## Rules
 
 - **Registers only through `CSR()`** (`edusoc.h`): one 32-bit load or store. The generated structs are packed; a dereference through them becomes byte accesses on RV32.
-- **eduBOS5 halts** on `ecall`, `ebreak` and CSR instructions other than the counters: no interrupts, no traps.
+- **Traps:** eduSOC builds eduBOS5 with `PLUS_RTOS`: the machine CSRs, `ecall`, `mret`, the timer and UART interrupts ([`irq`](examples/irq.c), [6.build](../6.build/README.md#interrupts-plus_rtos)). `ebreak` halts it.
 - **Write firmware for both** the chip and the [native simulation](../5.sim/README.md#native-c): memories by index (`SDRAM[i]`), never through a pointer of your own; end a program with `idle_forever()`, not an empty `for (;;)`.
 
 ## Examples
@@ -26,6 +26,7 @@ Bare-metal C on eduBOS5: no OS, no interrupts, a superloop. RV32IM with Zicntr, 
 
 | APP | Driver | What it does |
 |---|---|---|
+| `irq` | none | timer interrupts every 100 us, the handler rearms `mtimecmp` as FreeRTOS does; a UART byte by its interrupt |
 | `rtc` | `rtc` | sets the clock just before `sec_lo` carries into `sec_hi`, checks it against the cycle counter, prints the time once a second ([lab 1](../1.labs/01.poor-student-RTC/README.md)) |
 | `edid` | `i2c` | reads the monitor's EDID over the HDMI DDC lines: maker, name, preferred mode, standard and established modes |
 | `flash` | `flash` | the SPI flash: JEDEC ID, the first bytes; erase and program are refused below `FLASH_USER_START` (the end of the bitstream, `flash.h`); erases, programs and reads back a sector above it |

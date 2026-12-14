@@ -47,6 +47,27 @@ At `0x2000_0000`, a page of `0x100` bytes per peripheral:
 | `0x900` | gamepad | `ctrl` (div, cs), `tx`, `rx`: SPI mode 3, LSB first |
 | `0xA00` | hspi | `tx`, `rx` (valid, data), `status` (tx_full, tx_empty, rx_oflow, tx_uflow, active) |
 | `0xB00` | video | `info` (cols, rows, hdmi), `ctrl` (enable, backlight), `frame.count`, `status.hpd` |
+| `0xC00` | mtimer | `mtime_lo`, `mtime_hi` (microseconds, read only), `mtimecmp_lo`, `mtimecmp_hi` (reset all ones): the RISC-V machine timer ([below](#interrupts-plus_rtos)) |
+
+### Interrupts (`PLUS_RTOS`)
+
+eduSOC builds eduBOS5 with [`PLUS_RTOS`](../2.rtl/2.eduBOS5/README.md#plus_rtos-what-freertos-needs) (`soc_pkg.sv` `PLUS_RTOS_BUILD`, on; `eduSOC_top` `PLUS_RTOS=0` builds without it). Example: [`4.sw/examples/irq.c`](../4.sw/examples/irq.c).
+
+| Interrupt | `mcause` | Source | Cleared by |
+|---|---|---|---|
+| timer | `0x8000_0007` | [`mtimer.sv`](../2.rtl/3.eduSOC/mtimer.sv): `mtime >= mtimecmp` | a write of `mtimecmp` past `mtime` |
+| external | `0x8000_000B` | the UART holds a byte (`uart.rx.valid`) | reading the bytes |
+
+- **mtime** counts at 1 MHz (`tick_1us`), whatever the clock. Read `mtime_hi`, `mtime_lo`, then `mtime_hi` again until both agree.
+- **mtimecmp:** write `hi = 0xFFFF_FFFF`, then `lo`, then `hi`, as FreeRTOS does. In between it is never below the old value.
+- **Light and off the critical path:** no 64-bit carry chain or compare in a clock. The two 32-bit halves count side by side. The compare takes 2 clocks: the halves first, then the 64-bit answer.
+
+| eduSOC (LCD), Gowin EDA 1.9.12 | LUT | ALU | FF | `clk_108` Fmax |
+|---|---|---|---|---|
+| `PLUS_RTOS=0` | 5056 | 485 | 2585 | 115.4 MHz |
+| `PLUS_RTOS=1` | 5599 (+543) | 650 (+165) | 2728 (+143) | 115.8 MHz |
+
+The cost is 3.4% of the GW2AR-18's logic, with 108 MHz met and the multicycle paths checked. `mtimecmp`'s 64 flops are in the register file either way.
 
 The video frame buffer is on its own page: `0x3000_0000` the cells (a word each, row by row: glyph `[7:0]`, colour `[11:8]`, background `[15:12]`), `0x3001_0000` the glyphs (a word a pixel row, 16 a glyph). The register triggers (`*_trigger`) are internal: the write of their register, a clock later. A CSR read answers two clocks after its request, a write at once: the readback mux is retimed (`MakefileCSR`), or it would not meet 108 MHz.
 

@@ -22,6 +22,7 @@ SIMS=janushdl APPS=rtc bash run-soc.sh   # in JanusHDL: the same checks, 4-state
 | `hspi` | bytes from the BL616, each read back plus one, and an empty read |
 | `video` | the top 320x112 pixels of the screen, pixel by pixel, on the LCD and on HDMI (TMDS decoded) |
 | `rtc` | the carry into `sec_hi`, the times read, the RTC against the cycle counter |
+| `irq` | `PLUS_RTOS`: 20 timer interrupts of 100 us (the handler rearms `mtimecmp`), `mtime` against the cycle counter; a byte the bench sends, taken by the UART interrupt. Not with `CPU=native`, `iss`: VProc takes no interrupts |
 | `tetris` | a short game with the fixed seed: the title, piece 1 on the gamepad, piece 2 on the buttons, the rest on the console (HDMI, the slower: the title, then piece 1 on the console until it falls); each piece's shape, side and row; a piece falls, 15 pieces stack, piece 15 clears column 18 (score 55), the clear's sound and the music under it; the blocks read from the frame buffer ([lab 8](../../1.labs/08.TetriSaraj-Bare/README.md)). Not in the default `APPS`: about 0.5 s of the board's time; `make soc-tetris` |
 | `fcapz` | `main` with `FCAPZ=1`: the bench is the PC's debugger at the JTAG pins (a `GW_JTAG` model, [`gw_jtag.sv`](../0.models/gw_jtag.sv)). It reads the IDCODE and fCAPZ's cores, captures S1 pressed through the EIO (the store to the LED register, then LED1) and the CPU halted through it (the `pc` holds, no access), and checks the samples ([lab 5](../../1.labs/05.debug-bringup/README.md)) |
 

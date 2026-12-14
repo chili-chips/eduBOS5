@@ -15,8 +15,9 @@
 #               each multiplier, the counters, stores that wait, ASIC x0,
 #               EN_PLUS_RTOS (2- and 3-stage);
 #               and eduSOC_top, the SoC on the Tang Nano 20K: as built (HDMI,
-#               microSD in SPI mode, I2C at 100 kHz), and with the other
-#               choices (the RGB LCD, the SD bus, 400 kHz), and with on-chip
+#               microSD in SPI mode, I2C at 100 kHz, PLUS_RTOS), and with the
+#               other choices (the RGB LCD, the SD bus, 400 kHz, no
+#               PLUS_RTOS), and with on-chip
 #               debug (FCAPZ=1, label edusoc_fcapz: its files); the eight HDMI
 #               labs (1.labs/02.HDMI123), each its top with the shared HDMI core;
 #               the fake frame buffer lab (1.labs/03.fake-frame-buffer, ffb_lab3);
@@ -91,7 +92,7 @@ LINT_TOPS=${LINT_TOPS:-"edubos5
   edubos5@EN_PLUS_RTOS=1,EN_COUNTERS=1,STORE_WAITS_RDY=1
   edubos5@EN_WAIT4REGS=1,EN_PLUS_RTOS=1,USE_HW_MUL=1
   eduSOC_top
-  eduSOC_top@VIDEO_OUT=0,SD_BUS=1,I2C_KHZ=400
+  eduSOC_top@VIDEO_OUT=0,SD_BUS=1,I2C_KHZ=400,PLUS_RTOS=0
   edusoc_fcapz:eduSOC_top@FCAPZ=1
   hdmi_lab0:top hdmi_lab1:top hdmi_lab2:top hdmi_lab3:top
   hdmi_lab4:top hdmi_lab5:top hdmi_lab6:top hdmi_lab7:top
@@ -227,7 +228,7 @@ edusoc_rtl() {
        "$l/i2c/i2c_master.sv $l/spi/spi_master.sv $l/sd_card.sv $l/ws2812.sv $l/i2s_audio.sv" \
        "$l/hspi.sv $l/video/video.sv" \
        "$s/clk_rst_gen.sv $s/imem.sv $s/soc_cpu.sv $s/soc_ram.sv $s/soc_fabric.sv" \
-       "$s/soc_csr.sv $s/gpio.sv $s/eduSOC_top.sv"
+       "$s/soc_csr.sv $s/gpio.sv $s/mtimer.sv $s/eduSOC_top.sv"
 }
 
 # fCAPZ (fpgacapZero), the ELA with its EIO on one Gowin JTAG chain

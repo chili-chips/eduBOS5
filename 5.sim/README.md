@@ -13,7 +13,7 @@ JanusHDL is the primary simulator: 4-state, X propagation, the default of every 
 | [`0.models`](0.models/README.md) | the device models, the screen and speaker monitors, wyvernSemi's VProc and ISS; usable in your own design |
 | [`1.core`](1.core) | the three benches of the core |
 | [`2.soc-rtl`](2.soc-rtl/README.md) | the eduSOC bench |
-| [`3.blocks`](3.blocks) | block benches: the RTC |
+| [`3.blocks`](3.blocks) | block benches: the RTC, the machine timer (`run-mtimer.sh`: `mtimer.sv`, PLUS_RTOS; JanusHDL, Icarus, Verilator) |
 | [`4.soc-vproc`](4.soc-vproc/README.md) | the eduSOC bench with VProc or the ISS as its CPU |
 | [`5.wavecrux`](5.wavecrux) | the RVFI and RTC views, session generators, pictures |
 
@@ -27,7 +27,7 @@ make soc-native             # the same, the firmware on VProc; soc-iss: on the r
 make soc-video              # the HDMI screen to PNG files; soc-sound: the melody to a .wav file
 make halt SEED=1234         # one bench; SEED: the registers' random start values and the stimulus
 make halt SIMS=verilator    # the backup, Verilator
-make sanity                 # after every change: benches (short), eduSOC, RTC, multicycle proof, lint, format; ~50 min
+make sanity                 # after every change: benches (short), eduSOC, RTC, mtimer, multicycle proof, lint, format; ~50 min
 make regression             # before a push: everything, SEED=off and 2 random seeds, riscv-formal; a few hours
 ```
 

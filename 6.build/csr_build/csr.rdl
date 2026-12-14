@@ -25,6 +25,7 @@
 //   0xA00 hspi     the link to the BL616
 //   0xB00 video    HDMI or the RGB LCD (the frame buffer itself is on its
 //                  own bus page, 0x3000_0000)
+//   0xC00 mtimer   the RISC-V machine timer, mtime and mtimecmp (PLUS_RTOS)
 //
 // A register that starts something (a byte to send, a command) has a
 // trigger register after it, "<reg>_trigger": its write, a clock later,
@@ -567,6 +568,36 @@ addrmap csr {
          field { desc = "HDMI: 1 while a monitor is plugged in (hot plug detect)"; sw = r; hw = w; } hpd[0:0] = 0;
       } status;
    } video @ 0xB00;
+
+   //-----------------------------------------------------------------------
+   regfile mtimer {
+      name = "csr.mtimer";
+      desc = "The RISC-V machine timer (eduSOC PLUS_RTOS; 0 without it): mtime counts microseconds from reset, the timer interrupt is on while mtime >= mtimecmp. Read mtime as hi, lo, hi again until the two hi agree. Write mtimecmp as hi = 0xFFFFFFFF, lo, hi: never below the old value in between";
+
+      reg {
+         name = "csr.mtimer.mtime_lo";
+         desc = "mtime [31:0]: microseconds since reset";
+         field { sw = r; hw = w; } count[31:0] = 0;
+      } mtime_lo;
+
+      reg {
+         name = "csr.mtimer.mtime_hi";
+         desc = "mtime [63:32]";
+         field { sw = r; hw = w; } count[31:0] = 0;
+      } mtime_hi;
+
+      reg {
+         name = "csr.mtimer.mtimecmp_lo";
+         desc = "mtimecmp [31:0]";
+         field { sw = rw; hw = r; } cmp[31:0] = 0xFFFFFFFF;
+      } mtimecmp_lo;
+
+      reg {
+         name = "csr.mtimer.mtimecmp_hi";
+         desc = "mtimecmp [63:32]. All ones at reset: no interrupt until the firmware sets it";
+         field { sw = rw; hw = r; } cmp[31:0] = 0xFFFFFFFF;
+      } mtimecmp_hi;
+   } mtimer @ 0xC00;
 };
 
 //==========================================================================

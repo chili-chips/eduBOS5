@@ -16,7 +16,7 @@
 //               register, the SDRAM, the video frame buffer, an unmapped
 //               page, a free CSR page, each with its checksum; an IMEM
 //               write (IMWR): the CPU restarts
-//   edid, flash, rainbow, gamepad, melody, sdcard, hspi, video, rtc, tetris: the
+//   edid, flash, rainbow, gamepad, melody, sdcard, hspi, video, rtc, irq, tetris: the
 //            example 4.sw/examples/<name>.c, loaded from
 //            6.build/sw_build/<name>/imem.hex at time 0; its console and
 //            its device are checked (check_<name> below)
@@ -628,6 +628,27 @@ module tb_soc #(
     check(rtc_ns >= 20_000 && rtc_ns < 21_500 && cyc_ns >= rtc_ns && cyc_ns - rtc_ns < 1000,
           $sformatf("rtc: 20 us, rtc %0d ns, cycle counter %0d ns", rtc_ns, cyc_ns));
     check_says("rtc: pass");
+  endtask
+
+  //--------------------------------------------------------
+  // irq (PLUS_RTOS): timer ticks, then a byte from the PC, both taken by
+  // the firmware's trap handler
+  //--------------------------------------------------------
+  // The firmware counts 20 ticks of 100 us (it rearms mtimecmp in the
+  // handler), against mtime and the cycle counter; then the bench sends a
+  // byte, and the UART's interrupt takes it
+  task automatic check_irq();
+    int us, cyc_us;
+    wait_for("irq: send a byte", 10);
+    us     = num_after(all, " ticks in ");
+    cyc_us = num_after(all, " us, ");
+    check(us >= 2000 && us < 2100, $sformatf("irq: 20 ticks of 100 us in %0d us", us));
+    check(cyc_us >= us - 2 && cyc_us <= us + 2,
+          $sformatf("irq: mtime %0d us, cycle counter %0d us", us, cyc_us));
+    send(8'h52);  // "R"
+    wait_for("irq: done", 5);
+    check_says("irq: got 52");
+    check_says("irq: pass");
   endtask
 
   //--------------------------------------------------------
@@ -1642,6 +1663,7 @@ module tb_soc #(
       "hspi":    check_hspi();
       "video":   check_video();
       "rtc":     check_rtc();
+      "irq":     check_irq();
       "tetris":  check_tetris();
       "fcapz":   check_fcapz();
       default:   check(0, {"no checks for APP=", app});

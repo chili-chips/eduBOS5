@@ -18,8 +18,10 @@
 //   eduBOS5 options: the 3-stage pipeline (EN_WAIT4REGS: 108 MHz on the
 //   GW2AR-18; the 2-stage does not make it), RV32M with one 33x33 multiply
 //   (a Gowin DSP), the Zicntr counters, stores that wait for their rdy (the
-//   fabric takes several clocks). Firmware: -march=rv32im_zicsr_zicntr. Any
-//   other SYSTEM instruction halts the core (halted): it stops for good,
+//   fabric takes several clocks). Firmware: -march=rv32im_zicsr_zicntr.
+//   PLUS_RTOS (eduBOS5's EN_PLUS_RTOS): the machine CSRs, ecall, mret and
+//   the interrupts irq_timer (mtimer) and irq_ext, what FreeRTOS needs.
+//   Any other SYSTEM instruction halts the core (halted): it stops for good,
 //   until the next reset.
 //
 //   A debugger (fCAPZ, eduSOC_top's FCAPZ) stops the core with halt and
@@ -30,12 +32,15 @@
 module soc_cpu
   import soc_pkg::*;
 #(
-    parameter int NUM_WORDS_IMEM = IMEM_WORDS
+    parameter int NUM_WORDS_IMEM = IMEM_WORDS,
+    parameter bit PLUS_RTOS      = PLUS_RTOS_BUILD  // 1: traps and interrupts (FreeRTOS)
 ) (
     soc_if.MST        bus,        // the fabric
     soc_if.MST        dmem,       // DMEM port A
     input  imem_wr_t  imem_wr,    // the UART loader's IMEM writes
     input  logic      cpu_rst_n,  // 0: the UART loader holds the CPU in reset
+    input  logic      irq_timer,  // PLUS_RTOS: mtime >= mtimecmp (mtimer)
+    input  logic      irq_ext,    // PLUS_RTOS: a device asks; a level
     input  logic      halt,       // a debugger's request to stop (from a flop); 0: none
     output logic      halted,     // the core stopped: halt, or a SYSTEM instruction
     output soc_addr_t fetch_addr  // the address the core fetches, for a debugger
@@ -124,17 +129,20 @@ module soc_cpu
 `endif
 
   edubos5 #(
-      .EN_WAIT4REGS    (1),     // 3-stage: makes 108 MHz
-      .TARGET_IS_ASIC  (1'b0),  // x0 = 0 from the register file RAM's initial value
-      .STORE_WAITS_RDY (1'b1),  // the fabric takes several clocks
-      .EN_COUNTERS     (1'b1),  // Zicntr: rdcycle, rdtime, rdinstret
-      .USE_HW_MUL      (1'b1),  // RV32M
-      .USE_DSP48E1     (1'b0),  // AMD only
-      .MUL_33X33       (1'b1),  // one 33x33 multiply: a Gowin MULT36X36
-      .RF_SYNC_READ    (1'b0)   // Gowin has LUT RAM
+      .EN_WAIT4REGS    (1),         // 3-stage: makes 108 MHz
+      .TARGET_IS_ASIC  (1'b0),      // x0 = 0 from the register file RAM's initial value
+      .STORE_WAITS_RDY (1'b1),      // the fabric takes several clocks
+      .EN_COUNTERS     (1'b1),      // Zicntr: rdcycle, rdtime, rdinstret
+      .USE_HW_MUL      (1'b1),      // RV32M
+      .USE_DSP48E1     (1'b0),      // AMD only
+      .MUL_33X33       (1'b1),      // one 33x33 multiply: a Gowin MULT36X36
+      .RF_SYNC_READ    (1'b0),      // Gowin has LUT RAM
+      .EN_PLUS_RTOS    (PLUS_RTOS)
   ) u_cpu (
       .clk           (bus.clk),
       .arst_n        (cpu_arst_n),
+      .irq_timer     (irq_timer),
+      .irq_ext       (irq_ext),
 `ifdef RISCV_FORMAL
       .rvfi_valid     (NC_rvfi_valid),
       .rvfi_order     (NC_rvfi_order),

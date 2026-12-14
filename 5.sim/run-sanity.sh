@@ -8,7 +8,7 @@
 # learning: not the halt bench) and Verilator (the backup), the eduSOC bench
 # (Verilator: the base firmware and every example; with VProc as the CPU,
 # native and on the ISS: main and rtc; with FCAPZ=1: the debugger at the
-# JTAG pins), the RTC block bench and the models' example (0.models/example)
+# JTAG pins), the RTC and machine timer block benches and the models' example (0.models/example)
 # in JanusHDL and Verilator, the
 # static multicycle proof, the lint (chip view) and
 # the format check; about 50 minutes (the eduSOC bench half an hour). Prints one line per run, logs in
@@ -41,6 +41,7 @@ run soc-native env SIMS=verilator CPU=native APPS="main rtc" bash 2.soc-rtl/run-
 run soc-iss    env SIMS=verilator CPU=iss APPS="main rtc" bash 2.soc-rtl/run-soc.sh
 run soc-fcapz  env SIMS=verilator APPS=fcapz bash 2.soc-rtl/run-soc.sh
 run rtc       bash 3.blocks/run-rtc.sh
+run mtimer    bash 3.blocks/run-mtimer.sh
 run models    bash 0.models/example/run-example.sh
 run mcp       bash $R/3.formal/run-mcp-formal.sh source 1
 run lint      bash $R/6.build/hw_build.lint/run-lint.sh
