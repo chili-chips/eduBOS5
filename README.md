@@ -290,29 +290,30 @@ eduBOS5 is made with, and checked by, free and open-source tools. Thanks to thei
   <a href="https://github.com/mido/mido"><img width="4%" alt="mido logo" src="0.doc/artwork/mido.logo.png"></a>
 </div>
 
-| Tool | Version | For |
-|---|---|---|
-| [JanusHDL](https://que.no/janushdl/) | 0.36.0 | the primary simulator: every bench but the eduSOC one, 4-state, `--xprop merge`, `--strict`; the C/C++ models and VProc through DPI-C (`--sv-lib`) |
-| [Verilator](https://verilator.org) | 5.055 (master `7d00ea0d`) | the backup simulator: every bench (`SIMS=verilator`), the eduSOC bench's default; lint |
-| [Icarus Verilog](https://github.com/steveicarus/iverilog) + [sv2v](https://github.com/zachjs/sv2v) | 14.0 devel, v0.0.13 | for learning and completeness: the core benches, 4-state |
-| [Yosys](https://github.com/YosysHQ/yosys) + [slang](https://github.com/MikePopoloski/slang) | OSS CAD Suite 2026-12-09 (Yosys 0.71+220) | lint, LEQ, formal |
-| [checkrtl](https://github.com/chipsalliance/uhdm2rtlil/tree/main/src/plugins/checkrtl) (Yosys plugin) | `0baf0e2e`, built for the Yosys in use | lint: clock and reset domain crossings, X-prone registers, timing constraints |
-| [SymbiYosys](https://github.com/YosysHQ/sby), ABC, Z3, [riscv-formal](https://github.com/YosysHQ/riscv-formal) | OSS CAD Suite 2026-12-09, riscv-formal `c992aa6` | formal |
-| [Verible](https://github.com/chipsalliance/verible) | v0.0-4302-gc6b29d62 | style lint, format |
-| [LintCrux](https://lintcrux.app) (Ferrite Engineering) + svlint | 1.2.0, v0.9.5 | four linters, one baseline; its Verilator: the OSS CAD Suite's, in CI too |
-| [WaveCrux](https://wavecrux.app) (Ferrite Engineering) | Pro 1.2.0 | the primary waveform viewer: RISC-V decoder, RVFI inspector |
-| [PeakRDL](https://peakrdl.readthedocs.io) | 1.5.0 | eduSOC's CSR from SystemRDL |
-| [xPack RISC-V GCC](https://xpack-dev-tools.github.io/riscv-none-elf-gcc-xpack/) | 15.2.0-1 | eduSOC firmware |
-| Gowin EDA | 1.9.12.04 | labs and eduSOC bitstreams |
-| [Yosys](https://github.com/YosysHQ/yosys) + [nextpnr](https://github.com/YosysHQ/nextpnr) + [Apicula](https://github.com/YosysHQ/apicula), [openFPGALoader](https://github.com/trabucayre/openFPGALoader) | | open-source Gowin flow and programming for the labs and eduSOC: work in progress |
-| [fpgacapZero](https://github.com/lcapossio/fpgacapZero) (fCAPZ) | | on-chip debug in eduSOC (`FCAPZ=1`): built and simulated; on the board: planned |
-| [FreeRTOS](https://www.freertos.org) | | the RTOS of TetriSaraj in [lab 9](1.labs/09.TetriSaraj-RTOS/README.md): work in progress |
-| **TinyML** ([EDGE AI Foundation](https://www.edgeaifoundation.org), formerly the tinyML Foundation; [Harvard's TinyMLx](https://tinyml.seas.harvard.edu)) | | small networks on eduSOC in [lab 22](1.labs/22.soundmind/README.md): planned ([plan](1.labs/22.soundmind/README.md#plan)) |
-| &emsp;[TinyMaix](https://github.com/sipeed/TinyMaix) (Sipeed) | `0532eceb` | an int8 inference library, compared with our own int8 C |
-| &emsp;[emlearn](https://github.com/emlearn/emlearn) | 0.23.2 | Keras networks to C, compared with our own int8 C |
-| &emsp;[Keras](https://keras.io) on [TensorFlow](https://www.tensorflow.org) | 3.16, 2.22 | training on the PC; the TFLite model TinyMaix reads ([LiteRT](https://ai.google.dev/edge/litert), formerly TensorFlow Lite) |
-| &emsp;[NumPy](https://numpy.org) | 2.5.5 | the int8 reference model, equal to the C bit for bit |
-| &emsp;[mido](https://github.com/mido/mido) | 1.3.3 | reads the sevdalinka MIDI library to train on |
+<table>
+<tr><th><sub>Tool</sub></th><th><sub>Version</sub></th><th><sub>For</sub></th></tr>
+<tr><td><sub><a href="https://que.no/janushdl/">JanusHDL</a></sub></td><td><sub>0.36.0</sub></td><td><sub>the primary simulator: every bench but the eduSOC one, 4-state, <code>--xprop merge</code>, <code>--strict</code>; the C/C++ models and VProc through DPI-C (<code>--sv-lib</code>)</sub></td></tr>
+<tr><td><sub><a href="https://verilator.org">Verilator</a></sub></td><td><sub>5.055 (master <code>7d00ea0d</code>)</sub></td><td><sub>the backup simulator: every bench (<code>SIMS=verilator</code>), the eduSOC bench's default; lint</sub></td></tr>
+<tr><td><sub><a href="https://github.com/steveicarus/iverilog">Icarus Verilog</a> + <a href="https://github.com/zachjs/sv2v">sv2v</a></sub></td><td><sub>14.0 devel, v0.0.13</sub></td><td><sub>for learning and completeness: the core benches, 4-state</sub></td></tr>
+<tr><td><sub><a href="https://github.com/YosysHQ/yosys">Yosys</a> + <a href="https://github.com/MikePopoloski/slang">slang</a></sub></td><td><sub>OSS CAD Suite 2026-12-09 (Yosys 0.71+220)</sub></td><td><sub>lint, LEQ, formal</sub></td></tr>
+<tr><td><sub><a href="https://github.com/chipsalliance/uhdm2rtlil/tree/main/src/plugins/checkrtl">checkrtl</a> (Yosys plugin)</sub></td><td><sub><code>0baf0e2e</code>, built for the Yosys in use</sub></td><td><sub>lint: clock and reset domain crossings, X-prone registers, timing constraints</sub></td></tr>
+<tr><td><sub><a href="https://github.com/YosysHQ/sby">SymbiYosys</a>, ABC, Z3, <a href="https://github.com/YosysHQ/riscv-formal">riscv-formal</a></sub></td><td><sub>OSS CAD Suite 2026-12-09, riscv-formal <code>c992aa6</code></sub></td><td><sub>formal</sub></td></tr>
+<tr><td><sub><a href="https://github.com/chipsalliance/verible">Verible</a></sub></td><td><sub>v0.0-4302-gc6b29d62</sub></td><td><sub>style lint, format</sub></td></tr>
+<tr><td><sub><a href="https://lintcrux.app">LintCrux</a> (Ferrite Engineering) + svlint</sub></td><td><sub>1.2.0, v0.9.5</sub></td><td><sub>four linters, one baseline; its Verilator: the OSS CAD Suite's, in CI too</sub></td></tr>
+<tr><td><sub><a href="https://wavecrux.app">WaveCrux</a> (Ferrite Engineering)</sub></td><td><sub>Pro 1.2.0</sub></td><td><sub>the primary waveform viewer: RISC-V decoder, RVFI inspector</sub></td></tr>
+<tr><td><sub><a href="https://peakrdl.readthedocs.io">PeakRDL</a></sub></td><td><sub>1.5.0</sub></td><td><sub>eduSOC's CSR from SystemRDL</sub></td></tr>
+<tr><td><sub><a href="https://xpack-dev-tools.github.io/riscv-none-elf-gcc-xpack/">xPack RISC-V GCC</a></sub></td><td><sub>15.2.0-1</sub></td><td><sub>eduSOC firmware</sub></td></tr>
+<tr><td><sub>Gowin EDA</sub></td><td><sub>1.9.12.04</sub></td><td><sub>labs and eduSOC bitstreams</sub></td></tr>
+<tr><td><sub><a href="https://github.com/YosysHQ/yosys">Yosys</a> + <a href="https://github.com/YosysHQ/nextpnr">nextpnr</a> + <a href="https://github.com/YosysHQ/apicula">Apicula</a>, <a href="https://github.com/trabucayre/openFPGALoader">openFPGALoader</a></sub></td><td><sub></sub></td><td><sub>open-source Gowin flow and programming for the labs and eduSOC: work in progress</sub></td></tr>
+<tr><td><sub><a href="https://github.com/lcapossio/fpgacapZero">fpgacapZero</a> (fCAPZ)</sub></td><td><sub></sub></td><td><sub>on-chip debug in eduSOC (<code>FCAPZ=1</code>): built and simulated; on the board: planned</sub></td></tr>
+<tr><td><sub><a href="https://www.freertos.org">FreeRTOS</a></sub></td><td><sub></sub></td><td><sub>the RTOS of TetriSaraj in <a href="1.labs/09.TetriSaraj-RTOS/README.md">lab 9</a>: work in progress</sub></td></tr>
+<tr><td><sub><b>TinyML</b> (<a href="https://www.edgeaifoundation.org">EDGE AI Foundation</a>, formerly the tinyML Foundation; <a href="https://tinyml.seas.harvard.edu">Harvard's TinyMLx</a>)</sub></td><td><sub></sub></td><td><sub>small networks on eduSOC in <a href="1.labs/22.soundmind/README.md">lab 22</a>: planned (<a href="1.labs/22.soundmind/README.md#plan">plan</a>)</sub></td></tr>
+<tr><td><sub>&emsp;<a href="https://github.com/sipeed/TinyMaix">TinyMaix</a> (Sipeed)</sub></td><td><sub><code>0532eceb</code></sub></td><td><sub>an int8 inference library, compared with our own int8 C</sub></td></tr>
+<tr><td><sub>&emsp;<a href="https://github.com/emlearn/emlearn">emlearn</a></sub></td><td><sub>0.23.2</sub></td><td><sub>Keras networks to C, compared with our own int8 C</sub></td></tr>
+<tr><td><sub>&emsp;<a href="https://keras.io">Keras</a> on <a href="https://www.tensorflow.org">TensorFlow</a></sub></td><td><sub>3.16, 2.22</sub></td><td><sub>training on the PC; the TFLite model TinyMaix reads (<a href="https://ai.google.dev/edge/litert">LiteRT</a>, formerly TensorFlow Lite)</sub></td></tr>
+<tr><td><sub>&emsp;<a href="https://numpy.org">NumPy</a></sub></td><td><sub>2.5.5</sub></td><td><sub>the int8 reference model, equal to the C bit for bit</sub></td></tr>
+<tr><td><sub>&emsp;<a href="https://github.com/mido/mido">mido</a></sub></td><td><sub>1.3.3</sub></td><td><sub>reads the sevdalinka MIDI library to train on</sub></td></tr>
+</table>
 
 # Community Outreach
 
