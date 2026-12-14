@@ -138,7 +138,7 @@ The labs, in order ([`1.labs`](1.labs)):
 </tr>
 <tr>
 <td width="25%">⚪ <b>12</b> <a href="1.labs/12.SDRAM/README.md">SDRAM</a><br><sub>rows, banks, latency, refresh</sub></td>
-<td width="25%">⚪ <b>13</b> <a href="1.labs/13.solid-storage/README.md">solid-storage</a><br><sub>SPI flash, then microSD files</sub></td>
+<td width="25%">⚪ <b>13</b> <a href="1.labs/13.solid-storage/README.md">solid-storage</a><br><sub><b>suite of 2 labs:</b> SPI flash, then microSD files</sub><table><tr><td><sub><a href="1.labs/13.solid-storage/README.md#1-the-on-board-spi-flash" title="The on-board SPI flash"><code>1</code></a></sub></td><td><sub><a href="1.labs/13.solid-storage/README.md#2-the-microsd-card" title="The microSD card"><code>2</code></a></sub></td></tr></table></td>
 <td width="25%">⚪ <b>14</b> <a href="1.labs/14.I2S_master/README.md">I2S_master</a><br><sub>I2S audio to the amplifier</sub></td>
 <td width="25%">⚪ <b>15</b> <a href="1.labs/15.soundbeeps/README.md">soundbeeps</a><br><sub>oscillators, envelopes: a first synth</sub></td>
 </tr>
@@ -151,7 +151,7 @@ The labs, in order ([`1.labs`](1.labs)):
 <tr>
 <td width="25%">⚪ <b>20</b> <a href="1.labs/20.videosprites/README.md">videosprites</a><br><sub>sprites like the C64's VIC-II, more and bigger</sub></td>
 <td width="25%">⚪ <b>21</b> <a href="1.labs/21.TetriSaraj-Full/README.md">TetriSaraj-Full</a><br><sub>all of it: tiles, sprites, FM music</sub></td>
-<td width="25%">⚪ <b>22</b> <a href="1.labs/22.soundmind/README.md">soundmind</a><br><sub>machine learning: tunes, timbres, a MAC array</sub></td>
+<td width="25%">⚪ <b>22</b> <a href="1.labs/22.soundmind/README.md">soundmind</a><br><sub><b>suite of 5 labs:</b> machine learning: tunes, timbres, a MAC array</sub><table><tr><td><sub><a href="1.labs/22.soundmind/README.md#0-markov-chain" title="Markov chain"><code>0</code></a></sub></td><td><sub><a href="1.labs/22.soundmind/README.md#1-our-int8-c" title="Our int8 C"><code>1</code></a></sub></td><td><sub><a href="1.labs/22.soundmind/README.md#2-emlearn-and-tinymaix" title="emlearn and TinyMaix"><code>2</code></a></sub></td><td><sub><a href="1.labs/22.soundmind/README.md#3-mac-array-through-the-csr" title="MAC array, through the CSR"><code>3</code></a></sub></td><td><sub><a href="1.labs/22.soundmind/README.md#4-the-same-mac-as-an-instruction" title="The same MAC as an instruction"><code>4</code></a></sub></td></tr></table></td>
 <td width="25%"><sub>🟢 Rdy2Play<br>🟡 work in progress<br>⚪ planned</sub></td>
 </tr>
 </table>
