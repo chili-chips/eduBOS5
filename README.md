@@ -355,7 +355,7 @@ We bring FPGAs, RISC-V and these labs to [Maker Faire Sarajevo](https://sarajevo
 
 ### ETFPGA Student Club
 
-ETFPGA is the FPGA student club at the [Faculty of Electrical Engineering, University of Sarajevo](https://www.etf.unsa.ba). Its motto: *Sklopi svoj hardver* (put your own hardware together); its banner: open-source, open-hardware, open mind. The members meet in the faculty's lab and build with FPGAs, RISC-V and the eduBOS5 labs.
+ETFPGA is the FPGA student club at the [Faculty of Electrical Engineering, University of Sarajevo](https://www.etf.unsa.ba). Its motto: '*Sklopi svoj hardver*' (We ourselves build our hardware); its banner: open-source, open-hardware, open mind. The members meet in the faculty's lab and build with FPGAs, RISC-V and the eduBOS5 labs.
 
 <div align="center">
   <img width="60%" alt="The ETFPGA student club at UNSA-ETF: the members with the club's banner, and two lab sessions" src="0.doc/images/ETFPGA.jpg">
