@@ -10,11 +10,17 @@
 # pin's, not the place and route's:
 #   input   the pin drives the D of a flop directly, no logic between;
 #   output  a flop's Q drives the pin directly, and nothing else.
-# Clock pins (into a clock input or a clock buffer) and pins on an I/O, clock
-# or transceiver primitive (ODDR, IBUFDS, IOBUF, STARTUPE2, IBUFDS_GTE2,
-# GTPE2_CHANNEL, CC_SERDES, CC_PLL, ...) are skipped: those are in the I/O
-# tile already, or are not data. A slow pin that needs no IOB flop (an LED, a
-# reset) is waived by name in run-lint-waivers.txt.
+# A pin on a pad buffer (IBUF, OBUF, TBUF, IOBUF, OBUFT, their LVDS forms,
+# the GateMate CC_*BUF) is checked on the buffer's core side, each net on
+# its own:
+#   data out  (I, A)     a flop's Q, driving nothing else (or a constant)
+#   enable    (OEN, T)   the same: the tri-state flop of the I/O tile
+#   data in   (O, Y)     the D of a flop directly
+# A net from or to another I/O, clock or transceiver primitive (ODDR, IDDR,
+# a serializer, a clock buffer) is in the I/O tile already, or not data, and
+# is skipped, as are pins on those primitives themselves (STARTUPE2,
+# IBUFDS_GTE2, GTPE2_CHANNEL, CC_SERDES, CC_PLL, ...). A slow pin that needs
+# no IOB flop (an LED, a reset) is waived by name in run-lint-waivers.txt.
 # The same file in openPCIE, openCologne-PCIE and wireguard-fpga, plus the
 # Gowin primitives.
 #
@@ -49,6 +55,14 @@ CLK_PRIM = {'BUFG', 'BUFGCE', 'BUFGMUX', 'BUFGMUX_CTRL', 'BUFGCTRL', 'BUFH', 'BU
             'PLLE2_BASE', 'PLLE2_ADV', 'MMCME2_BASE', 'MMCME2_ADV',
             'CC_BUFG', 'CC_PLL', 'CC_PLL_ADV',
             'rPLL', 'PLLVR', 'PLL', 'CLKDIV', 'CLKDIV2', 'DHCEN', 'DCS', 'DQCE', 'OSC'}
+# pad buffers: the pin's side is the top port's bits; the core side by port name
+PAD_BUF = {'IBUF', 'OBUF', 'TBUF', 'IOBUF', 'OBUFT', 'IBUFDS', 'OBUFDS', 'OBUFTDS', 'IOBUFDS',
+           'TLVDS_IBUF', 'TLVDS_OBUF', 'TLVDS_TBUF', 'TLVDS_IOBUF', 'ELVDS_IBUF', 'ELVDS_OBUF',
+           'ELVDS_TBUF', 'ELVDS_IOBUF',
+           'CC_IBUF', 'CC_OBUF', 'CC_TOBUF', 'CC_IOBUF', 'CC_LVDS_IBUF', 'CC_LVDS_OBUF',
+           'CC_LVDS_TOBUF', 'CC_LVDS_IOBUF'}
+ROLE = {'I': 'data out', 'A': 'data out', 'OEN': 'enable', 'T': 'enable', 'O': 'data in',
+        'Y': 'data in'}
 
 
 def src(attrs):
@@ -122,6 +136,56 @@ def main(path):
           cl.append(top['cells'][driver[b][0]])
         if cl and not any(x['type'] in IO_PRIM for x in cl):
           out.append("%s: %s inout: not on an IOBUF" % (top_src, name))
+  # the pad buffers' core side
+  pad_name = {}
+  for pname, port in top['ports'].items():
+    for i, b in enumerate(port['bits']):
+      if not isinstance(b, str):
+        pad_name[b] = ("'%s[%d]' %s" % (pname, i, port['direction']) if len(port['bits']) > 1
+                       else "'%s' %s" % (pname, port['direction']))
+  for cname, c in top['cells'].items():
+    if c['type'] not in PAD_BUF:
+      continue
+    conns = c['connections']
+    pads = [pad_name[b] for bits in conns.values() for b in bits if b in pad_name]
+    if not pads:
+      continue  # not at a top pin (a buffer inside, or a pin through another buffer)
+    pin = pads[0]
+    for p, bits in conns.items():
+      role = ROLE.get(p)
+      if role is None or len(bits) != 1 or bits[0] in pad_name:
+        continue  # the pad itself, or another port
+      b = bits[0]
+      if isinstance(b, str):
+        continue  # a constant: an open-drain pin's 0, an input buffer's enable
+      if role == 'data in':
+        ss = [(top['cells'][x], x, q) for x, q in sinks.get(b, []) if x != cname]
+        if not ss:
+          continue
+        if any(cl['type'] in IO_PRIM or cl['type'] in CLK_PRIM for cl, _, _ in ss):
+          continue
+        if any(cl['type'] in FF and q in ('CLK', 'C', 'D') for cl, _, q in ss):
+          continue  # a clock, or a flop takes it directly: IOB-able
+        cl, x, q = ss[0]
+        out.append("%s: %s, %s (%s.%s): no flop takes it directly; first cell %s (%s.%s)"
+                   % (src(cl.get('attributes', {})) or top_src, pin, role, cname, p, cl['type'],
+                      x, q))
+        continue
+      if b not in driver:
+        continue  # undriven (other checks catch that)
+      x, q = driver[b]
+      cl = top['cells'][x]
+      loc = src(cl.get('attributes', {})) or src(c.get('attributes', {})) or top_src
+      if cl['type'] in IO_PRIM or cl['type'] in CLK_PRIM:
+        continue
+      if cl['type'] not in FF:
+        out.append("%s: %s, %s (%s.%s): driven by logic (%s %s), not a flop"
+                   % (loc, pin, role, cname, p, cl['type'], x))
+        continue
+      others = [s for s in sinks.get(b, []) if s != (cname, p)]
+      if others:
+        out.append("%s: %s, %s (%s.%s): its flop %s also drives %d cell(s) inside; an IOB flop "
+                   "drives the pin only" % (loc, pin, role, cname, p, x, len(others)))
   for line in sorted(set(out)):
     print(line)
   return 0

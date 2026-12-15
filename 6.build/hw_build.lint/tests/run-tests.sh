@@ -194,6 +194,40 @@ W="$BASE/w/reuse"; new_work "$W"
 run_case reuse-first 0 "$W" env VERIBLE="$F/verible-ok" bash "$LINT" verible
 run_case reuse-second 0 "$W" env VERIBLE="$F/verible-ok" bash "$LINT" verible
 
+# run-lint-iob.py on a pad buffer (Gowin IOBUF): pad, enable, data in.
+# Pin a: its enable flop also feeds logic (a finding); its input goes into a
+# flop (fine). Pin b: its enable flop drives the pin only (fine); its input
+# goes into logic first (a finding). Both outputs are a constant 0
+cat > "$BASE/iob-iobuf.json" <<'EOF'
+{"modules": {"top": {"attributes": {"top": 1, "src": "top.sv:1"},
+ "ports": {"a": {"direction": "inout", "bits": [2]}, "b": {"direction": "inout", "bits": [3]},
+           "clk": {"direction": "input", "bits": [4]}},
+ "cells": {
+  "buf_a": {"type": "IOBUF", "port_directions": {"I": "input", "OEN": "input", "O": "output", "IO": "inout"},
+            "connections": {"I": ["0"], "OEN": [10], "O": [11], "IO": [2]}},
+  "buf_b": {"type": "IOBUF", "port_directions": {"I": "input", "OEN": "input", "O": "output", "IO": "inout"},
+            "connections": {"I": ["0"], "OEN": [20], "O": [21], "IO": [3]}},
+  "en_a": {"type": "$dff", "attributes": {"src": "top.sv:10"}, "port_directions": {"CLK": "input", "D": "input", "Q": "output"},
+           "connections": {"CLK": [4], "D": [12], "Q": [10]}},
+  "use_a": {"type": "$not", "attributes": {"src": "top.sv:11"}, "port_directions": {"A": "input", "Y": "output"},
+            "connections": {"A": [10], "Y": [12]}},
+  "in_a": {"type": "$dff", "attributes": {"src": "top.sv:12"}, "port_directions": {"CLK": "input", "D": "input", "Q": "output"},
+           "connections": {"CLK": [4], "D": [11], "Q": [13]}},
+  "en_b": {"type": "$dff", "attributes": {"src": "top.sv:20"}, "port_directions": {"CLK": "input", "D": "input", "Q": "output"},
+           "connections": {"CLK": [4], "D": [13], "Q": [20]}},
+  "use_b": {"type": "$not", "attributes": {"src": "top.sv:21"}, "port_directions": {"A": "input", "Y": "output"},
+            "connections": {"A": [21], "Y": [22]}}
+ }}}}
+EOF
+python3 "$HERE/../run-lint-iob.py" "$BASE/iob-iobuf.json" > "$BASE/iob-iobuf.out" 2>&1
+want="top.sv:10: 'a' inout, enable (buf_a.OEN): its flop en_a also drives 1 cell(s) inside; an IOB flop drives the pin only
+top.sv:21: 'b' inout, data in (buf_b.O): no flop takes it directly; first cell \$not (use_b.A)"
+if [ "$(cat "$BASE/iob-iobuf.out")" = "$want" ]; then
+  pass "iob-iobuf"
+else
+  fail "iob-iobuf" "got:" "$(cat "$BASE/iob-iobuf.out")" "want:" "$want"
+fi
+
 # Optional: real-tool-dependent checks
 if command -v yosys-config >/dev/null 2>&1 && command -v yosys >/dev/null 2>&1; then
   W="$BASE/w/D3"; new_work "$W"
