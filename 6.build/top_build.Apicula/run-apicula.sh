@@ -95,9 +95,11 @@ echo "== nextpnr-himbaechel: $DEVICE"
 echo "== gowin_pack"
 "$GOWIN_PACK" -d $FAMILY -o "$OUT/$TOP.fs" "$OUT/$TOP.pnr.json"
 
-# the clocks met: nextpnr's "Max frequency for clock" lines, PASS or FAIL
-grep -E "Max frequency for clock" "$OUT/nextpnr.log" | sed 's/^Info: *//' | sort -u | tail -n 20 || true
-if grep -E "Max frequency for clock.*FAIL" "$OUT/nextpnr.log" >/dev/null; then
+# the clocks met: nextpnr's "Max frequency for clock" lines after routing,
+# PASS or FAIL (the ones after placement are only an estimate)
+ROUTED=$(sed -n '/Routing complete/,$p' "$OUT/nextpnr.log" | grep -E "Max frequency for clock" | sed 's/^Info: *//')
+echo "$ROUTED"
+if echo "$ROUTED" | grep -q FAIL; then
   echo "TIMING CHECK FAILED: see $OUT/nextpnr.log"; exit 5
 fi
 echo "OK: $OUT/$TOP.fs"

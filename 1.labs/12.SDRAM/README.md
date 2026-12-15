@@ -185,7 +185,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.37.0, Gowin EDA 1.9.12.04, OSS CA
 | eduBOS5 `run-lint.sh`, all phases incl. IOB and CDC (`checkrtl`); `run-format.sh`; LintCrux; `reuse lint` | 0 findings (IOB: no waiver for the SDRAM); clean; 0 findings; compliant |
 | Gowin, timing | met: 108 MHz, Fmax 124.7 MHz; eduSOC: met, Fmax 117.3 MHz, no hold violation (4 before) |
 | Gowin, resources | 632 LUT (598 + 34 ALU), 354 registers (122 in the I/O blocks), 1 PLL; eduSOC: 6266 LUT (5589 + 677 ALU), 2941 registers (149 in the I/O blocks) |
-| Apicula, timing; resources | met: Fmax 145.1 MHz; 803 LUT4, 228 ALU, 334 DFF; the pin flops stay in the fabric (IOLOGIC 0: nextpnr packs none) |
+| Apicula, timing; resources | met: Fmax 111.5 MHz; 803 LUT4, 228 ALU, 334 DFF; the pin flops stay in the fabric (IOLOGIC 0: the flow does not ask nextpnr for `--vopt ioreg_in_iob`) |
 
 **Status:** simulated; board test pending.
 
