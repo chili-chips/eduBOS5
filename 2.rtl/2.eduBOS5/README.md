@@ -83,29 +83,9 @@ The openPCIE SOC does that: only the CPU writes its RAM, so nothing has to stop 
 | `run-mcp-formal.sh`, 3-stage, `halt` free; also that `halted` stays as long as `halt` does | proven, also with `RF_SYNC=1` |
 | `halt` = 0 against the core before it, from reset, any inputs: all outputs and register file writes | proven with a miter of the two cores (ABC `scorr`): both pipelines, with and without RV32M, counters, `STORE_WAITS_RDY` and `RF_SYNC_READ`. `run-leq.sh`, the whole design: PASS, both pipelines (the old core given the new `NC_decode_reg` line: that no-connect net lost a bit) |
 
-## Validation tools
+## Validation
 
-The rows for openPCIE runs give the versions measured there. This repository's own versions, in CI too: [Tools](../../README.md#free-and-opensource-tooling).
-
-| Tool | Version | Checks | Where |
-|---|---|---|---|
-| Vivado simulator (`xsim`) | 2026.1 | co-simulation with the firmware; the SVA multicycle check (dynamic) | [openPCIE 5.sim](https://github.com/chili-chips/openPCIE/blob/main/5.sim/README.md), `` `define EDUBOS5_MCP_CHECK `` |
-| rv32 ISS | 1.3.3, modified | instruction-level model, cycle-exact against the RTL | [openPCIE 5.sim](https://github.com/chili-chips/openPCIE/blob/main/5.sim/README.md), `make CPU=iss` |
-| Verilator | 5.055 (5.052 in openPCIE) | lint; accepts the SVA too (`--assert`); 2-state power-up; RV32M and halt tests | `run-lint.sh`, [`5.sim/1.core/run-power-up.sh`](../../5.sim/1.core/run-power-up.sh), [`5.sim/1.core/run-muldiv.sh`](../../5.sim/1.core/run-muldiv.sh), [`5.sim/1.core/run-halt.sh`](../../5.sim/1.core/run-halt.sh) |
-| Icarus Verilog + sv2v | 14.0, v0.0.13 | 4-state power-up; RV32M test, also with the DSP48E1 primitive | [`5.sim/1.core/run-power-up.sh`](../../5.sim/1.core/run-power-up.sh), [`5.sim/1.core/run-muldiv.sh`](../../5.sim/1.core/run-muldiv.sh) |
-| JanusHDL | [Tools](../../README.md#free-and-opensource-tooling) | 4-state power-up (`--xprop merge`); RV32M and halt tests | [`5.sim/1.core/run-power-up.sh`](../../5.sim/1.core/run-power-up.sh), [`5.sim/1.core/run-muldiv.sh`](../../5.sim/1.core/run-muldiv.sh), [`5.sim/1.core/run-halt.sh`](../../5.sim/1.core/run-halt.sh) |
-| Verible | v0.0-4302-gc6b29d62 | style lint, format | `run-lint.sh`, `run-format.sh` |
-| Yosys + slang (`read_slang`) | 0.71+220 (OSS CAD Suite 2026-12-09) | lint; equivalence (LEQ): an RTL change keeps behaviour | `run-lint.sh`, `run-leq.sh` |
-| Yosys `sat` (k-induction) | 0.71+220 | the static multicycle proof, unbounded | [`3.formal/run-mcp-formal.sh`](../../3.formal/run-mcp-formal.sh) |
-| ABC `bmc3`, `pdr` (`yosys-abc`) | 1.01, in Yosys 0.71+220 | the miter; bounded runs | [`3.formal/run-mcp-formal.sh`](../../3.formal/run-mcp-formal.sh) |
-| Vivado | 2026.1 | timing with the multicycle constraint; Fmax, area | [`edubos5.3STG-ONLY.mcp.tcl`](edubos5.3STG-ONLY.mcp.tcl) |
-| openXC7 (nextpnr) | v1.0.0 | Fmax, area | [4.build/hw_build.openXC7](https://github.com/chili-chips/openPCIE/blob/main/4.build/hw_build.openXC7/README.md) |
-| WaveCrux | 1.0.1 | retired instructions, decoded and cross-checked (RVFI) | [Watching the CPU in WaveCrux](#watching-the-cpu-in-wavecrux) |
-| EBMC | 6.2 | declarative SVA; cannot read eduBOS5 yet: it rejects an enum assignment in `edubos5_pkg.sv` ([#10](https://github.com/chili-chips/openPCIE/issues/10), gotcha 6) | tried |
-| SymbiYosys (`sby`) + ABC `bmc3` | v0.69 | riscv-formal: RV32I against the ISA, bounded | [`3.formal/run-riscv-formal.sh`](../../3.formal/run-riscv-formal.sh) |
-| Z3 | 5.3.1, pip `z3-solver` | replays a riscv-formal failure into a VCD | [`3.formal/run-riscv-formal.sh`](../../3.formal/run-riscv-formal.sh) |
-
-The scripts named `run-*.sh` are in [6.build/hw_build.lint](../../6.build/hw_build.lint) (lint, CDC, format, LEQ), [3.formal](../../3.formal) and [5.sim/1.core](../../5.sim/1.core). eduSOC builds and meets timing on the Tang Nano 20K; it is not yet tried on the board.
+The tools and their versions, also in CI: [Free and Opensource Tooling](../../README.md#free-and-opensource-tooling). Every check and its result: [3.formal, All results](../../3.formal/README.md#all-results); the benches: [5.sim](../../5.sim/README.md). In [openPCIE](https://github.com/chili-chips/openPCIE/blob/main/5.sim/README.md) the core is also checked against the rv32 ISS, cycle-exact, in Vivado's simulator, and built with Vivado and openXC7.
 
 ## CPU options compared: the SOC only
 
