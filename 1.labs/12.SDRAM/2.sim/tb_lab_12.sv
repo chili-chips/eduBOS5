@@ -19,8 +19,8 @@
 // And all along: the SDRAM model sees no violation, and each line's ms is
 // the time the test took, as the bench counts it.
 //
-// WAVES=1: tb_lab_12.fst. OPEN_PAGE, LAZY_REFRESH, BANK_INTERLEAVE:
-// sdram_ctrl's (lab 12, part 2).
+// WAVES=1: tb_lab_12.fst. OPEN_PAGE, LAZY_REFRESH, BANK_INTERLEAVE,
+// BANK_XOR: sdram_ctrl's (lab 12, part 2).
 //==========================================================================
 
 module tb_lab_12
@@ -32,7 +32,8 @@ module tb_lab_12
     // sdram_ctrl's (lab 12, part 2)
     parameter bit OPEN_PAGE       = 1'b0,
     parameter bit LAZY_REFRESH    = 1'b0,
-    parameter bit BANK_INTERLEAVE = 1'b0
+    parameter bit BANK_INTERLEAVE = 1'b0,
+    parameter bit BANK_XOR        = 1'b0
 );
 
   localparam int BIT_CLKS = bit_clks(CLK_HZ, BAUD);  // as the chip has it
@@ -62,7 +63,8 @@ module tb_lab_12
       .TICK_CLKS       (TICK_CLKS),
       .OPEN_PAGE       (OPEN_PAGE),
       .LAZY_REFRESH    (LAZY_REFRESH),
-      .BANK_INTERLEAVE (BANK_INTERLEAVE)
+      .BANK_INTERLEAVE (BANK_INTERLEAVE),
+      .BANK_XOR        (BANK_XOR)
   ) dut (
       .clk_27        (clk_27),
       .btn_s1        (btn_s1),
@@ -182,11 +184,22 @@ module tb_lab_12
     $display("%t %s: %s", $realtime, test, got.substr(0, got.len() - 3));
   endtask
 
+  // the row's bits XORed, 2 at a time (BANK_XOR)
+  function automatic int row_fold(input int r);
+    int f = 0;
+    for (int i = 0; i < 11; i += 2) begin
+      f ^= (r >> i) % 4;
+    end
+    return f;
+  endfunction
+
   // the last word tested, in the model's memory ({bank, row, column});
-  // BANK_INTERLEAVE: the bus address is {row, bank, column}
+  // BANK_INTERLEAVE: the bus address is {row, bank, column}; BANK_XOR:
+  // the bank XORs the row in
   localparam int LAST = N_WORDS - 1;
+  localparam int LAST_BANK = (LAST / 256 % 4) ^ (BANK_XOR ? row_fold(LAST / 1024) : 0);
   localparam int LAST_WORD = BANK_INTERLEAVE ?
-      (LAST / 256 % 4) * 2 ** 19 + (LAST / 1024) * 256 + LAST % 256 : LAST;
+      LAST_BANK * 2 ** 19 + (LAST / 1024) * 256 + LAST % 256 : LAST;
 
   initial begin : tests
     int at;

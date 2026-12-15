@@ -19,7 +19,7 @@ Two parts:
 | Part | What | 8 MB test |
 |---|---|---|
 | [**1. The bare essentials**](#part-1-the-bare-essentials) | closed page: open a row, one word, close it; every access the same | 350 ms |
-| [**2. Smarter and faster**](#part-2-smarter-and-faster) | three switches: open page, lazy refresh, bank interleave | 235 ms |
+| [**2. Smarter and faster**](#part-2-smarter-and-faster) | four switches: open page, lazy refresh, bank interleave, bank XOR | 235 ms |
 
 ## Part 1: the bare essentials
 
@@ -141,15 +141,16 @@ for (uint32_t i = 0; i < n; i++) {
 
 ## Part 2: smarter and faster
 
-Part 1 treats every access the same. Real traffic is not random: the next word is often in the same row, a bus has quiet moments, and programs touch a few areas at a time. Three parameters of `sdram_ctrl` use that. Each is a switch of its own, so each saving can be measured alone; all 0 is part 1.
+Part 1 treats every access the same. Real traffic is not random: the next word is often in the same row, a bus has quiet moments, and programs touch a few areas at a time. Four parameters of `sdram_ctrl` use that. Each is a switch of its own, so each saving can be measured alone; all 0 is part 1.
 
 | Parameter | The idea | Pays off for |
 |---|---|---|
 | `OPEN_PAGE` | keep each bank's row open for the next access | runs of words in one row: arrays, frame buffers, copies |
 | `LAZY_REFRESH` | refresh while the bus is idle; owe it while busy | bursts of accesses with pauses between, as a CPU makes |
 | `BANK_INTERLEAVE` | the next 1 KB row in the next bank | with `OPEN_PAGE`: two or more areas used in turn |
+| `BANK_XOR` | with `BANK_INTERLEAVE`: the row's bits XORed into the bank | areas a power of two apart: copies, vector maths |
 
-**Set them** in lab_12's parameters ([`lab_12.sv`](1.gowin/src/lab_12.sv)), or for eduSOC in [`soc_sdram`](../../2.rtl/1.lib/sdram/soc_sdram.sv). eduSOC runs with all three on; lab_12 keeps all three at 0.
+**Set them** in lab_12's parameters ([`lab_12.sv`](1.gowin/src/lab_12.sv)), or for eduSOC in [`soc_sdram`](../../2.rtl/1.lib/sdram/soc_sdram.sv). eduSOC runs with the first three on and `BANK_XOR` off; lab_12 keeps all four at 0.
 
 ### Open page: the row buffer is a cache
 
@@ -224,7 +225,25 @@ Lazy refresh cuts the worst case by a quarter, from 20 to 15 closed page, from 2
 
 By default the bank is on top of the address: each bank is 2 MB in one piece, and anything within 2 MB shares bank 0. With `BANK_INTERLEAVE`, the address is row, bank, column: neighbour 1 KB rows go round the 4 banks. Two areas used in turn, like code and data or a stack and an array, then often sit in different banks, and each bank keeps its own row open.
 
-It only helps with `OPEN_PAGE`: closed page closes every row anyway. The software sees the same flat 8 MB; only where a word sits inside the chip changes. Not every pair of areas wins: two areas exactly 4 KB apart (or any multiple) share a bank either way, and two areas 2 MB apart are in different banks only without it.
+It only helps with `OPEN_PAGE`: closed page closes every row anyway. The software sees the same flat 8 MB; only where a word sits inside the chip changes.
+
+Not every pair of areas wins. Buffers are often a power of two apart: 4 KB, 64 KB, 1 MB. Such two have the same bank bits and differ in one row bit, so interleave puts them in one bank, and each access closes the other's row. `BANK_XOR` XORs the row into the bank, 2 bits at a time (bank = `addr[9:8]` ^ `row[1:0]` ^ `row[3:2]` ^ ... ^ `row[10]`): that one row bit now flips the bank too, and each buffer keeps its own row open. The row and column stay as they are, and the XOR goes into the request's flops (with `OPEN_PAGE`), off the path to the pins.
+
+`tb_sdram_ctrl` test 8 (`TRAFFIC=1`), 2048 accesses a pattern, back to back but for the CPU's, at the chip's refresh rate; `OPEN_PAGE` and `LAZY_REFRESH` on; the mean clocks (108 MHz) from `vld` to `rdy`:
+
+| Pattern | bank on top | interleave | interleave + XOR |
+|---|---|---|---|
+| sequential read; write | 8.06; 4.04 | 8.05; 4.04 | 8.05; 4.04 |
+| memcpy, 4 KB, 64 KB or 1 MB apart | 10.04 | 10.04 | ✅ **6.06** |
+| memcpy, 1 KB more: 5 KB, 65 KB, 1025 KB | 10.04 | ✅ **6.06** | 8.05 |
+| two streams read (a dot product), 4 KB to 1 MB apart | 12.05 | 12.05 | ✅ **8.07** |
+| three streams (c = a + b), 4 KB to 1 MB apart | 9.39 to 10.72 | 10.71 | ✅ **6.74** |
+| strides of 1, 4, 16 KB; random | 12.0; 10.69 | 12.0; 10.69 | 12.0; 10.69 |
+| a CPU's data: stack, globals, heap, random gaps | 8.28 | 7.79 | **7.71** |
+| a frame buffer read, a CPU write after every 3 | **8.02** | 8.25 | 8.26 |
+| CPU-like (test 6: code and data) | 9.77 | 8.26 | **8.25** |
+
+XOR wins every power-of-two distance and is as good as interleave on the CPU patterns. The price: areas that interleave alone happened to split, 1 KB past a power of two, now meet in one bank half the time. XORing only the two row bits next to the bank fixes 4 KB, not 64 KB or 1 MB (10.04). Closed page: the map changes nothing (memcpy 9.04, random 9.38 in all three). Strides miss every time in any map; random almost every time. The model saw 0 violations in all 8 runs.
 
 ### Measured
 
@@ -242,7 +261,7 @@ It only helps with `OPEN_PAGE`: closed page closes every row anyway. The softwar
 
 - **Open page:** sequential writes twice as fast, reads 20 % faster, the 8 MB test a third faster; random reads 20 % slower (nearly all misses). From `vld` to `rdy` (108 MHz clocks): a write 4, a read 8 on a hit; 5 and 9 closed page. On the CPU-like pattern alone it loses (mean 9.87 vs 9.44): code and data share bank 0 and close each other's rows. With bank interleave it wins (8.35).
 - **Lazy refresh:** at the chip's rate a REFRESH is 0.5 % of the time, so it saves at most that: bursts 10.03 to 10.00, 8.07 to 8.03. With the bench's 16 times faster refresh the effect shows: 10.65 to 10.00 closed page, 8.91 to 8.07 open page. It pays where refresh costs more: a hotter chip (refresh twice as often), a slower clock.
-- **Bank interleave:** alone, no change. With open page, the two streams (a read at 0, a write 65 KB on, in turn) go from 5.02 to 3.03 clocks a word: every access was a miss in bank 0, now every one a hit.
+- **Bank interleave:** alone, no change. With open page, the two streams (a read at 0, a write 65 KB on, in turn) go from 5.02 to 3.03 clocks a word: every access was a miss in bank 0, now every one a hit. At 64 KB apart they would share a bank: that takes `BANK_XOR` (above).
 
 ### Auto precharge
 
@@ -266,15 +285,16 @@ Simulation (WSL or Linux; [JanusHDL](https://que.no/janushdl/), and [Verilator](
 ```sh
 bash 2.sim/run-sim.sh                 # lint, then both benches; output in 2.sim/output
 SIMS=verilator bash 2.sim/run-sim.sh  # the backup: the same in Verilator
-CONFIGS="000 110" bash 2.sim/run-sim.sh  # part 2: OPEN_PAGE, LAZY_REFRESH, BANK_INTERLEAVE as digits
+CONFIGS="000 110" bash 2.sim/run-sim.sh  # part 2: OPEN_PAGE, LAZY_REFRESH, BANK_INTERLEAVE (BANK_XOR) as digits
 TRACE=1 bash 2.sim/run-sim.sh         # also the pins of a write and a read (access.csv)
+TRAFFIC=1 SIMS=verilator CONFIGS="110 111 1111" bash 2.sim/run-sim.sh  # test 8: the address maps
 WAVES=1 bash 2.sim/run-sim.sh         # also tb_lab_12.fst, for WaveCrux
 python3 0.doc/draw-lab12.py           # the drawings of 0.doc, from the TRACE=1 file
 ```
 
 | Bench | What it checks |
 |---|---|
-| [`tb_sdram_ctrl`](2.sim/tb_sdram_ctrl.sv) | `sdram_ctrl` alone against the SDRAM model, which checks the datasheets: the power-up (200 µs, PRECHARGE, 2 REFRESH, LOAD MODE), tRCD, tRAS, tRP, tRC, tRRD, tRFC, tWR, tMRD, setup and hold of every pin, a REFRESH at least every 8 x 15.6 µs, 4096 in every tREF, every row within tREF, no row open past tRAS max, no WRITE while the chip still drives a read word, DQM's read latency of 2 clocks, auto precharge held back to tRAS as the chip does; each rule from the ESMT M12L64322A and Micron MT48LC2M32B2 sheets, the stricter where they differ. 4 banks, first and last rows and columns, all 16 byte masks, row changes, 4000 random reads and writes against a reference memory, the speed of four patterns, the latency of CPU-like traffic, then a wait longer than tREF (shortened to 4 ms) and all read back. No bus fight on DQ. By default for part 1, each part 2 parameter alone, and all three (`CONFIGS`) |
+| [`tb_sdram_ctrl`](2.sim/tb_sdram_ctrl.sv) | `sdram_ctrl` alone against the SDRAM model, which checks the datasheets: the power-up (200 µs, PRECHARGE, 2 REFRESH, LOAD MODE), tRCD, tRAS, tRP, tRC, tRRD, tRFC, tWR, tMRD, setup and hold of every pin, a REFRESH at least every 8 x 15.6 µs, 4096 in every tREF, every row within tREF, no row open past tRAS max, no WRITE while the chip still drives a read word, DQM's read latency of 2 clocks, auto precharge held back to tRAS as the chip does; each rule from the ESMT M12L64322A and Micron MT48LC2M32B2 sheets, the stricter where they differ. 4 banks, first and last rows and columns, all 16 byte masks, row changes, 4000 random reads and writes against a reference memory, the speed of four patterns, the latency of CPU-like traffic, then a wait longer than tREF (shortened to 4 ms) and all read back. No bus fight on DQ. Each word written is where the address map puts it in the chip. By default for part 1, each part 2 parameter alone, all three, and all four (`CONFIGS`); `TRAFFIC=1`: test 8, standard traffic for the address maps |
 | [`tb_lab_12`](2.sim/tb_lab_12.sv) | the chip, over 32 KB, against the same model: the line at power-up, 0 errors, LED0; S1 with a bit flipped in the SDRAM: 1 error, LED1; S1: 0 errors; the ms as the bench counts them; no timing error in the model; part 1 and all three part 2 parameters (`LAB_CONFIGS`) |
 
 The model, [`sdram_model.sv`](../../5.sim/0.models/sdram_model.sv), is eduSOC's too: the SoC bench runs it under `main`.
@@ -296,7 +316,8 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.37.0, Gowin EDA 1.9.12.04, OSS CA
 | Check | Result |
 |---|---|
 | Verilator lint of `lab_12` | clean |
-| `tb_sdram_ctrl`, Verilator and JanusHDL `--strict --xprop merge`, part 1 and each part 2 setting (`000 100 010 001 111`): 10 ms of the controller, 4659 writes, 9104 reads, about 9800 REFRESH each | ✅ 0 timing errors, 0 bus fights |
+| `tb_sdram_ctrl`, Verilator and JanusHDL `--strict --xprop merge`, part 1 and each part 2 setting (`000 100 010 001 111 1111`, and `0011`): 10 ms of the controller, 5464 writes, about 12950 reads, about 10600 REFRESH each | ✅ 0 timing errors, 0 bus fights, every word where the map puts it |
+| `tb_sdram_ctrl` test 8 (`TRAFFIC=1`), Verilator: 21 patterns, open and closed page, bank on top, interleave, interleave + XOR (and XOR of 2 row bits only) | ✅ 0 timing errors in all 8 runs; the table in [Bank interleave](#bank-interleave-two-areas-two-banks) |
 | `tb_sdram_ctrl` with a planted bug (PRECHARGE one clock early) | ❌ tRAS: PRECHARGE 37 ns after ACTIVATE, 3009 times |
 | `tb_sdram_ctrl` with a planted bug (no refresh) | ❌ no REFRESH for 7.8 µs; rows not refreshed for 4 ms; their words read back wrong |
 | `tb_sdram_ctrl` with a planted bug (the read word taken a clock late) | ❌ every read wrong |
@@ -307,15 +328,17 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.37.0, Gowin EDA 1.9.12.04, OSS CA
 | `LAZY_REFRESH`, planted: 8 owed, not 7 | ❌ the bench: 7.6 µs without REFRESH, more than 7 ticks (the model's 7.8 µs not reached) |
 | `OPEN_PAGE` and `LAZY_REFRESH`, planted: 7 owed, not 6, at the chip's refresh rate | ❌ tRAS max: a row open in bank 0 for 100 µs |
 | `BANK_INTERLEAVE`, planted: the ACTIVATE row taken as if the bank were on top | ❌ 538 reads wrong |
+| `BANK_XOR`, planted: the XOR left out (a map still, so every word reads back right) | ❌ 4803 words not where the map puts them |
+| `BANK_XOR`, planted: the open-row lookup with the bank before the XOR | ❌ ACTIVATE bank 0: a row is open there, 10030 violations; 365 reads wrong |
 | planted: the next command 1 clock after LOAD MODE | ❌ tMRD: a command 1 clock after LOAD MODE |
 | planted: READ with DQM high (read DQM latency 2: the READ edge at CL 2) | ❌ 1987 reads wrong |
 | `OPEN_PAGE`, planted: rdy right after the READ, the next command a clock later | ❌ WRITE while the SDRAM still drives a READ's word, 11 times; 11 bus fights |
-| `tb_lab_12`, Verilator and JanusHDL: 20 ms of the chip, 3 lines; part 1 and all three part 2 parameters | ✅ |
+| `tb_lab_12`, Verilator and JanusHDL: 20 ms of the chip, 3 lines; part 1, all three part 2 parameters, and all four | ✅ |
 | `tb_lab_12` over all 8 MB, Verilator: 3 tests, 6.3 million writes and reads | ✅ 350 ms a test (part 1), 235 ms (`OPEN_PAGE`), 234 ms (all three); the flipped bit found |
 | eduSOC `main` (`5.sim/2.soc-rtl`), Verilator, with all three part 2 parameters | ✅ SDRAM pass, 0 timing errors |
 | eduBOS5 `run-lint.sh`, all phases incl. IOB and CDC (`checkrtl`); `run-format.sh`; LintCrux; `reuse lint` | 0 findings (IOB: no waiver for the SDRAM); clean; 0 findings; compliant |
-| Gowin, timing | met: 108 MHz, Fmax 142.4 MHz (126.4 MHz with all three part 2 parameters); eduSOC (all three): met, Fmax 110.0 MHz, its worst paths outside the SDRAM |
-| Gowin, resources | 642 LUT (608 + 34 ALU), 375 registers (122 in the I/O blocks), 1 PLL; with all three part 2 parameters 794 LUT, 460 registers; eduSOC: 6473 LUT (5744 + 729 ALU), 3047 registers (149 in the I/O blocks) |
+| Gowin, timing | met: 108 MHz, Fmax 142.4 MHz (126.4 MHz with all three part 2 parameters, 137.4 MHz with all four); eduSOC (all three): met, Fmax 110.0 MHz, its worst paths outside the SDRAM |
+| Gowin, resources | 642 LUT (608 + 34 ALU), 375 registers (122 in the I/O blocks), 1 PLL; with all three part 2 parameters 794 LUT, 460 registers (all four: 793 LUT, 460); eduSOC: 6473 LUT (5744 + 729 ALU), 3047 registers (149 in the I/O blocks) |
 | Apicula, timing; resources | met at seeds 1, 2 (the script's default), 3: Fmax 114.0, 115.3, 119.5 MHz; with open page and interleave 113.8 MHz; with all three part 2 parameters (eduSOC's setting) only seed 3 meets it (111.5 MHz; seeds 1, 2: 107.6, 104.4). 839 LUT4, 228 ALU, 263 DFF; IOLOGICI 33, IOLOGICO 56: all 117 SDRAM pin flops in the I/O blocks |
 
 **Status:** simulated; board test pending.

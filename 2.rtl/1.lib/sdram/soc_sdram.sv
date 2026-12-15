@@ -22,7 +22,8 @@ module soc_sdram
 #(
     parameter bit OPEN_PAGE       = 1'b1,  // 1: keep each bank's row open
     parameter bit LAZY_REFRESH    = 1'b1,  // 1: refresh while the bus is idle
-    parameter bit BANK_INTERLEAVE = 1'b1   // 1: the address is row, bank, column
+    parameter bit BANK_INTERLEAVE = 1'b1,  // 1: the address is row, bank, column
+    parameter bit BANK_XOR        = 1'b0   // 1: and the bank XORs the row in
 ) (
     // SDRAM interface
     output logic        sdram_clk,
@@ -51,7 +52,8 @@ module soc_sdram
       .CLK_MHZ         (CLK_MHZ),
       .OPEN_PAGE       (OPEN_PAGE),
       .LAZY_REFRESH    (LAZY_REFRESH),
-      .BANK_INTERLEAVE (BANK_INTERLEAVE)
+      .BANK_INTERLEAVE (BANK_INTERLEAVE),
+      .BANK_XOR        (BANK_XOR)
   ) u_sdram_ctrl (
       .arst_n   (bus.arst_n),
       .clk      (bus.clk),

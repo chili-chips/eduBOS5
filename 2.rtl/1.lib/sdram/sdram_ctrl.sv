@@ -43,6 +43,9 @@
 //                      up to OWED_MAX, then refresh at once
 //     BANK_INTERLEAVE  the bus address as row, bank, column: neighbour
 //                      1 KB rows go round the 4 banks
+//     BANK_XOR         with BANK_INTERLEAVE: the row's bits XORed into
+//                      the bank, so areas a power of two apart (4 KB or
+//                      more) sit in different banks
 //
 //   Power-up (both datasheets): 200 us of NOPs with the clock running,
 //   PRECHARGE all banks, 2 REFRESH, LOAD MODE (one-word bursts, CAS
@@ -118,7 +121,8 @@ module sdram_ctrl
     // lab 12, part 2 (0: closed page, refresh first, bank on top)
     parameter bit OPEN_PAGE       = 1'b0,       // 1: keep each bank's row open
     parameter bit LAZY_REFRESH    = 1'b0,       // 1: refresh while the bus is idle
-    parameter bit BANK_INTERLEAVE = 1'b0        // 1: addr is row, bank, column
+    parameter bit BANK_INTERLEAVE = 1'b0,       // 1: addr is row, bank, column
+    parameter bit BANK_XOR        = 1'b0        // 1: and the bank XORs the row in
 ) (
     input logic arst_n,
     input logic clk,
@@ -181,6 +185,9 @@ module sdram_ctrl
         "sdram_ctrl: CLK_MHZ = %0d: the SDRAM clock is over 100 MHz, too fast for CL 2", CLK_MHZ
     );
   end
+  if (BANK_XOR && !BANK_INTERLEAVE) begin : g_xor_alone
+    $error("sdram_ctrl: BANK_XOR needs BANK_INTERLEAVE");
+  end
   if (REFI_CLKS < 4 * T_RC) begin : g_refi
     $error(
         "sdram_ctrl: REFI_NS = %0d: a REFRESH every %0d clocks leaves no time to work",
@@ -191,16 +198,36 @@ module sdram_ctrl
 
   //--------------------------------------
   // The address: bank, row, column. BANK_INTERLEAVE takes the bank from
-  // just above the column, so the next 1 KB row is in the next bank
+  // just above the column, so the next 1 KB row is in the next bank.
+  //
+  // BANK_XOR also XORs the row into the bank, 2 bits at a time: bank =
+  // addr[9:8] ^ row[1:0] ^ row[3:2] ^ ... ^ row[10]. Two areas a power of
+  // two apart, 4 KB or more, differ in one row bit, so in their bank too;
+  // without it they share a bank and fight over its open row. The row and
+  // column stay as they are: only the bank moves. The XOR goes into flops
+  // with the request (OPEN_PAGE), off the path to the pins
   //--------------------------------------
   core_addr_t at;  // addr, as bank, row, column
 
+  // the row, folded into a bank number: its bits XORed, 2 at a time
+  function automatic sdram_ba_t row_fold(input sdram_row_t r);
+    sdram_ba_t f = '0;
+    for (int i = 0; i < ROW_WIDTH; i += BANK_WIDTH) begin
+      f ^= sdram_ba_t'(r >> i);
+    end
+    return f;
+  endfunction
+
   if (BANK_INTERLEAVE) begin : g_interleave
-    logic [ADDR_WIDTH-1:0] addr_bits;
+    logic       [ADDR_WIDTH-1:0] addr_bits;
+    sdram_ba_t                   ba_bits;  // the bank as the bus has it
+    sdram_row_t                  row_bits;
 
     assign addr_bits = addr;
-    assign at.ba     = addr_bits[COL_WIDTH+:BANK_WIDTH];
-    assign at.row    = addr_bits[COL_WIDTH+BANK_WIDTH+:ROW_WIDTH];
+    assign ba_bits   = addr_bits[COL_WIDTH+:BANK_WIDTH];
+    assign row_bits  = addr_bits[COL_WIDTH+BANK_WIDTH+:ROW_WIDTH];
+    assign at.ba     = BANK_XOR ? ba_bits ^ row_fold(row_bits) : ba_bits;
+    assign at.row    = row_bits;
     assign at.col    = addr_bits[0+:COL_WIDTH];
   end : g_interleave
   else begin : g_bank_on_top

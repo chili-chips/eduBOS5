@@ -26,20 +26,32 @@
 //      min, mean, 99th percentile, max
 //   7. nothing but refresh for longer than tREF, then every word written
 //      read back: the data must still be there
+//   8. TRAFFIC=1 only (and test 1 before it, none else): standard traffic
+//      for the address maps, N_TRAFFIC accesses a pattern: sequential
+//      read, write; memcpy, two and three streams 4 KB, 64 KB, 1 MB apart
+//      (memcpy also 1 KB more); strides of 1, 4, 16 KB; random; a CPU's
+//      data alone (stack, globals, heap); a frame buffer read with CPU
+//      writes between; test 6's CPU-like. Each: the SDRAM clocks an
+//      access, the ACTIVATE an access, the clocks from vld to rdy (mean,
+//      99th percentile, max)
 // And all along:
 //   - the model sees no violation; no row fades
 //   - no bus fight: the controller drives DQ only while the model does not
 //   - the controller drives DQ exactly in the SDRAM clocks of a WRITE
 //   - rdy only while vld
+//   - each word written is in the chip where the address map puts it
+//     (the model's memory, by bank, row, column)
 //   - a REFRESH at least every REFI_NS (and a few clocks), and as many
 //     as the time asks; LAZY_REFRESH: at least every 7 x REFI_NS (6 with
 //     OPEN_PAGE), and at most that many fewer
 //
-// OPEN_PAGE, LAZY_REFRESH, BANK_INTERLEAVE: sdram_ctrl's, lab 12 part 2.
+// OPEN_PAGE, LAZY_REFRESH, BANK_INTERLEAVE, BANK_XOR: sdram_ctrl's, lab 12
+// part 2.
 //
 // The refresh is 16 times faster than on the chip (REFI_NS), and the model
 // forgets 16 times sooner (tREF 4 ms): the bench sees 4096 refreshes in a
-// few ms.
+// few ms. Test 8 wants the chip's rate: -GREFI_NS=15625 (run-sim.sh's
+// TRAFFIC=1 sets it).
 //
 // TRACE=1: the pins of one write and one read (test 2's first two) to
 // access.csv, for the drawings (0.doc/draw-lab12.py).
@@ -54,10 +66,13 @@ module tb_sdram_ctrl
     parameter int N_RANDOM = 4000,
     parameter int N_SPEED  = 1024,
     parameter bit TRACE    = 1'b0,
+    parameter bit TRAFFIC  = 1'b0,  // 1: test 1, then test 8 only
+    parameter int N_TRAFFIC = 2048,  // test 8: the accesses of each pattern
     // sdram_ctrl's (lab 12, part 2)
     parameter bit OPEN_PAGE       = 1'b0,
     parameter bit LAZY_REFRESH    = 1'b0,
-    parameter bit BANK_INTERLEAVE = 1'b0
+    parameter bit BANK_INTERLEAVE = 1'b0,
+    parameter bit BANK_XOR        = 1'b0
 );
 
   localparam realtime T_CLK = 9.259ns;  // 108 MHz
@@ -101,7 +116,8 @@ module tb_sdram_ctrl
       .REFI_NS         (REFI_NS),
       .OPEN_PAGE       (OPEN_PAGE),
       .LAZY_REFRESH    (LAZY_REFRESH),
-      .BANK_INTERLEAVE (BANK_INTERLEAVE)
+      .BANK_INTERLEAVE (BANK_INTERLEAVE),
+      .BANK_XOR        (BANK_XOR)
   ) dut (
       .arst_n   (arst_n),
       .clk      (clk),
@@ -226,7 +242,59 @@ module tb_sdram_ctrl
   int          lat_sum = 0;  // all the clocks from vld to rdy, and the accesses
   int          lat_n = 0;
   int          lat_last;  // of the last access
-  int          lat_max;
+  int          lat_max = 0;
+  int          lat_hist      [64];  // how many accesses took each number of clocks
+  int          n_misplaced = 0;  // words written elsewhere than the address map says
+
+  // the clocks from vld to rdy since lat_reset
+  function automatic void lat_reset();
+    lat_hist = '{default: 0};
+    lat_sum  = 0;
+    lat_n    = 0;
+    lat_max  = 0;
+  endfunction
+
+  function automatic void lat_note(input int c);
+    lat_last = c;
+    lat_sum += c;
+    lat_n++;
+    lat_hist[(c < 63) ? c : 63]++;
+    lat_max = (c > lat_max) ? c : lat_max;
+  endfunction
+
+  function automatic int lat_p99();
+    int n = 0;
+    for (int c = 0; c < 64; c++) begin
+      n += lat_hist[c];
+      if (n * 100 >= lat_n * 99) begin
+        return c;
+      end
+    end
+    return 64;
+  endfunction
+
+  // what the map XORs into the bus's bank (BANK_INTERLEAVE): nothing, or
+  // with BANK_XOR the row's bits, 2 at a time
+  function automatic sdram_ba_t bank_hash(input sdram_row_t r);
+    if (!BANK_XOR) begin
+      return '0;
+    end
+    return r[1:0] ^ r[3:2] ^ r[5:4] ^ r[7:6] ^ r[9:8] ^ {1'b0, r[10]};
+  endfunction
+
+  // where a bus address sits in the chip: bank, row, column
+  function automatic core_addr_t chip_of(input core_addr_t a);
+    logic [ADDR_WIDTH-1:0] x;
+    core_addr_t            p;
+    if (!BANK_INTERLEAVE) begin
+      return a;
+    end
+    x     = a;
+    p.row = x[COL_WIDTH+BANK_WIDTH+:ROW_WIDTH];
+    p.ba  = x[COL_WIDTH+:BANK_WIDTH] ^ bank_hash(p.row);
+    p.col = x[0+:COL_WIDTH];
+    return p;
+  endfunction
 
   function automatic int cpu_min(input int hist[64]);
     for (int c = 0; c < 64; c++) begin
@@ -258,10 +326,8 @@ module tb_sdram_ctrl
     sdram_data_t q;
     int          c;
     access(1'b1, a, be, d, q, c);
-    lat_last = c;
+    lat_note(c);
     n_wr++;
-    lat_sum += c;
-    lat_n++;
     lat_wr_min = (c < lat_wr_min) ? c : lat_wr_min;
     lat_wr_max = (c > lat_wr_max) ? c : lat_wr_max;
     if (!ref_mem.exists(int'(a))) begin
@@ -274,6 +340,15 @@ module tb_sdram_ctrl
       end
     end
     ref_known[int'(a)] |= be;
+    // the word is in the chip where the address map puts it
+    for (int b = 0; b < 4; b++) begin
+      if (be[b] && (u_sdram.mem[int'(chip_of(a))][b*8+:8] !== d[b*8+:8])) begin
+        n_misplaced++;
+        check(0, $sformatf("address %h: the word is not at bank %0d row %0d col %0d", a,
+                           chip_of(a).ba, chip_of(a).row, chip_of(a).col));
+        break;
+      end
+    end
   endtask
 
   task automatic read_word(input core_addr_t a, input string test);
@@ -281,10 +356,8 @@ module tb_sdram_ctrl
     int          c;
     logic [ 3:0] k;
     access(1'b0, a, '0, '0, q, c);
-    lat_last = c;
+    lat_note(c);
     n_rd++;
-    lat_sum += c;
-    lat_n++;
     lat_rd_min = (c < lat_rd_min) ? c : lat_rd_min;
     lat_rd_max = (c > lat_rd_max) ? c : lat_rd_max;
     k = ref_known.exists(int'(a)) ? ref_known[int'(a)] : 4'h0;
@@ -299,14 +372,15 @@ module tb_sdram_ctrl
   endtask
 
   // the bus address of bank b, row r, column c (BANK_INTERLEAVE: the bus
-  // has the bank between the row and the column)
+  // has the bank between the row and the column; BANK_XOR: XORed with
+  // the row's bits)
   function automatic core_addr_t at(input int b, input int r, input int c);
     core_addr_t x;
     x.ba  = sdram_ba_t'(b);
     x.row = sdram_row_t'(r);
     x.col = sdram_col_t'(c);
     if (BANK_INTERLEAVE) begin
-      x = {x.row, x.ba, x.col};
+      x = {x.row, x.ba ^ bank_hash(x.row), x.col};
     end
     return x;
   endfunction
@@ -315,6 +389,246 @@ module tb_sdram_ctrl
   function automatic real per_word(input realtime t, input int n);
     return t / (2 * T_CLK) / n;
   endfunction
+
+  // CPU-like: n accesses in bursts of 1 to 8, random gaps between;
+  // instruction fetches in a row (a jump now and then) in 16 KB at
+  // 256 KB, data reads and writes in 4 KB at 512 KB
+  task automatic cpu_like(input int n_acc, input string test);
+    int pc = 21'h01_0000;
+    int n;
+    int done = 0;
+    while (done < n_acc) begin
+      repeat ((rnd_range(0, 3) == 0) ? rnd_range(20, 200) : rnd_range(1, 10)) @(posedge clk);
+      n = rnd_range(1, 8);
+      for (int i = 0; i < n; i++) begin
+        unique case (rnd_range(0, 19))
+          0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11: begin  // fetch the next instruction
+            pc = (rnd_range(0, 15) == 0) ? 21'h01_0000 + rnd_range(0, 4095) : pc + 1;
+            read_word(core_addr_t'(pc), test);
+          end
+          12, 13, 14, 15: read_word(core_addr_t'(21'h02_0000 + rnd_range(0, 1023)), test);
+          default: write_word(core_addr_t'(21'h02_0000 + rnd_range(0, 1023)), 4'hf, rnd());
+        endcase
+        done++;
+      end
+    end
+  endtask
+
+  //--------------------------------------
+  // Test 8 (TRAFFIC=1): standard traffic, for the address maps. Each
+  // pattern N_TRAFFIC accesses; its numbers: the SDRAM clocks an access,
+  // the ACTIVATE an access (the row misses), and the clocks from vld to
+  // rdy. Word addresses: KB_W words a KB
+  //--------------------------------------
+  localparam int KB_W = 256;
+  localparam int TOP = 2 ** ADDR_WIDTH;  // the words in the chip
+  realtime tr_t0;
+  int      tr_act;
+
+  function automatic void tr_begin();
+    lat_reset();
+    tr_act = u_sdram.n_activate;
+    tr_t0  = $realtime;
+  endfunction
+
+  function automatic void tr_end(input string name);
+    $write("%t 8. %s: %0.2f SDRAM clocks an access, %0.2f ACTIVATE an access; ", $realtime, name,
+           per_word($realtime - tr_t0, lat_n), real'(u_sdram.n_activate - tr_act) / lat_n);
+    $display("vld to rdy: mean %0.2f, 99 %% %0d, max %0d", real'(lat_sum) / lat_n, lat_p99(),
+             lat_max);
+  endfunction
+
+  function automatic core_addr_t word(input int w);
+    return core_addr_t'(w % TOP);
+  endfunction
+
+  task automatic traffic();
+    int apart  [3] = '{4 * KB_W, 64 * KB_W, 1024 * KB_W};  // 4 KB, 64 KB, 1 MB
+    int stride[3] = '{1 * KB_W, 4 * KB_W, 16 * KB_W};
+    int n = N_TRAFFIC;
+    int x;
+    int sp;
+    int hp;
+    int fb;
+    int k;
+    int done;
+
+    // one area, in a row: a read, then a write (memset)
+    tr_begin();
+    for (int i = 0; i < n; i++) begin
+      read_word(word(i), "8. sequential");
+    end
+    tr_end("sequential read");
+    tr_begin();
+    for (int i = 0; i < n; i++) begin
+      write_word(word(i), 4'hf, rnd());
+    end
+    tr_end("sequential write");
+
+    // memcpy: a read at 0, a write some distance on, in turn; and 1 KB more
+    foreach (apart[j]) begin
+      for (int e = 0; e < 2; e++) begin
+        x = apart[j] + e * KB_W;
+        tr_begin();
+        for (int i = 0; i < n / 2; i++) begin
+          read_word(word(i), "8. memcpy");
+          write_word(word(x + i), 4'hf, rnd());
+        end
+        tr_end($sformatf("memcpy %0d KB", x / KB_W));
+      end
+    end
+
+    // two streams read in turn (a dot product)
+    foreach (apart[j]) begin
+      tr_begin();
+      for (int i = 0; i < n / 2; i++) begin
+        read_word(word(i), "8. two streams");
+        read_word(word(apart[j] + i), "8. two streams");
+      end
+      tr_end($sformatf("two streams %0d KB", apart[j] / KB_W));
+    end
+
+    // three streams (a vector add c = a + b): a at 0, b one distance on, c two
+    foreach (apart[j]) begin
+      tr_begin();
+      for (int i = 0; i < n / 3; i++) begin
+        read_word(word(i), "8. three streams");
+        read_word(word(apart[j] + i), "8. three streams");
+        write_word(word(2 * apart[j] + i), 4'hf, rnd());
+      end
+      tr_end($sformatf("three streams %0d KB", apart[j] / KB_W));
+    end
+
+    // strided reads (a column of a matrix)
+    foreach (stride[j]) begin
+      tr_begin();
+      for (int i = 0; i < n; i++) begin
+        read_word(word(i * stride[j]), "8. stride");
+      end
+      tr_end($sformatf("stride %0d KB", stride[j] / KB_W));
+    end
+
+    // random: anywhere, a third writes
+    tr_begin();
+    for (int i = 0; i < n; i++) begin
+      if (rnd_range(0, 2) == 0) begin
+        write_word(word(int'(rnd())), 4'hf, rnd());
+      end
+      else begin
+        read_word(word(int'(rnd())), "8. random");
+      end
+    end
+    tr_end("random");
+
+    // a CPU's data only (code in block RAM): bursts of 1 to 8, random gaps;
+    // the stack near the top (8 KB), globals low (2 KB at 1 KB), the heap
+    // (256 KB at 256 KB) in short runs
+    sp   = TOP - 512;
+    hp   = 64 * KB_W;
+    done = 0;
+    tr_begin();
+    while (done < n) begin
+      repeat ((rnd_range(0, 3) == 0) ? rnd_range(20, 200) : rnd_range(1, 10)) @(posedge clk);
+      k = rnd_range(1, 8);
+      for (int i = 0; i < k; i++) begin
+        unique case (rnd_range(0, 9))
+          0, 1, 2, 3: begin  // the stack: around sp, which moves now and then
+            if (rnd_range(0, 7) == 0) begin
+              sp += rnd_range(-32, 32);
+              sp = (sp < TOP - 8 * KB_W) ? TOP - 8 * KB_W : (sp > TOP - 16) ? TOP - 16 : sp;
+            end
+            if (rnd_range(0, 1) == 0) begin
+              write_word(word(sp + rnd_range(0, 15)), 4'hf, rnd());
+            end
+            else begin
+              read_word(word(sp + rnd_range(0, 15)), "8. CPU data");
+            end
+          end
+          4, 5, 6: begin  // globals: 3 reads in 4
+            if (rnd_range(0, 3) == 0) begin
+              write_word(word(KB_W + rnd_range(0, 2 * KB_W - 1)), 4'hf, rnd());
+            end
+            else begin
+              read_word(word(KB_W + rnd_range(0, 2 * KB_W - 1)), "8. CPU data");
+            end
+          end
+          default: begin  // the heap: an object now and then, its words in a run
+            hp = (rnd_range(0, 7) == 0) ? 64 * KB_W + rnd_range(0, 256 * KB_W - 1) : hp + 1;
+            if (rnd_range(0, 2) == 0) begin
+              write_word(word(hp), 4'hf, rnd());
+            end
+            else begin
+              read_word(word(hp), "8. CPU data");
+            end
+          end
+        endcase
+        done++;
+      end
+    end
+    tr_end("CPU data");
+
+    // a frame buffer at 4 MB read in a row (the scan-out), the CPU's
+    // writes in 64 KB at 256 KB: one in 4
+    fb = 4096 * KB_W;
+    tr_begin();
+    for (int i = 0; i < n; i++) begin
+      if (i % 4 == 3) begin
+        write_word(word(64 * KB_W + rnd_range(0, 64 * KB_W - 1)), 4'hf, rnd());
+      end
+      else begin
+        read_word(word(fb), "8. frame buffer");
+        fb++;
+      end
+    end
+    tr_end("frame buffer and CPU");
+
+    // test 6's CPU-like traffic: code and data
+    tr_begin();
+    cpu_like(n, "8. CPU-like");
+    tr_end("CPU-like");
+  endtask
+
+  //--------------------------------------
+  // The end: the refresh, the model, the totals
+  //--------------------------------------
+  task automatic finish(input realtime t0_init);
+    int      n_refresh;
+    realtime refi;
+    int      refi_clks;
+    int      owed_max;
+
+    // the refresh: often enough, and as many as the time asks. The
+    // controller's timer, in whole SDRAM clocks; LAZY_REFRESH: 7 may be
+    // owed (6 with OPEN_PAGE: tRAS max), and the timer runs that many more
+    // times in tREF
+    refi_clks = REFI_NS * 1000 / 18_518;
+    owed_max  = 0;
+    if (LAZY_REFRESH) begin
+      owed_max  = OPEN_PAGE ? min2(REF_GAP_MAX - 1, T_RAS_MAX_NS / REFI_NS) : REF_GAP_MAX - 1;
+      refi_clks = refi_clks * REF_ROWS / (REF_ROWS + owed_max);
+    end
+    refi      = refi_clks * 2 * T_CLK;
+    n_refresh = int'(($realtime - t0_init - INIT_US * 1us) / refi) - owed_max;
+    check(n_ref >= n_refresh, $sformatf("%0d REFRESH in %0.1f us, want %0d", n_ref,
+                                        ($realtime - t0_init) / 1us, n_refresh));
+    check(ref_gap_max <= ((owed_max > 0) ? owed_max : 1) * refi + 8 * 2 * T_CLK, $sformatf(
+          "the longest time without REFRESH %0.1f ns, the timer's %0.1f ns", ref_gap_max / 1ns,
+          refi / 1ns));
+    check(u_sdram.errors == 0, $sformatf("the SDRAM model: %0d violation(s); the first:\n%s",
+                                         u_sdram.errors, u_sdram.first_error));
+    check(u_sdram.faded == 0, $sformatf("%0d row(s) faded", u_sdram.faded));
+    check(n_misplaced == 0, $sformatf("%0d word(s) not where the address map puts them", n_misplaced));
+
+    $write("tb_sdram_ctrl: %0d writes, %0d reads, %0d wrong, %0d out of place; ", n_wr, n_rd, n_bad,
+           n_misplaced);
+    $display("%0d REFRESH, the longest gap %0.0f ns", n_ref, ref_gap_max / 1ns);
+    $display("tb_sdram_ctrl: clocks from vld to rdy: write %0d-%0d, read %0d-%0d", lat_wr_min,
+             lat_wr_max, lat_rd_min, lat_rd_max);
+    $display("tb_sdram_ctrl: model: %0d ACTIVATE, %0d PRECHARGE, %0d violations, %0d bus fights",
+             u_sdram.n_activate, u_sdram.n_precharge, u_sdram.errors, fights);
+    $display("%s: tb_sdram_ctrl", errors == 0 ? "PASS" : "FAIL");
+    $finish;
+  endtask
 
   //--------------------------------------
   // TRACE=1: the pins of one write and one read
@@ -351,10 +665,6 @@ module tb_sdram_ctrl
     realtime     t0;
     realtime     t0_init;
     int          rows      [6];
-    int          n_refresh;
-    realtime     refi;
-    int          refi_clks;
-    int          owed_max;
     core_addr_t  list      [N_SPEED];
     realtime     t_wr;
     realtime     t_rd;
@@ -380,6 +690,10 @@ module tb_sdram_ctrl
     $display("%t 1. power-up: the first write after %0.1f us", $realtime, ($realtime - t0) / 1us);
     lat_wr_min = 1000;  // the latencies from here on
     lat_wr_max = 0;
+    if (TRAFFIC) begin
+      traffic();
+      finish(t0_init);
+    end
 
     // 2. every bank, the first and last rows and columns; the first write
     //    and read traced
@@ -482,41 +796,11 @@ module tb_sdram_ctrl
                  real'(lat_sum) / lat_n);
       end
       else if (k == 4) begin  // CPU-like: bursts of accesses, gaps between
-        int lat_hist[64];  // how many accesses took each number of clocks
-        int pc;
-        int n;
-        lat_hist = '{default: 0};
-        lat_sum  = 0;
-        lat_n    = 0;
-        lat_max  = 0;
-        pc       = 21'h01_0000;
-        while (lat_n < 4 * N_SPEED) begin
-          repeat ((rnd_range(0, 3) == 0) ? rnd_range(20, 200) : rnd_range(1, 10)) @(posedge clk);
-          n = rnd_range(1, 8);
-          for (int i = 0; i < n; i++) begin
-            unique case (rnd_range(0, 19))
-              0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11: begin  // fetch the next instruction
-                pc = (rnd_range(0, 15) == 0) ? 21'h01_0000 + rnd_range(0, 4095) : pc + 1;
-                read_word(core_addr_t'(pc), "6. CPU");
-              end
-              12, 13, 14, 15: read_word(core_addr_t'(21'h02_0000 + rnd_range(0, 1023)), "6. CPU");
-              default: write_word(core_addr_t'(21'h02_0000 + rnd_range(0, 1023)), 4'hf, rnd());
-            endcase
-            lat_hist[(lat_last < 63) ? lat_last : 63]++;
-            lat_max = (lat_last > lat_max) ? lat_last : lat_max;
-          end
-        end
-        n = 0;  // the 99th percentile
-        for (int c = 0; c < 64; c++) begin
-          n += lat_hist[c];
-          if (n * 100 >= lat_n * 99) begin
-            $write("%t 6. CPU-like: %0d accesses, clocks (108 MHz) from vld to rdy: ", $realtime,
-                   lat_n);
-            $display("min %0d, mean %0.2f, 99 %% %0d, max %0d", cpu_min(lat_hist),
-                     real'(lat_sum) / lat_n, c, lat_max);
-            break;
-          end
-        end
+        lat_reset();
+        cpu_like(4 * N_SPEED, "6. CPU");
+        $write("%t 6. CPU-like: %0d accesses, clocks (108 MHz) from vld to rdy: ", $realtime, lat_n);
+        $display("min %0d, mean %0.2f, 99 %% %0d, max %0d", cpu_min(lat_hist),
+                 real'(lat_sum) / lat_n, lat_p99(), lat_max);
       end
       else begin  // a read at 0 (code), a write 64 KB + 1 KB on (data), in turn
         t0 = $realtime;
@@ -537,35 +821,7 @@ module tb_sdram_ctrl
     $display("%t 7. %0d words read back after %0d us of refresh only", $realtime, ref_mem.size(),
              T_REF_US + 100);
 
-    // the refresh: often enough, and as many as the time asks. The
-    // controller's timer, in whole SDRAM clocks; LAZY_REFRESH: 7 may be
-    // owed (6 with OPEN_PAGE: tRAS max), and the timer runs that many more
-    // times in tREF
-    refi_clks = REFI_NS * 1000 / 18_518;
-    owed_max  = 0;
-    if (LAZY_REFRESH) begin
-      owed_max  = OPEN_PAGE ? min2(REF_GAP_MAX - 1, T_RAS_MAX_NS / REFI_NS) : REF_GAP_MAX - 1;
-      refi_clks = refi_clks * REF_ROWS / (REF_ROWS + owed_max);
-    end
-    refi      = refi_clks * 2 * T_CLK;
-    n_refresh = int'(($realtime - t0_init - INIT_US * 1us) / refi) - owed_max;
-    check(n_ref >= n_refresh, $sformatf("%0d REFRESH in %0.1f us, want %0d", n_ref,
-                                        ($realtime - t0_init) / 1us, n_refresh));
-    check(ref_gap_max <= ((owed_max > 0) ? owed_max : 1) * refi + 8 * 2 * T_CLK, $sformatf(
-          "the longest time without REFRESH %0.1f ns, the timer's %0.1f ns", ref_gap_max / 1ns,
-          refi / 1ns));
-    check(u_sdram.errors == 0, $sformatf("the SDRAM model: %0d violation(s); the first:\n%s",
-                                         u_sdram.errors, u_sdram.first_error));
-    check(u_sdram.faded == 0, $sformatf("%0d row(s) faded", u_sdram.faded));
-
-    $write("tb_sdram_ctrl: %0d writes, %0d reads, %0d wrong; ", n_wr, n_rd, n_bad);
-    $display("%0d REFRESH, the longest gap %0.0f ns", n_ref, ref_gap_max / 1ns);
-    $display("tb_sdram_ctrl: clocks from vld to rdy: write %0d-%0d, read %0d-%0d", lat_wr_min,
-             lat_wr_max, lat_rd_min, lat_rd_max);
-    $display("tb_sdram_ctrl: model: %0d ACTIVATE, %0d PRECHARGE, %0d violations, %0d bus fights",
-             u_sdram.n_activate, u_sdram.n_precharge, u_sdram.errors, fights);
-    $display("%s: tb_sdram_ctrl", errors == 0 ? "PASS" : "FAIL");
-    $finish;
+    finish(t0_init);
   end
 
 endmodule : tb_sdram_ctrl

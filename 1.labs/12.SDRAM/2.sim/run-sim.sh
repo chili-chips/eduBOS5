@@ -10,7 +10,8 @@
 #      random reads and writes, the refresh
 #   3. tb_lab_12: the chip against the SDRAM model; the printed lines
 # each for sdram_ctrl's part 2 settings: OPEN_PAGE, LAZY_REFRESH and
-# BANK_INTERLEAVE as three digits, 0 or 1 ("100": OPEN_PAGE only)
+# BANK_INTERLEAVE as three digits, 0 or 1 ("100": OPEN_PAGE only), and
+# BANK_XOR as an optional fourth ("1111": all four)
 #
 # env:  SIMS       the simulators: janushdl (default; 4-state, --strict,
 #                  --xprop merge), verilator (the backup), or both:
@@ -19,8 +20,11 @@
 #       TRACE      1: also the pins of one write and one read, for the
 #                  drawings: access.csv (tb_sdram_ctrl)
 #       CONFIGS    the settings tb_sdram_ctrl runs (default
-#                  "000 100 010 001 111": each alone, then all)
+#                  "000 100 010 001 111 1111": each alone, then all)
 #       LAB_CONFIGS  the settings tb_lab_12 runs (default "000 111")
+#       TRAFFIC    1: tb_sdram_ctrl's test 8 only (standard traffic, at
+#                  the chip's refresh rate), no tb_lab_12; e.g.
+#                  TRAFFIC=1 SIMS=verilator CONFIGS="111 1111"
 #       JHDL       default jhdl (0.37 or later)
 #       VERILATOR  default verilator (also the lint)
 # Output in 2.sim/output; exit 0 only when all pass.
@@ -35,7 +39,8 @@ JHDL=${JHDL:-jhdl}
 VERILATOR=${VERILATOR:-verilator}
 WAVES=${WAVES:-0}
 TRACE=${TRACE:-0}
-CONFIGS=${CONFIGS:-000 100 010 001 111}
+TRAFFIC=${TRAFFIC:-0}
+CONFIGS=${CONFIGS:-000 100 010 001 111 1111}
 LAB_CONFIGS=${LAB_CONFIGS:-000 111}
 has() { case " $SIMS " in *" $1 "*) ;; *) return 1 ;; esac; }
 has janushdl || has verilator || { echo "SIMS: janushdl, verilator or both"; exit 1; }
@@ -86,7 +91,9 @@ t=$TRACE
 run() {  # run <simulator> <bench> <settings> <files...>
   local s=$1 tb=$2 c=$3 g n
   shift 3
-  g="OPEN_PAGE=${c:0:1} LAZY_REFRESH=${c:1:1} BANK_INTERLEAVE=${c:2:1}"
+  g="OPEN_PAGE=${c:0:1} LAZY_REFRESH=${c:1:1} BANK_INTERLEAVE=${c:2:1} BANK_XOR=${c:3:1}"
+  [ -n "${c:3:1}" ] || g="${g}0"  # no fourth digit: BANK_XOR=0
+  [ "$tb" = tb_sdram_ctrl ] && [ "$TRAFFIC" = 1 ] && g="$g TRAFFIC=1 REFI_NS=15625"
   n=$tb.$c
   if [ "$s" = janushdl ]; then
     echo "== sim: $tb, $g, JanusHDL ${JHDL_FLAGS[*]}"
@@ -114,6 +121,7 @@ for s in janushdl verilator; do
     run $s tb_sdram_ctrl "$c" "$MODELS" "$SDRAM" "${CTRL[@]}" "$SIM/tb_sdram_ctrl.sv"
     t=0
   done
+  [ "$TRAFFIC" = 1 ] && continue
   for c in $LAB_CONFIGS; do
     run $s tb_lab_12 "$c" "$MODELS" "$SDRAM" "${RTL[@]}" "$SIM/tb_lab_12.sv"
     w=0

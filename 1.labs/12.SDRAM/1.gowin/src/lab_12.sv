@@ -33,7 +33,8 @@ module lab_12
     // sdram_ctrl's, part 2 of the lab: smarter and faster
     parameter bit OPEN_PAGE       = 1'b0,                    // 1: keep each bank's row open
     parameter bit LAZY_REFRESH    = 1'b0,                    // 1: refresh while the bus is idle
-    parameter bit BANK_INTERLEAVE = 1'b0                     // 1: the address is row, bank, column
+    parameter bit BANK_INTERLEAVE = 1'b0,                    // 1: the address is row, bank, column
+    parameter bit BANK_XOR        = 1'b0                     // 1: and the bank XORs the row in
 ) (
     input  logic        clk_27,         // 27 MHz oscillator
     input  logic        btn_s1,         // S1: 1 while pressed
@@ -180,7 +181,8 @@ module lab_12
       .CLK_MHZ         (CLK_MHZ),
       .OPEN_PAGE       (OPEN_PAGE),
       .LAZY_REFRESH    (LAZY_REFRESH),
-      .BANK_INTERLEAVE (BANK_INTERLEAVE)
+      .BANK_INTERLEAVE (BANK_INTERLEAVE),
+      .BANK_XOR        (BANK_XOR)
   ) u_sdram (
       .arst_n   (srst_n),
       .clk      (clk),
