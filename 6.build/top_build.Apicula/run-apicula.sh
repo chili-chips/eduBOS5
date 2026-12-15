@@ -15,7 +15,8 @@
 # create_clock is kept; the PLL and CLKDIV outputs come from pll-clocks.py.
 # nextpnr checks every clock against them.
 #
-# INC: include directories; DEFS: -D defines (both space-separated).
+# INC: include directories; DEFS: -D defines; PARAMS: NAME=VALUE overrides
+# of the top's parameters (all three space-separated).
 # SYNTH_OPTS: more synth_gowin options (-nowidelut). SEED: nextpnr's placer
 # seed (default 1), so a build repeats; another can meet a tight clock.
 # out_dir (default: build): <top>.json, <top>.pnr.json, <top>.fs (load it
@@ -60,6 +61,7 @@ FREQ=$(awk '/create_clock/ { for (i = 1; i < NF; i++) if ($i == "-period") { pri
 
 inc=""; for d in ${INC:-}; do inc="$inc -I$(realpath "$d")"; done
 def=""; for d in ${DEFS:-}; do def="$def -D$d"; done
+for p in ${PARAMS:-}; do def="$def -G $p"; done
 
 # the Gowin cells (rPLL, OSER10, ...): Yosys's cell library, read as library
 # files, every cell in it a black box, so that synth_gowin keeps them as cells.
