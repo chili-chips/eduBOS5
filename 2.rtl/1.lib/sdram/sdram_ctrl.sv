@@ -66,7 +66,9 @@
 //
 //   One clock, clk (108 MHz), and ce, high every second clock (eduSOC's
 //   strobe_54): the controller steps in the ce clocks only, at the SDRAM's
-//   54 MHz. No second clock domain.
+//   54 MHz. No second clock domain. The clock between two ce clocks is
+//   free: it plans the next step (plan), all but the request, which the
+//   ce clock adds; a short path to the pin flops (see "The decision").
 //
 //   The pins: each comes from a flop that drives that pin and nothing
 //   else, so the tools can put it in the pin's I/O block (an IOB flop),
@@ -223,65 +225,178 @@ module sdram_ctrl
     S_PRECHARGE_BANK   // OPEN_PAGE: the row of one bank closed, for another
   } state_t;
 
-  state_t              state;
-  state_t              state_n;
-  state_t              next_job;  // after a command: a refresh, the request, or wait
-  logic   [WAIT_W-1:0] wait_cnt;  // SDRAM clocks to the next command, less one
-  logic   [WAIT_W-1:0] wait_n;
-  logic                issue;  // the next command goes out at the end of this ce clock;
-                               // a flop, (wait_cnt == 0), for a short path to the pins
-  logic                accept;  // a new request waits
-  logic                refresh_due;  // a REFRESH is owed
-  logic                refresh_now;  // ... and goes before the next access
-  logic                refresh_go;
-  logic   [ BANKS-1:0] bank_open;  // OPEN_PAGE: a row is open in the bank
-  logic                hit;  // OPEN_PAGE: the request's row is open
-  logic                row_open;  // OPEN_PAGE: a row is open in the request's bank
-  logic                held;  // OPEN_PAGE: the request was there a clock ago too
-  logic                pre_ok;  // a PRECHARGE may go now: tRAS, tWR are over
+  state_t                  state;
+  state_t                  state_n;
+  state_t                  job;  // the request's command, if it is taken now
+  logic       [WAIT_W-1:0] wait_cnt;  // SDRAM clocks to the next command, less one
+  logic       [WAIT_W-1:0] wait_n;
+  logic                    issue;  // the next command goes out at the end of this ce clock;
+                                   // a flop, (wait_cnt == 0), for a short path to the pins
+  logic                    refresh_due;  // a REFRESH is owed
+  logic                    refresh_now;  // ... and goes before the next access
+  logic       [ BANKS-1:0] bank_open;  // OPEN_PAGE: a row is open in the bank
+  logic                    hit;  // OPEN_PAGE: the request's row is open
+  logic                    row_open;  // OPEN_PAGE: a row is open in the request's bank
+  logic                    pre_ok;  // a PRECHARGE may go now: tRAS, tWR are over
+  logic                    rdy_next;  // rdy in the next clock
+  logic       [      CL:0] rd_sent;  // rd_sent[k]: a READ went out k SDRAM clocks ago
+  logic                    wr_sent;  // a WRITE went out at the last ce
 
-  assign accept     = vld & ~rdy & held;  // with rdy, vld is the request being answered
+  // the request the state machine works on: the bus itself, or with
+  // OPEN_PAGE the bus a clock ago (g_open_page)
+  logic                    req_vld;
+  core_addr_t              req;  // as bank, row, column
+  sdram_dqm_t              req_we;
 
-  // LAZY_REFRESH: an owed REFRESH waits while the bus is busy
-  assign refresh_go = refresh_now | (refresh_due & ~vld);
+  //--------------------------------------
+  // What the pins get with each command. Every field has a value in every
+  // clock: no pin flop keeps its own
+  //--------------------------------------
+  typedef struct packed {
+    sdram_cmd_t cmd;    // [20:18]
+    sdram_ba_t  ba;     // [17:16]
+    sdram_row_t a;      // [15:5] the address pins A10..A0
+    sdram_dqm_t dqm;    // [4:1]  1 masks a byte
+    logic       drive;  // [0]    DQ out: the WRITE's word
+  } pins_t;
 
-  always_comb begin : _next_job
-    next_job = S_IDLE;
-    if (refresh_go) begin
-      if (bank_open == '0) begin
-        next_job = S_REFRESH;
+  pins_t pin_next;  // what the pins get at the end of this ce clock
+
+  // the pins for the command of state s, for request r (S_IDLE: a NOP)
+  function automatic pins_t pins_of(input state_t s, input core_addr_t r, input sdram_dqm_t w);
+    pins_t p;
+    p.cmd   = CMD_NOP;
+    p.ba    = r.ba;
+    p.a     = '0;
+    p.dqm   = '1;
+    p.drive = 1'b0;
+    unique case (s)
+      S_PRECHARGE_ALL, S_PRECHARGE: begin
+        p.cmd   = CMD_PRECHARGE;
+        p.a[10] = 1'b1;  // all banks: no need to know which one is open
       end
-      else if (pre_ok) begin  // OPEN_PAGE: close every row first
-        next_job = S_PRECHARGE;
+      S_PRECHARGE_BANK: p.cmd = CMD_PRECHARGE;  // A10 = 0: bank r.ba only
+      S_INIT_REFRESH_1, S_INIT_REFRESH_2, S_REFRESH: p.cmd = CMD_REFRESH;
+      S_LOAD_MODE: begin
+        p.cmd = CMD_LOAD_MODE;
+        p.ba  = '0;
+        p.a   = MODE_REG;
       end
+      S_ACTIVATE: begin
+        p.cmd = CMD_ACTIVATE;
+        p.a   = r.row;
+      end
+      S_READ: begin
+        p.cmd = CMD_READ;
+        p.a   = ROW_WIDTH'(r.col);  // A10 = 0: no auto precharge
+        p.dqm = '0;  // the SDRAM sends all 4 bytes
+      end
+      S_WRITE: begin
+        p.cmd   = CMD_WRITE;
+        p.a     = ROW_WIDTH'(r.col);
+        p.dqm   = ~w;
+        p.drive = 1'b1;
+      end
+      default: begin  // S_IDLE, S_POWER_UP: a NOP
+      end
+    endcase
+    return p;
+  endfunction
+
+  //--------------------------------------
+  // The decision: in each ce clock, the next state and what the pins get.
+  // All of it but the request is known a clock early: the state, the
+  // wait, the refresh and rdy change in ce clocks only. So the free clock
+  // before each ce clock works it out (plan) for the two cases: no
+  // request (idle), or a request that must wait (busy: a REFRESH goes
+  // first, rdy is out for it, or a command is under way); and take: a
+  // request is taken now. In the ce clock only the request's own bits are
+  // left (req_vld, hit, row_open, req_we): a short path to the pin flops.
+  // It needs ce in every second clock
+  //--------------------------------------
+  typedef struct packed {
+    logic   take;    // [50]   a request now is taken
+    state_t idle_s;  // [49:46] the next state with no request
+    state_t busy_s;  // [45:42] ... with a request that must wait
+    pins_t  idle_p;  // [41:21] and their pins
+    pins_t  busy_p;  // [20:0]
+  } plan_t;
+
+  plan_t plan_n;
+  plan_t plan;
+
+  always_comb begin : _plan
+    state_t refresh_job;  // a REFRESH, or first close every row (OPEN_PAGE)
+    state_t after;  // the next state, if no job decides it
+    logic   jobs;  // this state takes the next job: a refresh or a request
+
+    if (bank_open == '0) begin
+      refresh_job = S_REFRESH;
     end
-    else if (accept) begin
-      if (hit) begin  // OPEN_PAGE: the row is open, go straight on
-        next_job = (|we) ? S_WRITE : S_READ;
-      end
-      else if (row_open == 1'b0) begin
-        next_job = S_ACTIVATE;
-      end
-      else if (pre_ok) begin  // OPEN_PAGE: another row is open there
-        next_job = S_PRECHARGE_BANK;
-      end
+    else if (pre_ok) begin
+      refresh_job = S_PRECHARGE;
     end
-  end : _next_job
+    else begin
+      refresh_job = S_IDLE;
+    end
 
-  always_comb begin : _next_state
-    state_n = state;
-    if (issue) begin
-      unique case (state)
-        S_POWER_UP:       state_n = S_PRECHARGE_ALL;
-        S_PRECHARGE_ALL:  state_n = S_INIT_REFRESH_1;
-        S_INIT_REFRESH_1: state_n = S_INIT_REFRESH_2;
-        S_INIT_REFRESH_2: state_n = S_LOAD_MODE;
-        S_ACTIVATE:       state_n = (|we) ? S_WRITE : S_READ;
-        S_READ, S_WRITE:  state_n = OPEN_PAGE ? next_job : S_PRECHARGE;
-        default:          state_n = next_job;  // S_LOAD_MODE, S_IDLE, the PRECHARGEs, S_REFRESH
-      endcase
+    jobs  = 1'b0;
+    after = state;
+    unique case (state)
+      S_POWER_UP:       after = S_PRECHARGE_ALL;
+      S_PRECHARGE_ALL:  after = S_INIT_REFRESH_1;
+      S_INIT_REFRESH_1: after = S_INIT_REFRESH_2;
+      S_INIT_REFRESH_2: after = S_LOAD_MODE;
+      S_ACTIVATE:       after = (|req_we) ? S_WRITE : S_READ;
+      S_READ, S_WRITE: begin
+        after = S_PRECHARGE;  // closed page
+        jobs  = OPEN_PAGE;
+      end
+      default:          jobs = 1'b1;  // S_LOAD_MODE, S_IDLE, the PRECHARGEs, S_REFRESH
+    endcase
+
+    // LAZY_REFRESH: refresh_now only at the limit; refresh first: as soon as due
+    plan_n.take   = issue & jobs & ~refresh_now & ~rdy_next;
+    plan_n.idle_s = issue ? (jobs ? (refresh_due ? refresh_job : S_IDLE) : after) : state;
+    plan_n.busy_s = issue ? (jobs ? (refresh_now ? refresh_job : S_IDLE) : after) : state;
+    plan_n.idle_p = pins_of(issue ? plan_n.idle_s : S_IDLE, req, req_we);
+    plan_n.busy_p = pins_of(issue ? plan_n.busy_s : S_IDLE, req, req_we);
+  end : _plan
+
+  always_ff @(negedge arst_n or posedge clk) begin : _plan_q
+    if (arst_n == 1'b0) begin
+      plan <= '{
+          take: 1'b0,
+          idle_s: S_POWER_UP,
+          busy_s: S_POWER_UP,
+          idle_p: pins_of(S_IDLE, '0, '0),
+          busy_p: pins_of(S_IDLE, '0, '0)
+      };
     end
-  end : _next_state
+    else begin
+      plan <= plan_n;  // used in the next clock, a ce clock
+    end
+  end : _plan_q
+
+  // the request's command: a hit goes straight on (OPEN_PAGE); an empty
+  // bank first opens the row; a miss first closes the other row there
+  always_comb begin : _job
+    if (hit) begin
+      job = (|req_we) ? S_WRITE : S_READ;
+    end
+    else if (row_open == 1'b0) begin
+      job = S_ACTIVATE;
+    end
+    else if (pre_ok) begin
+      job = S_PRECHARGE_BANK;
+    end
+    else begin
+      job = S_IDLE;
+    end
+  end : _job
+
+  assign state_n  = req_vld ? (plan.take ? job : plan.busy_s)                       : plan.idle_s;
+  assign pin_next = req_vld ? (plan.take ? pins_of(job, req, req_we) : plan.busy_p) : plan.idle_p;
 
   always_comb begin : _next_wait
     wait_n = wait_cnt - 1'b1;
@@ -315,29 +430,44 @@ module sdram_ctrl
   // OPEN_PAGE: the row buffer of each bank is a cache. Which row is open
   // in each bank (bank_open, open_row), and when a PRECHARGE may go
   // (pre_cnt: tRAS after an ACTIVATE, tWR after a WRITE, in any bank).
-  // The compare of the request's row, a mux and 11 bits, would make the
-  // path from the bus to the pin flops too long for one clock: it goes
-  // into flops (hit, row_open) in every clock, and a request is taken a
-  // clock after it came (held). A master that sends its next request
-  // right after rdy loses nothing: the next ce clock is a clock later
+  //
+  // The free clock: the state machine acts in the ce clocks only, so the
+  // clock between two ce clocks is free. The request goes into flops in
+  // every clock (req_vld, req, req_we), and so does its lookup: the row
+  // compared with the open row of all 4 banks at once, then the bank's
+  // answer picked (hit, row_open). In a ce clock all the state machine
+  // reads comes from flops: the bus, the address mux and the compare are
+  // a clock of their own, off the path to the pins. A request that comes
+  // in a ce clock waits an SDRAM clock; one right after rdy (a non-ce
+  // clock) waits nothing. With rdy, req is still the request answered
+  // (accept); the next ce clock sees the bus after rdy
   //--------------------------------------
   if (OPEN_PAGE) begin : g_open_page
-    sdram_row_t             open_row                                           [BANKS];
+    sdram_row_t             open_row                                             [BANKS];
+    logic       [BANKS-1:0] same_row;  // the bus request's row is open in bank b
     logic       [PRE_W-1:0] pre_cnt;  // SDRAM clocks before a PRECHARGE may go
     logic       [PRE_W-1:0] pre_dec;
 
-    always_ff @(negedge arst_n or posedge clk) begin : _lookup
+    for (genvar b = 0; b < BANKS; b++) begin : g_compare
+      assign same_row[b] = bank_open[b] & (open_row[b] == at.row);
+    end : g_compare
+
+    always_ff @(negedge arst_n or posedge clk) begin : _request
       if (arst_n == 1'b0) begin
+        req_vld  <= 1'b0;
+        req      <= '0;
+        req_we   <= '0;
         hit      <= 1'b0;
         row_open <= 1'b0;
-        held     <= 1'b0;
       end
       else begin
-        hit      <= bank_open[at.ba] & (open_row[at.ba] == at.row);
+        req_vld  <= vld;
+        req      <= at;
+        req_we   <= we;
+        hit      <= same_row[at.ba];
         row_open <= bank_open[at.ba];
-        held     <= vld & ~rdy;
       end
-    end : _lookup
+    end : _request
 
     assign pre_ok  = (pre_cnt == '0);
     assign pre_dec = pre_ok ? '0 : pre_cnt - 1'b1;
@@ -350,10 +480,10 @@ module sdram_ctrl
       else if (ce && issue) begin
         unique case (state_n)
           S_ACTIVATE: begin
-            bank_open[at.ba] <= 1'b1;
-            open_row[at.ba]  <= at.row;
+            bank_open[req.ba] <= 1'b1;
+            open_row[req.ba]  <= req.row;
           end
-          S_PRECHARGE_BANK:             bank_open[at.ba] <= 1'b0;
+          S_PRECHARGE_BANK:             bank_open[req.ba] <= 1'b0;
           S_PRECHARGE_ALL, S_PRECHARGE: bank_open <= '0;
           default: begin
           end
@@ -379,10 +509,12 @@ module sdram_ctrl
     end : _pre_cnt
   end : g_open_page
   else begin : g_closed_page
+    assign req_vld   = vld;  // the request straight from the bus
+    assign req       = at;
+    assign req_we    = we;
     assign bank_open = '0;  // every access closes its row
     assign hit       = 1'b0;
     assign row_open  = 1'b0;
-    assign held      = 1'b1;
     assign pre_ok    = 1'b1;
   end : g_closed_page
 
@@ -447,59 +579,6 @@ module sdram_ctrl
     assign refresh_now = refresh_due;  // before any access
   end : g_refresh_first
 
-  //--------------------------------------
-  // What the pins get with each command. Every field has a value in every
-  // clock: no pin flop keeps its own
-  //--------------------------------------
-  typedef struct packed {
-    sdram_cmd_t cmd;    // [20:18]
-    sdram_ba_t  ba;     // [17:16]
-    sdram_row_t a;      // [15:5] the address pins A10..A0
-    sdram_dqm_t dqm;    // [4:1]  1 masks a byte
-    logic       drive;  // [0]    DQ out: the WRITE's word
-  } pins_t;
-
-  pins_t pin_next;
-
-  always_comb begin : _pin_next
-    pin_next.cmd   = CMD_NOP;
-    pin_next.ba    = at.ba;
-    pin_next.a     = '0;
-    pin_next.dqm   = '1;
-    pin_next.drive = 1'b0;
-    if (issue) begin
-      unique case (state_n)
-        S_PRECHARGE_ALL, S_PRECHARGE: begin
-          pin_next.cmd   = CMD_PRECHARGE;
-          pin_next.a[10] = 1'b1;  // all banks: no need to know which one is open
-        end
-        S_PRECHARGE_BANK: pin_next.cmd = CMD_PRECHARGE;  // A10 = 0: bank at.ba only
-        S_INIT_REFRESH_1, S_INIT_REFRESH_2, S_REFRESH: pin_next.cmd = CMD_REFRESH;
-        S_LOAD_MODE: begin
-          pin_next.cmd = CMD_LOAD_MODE;
-          pin_next.ba  = '0;
-          pin_next.a   = MODE_REG;
-        end
-        S_ACTIVATE: begin
-          pin_next.cmd = CMD_ACTIVATE;
-          pin_next.a   = at.row;
-        end
-        S_READ: begin
-          pin_next.cmd = CMD_READ;
-          pin_next.a   = ROW_WIDTH'(at.col);  // A10 = 0: no auto precharge
-          pin_next.dqm = '0;  // the SDRAM sends all 4 bytes
-        end
-        S_WRITE: begin
-          pin_next.cmd   = CMD_WRITE;
-          pin_next.a     = ROW_WIDTH'(at.col);
-          pin_next.dqm   = ~we;
-          pin_next.drive = 1'b1;
-        end
-        default: begin  // S_IDLE: a NOP
-        end
-      endcase
-    end
-  end : _pin_next
 
   //--------------------------------------
   // The pin flops: they drive their pins only. Each pin has its own flop:
@@ -515,7 +594,6 @@ module sdram_ctrl
   (* syn_preserve = 1, keep *)sdram_data_t dq_out;
   (* syn_preserve = 1, keep *)logic        sdram_clk;
   sdram_data_t dq_in;
-  logic        wr_sent;  // a WRITE went out at the last ce
   logic        dq_drive;  // DQ out, in this clock
 
   // the command and address pins: loaded in every ce clock
@@ -622,8 +700,6 @@ module sdram_ctrl
   // The answers: rdy in the ce clock one SDRAM clock after a WRITE, or
   // CL after a READ (its word in rdat then)
   //--------------------------------------
-  logic [CL:0] rd_sent;  // rd_sent[k]: a READ went out k SDRAM clocks ago
-
   always_ff @(negedge arst_n or posedge clk) begin : _answer
     if (arst_n == 1'b0) begin
       rd_sent <= '0;
@@ -635,9 +711,11 @@ module sdram_ctrl
         rd_sent <= {rd_sent[CL-1:0], issue & (state_n == S_READ)};
         wr_sent <= issue & (state_n == S_WRITE);
       end
-      rdy <= ~ce & (wr_sent | rd_sent[CL]);  // high in the next clock: a ce clock
+      rdy <= ~ce & rdy_next;  // high in the next clock: a ce clock
     end
   end : _answer
+
+  assign rdy_next = wr_sent | rd_sent[CL];
 
 endmodule : sdram_ctrl
 

@@ -20,7 +20,10 @@
 //      in a row (sequential), anywhere (random), and two streams taking
 //      turns (a read stream at 0 and a write stream 64 KB + 1 KB on, as
 //      code and data); then bursts of 32 reads after a pause, the mean
-//      clocks from vld to rdy
+//      clocks from vld to rdy; then CPU-like: 4 x N_SPEED accesses in
+//      bursts of 1 to 8 (instruction fetches in a row, data reads and
+//      writes in 4 KB), random gaps between; the clocks from vld to rdy:
+//      min, mean, 99th percentile, max
 //   7. nothing but refresh for longer than tREF, then every word written
 //      read back: the data must still be there
 // And all along:
@@ -222,6 +225,17 @@ module tb_sdram_ctrl
   int          lat_rd_max = 0;
   int          lat_sum = 0;  // all the clocks from vld to rdy, and the accesses
   int          lat_n = 0;
+  int          lat_last;  // of the last access
+  int          lat_max;
+
+  function automatic int cpu_min(input int hist[64]);
+    for (int c = 0; c < 64; c++) begin
+      if (hist[c] != 0) begin
+        return c;
+      end
+    end
+    return 64;
+  endfunction
 
   // one request, from a clock edge to its rdy; another may follow at once
   task automatic access(input bit write, input core_addr_t a, input sdram_dqm_t be,
@@ -244,6 +258,7 @@ module tb_sdram_ctrl
     sdram_data_t q;
     int          c;
     access(1'b1, a, be, d, q, c);
+    lat_last = c;
     n_wr++;
     lat_sum += c;
     lat_n++;
@@ -266,6 +281,7 @@ module tb_sdram_ctrl
     int          c;
     logic [ 3:0] k;
     access(1'b0, a, '0, '0, q, c);
+    lat_last = c;
     n_rd++;
     lat_sum += c;
     lat_n++;
@@ -317,7 +333,7 @@ module tb_sdram_ctrl
   endfunction
 
   // a line at every change: the last line of a time has the settled values
-  always @(clk or ce or pad.clk or cmd or dq or dq_hiz or u_sdram.driving or vld or rdy) begin
+  always_comb begin
     if (tracing) begin
       $fdisplay(csv, "%0.3f,%0d,%0d,%0d,%b,%0d,%h,%b,%s,%0d,%0d,%0d,%0d", $realtime, clk, ce,
                 pad.clk, cmd, pad.ba, pad.addr, pad.dqm, hex_or_z(dq), (dq_hiz == '0),
@@ -434,7 +450,7 @@ module tb_sdram_ctrl
     $display("%t 5. random: %0d reads, %0d writes so far", $realtime, n_rd, n_wr);
 
     // 6. speed: back to back; sequential, random, two streams in turn
-    for (int k = 0; k < 4; k++) begin
+    for (int k = 0; k < 5; k++) begin
       for (int i = 0; i < N_SPEED; i++) begin
         list[i] = (k == 0) ? core_addr_t'(21'h04_0000 + i) : core_addr_t'(rnd());
       end
@@ -464,6 +480,43 @@ module tb_sdram_ctrl
         end
         $display("%t 6. bursts after a pause: %0.2f clocks (108 MHz) from vld to rdy", $realtime,
                  real'(lat_sum) / lat_n);
+      end
+      else if (k == 4) begin  // CPU-like: bursts of accesses, gaps between
+        int lat_hist[64];  // how many accesses took each number of clocks
+        int pc;
+        int n;
+        lat_hist = '{default: 0};
+        lat_sum  = 0;
+        lat_n    = 0;
+        lat_max  = 0;
+        pc       = 21'h01_0000;
+        while (lat_n < 4 * N_SPEED) begin
+          repeat ((rnd_range(0, 3) == 0) ? rnd_range(20, 200) : rnd_range(1, 10)) @(posedge clk);
+          n = rnd_range(1, 8);
+          for (int i = 0; i < n; i++) begin
+            unique case (rnd_range(0, 19))
+              0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11: begin  // fetch the next instruction
+                pc = (rnd_range(0, 15) == 0) ? 21'h01_0000 + rnd_range(0, 4095) : pc + 1;
+                read_word(core_addr_t'(pc), "6. CPU");
+              end
+              12, 13, 14, 15: read_word(core_addr_t'(21'h02_0000 + rnd_range(0, 1023)), "6. CPU");
+              default: write_word(core_addr_t'(21'h02_0000 + rnd_range(0, 1023)), 4'hf, rnd());
+            endcase
+            lat_hist[(lat_last < 63) ? lat_last : 63]++;
+            lat_max = (lat_last > lat_max) ? lat_last : lat_max;
+          end
+        end
+        n = 0;  // the 99th percentile
+        for (int c = 0; c < 64; c++) begin
+          n += lat_hist[c];
+          if (n * 100 >= lat_n * 99) begin
+            $write("%t 6. CPU-like: %0d accesses, clocks (108 MHz) from vld to rdy: ", $realtime,
+                   lat_n);
+            $display("min %0d, mean %0.2f, 99 %% %0d, max %0d", cpu_min(lat_hist),
+                     real'(lat_sum) / lat_n, c, lat_max);
+            break;
+          end
+        end
       end
       else begin  // a read at 0 (code), a write 64 KB + 1 KB on (data), in turn
         t0 = $realtime;
