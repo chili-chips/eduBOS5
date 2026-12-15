@@ -522,6 +522,9 @@ module tb_soc #(
       disable fork;
       check(has(text, "eduSOC: hello from eduBOS5") && has(text, "SDRAM: pass"),
             "the CPU restarted after IMWR");
+      check(u_sdram.errors == 0, $sformatf("SDRAM timing: %0d violation(s)%s", u_sdram.errors,
+                                           (u_sdram.errors == 0) ? "" : {", the first: ",
+                                           u_sdram.first_error}));
     end
   endtask
 

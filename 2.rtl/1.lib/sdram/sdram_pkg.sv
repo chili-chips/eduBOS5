@@ -4,185 +4,126 @@
 
 //==========================================================================
 // Description:
-//  - Package with declaration used for SDRAM Controller
+//   The SDRAM in the GW2AR-18 package, in numbers: its shape, its
+//   commands, its mode register and its timing, for sdram_ctrl.
+//
+//   64 Mbit, 4 banks x 2048 rows x 256 columns x 32 bits (8 MB). Gowin
+//   does not name the part; GW2AR's datasheet (DS226) gives 166 MHz. Two
+//   parts of that shape and speed: ESMT M12L64322A-6 (the one LiteX
+//   assumes) and Micron MT48LC2M32B2-6. Their -6 timing is the same; the
+//   values below are from both datasheets.
 //==========================================================================
 
 package sdram_pkg;
-  import soc_pkg::*;
 
   //=========================================
-  // parameters that can be customized to your app
+  // The shape
   //=========================================
+  localparam int BANK_WIDTH = 2;                                   // 4 banks
+  localparam int ROW_WIDTH  = 11;                                  // 2048 rows in a bank
+  localparam int COL_WIDTH  = 8;                                   // 256 words in a row (1 KB)
+  localparam int DATA_WIDTH = 32;                                  // 32 bits in a word
+  localparam int ADDR_WIDTH = BANK_WIDTH + ROW_WIDTH + COL_WIDTH;  // 21: 2M words
 
-  //-----------------------------------------
-  // SDRAM form-factor.
-  // Default values are the chip with 64Mbit (8MBytes) capacity,
-  // organized in 4 Banks x 2K Rows x 256 Columns x 32 bits
-  localparam int BANK_WIDTH = 2;   // 4 banks
-  localparam int ROW_WIDTH  = 11;  // 2K rows
-  localparam int COL_WIDTH  = 8;   // 256 words in a row (1KB)
-  localparam int DATA_WIDTH = 32;  // 32 bits in a word
+  typedef logic [BANK_WIDTH  -1:0] sdram_ba_t;
+  typedef logic [ROW_WIDTH   -1:0] sdram_row_t;  // the A pins: a row needs the most of them
+  typedef logic [COL_WIDTH   -1:0] sdram_col_t;
+  typedef logic [DATA_WIDTH  -1:0] sdram_data_t;
+  typedef logic [DATA_WIDTH/8-1:0] sdram_dqm_t;  // one per byte; also a byte write enable
 
-  typedef logic [BANK_WIDTH   -1:0] sdram_ba_t;
-
-  typedef logic [ROW_WIDTH    -1:0] sdram_row_t;
-  typedef logic [COL_WIDTH    -1:0] sdram_col_t;
-  // SDRAM address is multiplexed: ROW needs more bits than COL
-
-  typedef logic [DATA_WIDTH   -1:0] sdram_data_t;
-  typedef logic [DATA_WIDTH/8 -1:0] sdram_dqm_t;
-
-  // non-multiplexed core-side address.
-  // For the above form-factor, it is in the 4-byte words.
-  // Order of fields can be adapted to your traffic patterns
+  // A word address, as the bus gives it (byte address / 4): the bank on
+  // top, then the row, then the column. Neighbour words share a row: a
+  // run of 256 words needs one row only.
   typedef struct packed {
-    sdram_ba_t  ba;   // [20:19] bus address [22:21] => 8MByte capacity
-    sdram_row_t row;  // [18:8] bus address [20:10]
-    sdram_col_t col;  // [7:0]  bus address [9:2]
+    sdram_ba_t  ba;   // [20:19] byte address [22:21]
+    sdram_row_t row;  // [18:8] byte address [20:10]
+    sdram_col_t col;  // [7:0]  byte address [9:2]
   } core_addr_t;
 
-
-  //-----------------------------------------
-  // TangNano20K SIP SDRAM is -sg6a, i.e. 166.7MHz part
-  // The controller runs on clk_108 in the clocks of strobe_54, i.e. at
-  //   54MHz (18.518ns period), and so does the SDRAM clock: CL=2 is in
-  //   spec up to 100MHz only, and the read data has a full 54MHz period
-  //   from the SDRAM to the FPGA (see sdram_ctrl.sv).
-  //
-  // RCD-RP-CL requirements for TangNano20K SIP SDRAM are
-  //   tRCD = Active-to-Read/Write-Delay,  18ns min
-  //   tRP  = Precharge-to-Active/Refresh, 18ns min
-  //
-  //   tCL  = CAS Latency for RDat
-  //          3, Fmax=167MHz (T=6ns), RCD-RP-CL=3-3-3
-  //          2, Fmax=100MHz (T=10ns)
-  //          1, Fmax= 50MHz (T=20ns)
-  //     RDAT is valid (CL-1) clocks after Read command is registered,
-  //     so that it's ready for capturing on the CL clock:
-  //
-  //   tAC  = Valid after CL-1 CLK posedge, max 5.5ns (CL=3); 7.5ns(CL=2); 17ns(CL=1)
-  //   tOH  = Held after  CL   CLK posedge, min 2ns
-  //       These numbers are wrt to SDRAM posedge clock (i.e. Controller negedge)
-  //
-  //   tRC  = Active-to-Active, 60ns min
-  //   tRFC = Auto Refresh period, 60ns min. Since the same, we use tRC instead of tRFC
-  //   tWR  = Write_Recovery, 1 CLK + 6ns min for AutoPrecharge. Otherwise 12ns min
-  //                   FIXME: We can save a clock here by not using AP mode!
-  //
-  //   tMRD = Load Mode_Reg to Active or Refresh, 2 clocks
-  //
-  // The latencies below are in controller clocks, derived from the spec
-  // times and the controller clock period:
-
-  // controller (and SDRAM) clock period: 2 clk_108 periods (strobe_54)
-  localparam int SDRAM_PERIOD_PS = 2 * PERIOD_PS;
-
-  // spec times, ps
-  localparam int SPEC_TRCD_PS    = 18_000;
-  localparam int SPEC_TRP_PS     = 18_000;
-  localparam int SPEC_TRC_PS     = 60_000;
-  localparam int SPEC_TWR_PS     = 6_000;          // plus 1 clock, AutoPrecharge
-
-  localparam int T_WIDTH         = 4;              // width of wait counter needed for these delays
-  typedef logic [T_WIDTH-1:0] t_width_t;
-
-  // clocks to cover a spec time (rounded up)
-  function automatic t_width_t clocks(int t_ps);
-    return t_width_t'((t_ps + SDRAM_PERIOD_PS - 1) / SDRAM_PERIOD_PS);
-  endfunction
-
-  // At 54MHz (T=18.5ns):                  Actual:         | Spec:
-  localparam t_width_t T_RCD = clocks(SPEC_TRCD_PS);        // 1 = 18.5ns  | 18.0ns
-  localparam t_width_t T_RP  = clocks(SPEC_TRP_PS);         // 1 = 18.5ns  | 18.0ns
-  localparam t_width_t T_CL  = 4'd2;                        // set in Mode_Reg | 2 or 3
-
-  localparam t_width_t T_RC  = clocks(SPEC_TRC_PS);         // 4 = 74ns    | 60ns
-  localparam t_width_t T_WR  = clocks(SPEC_TWR_PS) + 4'd1;  // 2 clocks | 1 CLK + 6ns
-  localparam t_width_t T_MRD = 4'd2;                        // 2 clocks        | 2 clocks
-
-
   //=========================================
-  // Don't touch parameters!
-  //  From the spec, or derived
+  // The commands: {RAS_n, CAS_n, WE_n}, taken at the rising clock edge
+  // while CS_n is low
   //=========================================
-
-  //--------------------------------------
-  // SDRAM Command Code
-  //--------------------------------------
-  // 3-bit SDRAM Command codes are applied to {nRAS, nCAS, nWE}
   typedef enum logic [2:0] {
-    CMD_LOAD_MODE = 3'd0,  // A[10:0]=Mode_Reg value
-    CMD_REFRESH   = 3'd1,  // CKE=1 AUTO_REFRESH; CKE=0 SELF_REFRESH
-
-    CMD_PRECHARGE = 3'd2,  // Deactivate, A[10]=DIS_ALL_BANKS.
-                           //  We use it only for CONFIG start.
-                           //  Must be issued before opening a
-                           //  different Row in the same Bank
-
-    CMD_ACTIVATE = 3'd3,  // BA=Bank; A[10:0]=Row
-    CMD_WRITE    = 3'd4,  // BA=Bank; A[ 7:0]=Col; A[10]=EN_AP
-    CMD_READ     = 3'd5,  // BA=Bank' A[ 7:0]=Col; A[10]=EN_AP
-
-    CMD_END_BURST = 3'd6,  // not-used
-    CMD_NOP       = 3'd7
+    CMD_LOAD_MODE = 3'b000,  // A[10:0]: the mode register
+    CMD_REFRESH   = 3'b001,  // auto refresh: the SDRAM picks the row
+    CMD_PRECHARGE = 3'b010,  // close the open row; A10 = 1: in every bank
+    CMD_ACTIVATE  = 3'b011,  // open row A[10:0] in bank BA
+    CMD_WRITE     = 3'b100,  // write column A[7:0] of the open row; A10 = 1: auto precharge
+    CMD_READ      = 3'b101,  // read column A[7:0] of the open row; A10 = 1: auto precharge
+    CMD_BURST_END = 3'b110,  // not used
+    CMD_NOP       = 3'b111
   } sdram_cmd_t;
 
-  //--------------------------------------
-  // SDRAM MODE_REG Encodings
-  //--------------------------------------
-
-  // Burst Length
+  //=========================================
+  // The mode register: written once, after power-up (LOAD MODE, A[10:0])
+  //=========================================
   typedef enum logic [2:0] {
     BURST_LEN_IS_1         = 3'd0,
     BURST_LEN_IS_2         = 3'd1,
     BURST_LEN_IS_4         = 3'd2,
     BURST_LEN_IS_8         = 3'd3,
-    BURST_LEN_IS_FULL_PAGE = 3'd7   // this setting is valid only for SEQUENTIAL Burst
+    BURST_LEN_IS_FULL_PAGE = 3'd7   // sequential bursts only
   } burst_len_t;
 
-
-  // Burst Type
   typedef enum logic {
     BURST_IS_SEQUENTIAL  = 1'b0,
     BURST_IS_INTERLEAVED = 1'b1
   } burst_type_t;
 
-
-  // CAS Latency
   typedef enum logic [2:0] {
-    CL_IS_1 = 3'd1,
-    CL_IS_2 = 3'd2,
-    CL_IS_3 = 3'd3
-    //all other values are invalid
+    CL_IS_2 = 3'd2,  // up to 100 MHz
+    CL_IS_3 = 3'd3   // up to 166 MHz
   } cl_t;
 
-
-  // Write Burst Length
   typedef enum logic {
-    PROGRAMMED_BL = 1'b0,  // use programmed BL for both Reads and Writes
-    SINGLE_ACCESS = 1'b1   // use programmed BL for Reads. Writes are always 1
+    PROGRAMMED_BL = 1'b0,  // writes burst as reads do
+    SINGLE_ACCESS = 1'b1   // writes are one word
   } wr_burst_len_t;
 
-
-  // Mode_Reg layout
   typedef struct packed {
-    logic          reserved1;     // [10]   , must be '0
-    wr_burst_len_t WR_BURST_LEN;  // [9]
-    logic [8:7]    reserved2;     // [8:7]  , must be '0
-    cl_t           CL;            // [6:4]
-    burst_type_t   BURST_TYPE;    // [3]
-    burst_len_t    BURST_LEN;     // [2:0]
+    logic          reserved1;     // [10]   0
+    wr_burst_len_t wr_burst_len;  // [9]
+    logic [8:7]    reserved2;     // [8:7]  0
+    cl_t           cl;            // [6:4]  the CAS latency
+    burst_type_t   burst_type;    // [3]
+    burst_len_t    burst_len;     // [2:0]
   } mode_reg_t;
 
-
+  // One word at a time, CAS latency 2
+  localparam int CL = 2;
   localparam mode_reg_t MODE_REG = {
-    /*reserved1   */ 1'b0,  //[10]
-    /*WR_BURST_LEN*/ PROGRAMMED_BL,  //[9]
-    /*reserved2   */ 2'd0,  //[8:7]
-    /*CL          */ CL_IS_2,  //[6:4] Must match T_CL value
-    /*BURST_TYPE  */ BURST_IS_SEQUENTIAL,  //[3]
-    /*BURST_LEN   */ BURST_LEN_IS_1  //[2:0]
+    /*reserved1   */ 1'b0,
+    /*wr_burst_len*/ PROGRAMMED_BL,
+    /*reserved2   */ 2'd0,
+    /*cl          */ CL_IS_2,
+    /*burst_type  */ BURST_IS_SEQUENTIAL,
+    /*burst_len   */ BURST_LEN_IS_1
   };
+
+  //=========================================
+  // The timing, from the datasheets (-6 speed grade). In ns, or in clocks
+  // of the SDRAM (_CLKS) where the datasheet gives clocks
+  //=========================================
+  localparam int T_RCD_NS = 18;  // ACTIVATE to READ or WRITE
+  localparam int T_RAS_NS = 42;  // ACTIVATE to PRECHARGE (the row must stay open so long)
+  localparam int T_RP_NS = 18;  // PRECHARGE to the next command to that bank
+  localparam int T_RC_NS = 60;  // ACTIVATE to ACTIVATE, same bank
+  localparam int T_RFC_NS = 60;  // REFRESH to the next command
+  localparam int T_WR_CLKS = 2;  // last write data to PRECHARGE (ESMT tRDL, Micron tDPL)
+  localparam int T_MRD_CLKS = 2;  // LOAD MODE to the next command
+  localparam int T_CK_CL2_NS = 10;  // the shortest clock period for CL 2
+  localparam int T_REFI_NS = 15_625;  // a REFRESH this often: every row in 64 ms, by 4096
+  localparam int T_INIT_US = 200;  // power-up: clock and NOP so long (ESMT 200, Micron 100)
+
+  // the clocks a time takes, rounded up: t_ns in clocks of t_ck_ps
+  function automatic int ns_to_clks(input int t_ns, input int t_ck_ps);
+    return (t_ns * 1000 + t_ck_ps - 1) / t_ck_ps;
+  endfunction
+
+  function automatic int max2(input int a, input int b);
+    return (a > b) ? a : b;
+  endfunction
 
 endpackage : sdram_pkg
 

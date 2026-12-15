@@ -33,9 +33,8 @@ package soc_pkg;
   // The one system clock: 27 MHz x 4 (clk_rst_gen)
   //--------------------------------------
   localparam int CLK_MHZ       = 108;
-  localparam int PERIOD_PS     = 1_000_000 / CLK_MHZ;  // 9259: whole ps, for the SDRAM timing
 
-  localparam int CNT_1US_WIDTH = $clog2(CLK_MHZ);      // a counter of the clocks in 1 us
+  localparam int CNT_1US_WIDTH = $clog2(CLK_MHZ);  // a counter of the clocks in 1 us
 
   typedef logic [CNT_1US_WIDTH-1:0] cnt_1us_t;
 

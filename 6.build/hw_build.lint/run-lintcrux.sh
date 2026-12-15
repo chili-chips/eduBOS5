@@ -225,7 +225,8 @@ lab_project() {
   # the pin constraints, with the negative pin of each differential pair
   # spelled out: Gowin places a pair from its positive port,
   # IO_LOC "hdmi_clk_p" 33,34, and the _n port takes the second pin; LintCrux
-  # reads only the first and reports the _n port as unconstrained
+  # reads only the first and reports the _n port as unconstrained. And the
+  # SDRAM pins in the package, which have no IO_LOC
   cst=$(cd "$REPO" && top_cst . "$1")
   "$PYTHON" - "$REPO/$cst" "$d/$(basename "$cst")" <<'EOF'
 import re, sys
@@ -237,6 +238,12 @@ for line in open(src):
     if m:
         out.append('IO_LOC "%s_n%s" %s;  // run-lintcrux.sh: the pair\'s second pin\n'
                    % (m.group(1), m.group(2) or '', m.group(4)))
+    # the SDRAM inside the GW2AR-18 package (lab 12): no IO_LOC, Gowin and
+    # Apicula place O_sdram_* and IO_sdram_dq by name; LintCrux wants a pin
+    m = re.match(r'\s*IO_PORT\s+"((?:O|IO)_sdram_\w+(?:\[\d+\])?)"', line)
+    if m:
+        out.append('IO_LOC "%s" pkg_%s;  // run-lintcrux.sh: placed by its name\n'
+                   % (m.group(1), re.sub(r'\W', '_', m.group(1))))
 open(dest, 'w').write(''.join(out))
 EOF
   "$PYTHON" - "$PROJECT" "$GEN/$label.lintcrux" "$label" "$top" \

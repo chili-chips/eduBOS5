@@ -1,449 +1,413 @@
-// SPDX-FileCopyrightText: 2023 nand2mario (sdram-tang-nano-20k)
-// SPDX-FileCopyrightText: 2023 Chili.CHIPS
+// SPDX-FileCopyrightText: 2026 Chili.CHIPS
 //
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: BSD-3-Clause
 
 //==========================================================================
 // Description:
-//   Simple Controller for Tang20K SIP (Embedded) SDRAM chip.
-//   This design is adapted from 'nand2mario'
-//    https://github.com/nand2mario/sdram-tang-nano-20k/blob/main/src/sdram.v
-//    Also see: https://www.fpga4fun.com/SDRAM2.html
-//   Modified by Chili.CHIPS: SystemVerilog, 32-bit soc_if words, run on the
-//   strobe_54 enable of the 108 MHz clock, auto-precharge, refresh from tick_1us.
+//   A controller for the 8 MB SDRAM in the GW2AR-18 package (sdram_pkg),
+//   one 32-bit word at a time, for eduSOC's bus and for lab 12.
 //
-//   Compared to the Gowin proprietary controller, ours is smaller and slower.
-//   While theirs goes to 150MHz (SDRAM itself can do 166.7MHz, -sg6a part),
-//   ours runs at 54MHz with current RAS/CAS defaults: on the 108MHz system
-//   clock, in the clocks of the strobe_54 enable ('ce'). Such low clock
-//   rate reduces latency. Also note that the Gowin controller is encrypted,
-//   which makes it unsuitable for simulation with opensource tools.
+//   An SDRAM is a grid of tiny capacitors: 4 banks, each 2048 rows of 256
+//   words. To use a word, open its row (ACTIVATE: the row goes into the
+//   bank's sense amplifiers), read or write the word (READ, WRITE), then
+//   close the row (PRECHARGE: it goes back into its capacitors). Each step
+//   must wait for the one before: the datasheet's tRCD, tRAS, tRP, tRC.
 //
-//   SDRAM chiplet within FPGA package (SIP) has 64Mbit (8MBytes) capacity,
-//   and is organized in 4 Banks x 2K Rows x 256 Columns x 32 bits. While
-//   we don't know its exact part number, LiteX is using Elite M12L64322A.
-//   Micron MT48LC2M32B2 is also suitable for model.
+//   The capacitors leak. A REFRESH reads a row and writes it back; 4096
+//   of them must come every 64 ms, one about every 15.6 us. The controller
+//   counts the time and slips one in between two accesses.
 //
-//   Default SDRAM settings are for the 54MHz rate, and offer (in 54MHz cycles):
-//     - Write: Latency 2 cycles. Posted, it completes in 3 cycles.
-//              Next access can start on the 4th cycle
-//     - Read : Latency 4 cycles. Non-posted: Master must wait for the read
-//              data to come back. Next access can start on the 5th cycle
-//     - There is no overlap between Reads and Writes. There are no Bursts, but
-//       only atomic 32-bit word accesses. Pipelined accesses are not supported
-//       either -- The current transaction must complete for the next one to start
-//     - All Reads/Writes use SDRAM Auto-Precharge. The currently accessed Bank+Row
-//       is therefore always Precharged(Closed) at the end of transaction. We
-//       don't leave it open for subsequent accesses. Otherwise, we'd need to
-//       track active Row for each Bank, to close-then-reopened the Bank only
-//       when the Row gets changed. This essentially sacrifices efficiency
-//       for simplicity
-//     - SDRAM needs periodic refreshes, or it will lose data. We use AutoRefresh
-//       feature to make SDRAM internally generate row address. This AutoRefresh
-//       is triggered by internal 'refresh' signal once every 15.625usec, so that
-//       we get 4096 refreshes in 64ms. We do it every 15usec
+//   One access, in SDRAM clocks (54 MHz, 18.5 ns):
 //
-// For the SDRAM requirements, see the M12L64322A data sheet (Elite).
+//     clock     0           1          2          3            4
+//     command   ACTIVATE    READ       NOP        PRECHARGE    the next
+//               row, bank   column                all banks
+//               |<--tRCD--->|                     |<---tRP---->|
+//               |<---------------tRAS------------>|
+//               |<---------------------tRC-------------------->|
+//     DQ                                          the word (CL 2 after READ)
+//
+//   A WRITE goes at clock 1 with its word on DQ and its byte masks on
+//   DQM; then tWR before the PRECHARGE. One row is open at a time, and it
+//   is closed after every access ("closed page"): simple, and every access
+//   takes 4 SDRAM clocks. Keeping a row open for the next word in it would
+//   save 3 of them (lab 12, Try it yourself).
+//
+//   Power-up (both datasheets): 200 us of NOPs with the clock running,
+//   PRECHARGE all banks, 2 REFRESH, LOAD MODE (one-word bursts, CAS
+//   latency 2). Then idle.
+//
+//   The state machine: each state is the command it sent when it came in,
+//   and it stays as long as that command needs (wait_cnt, SDRAM clocks):
+//
+//     S_POWER_UP -> S_PRECHARGE_ALL -> S_INIT_REFRESH_1 -> S_INIT_REFRESH_2
+//       -> S_LOAD_MODE -> S_IDLE
+//     S_IDLE -> S_REFRESH -> S_IDLE                        (refresh first)
+//     S_IDLE -> S_ACTIVATE -> S_READ or S_WRITE -> S_PRECHARGE -> S_IDLE
+//
+//   After S_LOAD_MODE, S_REFRESH and S_PRECHARGE every bank is closed: the
+//   next job may start at once, as from S_IDLE.
+//
+//   One clock, clk (108 MHz), and ce, high every second clock (eduSOC's
+//   strobe_54): the controller steps in the ce clocks only, at the SDRAM's
+//   54 MHz. No second clock domain.
+//
+//   The pins: each comes from a flop that drives that pin and nothing
+//   else, so the tools can put it in the pin's I/O block (an IOB flop),
+//   with the same short delay on every pin. Gowin's rule (UG289, 4.1): the
+//   flop's output drives only the pin buffer. So no pin flop holds its
+//   own value through a loop back from its output: each loads, in every ce
+//   clock, a value made new from the state machine (pin_next). DQ: the
+//   data out and the output enables from flops (one enable flop for each
+//   of the 32 pins), the data in straight into a flop. No two pins share
+//   a flop, even when they always carry the same value (the pin flops).
+//
+//   The SDRAM clock and its phase:
+//
+//     clk         _/‾\_/‾\_/‾\_/‾\_/‾\_/‾\_/‾\_/
+//     ce          ___/‾‾‾\___/‾‾‾\___/‾‾‾\___/‾
+//     sdram_clk   ___/‾‾‾\___/‾‾‾\___/‾‾‾\___/‾   high in the ce clocks
+//     pins        =======X=======X=======X=====   change at the end of a ce clock
+//                    ^       ^       ^            the SDRAM takes them
+//
+//   The pins hold for two clocks (18.5 ns). The SDRAM clock rises in the
+//   middle: 9.3 ns after they change, 9.3 ns before they change again, so
+//   setup and hold are 9 ns each (the SDRAM needs 2 and 1). It comes from
+//   a flop too, sdram_clk <= ~ce (so it is ce, a clock later), and leaves
+//   the chip with the same delay as the commands.
+//
+//   Read data: the SDRAM sends a word CL = 2 of its clocks after the READ,
+//   valid from tAC (7 ns) after one rising edge until tOH (2 ns) after the
+//   next. The input flops take DQ at every clk edge; the one at that next
+//   rising edge holds the word: a full SDRAM clock (18.5 ns) after the edge
+//   that sent it, about 6 ns to spare on either side with some 5 ns out to
+//   the SDRAM and back. rdat is that input flop: the word is there in the
+//   clock rdy is high.
+//
+//   The bus (eduSOC's soc_if): vld with addr, we and wdat, held until
+//   rdy, a one-clock pulse. A write is done when its word is in the pin
+//   flops: rdy one SDRAM clock after the WRITE. A read gets rdy with its
+//   word, CL + 1 SDRAM clocks after the READ.
 //==========================================================================
 
 module sdram_ctrl
   import sdram_pkg::*;
-(
-    //---SDRAM interface
-    sdram_if.MST                         pad,
-    inout  wire         [DATA_WIDTH-1:0] sdram_dq,
-
-    //---Core interface
+#(
+    parameter int CLK_MHZ = 108,        // clk; the SDRAM runs at half of it
+    parameter int INIT_US = T_INIT_US,  // power-up wait, us (a bench may shorten it)
+    parameter int REFI_NS = T_REFI_NS   // a REFRESH this often, ns (a bench may shorten it)
+) (
     input  logic                         arst_n,
     input  logic                         clk,
-    input  logic                         ce,            // strobe_54: the controller and
-                                                        //   the SDRAM clock run at its rate
+    input  logic                         ce,       // high every second clock: the SDRAM's pace
 
-    input  logic                         tick_1us,      // independent, precise 1us time tick
-    output logic                         tick_cca15us,  // a pulse about every 15 us
+    // the bus: a request holds until rdy
+    input  logic                         vld,
+    input  core_addr_t                   addr,     // a word address
+    input  sdram_dqm_t                   we,       // byte write enables; none: a read
+    input  sdram_data_t                  wdat,
+    output logic                         rdy,      // one clock: the write is taken, or rdat
+    output sdram_data_t                  rdat,     // the word read, while rdy
 
-    // COMMAND inputs: Expected to stay valid until 'rdy=1' comes back
-    input  logic                         vld,           // 1 for access request
-    input  core_addr_t                   addr,          // address in 4-byte words, max 8MB
-    input  sdram_dqm_t                   we,            // active-hi, per-byte write enable
-    input  sdram_data_t                  wdat,          // write data
-
-    // RESPONSE outputs:
-    output logic                         rdy,           // pulse1 (one clk) when current command
-                                                        //   is accepted, or when 'rdat' comes back
-    output sdram_data_t                  rdat           // read data
+    // the pins
+    sdram_if.MST                         pad,
+    inout  wire         [DATA_WIDTH-1:0] sdram_dq
 );
 
   //--------------------------------------
-  // SDRAM captures all its inputs with positive edge of its CLK.
-  // The controller's outputs change at the end of a 'ce' clock and stay
-  // for two clocks. For eye-centered data timing, the SDRAM clock rises
-  // in the middle of these two clocks, i.e. at the start of the next 'ce'
-  // clock: it is high in the 'ce' clocks. It comes from a flop that drives
-  // only the pin, like the other SDRAM outputs, so the clock and the
-  // commands leave the chip the same way.
-  always_ff @(negedge arst_n or posedge clk) begin
-    if (arst_n == 1'b0) begin
-      pad.clk <= 1'b0;
-    end
-    else begin
-      pad.clk <= ~ce;  // ce alternates: high in the next clock
-    end
-  end
-
-  assign pad.cke  = 1'b1;  //-\ not used,
-  assign pad.cs_n = 1'b0;  //-/  always enable
-
+  // The datasheet's timing, in SDRAM clocks (at 108 MHz: 18.5 ns)
   //--------------------------------------
-  // DQ direction control: 1 for Read (output=HiZ); 0 for Write. One flop
-  // per DQ pin, each driving its pin's enable only, so that every one can
-  // sit in its pin's I/O block (an IOB flop): one flop for all 32 could
-  // not, and would reach the pins through the fabric. The 32 are alike, so
-  // synthesis would merge them into one: syn_preserve (Gowin) and keep
-  // (Yosys) stop it
-  (* syn_preserve = 1, keep *)sdram_data_t dq_hiz;
-  sdram_data_t dq_out;
-  sdram_data_t dq_in;
+  localparam int T_CK_PS = 2_000_000 / CLK_MHZ;  // 18518
+  localparam int T_RCD = ns_to_clks(T_RCD_NS, T_CK_PS);  // 1 (18 ns)
+  localparam int T_RAS = ns_to_clks(T_RAS_NS, T_CK_PS);  // 3 (42 ns)
+  localparam int T_RP = ns_to_clks(T_RP_NS, T_CK_PS);  // 1 (18 ns)
+  localparam int T_RC = ns_to_clks(T_RC_NS, T_CK_PS);  // 4 (60 ns)
+  localparam int T_RFC = ns_to_clks(T_RFC_NS, T_CK_PS);  // 4 (60 ns)
+  localparam int T_WR = T_WR_CLKS;  // 2
+  localparam int T_MRD = T_MRD_CLKS;  // 2
+  localparam int INIT_CLKS = INIT_US * CLK_MHZ / 2;  // 10800 (200 us)
+  localparam int REFI_CLKS = REFI_NS * 1000 / T_CK_PS;  // 843 (15.6 us), rounded down
 
-  fpga_iobuf u_pad_dq[DATA_WIDTH-1:0] (
-      .pad (sdram_dq),  // IO pad for off-chip signals
+  // how long each state stays, from its command to the next one
+  localparam int WAIT_ACTIVATE = T_RCD;
+  localparam int WAIT_READ = max2(T_RAS - T_RCD, 1);  // PRECHARGE: tRAS after ACTIVATE
+  localparam int WAIT_WRITE = max2(T_RAS - T_RCD, T_WR);  // ... and tWR after the data
+  localparam int WAIT_PRECHARGE = max2(T_RP, T_RC - T_RCD - WAIT_READ);  // tRP, tRC
+  localparam int WAIT_REFRESH = T_RFC;
+  localparam int WAIT_LOAD_MODE = T_MRD;
+  localparam int WAIT_W = $clog2(max2(INIT_CLKS, 8));
+  localparam int REFI_W = $clog2(REFI_CLKS);
 
-      .i   (dq_out),  // i: Core value that goes to OUT pad
-      .o   (dq_in),   // o: Value to core received from INP pad
-      .hiz (dq_hiz)   // i: 1 to tristate OUT pad, turning it into INP
-  );
-
-  // capture returned data on the very chip boundary, every clock. The one
-  // a read takes is captured at the SDRAM clock's rising edge (the start of
-  // a 'ce' clock), a full SDRAM clock after the edge that sent it, and it
-  // is on 'rdat' in that 'ce' clock, when 'rdy' is high
-  always_ff @(posedge clk) begin
-    rdat <= dq_in;
+  if (T_CK_PS < T_CK_CL2_NS * 1000) begin : g_too_fast
+    $error(
+        "sdram_ctrl: CLK_MHZ = %0d: the SDRAM clock is over 100 MHz, too fast for CL 2", CLK_MHZ
+    );
+  end
+  if (REFI_CLKS < 4 * T_RC) begin : g_refi
+    $error(
+        "sdram_ctrl: REFI_NS = %0d: a REFRESH every %0d clocks leaves no time to work",
+        REFI_NS,
+        REFI_CLKS
+    );
   end
 
   //--------------------------------------
-  sdram_cmd_t sdram_cmd;
-
-  fpga_obuf u_pad_cmd[2:0] (
-      .i (sdram_cmd),  //   i: Core value that goes to OUT pad
-      .o ({
-        pad.ras_n,  //[2]o: Value to core received from INP pad
-        pad.cas_n,  //[1]
-        pad.wen_n
-      })  //[0]
-  );
-
+  // The state machine
   //--------------------------------------
-  // SDRAM FSM
-  //--------------------------------------
-  typedef enum logic [2:0] {
-    INIT    = 3'd0,
-    CONFIG  = 3'd1,
-    IDLE    = 3'd2,
-    WRITE   = 3'd3,
-    READ    = 3'd4,
-    REFRESH = 3'd5
+  typedef enum logic [3:0] {
+    S_POWER_UP,        // NOPs, DQM high, while the SDRAM wakes up
+    S_PRECHARGE_ALL,   // close every bank
+    S_INIT_REFRESH_1,  // two REFRESH before the first use
+    S_INIT_REFRESH_2,
+    S_LOAD_MODE,       // the mode register: bursts of one word, CAS latency 2
+    S_IDLE,            // every bank closed; NOPs
+    S_ACTIVATE,        // a row opened
+    S_READ,            // a word read: it comes CL clocks later
+    S_WRITE,           // a word written, with its byte masks
+    S_PRECHARGE,       // the row closed
+    S_REFRESH          // a row refreshed (the SDRAM counts which)
   } state_t;
 
-  state_t state;
-  t_width_t wait_cnt, next_cnt;
-  logic  wait_is_15;
-  assign wait_is_15 = &wait_cnt;
+  state_t              state;
+  state_t              state_n;
+  logic   [WAIT_W-1:0] wait_cnt;  // SDRAM clocks to the next command, less one
+  logic   [WAIT_W-1:0] wait_n;
+  logic                issue;  // the next command goes out at the end of this ce clock;
+                               // a flop, (wait_cnt == 0), for a short path to the pins
+  logic                accept;  // a new request waits
+  logic                refresh_due;
 
-  logic refr_15us;  // 15usec refresh request
+  assign accept = vld & ~rdy;  // with rdy, vld is the request being answered
 
+  always_comb begin : _next_state
+    state_n = state;
+    if (issue) begin
+      unique case (state)
+        S_POWER_UP:       state_n = S_PRECHARGE_ALL;
+        S_PRECHARGE_ALL:  state_n = S_INIT_REFRESH_1;
+        S_INIT_REFRESH_1: state_n = S_INIT_REFRESH_2;
+        S_INIT_REFRESH_2: state_n = S_LOAD_MODE;
+        S_ACTIVATE:       state_n = (|we) ? S_WRITE : S_READ;
+        S_READ, S_WRITE:  state_n = S_PRECHARGE;
+        default: begin  // S_LOAD_MODE, S_IDLE, S_PRECHARGE, S_REFRESH: all closed
+          if (refresh_due) begin
+            state_n = S_REFRESH;
+          end
+          else if (accept) begin
+            state_n = S_ACTIVATE;
+          end
+          else begin
+            state_n = S_IDLE;
+          end
+        end
+      endcase
+    end
+  end : _next_state
 
-  // The FSM keeps its 54MHz timing: it runs in 'ce' clocks only, so each
-  // of its outputs holds for two clocks. 'rdy' holds too (rdy_q), and goes
-  // out in the second one, the 'ce' clock, so the master sees one pulse.
-  logic rdy_q;
-  logic rdy_o_q;  // rdy_q & ce, from a flop: no path from 'ce' to the masters
-  always_ff @(negedge arst_n or posedge clk) begin
+  always_comb begin : _next_wait
+    wait_n = wait_cnt - 1'b1;
+    if (issue) begin
+      unique case (state_n)
+        S_PRECHARGE_ALL, S_PRECHARGE: wait_n = WAIT_W'(WAIT_PRECHARGE - 1);
+        S_INIT_REFRESH_1, S_INIT_REFRESH_2, S_REFRESH: wait_n = WAIT_W'(WAIT_REFRESH - 1);
+        S_LOAD_MODE: wait_n = WAIT_W'(WAIT_LOAD_MODE - 1);
+        S_ACTIVATE: wait_n = WAIT_W'(WAIT_ACTIVATE - 1);
+        S_READ: wait_n = WAIT_W'(WAIT_READ - 1);
+        S_WRITE: wait_n = WAIT_W'(WAIT_WRITE - 1);
+        default: wait_n = '0;  // S_IDLE: look again in the next SDRAM clock
+      endcase
+    end
+  end : _next_wait
+
+  always_ff @(negedge arst_n or posedge clk) begin : _state
     if (arst_n == 1'b0) begin
-      rdy_o_q <= 1'b0;
-    end
-    else begin
-      rdy_o_q <= rdy_q & ~ce;  // the next clock is the 'ce' one
-    end
-  end
-  assign rdy = rdy_o_q;
-
-  //saturate upon reaching max
-  always_comb begin
-    if (wait_is_15 == 1'b1) begin
-      next_cnt = wait_cnt;
-    end
-    else begin
-      next_cnt = wait_cnt + t_width_t'(1);
-    end
-  end
-
-
-  always_ff @(negedge arst_n or posedge clk) begin
-    if (arst_n == 1'b0) begin
-      state     <= INIT;
-
-      sdram_cmd <= CMD_NOP;
-      pad.ba    <= '0;
-      pad.addr  <= '0;
-      pad.dqm   <= '1;
-      dq_out    <= '0;
-      dq_hiz    <= '1;  // turn off DQ output
-
-      wait_cnt  <= '0;
-      rdy_q     <= 1'b0;
+      state    <= S_POWER_UP;
+      wait_cnt <= WAIT_W'(INIT_CLKS - 1);
+      issue    <= 1'b0;
     end
     else if (ce) begin
-      unique case (state)
-
-        //-------------------------------------------------------
-        // wait at least 100us upon power-up: We wait 16 x 15usec = 240us
-        INIT:
-        if (tick_cca15us == 1'b1) begin
-          if (wait_is_15 == 1'b1) begin
-            wait_cnt <= '0;
-            state    <= CONFIG;
-          end
-          else begin
-            wait_cnt <= next_cnt;
-          end
-        end
-
-        //-------------------------------------------------------
-        // CONFIG sequence
-        //                ___     ___     ___     ___     __      ___     __      ___
-        //  clk      \___/   \___/   \___/   \.../   \___/ ...___/   \___/ ...___/   \_
-        //  wait_cnt    0|      1|      2| ...  5|      6| ...  9|     10| ... 11|
-        //               |       |       |       |       |       |       |       |
-        //  cmd          |PC_All |Refresh|  NOP  |Refresh|  NOP  |  MRD  | NOP   | _next_
-        //               '-T_RP--'----  T_RC  ---'----  T_RC  ---'------T_MRD----'
-        //
-        CONFIG: begin
-          wait_cnt <= next_cnt;
-
-          unique case (wait_cnt)
-            0: begin
-              pad.addr[10] <= 1'b1;  // Precharge-All-Banks
-              sdram_cmd    <= CMD_PRECHARGE;
-            end
-
-            T_RP:        sdram_cmd <= CMD_REFRESH;  // 1st AutoRefresh
-            T_RP + T_RC: sdram_cmd <= CMD_REFRESH;  // 2nd AutoRefresh
-
-            T_RP + T_RC * 2: begin  // set Mode_Reg
-              sdram_cmd      <= CMD_LOAD_MODE;
-              pad.addr[10:0] <= MODE_REG;
-            end
-
-            // -1 because IDLE needs one clock to dispatch next command
-            T_RP + T_RC * 2 + T_MRD - 1: begin
-              sdram_cmd <= CMD_NOP;
-              state     <= IDLE;
-            end
-
-            default: sdram_cmd <= CMD_NOP;
-          endcase
-        end
-
-        //-------------------------------------------------------
-        // Wait for READ/WRITE, or REFRESH (lowest priority),
-        //  then dispatch with next command already enqueued
-        //
-        IDLE: begin
-          wait_cnt <= 4'd1;
-          rdy_q    <= 1'b0;
-
-          if ({vld, rdy_q} == 2'b10) begin
-            // Activate Bank+Row for new VLD. For just in case, we
-            // also enforce RDY to be inactive. That's to prevent
-            // prior VLD from triggering another transfer. Strictly
-            // speaking, such condition is not needed
-            sdram_cmd <= CMD_ACTIVATE;
-            pad.ba    <= addr.ba;
-            pad.addr  <= addr.row;
-            state     <= |we ? WRITE : READ;
-          end
-          else if (refr_15us == 1'b1) begin
-            // AutoRefresh: No need for Precharge-All, b/c
-            // all our R/W are done with Auto-Precharge
-            sdram_cmd <= CMD_REFRESH;
-            state     <= REFRESH;
-          end
-          else begin
-            sdram_cmd <= CMD_NOP;
-          end
-        end  // case: IDLE
-
-        //-------------------------------------------------------
-        // WRITE. Posted transaction: Latency=2. Duration=3. Next=4th
-        //
-        //         | IDLE  |          WRITE        | IDLE
-        //         |___    |___     ___     ___    |___     ___
-        //  clk    / 0 \___/ 1 \___/ 2 \___/ 3 \___/ 4 \___/ 5 \___/
-        //  wait_cnt       |      1|      2|      3|      4|      5|
-        //                 |       |                       |
-        //                 '-T_RCD-'-------T_WR+T_RP-------'
-        //          _______ _______________         ________
-        //  vld.WR /       \_______________\_______/________
-        //  cmd            |Activ- | Write |  NOP  |  NOP  | _Next_
-        //  wdat                ate| Wdat  |
-        //                         |_______|
-        //  rdy    ________________/  rdy  \______________________
-        //
-        WRITE: begin
-          wait_cnt <= next_cnt;
-
-          unique case (wait_cnt)
-            T_RCD: begin
-              sdram_cmd               <= CMD_WRITE;
-              pad.addr[10]            <= 1'b1;  // set AutoPrecharge
-              pad.addr[9 : COL_WIDTH] <= '0;  // unused
-              pad.addr[COL_WIDTH-1:0] <= addr.col;
-
-              pad.dqm                 <= ~we;  // WE is active-high, whereas DQM is Mask
-              dq_out                  <= wdat;
-              dq_hiz                  <= '0;  // DQ output on
-              rdy_q                   <= 1'b1;  // command captured: Release bus hold
-            end
-
-            T_RCD + 4'd1: begin
-              sdram_cmd <= CMD_NOP;
-              dq_hiz    <= '1;
-              rdy_q     <= 1'b0;
-            end
-
-            // -1 because IDLE needs one clock to dispatch next command
-            T_RCD + T_WR + T_RP - 1: begin
-              state <= IDLE;
-            end
-
-            default: begin
-            end
-          endcase  // unique case (wait_cnt)
-        end
-
-        //-------------------------------------------------------
-        // READ. Non-posted transaction. Latency=4. Duration=4. Next=5th
-        //
-        //         | IDLE  |          READ                 | IDLE  |
-        //         |___    |___     ___     ___     ___    |___    |
-        //  clk    / 0 \___/ 1 \___/ 2 \___/ 3 \___/ 4 \___/ 5 \___/
-        //  wait_cnt       |      2|      3|      4|      5|       |
-        //                 |       |               |
-        //                 '-T_RCD-'------T_CL-----'
-        //          _______ _______________________________ _______
-        //  vld.RD /       \_______________________________\_______
-        //  cmd            |Activ- | Read  |  NOP  |  NOP  |  NOP  | _Next_
-        //                 |   ate |       |       |       |
-        //                                         |_______|
-        //  rdy    ________________________________/  rdy  \_______
-        //
-        //              ___    |___    |___    |___    |___     ___
-        //  IO_clk \_0_/   \_1_/   \_2_/   \_3_/   \_4_/   \_5_/   \
-      //                     |       |       |   ____|_
-      //  DQ     ____________________________|__/    | \__________
-      //                                     |  \____|_/
-      //                                SDRAM|8ns.max|2ns.min
-      //                                     '18.5ns-'
-      //  DQ+FPGA IO(5ns)+tSU(2ns)                  _|____
-      //         __________________________________/ |    \________
-      //                                           \_|____/
-      //                                             |_______
-      //  rdat   ____________________________________/       \____
-      //                                             \_______/
-          READ: begin
-          wait_cnt <= next_cnt;
-
-          unique case (wait_cnt)
-            T_RCD: begin
-              sdram_cmd               <= CMD_READ;
-              pad.addr[10]            <= 1'b1;  // set AutoPrecharge
-              pad.addr[9 : COL_WIDTH] <= '0;  // unused
-              pad.addr[COL_WIDTH-1:0] <= addr.col;
-
-              pad.dqm                 <= '0;  // all bytes are used for read
-            end
-
-            T_RCD + T_CL: begin
-              sdram_cmd <= CMD_NOP;
-              rdy_q     <= 1'b1;
-            end
-
-            T_RCD + T_CL + 1: begin
-              rdy_q <= 1'b0;
-              state <= IDLE;
-            end
-
-            default: sdram_cmd <= CMD_NOP;
-          endcase  // unique case (wait_cnt)
-        end
-
-        //-------------------------------------------------------
-        // REFRESH: Duration=3. Next=4th
-        //
-        //          | IDLE  |        REFRESH        | IDLE
-        //          |___    |___     ___     ___    |___     ___
-        // clk      / 0 \___/ 1 \___/ 2 \___/ 3 \___/ 4 \___/ 5 \___
-        // wait_cnt                1|      2|      3|      4|      5|
-        //                          |       |       |_______|
-        // vld      ________________________________/_______
-        //           _______
-        // refr_15us/       \_______________________________
-        // cmd              |Refresh|  NOP  |  NOP  |  NOP  | _Next_
-        //                  '------------- T_RC ------------'
-        //  rdy     ___low___________________________________
-        //
-        REFRESH: begin
-          wait_cnt  <= next_cnt;
-          sdram_cmd <= CMD_NOP;
-
-          // -1 because IDLE needs one clock to dispatch next command
-          if (wait_cnt == (T_RC - 1)) begin
-            state <= IDLE;
-          end
-        end
-
-        //-------------------------------------------------------
-        // safety clause
-        default: begin
-        end
-      endcase  // unique case (state)
+      state    <= state_n;
+      wait_cnt <= wait_n;
+      issue    <= (wait_n == '0);
     end
-  end  // always_ff @ (negedge arst_n or posedge clk)
+  end : _state
 
+  //--------------------------------------
+  // The refresh timer: due every REFI_CLKS SDRAM clocks, whatever else
+  // goes on; a REFRESH takes it back
+  //--------------------------------------
+  logic [REFI_W-1:0] refi_cnt;
+  logic              refreshing;
 
-  //-----------------------------------------------------
-  // Refresh timebase generator:
-  //  - tick_1us is a pulse1 that occurs with 1us periodicity
-  //
-  //  - refr_15us has periodicity of 15us, which is slightly
-  //    faster than the 15.625usec needed for SDRAM Refresh.
-  //    Since Refresh has lower priority than Read and Write
-  //    accesses (has to wait for them to complete), this
-  //    pulse is not always pulse1 -- It may get extended a
-  //    few cycles, until Refresh operation is over.
-  //    It's also used for the Initial 100us delay
-  //-----------------------------------------------------
-  logic [3:0] cnt_15us;  // counts fifteen 1us ticks
-  assign      refr_15us    = (cnt_15us == 4'd15);
-  assign      tick_cca15us = (cnt_15us == 4'd14) & tick_1us;
+  assign refreshing = issue & (state_n inside {S_INIT_REFRESH_1, S_INIT_REFRESH_2, S_REFRESH});
 
-  always_ff @(negedge arst_n or posedge clk) begin
+  always_ff @(negedge arst_n or posedge clk) begin : _refresh_timer
     if (arst_n == 1'b0) begin
-      cnt_15us <= '0;
+      refi_cnt    <= '0;
+      refresh_due <= 1'b0;
     end
-    else if (ce) begin  // tick_1us comes in a 'ce' clock
-      // generate 15 usec tick:
-      //  - keep going while in INIT state (where used for >100us delay)
-      //  - keep Refresh request until consumed in REFRESH or CONFIG state
-      if (({state, refr_15us} == {INIT, 1'b1}) || (state inside {REFRESH, CONFIG})) begin
-        cnt_15us <= '0;
+    else if (ce) begin
+      if (refi_cnt == REFI_W'(REFI_CLKS - 1)) begin
+        refi_cnt    <= '0;
+        refresh_due <= 1'b1;
       end
-      else if ({tick_1us, refr_15us} == 2'b10) begin
-        cnt_15us <= cnt_15us + 4'd1;
+      else begin
+        refi_cnt <= refi_cnt + 1'b1;
+        if (refreshing) begin
+          refresh_due <= 1'b0;
+        end
       end
-    end  // else: !if(arst_n == 1'b0)
-  end  // always_ff @ (negedge arst_n or posedge clk)
+    end
+  end : _refresh_timer
+
+  //--------------------------------------
+  // What the pins get with each command. Every field has a value in every
+  // clock: no pin flop keeps its own
+  //--------------------------------------
+  typedef struct packed {
+    sdram_cmd_t cmd;    // [20:18]
+    sdram_ba_t  ba;     // [17:16]
+    sdram_row_t a;      // [15:5] the address pins A10..A0
+    sdram_dqm_t dqm;    // [4:1]  1 masks a byte
+    logic       drive;  // [0]    DQ out: the WRITE's word
+  } pins_t;
+
+  pins_t pin_next;
+
+  always_comb begin : _pin_next
+    pin_next.cmd   = CMD_NOP;
+    pin_next.ba    = addr.ba;
+    pin_next.a     = '0;
+    pin_next.dqm   = '1;
+    pin_next.drive = 1'b0;
+    if (issue) begin
+      unique case (state_n)
+        S_PRECHARGE_ALL, S_PRECHARGE: begin
+          pin_next.cmd   = CMD_PRECHARGE;
+          pin_next.a[10] = 1'b1;  // all banks: no need to know which one is open
+        end
+        S_INIT_REFRESH_1, S_INIT_REFRESH_2, S_REFRESH: pin_next.cmd = CMD_REFRESH;
+        S_LOAD_MODE: begin
+          pin_next.cmd = CMD_LOAD_MODE;
+          pin_next.ba  = '0;
+          pin_next.a   = MODE_REG;
+        end
+        S_ACTIVATE: begin
+          pin_next.cmd = CMD_ACTIVATE;
+          pin_next.a   = addr.row;
+        end
+        S_READ: begin
+          pin_next.cmd = CMD_READ;
+          pin_next.a   = ROW_WIDTH'(addr.col);  // A10 = 0: no auto precharge
+          pin_next.dqm = '0;  // the SDRAM sends all 4 bytes
+        end
+        S_WRITE: begin
+          pin_next.cmd   = CMD_WRITE;
+          pin_next.a     = ROW_WIDTH'(addr.col);
+          pin_next.dqm   = ~we;
+          pin_next.drive = 1'b1;
+        end
+        default: begin  // S_IDLE: a NOP
+        end
+      endcase
+    end
+  end : _pin_next
+
+  //--------------------------------------
+  // The pin flops: loaded in every ce clock, they drive their pins only.
+  // Each pin has its own flop: synthesis would merge flops that always
+  // hold the same value (the 32 dq_hiz; the 4 dqm_q when all writes are
+  // whole words; the SDRAM clock and a ce made by a toggle flop), and one
+  // flop cannot sit in several I/O blocks. syn_preserve (Gowin) and keep
+  // (Yosys) stop it. dq_hiz: 1 lets the pin go
+  //--------------------------------------
+  (* syn_preserve = 1, keep *)sdram_cmd_t  cmd_q;
+  (* syn_preserve = 1, keep *)sdram_ba_t   ba_q;
+  (* syn_preserve = 1, keep *)sdram_row_t  a_q;
+  (* syn_preserve = 1, keep *)sdram_dqm_t  dqm_q;
+  (* syn_preserve = 1, keep *)sdram_data_t dq_out;
+  (* syn_preserve = 1, keep *)sdram_data_t dq_hiz;
+  (* syn_preserve = 1, keep *)logic        sdram_clk;
+  sdram_data_t dq_in;
+
+  always_ff @(negedge arst_n or posedge clk) begin : _pins
+    if (arst_n == 1'b0) begin
+      cmd_q  <= CMD_NOP;
+      ba_q   <= '0;
+      a_q    <= '0;
+      dqm_q  <= '1;
+      dq_out <= '0;
+      dq_hiz <= '1;
+    end
+    else if (ce) begin
+      cmd_q  <= pin_next.cmd;
+      ba_q   <= pin_next.ba;
+      a_q    <= pin_next.a;
+      dqm_q  <= pin_next.dqm;
+      dq_out <= wdat;
+      dq_hiz <= {DATA_WIDTH{~pin_next.drive}};
+    end
+  end : _pins
+
+  // the SDRAM clock: high in the clock before each ce clock (see above)
+  always_ff @(negedge arst_n or posedge clk) begin : _sdram_clk
+    if (arst_n == 1'b0) begin
+      sdram_clk <= 1'b0;
+    end
+    else begin
+      sdram_clk <= ~ce;
+    end
+  end : _sdram_clk
+
+  assign pad.clk   = sdram_clk;
+  assign pad.cke   = 1'b1;  // the clock always on
+  assign pad.cs_n  = 1'b0;  // the one chip always selected
+  assign pad.ras_n = cmd_q[2];
+  assign pad.cas_n = cmd_q[1];
+  assign pad.wen_n = cmd_q[0];
+  assign pad.ba    = ba_q;
+  assign pad.addr  = a_q;
+  assign pad.dqm   = dqm_q;
+
+  fpga_iobuf u_dq[DATA_WIDTH-1:0] (
+      .i   (dq_out),
+      .o   (dq_in),
+      .hiz (dq_hiz),
+      .pad (sdram_dq)
+  );
+
+  // the input flops: DQ in every clock; the word read is here CL SDRAM
+  // clocks after the READ, in the clock rdy is high
+  always_ff @(negedge arst_n or posedge clk) begin : _dq_in
+    if (arst_n == 1'b0) begin
+      rdat <= '0;
+    end
+    else begin
+      rdat <= dq_in;
+    end
+  end : _dq_in
+
+  //--------------------------------------
+  // The answers: rdy in the ce clock one SDRAM clock after a WRITE, or
+  // CL after a READ (its word in rdat then)
+  //--------------------------------------
+  logic [CL:0] rd_sent;  // rd_sent[k]: a READ went out k SDRAM clocks ago
+  logic        wr_sent;  // a WRITE went out at the last ce
+
+  always_ff @(negedge arst_n or posedge clk) begin : _answer
+    if (arst_n == 1'b0) begin
+      rd_sent <= '0;
+      wr_sent <= 1'b0;
+      rdy     <= 1'b0;
+    end
+    else begin
+      if (ce) begin
+        rd_sent <= {rd_sent[CL-1:0], issue & (state_n == S_READ)};
+        wr_sent <= issue & (state_n == S_WRITE);
+      end
+      rdy <= ~ce & (wr_sent | rd_sent[CL]);  // high in the next clock: a ce clock
+    end
+  end : _answer
 
 endmodule : sdram_ctrl
 

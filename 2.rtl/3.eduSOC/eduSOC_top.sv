@@ -282,20 +282,18 @@ module eduSOC_top
   end : g_no_mtimer
 
   soc_sdram u_sdram (
-      .sdram_clk    (O_sdram_clk),
-      .sdram_cke    (O_sdram_cke),
-      .sdram_cs_n   (O_sdram_cs_n),
-      .sdram_ras_n  (O_sdram_ras_n),
-      .sdram_cas_n  (O_sdram_cas_n),
-      .sdram_wen_n  (O_sdram_wen_n),
-      .sdram_ba     (O_sdram_ba),
-      .sdram_addr   (O_sdram_addr),
-      .sdram_dqm    (O_sdram_dqm),
-      .sdram_dq     (IO_sdram_dq),
-      .bus          (bus_sdram),
-      .ce           (strobe_54),
-      .tick_1us     (tick_1us),
-      .tick_cca15us (  /*LINT:OK*/)   // the SDRAM's own refresh tick: not used outside
+      .sdram_clk   (O_sdram_clk),
+      .sdram_cke   (O_sdram_cke),
+      .sdram_cs_n  (O_sdram_cs_n),
+      .sdram_ras_n (O_sdram_ras_n),
+      .sdram_cas_n (O_sdram_cas_n),
+      .sdram_wen_n (O_sdram_wen_n),
+      .sdram_ba    (O_sdram_ba),
+      .sdram_addr  (O_sdram_addr),
+      .sdram_dqm   (O_sdram_dqm),
+      .sdram_dq    (IO_sdram_dq),
+      .bus         (bus_sdram),
+      .ce          (strobe_54)
   );
 
   //--------------------------------------------------------

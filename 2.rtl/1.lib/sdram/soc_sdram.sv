@@ -4,13 +4,13 @@
 
 //==========================================================================
 // Description:
-//  Wrapper for SDRAM Controller, to facilitate Plug-and-Play into our SOC
-//   - Organize Core-side interface into our standard SOC bus
-//   - As SDRAM native interface handshake is fully matched to our SOC bus,
-//     no other glue is needed in this case
+//  The SDRAM controller (sdram_ctrl) on eduSOC's bus (soc_if): its
+//  handshake is the bus's own (vld held until rdy), so only the address
+//  needs a cut: the 8 MB page's word address, bits [22:2]
 //==========================================================================
 
 module soc_sdram
+  import soc_pkg::*;
   import sdram_pkg::*;
 (
     // SDRAM interface
@@ -31,36 +31,25 @@ module soc_sdram
     // SOC core interface
     soc_if.SLV          bus,
 
-    input  logic        ce,           // strobe_54: the controller's rate
-    input  logic        tick_1us,     // independent, precise 1us time tick
-    output logic        tick_cca15us  // a pulse about every 15 us
+    input  logic        ce            // strobe_54: the controller's pace
 );
 
   sdram_if pad ();
 
-  sdram_ctrl u_sdram_ctrl (
-
-      //---SDRAM interface
+  sdram_ctrl #(
+      .CLK_MHZ (CLK_MHZ)
+  ) u_sdram_ctrl (
+      .arst_n   (bus.arst_n),
+      .clk      (bus.clk),
+      .ce       (ce),
+      .vld      (bus.vld),
+      .addr     (bus.addr[22:2]),  // core_addr_t: 8 MB
+      .we       (bus.we),
+      .wdat     (bus.wdat),
+      .rdy      (bus.rdy),
+      .rdat     (bus.rdat),
       .pad      (pad),
-      .sdram_dq (sdram_dq),
-
-      //---Core  interface
-      .arst_n (bus.arst_n),  //i
-      .clk    (bus.clk),     //i
-      .ce     (ce),          //i
-
-      .tick_1us     (tick_1us),     //i
-      .tick_cca15us (tick_cca15us), //o
-
-      // COMMAND inputs: Expected to stay valid until 'rdy=1' comes back
-      .vld  (bus.vld),         //i
-      .addr (bus.addr[22:2]),  //i'core_addr_t, 8MByte capacity
-      .we   (bus.we),          //i'sdram_dqm_t
-      .wdat (bus.wdat),        //i'sdram_data_t
-
-      // RESPONSE outputs:
-      .rdy  (bus.rdy),  //o
-      .rdat (bus.rdat)  //o'sdram_data_t
+      .sdram_dq (sdram_dq)
   );
 
   assign sdram_clk   = pad.clk;

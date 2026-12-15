@@ -237,6 +237,10 @@ mkdir -p "$W/1.labs/10.SPI_master/1.gowin" &&
 mkdir -p "$W/1.labs/11.I2C_master/1.gowin" &&
   cp -r "$REPO/1.labs/11.I2C_master/1.gowin/src" "$W/1.labs/11.I2C_master/1.gowin/" ||
   { echo "run-lint.sh: cannot copy lab 11 (I2C master)" >&2; exit 2; }
+# lab 12, SDRAM: its top and blocks (it uses lab 7's uart_tx)
+mkdir -p "$W/1.labs/12.SDRAM/1.gowin" &&
+  cp -r "$REPO/1.labs/12.SDRAM/1.gowin/src" "$W/1.labs/12.SDRAM/1.gowin/" ||
+  { echo "run-lint.sh: cannot copy lab 12 (SDRAM)" >&2; exit 2; }
 # the CPU123 labs: each lab's RTL (labs 1 to 9 and 13 to 15; labs 10 to 12
 # own), and the RTL they share (0.common)
 mkdir -p "$W/1.labs/06.CPU123/0.common" &&
