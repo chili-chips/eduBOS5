@@ -10,8 +10,10 @@
 //   64 Mbit, 4 banks x 2048 rows x 256 columns x 32 bits (8 MB). Gowin
 //   does not name the part; GW2AR's datasheet (DS226) gives 166 MHz. Two
 //   parts of that shape and speed: ESMT M12L64322A-6 (the one LiteX
-//   assumes) and Micron MT48LC2M32B2-6. Their -6 timing is the same; the
-//   values below are from both datasheets.
+//   assumes) and Micron MT48LC2M32B2-6. The values below are from both
+//   datasheets, the stricter where they differ: ESMT M12L64322A (2S)
+//   rev. 1.0 (Feb. 2016), "Operating AC parameter"; Micron 64Mb x32
+//   SDRAM rev. C (06/18), tables 12 and 13.
 //==========================================================================
 
 package sdram_pkg;
@@ -105,18 +107,20 @@ package sdram_pkg;
   // The timing, from the datasheets (-6 speed grade). In ns, or in clocks
   // of the SDRAM (_CLKS) where the datasheet gives clocks
   //=========================================
-  localparam int T_RCD_NS = 18;  // ACTIVATE to READ or WRITE
-  localparam int T_RAS_NS = 42;  // ACTIVATE to PRECHARGE (the row must stay open so long)
-  localparam int T_RAS_MAX_NS = 100_000;  // ... and no longer (ESMT; Micron 120 us)
-  localparam int T_RP_NS = 18;  // PRECHARGE to the next command to that bank
-  localparam int T_RC_NS = 60;  // ACTIVATE to ACTIVATE, same bank
-  localparam int T_RFC_NS = 60;  // REFRESH to the next command
-  localparam int T_WR_CLKS = 2;  // last write data to PRECHARGE (ESMT tRDL, Micron tDPL)
-  localparam int T_MRD_CLKS = 2;  // LOAD MODE to the next command
-  localparam int T_CK_CL2_NS = 10;  // the shortest clock period for CL 2
+  localparam int T_RCD_NS = 18;  // ACTIVATE to READ or WRITE (ESMT 18, Micron 18)
+  localparam int T_RAS_NS = 42;  // ACTIVATE to PRECHARGE: the row open so long (42, 42)
+  localparam int T_RAS_MAX_NS = 100_000;  // ... and no longer (ESMT 100 us, Micron 120 us)
+  localparam int T_RP_NS = 18;  // PRECHARGE to the next command to that bank (18, 18)
+  localparam int T_RC_NS = 60;  // ACTIVATE to ACTIVATE, same bank (60, 60)
+  localparam int T_RFC_NS = 60;  // REFRESH to the next command (ESMT tRC at refresh 60, 60)
+  localparam int T_WR_CLKS = 2;  // last write data to PRECHARGE (ESMT tRDL 2, Micron tDPL 2)
+  localparam int T_MRD_CLKS = 2;  // LOAD MODE to the next command (2, 2)
+  localparam int T_CK_CL2_NS = 10;  // the shortest clock period for CL 2 (10, 10)
   localparam int T_REFI_NS = 15_625;  // a REFRESH this often: every row in 64 ms, by 4096
-  localparam int REF_ROWS = 4096;  // REFRESH commands in 64 ms
-  localparam int REF_GAP_MAX = 8;  // at most 8 x T_REFI_NS from one REFRESH to the next (ESMT)
+  localparam int REF_ROWS = 4096;  // REFRESH commands in 64 ms (tREF, both)
+  // at most 8 x T_REFI_NS from one REFRESH to the next: ESMT, operating AC
+  // parameters, note 6 (8 may be posted); Micron gives no limit
+  localparam int REF_GAP_MAX = 8;
   localparam int T_INIT_US = 200;  // power-up: clock and NOP so long (ESMT 200, Micron 100)
 
   // the clocks a time takes, rounded up: t_ns in clocks of t_ck_ps

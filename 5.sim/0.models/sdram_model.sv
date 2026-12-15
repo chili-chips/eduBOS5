@@ -5,8 +5,10 @@
 //==========================================================================
 // A model of the SDRAM in the GW2AR-18 package (8 MB, 4 banks x 2048 rows
 // x 256 columns x 32 bits) that checks its user against the datasheets
-// (ESMT M12L64322A-6, Micron MT48LC2M32B2-6). Commands are taken at the
-// rising clock edge, with CKE high and CS_n low.
+// (ESMT M12L64322A (2S) rev. 1.0, Feb. 2016, -6; Micron MT48LC2M32B2,
+// 64Mb x32 SDRAM rev. C 06/18, -6), the stricter value where they
+// differ. Commands are taken at the rising clock edge, with CKE high and
+// CS_n low.
 //
 // It does: ACTIVATE, READ, WRITE (with or without auto precharge, bursts
 // of one word), PRECHARGE (one bank, or all with A10), REFRESH, LOAD MODE
@@ -17,18 +19,35 @@
 //
 // It checks, each a violation counted in errors (the first in first_error,
 // the first MAX_SHOWN printed):
-//   - power-up: no command but NOP for T_INIT_US after the first clock,
-//     DQM high meanwhile; PRECHARGE, 2 REFRESH and LOAD MODE before the
-//     first ACTIVATE
+//   - power-up (ESMT "Power-up"; Micron "Initialization"): no command but
+//     NOP for T_INIT_US after the first clock, DQM high meanwhile;
+//     PRECHARGE all, then 2 REFRESH and LOAD MODE in either order, before
+//     the first ACTIVATE
 //   - the clock: no faster than tCK for the CAS latency
 //   - setup tSS and hold tSH of the command, address and DQM pins around
 //     each rising edge, and of DQ around a WRITE
-//   - tRCD, tRAS, tRP, tRC, tRRD, tRFC, tWR, tMRD between commands; a
-//     READ or WRITE only to an open row; ACTIVATE only to a closed bank;
-//     REFRESH and LOAD MODE only with every bank closed; no row open
-//     longer than tRAS max
+//   - tRCD, tRAS, tRP, tRC, tRRD, tRFC, tWR between commands; no command
+//     for tMRD after LOAD MODE (ESMT: any command); a READ or WRITE only
+//     to an open row; ACTIVATE only to a closed bank; REFRESH and LOAD
+//     MODE only with every bank closed; no row open longer than tRAS max
+//   - auto precharge (A10 with READ or WRITE): the chip starts the
+//     precharge itself after the word (a WRITE: tWR after it), but not
+//     before tRAS min from the ACTIVATE (ESMT "Auto precharge": "internally
+//     generates the timing to satisfy tRAS (min)"; Micron "Auto
+//     precharge": "as if an explicit PRECHARGE ... at the earliest
+//     possible time"). Not a violation: the bank is closed from then on,
+//     and the next ACTIVATE there waits tRP after it
+//   - DQ: no WRITE while the chip still drives a READ's word (tHZ after
+//     its last edge): the two would fight on the bus
+//   - DQM (ESMT, truth table note 7; Micron table 13, tDQZ): a READ's word
+//     is masked by DQM 2 clocks before the edge it is taken at (read DQM
+//     latency 2: the READ edge at CL 2); a WRITE's bytes by DQM at the
+//     WRITE edge (latency 0)
 //   - refresh: no gap of more than 8 x tREF / 4096 between two REFRESH
-//     (ESMT, note 6: at most 7 of them late), 4096 REFRESH in every tREF
+//     (ESMT, operating AC parameters, note 6: "a maximum of eight
+//     consecutive AUTO REFRESH commands can be posted ... 8 x 15.6 us";
+//     Micron sets no such limit, distributed or burst refresh within tREF
+//     both meet it), 4096 REFRESH in every tREF
 //     (each REFRESH within tREF of the one 4096 before it), and the data
 //     fade: a row neither refreshed nor
 //     opened for T_REF_US loses its words (they read as x, and faded
@@ -58,24 +77,26 @@ module sdram_model #(
     input  logic [ 3:0] dqm,
     inout  wire  [31:0] dq
 );
-  // the datasheets' -6 timing (CL 2: the worse of the two)
-  localparam realtime T_RCD = 18ns;
-  localparam realtime T_RAS = 42ns;
-  localparam realtime T_RAS_MAX = 100us;  // a row open no longer (ESMT; Micron 120 us)
-  localparam realtime T_RP = 18ns;
-  localparam realtime T_RC = 60ns;
-  localparam realtime T_RFC = 60ns;
-  localparam realtime T_RRD = 12ns;
-  localparam int T_WR_CLKS = 2;  // ESMT tRDL, Micron tDPL
-  localparam int T_MRD_CLKS = 2;
-  localparam realtime T_CK_CL2 = 10ns;  // the shortest clock for CL 2
-  localparam realtime T_CK_CL3 = 6ns;
-  localparam realtime T_AC = 7.5ns;  // the word valid after the edge (CL 2)
-  localparam realtime T_OH = 2ns;  // and held after the next one
-  localparam realtime T_LZ = 1ns;
-  localparam realtime T_HZ = 7.5ns;
-  localparam realtime T_SS = 2ns;  // input setup
-  localparam realtime T_SH = 1ns;  // input hold
+  // the datasheets' -6 timing, CL 2, the stricter of the two. ESMT:
+  // "Operating AC parameter" and "AC characteristics" tables; Micron:
+  // tables 12 and 13
+  localparam realtime T_RCD = 18ns;  // ESMT 18, Micron 18
+  localparam realtime T_RAS = 42ns;  // ESMT 42, Micron 42
+  localparam realtime T_RAS_MAX = 100us;  // ESMT 100 us, Micron 120 us
+  localparam realtime T_RP = 18ns;  // ESMT 18, Micron 18
+  localparam realtime T_RC = 60ns;  // ESMT 60, Micron 60
+  localparam realtime T_RFC = 60ns;  // ESMT tRC at auto refresh 60, Micron tRFC 60
+  localparam realtime T_RRD = 12ns;  // ESMT 12, Micron 12
+  localparam int T_WR_CLKS = 2;  // ESMT tRDL 2 clocks; Micron tDPL, tRDL 2 clocks
+  localparam int T_MRD_CLKS = 2;  // ESMT 2 clocks (any command), Micron tMRD 2
+  localparam realtime T_CK_CL2 = 10ns;  // the shortest clock for CL 2: ESMT 10, Micron 10
+  localparam realtime T_CK_CL3 = 6ns;  // ESMT 6, Micron 6
+  localparam realtime T_AC = 7.5ns;  // the word valid after the edge, CL 2: ESMT 7, Micron 7.5
+  localparam realtime T_OH = 2ns;  // and held after the next one: ESMT 2, Micron 2
+  localparam realtime T_LZ = 1ns;  // ESMT tSLZ 1, Micron 1
+  localparam realtime T_HZ = 7.5ns;  // DQ let go, CL 2: ESMT tSHZ 7, Micron 7.5
+  localparam realtime T_SS = 2ns;  // input setup: ESMT tSS 2, Micron tAS, tCMS, tDS 1.5
+  localparam realtime T_SH = 1ns;  // input hold: ESMT tSH 1, Micron tAH, tCMH, tDH 1
   localparam int REF_ROWS = 4096;
   localparam realtime T_REF = T_REF_US * 1us;
   localparam realtime T_REF_GAP = 8 * T_REF / REF_ROWS;  // ESMT: at most 8 x 15.6 us
@@ -222,8 +243,8 @@ module sdram_model #(
   endtask
 
   logic [31:0] rd_data[4];  // rd_data[k]: the word of the READ k edges ago
-  logic [ 3:0] rd_mask[4];
   logic [ 3:0] rd_valid = '0;
+  logic [ 3:0] dqm_last = '1;  // DQM at the edge before
 
   //--------------------------------------
   // The commands
@@ -262,17 +283,20 @@ module sdram_model #(
       violation("CKE, CS_n, RAS_n, CAS_n or WE_n unknown at a clock edge");
     end
 
-    // the words of earlier READs
+    // the words of earlier READs: each goes out masked by DQM 2 edges
+    // before the one it is taken at, the edge before this one
     for (int k = 3; k > 0; k--) begin
       rd_data[k] = rd_data[k-1];
-      rd_mask[k] = rd_mask[k-1];
     end
     rd_valid = {rd_valid[2:0], 1'b0};
     if (rd_valid[cl-1]) begin
       fork
-        send_word(rd_data[cl-1], rd_mask[cl-1]);
+        automatic logic [31:0] word = rd_data[cl-1];  // taken now, at the fork
+        automatic logic [3:0] mask = dqm_last;
+        send_word(word, mask);
       join_none
     end
+    dqm_last = dqm;
 
     // refresh: not too long without one
     if (mode_set && !gap_told && (t - t_ref > T_REF_GAP)) begin
@@ -295,6 +319,9 @@ module sdram_model #(
       if (!powered) begin
         violation($sformatf("a command %0.1f us after power-up: wait %0d us first",
                             (t - t_first) / 1us, T_INIT_US));
+      end
+      if (n_clk - mrd_clk < T_MRD_CLKS) begin
+        violation($sformatf("tMRD: a command %0d clock(s) after LOAD MODE", n_clk - mrd_clk));
       end
       unique case ({ras_n, cas_n, we_n})
         3'b011: begin  // ACTIVATE
@@ -320,9 +347,6 @@ module sdram_model #(
           if (t - t_ref < T_RFC) begin
             violation($sformatf("tRFC: ACTIVATE %0.1f ns after a REFRESH", (t - t_ref) / 1ns));
           end
-          if (n_clk - mrd_clk < T_MRD_CLKS) begin
-            violation("tMRD: ACTIVATE right after LOAD MODE");
-          end
           restore(ba, addr, "ACTIVATE");
           ras_told[ba]  = 1'b0;
           open_bank[ba] = 1'b1;
@@ -342,13 +366,15 @@ module sdram_model #(
             end
             if (we_n) begin  // READ
               n_read++;
-              rd_data[0] = mem[idx(ba, open_row[ba], col)];
-              rd_mask[0] = dqm;
+              rd_data[0]  = mem[idx(ba, open_row[ba], col)];
               rd_valid[0] = 1'b1;
             end
             else begin  // WRITE
               n_write++;
               t_write = t;
+              if (driving) begin
+                violation("WRITE while the SDRAM still drives a READ's word on DQ (tHZ)");
+              end
               wr_clk[ba] = n_clk;
               if (t - t_dq < T_SS) begin
                 violation($sformatf("setup: DQ changed %0.2f ns before a WRITE",
@@ -363,12 +389,12 @@ module sdram_model #(
                 end
               end
             end
-            if (addr[10]) begin  // auto precharge: after the word, or tWR after it
+            if (addr[10]) begin  // auto precharge: after the word, or tWR after
+              // it, and not before tRAS min: the chip waits for that itself
               open_bank[ba] = 1'b0;
               t_pre[ba]     = t + (we_n ? 1 : T_WR_CLKS) * t_ck;
-              if (t_pre[ba] - t_act[ba] < T_RAS) begin
-                violation($sformatf("tRAS: auto precharge %0.1f ns after ACTIVATE",
-                                    (t_pre[ba] - t_act[ba]) / 1ns));
+              if (t_pre[ba] < t_act[ba] + T_RAS) begin
+                t_pre[ba] = t_act[ba] + T_RAS;
               end
             end
           end
@@ -393,7 +419,7 @@ module sdram_model #(
               open_bank[b] = 1'b0;
             end
           end
-          if (addr[10] && !mode_set) begin
+          if (addr[10] && !init_pre) begin
             init_pre = 1;
             init_ref = 0;
           end
@@ -411,9 +437,6 @@ module sdram_model #(
           end
           if (t - t_ref < T_RFC) begin
             violation($sformatf("tRFC: REFRESH %0.1f ns after a REFRESH", (t - t_ref) / 1ns));
-          end
-          if (n_clk - mrd_clk < T_MRD_CLKS) begin
-            violation("tMRD: REFRESH right after LOAD MODE");
           end
           if (mode_set && (t - t_ref > max_ref_gap)) begin
             max_ref_gap = t - t_ref;
@@ -437,8 +460,8 @@ module sdram_model #(
           if (|open_bank) begin
             violation("LOAD MODE with a row open");
           end
-          if (!init_pre || (init_ref < 2)) begin
-            violation("LOAD MODE before PRECHARGE and 2 REFRESH");
+          if (!init_pre) begin  // the 2 REFRESH may come before or after it
+            violation("LOAD MODE before the power-up PRECHARGE");
           end
           if (t - t_ref < T_RFC) begin
             violation($sformatf("tRFC: LOAD MODE %0.1f ns after a REFRESH", (t - t_ref) / 1ns));
