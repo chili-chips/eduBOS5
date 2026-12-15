@@ -150,7 +150,7 @@ Part 1 treats every access the same. Real traffic is not random: the next word i
 | `LAZY_REFRESH` | refresh while the bus is idle; owe it while busy | bursts of accesses with pauses between, as a CPU makes |
 | `BANK_INTERLEAVE` | the next 1 KB row in the next bank | with `OPEN_PAGE`: two or more areas used in turn |
 
-**Set them** in lab_12's parameters ([`lab_12.sv`](1.gowin/src/lab_12.sv)), or for eduSOC in [`soc_sdram`](../../2.rtl/1.lib/sdram/soc_sdram.sv). eduSOC keeps all three at 0 for now.
+**Set them** in lab_12's parameters ([`lab_12.sv`](1.gowin/src/lab_12.sv)), or for eduSOC in [`soc_sdram`](../../2.rtl/1.lib/sdram/soc_sdram.sv). eduSOC runs with `OPEN_PAGE` and `BANK_INTERLEAVE` on, `LAZY_REFRESH` off; lab_12 keeps all three at 0.
 
 ### Open page: the row buffer is a cache
 
@@ -171,7 +171,28 @@ SDRAM clocks (18.5 ns) from one request to the next, on this bus. A hit read is 
 
 The rules stay the datasheet's: tRAS and tWR before any PRECHARGE (a counter, `pre_cnt`), tRP, tRC; every row closed before a REFRESH; and a row open no longer than tRAS max, 100 µs: the refresh, every 15.6 µs, closes them all.
 
-The lookup costs a clock. Comparing the request's row with the open row of its bank (a 4-way mux, an 11-bit compare) on the way from the bus to the pin flops missed 108 MHz in Gowin (86 MHz). So the answer goes into a flop (`hit`), and a request is taken a 108 MHz clock after it came. Most of the time that clock is free: the controller only acts every second clock, and the numbers below did not change with it.
+### The free clock: decide early, act on time
+
+Open page makes the decision longer: which bank, is its row the one asked for, may it close yet. All of it sits between the bus and the pin flops, and the last hop into a pin's I/O block alone takes 3 ns of the 9.3 ns clock. Gowin missed 108 MHz.
+
+The controller acts in every second clock only (`ce`). The clock between is free, and most of the decision does not need the request:
+
+| Work | When | Into |
+|---|---|---|
+| the request from the bus: its row compared with the open row of all 4 banks at once, then its bank's answer picked | every clock | flops: `req`, `hit`, `row_open` |
+| the plan: the next state and pins if no request comes, if one comes but must wait (a REFRESH first, a command under way), and whether one is taken | the free clock, from the state, the wait, the refresh, `rdy` | flops: `plan` |
+| the choice: `req_vld` picks a plan, `hit` and `row_open` the request's command | the `ce` clock: a few LUTs | the pin flops |
+
+No pipeline stage: a request that comes right after `rdy` (a free clock) is taken in the next `ce` clock, as before. The cost, with `OPEN_PAGE` only: a request that comes in a `ce` clock waits one more clock (on average half a 108 MHz clock). The clocks a word in the table below did not change. Part 1 plans too, but takes the request straight from the bus.
+
+Gowin, clk_108 (108 MHz), Fmax as the design grew:
+
+| The decision | eduSOC (open page, interleave) | lab_12 (all three on) | The worst path |
+|---|---|---|---|
+| all of it in the `ce` clock, from the bus | | ❌ 86.5 MHz | the bus, the row compare, the decision, a pin flop |
+| the row compare a clock early (`hit` flop) | ❌ 102.1 MHz | 109.5 MHz | the bus, the decision, a pin flop |
+| the whole request a clock early (`req` flops) | 108.0 MHz, 0.001 ns to spare | | `req_vld`, the decision, `cmd_q` |
+| the plan in the free clock | ✅ **110.3 MHz** | ✅ **126.4 MHz** | eduSOC: the bus fabric to the UART; the SDRAM's paths not among the 25 worst |
 
 ### Lazy refresh: refresh when nobody waits
 
@@ -183,7 +204,20 @@ Part 1 sends a REFRESH as soon as it falls due, even in the middle of a run of a
 | 6 owed with `OPEN_PAGE` | the REFRESH also closes the rows, open at most 100 µs (tRAS max) |
 | 841 clocks a tick, not 843 | a row late by 7 must still come round within 64 ms: 4096 + 7 ticks in 64 ms, 0.2 % more REFRESH |
 
-An older eduSOC controller refreshed only when no request waited, with no limit. Under a steady stream of requests it never refreshed: the model flags "no REFRESH for 125 µs". The limit is what makes lazy safe.
+An older eduSOC controller refreshed only when no request waited, with no limit. Under a steady stream of requests it never refreshed: the model flags "no REFRESH for 125 µs". The limit is what makes lazy safe. The limit is the chip's own: the M12L64322A sheet, note 6 of its AC parameters, allows 8 REFRESH posted, at most 8 x 15.6 µs apart. Micron's sheet sets no limit.
+
+What it buys is the worst case, not the mean. A CPU's traffic comes in bursts, with gaps: a REFRESH that falls due in a burst waits for the next gap. The bench's CPU-like pattern (4096 accesses in bursts of 1 to 8, instruction fetches in a row and data in 4 KB, random gaps), at the chip's refresh rate, clocks (108 MHz) from `vld` to `rdy`:
+
+| `OPEN_PAGE` `BANK_INTERLEAVE` | `LAZY_REFRESH` | min | mean | 99 % | max |
+|---|---|---|---|---|---|
+| 0 0 (part 1) | 0 | 5 | 9.44 | 12 | 20 |
+| 0 0 | 1 | 5 | 9.41 | 12 | **15** |
+| 1 0 | 0 | 4 | 9.87 | 13 | 21 |
+| 1 0 | 1 | 4 | 9.83 | 13 | **17** |
+| 1 1 (eduSOC) | 0 | 4 | 8.35 | 13 | 22 |
+| 1 1 | 1 | 4 | 8.31 | 13 | **17** |
+
+Lazy refresh cuts the worst case by a quarter, from 20 to 15 closed page, from 22 to 17 with open page and interleave; the mean and the 99th percentile hardly move: a REFRESH meets under 1 % of the accesses. Where REFRESH comes more often, the 99th percentile drops too: with the bench's 16 times faster refresh, from 20 to 15 closed page, from 20 to 16 with all three.
 
 ### Bank interleave: two areas, two banks
 
@@ -209,7 +243,7 @@ It only helps with `OPEN_PAGE`: closed page closes every row anyway. The softwar
 | 1 0 1 | 2.02, 4.03 | 4.00, 6.00 | **3.03** | 8.07 | |
 | 1 1 1 | **2.00, 4.01** | 4.00, 6.00 | **3.03** | **8.02** | **234 ms** |
 
-- **Open page:** sequential writes twice as fast, reads 20 % faster, the 8 MB test a third faster; random reads 20 % slower (nearly all misses). From `vld` to `rdy` (108 MHz clocks): a write 3, a read 7 on a hit; 5 and 9 closed page.
+- **Open page:** sequential writes twice as fast, reads 20 % faster, the 8 MB test a third faster; random reads 20 % slower (nearly all misses). From `vld` to `rdy` (108 MHz clocks): a write 4, a read 8 on a hit; 5 and 9 closed page. On the CPU-like pattern alone it loses (mean 9.87 vs 9.44): code and data share bank 0 and close each other's rows. With bank interleave it wins (8.35).
 - **Lazy refresh:** at the chip's rate a REFRESH is 0.5 % of the time, so it saves at most that: bursts 10.03 to 10.00, 8.07 to 8.03. With the bench's 16 times faster refresh the effect shows: 10.65 to 10.00 closed page, 8.91 to 8.07 open page. It pays where refresh costs more: a hotter chip (refresh twice as often), a slower clock.
 - **Bank interleave:** alone, no change. With open page, the two streams (a read at 0, a write 65 KB on, in turn) go from 5.02 to 3.03 clocks a word: every access was a miss in bank 0, now every one a hit.
 
@@ -220,8 +254,10 @@ Before this lab, eduSOC had another controller: READ and WRITE with auto prechar
 | | the older one | part 1 | part 2 (open page) |
 |---|---|---|---|
 | sequential write, read: SDRAM clocks a word | 4, 5 | 4, 5 | 2, 4 |
-| model violations in 0.9 ms of traffic | ❌ 4097: tRAS (the auto precharge of a READ 37 ns after ACTIVATE, 42 needed), and no REFRESH for 125 µs | ✅ 0 | ✅ 0 |
+| model violations in 0.9 ms of steady traffic | ❌ 1: no REFRESH for 125 µs | ✅ 0 | ✅ 0 |
 | REFRESH in that time | 2 | 46 | 41 |
+
+Its READ with auto precharge came 37 ns after the ACTIVATE, before tRAS (42 ns). That is legal: the chip holds the precharge back until tRAS is met (ESMT, "Auto precharge": "internally generates the timing to satisfy tRAS (min)"; Micron: "as if an explicit PRECHARGE ... at the earliest possible time"). An earlier version of this lab's model flagged it; the datasheets say otherwise, and the model now follows them.
 
 Auto precharge saves no time at 54 MHz: ACTIVATE to ACTIVATE in a bank needs tRC, 60 ns, 4 clocks, with or without it, and a read waits for its word anyway. Open page does not mix with it at all: it keeps the row open on purpose.
 
@@ -249,7 +285,7 @@ python3 0.doc/draw-lab12.py           # the drawings of 0.doc, from the TRACE=1 
 
 | Bench | What it checks |
 |---|---|
-| [`tb_sdram_ctrl`](2.sim/tb_sdram_ctrl.sv) | `sdram_ctrl` alone against the SDRAM model, which checks the datasheets: the power-up (200 µs, PRECHARGE, 2 REFRESH, LOAD MODE), tRCD, tRAS, tRP, tRC, tRRD, tRFC, tWR, tMRD, setup and hold of every pin, a REFRESH at least every 8 x 15.6 µs, 4096 in every tREF, every row within tREF, no row open past tRAS max. 4 banks, first and last rows and columns, all 16 byte masks, row changes, 4000 random reads and writes against a reference memory, the speed of four patterns, then a wait longer than tREF (shortened to 4 ms) and all read back. No bus fight on DQ. By default for part 1, each part 2 parameter alone, and all three (`CONFIGS`) |
+| [`tb_sdram_ctrl`](2.sim/tb_sdram_ctrl.sv) | `sdram_ctrl` alone against the SDRAM model, which checks the datasheets: the power-up (200 µs, PRECHARGE, 2 REFRESH, LOAD MODE), tRCD, tRAS, tRP, tRC, tRRD, tRFC, tWR, tMRD, setup and hold of every pin, a REFRESH at least every 8 x 15.6 µs, 4096 in every tREF, every row within tREF, no row open past tRAS max, no WRITE while the chip still drives a read word, DQM's read latency of 2 clocks, auto precharge held back to tRAS as the chip does; each rule from the ESMT M12L64322A and Micron MT48LC2M32B2 sheets, the stricter where they differ. 4 banks, first and last rows and columns, all 16 byte masks, row changes, 4000 random reads and writes against a reference memory, the speed of four patterns, the latency of CPU-like traffic, then a wait longer than tREF (shortened to 4 ms) and all read back. No bus fight on DQ. By default for part 1, each part 2 parameter alone, and all three (`CONFIGS`) |
 | [`tb_lab_12`](2.sim/tb_lab_12.sv) | the chip, over 32 KB, against the same model: the line at power-up, 0 errors, LED0; S1 with a bit flipped in the SDRAM: 1 error, LED1; S1: 0 errors; the ms as the bench counts them; no timing error in the model; part 1 and all three part 2 parameters (`LAB_CONFIGS`) |
 
 The model, [`sdram_model.sv`](../../5.sim/0.models/sdram_model.sv), is eduSOC's too: the SoC bench runs it under `main`.
@@ -266,7 +302,7 @@ bash 3.apicula/run-apicula.sh                       # -> 3.apicula/build/lab_12.
 
 ## Results
 
-WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.37.0, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-09, 2026-12-14:
+WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.37.0, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-09, 2026-12-15:
 
 | Check | Result |
 |---|---|
@@ -280,15 +316,18 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.37.0, Gowin EDA 1.9.12.04, OSS CA
 | `OPEN_PAGE`, planted: a miss without the PRECHARGE | ❌ ACTIVATE bank 0: a row is open there, 6264 times |
 | `LAZY_REFRESH`, planted: no limit on the debt | ❌ no REFRESH for 7.8 µs; rows not refreshed for 4064 µs; 320 reads wrong |
 | `LAZY_REFRESH`, planted: 8 owed, not 7 | ❌ the bench: 7.6 µs without REFRESH, more than 7 ticks (the model's 7.8 µs not reached) |
-| `OPEN_PAGE` and `LAZY_REFRESH`, planted: 7 owed, not 6, at the chip's refresh rate | ❌ tRAS max: a row open in bank 0 for 100 µs (found by the model before the fix) |
+| `OPEN_PAGE` and `LAZY_REFRESH`, planted: 7 owed, not 6, at the chip's refresh rate | ❌ tRAS max: a row open in bank 0 for 100 µs |
 | `BANK_INTERLEAVE`, planted: the ACTIVATE row taken as if the bank were on top | ❌ 538 reads wrong |
+| planted: the next command 1 clock after LOAD MODE | ❌ tMRD: a command 1 clock after LOAD MODE |
+| planted: READ with DQM high (read DQM latency 2: the READ edge at CL 2) | ❌ 1987 reads wrong |
+| `OPEN_PAGE`, planted: rdy right after the READ, the next command a clock later | ❌ WRITE while the SDRAM still drives a READ's word, 11 times; 11 bus fights |
 | `tb_lab_12`, Verilator and JanusHDL: 20 ms of the chip, 3 lines; part 1 and all three part 2 parameters | ✅ |
 | `tb_lab_12` over all 8 MB, Verilator: 3 tests, 6.3 million writes and reads | ✅ 350 ms a test (part 1), 235 ms (`OPEN_PAGE`), 234 ms (all three); the flipped bit found |
-| eduSOC `main` (`5.sim/2.soc-rtl`), Verilator | ✅ SDRAM pass, 0 timing errors; also with all three part 2 parameters |
+| eduSOC `main` (`5.sim/2.soc-rtl`), Verilator, with `OPEN_PAGE` and `BANK_INTERLEAVE` | ✅ SDRAM pass, 0 timing errors |
 | eduBOS5 `run-lint.sh`, all phases incl. IOB and CDC (`checkrtl`); `run-format.sh`; LintCrux; `reuse lint` | 0 findings (IOB: no waiver for the SDRAM); clean; 0 findings; compliant |
-| Gowin, timing | met: 108 MHz, Fmax 121.5 MHz (109.5 MHz with all three part 2 parameters); eduSOC: met, Fmax 114.7 MHz |
-| Gowin, resources | 620 LUT (586 + 34 ALU), 354 registers (122 in the I/O blocks), 1 PLL; with all three part 2 parameters 694 LUT, 370 registers; eduSOC: 6234 LUT (5557 + 677 ALU), 2941 registers (149 in the I/O blocks) |
-| Apicula, timing; resources | met at seed 2 (the script's default): Fmax 115.9 MHz (seed 3: 114.3; seed 1 misses: 103.7); 819 LUT4, 228 ALU, 247 DFF; IOLOGICI 33, IOLOGICO 56: all 117 SDRAM pin flops in the I/O blocks |
+| Gowin, timing | met: 108 MHz, Fmax 142.4 MHz (126.4 MHz with all three part 2 parameters); eduSOC (open page, interleave): met, Fmax 110.3 MHz, its worst paths outside the SDRAM |
+| Gowin, resources | 642 LUT (608 + 34 ALU), 375 registers (122 in the I/O blocks), 1 PLL; with all three part 2 parameters 794 LUT, 460 registers; eduSOC: 6367 LUT (5640 + 727 ALU), 3037 registers (149 in the I/O blocks) |
+| Apicula, timing; resources | met at seeds 1, 2 (the script's default), 3: Fmax 114.0, 115.3, 119.5 MHz; with eduSOC's open page and interleave 113.8 MHz; with all three part 2 parameters only seed 3 meets it (111.5 MHz; seeds 1, 2: 107.6, 104.4). 839 LUT4, 228 ALU, 263 DFF; IOLOGICI 33, IOLOGICO 56: all 117 SDRAM pin flops in the I/O blocks |
 
 **Status:** simulated; board test pending.
 
