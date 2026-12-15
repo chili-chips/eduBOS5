@@ -10,7 +10,8 @@
 //
 //  sdram_ctrl's speed-ups (lab 12, part 2) are set here. eduSOC keeps
 //  each bank's row open (OPEN_PAGE) and the bank between the row and the
-//  column (BANK_INTERLEAVE): code and data rows stay open side by side.
+//  column (BANK_INTERLEAVE), the row XORed into the bank (BANK_XOR):
+//  buffers a power of two apart land in different banks.
 //  LAZY_REFRESH refreshes in the bus's gaps, at most 6 owed: it cuts the
 //  worst-case latency under CPU-like traffic from 22 to 17 clocks.
 //  The software sees the same 8 MB either way
@@ -23,7 +24,7 @@ module soc_sdram
     parameter bit OPEN_PAGE       = 1'b1,  // 1: keep each bank's row open
     parameter bit LAZY_REFRESH    = 1'b1,  // 1: refresh while the bus is idle
     parameter bit BANK_INTERLEAVE = 1'b1,  // 1: the address is row, bank, column
-    parameter bit BANK_XOR        = 1'b0   // 1: and the bank XORs the row in
+    parameter bit BANK_XOR        = 1'b1   // 1: and the bank XORs the row in
 ) (
     // SDRAM interface
     output logic        sdram_clk,

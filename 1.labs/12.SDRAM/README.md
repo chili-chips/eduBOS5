@@ -150,7 +150,7 @@ Part 1 treats every access the same. Real traffic is not random: the next word i
 | `BANK_INTERLEAVE` | the next 1 KB row in the next bank | with `OPEN_PAGE`: two or more areas used in turn |
 | `BANK_XOR` | with `BANK_INTERLEAVE`: the row's bits XORed into the bank | areas a power of two apart: copies, vector maths |
 
-**Set them** in lab_12's parameters ([`lab_12.sv`](1.gowin/src/lab_12.sv)), or for eduSOC in [`soc_sdram`](../../2.rtl/1.lib/sdram/soc_sdram.sv). eduSOC runs with the first three on and `BANK_XOR` off; lab_12 keeps all four at 0.
+**Set them** in lab_12's parameters ([`lab_12.sv`](1.gowin/src/lab_12.sv)), or for eduSOC in [`soc_sdram`](../../2.rtl/1.lib/sdram/soc_sdram.sv). eduSOC runs with all four on; lab_12 keeps all four at 0.
 
 ### Open page: the row buffer is a cache
 
@@ -190,7 +190,7 @@ Gowin, clk_108 (108 MHz), lab_12 with all three part 2 parameters:
 | The decision | Fmax | The worst path |
 |---|---|---|
 | all of it in the `ce` clock, from the bus | ❌ 86.5 MHz | the bus, the row compare, the decision, a pin flop |
-| the plan in the free clock | ✅ **126.4 MHz** | time to spare; in eduSOC (110.0 MHz) no SDRAM path is among the 25 worst |
+| the plan in the free clock | ✅ **126.4 MHz** | time to spare; in eduSOC (109.1 MHz) no SDRAM path is among the 25 worst |
 
 ### Lazy refresh: refresh when nobody waits
 
@@ -337,8 +337,8 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.37.0, Gowin EDA 1.9.12.04, OSS CA
 | `tb_lab_12` over all 8 MB, Verilator: 3 tests, 6.3 million writes and reads | ✅ 350 ms a test (part 1), 235 ms (`OPEN_PAGE`), 234 ms (all three); the flipped bit found |
 | eduSOC `main` (`5.sim/2.soc-rtl`), Verilator, with all three part 2 parameters | ✅ SDRAM pass, 0 timing errors |
 | eduBOS5 `run-lint.sh`, all phases incl. IOB and CDC (`checkrtl`); `run-format.sh`; LintCrux; `reuse lint` | 0 findings (IOB: no waiver for the SDRAM); clean; 0 findings; compliant |
-| Gowin, timing | met: 108 MHz, Fmax 142.4 MHz (126.4 MHz with all three part 2 parameters, 137.4 MHz with all four); eduSOC (all three): met, Fmax 110.0 MHz, its worst paths outside the SDRAM |
-| Gowin, resources | 642 LUT (608 + 34 ALU), 375 registers (122 in the I/O blocks), 1 PLL; with all three part 2 parameters 794 LUT, 460 registers (all four: 793 LUT, 460); eduSOC: 6473 LUT (5744 + 729 ALU), 3047 registers (149 in the I/O blocks) |
+| Gowin, timing | met: 108 MHz, Fmax 142.4 MHz (126.4 MHz with all three part 2 parameters, 137.4 MHz with all four); eduSOC (all four): met, Fmax 109.1 MHz, its worst paths outside the SDRAM |
+| Gowin, resources | 642 LUT (608 + 34 ALU), 375 registers (122 in the I/O blocks), 1 PLL; with all three part 2 parameters 794 LUT, 460 registers (all four: 793 LUT, 460); eduSOC (all four): 6467 LUT (5742 + 725 ALU), 3047 registers (150 in the I/O blocks) |
 | Apicula, timing; resources | met at seeds 1, 2 (the script's default), 3: Fmax 114.0, 115.3, 119.5 MHz; with open page and interleave 113.8 MHz; with all three part 2 parameters (eduSOC's setting) only seed 3 meets it (111.5 MHz; seeds 1, 2: 107.6, 104.4). 839 LUT4, 228 ALU, 263 DFF; IOLOGICI 33, IOLOGICO 56: all 117 SDRAM pin flops in the I/O blocks |
 
 **Status:** simulated; board test pending.
