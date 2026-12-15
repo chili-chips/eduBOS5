@@ -137,7 +137,7 @@ The labs, in order ([`1.labs`](1.labs)):
 <td width="25%">🟢 <b>11</b> <a href="1.labs/11.I2C_master/README.md">I2C_master</a><br><sub>open drain, ACKs: the monitor's EDID</sub></td>
 </tr>
 <tr>
-<td width="25%">⚪ <b>12</b> <a href="1.labs/12.SDRAM/README.md">SDRAM</a><br><sub>rows, banks, latency, refresh</sub></td>
+<td width="25%">🟢 <b>12</b> <a href="1.labs/12.SDRAM/README.md">SDRAM</a><br><sub>rows, banks, latency, refresh</sub></td>
 <td width="25%">⚪ <b>13</b> <a href="1.labs/13.solid-storage/README.md">solid-storage</a><br><sub><b>suite of 2 labs:</b> SPI flash, then microSD files</sub><table><tr><td><sub><a href="1.labs/13.solid-storage/README.md#1-the-on-board-spi-flash" title="The on-board SPI flash"><code>1</code></a></sub></td><td><sub><a href="1.labs/13.solid-storage/README.md#2-the-microsd-card" title="The microSD card"><code>2</code></a></sub></td></tr></table></td>
 <td width="25%">⚪ <b>14</b> <a href="1.labs/14.I2S_master/README.md">I2S_master</a><br><sub>I2S audio to the amplifier</sub></td>
 <td width="25%">⚪ <b>15</b> <a href="1.labs/15.soundbeeps/README.md">soundbeeps</a><br><sub>oscillators, envelopes: a first synth</sub></td>
@@ -460,7 +460,7 @@ Posts' sampler, looking back:
 [1] [Sipeed Tang Nano 20K wiki](https://wiki.sipeed.com/hardware/en/tang/tang-nano-20k/nano-20k.html): the eduSOC target board (GW2AR-18, 8 MB SDRAM in package, HDMI, 40-pin RGB LCD, microSD, WS2812, I2S amp, BL616 USB-UART/JTAG), with its schematic and pinout. Our board and pinout drawings take their pin data from Sipeed\
 [2] [TangNano-20K-example](https://github.com/sipeed/TangNano-20K-example), Sipeed: example designs for the board: LEDs, UART, HDMI, RGB LCD, WS2812, audio, NESTang, Linux on LiteX\
 [3] [The FPGA Chronicles: Exploring the Tang Nano 20K](https://hackaday.com/2026/09/28/the-fpga-chronicles-exploring-the-tang-nano-20k/), Hackaday: a friendly first look at the board and its FPGA, with a first design and its pin constraints\
-[4] [nand2mario's projects](https://nand2mario.github.io/projects): open-source retro cores for the Tang boards (NESTang, SNESTang, TangCore) and a simple SDRAM controller for the Tang Nano 20K\
+[4] [nand2mario's projects](https://nand2mario.github.io/projects): open-source retro cores for the Tang boards (NESTang, SNESTang, TangCore)\
 [5] [RISC-V ISA specifications](https://riscv.org/technical/specifications/): RV32I, M, Zicntr\
 [6] [riscv-formal](https://github.com/YosysHQ/riscv-formal), YosysHQ: the formal checks of RISC-V cores through RVFI\
 [7] [riscv-tests](https://github.com/riscv-software-src/riscv-tests): the ISA tests of CPU123 lab 10\
@@ -479,7 +479,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). For AI agents: [AGENTS.md](AGENTS.md).
 
 ## License
 
-BSD-3-Clause ([LICENSE](LICENSE), [LICENSES](LICENSES), [REUSE.toml](REUSE.toml); `reuse lint` passes). Third-party files keep their own license, named in their SPDX headers: wyvernSemi's VProc, rv32 ISS and memory model in [`5.sim/0.models/wyvernsemi`](5.sim/0.models/wyvernsemi) (GPL-3.0-or-later, Simon Southwell), fCAPZ in [`2.rtl/1.lib/fpgacapZero`](2.rtl/1.lib/fpgacapZero) (Apache-2.0, bard0 design and BrisbaneSilicon), the SDRAM controller [`sdram_ctrl.sv`](2.rtl/1.lib/sdram/sdram_ctrl.sv) (Apache-2.0, from nand2mario's sdram-tang-nano-20k), the u-vga16 font of the screen monitor ([`video_png_font.h`](5.sim/0.models/video_png_font.h), Dmitry Bolkhovityanov), riscv-tests in CPU123 lab 10 (BSD-3-Clause, the Regents of the University of California), Gowin-generated IP in the labs (Gowin Semiconductor), the tool logos (their owners).
+BSD-3-Clause ([LICENSE](LICENSE), [LICENSES](LICENSES), [REUSE.toml](REUSE.toml); `reuse lint` passes). Third-party files keep their own license, named in their SPDX headers: wyvernSemi's VProc, rv32 ISS and memory model in [`5.sim/0.models/wyvernsemi`](5.sim/0.models/wyvernsemi) (GPL-3.0-or-later, Simon Southwell), fCAPZ in [`2.rtl/1.lib/fpgacapZero`](2.rtl/1.lib/fpgacapZero) (Apache-2.0, bard0 design and BrisbaneSilicon), the u-vga16 font of the screen monitor ([`video_png_font.h`](5.sim/0.models/video_png_font.h), Dmitry Bolkhovityanov), riscv-tests in CPU123 lab 10 (BSD-3-Clause, the Regents of the University of California), Gowin-generated IP in the labs (Gowin Semiconductor), the tool logos (their owners).
 
 ---
 ## GenAI

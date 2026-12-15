@@ -22,7 +22,7 @@ The lint, format and LEQ scripts are in [`6.build/hw_build.lint`](../6.build/hw_
 | `uart` | 115200 8N1 console; the IMEM loader and a bus master for a PC ([`7.test`](../7.test/README.md)) |
 | `gpio` | LED0, LED1; buttons S1, S2, synchronized and debounced on their own tick |
 | `rtc` | seconds and nanoseconds |
-| `soc_sdram` | the 8 MB SDRAM in the package, 54 MHz |
+| `soc_sdram` | the 8 MB SDRAM in the package, 54 MHz: `sdram_ctrl`, one word an access, 74 ns ([lab 12](../1.labs/12.SDRAM/README.md)) |
 | `i2c_master` | I2C on the HDMI DDC lines (EDID), 100 or 400 kHz by parameter (`I2C_KHZ`), timing from the spec ([`i2c_pkg`](1.lib/i2c/i2c_pkg.sv)), clock stretching; [`i2c_engine`](1.lib/i2c/i2c_engine.sv) (START, a byte, ACK, STOP; also [lab 11](../1.labs/11.I2C_master/README.md)) behind the CSR |
 | `spi_master` | generic SPI master, a byte each way; CPOL, CPHA, LSB first by parameter. Two of them: the SPI flash (mode 0, MSPI pins as user I/O), the DS2 gamepad (mode 3, LSB first, pins 17-20) |
 | `sd_card` | microSD: SPI mode (`SD_BUS = 0`, default) or the native SD bus (`SD_BUS = 1`): CMD with CRC7, 1 or 4 data lines with CRC16, a 512-byte block buffer; read only |
