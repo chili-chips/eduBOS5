@@ -30,6 +30,7 @@ set_option -use_sspi_as_gpio      1
 # the first flops of the synchronizers, and the enables, into the I/O blocks
 set_option -ireg_in_iob           1
 set_option -oreg_in_iob           1
+set_option -ioreg_in_iob          1
 set_option -loading_rate          25.000 ;# MHz, bitstream load from the flash at power-up (default 2.5); above 30 MHz needs FASTRD_N low, the TangNano20K pulls it up
 
 run all

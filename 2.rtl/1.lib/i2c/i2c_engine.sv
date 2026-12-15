@@ -16,7 +16,10 @@
 //   and a pull-up resistor lifts it. Nobody drives a line high, so two
 //   devices never fight: the line is low when anyone pulls it (wired-AND).
 //   scl_o and sda_o are what we do to the lines: 0 pulls low, 1 lets go.
-//   Both are flops, straight to the pins' output enables.
+//   Both are flops that drive the pins' output enables and nothing else,
+//   so the tools can put them in the pins' I/O blocks (IOB flops). SCL's
+//   is a copy of the state machine's scl_q, a clock later: a flop that
+//   fed its own logic would have to stay outside the I/O block.
 //
 //   The rules on the wire:
 //     - SDA changes only while SCL is low; a device reads it while SCL is
@@ -42,7 +45,13 @@
 //   synchronizer): they change when they like, not on clk.
 //
 //   Without a START first, the other operations do nothing (done at once).
-//   One master on the bus: no arbitration.
+//
+//   Another master on the bus: a START waits for a free bus (S_WAIT): no
+//   START seen without its STOP, and both lines high for tBUF. That is the
+//   first step to many masters, not all of it: two masters that start at
+//   the same moment both go on, as there is no arbitration (a master that
+//   lets SDA go high, but reads it low, has lost the bus and must stop).
+//   The HDMI DDC lines have one master, us.
 //==========================================================================
 
 module i2c_engine
@@ -79,6 +88,7 @@ module i2c_engine
 
   typedef enum logic [2:0] {
     S_IDLE,   // wait for go; SCL stays as the last op left it: low while the bus is ours
+    S_WAIT,   // a START: wait for a free bus (another master may hold it)
     S_LOW,    // SCL low: SDA takes the next bit at HOLD; at LOW, let SCL go
     S_RISE,   // SCL let go: wait until the line is high (a device may hold it low)
     S_HIGH,   // SCL high: SDA steady, read in the middle
@@ -91,21 +101,30 @@ module i2c_engine
   logic    [CNT_W-1:0] cnt;  // clocks in this state
   logic    [      3:0] bits;  // bits of op still to go
   logic    [      8:0] sh;  // out at the top (sh[8]: what SDA gets), the line in at the bottom
-  logic                scl_o;  // 0: pull SCL low, 1: let it go
+  logic                scl_q;  // the state machine's SCL: 0 pull low, 1 let go
+  logic                scl_o;  // scl_q a clock later, at the pin
   logic                sda_o;  // 0: pull SDA low, 1: let it go
+  logic                ours;  // the bus is ours: from our START to our STOP
+
+  // the bus is free: no START without its STOP, both lines high for tBUF
+  localparam int BUF   = LOW;              // tBUF: i2c_pkg
+  localparam int BUF_W = $clog2(BUF + 1);
+  logic [BUF_W-1:0] free_cnt;
+  logic             bus_free;
 
   // the lines, through two flops each
-  logic                scl_pad;
-  logic                sda_pad;
-  logic    [      1:0] scl_sync;
-  logic    [      1:0] sda_sync;
-  logic                scl_line;  // SCL, synchronized
-  logic                sda_line;  // SDA, synchronized
-  logic                sda_was;  // sda_line a clock ago
+  logic             scl_pad;
+  logic             sda_pad;
+  logic [      1:0] scl_sync;
+  logic [      1:0] sda_sync;
+  logic             scl_line;  // SCL, synchronized
+  logic             sda_line;  // SDA, synchronized
+  logic             sda_was;  // sda_line a clock ago
 
   assign scl_line = scl_sync[1];
   assign sda_line = sda_sync[1];
   assign busy     = (state != S_IDLE);
+  assign bus_free = (free_cnt == BUF_W'(BUF));
 
   //--------------------------------------
   // The pins: an output enable each, and the line back in. The output
@@ -124,6 +143,15 @@ module i2c_engine
       .hiz (sda_o),
       .pad (sda)
   );
+
+  always_ff @(negedge arst_n or posedge clk) begin : _pin
+    if (arst_n == 1'b0) begin
+      scl_o <= 1'b1;
+    end
+    else begin
+      scl_o <= scl_q;
+    end
+  end : _pin
 
   always_ff @(negedge arst_n or posedge clk) begin : _sync
     if (arst_n == 1'b0) begin
@@ -155,6 +183,18 @@ module i2c_engine
     end
   end : _bus_watch
 
+  always_ff @(negedge arst_n or posedge clk) begin : _bus_free
+    if (arst_n == 1'b0) begin
+      free_cnt <= '0;  // out of reset: the bus may be busy
+    end
+    else if ((bus_active == 1'b1) || (scl_line == 1'b0) || (sda_line == 1'b0)) begin
+      free_cnt <= '0;
+    end
+    else if (bus_free == 1'b0) begin
+      free_cnt <= free_cnt + 1'b1;
+    end
+  end : _bus_free
+
   //--------------------------------------
   // The state machine: one op, bit by bit
   //--------------------------------------
@@ -165,8 +205,9 @@ module i2c_engine
       cnt     <= '0;
       bits    <= '0;
       sh      <= '1;
-      scl_o   <= 1'b1;
+      scl_q   <= 1'b1;
       sda_o   <= 1'b1;
+      ours    <= 1'b0;
       done    <= 1'b0;
       rx_data <= '0;
       acked   <= 1'b0;
@@ -195,8 +236,12 @@ module i2c_engine
               I2C_STOP:  sh <= '0;  // in the low phase, pull SDA low: it must rise
               default:   sh <= '1;
             endcase
-            // the bus must be ours for anything but a START
-            if ((op == I2C_START) || (scl_o == 1'b0)) begin
+            // a START on a bus not ours: wait until it is free; a repeated
+            // START, and anything else, needs the bus ours
+            if ((op == I2C_START) && (ours == 1'b0)) begin
+              state <= S_WAIT;
+            end
+            else if (ours == 1'b1) begin
               state <= S_LOW;
             end
             else begin
@@ -206,12 +251,19 @@ module i2c_engine
           end
         end
 
+        S_WAIT: begin
+          cnt <= '0;
+          if (bus_free == 1'b1) begin
+            state <= S_LOW;
+          end
+        end
+
         S_LOW: begin
           if (cnt == CNT_W'(HOLD)) begin
             sda_o <= sh[8];  // SCL is low: SDA may change
           end
           if (cnt == CNT_W'(LOW - 1)) begin
-            scl_o <= 1'b1;
+            scl_q <= 1'b1;
             state <= S_RISE;
           end
         end
@@ -236,10 +288,11 @@ module i2c_engine
               end
               I2C_STOP: begin
                 sda_o <= 1'b1;  // SDA rises while SCL is high: STOP
+                ours  <= 1'b0;
                 state <= S_FREE;
               end
               default: begin  // the end of a bit
-                scl_o <= 1'b0;
+                scl_q <= 1'b0;
                 bits  <= bits - 1'b1;
                 if (bits == 4'd1) begin
                   state <= S_IDLE;
@@ -261,7 +314,8 @@ module i2c_engine
 
         S_START: begin
           if (cnt == CNT_W'(HIGH - 1)) begin
-            scl_o <= 1'b0;  // the bus is ours
+            scl_q <= 1'b0;  // the bus is ours
+            ours  <= 1'b1;
             state <= S_IDLE;
             done  <= 1'b1;
           end

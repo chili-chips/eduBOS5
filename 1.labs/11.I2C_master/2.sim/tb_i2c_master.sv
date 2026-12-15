@@ -34,6 +34,9 @@
 //      to the same address with no new START
 //   5. clock stretching: the slave holds SCL low after every ACK bit for 3
 //      x tLOW; the same reads must come back, with the same timing
+//   6. another master: it holds the bus (a START, SCL low, a STOP) while
+//      ours is told to write; ours must not touch a line until tBUF after
+//      the other's STOP
 //
 // TRACE=1 (the 100 kHz copy): edid_read.csv, the bus while the master
 // reads 2 bytes from offset 0 (test 0); stretch.csv, test 5's first byte.
@@ -338,6 +341,22 @@ module i2c_master_check
   pullup (scl);
   pullup (sda);
 
+  // another master (test 6): pulls the lines low or lets them go
+  localparam realtime T_BUF = (KHZ == 400) ? 1.3us : 4.7us;  // the spec's
+  logic other_scl = 1'b1;
+  logic other_sda = 1'b1;
+  bit   other_on = 1'b0;  // from its START to tBUF after its STOP
+  int   n_clash = 0;  // ours pulled a line low meanwhile
+
+  assign scl = other_scl ? 1'bz : 1'b0;
+  assign sda = other_sda ? 1'bz : 1'b0;
+
+  always @(dut.u_engine.scl_o or dut.u_engine.sda_o or other_on) begin
+    if (other_on && ((dut.u_engine.scl_o == 1'b0) || (dut.u_engine.sda_o == 1'b0))) begin
+      n_clash++;
+    end
+  end
+
   csr__out_t     from_csr;
   csr__i2c__in_t to_csr;
   logic          en = 1'b0;
@@ -624,6 +643,27 @@ module i2c_master_check
     bus_was("test 5", {"S a0 A 50 A Sr a1 A 77 A ", hex(m[8'h51]), " N P"});
     check(u_slave.n_stretch == 5, $sformatf("test 5: %0d stretches", u_slave.n_stretch));
     u_slave.stretch_ns = 0;
+
+    // 6. another master holds the bus: our write waits for it
+    other_on  = 1'b1;
+    other_sda = 1'b0;  // its START
+    #(T_LOW);
+    other_scl = 1'b0;
+    fork
+      i2c_write(7'h50, '{8'h60}, 1'b1, nacked);
+      begin
+        #(4 * T_LOW);  // it holds the bus
+        other_scl = 1'b1;
+        #(T_LOW);
+        other_sda = 1'b1;  // its STOP
+        #(T_BUF);
+        other_on = 1'b0;
+      end
+    join
+    check(!nacked, "test 6: missed_ack");
+    check(n_clash == 0, $sformatf("test 6: ours pulled a line low %0d times on a busy bus",
+                                  n_clash));
+    bus_was("test 6", "S P S a0 A 60 A P");
 
     // the end: the bus free, both lines high, no timing error
     repeat (100) @(negedge clk);

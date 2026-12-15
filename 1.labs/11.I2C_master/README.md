@@ -53,6 +53,19 @@ Each pin of the bus is a switch to ground. Any closed switch makes the line 0; o
 | SDA rises, SCL high | **STOP**: the bus is free |
 | SCL stays low after the master let go | **clock stretching**: a device needs time |
 
+### Many masters
+
+I2C lets more than one master share the bus: a CPU and a debugger, or two chips on one sensor. Two steps make that safe:
+
+| Step | What a master does | In `i2c_engine` |
+|---|---|---|
+| 1️⃣ **Wait for a free bus** | it sees another's START: no START of its own until that one's STOP, plus the bus free time (tBUF) | ✅ `S_WAIT`, tested |
+| 2️⃣ **Arbitration** | two START at the same moment: each reads SDA back while it sends. Let go a 1 but read a 0? Another master sent a 0: stop and try later | ❌ not here: [Try it yourself](#try-it-yourself) |
+
+> 💡 **Who wins?** The one sending the 0, as the wired-AND keeps the line low. Nothing is lost: the winner's bits stayed on the wire as if it were alone.
+
+The HDMI DDC lines have one master, us; step 1 costs about 20 lines of RTL and makes the engine polite on a shared bus.
+
 ### Read the EDID
 
 <div align="center">
@@ -94,7 +107,7 @@ At 100 kHz that is 131 bytes, about 12 ms. Printing the line takes 4 ms more.
 | [`uart_tx`](../07.UART/1.gowin/src/uart_tx.sv) | lab 7's transmitter, 115200 baud 8N1 |
 | [`lab_11`](1.gowin/src/lab_11.sv), [`lab_11_pkg`](1.gowin/src/lab_11_pkg.sv) | the chip: PLL, S1, the LEDs; the EDID's layout |
 
-One clock runs it all, 108 MHz. SCL is a flop's output, not a clock: the engine counts 540 clocks low and 540 high for 100 kHz. Each input passes two flops first (a synchronizer): SCL and SDA come from outside, with no clock of ours.
+One clock runs it all, 108 MHz. SCL is a flop's output, not a clock: the engine counts 540 clocks low and 540 high for 100 kHz. The flops that drive the two enables sit in the pins' I/O blocks. Each input passes two flops first (a synchronizer): SCL and SDA come from outside, with no clock of ours.
 
 | On the board | What it does |
 |---|---|
@@ -147,7 +160,7 @@ python3 0.doc/draw-lab11.py           # the drawings of 0.doc, from the TRACE=1 
 
 | Bench | What it checks |
 |---|---|
-| [`tb_i2c_master`](2.sim/tb_i2c_master.sv) | eduSOC's `i2c_master` against a device that checks the I2C spec at 100 and 400 kHz: SCL low and high, setup and hold of START, STOP and data, the bus free time, START and STOP only between bytes. Write, read, repeated START, NACK at a wrong address, clock stretching |
+| [`tb_i2c_master`](2.sim/tb_i2c_master.sv) | eduSOC's `i2c_master` against a device that checks the I2C spec at 100 and 400 kHz: SCL low and high, setup and hold of START, STOP and data, the bus free time, START and STOP only between bytes. Write, read, repeated START, NACK at a wrong address, clock stretching; another master holding the bus: ours waits for its STOP plus tBUF |
 | [`tb_lab_11`](2.sim/tb_lab_11.sv) | the chip against eduSOC's EDID model ([`edid_model.sv`](../../5.sim/0.models/edid_model.sv)): the OK line at power-up; a byte changed, S1: BAD; no monitor, S1: "no ACK"; the LEDs; 128 bytes a read; no timing error in the model |
 
 Board (Gowin EDA 1.9.12, on a Windows path), or open tools only (Apicula):
@@ -167,13 +180,14 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.37.0, Gowin EDA 1.9.12.04, OSS CA
 | Check | Result |
 |---|---|
 | Verilator lint of `lab_11` | clean |
-| `tb_i2c_master`, Verilator and JanusHDL `--strict --xprop merge`: write, read, repeated START, NACK, stretching, at 100 and 400 kHz | ✅ |
+| `tb_i2c_master`, Verilator and JanusHDL `--strict --xprop merge`: write, read, repeated START, NACK, stretching, another master, at 100 and 400 kHz | ✅ |
 | `tb_i2c_master` with a planted bug (the engine does not wait for SCL high) | ❌ both speeds fail: SCL high too short, data late, a STOP inside a byte, wrong data |
+| `tb_i2c_master` with a planted bug (a START does not wait for a free bus) | ❌ both speeds fail: ours pulls a line low on a busy bus; tBUF 0.03 µs |
 | `tb_lab_11`, Verilator (3.5 s) and JanusHDL (85 s): 35 ms of the chip, 3 lines | ✅ |
 | eduSOC `edid` program (`5.sim/2.soc-rtl`), Verilator, 100 and 400 kHz | ✅ 0 timing errors |
 | eduBOS5 `run-lint.sh`, all phases incl. CDC (`checkrtl`); `run-format.sh`; LintCrux; `reuse lint` | 0 findings; clean; clean; compliant |
-| Gowin, timing | met: 108 MHz, Fmax 158.8 MHz |
-| Gowin, resources | 522 LUT (513 + 9 ALU), 224 registers (8 in the I/O blocks), 1 PLL |
+| Gowin, timing | met: 108 MHz, Fmax 155.4 MHz |
+| Gowin, resources | 543 LUT (534 + 9 ALU), 238 registers (9 in the I/O blocks: the SCL and SDA enables, the LEDs, the UART), 1 PLL |
 | Apicula, timing; resources | met: Fmax 119.5 MHz; 768 LUT4, 128 ALU, 312 DFF |
 
 **Status:** simulated; board test pending.
@@ -184,7 +198,8 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.37.0, Gowin EDA 1.9.12.04, OSS CA
 2. Scan the bus: try every address and list the ones that answer with an ACK.
 3. Set `I2C_KHZ` to 400. Does the bench still pass? How long does the read take now?
 4. Light LED2 while a device stretches SCL. How often does your monitor do it?
-5. **Bold:** pick the best video mode your monitor supports, and compare it with the modes of [02.HDMI123](../02.HDMI123/LAB_1---VideoModes/README.md).
+5. **Bold:** add arbitration ([step 2](#many-masters)): while ours lets SDA go high, read it back; low means another master won, so let both lines go, report "lost" and try again after its STOP. Test it in `tb_i2c_master` with a second master that sends `0x48` while ours sends `0x50`.
+6. **Bold:** pick the best video mode your monitor supports, and compare it with the modes of [02.HDMI123](../02.HDMI123/LAB_1---VideoModes/README.md).
 
 ## Go further
 
