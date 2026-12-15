@@ -6,13 +6,17 @@ Your RTC counts seconds in binary. Nobody reads binary on a wall. Let's turn 452
 
 **What you'll build:** a big clock on the HDMI screen: HH:MM:SS in seven-segment digits, made of [mega-characters](../03.fake-frame-buffer/README.md). The time comes from the [RTC](../01.poor-student-RTC/README.md). S1 adds an hour, S2 a minute. Still no CPU: two hardware state machines do it all.
 
+Two parts. **Part 1** builds the clock and finds its slowest path in the timing reports. **Part 2** cuts that path with a pipeline stage, then fixes everything the extra clock shifted: the main lesson of timing closure.
+
 <div align="center">
   <img alt="The bench's picture of the screen: 12:34:56 in large orange seven-segment digits on black; the segments that are off show in a very dim brown" width="80%" src="0.doc/sim-frame.png">
 </div>
 
-**Where it lives:** a digital watch, a microwave and a car dashboard all turn a binary count into decimal digits. Seven-segment digits sit on alarm clocks, fuel pumps and lift panels. And game consoles change the score between two frames, so you never see half a number.
+**Where it lives:** a digital watch, a microwave and a car dashboard all turn a binary count into decimal digits. Seven-segment digits sit on alarm clocks, fuel pumps and lift panels. And game consoles change the score between two frames, so you never see half a number. Every chip that ships has closed timing: its slowest path fits its clock.
 
-## How it works
+## Part 1: the clock, and its slowest path
+
+### How it works
 
 <div align="center">
   <img alt="Block diagram. System clock side, 108 MHz: fpga_pll, two button_press blocks, rtc, clock_reader, sec_to_hms. Pixel clock side, 60.48 MHz: hdmi_backend, pieces ROM, clock_painter, fake_frame_buffer. hms_sync sits on the border and carries the time across" width="100%" src="0.doc/wall-clock-blocks.png">
@@ -36,7 +40,7 @@ The shared blocks are used, not copied: the HDMI core of [02.HDMI123](../02.HDMI
   <img alt="The two FSMs. clock_reader: S_LOAD, S_WAIT, S_READ, S_READ_SEC, S_CHECK, then S_SET on a press, or S_CONV and S_SEND on a new second, back to S_WAIT. clock_painter: S_CHARS_W, S_CHARS, S_CLEAR_W, S_CLEAR, then S_IDLE and S_DRAW in a loop" width="100%" src="0.doc/wall-clock-fsms.png">
 </div>
 
-**The reader** wakes every millisecond. It reads `nsec` first. That read makes the RTC copy its seconds in the same clock, so the seconds it reads next belong to the same moment. Read the seconds first, and they could change between the two reads: a torn time. [Lab 1](../01.poor-student-RTC/README.md) shows why.
+**The reader** wakes every millisecond (part 2 adds a state, `S_CALC`, before `S_CHECK`). It reads `nsec` first. That read makes the RTC copy its seconds in the same clock, so the seconds it reads next belong to the same moment. Read the seconds first, and they could change between the two reads: a torn time. [Lab 1](../01.poor-student-RTC/README.md) shows why.
 
 If the second is new, the reader starts the conversion and hands the digits on. A press waits for the next read. Then the reader loads the RTC with the time plus 3600 or 60 seconds, and the `nsec` it just read. All in one go, so the clock loses only the 4 clocks (37 ns) from the read to the load.
 
@@ -103,33 +107,133 @@ While the screen shows the picture, the frame buffer reads its RAMs. A write the
 
 The time is made at 108 MHz and drawn at 60.48 MHz: two clocks with no fixed relation. 24 bits can't just cross, since each bit could land in a different clock. So only one bit crosses, through two flops: a flip that says "new digits". The digits sit still in `hold_a` meanwhile, and the other side takes them only after it sees the flip. The flip comes back, too: until it does, the reader waits (`busy`).
 
+### Find the critical path
+
+At 108 MHz a signal has 9.26 ns to get from one flop, through gates and wires, to the next. The slowest such path sets the clock: the **critical path**. Both tool flows report it.
+
+**Gowin EDA:** `gw_sh run-gowin.tcl`, then open `1.gowin/impl/pnr/lab_4.tr`.
+
+| Look for | Part 1 shows |
+|---|---|
+| Max Frequency Summary | `clk_108`: Fmax 108.674 MHz against 108: met, 0.6 % to spare |
+| Setup Paths Table | the worst paths, the least slack first. 1st: the RTC's seconds + 1 (`u_rtc/sec_inc_2` to `sec_inc_63`), slack 0.057 ns. 5th: the reader's `S_CHECK` (`u_reader/sec_q_9` to `conv_start`), 0.201 ns |
+| A path's report | **From**, **To**: the two flops. A line a step: `tC2Q` the flop, `tINS` a cell, `tNET` a wire. Path Statistics: logic and routing |
+
+The lab's SDC also asks for the reader's own 10 worst paths (`report_timing -mod_ins {u_reader}`, in [`timing.sdc`](1.gowin/constraints/timing.sdc)). The reader's worst, read off the report:
+
+| | |
+|---|---|
+| From, to | `sec_q` bit 9, `conv_start` |
+| On the way | the 64-bit compare `sec_q != shown` (a chain of 55 carry cells), the choice (a press? a new second?), the enable of `shown` (66 loads) |
+| Logic, routing | 3.19 ns, 5.60 ns: on an FPGA the wires cost more than the gates |
+| Slack | + 0.20 ns: met, by 2 % |
+
+**nextpnr (Apicula):** `bash 3.apicula/run-apicula.sh`, then `3.apicula/build/nextpnr.log`, below "Routing complete":
+
+- `Max frequency for clock 'clk'`: 71 to 82 MHz by seed, FAIL at 108.
+- `Critical path report for clock 'clk'`: a line a step (clk-to-q, logic, routing, setup), each with its source line, "Defined in".
+
+Trust the "Defined in" lines, not the names: Yosys names a net after whatever it met first (`u_s2.btn_DFFC_D_Q_...` looks like the S2 button, and is not). This path is the RTC's nanosecond step, [`rtc.sv`](../../2.rtl/1.lib/rtc.sv) lines 52 to 55: `frac` + 28, its carry, then `nsec` + 9 + that carry, two adders in series. It starts at the reset flop (`fpga_pll.sv`) and goes through an RTC flop's asynchronous clear to its output. That step happens only as reset starts. Gowin EDA checks it apart (recovery, removal); nextpnr times it as data: about 3.4 ns of the 12.3 ns. Tie the reset to 1 (an experiment), and nextpnr's worst is 9.1 to 10.1 ns: the RTC's `nsec` or `sec_to_hms`'s subtractor.
+
+💡 Neither flow puts the reader first. In Gowin EDA it is the 5th path, 0.2 ns from failing: the slowest path of this lab's own logic. Part 2 cuts it.
+
+## Part 2: a pipeline stage, and what it shifts
+
+`S_CHECK` does a lot in one clock: two 64-bit adds, a 64-bit compare, a three-way choice, the next state. Split it: compute in one clock, into flops, and choose in the next. That is a **pipeline stage**.
+
+```systemverilog
+S_CALC:  sum_hour <= sec_q + 3600;   sum_min <= sec_q + 60;   // flops
+         is_new   <= ~shown_ok | (sec_q != shown);
+S_CHECK: if (hour_pend) set_sec <= sum_hour; ...              // only choose
+```
+
+`PIPE_CHECK = 1` on [`clock_reader`](1.gowin/src/clock_reader.sv) (and `top`) turns it on; 0 is part 1, unchanged. Both parts build from the same sources.
+
+### Everything the extra clock moved
+
+The stage shortens the path. But whatever was timed to that clock now comes one clock later. Find each one, account for it, fix it.
+
+<div align="center">
+  <img alt="Two rows of clock slots. Part 1: S_READ, S_READ_SEC, S_CHECK (add, compare, choose; red), S_SET: a press costs 4 clocks, 37 ns. Part 2: S_READ, S_READ_SEC (nsec + 9), S_CALC (add, compare), S_CHECK (choose), S_SET: 5 clocks, less the 9 ns added, still 37 ns. Below, four notes: a new state; the load a clock later; the press flags read and cleared in one clock; nothing to fix for conv_start, shown and the poll" width="100%" src="0.doc/lab4-shift.png">
+</div>
+
+| What | Part 1 | Part 2 | Fix |
+|---|---|---|---|
+| The states | `S_READ_SEC`, `S_CHECK` | `S_CALC` between them | a new state; 9 states need 4 bits |
+| The load's `nsec` | the read's: a press costs 4 clocks | the load comes 5 clocks after the read | `nsec` + 9 ns, one RTC clock; past 1 s, wrap it and add 3601 or 61 s. A press costs 4 clocks again |
+| The press flags | read and cleared in `S_CHECK` | the same | none, as long as the read and the clear stay in one clock |
+| The compare `sec_q != shown` | in `S_CHECK` | in `S_CALC` | none: `shown` changes only in `S_CHECK` |
+| `conv_start`, `conv_sec` | `S_CHECK`, `sec_q` | one clock later | none: `sec_q` holds until the next read |
+| The poll | every 1 ms | the loop is a clock longer | none: the tick runs on its own, the loop takes under 1,000 of its 108,000 clocks |
+
+### The bench catches each shift
+
+[`tb_clock.sv`](2.sim/tb_clock.sv) now:
+
+- presses at exact clocks after a read: S1 in the 3rd clock (part 2: `S_CALC`, the new one), S2 in the 4th (`S_CHECK`);
+- checks every load: the RTC moves by + 1 hour or + 1 minute, less the 4 clocks of the press (36 to 40 ns);
+- counts the loads: one a press, no more.
+
+Two bugs of part 2 are planted in the reader (`SHIFT_BUG`), to show they are caught:
+
+| `SHIFT_BUG` | The bug | The bench |
+|---|---|---|
+| 1 | the load's `nsec` not corrected | ❌, as it must: "a press lost 46 ns, want 36 to 40" |
+| 2 | the flags read in `S_CALC`, still cleared in `S_CHECK` | ❌, as it must: the S1 press lands in `S_CALC`'s clock and is lost, "+ 1 hour never shown" |
+
+### Did it help? The critical path moves
+
+<div align="center">
+  <img alt="Bars against a red line at 9.26 ns, Gowin EDA. Part 1: clock_reader S_CHECK, 9.02 ns, slack 0.20; rtc seconds + 1, 9.17 ns, slack 0.06. Part 2: clock_reader S_READ_SEC, the nsec fix, 6.95 ns, slack 2.28; rtc seconds + 1, 9.06 ns, slack 0.17, now the worst. Each bar split into logic and routing" width="100%" src="0.doc/lab4-critical-path.png">
+</div>
+
+| | Part 1 | Part 2 |
+|---|---|---|
+| Gowin EDA: Fmax | 108.7 MHz ✅ | 110.0 MHz ✅ |
+| its worst path | RTC seconds + 1, slack + 0.06 ns | RTC seconds + 1, slack + 0.17 ns |
+| the reader's worst | `S_CHECK`, 9.02 ns, + 0.20 ns | `nsec` + 9 (the fix), 6.95 ns, + 2.28 ns |
+| LUT+ALU, registers | 1431, 929 | 1600, 1091 |
+| Apicula (nextpnr): Fmax, seeds 1 to 4 | 71 to 82 MHz ❌ | 79 to 82 MHz ❌ |
+| its worst path | reset, then the RTC's `nsec` | the same |
+| LUT4, ALU, DFF | 1774, 816, 936 | 1895, 906, 1098 |
+
+- The reader's slowest path is now the fix itself, `nsec` + 9 and its wrap: 2.3 ns to spare.
+- The design's slowest stays the RTC's seconds counter. The stage buys the reader margin, not the chip MHz: 108.7 to 110.0 is the RTC's path placed 0.1 ns shorter.
+- nextpnr: no change. Its worst path is in the RTC, which the stage does not touch.
+- The price: 162 flops, 169 LUTs and ALUs, and a clock of latency.
+
+💡 Measure first: a stage helps only the path it cuts. The next one here is the RTC's, a lab 1 block that eduSOC shares: not in this lab.
+
 ## The real-life concept
 
 - **An FSM drives a datapath.** The reader and the painter do what a small CPU would do in software, as fixed hardware.
 - **Binary to decimal** costs real logic. Pick the method by what you have spare: here, time, so one subtractor.
 - **Update in the blanking**, or keep two buffers: the two classic answers to tearing.
 - **A clock domain crossing** by handshake: the bus is held still, and one control bit crosses through synchronizers.
+- **Timing closure:** the slowest path sets the clock. Find it in the report, cut it with a register, then fix all that the extra clock shifted. A CPU pipeline is this, many times over.
 
 ## Run it
 
 Simulation (WSL or Linux; [JanusHDL](https://que.no/janushdl/), and [Verilator](https://verilator.org) 5 for the lint and the backup):
 
 ```sh
-bash 2.sim/run-sim.sh            # lint, HDMI pin bench, two clock benches; output in 2.sim/output
+bash 2.sim/run-sim.sh            # lint, HDMI pin bench, the clock bench of both parts; output in 2.sim/output
+PARTS=2 bash 2.sim/run-sim.sh    # part 2 only (PARTS=1: part 1)
+BUGS=1 bash 2.sim/run-sim.sh     # also the two planted bugs of part 2: each must FAIL
 SIMS=verilator bash 2.sim/run-sim.sh # the backup: the same in Verilator
 WAVES=1 bash 2.sim/run-sim.sh    # also tb_clock.fst and 2.sim/tb_clock.wavecrux, for WaveCrux
 PICS=1 bash 2.sim/run-sim.sh     # also draw the pictures of 0.doc (Python 3, matplotlib)
 SEED=7 bash 2.sim/run-sim.sh     # other random register start values and clock phases
 ```
 
-The clock bench, [`tb_clock.sv`](2.sim/tb_clock.sv), runs the whole design except the PLLs and the HDMI pins, at the real clock rates. It **reads the time off the screen**: three points of each segment, decoded into digits, compared with the RTC. It runs twice:
+The clock bench, [`tb_clock.sv`](2.sim/tb_clock.sv), runs the whole design except the PLLs and the HDMI pins, at the real clock rates. It **reads the time off the screen**: three points of each segment, decoded into digits, compared with the RTC. It runs twice, for each part:
 
 | Run | Starts at | Must show, in order |
 |---|---|---|
 | noon | 45295 s + 0.9 s | 12:34:55, 12:34:56; S1: 13:34:56; S2: 13:35:56 |
 | midnight | 4320086399 s + 0.9 s (day 50000, past 2^32) | 23:59:59, 00:00:00; S1: 01:00:00; S2: 01:01:00 |
 
-It also checks that every pixel outside the clock is black, every write lands in the blanking, each pass fits in one blanking, and the screen is never more than 19 ms behind the RTC.
+It also checks that every pixel outside the clock is black, every write lands in the blanking, each pass fits in one blanking, the screen is never more than 19 ms behind the RTC, and each press costs the clock 4 clocks.
 
 **Waves.** `2.sim/tb_clock.wavecrux` opens in [WaveCrux](https://wavecrux.app) (File > Open) on the new second of the noon run, 12:34:56. The reader (`u_reader.state`) holds the new `sec_q`, 45296. `conv_start` starts sec_to_hms: in about 3.6 µs `u_conv.hms` fills with the digits 12 34 56 (read it in hex). `send` flips `req_a`; on the pixel clock `req_b` passes its flops, `new_b` pulses and `hms_b` takes the digits.
 
@@ -141,26 +245,31 @@ Board (Gowin EDA 1.9.12, on a Windows path):
 
 ```sh
 cd 1.gowin
-gw_sh run-gowin.tcl                                 # -> impl/pnr/lab_4.fs; fails if timing is missed
+gw_sh run-gowin.tcl                                 # part 1 -> impl/pnr/lab_4.fs; fails if timing is missed
+gw_sh run-gowin.tcl 2                               # part 2 -> impl/lab_4_part2/impl/pnr/lab_4_part2.fs
 openFPGALoader -b tangnano20k impl/pnr/lab_4.fs     # or the Gowin Programmer
 ```
 
+Gowin EDA cannot set a parameter of the top, so for part 2 the script builds a copy of `top.sv` with `PIPE_CHECK = 1`. Open tools: `bash 3.apicula/run-apicula.sh` (part 1) or `bash 3.apicula/run-apicula.sh 2` (part 2, in `3.apicula/build/part2`).
+
 ## Results
 
-WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.36.0, Gowin EDA 1.9.12.04, 2026-12-11:
+WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.37.0, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-09, 2026-12-14:
 
-| Check | Result |
-|---|---|
-| Verilator lint; HDMI pin bench (timing at the pins) | ✅ |
-| `tb_clock` noon, Verilator: 14 frames, 4 times shown, every pixel checked | ✅ |
-| `tb_clock` midnight, Verilator: the day rolls over, seconds past 2^32 | ✅ |
-| `tb_clock` midnight, JanusHDL `--xprop merge` | ✅ |
-| Writes outside the blanking; screen behind the RTC | 0; under the bench limit of 19 ms |
-| eduBOS5 `run-lint.sh`, all phases incl. CDC (`checkrtl`); `run-format.sh --check`; LintCrux | 0 findings; clean; clean |
-| Gowin, 1280 x 720 RB2 | timing met: system clock 108 MHz, Fmax 108.7 MHz; pixel clock 60.48 MHz, Fmax 94.3 MHz |
-| Gowin resources | 1431 LUT+ALU (7%), 929 registers, 14 BSRAM (13 frame buffer, 1 pieces ROM), 2 PLLs |
+| Check | Part 1 | Part 2 |
+|---|---|---|
+| Verilator lint; HDMI pin bench (timing at the pins) | ✅ | ✅ |
+| `tb_clock` noon and midnight, JanusHDL `--xprop merge` and Verilator: 4 times shown, every pixel checked, the day rolls over past 2^32 s | ✅ | ✅ |
+| A press costs the clock | 37, 38 ns ✅ | 37, 38 ns ✅ |
+| `SHIFT_BUG` 1, 2 | | ❌ ❌, as they must |
+| Writes outside the blanking; screen behind the RTC | 0; under 19 ms | 0; under 19 ms |
+| eduBOS5 `run-lint.sh`, all phases incl. CDC (`checkrtl`); `run-format.sh --check`; LintCrux | 0 findings; clean; clean | 0 findings |
+| Gowin, 1280 x 720 RB2: system clock 108 MHz | Fmax 108.7 MHz ✅ | Fmax 110.0 MHz ✅ |
+| Gowin: pixel clock 60.48 MHz | Fmax 94.3 MHz ✅ | Fmax 91.2 MHz ✅ |
+| Gowin resources | 1431 LUT+ALU (7%), 929 registers | 1600 LUT+ALU (8%), 1091 registers |
+| Apicula, seeds 1 to 4: system clock | 71 to 82 MHz ❌ | 79 to 82 MHz ❌ |
 
-The slowest path at 108 MHz is the shared RTC's own 64-bit seconds counter: little room left, but met.
+Both: 14 BSRAM (13 frame buffer, 1 pieces ROM), 2 PLLs. The slowest path at 108 MHz is the shared RTC's 64-bit seconds counter in Gowin EDA, its nanosecond step in nextpnr (Part 1, [Find the critical path](#find-the-critical-path)).
 
 **Status:** simulated; board test pending.
 
@@ -171,6 +280,9 @@ The slowest path at 108 MHz is the shared RTC's own 64-bit seconds counter: litt
 3. Change the colours in `clock_pkg.sv`, or the bar thickness in `make-pieces.py`, and look at `frame.ppm`.
 4. Count down: a kitchen timer from 10:00 to 00:00, set with the buttons.
 5. **Bold:** replace the divisions by 10 with double dabble: shift the binary number left, and before each shift add 3 to any BCD digit of 5 or more. How many clocks and LUTs, compared to now?
+6. **Timing:** plant your own shift bug: clear the press flags in `S_CALC`. Does the bench catch it? Which check, and why?
+7. **Timing:** a stage with no extra clock. Add 3600 and 60 in `S_READ_SEC`, straight to the RTC's latched seconds (`from_rtc`), next to `sec_q`. No new state: what is left to shift? Where does the path start now, and what is its slack?
+8. **Timing, bold:** cut the RTC's nanosecond step, nextpnr's worst: keep `frac_carry` of the next clock in a flop, so `nsec` + 9 + carry is one adder. What does the flop shift, and what does [lab 1](../01.poor-student-RTC/README.md)'s bench say?
 
 ## Go further
 
@@ -178,6 +290,8 @@ The slowest path at 108 MHz is the shared RTC's own 64-bit seconds counter: litt
 - [Seven-segment display](https://en.wikipedia.org/wiki/Seven-segment_display): where the digit shape comes from.
 - [Screen tearing](https://en.wikipedia.org/wiki/Screen_tearing): what you see when a picture changes mid-frame.
 - [Clock domain crossing](https://en.wikipedia.org/wiki/Clock_domain_crossing): metastability, synchronizers, handshakes.
+- [Static timing analysis](https://en.wikipedia.org/wiki/Static_timing_analysis): how the tools find the slowest path, without a simulation.
+- [Retiming](https://en.wikipedia.org/wiki/Retiming): moving registers across logic, the stage of exercise 7 done by a tool.
 
 ## Later
 

@@ -10,7 +10,7 @@ Bitstreams with open-source tools only: [Yosys](https://github.com/YosysHQ/yosys
 bash run-apicula.sh <project.gprj> <top> [out_dir]
 ```
 
-It reads the sources and pins from a Gowin project, so both flows build the same files, and fails if a clock misses its frequency. Each lab that builds has a `3.apicula/run-apicula.sh` that calls it; the bitstream lands in `3.apicula/build/`.
+It reads the sources and pins from a Gowin project, so both flows build the same files, and fails if a clock misses its frequency. `INC`, `DEFS` and `PARAMS` add include directories, defines and top parameters (`PARAMS="PIPE_CHECK=1"`: the wall clock's part 2). Each lab that builds has a `3.apicula/run-apicula.sh` that calls it; the bitstream lands in `3.apicula/build/`.
 
 | How it gets around a tool gap | Why |
 |---|---|
@@ -27,17 +27,19 @@ Two more things it does:
 
 ## The labs
 
-All 31 lab projects build; 30 meet timing. The HDMI labs use `TLVDS_OBUF`: `gowin_pack` refuses `ELVDS_OBUF` on the Tang Nano 20K's true-LVDS pins.
+All 31 lab projects build (the wall clock in both its parts); 30 meet timing. The HDMI labs use `TLVDS_OBUF`: `gowin_pack` refuses `ELVDS_OBUF` on the Tang Nano 20K's true-LVDS pins.
 
 | Lab | Builds, meets timing |
 |---|---|
 | 0, LAB_0 to LAB_3 | yes |
 | 2, HDMI123 LAB_0 to LAB_7; 3, the fake frame buffer | yes (LAB_1 at seed 3: 74.3 MHz at 74.25; seeds 1 and 2 miss, with the pin flops in the I/O blocks or not) |
-| 4, the wall clock | builds; `clk` 73 to 80 MHz by seed, needs 108 (Gowin EDA: 108.7) |
+| 4, the wall clock | builds; `clk` 71 to 82 MHz by seed (part 2: 79 to 82), needs 108 (Gowin EDA: 108.7, part 2: 110.0). The worst path: the reset, then the RTC's `nsec` step (below) |
 | 6, CPU123 LAB_01 to LAB_09, LAB_13 to LAB_16 | yes |
 | 7, UART; 10, SPI; 11, I2C; 12, SDRAM | yes |
 
 The pin flops in the I/O blocks move Fmax by a few MHz either way (seed 1, all 31 labs): it gives each pin the same delay, but the flop sits at the edge, away from its logic.
+
+**The reset as data:** nextpnr times a flop's asynchronous clear to its output (`CLEAR` to `Q`, 1.15 ns) as a data path. So a path can start at the reset flop, go through the clear of a flop, and on through its logic: about 3.4 ns more than from a clock edge. Gowin EDA checks the clear apart (recovery, removal). The wall clock's worst path is one: 12.3 ns, of which 9 ns is the RTC's. With the reset tied to 1 (an experiment, seeds 1 to 3, both parts) it reaches 99 to 110 MHz. nextpnr reads `set_false_path` but does nothing with it yet.
 
 `SYNTH_OPTS=-nowidelut` is no default: it takes the wall clock to 88.5 MHz but HDMI LAB_1 down to 69.6. nextpnr's own options (`--tmg-ripup`, router1, the criticality exponent, the timing weight) do not help the wall clock; `--placer sa` crashes on Gowin ([nextpnr#1989](https://github.com/YosysHQ/nextpnr/issues/1989)).
 
