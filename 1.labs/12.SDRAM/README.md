@@ -100,9 +100,8 @@ An I/O block (IOB) has its own flops, next to the pad: the same short delay on e
 
 | I/O-block flops | eduSOC | lab_12 |
 |---|---|---|
-| the old controller, Gowin | 115: the 32 DQ enables stayed in the fabric | |
-| this one, Gowin | 149: all 117 SDRAM pin flops, and the rest as before | 122: all 117 SDRAM pin flops (21 out, 32 data out, 32 enables, 32 data in), 3 LEDs, the UART, S1 |
-| this one, Apicula | | IOLOGICI 33, IOLOGICO 56: all 117 SDRAM pin flops (DQ: in, out and enable in one block) |
+| Gowin | 149: all 117 SDRAM pin flops, and the other pins' | 122: all 117 SDRAM pin flops (21 out, 32 data out, 32 enables, 32 data in), 3 LEDs, the UART, S1 |
+| Apicula | | IOLOGICI 33, IOLOGICO 56: all 117 SDRAM pin flops (DQ: in, out and enable in one block) |
 
 ### The chip: lab_12
 
@@ -183,16 +182,14 @@ The controller acts in every second clock only (`ce`). The clock between is free
 | the plan: the next state and pins if no request comes, if one comes but must wait (a REFRESH first, a command under way), and whether one is taken | the free clock, from the state, the wait, the refresh, `rdy` | flops: `plan` |
 | the choice: `req_vld` picks a plan, `hit` and `row_open` the request's command | the `ce` clock: a few LUTs | the pin flops |
 
-No pipeline stage: a request that comes right after `rdy` (a free clock) is taken in the next `ce` clock, as before. The cost, with `OPEN_PAGE` only: a request that comes in a `ce` clock waits one more clock (on average half a 108 MHz clock). The clocks a word in the table below did not change. Part 1 plans too, but takes the request straight from the bus.
+No pipeline stage: a request that comes right after `rdy` (a free clock) is taken in the next `ce` clock. The cost, with `OPEN_PAGE` only: a request that comes in a `ce` clock waits one more clock (on average half a 108 MHz clock). The clocks a word in the table below are the same with or without the plan. Part 1 plans too, but takes the request straight from the bus.
 
-Gowin, clk_108 (108 MHz), Fmax as the design grew:
+Gowin, clk_108 (108 MHz), lab_12 with all three part 2 parameters:
 
-| The decision | eduSOC (open page, interleave; lazy refresh in the last row) | lab_12 (all three on) | The worst path |
-|---|---|---|---|
-| all of it in the `ce` clock, from the bus | | ❌ 86.5 MHz | the bus, the row compare, the decision, a pin flop |
-| the row compare a clock early (`hit` flop) | ❌ 102.1 MHz | 109.5 MHz | the bus, the decision, a pin flop |
-| the whole request a clock early (`req` flops) | 108.0 MHz, 0.001 ns to spare | | `req_vld`, the decision, `cmd_q` |
-| the plan in the free clock | ✅ **110.3 MHz**; with lazy refresh 110.0 MHz | ✅ **126.4 MHz** | eduSOC: the bus fabric to the UART; the SDRAM's paths not among the 25 worst |
+| The decision | Fmax | The worst path |
+|---|---|---|
+| all of it in the `ce` clock, from the bus | ❌ 86.5 MHz | the bus, the row compare, the decision, a pin flop |
+| the plan in the free clock | ✅ **126.4 MHz** | time to spare; in eduSOC (110.0 MHz) no SDRAM path is among the 25 worst |
 
 ### Lazy refresh: refresh when nobody waits
 
@@ -204,7 +201,7 @@ Part 1 sends a REFRESH as soon as it falls due, even in the middle of a run of a
 | 6 owed with `OPEN_PAGE` | the REFRESH also closes the rows, open at most 100 µs (tRAS max) |
 | 841 clocks a tick, not 843 | a row late by 7 must still come round within 64 ms: 4096 + 7 ticks in 64 ms, 0.2 % more REFRESH |
 
-An older eduSOC controller refreshed only when no request waited, with no limit. Under a steady stream of requests it never refreshed: the model flags "no REFRESH for 125 µs". The limit is what makes lazy safe. The limit is the chip's own: the M12L64322A sheet, note 6 of its AC parameters, allows 8 REFRESH posted, at most 8 x 15.6 µs apart. Micron's sheet sets no limit.
+Without a limit, a steady stream of requests would never let a REFRESH through: the model flags "no REFRESH for 125 µs". The limit is what makes lazy safe. The limit is the chip's own: the M12L64322A sheet, note 6 of its AC parameters, allows 8 REFRESH posted, at most 8 x 15.6 µs apart. Micron's sheet sets no limit.
 
 What it buys is the worst case, not the mean. A CPU's traffic comes in bursts, with gaps: a REFRESH that falls due in a burst waits for the next gap. The bench's CPU-like pattern (4096 accesses in bursts of 1 to 8, instruction fetches in a row and data in 4 KB, random gaps), at the chip's refresh rate, clocks (108 MHz) from `vld` to `rdy`:
 
@@ -247,17 +244,9 @@ It only helps with `OPEN_PAGE`: closed page closes every row anyway. The softwar
 - **Lazy refresh:** at the chip's rate a REFRESH is 0.5 % of the time, so it saves at most that: bursts 10.03 to 10.00, 8.07 to 8.03. With the bench's 16 times faster refresh the effect shows: 10.65 to 10.00 closed page, 8.91 to 8.07 open page. It pays where refresh costs more: a hotter chip (refresh twice as often), a slower clock.
 - **Bank interleave:** alone, no change. With open page, the two streams (a read at 0, a write 65 KB on, in turn) go from 5.02 to 3.03 clocks a word: every access was a miss in bank 0, now every one a hit.
 
-### An older controller
+### Auto precharge
 
-Before this lab, eduSOC had another controller: READ and WRITE with auto precharge (the SDRAM closes the row by itself). The same bench and model:
-
-| | the older one | part 1 | part 2 (open page) |
-|---|---|---|---|
-| sequential write, read: SDRAM clocks a word | 4, 5 | 4, 5 | 2, 4 |
-| model violations in 0.9 ms of steady traffic | ❌ 1: no REFRESH for 125 µs | ✅ 0 | ✅ 0 |
-| REFRESH in that time | 2 | 46 | 41 |
-
-Its READ with auto precharge came 37 ns after the ACTIVATE, before tRAS (42 ns). That is legal: the chip holds the precharge back until tRAS is met (ESMT, "Auto precharge": "internally generates the timing to satisfy tRAS (min)"; Micron: "as if an explicit PRECHARGE ... at the earliest possible time"). An earlier version of this lab's model flagged it; the datasheets say otherwise, and the model now follows them.
+READ or WRITE with auto precharge closes the row by itself, after the access. The chip holds that precharge back until tRAS is met, even when the READ comes earlier (ESMT, "Auto precharge": "internally generates the timing to satisfy tRAS (min)"; Micron: "as if an explicit PRECHARGE ... at the earliest possible time").
 
 Auto precharge saves no time at 54 MHz: ACTIVATE to ACTIVATE in a bank needs tRC, 60 ns, 4 clocks, with or without it, and a read waits for its word anyway. Open page does not mix with it at all: it keeps the row open on purpose.
 
