@@ -241,6 +241,16 @@ mkdir -p "$W/1.labs/11.I2C_master/1.gowin" &&
 mkdir -p "$W/1.labs/12.SDRAM/1.gowin" &&
   cp -r "$REPO/1.labs/12.SDRAM/1.gowin/src" "$W/1.labs/12.SDRAM/1.gowin/" ||
   { echo "run-lint.sh: cannot copy lab 12 (SDRAM)" >&2; exit 2; }
+# lab 13, solid storage: each part's top and blocks, and the text_printer
+# they share (0.common; both use lab 7's uart_tx)
+mkdir -p "$W/1.labs/13.solid-storage" &&
+  cp -r "$REPO/1.labs/13.solid-storage/0.common" "$W/1.labs/13.solid-storage/" ||
+  { echo "run-lint.sh: cannot copy lab 13 (solid storage)" >&2; exit 2; }
+for d in "$REPO"/1.labs/13.solid-storage/LAB_[12]---*/; do
+  mkdir -p "$W/1.labs/13.solid-storage/$(basename "$d")/1.gowin" &&
+    cp -r "$d/1.gowin/src" "$W/1.labs/13.solid-storage/$(basename "$d")/1.gowin/" ||
+    { echo "run-lint.sh: cannot copy lab 13 ($d)" >&2; exit 2; }
+done
 # the CPU123 labs: each lab's RTL (labs 1 to 9 and 13 to 15; labs 10 to 12
 # own), and the RTL they share (0.common)
 mkdir -p "$W/1.labs/06.CPU123/0.common" &&

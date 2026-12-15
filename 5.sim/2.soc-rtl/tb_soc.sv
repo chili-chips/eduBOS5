@@ -856,7 +856,8 @@ module tb_soc #(
     check(!has(all, "EDUSOC") && !has(all, "DELETED"), "sdcard: no volume label, no deleted file");
     check_says("Hello from the SD card!");
     check_says($sformatf("DATA.BIN: 5000 bytes, sum %0d", u_card.sum_data));
-    check(u_card.bad_cmds == 0, $sformatf("sdcard: %0d bad commands", u_card.bad_cmds));
+    check(u_card.bad_cmds == 0 && u_card.errors == 0,
+          $sformatf("sdcard: %0d bad commands, %0d bus errors", u_card.bad_cmds, u_card.errors));
   endtask
 
   //--------------------------------------------------------

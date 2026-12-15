@@ -43,13 +43,19 @@ static void flash_wren(void) {
   spi_cs(0);
 }
 
-// wait while the flash erases or programs
-static void flash_wait(void) {
+// wait while the flash erases or programs: the status register (05) again
+// and again, until WIP (bit 0) is 0. At most max_ms (the datasheet's tSE is
+// 2 s at most, tPP 2 ms); 0: done, -1: still busy
+static int flash_wait(uint32_t max_ms) {
+  uint32_t t0   = cycles();
+  int      busy = 1;
   spi_cs(1);
   spi_xfer(0x05);
-  while (spi_xfer(0x00) & 0x01) {
+  while (busy && cycles() - t0 < max_ms * 1000u * CLK_MHZ) {
+    busy = spi_xfer(0x00) & 0x01;
   }
   spi_cs(0);
+  return busy ? -1 : 0;
 }
 
 void flash_id(uint8_t id[3]) {
@@ -76,14 +82,13 @@ int flash_erase_sector(uint32_t addr) {
   flash_wren();
   flash_cmd_addr(0x20, addr & ~(FLASH_SECTOR - 1));
   spi_cs(0);
-  flash_wait();
-  return 0;
+  return flash_wait(3000);
 }
 
 int flash_program(uint32_t addr, const uint8_t *buf, uint32_t n) {
-  if (addr < FLASH_USER_START || addr + n > FLASH_SIZE ||
+  if (n == 0 || addr < FLASH_USER_START || addr + n > FLASH_SIZE ||
       (addr & ~(FLASH_PAGE - 1)) != ((addr + n - 1) & ~(FLASH_PAGE - 1))) {
-    return -1;  // the bitstream, beyond the flash, or across a page
+    return -1;  // nothing, the bitstream, beyond the flash, or across a page
   }
   flash_wren();
   flash_cmd_addr(0x02, addr);
@@ -91,8 +96,7 @@ int flash_program(uint32_t addr, const uint8_t *buf, uint32_t n) {
     spi_xfer(buf[i]);
   }
   spi_cs(0);
-  flash_wait();
-  return 0;
+  return flash_wait(10);
 }
 
 // -----------------------------------------------------------------------------

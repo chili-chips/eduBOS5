@@ -27,7 +27,7 @@ Two more things it does:
 
 ## The labs
 
-All 31 lab projects build (the wall clock in both its parts); 30 meet timing. The HDMI labs use `TLVDS_OBUF`: `gowin_pack` refuses `ELVDS_OBUF` on the Tang Nano 20K's true-LVDS pins.
+All 33 lab projects build (the wall clock in both its parts); 32 meet timing. The HDMI labs use `TLVDS_OBUF`: `gowin_pack` refuses `ELVDS_OBUF` on the Tang Nano 20K's true-LVDS pins.
 
 | Lab | Builds, meets timing |
 |---|---|
@@ -36,6 +36,7 @@ All 31 lab projects build (the wall clock in both its parts); 30 meet timing. Th
 | 4, the wall clock | builds; `clk` 71 to 82 MHz by seed (part 2: 79 to 82), needs 108 (Gowin EDA: 108.7, part 2: 110.0). The worst path: the reset, then the RTC's `nsec` step (below) |
 | 6, CPU123 LAB_01 to LAB_09, LAB_13 to LAB_16 | yes |
 | 7, UART; 10, SPI; 11, I2C; 12, SDRAM | yes |
+| 13, solid storage, LAB_1 and LAB_2 | yes, at seed 3 (seed 1: 101.6 and 107.8 MHz at 108; the reset as data, below) |
 
 The pin flops in the I/O blocks move Fmax by a few MHz either way (seed 1, all 31 labs): it gives each pin the same delay, but the flop sits at the edge, away from its logic.
 

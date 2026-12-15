@@ -3,27 +3,48 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 //==========================================================================
-// A microSD card (SDHC: block addresses), enough for the eduSOC bench:
-//  - after power-up, 74 clocks with CMD high before the first command
-//  - SPI mode (CMD0 with D3, CS, low): CMD0, 8, 55, 41, 58, 16, 17; R1
-//    after a byte, a block as the token 0xfe, 512 bytes, 2 CRC bytes. CMD0
-//    and CMD8 must carry a good CRC7 (as on a real card)
+// A microSD card, after the SD Physical Layer Simplified Specification,
+// enough for the eduSOC bench and lab 13:
+//  - SDHC (block addresses; SDHC = 1) or SDSC (byte addresses, SDHC = 0)
+//  - after power-up, 74 clocks with CMD high (and CS, D3, high) before the
+//    first command (6.4.1)
+//  - SPI mode (CMD0 with D3, CS, low; 7.2.1): CMD0, 8, 55, 41, 58, 16, 17;
+//    R1 after NCR_SPI bytes (1 to 8), a block as the token 0xfe after
+//    NAC_SPI bytes, 512 bytes, its CRC16. CMD0 and CMD8 must carry a good
+//    CRC7 (as on a real card; the others need none)
 //  - the SD bus: the command's CRC7 checked; CMD0, 8, 55, 41 (busy once,
 //    then ready), 2, 3 (RCA 0x1234), 7 (then D0 busy a while), ACMD6 (4
-//    data lines), 16, 17. A response 2 clocks after the command, with its
-//    CRC7; a block 8 clocks after CMD17's response, with a CRC16 on each
-//    line. CMD, D0-D3 change on the falling clock edge
+//    data lines), 16, 17. A response NCR_BUS clocks after the command (2 to
+//    64), with its CRC7; a block NAC_BUS clocks after CMD17's response,
+//    with a CRC16 on each line. CMD, D0-D3 change on the falling clock edge
+//  - CMD8 answers only for 2.7-3.6 V (VHS 0001), echoing the check
+//    pattern. An SDHC card becomes ready (ACMD41) only for a host that sent
+//    a good CMD8 first and sets HCS (ACMD41 bit 30); it stays busy for any
+//    other (4.2.3)
 // The card holds a tiny volume (disk[], built below):
 //  FAT32 = 0: an MBR, a FAT16 partition at block 64 (4 sectors a cluster)
 //  FAT32 = 1: no MBR, a FAT32 volume at block 0 (1 sector a cluster)
 // Root: a volume label, a long-name entry, HELLO.TXT, DATA.BIN (DATA_SIZE
 // bytes, byte i = i x 7, its clusters out of order), DOCS (a directory).
-// bad_cmds counts commands with a bad CRC or out of order.
+//
+// Two counters for the bench, both must stay 0:
+//   bad_cmds  commands with a bad CRC or frame, out of order, or before the
+//             74 power-up clocks
+//   errors    the bus broken: CLK above 400 kHz before the card is ready
+//             (ACMD41; on the SD bus until CMD3) or above 25 MHz; CMD or
+//             CS changing less than 5 ns before or after a rising CLK edge
+//             (tISU, tIH); the host driving CMD or D0 while the card does
+//             (a fight)
 //==========================================================================
 
 module sd_card_model #(
     parameter bit FAT32     = 1'b0,
-    parameter int DATA_SIZE = 5000
+    parameter int DATA_SIZE = 5000,
+    parameter bit SDHC      = 1'b1,  // 0: SDSC, byte addresses
+    parameter int NCR_SPI   = 1,     // SPI mode: bytes before R1, 1 to 8
+    parameter int NAC_SPI   = 4,     // SPI mode: bytes of ff before the data token
+    parameter int NCR_BUS   = 2,     // SD bus: clocks before a response, 2 to 64
+    parameter int NAC_BUS   = 8      // SD bus: clocks before a block
 ) (
     input logic       clk,
     inout wire        cmd,
@@ -33,12 +54,43 @@ module sd_card_model #(
   localparam logic [15:0] RCA = 16'h1234;
 
   logic [7:0] disk[int];  // byte address -> byte; absent: 0
-  int         bad_cmds = 0, blocks_read = 0;
+  int         bad_cmds = 0, errors = 0, blocks_read = 0;
   logic       spi = 1'b0;  // in SPI mode
   logic       app = 1'b0;  // the last command was CMD55
   logic       ready = 1'b0;  // ACMD41 done
+  logic       if_cond = 1'b0;  // a good CMD8 came
+  logic       has_rca = 1'b0;  // SD bus: CMD3 done, the fast clock is allowed
   int         acmd41s = 0;
   logic       width4 = 1'b0;
+
+  function automatic void fail(input string what);
+    errors++;
+    $display("%t sd_card_model: ERROR, %s", $realtime, what);
+  endfunction
+
+  function automatic void bad_cmd(input string what);
+    bad_cmds++;
+    $display("%t sd_card_model: ERROR, %s", $realtime, what);
+  endfunction
+
+  // ACMD41: the card is ready on the second one, if it may be (4.2.3)
+  function automatic void acmd41(input logic hcs);
+    acmd41s++;
+    ready = (acmd41s >= 2) && (!SDHC || (if_cond && hcs));
+  endfunction
+
+  // CMD17's argument: a block number (SDHC) or a byte address (SDSC)
+  function automatic int block_byte(input logic [31:0] arg);
+    if (!SDHC && arg[8:0] != 0) begin
+      bad_cmd($sformatf("CMD17 at byte %0d: not a block start (SDSC)", arg));
+    end
+    return SDHC ? int'(arg) * 512 : int'(arg);
+  endfunction
+
+  // the OCR: powered up (bit 31) once ready, CCS (bit 30) for SDHC, 2.7-3.6 V
+  function automatic logic [31:0] ocr();
+    return {ready, ready & SDHC, 6'd0, 24'hff8000};
+  endfunction
 
   logic       cmd_o = 1'b1, cmd_oe = 1'b0;
   logic [3:0] dat_o = '1, dat_oe = '0;
@@ -216,9 +268,8 @@ module sd_card_model #(
     if (app) begin
       unique case (idx)
         41: begin
-          acmd41s++;
-          ready = (acmd41s >= 2);
-          r     = {2'b00, 6'h3f, ready, 1'b1, 6'd0, 24'hff8000};  // R3: the OCR, CCS = 1
+          acmd41(arg[30]);
+          r = {2'b00, 6'h3f, ocr()};  // R3: the OCR, no CRC7 (a real card sends 1s)
         end
         6: width4 = (arg[1:0] == 2'b10);
         default: ;
@@ -230,26 +281,34 @@ module sd_card_model #(
         0: begin
           rsp_len = 0;
           ready   = 1'b0;
+          if_cond = 1'b0;
+          has_rca = 1'b0;
           acmd41s = 0;
           width4  = 1'b0;
         end
-        8: r = {2'b00, idx, 20'd0, arg[11:0]};
+        8: begin  // 2.7-3.6 V only: else no response (4.3.13)
+          if_cond = (arg[11:8] == 4'b0001);
+          r       = {2'b00, idx, 20'd0, arg[11:0]};
+          rsp_len = if_cond ? 48 : 0;
+        end
         55: app = 1'b1;
         2: rsp_len = 136;
-        3: r = {2'b00, idx, RCA, 16'h0500};
+        3: begin
+          r       = {2'b00, idx, RCA, 16'h0500};
+          has_rca = 1'b1;
+        end
         7: r1b = 1'b1;
         16: ;
         17: begin
           send_block = 1'b1;
-          block_addr = int'(arg) * 512;
+          block_addr = block_byte(arg);
         end
         default: begin
-          bad_cmds++;
-          $display("%t sd_card_model: ERROR, CMD%0d not expected", $realtime, idx);
+          bad_cmd($sformatf("CMD%0d not expected", idx));
         end
       endcase
     end
-    rsp = {r, crc7(r), 1'b1};
+    rsp = {r, (r[37:32] == 6'h3f) ? 7'h7f : crc7(r), 1'b1};  // R3: 1s, no CRC7
   endtask
 
   // SPI mode: the byte in, the byte out, the command so far
@@ -265,12 +324,19 @@ module sd_card_model #(
   logic [47:0] cin = '1;
   int          cbits = 0;  // bits of a command so far (0: waiting for its start)
   int          wake = 0;  // power-up: clocks with CMD high so far, 74 needed
+  logic        early = 1'b0;  // a command came before them (reported once)
 
   always @(posedge clk) begin
     if (wake < 74) begin
-      // the card starts after 74 clocks with CMD high (physical layer
-      // spec, 6.4.1); the clock pin's first edge (its start value) is none
-      wake = (cmd === 1'b1) ? wake + 1 : 0;
+      // the card starts after 74 clocks with CMD high, and in SPI mode CS
+      // high too (6.4.1); the clock pin's first edge (its start value) is none
+      if (cmd === 1'b1 && dat[3] !== 1'b0) begin
+        wake++;
+      end
+      else if (!early) begin
+        early = 1'b1;
+        bad_cmd($sformatf("CMD or CS low after %0d power-up clocks, 74 needed", wake));
+      end
     end
     else if (!spi && !cmd_oe) begin
       if (cbits > 0 || cmd === 1'b0) begin
@@ -280,55 +346,60 @@ module sd_card_model #(
       if (cbits == 48) begin
         cbits = 0;
         if (dat[3] === 1'b0 && cin[45:40] == 6'd0) begin
-          // CMD0 with CS low: SPI mode from now on; its R1 after a byte
+          // CMD0 with CS low: SPI mode from now on; its R1 after NCR_SPI bytes
           if (cin[7:1] != crc7(cin[47:8])) begin
-            bad_cmds++;
-            $display("%t sd_card_model: ERROR, SPI CMD0 with a bad CRC7", $realtime);
+            bad_cmd("SPI CMD0 with a bad CRC7");
           end
-          spi     = 1'b1;
+          spi     <= 1'b1;  // from the next edge: the SPI block must not see this one
           spi_bit = 0;
           spi_out = 8'hff;
           ready   = 1'b0;
+          if_cond = 1'b0;
           acmd41s = 0;
+          repeat (NCR_SPI - 1) outq.push_back(8'hff);
           outq.push_back(8'h01);
         end
         else if (cin[7:1] != crc7(cin[47:8]) || cin[0] != 1'b1 || cin[46] != 1'b1) begin
-          bad_cmds++;
-          $display("%t sd_card_model: ERROR, a command with a bad CRC7 or frame", $realtime);
+          bad_cmd("a command with a bad CRC7 or frame");
         end
         else begin
           do_cmd(cin[45:40], cin[39:8]);
-          fork
-            bus_answer();
-          join_none
+          if (rsp_len != 0 || r1b || send_block) begin
+            fork
+              // the answer as do_cmd left it: the next command may come first
+              bus_answer(rsp_len, rsp, r1b, send_block);
+            join_none
+          end
         end
       end
     end
   end
 
-  task automatic bus_answer();
+  task automatic bus_answer(input int len, input logic [47:0] r48, input logic busy,
+                           input logic block);
     logic [135:0] r2;
-    repeat (2) @(negedge clk);  // Ncr
-    if (rsp_len == 136) begin
-      logic [119:0] cid = {"EDU", "eduSOC", 8'h10, 32'h0000_0001, 16'h0010, 8'h00};
+    repeat (NCR_BUS) @(negedge clk);  // NCR
+    if (len == 136) begin
+      // the CID: maker, OEM "ED", name "eduSO", revision, serial, date
+      logic [119:0] cid = {8'h45, "ED", "eduSO", 8'h10, 32'h0000_0001, 4'h0, 12'h010};
       r2 = {2'b00, 6'h3f, cid, 7'd0, 1'b1};
       r2[7:1] = crc7(r2[127:88]);  // only its shape matters: the host does not check it
     end
-    if (rsp_len != 0) begin
-      for (int i = rsp_len - 1; i >= 0; i--) begin
+    if (len != 0) begin
+      for (int i = len - 1; i >= 0; i--) begin
         cmd_oe = 1'b1;
-        cmd_o  = (rsp_len == 136) ? r2[i] : rsp[i];
+        cmd_o  = (len == 136) ? r2[i] : r48[i];
         @(negedge clk);
       end
       cmd_oe = 1'b0;
     end
-    if (r1b) begin  // busy on D0 for a while
+    if (busy) begin  // busy on D0 for a while
       dat_oe[0] = 1'b1;
       dat_o[0]  = 1'b0;
       repeat (20) @(negedge clk);
       dat_oe[0] = 1'b0;
     end
-    if (send_block) begin
+    if (block) begin
       bus_block();
     end
   endtask
@@ -337,7 +408,7 @@ module sd_card_model #(
     logic [15:0] crc[4];
     int          nl = width4 ? 4 : 1;
     crc = '{default: '0};
-    repeat (8) @(negedge clk);  // Nac
+    repeat (NAC_BUS) @(negedge clk);  // NAC
     dat_oe = width4 ? 4'b1111 : 4'b0001;
     dat_o  = 4'b0000;  // the start bit
     @(negedge clk);
@@ -406,20 +477,20 @@ module sd_card_model #(
     nframe = 0;
     if ((frame[0][5:0] inside {6'd0, 6'd8}) &&
         ({frame[5][7:1]} != crc7({frame[0], frame[1], frame[2], frame[3], frame[4]}))) begin
-      bad_cmds++;
-      $display("%t sd_card_model: ERROR, SPI CMD%0d with a bad CRC7", $realtime, frame[0][5:0]);
-      outq.push_back(8'hff);
-      outq.push_back(8'h09);
+      bad_cmd($sformatf("SPI CMD%0d with a bad CRC7", frame[0][5:0]));
+      repeat (NCR_SPI) outq.push_back(8'hff);
+      outq.push_back(8'h09);  // R1: idle, CRC error
       return;
     end
     begin
-      logic [5:0] idx = frame[0][5:0];
+      logic [ 5:0] idx = frame[0][5:0];
       logic [31:0] arg = {frame[1], frame[2], frame[3], frame[4]};
-      logic [7:0] r1 = ready ? 8'h00 : 8'h01;
-      outq.push_back(8'hff);  // Ncr: a byte
+      logic [ 7:0] r1 = ready ? 8'h00 : 8'h01;
+      logic [31:0] o;
+      logic [15:0] crc;
+      repeat (NCR_SPI) outq.push_back(8'hff);  // NCR: 1 to 8 bytes
       if (app && idx == 41) begin
-        acmd41s++;
-        ready = (acmd41s >= 2);
+        acmd41(arg[30]);
         outq.push_back(ready ? 8'h00 : 8'h01);
         app = 1'b0;
       end
@@ -428,48 +499,103 @@ module sd_card_model #(
         unique case (idx)
           0: begin
             ready   = 1'b0;
+            if_cond = 1'b0;
             acmd41s = 0;
             outq.push_back(8'h01);
           end
-          8: begin
-            outq.push_back(r1);
-            outq.push_back(8'h00);
-            outq.push_back(8'h00);
-            outq.push_back({4'h0, arg[11:8]});
-            outq.push_back(arg[7:0]);
+          8: begin  // R7; a voltage other than 2.7-3.6 V: illegal
+            if_cond = (arg[11:8] == 4'b0001);
+            outq.push_back(if_cond ? r1 : (r1 | 8'h04));
+            if (if_cond) begin
+              outq.push_back(8'h00);
+              outq.push_back(8'h00);
+              outq.push_back({4'h0, arg[11:8]});
+              outq.push_back(arg[7:0]);
+            end
           end
           55: begin
             app = 1'b1;
             outq.push_back(r1);
           end
-          58: begin
+          58: begin  // R3: R1, then the OCR
+            o = ocr();
             outq.push_back(r1);
-            outq.push_back(8'hc0);  // powered up, CCS: SDHC
-            outq.push_back(8'hff);
-            outq.push_back(8'h80);
-            outq.push_back(8'h00);
+            outq.push_back(o[31:24]);
+            outq.push_back(o[23:16]);
+            outq.push_back(o[15:8]);
+            outq.push_back(o[7:0]);
           end
           16: outq.push_back(r1);
           17: begin
+            int a = block_byte(arg);
             outq.push_back(r1);
-            repeat (4) outq.push_back(8'hff);
+            repeat (NAC_SPI) outq.push_back(8'hff);
             outq.push_back(8'hfe);
+            crc = '0;
             for (int i = 0; i < 512; i++) begin
-              outq.push_back(rd(int'(arg) * 512 + i));
+              logic [7:0] b;
+              b = rd(a + i);
+              outq.push_back(b);
+              for (int k = 7; k >= 0; k--) begin
+                crc = crc16_step(crc, b[k]);
+              end
             end
-            outq.push_back(8'h00);  // CRC16: not checked in SPI mode
-            outq.push_back(8'h00);
+            outq.push_back(crc[15:8]);  // its CRC16, as on the SD bus
+            outq.push_back(crc[7:0]);
             blocks_read++;
           end
           default: begin
-            bad_cmds++;
-            $display("%t sd_card_model: ERROR, SPI CMD%0d not expected", $realtime, idx);
+            bad_cmd($sformatf("SPI CMD%0d not expected", idx));
             outq.push_back(8'h04);
           end
         endcase
       end
     end
   endtask
+
+  //--------------------------------------------------------
+  // The bus: the clock's speed, the host's setup and hold, fights
+  //--------------------------------------------------------
+  realtime t_rise = 0;  // the last rising CLK edge
+  realtime t_cmd = 0;  // the last change of CMD, CS (D3) from the host
+  logic    seen_rise = 1'b0;
+  logic    slow_said = 1'b0, fast_said = 1'b0;
+
+  always @(posedge clk) begin
+    if (seen_rise) begin
+      if (!(spi ? ready : has_rca) && ($realtime - t_rise < 2.5us - 1ns) && !slow_said) begin
+        slow_said = 1'b1;
+        fail($sformatf("CLK at %0.0f kHz before the card is ready: 400 kHz at most",
+                       1ms / ($realtime - t_rise)));
+      end
+      if (($realtime - t_rise < 40ns - 0.1ns) && !fast_said) begin
+        fast_said = 1'b1;
+        fail($sformatf("CLK at %0.1f MHz: 25 MHz at most", 1us / ($realtime - t_rise)));
+      end
+    end
+    if (!cmd_oe && ($realtime - t_cmd < 5ns) && seen_rise) begin
+      fail($sformatf("CMD or CS changed %0.1f ns before the rising CLK: tISU 5 ns",
+                     ($realtime - t_cmd) / 1ns));
+    end
+    if (cmd_oe && cmd !== cmd_o) begin
+      fail("the host drives CMD while the card does");
+    end
+    if (dat_oe[0] && dat[0] !== dat_o[0]) begin
+      fail("the host drives D0 while the card does");
+    end
+    t_rise    = $realtime;
+    seen_rise = 1'b1;
+  end
+
+  always @(cmd or dat[3]) begin
+    if (!cmd_oe) begin
+      if (seen_rise && ($realtime - t_rise < 5ns)) begin
+        fail($sformatf("CMD or CS changed %0.1f ns after the rising CLK: tIH 5 ns",
+                       ($realtime - t_rise) / 1ns));
+      end
+      t_cmd = $realtime;
+    end
+  end
 endmodule : sd_card_model
 
 // -----------------------------------------------------------------------------

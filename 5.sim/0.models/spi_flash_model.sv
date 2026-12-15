@@ -3,14 +3,17 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 //==========================================================================
-// An SPI NOR flash: the XT25F64F (8 MB) of the Tang Nano 20K, x1, mode 0,
-// after its datasheet: 9f (JEDEC ID), 03 (read), 06 (write enable), 05
-// (status: WIP, WEL), 02 (page program: in one 256-byte page, bits only go
-// 1 -> 0), 20 (erase 4 KB). A program or an erase starts when CS# goes high
-// after it, and keeps WIP set for T_PP_US or T_SE_US (shorter than the real
-// 0.4 ms and 65 ms: the firmware polls WIP, so only the order matters). It
-// needs WEL, and clears WEL when done. Other commands are ignored, as by
-// the real part.
+// An SPI NOR flash: the 8 MB flash of the Tang Nano 20K, x1, mode 0. Its
+// JEDEC ID 0b 40 17 is XTX's XT25F64F; the commands and timing are from the
+// XTX XT25F family's datasheet (XT25F32F, Rev 1.0, which shares them):
+// 9f (JEDEC ID), 03 (read), 06 (write enable), 05 (status: WIP, WEL), 02
+// (page program: in one 256-byte page, wrapping at its end; bits only go
+// 1 -> 0), 20 (erase 4 KB: every bit back to 1). A program or an erase
+// starts when CS# goes high after it, only on a byte boundary, and keeps
+// WIP set for T_PP_US or T_SE_US (shorter than the real tPP, 0.4 ms
+// typical and 2 ms at most, and tSE, 50 ms typical and 2 s at most: the
+// driver polls WIP, so only the order matters). It needs WEL, and clears
+// WEL when done. Other commands are ignored, as by the real part.
 //
 // MISO takes the next bit on the falling SCK edge (non-blocking): the
 // master samples it on the rising edge. Bytes 0 to PRELOAD-1 hold a pattern,
@@ -22,7 +25,10 @@
 //               driver must refuse it)
 //   errors      the bus broken: a command other than 05 while busy, SCK
 //               high when CS# falls (not mode 0), CS# high in the middle of
-//               a byte
+//               a byte, CS# high for less than tSHSL (20 ns); or the
+//               driver's mistakes, which the real chip skips without a
+//               word: a program or an erase without write enable first, a
+//               program that asks a 0 to become 1 (no erase first)
 // and erases, programs (done) for its report.
 //==========================================================================
 
@@ -155,6 +161,10 @@ module spi_flash_model #(
     if (cmd == CMD_WREN && nbyte == 1) begin
       wel = 1'b1;
     end
+    if (((cmd == CMD_PP && nbyte > 4) || (cmd == CMD_SE && nbyte == 4)) && !wel) begin
+      fail($sformatf("%s at %06h without write enable (06) first: the chip skips it",
+                     (cmd == CMD_PP) ? "program" : "erase", addr));
+    end
     if (cmd == CMD_PP && nbyte > 4 && wel) begin
       base = page_addr & ~'hff;
       if (page_addr < PROTECT_END) begin
@@ -164,7 +174,12 @@ module spi_flash_model #(
       end
       // more than 256 bytes: the last 256 count, wrapping in the page
       foreach (page[i]) begin
-        mem[base|((page_addr+i)&'hff)] = rd(base | ((page_addr + i) & 'hff)) & page[i];
+        int a = base | ((page_addr + i) & 'hff);
+        if ((rd(a) & page[i]) != page[i]) begin
+          fail($sformatf("program at %06h: %02h over %02h asks a 0 to become 1, erase first", a,
+                         page[i], rd(a)));
+        end
+        mem[a] = rd(a) & page[i];
       end
       programs++;
       busy_for(T_PP_US);
@@ -184,20 +199,29 @@ module spi_flash_model #(
     end
   endtask
 
+  realtime t_deselect = -1us;  // CS# went high
+
   always @(negedge cs_n) begin
     if (sck !== 1'b0) begin
       fail("SCK not low when CS# falls (mode 0)");
+    end
+    if ($realtime - t_deselect < 20ns) begin
+      fail($sformatf("CS# high for %0.1f ns: tSHSL 20 ns", ($realtime - t_deselect) / 1ns));
     end
     nbyte  = 0;
     nbit   = 0;
     out_en = 1'b0;
   end
 
+  // a command cut in the middle of a byte does nothing (the datasheet)
   always @(posedge cs_n) begin
+    t_deselect = $realtime;
     if (nbit != 0) begin
       fail($sformatf("CS# high after %0d bits of a byte", nbit));
     end
-    cmd_end();
+    else begin
+      cmd_end();
+    end
     out_en = 1'b0;
   end
 

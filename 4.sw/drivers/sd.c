@@ -143,8 +143,9 @@ static int spi_init(void) {
 static int spi_read(uint32_t lba, uint8_t *buf) {
   int ok = 0;
   if (spi_cmd(17, sdhc ? lba : lba * 512u) == 0x00) {
-    uint8_t tok = 0xff;
-    for (int i = 0; i < 100000 && tok == 0xff; i++) {  // the data token
+    uint8_t  tok = 0xff;
+    uint32_t t0  = cycles();
+    while (tok == 0xff && cycles() - t0 < 100000u * CLK_MHZ) {  // the data token, 100 ms (4.6.2.1)
       tok = spi_xfer(0xff);
     }
     if (tok == 0xfe) {

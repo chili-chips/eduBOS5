@@ -22,18 +22,20 @@
 #define FLASH_SECTOR     4096u      // the erase unit
 #define FLASH_PAGE       256u       // the program unit
 
-// the JEDEC ID: maker, type, capacity (0b 40 17: XTX, XT25F64F)
+// the JEDEC ID: maker, type, capacity (0b 40 17: XTX, an XT25F64F)
 void flash_id(uint8_t id[3]);
 
 // read n bytes from addr
 void flash_read(uint32_t addr, uint8_t *buf, uint32_t n);
 
-// erase the 4 KB sector at addr. 0: done; -1: refused (below
-// FLASH_USER_START, or beyond the flash)
+// erase the 4 KB sector at addr (every bit to 1; about 50 ms). 0: done;
+// -1: refused (below FLASH_USER_START, or beyond the flash), or still busy
+// after 3 s
 int flash_erase_sector(uint32_t addr);
 
 // program n bytes at addr, within one 256-byte page (the bytes must be
-// erased first). 0: done; -1: refused
+// erased first: a program only turns 1s to 0s). 0: done; -1: refused (none,
+// below FLASH_USER_START, beyond the flash, across a page) or still busy
 int flash_program(uint32_t addr, const uint8_t *buf, uint32_t n);
 
 #endif  // FLASH_H
