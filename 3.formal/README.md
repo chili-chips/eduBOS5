@@ -4,9 +4,11 @@
 
 Two proofs. The first proves the 3-stage core's multicycle paths really have 2 clocks. The second, riscv-formal, checks every instruction against the ISA. A simulation tries the cases you thought of; a proof covers every case, within its bound.
 
+<img src="../0.doc/images/caught.svg" height="16" alt="caught"> caught: a known bug (planted, or an older version) made the bench fail, as it must.
+
 | Proof | 2-stage | 3-stage | 3-stage, `RF_SYNC_READ` | RV32IM (`MUL=1`) |
 |---|---|---|---|---|
-| Multicycle paths (`run-mcp-formal.sh`) | ✅ fails, as it must | ✅ proven | ✅ proven | ✅ proven |
+| Multicycle paths (`run-mcp-formal.sh`) | <img src="../0.doc/images/caught.svg" height="16" alt="caught"> fails | ✅ proven | ✅ proven | ✅ proven |
 | riscv-formal, `LEGAL=1`, bound 16 | ✅ 44 of 44 | ✅ 44 of 44 | ✅ 44 of 44 | ✅ 52 of 52 |
 | riscv-formal, the 8 M `insn` checks, `MUL=1 DEPTH=44` | ✅ 8 of 8 | ✅ 8 of 8 | | |
 

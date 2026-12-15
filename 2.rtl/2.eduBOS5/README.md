@@ -477,12 +477,14 @@ Before the clock enable of section 7, eduBOS5 loaded its pipeline registers on e
 
 ### 6. Results
 
+<img src="../../0.doc/images/caught.svg" height="16" alt="caught"> caught: a known bug (planted, or an older version) made the bench fail, as it must.
+
 | Check | 3-stage | 2-stage (paths are 1 cycle) |
 |---|---|---|
 | Source side, simulation (one firmware run) | 0 errors | 0 errors |
 | Source side, formal | proved, 235 s, in one run with the last row | proved |
-| Capture side, miter | not proven: bounded runs only, 38 min (gotcha 8) | fails at clock 6, 0.1 s |
-| Capture side, one DUT, with a clock enable ([section 7](#7-the-lesson-rtl-and-formal-help-each-other)) | proved, 235 s, in one run with the source side | fails at clock 6, 1 s |
+| Capture side, miter | not proven: bounded runs only, 38 min (gotcha 8) | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> fails at clock 6, 0.1 s |
+| Capture side, one DUT, with a clock enable ([section 7](#7-the-lesson-rtl-and-formal-help-each-other)) | proved, 235 s, in one run with the source side | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> fails at clock 6, 1 s |
 
 **Since then: k-induction, seconds.** The times above are ABC's `pdr`; as the core grew it took 785 s, then half an hour. With a helper invariant in the harness (outside the fetch states the fetch address holds), Yosys's `sat -tempinduct` proves the same assertions in 8 s (2026-12-03). It is the default engine of `source` now.
 
