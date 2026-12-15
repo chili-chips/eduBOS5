@@ -201,7 +201,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.37.0, Gowin EDA 1.9.12.04, OSS CA
 | eduBOS5 `run-lint.sh`, all phases incl. CDC (`checkrtl`); `run-format.sh --check`; LintCrux; `reuse lint` | 0 findings; clean; clean; compliant |
 | Gowin, timing | met: 108 MHz, Fmax 157.5 MHz |
 | Gowin, resources | 340 LUT, 297 registers (12 in the I/O blocks), 1 PLL |
-| Apicula, timing; resources | met: Fmax 120.9 MHz; 859 LUT4, 304 DFF |
+| Apicula, timing; resources | met: Fmax 119.3 MHz; 859 LUT4, 90 ALU, 292 DFF; 12 pin flops in the I/O blocks |
 
 **Status:** simulated; board test pending.
 

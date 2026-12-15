@@ -87,9 +87,17 @@ echo "== yosys: $TOP"
 # derive them (YosysHQ/nextpnr#1863)
 python3 "$HERE/pll-clocks.py" "$OUT/$TOP.json" "$TOP" >> "$CLK"
 
+# pin flops into the I/O blocks (IOLOGIC), as Gowin EDA's -ioreg_in_iob:
+# an input flop fed only by its pin, an output or enable flop that drives
+# only its pin (ireg: input pins, oreg: output pins, ioreg: both ways);
+# IOB=0 leaves them in the fabric
+IOB_OPTS=""
+[ "${IOB:-1}" = 1 ] && IOB_OPTS="--vopt ireg_in_iob --vopt oreg_in_iob --vopt ioreg_in_iob"
+
 echo "== nextpnr-himbaechel: $DEVICE"
+# shellcheck disable=SC2086  # IOB_OPTS: several words
 "$NEXTPNR" --json "$OUT/$TOP.json" --write "$OUT/$TOP.pnr.json" \
-  --device "$DEVICE" --vopt family=$FAMILY --vopt cst="$CST" \
+  --device "$DEVICE" --vopt family=$FAMILY --vopt cst="$CST" $IOB_OPTS \
   $( [ -s "$CLK" ] && echo --sdc "$CLK" ) $( [ -n "$FREQ" ] && echo --freq "$FREQ" ) --seed "${SEED:-1}" --log "$OUT/nextpnr.log" --quiet
 
 echo "== gowin_pack"
