@@ -27,7 +27,8 @@ module top
     parameter int POLL_CLKS = 108_000,  // RTC reads: every 1 ms at 108 MHz
     parameter int TICK_CLKS = 540_000,  // button samples: every 5 ms
     parameter logic [63:0] START_SEC = '0,  // the time at power-up: 00:00:00
-    parameter logic [29:0] START_NSEC = '0
+    parameter logic [29:0] START_NSEC = '0,
+    parameter bit PIPE_CHECK = 1'b0  // 1: part 2 of the lab, a pipeline stage in clock_reader
 ) (
     input  logic       clk_27,      // 27 MHz oscillator
     input  logic [1:0] btn,         // S1 (btn[0]), S2 (btn[1]): 1 while pressed
@@ -119,7 +120,8 @@ module top
   clock_reader #(
       .POLL_CLKS  (POLL_CLKS),
       .START_SEC  (START_SEC),
-      .START_NSEC (START_NSEC)
+      .START_NSEC (START_NSEC),
+      .PIPE_CHECK (PIPE_CHECK)
   ) u_reader (
       .clk        (clk),
       .srst_n     (srst_n),

@@ -19,3 +19,8 @@ create_generated_clock -name clk_108 -source [get_ports {clk_27}] -master_clock 
 create_generated_clock -name clk_ser -source [get_ports {clk_27}] -master_clock clk_27 -multiply_by 56 -divide_by 5 [get_pins {u_hdmi/u_pll/u_pll_s1/CLKOUT}]
 create_generated_clock -name clk_pix -source [get_pins {u_hdmi/u_pll/u_pll_s1/CLKOUT}] -master_clock clk_ser -divide_by 5 [get_pins {u_hdmi/u_pll/u_div/CLKOUT}]
 set_clock_groups -asynchronous -group [get_clocks {clk_27 clk_108}] -group [get_clocks {clk_ser clk_pix}]
+
+// the report (impl/pnr/lab_4.tr): the 10 worst paths of clock_reader, the
+// path the lab's two parts are about; then the 25 worst of the design
+report_timing -setup -mod_ins {u_reader} -max_paths 10 -max_common_paths 1
+report_timing -setup -max_paths 25 -max_common_paths 1

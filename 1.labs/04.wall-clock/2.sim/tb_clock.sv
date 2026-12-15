@@ -24,6 +24,14 @@
 //   - checks that every write lands in the blanking, and each pass of
 //     the painter is whole: 12288 (characters), 2048 (clear) or 297
 //     writes (the time), all in one blanking
+//   - presses at exact clocks after an RTC read: S1 in the 3rd clock
+//     (part 2: S_CALC, the clock the pipeline stage adds), S2 in the 4th
+//     (part 2: S_CHECK). Each press loads the RTC once, with the time
+//     read + 1 hour or + 1 minute, less the 4 clocks from the read to the
+//     load (36 to 40 ns: the RTC adds 9 or 10 ns a clock)
+//
+// PIPE_CHECK: the reader's part 1 (0) or part 2 (1). SHIFT_BUG: a bug of
+// part 2 planted in the reader (clock_reader.sv); the bench must FAIL.
 //
 // DUMP=1: the first frame showing d1 as frame.ppm. writes.csv: each
 // blanking with writes, for draw-sim.py. WAVES=1: tb_clock.fst, from the
@@ -41,7 +49,9 @@ module tb_clock
     parameter bit          PRESSES    = 1'b1,
     parameter int          SEED       = 1,
     parameter bit          DUMP       = 1'b1,
-    parameter bit          WAVES      = 1'b0
+    parameter bit          WAVES      = 1'b0,
+    parameter bit          PIPE_CHECK = 1'b0,
+    parameter int          SHIFT_BUG  = 0
 );
 
   localparam video_mode_e MODE = MODE_1280X720_RB2;
@@ -134,7 +144,9 @@ module tb_clock
 
   clock_reader #(
       .START_SEC  (START_SEC),
-      .START_NSEC (START_NSEC)
+      .START_NSEC (START_NSEC),
+      .PIPE_CHECK (PIPE_CHECK),
+      .SHIFT_BUG  (SHIFT_BUG)
   ) u_reader (
       .clk        (clk),
       .srst_n     (srst_n),
@@ -564,6 +576,49 @@ module tb_clock
   end
 
   //--------------------------------------
+  // The loads of the presses: each moves the RTC by the press, less the
+  // clocks from the read to the load. The RTC's next time without the
+  // load, against the time it loads
+  //--------------------------------------
+  localparam longint NS_S = 1_000_000_000;
+  localparam longint LOST_MIN = 36;  // 4 clocks, 9 or 10 ns each
+  localparam longint LOST_MAX = 40;
+
+  int     press_sec[$];  // the seconds each press adds, not loaded yet
+  int     loads = 0;
+  bit     load_q = 1'b0;
+  longint next_ns;  // the RTC's time a clock on, had it not loaded
+  longint lost;
+
+  always @(posedge clk) begin
+    if (load_q) begin  // the RTC holds the loaded time
+      if (press_sec.size() == 0) begin
+        $display("ERROR %0t: a load with no press waiting", $time);
+        errors++;
+      end
+      else begin
+        lost = next_ns + longint'(press_sec.pop_front()) * NS_S -
+               (longint'(u_rtc.sec) * NS_S + longint'(u_rtc.nsec));
+        $display("%0t: a press loaded: the clock lost %0d ns", $time, lost);
+        if ((lost < LOST_MIN) || (lost > LOST_MAX)) begin
+          $display("ERROR %0t: a press lost %0d ns, want %0d to %0d (4 clocks)", $time, lost,
+                   LOST_MIN, LOST_MAX);
+          errors++;
+        end
+      end
+    end
+    load_q = 1'b0;
+    if ((srst_n == 1'b1) && (to_rtc.rtc.ctrl.load.value == 1'b1)) begin
+      if (loads > 0) begin  // the first: the start time, after reset
+        next_ns = longint'(u_rtc.ns_carry ? u_rtc.sec_inc : u_rtc.sec) * NS_S +
+                  longint'(u_rtc.ns_carry ? u_rtc.ns_wrap : u_rtc.ns_sum);
+        load_q  = 1'b1;
+      end
+      loads++;
+    end
+  end
+
+  //--------------------------------------
   // The story: d0, d1; then the presses
   //--------------------------------------
   int d0;
@@ -585,10 +640,15 @@ module tb_clock
     disable fork;
   endtask
 
-  // 2 to 3 frames later, a press: one clock of add_hour (hour = 1) or add_min
+  // 2 to 3 frames later, a press: one clock of add_hour (hour = 1) or
+  // add_min, in the 3rd (hour) or 4th (minute) clock after an RTC read
   task automatic press(bit hour);
     repeat (2 * HT * VT + (rnd() % (HT * VT))) @(posedge clk_pix);
-    @(posedge clk);
+    do begin
+      @(posedge clk);  // the read clock is the one this edge ends
+    end while (to_rtc.rtc.nsec.nsec.swacc != 1'b1);
+    repeat (hour ? 1 : 2) @(posedge clk);
+    press_sec.push_back(hour ? SEC_PER_HOUR : SEC_PER_MIN);
     if (hour) begin
       add_hour <= 1'b1;
     end
@@ -631,6 +691,8 @@ module tb_clock
         errors++;
       end
     end
+    check("presses not loaded", press_sec.size(), 0);
+    check("loads: the start and one a press", loads, PRESSES ? 3 : 1);
     check("charset passes", passes[0], 1);
     check("clear passes", passes[1], 1);
     $display("%0d frames checked; times shown:%s", frames, times_str());
@@ -666,7 +728,7 @@ module tb_clock
       $dumpvars(0, tb_clock);
       $dumpoff;
       wait (tod_now == d1);  // the RTC is at d1: its read, conversion, crossing
-      wait (u_reader.state == 3'd2);  // S_READ
+      wait (u_reader.state == 4'd2);  // S_READ
       $dumpon;
       repeat (500) @(posedge clk);
       $dumpoff;

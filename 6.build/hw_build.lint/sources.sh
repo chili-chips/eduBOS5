@@ -24,7 +24,8 @@
 #               the GPIO blinkers and LED patterns labs
 #               (1.labs/00.GPIO-LED-PushButton/LAB_<n>---*: gpio_lab0 to
 #               gpio_lab3, top modules lab_0 to lab_3); the wall clock lab
-#               (1.labs/04.wall-clock, clock_lab4); the UART lab
+#               (1.labs/04.wall-clock, clock_lab4; part 2 with
+#               PIPE_CHECK=1); the UART lab
 #               (1.labs/07.UART, uart_lab7, top module lab_7); the SPI lab
 #               (1.labs/10.SPI_master, spi_lab10, top module lab_10); the I2C lab
 #               (1.labs/11.I2C_master, i2c_lab11, top module lab_11); the SDRAM
@@ -105,7 +106,7 @@ LINT_TOPS=${LINT_TOPS:-"edubos5
   ffb_lab3:top
   gpio_lab0:lab_0 gpio_lab1:lab_1 gpio_lab2:lab_2
   gpio_lab3:lab_3
-  clock_lab4:top
+  clock_lab4:top clock_lab4:top@PIPE_CHECK=1
   uart_lab7:lab_7
   spi_lab10:lab_10
   i2c_lab11:lab_11
