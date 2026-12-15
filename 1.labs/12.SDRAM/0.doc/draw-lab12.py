@@ -444,6 +444,72 @@ def draw_blocks():
     d.save(OUT)
 
 
+#--------------------------------------------------------------------------
+# 6. Part 2: closed page vs open page, the same 3 reads on a time line, one
+#    box an SDRAM clock (as sdram_ctrl sends them: the next request comes
+#    after rdy, CL + 1 clocks after the READ)
+#--------------------------------------------------------------------------
+def draw_open_page():
+    d = Drawing("lab12-open-page", 1700, 560)
+    d.banner("Open page: keep the row, skip ACTIVATE and PRECHARGE",
+             "3 reads, one SDRAM clock (18.5 ns) a box; the word comes 2 clocks after its READ")
+    cw, x0 = 66, 330
+    lanes = (
+        ("<b>closed page</b><br>every access", ["ACT", "READ", "", "PRE", ""] * 3, LAV, 15),
+        ("<b>open page, hit</b><br>the row is open", ["READ", "", "", ""] * 3, GRN, 12),
+        ("<b>open page, miss</b><br>another row open", ["PRE", "ACT", "READ", "", "", ""] * 3,
+         ("#F8CECC", "#B85450"), 18),
+    )
+    for i in range(18):  # the clock numbers
+        d.text(x0 + i * cw, 105, cw, 24, str(i), 13, "center", "#666666")
+    for k, (name, cmds, c, n) in enumerate(lanes):
+        y = 140 + k * 110
+        d.text(20, y, 300, 56, name, 16)
+        for i, cmd in enumerate(cmds):
+            fill = c if cmd else ("#FFFFFF", "#CCCCCC")
+            if cmd == "READ":
+                fill = YEL
+            d.box(x0 + i * cw, y, cw, 46, f"<b>{cmd}</b>" if cmd else "", cell_style(fill, 13))
+            if cmd == "READ":  # the word, CL = 2 clocks later
+                d.box(x0 + (i + 2) * cw + 8, y + 50, cw - 16, 18, "word", cell_style(BLU, 11))
+        d.text(x0 + n * cw + 10, y, 140, 46, f"<b>{n}</b> clocks", 16, color=c[1])
+    d.text(40, 470, 1620, 70,
+           "A <b>hit</b> is READ and CL only: 4 clocks a read, 2 a write (closed page: 5 and 4). "
+           "A <b>miss</b> pays PRECHARGE and ACTIVATE first: 6 clocks a read, more than closed "
+           "page. The row buffer is a cache: open page wins when most accesses hit.", 16)
+    d.save(OUT)
+
+
+#--------------------------------------------------------------------------
+# 7. Part 2: where the bank bits sit in the address (BANK_INTERLEAVE)
+#--------------------------------------------------------------------------
+def draw_interleave():
+    d = Drawing("lab12-interleave", 1600, 560)
+    d.banner("Bank interleave: the next 1 KB row in the next bank",
+             "two areas in turn: code at 0, data 65 KB on; each bank keeps one row open")
+    rows = (("bank on top (default)", (("bank", 2, YEL), ("row", 11, BLU), ("column", 8, GRN)),
+             "code and data: both in <b>bank 0</b>, rows 0 and 65: each access closes the "
+             "other's row", ("#F8CECC", "#B85450"), (0, 0)),
+            ("BANK_INTERLEAVE = 1", (("row", 11, BLU), ("bank", 2, YEL), ("column", 8, GRN)),
+             "code in <b>bank 0</b>, data in <b>bank 1</b>: both rows stay open, the "
+             "accesses hit", GRN, (0, 1)))
+    for k, (name, fields, text, c, banks) in enumerate(rows):
+        y = 120 + k * 200
+        d.text(30, y, 260, 40, f"<b>{name}</b>", 16)
+        x = 300
+        for f, n, fc in fields:
+            d.box(x, y, n * 30, 36, f"<b>{f}</b> {n}", cell_style(fc, 14))
+            x += n * 30
+        for b in range(4):  # the banks, the open rows in them
+            xb = 300 + b * 160
+            d.box(xb, y + 60, 140, 70, f"bank {b}", box_style(BLU, 14, "shadow=0;verticalAlign=top;"))
+        for who, b, col in (("code", banks[0], PURPLE), ("data", banks[1], "#B85450")):
+            xb = 300 + b * 160 + (10 if who == "code" or banks[0] != banks[1] else 75)
+            d.box(xb, y + 90, 55, 30, who, cell_style(("#FFFFFF", col), 13))
+        d.text(980, y + 55, 590, 80, text, 16, color=c[1])
+    d.save(OUT)
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     draw_inside()
@@ -451,3 +517,5 @@ if __name__ == "__main__":
     draw_fsm()
     draw_refresh()
     draw_blocks()
+    draw_open_page()
+    draw_interleave()

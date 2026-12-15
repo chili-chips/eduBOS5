@@ -14,7 +14,16 @@ The chip of this lab has no CPU. It writes a pattern into all 8 MB, reads it bac
 SDRAM: 8 MB, pattern 1: written, read back, 0 errors, 350 ms
 ```
 
-## Block RAM or SDRAM
+Two parts:
+
+| Part | What | 8 MB test |
+|---|---|---|
+| [**1. The bare essentials**](#part-1-the-bare-essentials) | closed page: open a row, one word, close it; every access the same | 350 ms |
+| [**2. Smarter and faster**](#part-2-smarter-and-faster) | three switches: open page, lazy refresh, bank interleave | 235 ms |
+
+## Part 1: the bare essentials
+
+### Block RAM or SDRAM
 
 <table>
 <tr><th></th><th>🧱 Block RAM (eduSOC's DMEM)</th><th>🗄️ SDRAM (this lab)</th></tr>
@@ -26,9 +35,7 @@ SDRAM: 8 MB, pattern 1: written, read back, 0 errors, 350 ms
 <tr><td>🧑‍🔧 <b>Needs</b></td><td>nothing</td><td>a controller: a power-up sequence, timing, refresh</td></tr>
 </table>
 
-> 💡 **The deal:** block RAM is fast and small; SDRAM is big and slow to start. Once a row is open, its words come fast. Caches, bursts and "open page" controllers all live on that.
-
-## How it works
+> 💡 **The deal:** block RAM is fast and small; SDRAM is big and slow to start. Once a row is open, its words come fast. Caches, bursts and "open page" controllers (part 2) all live on that.
 
 ### Inside: banks, rows, columns
 
@@ -88,12 +95,14 @@ The datasheet asks for 4096 REFRESH commands in 64 ms; the SDRAM keeps the row c
 An I/O block (IOB) has its own flops, next to the pad: the same short delay on every pin, whatever the place and route does inside. Gowin puts a flop there only if it drives its pin and nothing else (UG289, 4.1). So:
 
 - every pin flop loads a fresh value each SDRAM clock; none holds its own value through a loop from its output;
-- each pin has its own flop, kept (`syn_preserve`, `keep`): synthesis would merge flops that always hold the same value, like the 32 DQ enables, and one flop cannot sit in 32 pins.
+- each pin has its own flop, kept: synthesis would merge flops that always hold the same value, like the 32 DQ enables, and one flop cannot sit in 32 pins. `syn_preserve` on the variable stops Gowin; `keep` on each pin's `always_ff` (a cell attribute) stops Yosys;
+- a DQ pin's in, out and enable flops share one I/O block, so nextpnr wants them on the same clock, clock enable and reset. The in flop must take DQ at every clock (the read timing), so the out and enable flops load at every clock too, the same value twice per SDRAM clock.
 
-| Gowin, `I/O Register as FF` | eduSOC | lab_12 |
+| I/O-block flops | eduSOC | lab_12 |
 |---|---|---|
-| the old controller | 115: the 32 DQ enables stayed in the fabric, each fed its own logic | |
-| this one | 149: all 117 SDRAM pin flops, and the rest as before | 122: all 117 SDRAM pin flops (21 out, 32 data out, 32 enables, 32 data in), 3 LEDs, the UART, S1 |
+| the old controller, Gowin | 115: the 32 DQ enables stayed in the fabric | |
+| this one, Gowin | 149: all 117 SDRAM pin flops, and the rest as before | 122: all 117 SDRAM pin flops (21 out, 32 data out, 32 enables, 32 data in), 3 LEDs, the UART, S1 |
+| this one, Apicula | | IOLOGICI 33, IOLOGICO 56: all 117 SDRAM pin flops (DQ: in, out and enable in one block) |
 
 ### The chip: lab_12
 
@@ -131,10 +140,96 @@ for (uint32_t i = 0; i < n; i++) {
 }
 ```
 
+## Part 2: smarter and faster
+
+Part 1 treats every access the same. Real traffic is not random: the next word is often in the same row, a bus has quiet moments, and programs touch a few areas at a time. Three parameters of `sdram_ctrl` use that. Each is a switch of its own, so each saving can be measured alone; all 0 is part 1.
+
+| Parameter | The idea | Pays off for |
+|---|---|---|
+| `OPEN_PAGE` | keep each bank's row open for the next access | runs of words in one row: arrays, frame buffers, copies |
+| `LAZY_REFRESH` | refresh while the bus is idle; owe it while busy | bursts of accesses with pauses between, as a CPU makes |
+| `BANK_INTERLEAVE` | the next 1 KB row in the next bank | with `OPEN_PAGE`: two or more areas used in turn |
+
+**Set them** in lab_12's parameters ([`lab_12.sv`](1.gowin/src/lab_12.sv)), or for eduSOC in [`soc_sdram`](../../2.rtl/1.lib/sdram/soc_sdram.sv). eduSOC keeps all three at 0 for now.
+
+### Open page: the row buffer is a cache
+
+<div align="center">
+  <img alt="Three reads on a time line, one box an SDRAM clock. Closed page: ACT, READ, a clock, PRE, a clock, three times: 15 clocks. Open page, a hit: READ and three clocks, three times: 12 clocks. Open page, a miss: PRE, ACT, READ and three clocks, three times: 18 clocks. The word comes 2 clocks after each READ" width="100%" src="0.doc/lab12-open-page.png">
+</div>
+
+Each bank has a row buffer of 256 words: the open row. Leave it open, and the next access to that row needs no ACTIVATE and no PRECHARGE. The controller remembers which row is open in each bank:
+
+| The request's bank | Commands | Read | Write |
+|---|---|---|---|
+| closed page (part 1) | ACTIVATE, READ/WRITE, PRECHARGE | 5 clocks | 4 clocks |
+| ✅ **hit**: its row is open | READ/WRITE | **4** | **2** |
+| empty: no row open | ACTIVATE, READ/WRITE | 5 | 3 |
+| ❌ **miss**: another row open | PRECHARGE that bank, ACTIVATE, READ/WRITE | **6** | 4 |
+
+SDRAM clocks (18.5 ns) from one request to the next, on this bus. A hit read is READ and CL: the bus waits for the word anyway, so 4, not 1. A miss costs more than closed page: the PRECHARGE that closed page did after the last access now comes before this one.
+
+The rules stay the datasheet's: tRAS and tWR before any PRECHARGE (a counter, `pre_cnt`), tRP, tRC; every row closed before a REFRESH; and a row open no longer than tRAS max, 100 µs: the refresh, every 15.6 µs, closes them all.
+
+The lookup costs a clock. Comparing the request's row with the open row of its bank (a 4-way mux, an 11-bit compare) on the way from the bus to the pin flops missed 108 MHz in Gowin (86 MHz). So the answer goes into a flop (`hit`), and a request is taken a 108 MHz clock after it came. Most of the time that clock is free: the controller only acts every second clock, and the numbers below did not change with it.
+
+### Lazy refresh: refresh when nobody waits
+
+Part 1 sends a REFRESH as soon as it falls due, even in the middle of a run of accesses: a request then waits 4 clocks more, and with open page all its rows are closed. `LAZY_REFRESH` keeps a count of the REFRESH commands owed. The bus idle (`vld` low): pay one. The count at its limit: pay at once, busy or not.
+
+| The limit | Why |
+|---|---|
+| 7 owed | ESMT: at most 8 x 15.6 µs from one REFRESH to the next |
+| 6 owed with `OPEN_PAGE` | the REFRESH also closes the rows, open at most 100 µs (tRAS max) |
+| 841 clocks a tick, not 843 | a row late by 7 must still come round within 64 ms: 4096 + 7 ticks in 64 ms, 0.2 % more REFRESH |
+
+An older eduSOC controller refreshed only when no request waited, with no limit. Under a steady stream of requests it never refreshed: the model flags "no REFRESH for 125 µs". The limit is what makes lazy safe.
+
+### Bank interleave: two areas, two banks
+
+<div align="center">
+  <img alt="The 21-bit word address: bank, row, column by default; row, bank, column with BANK_INTERLEAVE. Two areas in turn, code at 0 and data 65 KB on: by default both in bank 0, rows 0 and 65, so each access closes the other's row; interleaved, code in bank 0 and data in bank 1, both rows stay open" width="100%" src="0.doc/lab12-interleave.png">
+</div>
+
+By default the bank is on top of the address: each bank is 2 MB in one piece, and anything within 2 MB shares bank 0. With `BANK_INTERLEAVE`, the address is row, bank, column: neighbour 1 KB rows go round the 4 banks. Two areas used in turn, like code and data or a stack and an array, then often sit in different banks, and each bank keeps its own row open.
+
+It only helps with `OPEN_PAGE`: closed page closes every row anyway. The software sees the same flat 8 MB; only where a word sits inside the chip changes. Not every pair of areas wins: two areas exactly 4 KB apart (or any multiple) share a bank either way, and two areas 2 MB apart are in different banks only without it.
+
+### Measured
+
+`tb_sdram_ctrl` at the chip's refresh rate (`-GREFI_NS=15625`), back to back, SDRAM clocks a word; bursts: 32 reads after each pause, the mean from `vld` to `rdy` in 108 MHz clocks. Lab: the 8 MB test, 3 runs, in Verilator. 0 1 1 is the same as 0 1 0.
+
+| `OPEN_PAGE` `LAZY_REFRESH` `BANK_INTERLEAVE` | sequential write, read | random write, read | two streams | bursts | lab_12, 8 MB |
+|---|---|---|---|---|---|
+| 0 0 0 (part 1) | 4.02, 5.02 | 4.02, 5.02 | 4.52 | 10.03 | 350 ms |
+| 1 0 0 | **2.02, 4.03** | 4.00, ❌ 6.00 | ❌ 5.02 | 8.07 | **235 ms** |
+| 0 1 0 | 4.00, 5.02 | 4.02, 5.02 | 4.52 | 10.00 | 351 ms |
+| 0 0 1 | 4.02, 5.02 | 4.02, 5.02 | 4.52 | 10.03 | |
+| 1 1 0 | 2.01, 4.02 | 4.00, 6.00 | 5.02 | **8.03** | 235 ms |
+| 1 0 1 | 2.02, 4.03 | 4.00, 6.00 | **3.03** | 8.07 | |
+| 1 1 1 | **2.00, 4.01** | 4.00, 6.00 | **3.03** | **8.02** | **234 ms** |
+
+- **Open page:** sequential writes twice as fast, reads 20 % faster, the 8 MB test a third faster; random reads 20 % slower (nearly all misses). From `vld` to `rdy` (108 MHz clocks): a write 3, a read 7 on a hit; 5 and 9 closed page.
+- **Lazy refresh:** at the chip's rate a REFRESH is 0.5 % of the time, so it saves at most that: bursts 10.03 to 10.00, 8.07 to 8.03. With the bench's 16 times faster refresh the effect shows: 10.65 to 10.00 closed page, 8.91 to 8.07 open page. It pays where refresh costs more: a hotter chip (refresh twice as often), a slower clock.
+- **Bank interleave:** alone, no change. With open page, the two streams (a read at 0, a write 65 KB on, in turn) go from 5.02 to 3.03 clocks a word: every access was a miss in bank 0, now every one a hit.
+
+### An older controller
+
+Before this lab, eduSOC had another controller: READ and WRITE with auto precharge (the SDRAM closes the row by itself). The same bench and model:
+
+| | the older one | part 1 | part 2 (open page) |
+|---|---|---|---|
+| sequential write, read: SDRAM clocks a word | 4, 5 | 4, 5 | 2, 4 |
+| model violations in 0.9 ms of traffic | ❌ 4097: tRAS (the auto precharge of a READ 37 ns after ACTIVATE, 42 needed), and no REFRESH for 125 µs | ✅ 0 | ✅ 0 |
+| REFRESH in that time | 2 | 46 | 41 |
+
+Auto precharge saves no time at 54 MHz: ACTIVATE to ACTIVATE in a bank needs tRC, 60 ns, 4 clocks, with or without it, and a read waits for its word anyway. Open page does not mix with it at all: it keeps the row open on purpose.
+
 ## The real-life concept
 
 - **The memory hierarchy:** small and fast (registers, block RAM) vs big and slow (DRAM); caches exist because of the gap.
 - **Latency vs bandwidth:** the first word takes 74 ns; with an open row the next could come every clock.
+- **The row buffer as a cache:** a hit is cheap, a miss dearer than no cache at all; the address map decides how often you hit. DDR controllers juggle the same three ideas: open page, refresh postponing, bank interleaving.
 - **A datasheet as the spec:** every wait in the controller is a number from the datasheet, in ns, turned into clocks.
 - **Refresh:** a memory that forgets needs a keeper, and it steals a little time.
 - **IOB flops:** the pin timing set by the silicon, not by the place and route.
@@ -146,6 +241,7 @@ Simulation (WSL or Linux; [JanusHDL](https://que.no/janushdl/), and [Verilator](
 ```sh
 bash 2.sim/run-sim.sh                 # lint, then both benches; output in 2.sim/output
 SIMS=verilator bash 2.sim/run-sim.sh  # the backup: the same in Verilator
+CONFIGS="000 110" bash 2.sim/run-sim.sh  # part 2: OPEN_PAGE, LAZY_REFRESH, BANK_INTERLEAVE as digits
 TRACE=1 bash 2.sim/run-sim.sh         # also the pins of a write and a read (access.csv)
 WAVES=1 bash 2.sim/run-sim.sh         # also tb_lab_12.fst, for WaveCrux
 python3 0.doc/draw-lab12.py           # the drawings of 0.doc, from the TRACE=1 file
@@ -153,8 +249,8 @@ python3 0.doc/draw-lab12.py           # the drawings of 0.doc, from the TRACE=1 
 
 | Bench | What it checks |
 |---|---|
-| [`tb_sdram_ctrl`](2.sim/tb_sdram_ctrl.sv) | `sdram_ctrl` alone against the SDRAM model, which checks the datasheets: the power-up (200 µs, PRECHARGE, 2 REFRESH, LOAD MODE), tRCD, tRAS, tRP, tRC, tRRD, tRFC, tWR, tMRD, setup and hold of every pin, a REFRESH at least every 8 x 15.6 µs, every row within tREF. 4 banks, first and last rows and columns, all 16 byte masks, row changes, 4000 random reads and writes against a reference memory, then a wait longer than tREF (shortened to 4 ms) and all read back. No bus fight on DQ |
-| [`tb_lab_12`](2.sim/tb_lab_12.sv) | the chip, over 32 KB, against the same model: the line at power-up, 0 errors, LED0; S1 with a bit flipped in the SDRAM: 1 error, LED1; S1: 0 errors; the ms as the bench counts them; no timing error in the model |
+| [`tb_sdram_ctrl`](2.sim/tb_sdram_ctrl.sv) | `sdram_ctrl` alone against the SDRAM model, which checks the datasheets: the power-up (200 µs, PRECHARGE, 2 REFRESH, LOAD MODE), tRCD, tRAS, tRP, tRC, tRRD, tRFC, tWR, tMRD, setup and hold of every pin, a REFRESH at least every 8 x 15.6 µs, 4096 in every tREF, every row within tREF, no row open past tRAS max. 4 banks, first and last rows and columns, all 16 byte masks, row changes, 4000 random reads and writes against a reference memory, the speed of four patterns, then a wait longer than tREF (shortened to 4 ms) and all read back. No bus fight on DQ. By default for part 1, each part 2 parameter alone, and all three (`CONFIGS`) |
+| [`tb_lab_12`](2.sim/tb_lab_12.sv) | the chip, over 32 KB, against the same model: the line at power-up, 0 errors, LED0; S1 with a bit flipped in the SDRAM: 1 error, LED1; S1: 0 errors; the ms as the bench counts them; no timing error in the model; part 1 and all three part 2 parameters (`LAB_CONFIGS`) |
 
 The model, [`sdram_model.sv`](../../5.sim/0.models/sdram_model.sv), is eduSOC's too: the SoC bench runs it under `main`.
 
@@ -175,17 +271,24 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.37.0, Gowin EDA 1.9.12.04, OSS CA
 | Check | Result |
 |---|---|
 | Verilator lint of `lab_12` | clean |
-| `tb_sdram_ctrl`, Verilator and JanusHDL `--strict --xprop merge`: 9 ms of the controller, 2099 writes, 2977 reads, 8959 REFRESH | ✅ 0 timing errors, 0 bus fights |
+| `tb_sdram_ctrl`, Verilator and JanusHDL `--strict --xprop merge`, part 1 and each part 2 setting (`000 100 010 001 111`): 10 ms of the controller, 4659 writes, 9104 reads, about 9800 REFRESH each | ✅ 0 timing errors, 0 bus fights |
 | `tb_sdram_ctrl` with a planted bug (PRECHARGE one clock early) | ❌ tRAS: PRECHARGE 37 ns after ACTIVATE, 3009 times |
 | `tb_sdram_ctrl` with a planted bug (no refresh) | ❌ no REFRESH for 7.8 µs; rows not refreshed for 4 ms; their words read back wrong |
 | `tb_sdram_ctrl` with a planted bug (the read word taken a clock late) | ❌ every read wrong |
-| `tb_lab_12`, Verilator (3 s) and JanusHDL (101 s): 20 ms of the chip, 3 lines | ✅ |
-| `tb_lab_12` over all 8 MB, Verilator: 3 tests, 6.3 million writes and reads, 1.07 s of the chip in 184 s | ✅ 350 or 351 ms a test, as the bench counts it; the flipped bit found |
-| eduSOC `main` (`5.sim/2.soc-rtl`), Verilator | ✅ SDRAM pass, 0 timing errors |
+| `OPEN_PAGE`, planted: no PRECHARGE before a REFRESH | ❌ REFRESH with a row open, 9855 times |
+| `OPEN_PAGE`, planted: a hit without checking that the bank has a row open | ❌ WRITE bank 0: no row open; 2967 reads wrong |
+| `OPEN_PAGE`, planted: a miss without the PRECHARGE | ❌ ACTIVATE bank 0: a row is open there, 6264 times |
+| `LAZY_REFRESH`, planted: no limit on the debt | ❌ no REFRESH for 7.8 µs; rows not refreshed for 4064 µs; 320 reads wrong |
+| `LAZY_REFRESH`, planted: 8 owed, not 7 | ❌ the bench: 7.6 µs without REFRESH, more than 7 ticks (the model's 7.8 µs not reached) |
+| `OPEN_PAGE` and `LAZY_REFRESH`, planted: 7 owed, not 6, at the chip's refresh rate | ❌ tRAS max: a row open in bank 0 for 100 µs (found by the model before the fix) |
+| `BANK_INTERLEAVE`, planted: the ACTIVATE row taken as if the bank were on top | ❌ 538 reads wrong |
+| `tb_lab_12`, Verilator and JanusHDL: 20 ms of the chip, 3 lines; part 1 and all three part 2 parameters | ✅ |
+| `tb_lab_12` over all 8 MB, Verilator: 3 tests, 6.3 million writes and reads | ✅ 350 ms a test (part 1), 235 ms (`OPEN_PAGE`), 234 ms (all three); the flipped bit found |
+| eduSOC `main` (`5.sim/2.soc-rtl`), Verilator | ✅ SDRAM pass, 0 timing errors; also with all three part 2 parameters |
 | eduBOS5 `run-lint.sh`, all phases incl. IOB and CDC (`checkrtl`); `run-format.sh`; LintCrux; `reuse lint` | 0 findings (IOB: no waiver for the SDRAM); clean; 0 findings; compliant |
-| Gowin, timing | met: 108 MHz, Fmax 124.7 MHz; eduSOC: met, Fmax 117.3 MHz, no hold violation (4 before) |
-| Gowin, resources | 632 LUT (598 + 34 ALU), 354 registers (122 in the I/O blocks), 1 PLL; eduSOC: 6266 LUT (5589 + 677 ALU), 2941 registers (149 in the I/O blocks) |
-| Apicula, timing; resources | met: Fmax 111.5 MHz; 803 LUT4, 228 ALU, 334 DFF; the pin flops stay in the fabric (IOLOGIC 0: the flow does not ask nextpnr for `--vopt ioreg_in_iob`) |
+| Gowin, timing | met: 108 MHz, Fmax 121.5 MHz (109.5 MHz with all three part 2 parameters); eduSOC: met, Fmax 114.7 MHz |
+| Gowin, resources | 620 LUT (586 + 34 ALU), 354 registers (122 in the I/O blocks), 1 PLL; with all three part 2 parameters 694 LUT, 370 registers; eduSOC: 6234 LUT (5557 + 677 ALU), 2941 registers (149 in the I/O blocks) |
+| Apicula, timing; resources | met at seed 2 (the script's default): Fmax 115.9 MHz (seed 3: 114.3; seed 1 misses: 103.7); 819 LUT4, 228 ALU, 247 DFF; IOLOGICI 33, IOLOGICO 56: all 117 SDRAM pin flops in the I/O blocks |
 
 **Status:** simulated; board test pending.
 
@@ -195,7 +298,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.37.0, Gowin EDA 1.9.12.04, OSS CA
 2. Change `T_RCD_NS` to 10 in `sdram_pkg`. Does the bench catch it? On the board, would it fail at once, or only on some chips?
 3. Make a pattern that writes each word's address only, and one that writes the same word everywhere. Which faults would each one miss?
 4. Light LED2 while a REFRESH goes out. Count them in the bench over 1 ms.
-5. **Bold:** keep the row open ("open page"): after a READ or WRITE, stay in the row; when the next word is in the same row, skip ACTIVATE and PRECHARGE. Measure the new ms. Mind tRAS, the refresh (close the row first) and a row change in another bank.
+5. **Bold:** bursts. Set the mode register for bursts of 8 and fetch a cache line of 8 words with one READ, one word a clock. Measure the ms of the 8 MB test, and think about what the bus must change to take 8 words at once.
 6. **Bold:** stop the refresh and see how long your data lasts. (On a real chip it often survives longer than 64 ms: why must a design never count on that?)
 
 ## Go further
