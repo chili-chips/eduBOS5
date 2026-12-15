@@ -15,7 +15,7 @@
 #       SEED       default 1; Verilator starts the registers at random values
 #                  from it (a missing reset shows), JanusHDL at X
 #       WAVES      1: also 2.sim/tb_cpu123_lab2.fst (not in git), from
-#                  Verilator (run for it if SIMS lacks it: JanusHDL 0.36
+#                  Verilator (run for it if SIMS lacks it: JanusHDL 0.38
 #                  dumps the struct instr_decode as one vector, the session
 #                  shows its members), and its WaveCrux session,
 #                  2.sim/tb_cpu123_lab2.wavecrux (in git: open it in WaveCrux)

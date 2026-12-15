@@ -7,7 +7,7 @@
 # at random, against a core that never is. Both pipelines, and the 3-stage
 # with RF_SYNC_READ, each with STORE_WAITS_RDY 0 and 1 and MUL_33X33 0 and 1:
 # in JanusHDL (the primary; 4-state, --strict, --xprop merge), without the
-# SVA checks ($past does not run in JanusHDL 0.36), and in Verilator (the
+# SVA checks ($past does not run in JanusHDL 0.38), and in Verilator (the
 # backup), with more programs (it is about 50 times faster here) and, on the
 # 3-stage, the SVA checks (EDUBOS5_MCP_CHECK). Not in Icarus: it has no queue
 # of structs, and sv2v no queues at all.

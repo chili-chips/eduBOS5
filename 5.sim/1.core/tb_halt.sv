@@ -379,7 +379,7 @@ module tb_halt;
     );
     initial begin
       $dumpfile("tb_halt.fst");
-      $dumpvars(0, tb_halt.g_waves.cpu_view);  // full name: JanusHDL 0.36 misses the short one
+      $dumpvars(0, tb_halt.g_waves.cpu_view);  // full name: JanusHDL 0.38 misses the short one
     end
   end
 endmodule : tb_halt

@@ -458,7 +458,7 @@ module tb_soc #(
     check(has(text, "SDRAM: pass"), "SDRAM");
 
     text = "";
-    echo = ECHO;  // a variable: JanusHDL 0.36 calls no method of a string parameter
+    echo = ECHO;  // a variable: JanusHDL 0.38 calls no method of a string parameter
     for (int i = 0; i < echo.len(); i++) begin
       send(echo[i]);
     end
