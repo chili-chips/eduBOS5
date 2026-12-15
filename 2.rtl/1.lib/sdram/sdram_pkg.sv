@@ -107,6 +107,7 @@ package sdram_pkg;
   //=========================================
   localparam int T_RCD_NS = 18;  // ACTIVATE to READ or WRITE
   localparam int T_RAS_NS = 42;  // ACTIVATE to PRECHARGE (the row must stay open so long)
+  localparam int T_RAS_MAX_NS = 100_000;  // ... and no longer (ESMT; Micron 120 us)
   localparam int T_RP_NS = 18;  // PRECHARGE to the next command to that bank
   localparam int T_RC_NS = 60;  // ACTIVATE to ACTIVATE, same bank
   localparam int T_RFC_NS = 60;  // REFRESH to the next command
@@ -114,6 +115,8 @@ package sdram_pkg;
   localparam int T_MRD_CLKS = 2;  // LOAD MODE to the next command
   localparam int T_CK_CL2_NS = 10;  // the shortest clock period for CL 2
   localparam int T_REFI_NS = 15_625;  // a REFRESH this often: every row in 64 ms, by 4096
+  localparam int REF_ROWS = 4096;  // REFRESH commands in 64 ms
+  localparam int REF_GAP_MAX = 8;  // at most 8 x T_REFI_NS from one REFRESH to the next (ESMT)
   localparam int T_INIT_US = 200;  // power-up: clock and NOP so long (ESMT 200, Micron 100)
 
   // the clocks a time takes, rounded up: t_ns in clocks of t_ck_ps
@@ -123,6 +126,10 @@ package sdram_pkg;
 
   function automatic int max2(input int a, input int b);
     return (a > b) ? a : b;
+  endfunction
+
+  function automatic int min2(input int a, input int b);
+    return (a < b) ? a : b;
   endfunction
 
 endpackage : sdram_pkg

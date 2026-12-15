@@ -7,12 +7,20 @@
 //  The SDRAM controller (sdram_ctrl) on eduSOC's bus (soc_if): its
 //  handshake is the bus's own (vld held until rdy), so only the address
 //  needs a cut: the 8 MB page's word address, bits [22:2]
+//
+//  sdram_ctrl's speed-ups (lab 12, part 2) are set here; 0 each: closed
+//  page, refresh first, bank on top. The software sees the same 8 MB
+//  either way
 //==========================================================================
 
 module soc_sdram
   import soc_pkg::*;
   import sdram_pkg::*;
-(
+#(
+    parameter bit OPEN_PAGE       = 1'b0,  // 1: keep each bank's row open
+    parameter bit LAZY_REFRESH    = 1'b0,  // 1: refresh while the bus is idle
+    parameter bit BANK_INTERLEAVE = 1'b0   // 1: the address is row, bank, column
+) (
     // SDRAM interface
     output logic        sdram_clk,
     output logic        sdram_cke,
@@ -37,7 +45,10 @@ module soc_sdram
   sdram_if pad ();
 
   sdram_ctrl #(
-      .CLK_MHZ (CLK_MHZ)
+      .CLK_MHZ         (CLK_MHZ),
+      .OPEN_PAGE       (OPEN_PAGE),
+      .LAZY_REFRESH    (LAZY_REFRESH),
+      .BANK_INTERLEAVE (BANK_INTERLEAVE)
   ) u_sdram_ctrl (
       .arst_n   (bus.arst_n),
       .clk      (bus.clk),

@@ -9,6 +9,8 @@
 #      which checks the datasheets' timing; banks, rows, byte masks,
 #      random reads and writes, the refresh
 #   3. tb_lab_12: the chip against the SDRAM model; the printed lines
+# each for sdram_ctrl's part 2 settings: OPEN_PAGE, LAZY_REFRESH and
+# BANK_INTERLEAVE as three digits, 0 or 1 ("100": OPEN_PAGE only)
 #
 # env:  SIMS       the simulators: janushdl (default; 4-state, --strict,
 #                  --xprop merge), verilator (the backup), or both:
@@ -16,6 +18,9 @@
 #       WAVES      1: also tb_lab_12.fst (the first simulator of SIMS)
 #       TRACE      1: also the pins of one write and one read, for the
 #                  drawings: access.csv (tb_sdram_ctrl)
+#       CONFIGS    the settings tb_sdram_ctrl runs (default
+#                  "000 100 010 001 111": each alone, then all)
+#       LAB_CONFIGS  the settings tb_lab_12 runs (default "000 111")
 #       JHDL       default jhdl (0.37 or later)
 #       VERILATOR  default verilator (also the lint)
 # Output in 2.sim/output; exit 0 only when all pass.
@@ -30,6 +35,8 @@ JHDL=${JHDL:-jhdl}
 VERILATOR=${VERILATOR:-verilator}
 WAVES=${WAVES:-0}
 TRACE=${TRACE:-0}
+CONFIGS=${CONFIGS:-000 100 010 001 111}
+LAB_CONFIGS=${LAB_CONFIGS:-000 111}
 has() { case " $SIMS " in *" $1 "*) ;; *) return 1 ;; esac; }
 has janushdl || has verilator || { echo "SIMS: janushdl, verilator or both"; exit 1; }
 . "$REPO/5.sim/jhdl-flags.sh"
@@ -76,33 +83,41 @@ echo "clean"
 rc=0
 w=$WAVES  # the FST from the first simulator of SIMS
 t=$TRACE
-run() {  # run <simulator> <bench> <files...>
-  local s=$1 tb=$2
-  shift 2
+run() {  # run <simulator> <bench> <settings> <files...>
+  local s=$1 tb=$2 c=$3 g n
+  shift 3
+  g="OPEN_PAGE=${c:0:1} LAZY_REFRESH=${c:1:1} BANK_INTERLEAVE=${c:2:1}"
+  n=$tb.$c
   if [ "$s" = janushdl ]; then
-    echo "== sim: $tb, JanusHDL ${JHDL_FLAGS[*]}"
-    "$JHDL" --top "$tb" "${JHDL_FLAGS[@]}" --timescale 1ns/1ps \
+    echo "== sim: $tb, $g, JanusHDL ${JHDL_FLAGS[*]}"
+    # shellcheck disable=SC2046  # the -g list: several words
+    "$JHDL" --top "$tb" "${JHDL_FLAGS[@]}" --timescale 1ns/1ps $(printf -- '-g%s ' $g) \
       $( [ "$tb" = tb_sdram_ctrl ] && echo "-gTRACE=$t" || echo "-gWAVES=$w" ) \
-      "$@" 2>&1 | tee "$tb.jhdl.log"
-    grep -q '^PASS' "$tb.jhdl.log" || rc=1
+      "$@" 2>&1 | tee "$n.jhdl.log"
+    grep -q '^PASS' "$n.jhdl.log" || rc=1
   else
-    echo "== sim: $tb, Verilator"
+    echo "== sim: $tb, $g, Verilator"
+    # shellcheck disable=SC2046
     "$VERILATOR" --binary --timing --timescale 1ns/1ps -O2 -Wno-fatal --top-module "$tb" \
-      --x-assign unique --x-initial unique \
+      --x-assign unique --x-initial unique $(printf -- '-G%s ' $g) \
       $( [ "$tb" = tb_sdram_ctrl ] && echo "-GTRACE=$t" ||
          { echo "-GWAVES=$w"; [ "$w" = 1 ] && echo --trace-fst; } ) \
-      --Mdir "obj_$tb" -o V$tb "$@" > "$tb.build.log" 2>&1 ||
-      { echo "build failed: $OUT/$tb.build.log"; exit 1; }
-    "obj_$tb/V$tb" +verilator+rand+reset+2 +verilator+seed+1 2>&1 | tee "$tb.log"
-    grep -q '^PASS' "$tb.log" || rc=1
+      --Mdir "obj_$n" -o "V$tb" "$@" > "$n.build.log" 2>&1 ||
+      { echo "build failed: $OUT/$n.build.log"; exit 1; }
+    "obj_$n/V$tb" +verilator+rand+reset+2 +verilator+seed+1 2>&1 | tee "$n.log"
+    grep -q '^PASS' "$n.log" || rc=1
   fi
 }
 for s in janushdl verilator; do
   has $s || continue
-  run $s tb_sdram_ctrl "$MODELS" "$SDRAM" "${CTRL[@]}" "$SIM/tb_sdram_ctrl.sv"
-  run $s tb_lab_12 "$MODELS" "$SDRAM" "${RTL[@]}" "$SIM/tb_lab_12.sv"
-  w=0
-  t=0
+  for c in $CONFIGS; do
+    run $s tb_sdram_ctrl "$c" "$MODELS" "$SDRAM" "${CTRL[@]}" "$SIM/tb_sdram_ctrl.sv"
+    t=0
+  done
+  for c in $LAB_CONFIGS; do
+    run $s tb_lab_12 "$c" "$MODELS" "$SDRAM" "${RTL[@]}" "$SIM/tb_lab_12.sv"
+    w=0
+  done
 done
 
 [ $rc = 0 ] && echo "ALL PASS" || echo "FAILED"

@@ -19,7 +19,8 @@
 // And all along: the SDRAM model sees no violation, and each line's ms is
 // the time the test took, as the bench counts it.
 //
-// WAVES=1: tb_lab_12.fst.
+// WAVES=1: tb_lab_12.fst. OPEN_PAGE, LAZY_REFRESH, BANK_INTERLEAVE:
+// sdram_ctrl's (lab 12, part 2).
 //==========================================================================
 
 module tb_lab_12
@@ -27,7 +28,11 @@ module tb_lab_12
 #(
     parameter int N_WORDS   = 2 ** 13,  // 32 KB (the chip: 2M words, 8 MB)
     parameter int TICK_CLKS = 20,       // button samples (the board: 540 000)
-    parameter bit WAVES     = 1'b0
+    parameter bit WAVES     = 1'b0,
+    // sdram_ctrl's (lab 12, part 2)
+    parameter bit OPEN_PAGE       = 1'b0,
+    parameter bit LAZY_REFRESH    = 1'b0,
+    parameter bit BANK_INTERLEAVE = 1'b0
 );
 
   localparam int BIT_CLKS = bit_clks(CLK_HZ, BAUD);  // as the chip has it
@@ -53,8 +58,11 @@ module tb_lab_12
   end
 
   lab_12 #(
-      .N_WORDS   (N_WORDS),
-      .TICK_CLKS (TICK_CLKS)
+      .N_WORDS         (N_WORDS),
+      .TICK_CLKS       (TICK_CLKS),
+      .OPEN_PAGE       (OPEN_PAGE),
+      .LAZY_REFRESH    (LAZY_REFRESH),
+      .BANK_INTERLEAVE (BANK_INTERLEAVE)
   ) dut (
       .clk_27        (clk_27),
       .btn_s1        (btn_s1),
@@ -174,6 +182,12 @@ module tb_lab_12
     $display("%t %s: %s", $realtime, test, got.substr(0, got.len() - 3));
   endtask
 
+  // the last word tested, in the model's memory ({bank, row, column});
+  // BANK_INTERLEAVE: the bus address is {row, bank, column}
+  localparam int LAST = N_WORDS - 1;
+  localparam int LAST_WORD = BANK_INTERLEAVE ?
+      (LAST / 256 % 4) * 2 ** 19 + (LAST / 1024) * 256 + LAST % 256 : LAST;
+
   initial begin : tests
     int at;
 
@@ -186,7 +200,7 @@ module tb_lab_12
     at = n_chars;
     press_s1();
     wait (dut.testing && dut.vld && (dut.we == '0));  // reading
-    u_sdram.mem[N_WORDS-1] = u_sdram.mem[N_WORDS-1] ^ 32'h0000_0100;
+    u_sdram.mem[LAST_WORD] = u_sdram.mem[LAST_WORD] ^ 32'h0000_0100;
     wait_line(at, LINE_US);
     check_line("2. a bit flipped", at, 2, 1);
 

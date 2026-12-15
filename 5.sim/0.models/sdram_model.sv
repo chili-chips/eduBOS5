@@ -25,9 +25,12 @@
 //     each rising edge, and of DQ around a WRITE
 //   - tRCD, tRAS, tRP, tRC, tRRD, tRFC, tWR, tMRD between commands; a
 //     READ or WRITE only to an open row; ACTIVATE only to a closed bank;
-//     REFRESH and LOAD MODE only with every bank closed
+//     REFRESH and LOAD MODE only with every bank closed; no row open
+//     longer than tRAS max
 //   - refresh: no gap of more than 8 x tREF / 4096 between two REFRESH
-//     (ESMT, note 6), and the data fade: a row neither refreshed nor
+//     (ESMT, note 6: at most 7 of them late), 4096 REFRESH in every tREF
+//     (each REFRESH within tREF of the one 4096 before it), and the data
+//     fade: a row neither refreshed nor
 //     opened for T_REF_US loses its words (they read as x, and faded
 //     counts the row); its time runs from its first ACTIVATE, as a row
 //     never opened holds no data. Which rows a REFRESH restores is the chip's secret;
@@ -58,6 +61,7 @@ module sdram_model #(
   // the datasheets' -6 timing (CL 2: the worse of the two)
   localparam realtime T_RCD = 18ns;
   localparam realtime T_RAS = 42ns;
+  localparam realtime T_RAS_MAX = 100us;  // a row open no longer (ESMT; Micron 120 us)
   localparam realtime T_RP = 18ns;
   localparam realtime T_RC = 60ns;
   localparam realtime T_RFC = 60ns;
@@ -131,6 +135,9 @@ module sdram_model #(
   int             cl = 2;
   int             ref_row = 0;  // the next REFRESH's rows
   bit             gap_told = 0;
+  realtime        t_ref_ring      [REF_ROWS];  // the last 4096 REFRESH, by ref_row
+  int             n_ref_ring = 0;
+  logic    [ 3:0] ras_told = '0;  // tRAS max told, for this ACTIVATE
 
   initial begin
     for (int b = 0; b < 4; b++) begin
@@ -274,6 +281,15 @@ module sdram_model #(
                           T_REF_GAP / 1us));
     end
 
+    // tRAS max: no row open too long
+    for (int b = 0; b < 4; b++) begin
+      if (open_bank[b] && !ras_told[b] && (t - t_act[b] > T_RAS_MAX)) begin
+        ras_told[b] = 1'b1;
+        violation($sformatf("tRAS max: a row open in bank %0d for %0.1f us (at most %0.1f us)",
+                            b, (t - t_act[b]) / 1us, T_RAS_MAX / 1us));
+      end
+    end
+
     if ((cke === 1'b1) && (cs_n === 1'b0) && !(ras_n && cas_n && we_n)) begin
       col = addr[7:0];
       if (!powered) begin
@@ -308,6 +324,7 @@ module sdram_model #(
             violation("tMRD: ACTIVATE right after LOAD MODE");
           end
           restore(ba, addr, "ACTIVATE");
+          ras_told[ba]  = 1'b0;
           open_bank[ba] = 1'b1;
           open_row[ba]  = addr;
           t_act[ba]     = t;
@@ -401,6 +418,13 @@ module sdram_model #(
           if (mode_set && (t - t_ref > max_ref_gap)) begin
             max_ref_gap = t - t_ref;
           end
+          // 4096 in every tREF: this one within tREF of the one 4096 before
+          if ((n_ref_ring >= REF_ROWS) && (t - t_ref_ring[ref_row] > T_REF)) begin
+            violation($sformatf("tREF: 4096 REFRESH in %0.1f us (at most %0.1f us)",
+                                (t - t_ref_ring[ref_row]) / 1us, T_REF / 1us));
+          end
+          t_ref_ring[ref_row] = t;
+          n_ref_ring++;
           t_ref    = t;
           gap_told = 0;
           init_ref++;

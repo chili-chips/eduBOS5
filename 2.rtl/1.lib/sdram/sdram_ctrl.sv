@@ -30,8 +30,19 @@
 //   A WRITE goes at clock 1 with its word on DQ and its byte masks on
 //   DQM; then tWR before the PRECHARGE. One row is open at a time, and it
 //   is closed after every access ("closed page"): simple, and every access
-//   takes 4 SDRAM clocks. Keeping a row open for the next word in it would
-//   save 3 of them (lab 12, Try it yourself).
+//   takes 4 SDRAM clocks.
+//
+//   Smarter and faster (lab 12, part 2), each a parameter, all 0 by
+//   default (the closed page above):
+//     OPEN_PAGE        keep each bank's row open: the row buffer is a
+//                      cache. A hit (the row open) is READ or WRITE alone;
+//                      a miss (another row open) is PRECHARGE that bank,
+//                      ACTIVATE, then the access; an empty bank, ACTIVATE
+//                      and the access. All rows close before a REFRESH.
+//     LAZY_REFRESH     refresh while the bus is idle; while busy, owe it,
+//                      up to OWED_MAX, then refresh at once
+//     BANK_INTERLEAVE  the bus address as row, bank, column: neighbour
+//                      1 KB rows go round the 4 banks
 //
 //   Power-up (both datasheets): 200 us of NOPs with the clock running,
 //   PRECHARGE all banks, 2 REFRESH, LOAD MODE (one-word bursts, CAS
@@ -46,7 +57,12 @@
 //     S_IDLE -> S_ACTIVATE -> S_READ or S_WRITE -> S_PRECHARGE -> S_IDLE
 //
 //   After S_LOAD_MODE, S_REFRESH and S_PRECHARGE every bank is closed: the
-//   next job may start at once, as from S_IDLE.
+//   next job may start at once, as from S_IDLE (next_job). OPEN_PAGE adds
+//   S_PRECHARGE_BANK (a miss), and S_READ, S_WRITE go to next_job too:
+//
+//     S_IDLE -> S_READ or S_WRITE -> S_IDLE                   (a hit)
+//     S_IDLE -> S_PRECHARGE_BANK -> S_ACTIVATE -> S_READ ...  (a miss)
+//     S_IDLE -> S_PRECHARGE -> S_REFRESH                      (refresh)
 //
 //   One clock, clk (108 MHz), and ce, high every second clock (eduSOC's
 //   strobe_54): the controller steps in the ce clocks only, at the SDRAM's
@@ -94,25 +110,29 @@
 module sdram_ctrl
   import sdram_pkg::*;
 #(
-    parameter int CLK_MHZ = 108,        // clk; the SDRAM runs at half of it
-    parameter int INIT_US = T_INIT_US,  // power-up wait, us (a bench may shorten it)
-    parameter int REFI_NS = T_REFI_NS   // a REFRESH this often, ns (a bench may shorten it)
+    parameter int CLK_MHZ         = 108,        // clk; the SDRAM runs at half of it
+    parameter int INIT_US         = T_INIT_US,  // power-up wait, us (a bench may shorten it)
+    parameter int REFI_NS         = T_REFI_NS,  // a REFRESH this often, ns (a bench may shorten it)
+    // lab 12, part 2 (0: closed page, refresh first, bank on top)
+    parameter bit OPEN_PAGE       = 1'b0,       // 1: keep each bank's row open
+    parameter bit LAZY_REFRESH    = 1'b0,       // 1: refresh while the bus is idle
+    parameter bit BANK_INTERLEAVE = 1'b0        // 1: addr is row, bank, column
 ) (
-    input  logic                         arst_n,
-    input  logic                         clk,
-    input  logic                         ce,       // high every second clock: the SDRAM's pace
+    input logic arst_n,
+    input logic clk,
+    input logic ce,      // high every second clock: the SDRAM's pace
 
     // the bus: a request holds until rdy
-    input  logic                         vld,
-    input  core_addr_t                   addr,     // a word address
-    input  sdram_dqm_t                   we,       // byte write enables; none: a read
-    input  sdram_data_t                  wdat,
-    output logic                         rdy,      // one clock: the write is taken, or rdat
-    output sdram_data_t                  rdat,     // the word read, while rdy
+    input  logic        vld,
+    input  core_addr_t  addr,  // a word address (BANK_INTERLEAVE: row, bank, column)
+    input  sdram_dqm_t  we,    // byte write enables; none: a read
+    input  sdram_data_t wdat,
+    output logic        rdy,   // one clock: the write is taken, or rdat
+    output sdram_data_t rdat,  // the word read, while rdy
 
     // the pins
-    sdram_if.MST                         pad,
-    inout  wire         [DATA_WIDTH-1:0] sdram_dq
+          sdram_if.MST                  pad,
+    inout wire         [DATA_WIDTH-1:0] sdram_dq
 );
 
   //--------------------------------------
@@ -127,17 +147,32 @@ module sdram_ctrl
   localparam int T_WR = T_WR_CLKS;  // 2
   localparam int T_MRD = T_MRD_CLKS;  // 2
   localparam int INIT_CLKS = INIT_US * CLK_MHZ / 2;  // 10800 (200 us)
-  localparam int REFI_CLKS = REFI_NS * 1000 / T_CK_PS;  // 843 (15.6 us), rounded down
+  localparam int REFI_DUE = REFI_NS * 1000 / T_CK_PS;  // 843 (15.6 us), rounded down
+
+  // LAZY_REFRESH: REFRESH commands owed, at most; then one goes at once.
+  // ESMT allows at most 8 x 15.6 us from one REFRESH to the next: 7 late.
+  // With OPEN_PAGE, the REFRESH also closes the rows, which may stay open
+  // tRAS max (100 us) only: 6 late. And a row late by them must still come
+  // round in 64 ms: the timer runs 4096 + OWED_MAX times in 64 ms (842
+  // SDRAM clocks, or 841; 0.2 % more REFRESH)
+  localparam int OWED_MAX = OPEN_PAGE ? min2(
+      REF_GAP_MAX - 1, T_RAS_MAX_NS / REFI_NS
+  ) : REF_GAP_MAX - 1;  // 6 or 7
+  localparam int REFI_CLKS = LAZY_REFRESH ? REFI_DUE * REF_ROWS / (REF_ROWS + OWED_MAX) : REFI_DUE;
 
   // how long each state stays, from its command to the next one
   localparam int WAIT_ACTIVATE = T_RCD;
-  localparam int WAIT_READ = max2(T_RAS - T_RCD, 1);  // PRECHARGE: tRAS after ACTIVATE
-  localparam int WAIT_WRITE = max2(T_RAS - T_RCD, T_WR);  // ... and tWR after the data
-  localparam int WAIT_PRECHARGE = max2(T_RP, T_RC - T_RCD - WAIT_READ);  // tRP, tRC
+  // closed page: the PRECHARGE tRAS after the ACTIVATE, tWR after the data;
+  // open page: the next command when rdy is out (pre_cnt keeps tRAS, tWR)
+  localparam int WAIT_READ = OPEN_PAGE ? CL + 1 : max2(T_RAS - T_RCD, 1);
+  localparam int WAIT_WRITE = OPEN_PAGE ? 1 : max2(T_RAS - T_RCD, T_WR);
+  localparam int WAIT_PRECHARGE = max2(T_RP, T_RC - max2(T_RAS, T_RCD + 1));  // tRP, tRC
   localparam int WAIT_REFRESH = T_RFC;
   localparam int WAIT_LOAD_MODE = T_MRD;
   localparam int WAIT_W = $clog2(max2(INIT_CLKS, 8));
   localparam int REFI_W = $clog2(REFI_CLKS);
+  localparam int PRE_W = $clog2(max2(T_RAS, T_WR) + 1);
+  localparam int BANKS = 2 ** BANK_WIDTH;
 
   if (T_CK_PS < T_CK_CL2_NS * 1000) begin : g_too_fast
     $error(
@@ -153,6 +188,24 @@ module sdram_ctrl
   end
 
   //--------------------------------------
+  // The address: bank, row, column. BANK_INTERLEAVE takes the bank from
+  // just above the column, so the next 1 KB row is in the next bank
+  //--------------------------------------
+  core_addr_t at;  // addr, as bank, row, column
+
+  if (BANK_INTERLEAVE) begin : g_interleave
+    logic [ADDR_WIDTH-1:0] addr_bits;
+
+    assign addr_bits = addr;
+    assign at.ba     = addr_bits[COL_WIDTH+:BANK_WIDTH];
+    assign at.row    = addr_bits[COL_WIDTH+BANK_WIDTH+:ROW_WIDTH];
+    assign at.col    = addr_bits[0+:COL_WIDTH];
+  end : g_interleave
+  else begin : g_bank_on_top
+    assign at = addr;
+  end : g_bank_on_top
+
+  //--------------------------------------
   // The state machine
   //--------------------------------------
   typedef enum logic [3:0] {
@@ -161,24 +214,59 @@ module sdram_ctrl
     S_INIT_REFRESH_1,  // two REFRESH before the first use
     S_INIT_REFRESH_2,
     S_LOAD_MODE,       // the mode register: bursts of one word, CAS latency 2
-    S_IDLE,            // every bank closed; NOPs
+    S_IDLE,            // no command under way; NOPs
     S_ACTIVATE,        // a row opened
     S_READ,            // a word read: it comes CL clocks later
     S_WRITE,           // a word written, with its byte masks
-    S_PRECHARGE,       // the row closed
-    S_REFRESH          // a row refreshed (the SDRAM counts which)
+    S_PRECHARGE,       // every row closed
+    S_REFRESH,         // a row refreshed (the SDRAM counts which)
+    S_PRECHARGE_BANK   // OPEN_PAGE: the row of one bank closed, for another
   } state_t;
 
   state_t              state;
   state_t              state_n;
+  state_t              next_job;  // after a command: a refresh, the request, or wait
   logic   [WAIT_W-1:0] wait_cnt;  // SDRAM clocks to the next command, less one
   logic   [WAIT_W-1:0] wait_n;
   logic                issue;  // the next command goes out at the end of this ce clock;
                                // a flop, (wait_cnt == 0), for a short path to the pins
   logic                accept;  // a new request waits
-  logic                refresh_due;
+  logic                refresh_due;  // a REFRESH is owed
+  logic                refresh_now;  // ... and goes before the next access
+  logic                refresh_go;
+  logic   [ BANKS-1:0] bank_open;  // OPEN_PAGE: a row is open in the bank
+  logic                hit;  // OPEN_PAGE: the request's row is open
+  logic                row_open;  // OPEN_PAGE: a row is open in the request's bank
+  logic                held;  // OPEN_PAGE: the request was there a clock ago too
+  logic                pre_ok;  // a PRECHARGE may go now: tRAS, tWR are over
 
-  assign accept = vld & ~rdy;  // with rdy, vld is the request being answered
+  assign accept     = vld & ~rdy & held;  // with rdy, vld is the request being answered
+
+  // LAZY_REFRESH: an owed REFRESH waits while the bus is busy
+  assign refresh_go = refresh_now | (refresh_due & ~vld);
+
+  always_comb begin : _next_job
+    next_job = S_IDLE;
+    if (refresh_go) begin
+      if (bank_open == '0) begin
+        next_job = S_REFRESH;
+      end
+      else if (pre_ok) begin  // OPEN_PAGE: close every row first
+        next_job = S_PRECHARGE;
+      end
+    end
+    else if (accept) begin
+      if (hit) begin  // OPEN_PAGE: the row is open, go straight on
+        next_job = (|we) ? S_WRITE : S_READ;
+      end
+      else if (row_open == 1'b0) begin
+        next_job = S_ACTIVATE;
+      end
+      else if (pre_ok) begin  // OPEN_PAGE: another row is open there
+        next_job = S_PRECHARGE_BANK;
+      end
+    end
+  end : _next_job
 
   always_comb begin : _next_state
     state_n = state;
@@ -189,18 +277,8 @@ module sdram_ctrl
         S_INIT_REFRESH_1: state_n = S_INIT_REFRESH_2;
         S_INIT_REFRESH_2: state_n = S_LOAD_MODE;
         S_ACTIVATE:       state_n = (|we) ? S_WRITE : S_READ;
-        S_READ, S_WRITE:  state_n = S_PRECHARGE;
-        default: begin  // S_LOAD_MODE, S_IDLE, S_PRECHARGE, S_REFRESH: all closed
-          if (refresh_due) begin
-            state_n = S_REFRESH;
-          end
-          else if (accept) begin
-            state_n = S_ACTIVATE;
-          end
-          else begin
-            state_n = S_IDLE;
-          end
-        end
+        S_READ, S_WRITE:  state_n = OPEN_PAGE ? next_job : S_PRECHARGE;
+        default:          state_n = next_job;  // S_LOAD_MODE, S_IDLE, the PRECHARGEs, S_REFRESH
       endcase
     end
   end : _next_state
@@ -209,7 +287,7 @@ module sdram_ctrl
     wait_n = wait_cnt - 1'b1;
     if (issue) begin
       unique case (state_n)
-        S_PRECHARGE_ALL, S_PRECHARGE: wait_n = WAIT_W'(WAIT_PRECHARGE - 1);
+        S_PRECHARGE_ALL, S_PRECHARGE, S_PRECHARGE_BANK: wait_n = WAIT_W'(WAIT_PRECHARGE - 1);
         S_INIT_REFRESH_1, S_INIT_REFRESH_2, S_REFRESH: wait_n = WAIT_W'(WAIT_REFRESH - 1);
         S_LOAD_MODE: wait_n = WAIT_W'(WAIT_LOAD_MODE - 1);
         S_ACTIVATE: wait_n = WAIT_W'(WAIT_ACTIVATE - 1);
@@ -234,32 +312,140 @@ module sdram_ctrl
   end : _state
 
   //--------------------------------------
+  // OPEN_PAGE: the row buffer of each bank is a cache. Which row is open
+  // in each bank (bank_open, open_row), and when a PRECHARGE may go
+  // (pre_cnt: tRAS after an ACTIVATE, tWR after a WRITE, in any bank).
+  // The compare of the request's row, a mux and 11 bits, would make the
+  // path from the bus to the pin flops too long for one clock: it goes
+  // into flops (hit, row_open) in every clock, and a request is taken a
+  // clock after it came (held). A master that sends its next request
+  // right after rdy loses nothing: the next ce clock is a clock later
+  //--------------------------------------
+  if (OPEN_PAGE) begin : g_open_page
+    sdram_row_t             open_row                                           [BANKS];
+    logic       [PRE_W-1:0] pre_cnt;  // SDRAM clocks before a PRECHARGE may go
+    logic       [PRE_W-1:0] pre_dec;
+
+    always_ff @(negedge arst_n or posedge clk) begin : _lookup
+      if (arst_n == 1'b0) begin
+        hit      <= 1'b0;
+        row_open <= 1'b0;
+        held     <= 1'b0;
+      end
+      else begin
+        hit      <= bank_open[at.ba] & (open_row[at.ba] == at.row);
+        row_open <= bank_open[at.ba];
+        held     <= vld & ~rdy;
+      end
+    end : _lookup
+
+    assign pre_ok  = (pre_cnt == '0);
+    assign pre_dec = pre_ok ? '0 : pre_cnt - 1'b1;
+
+    always_ff @(negedge arst_n or posedge clk) begin : _rows
+      if (arst_n == 1'b0) begin
+        bank_open <= '0;
+        open_row  <= '{default: '0};
+      end
+      else if (ce && issue) begin
+        unique case (state_n)
+          S_ACTIVATE: begin
+            bank_open[at.ba] <= 1'b1;
+            open_row[at.ba]  <= at.row;
+          end
+          S_PRECHARGE_BANK:             bank_open[at.ba] <= 1'b0;
+          S_PRECHARGE_ALL, S_PRECHARGE: bank_open <= '0;
+          default: begin
+          end
+        endcase
+      end
+    end : _rows
+
+    always_ff @(negedge arst_n or posedge clk) begin : _pre_cnt
+      if (arst_n == 1'b0) begin
+        pre_cnt <= '0;
+      end
+      else if (ce) begin
+        if (issue && (state_n == S_ACTIVATE) && (pre_dec < PRE_W'(T_RAS - 1))) begin
+          pre_cnt <= PRE_W'(T_RAS - 1);
+        end
+        else if (issue && (state_n == S_WRITE) && (pre_dec < PRE_W'(T_WR - 1))) begin
+          pre_cnt <= PRE_W'(T_WR - 1);
+        end
+        else begin
+          pre_cnt <= pre_dec;
+        end
+      end
+    end : _pre_cnt
+  end : g_open_page
+  else begin : g_closed_page
+    assign bank_open = '0;  // every access closes its row
+    assign hit       = 1'b0;
+    assign row_open  = 1'b0;
+    assign held      = 1'b1;
+    assign pre_ok    = 1'b1;
+  end : g_closed_page
+
+  //--------------------------------------
   // The refresh timer: due every REFI_CLKS SDRAM clocks, whatever else
   // goes on; a REFRESH takes it back
   //--------------------------------------
   logic [REFI_W-1:0] refi_cnt;
+  logic              refi_tick;  // one more REFRESH falls due
   logic              refreshing;
 
+  assign refi_tick  = (refi_cnt == REFI_W'(REFI_CLKS - 1));
   assign refreshing = issue & (state_n inside {S_INIT_REFRESH_1, S_INIT_REFRESH_2, S_REFRESH});
 
   always_ff @(negedge arst_n or posedge clk) begin : _refresh_timer
     if (arst_n == 1'b0) begin
-      refi_cnt    <= '0;
-      refresh_due <= 1'b0;
+      refi_cnt <= '0;
     end
     else if (ce) begin
-      if (refi_cnt == REFI_W'(REFI_CLKS - 1)) begin
-        refi_cnt    <= '0;
-        refresh_due <= 1'b1;
+      refi_cnt <= refi_tick ? '0 : refi_cnt + 1'b1;
+    end
+  end : _refresh_timer
+
+  if (LAZY_REFRESH) begin : g_lazy
+    // the REFRESH commands owed: one more each tick, one less each REFRESH;
+    // during the power-up wait it stops at OWED_MAX (paid off right after)
+    localparam int OWED_W = $clog2(OWED_MAX + 1);
+    logic [OWED_W-1:0] owed;
+
+    always_ff @(negedge arst_n or posedge clk) begin : _owed
+      if (arst_n == 1'b0) begin
+        owed <= '0;
       end
-      else begin
-        refi_cnt <= refi_cnt + 1'b1;
-        if (refreshing) begin
+      else if (ce) begin
+        if (refi_tick && !refreshing && (owed != OWED_W'(OWED_MAX))) begin
+          owed <= owed + 1'b1;
+        end
+        else if (!refi_tick && refreshing && (owed != '0)) begin
+          owed <= owed - 1'b1;
+        end
+      end
+    end : _owed
+
+    assign refresh_due = (owed != '0);
+    assign refresh_now = (owed == OWED_W'(OWED_MAX));
+  end : g_lazy
+  else begin : g_refresh_first
+    always_ff @(negedge arst_n or posedge clk) begin : _due
+      if (arst_n == 1'b0) begin
+        refresh_due <= 1'b0;
+      end
+      else if (ce) begin
+        if (refi_tick) begin
+          refresh_due <= 1'b1;
+        end
+        else if (refreshing) begin
           refresh_due <= 1'b0;
         end
       end
-    end
-  end : _refresh_timer
+    end : _due
+
+    assign refresh_now = refresh_due;  // before any access
+  end : g_refresh_first
 
   //--------------------------------------
   // What the pins get with each command. Every field has a value in every
@@ -277,7 +463,7 @@ module sdram_ctrl
 
   always_comb begin : _pin_next
     pin_next.cmd   = CMD_NOP;
-    pin_next.ba    = addr.ba;
+    pin_next.ba    = at.ba;
     pin_next.a     = '0;
     pin_next.dqm   = '1;
     pin_next.drive = 1'b0;
@@ -287,6 +473,7 @@ module sdram_ctrl
           pin_next.cmd   = CMD_PRECHARGE;
           pin_next.a[10] = 1'b1;  // all banks: no need to know which one is open
         end
+        S_PRECHARGE_BANK: pin_next.cmd = CMD_PRECHARGE;  // A10 = 0: bank at.ba only
         S_INIT_REFRESH_1, S_INIT_REFRESH_2, S_REFRESH: pin_next.cmd = CMD_REFRESH;
         S_LOAD_MODE: begin
           pin_next.cmd = CMD_LOAD_MODE;
@@ -295,16 +482,16 @@ module sdram_ctrl
         end
         S_ACTIVATE: begin
           pin_next.cmd = CMD_ACTIVATE;
-          pin_next.a   = addr.row;
+          pin_next.a   = at.row;
         end
         S_READ: begin
           pin_next.cmd = CMD_READ;
-          pin_next.a   = ROW_WIDTH'(addr.col);  // A10 = 0: no auto precharge
+          pin_next.a   = ROW_WIDTH'(at.col);  // A10 = 0: no auto precharge
           pin_next.dqm = '0;  // the SDRAM sends all 4 bytes
         end
         S_WRITE: begin
           pin_next.cmd   = CMD_WRITE;
-          pin_next.a     = ROW_WIDTH'(addr.col);
+          pin_next.a     = ROW_WIDTH'(at.col);
           pin_next.dqm   = ~we;
           pin_next.drive = 1'b1;
         end
