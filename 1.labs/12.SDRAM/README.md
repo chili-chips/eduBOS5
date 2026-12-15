@@ -150,7 +150,7 @@ Part 1 treats every access the same. Real traffic is not random: the next word i
 | `LAZY_REFRESH` | refresh while the bus is idle; owe it while busy | bursts of accesses with pauses between, as a CPU makes |
 | `BANK_INTERLEAVE` | the next 1 KB row in the next bank | with `OPEN_PAGE`: two or more areas used in turn |
 
-**Set them** in lab_12's parameters ([`lab_12.sv`](1.gowin/src/lab_12.sv)), or for eduSOC in [`soc_sdram`](../../2.rtl/1.lib/sdram/soc_sdram.sv). eduSOC runs with `OPEN_PAGE` and `BANK_INTERLEAVE` on, `LAZY_REFRESH` off; lab_12 keeps all three at 0.
+**Set them** in lab_12's parameters ([`lab_12.sv`](1.gowin/src/lab_12.sv)), or for eduSOC in [`soc_sdram`](../../2.rtl/1.lib/sdram/soc_sdram.sv). eduSOC runs with all three on; lab_12 keeps all three at 0.
 
 ### Open page: the row buffer is a cache
 
@@ -187,12 +187,12 @@ No pipeline stage: a request that comes right after `rdy` (a free clock) is take
 
 Gowin, clk_108 (108 MHz), Fmax as the design grew:
 
-| The decision | eduSOC (open page, interleave) | lab_12 (all three on) | The worst path |
+| The decision | eduSOC (open page, interleave; lazy refresh in the last row) | lab_12 (all three on) | The worst path |
 |---|---|---|---|
 | all of it in the `ce` clock, from the bus | | ❌ 86.5 MHz | the bus, the row compare, the decision, a pin flop |
 | the row compare a clock early (`hit` flop) | ❌ 102.1 MHz | 109.5 MHz | the bus, the decision, a pin flop |
 | the whole request a clock early (`req` flops) | 108.0 MHz, 0.001 ns to spare | | `req_vld`, the decision, `cmd_q` |
-| the plan in the free clock | ✅ **110.3 MHz** | ✅ **126.4 MHz** | eduSOC: the bus fabric to the UART; the SDRAM's paths not among the 25 worst |
+| the plan in the free clock | ✅ **110.3 MHz**; with lazy refresh 110.0 MHz | ✅ **126.4 MHz** | eduSOC: the bus fabric to the UART; the SDRAM's paths not among the 25 worst |
 
 ### Lazy refresh: refresh when nobody waits
 
@@ -214,8 +214,8 @@ What it buys is the worst case, not the mean. A CPU's traffic comes in bursts, w
 | 0 0 | 1 | 5 | 9.41 | 12 | **15** |
 | 1 0 | 0 | 4 | 9.87 | 13 | 21 |
 | 1 0 | 1 | 4 | 9.83 | 13 | **17** |
-| 1 1 (eduSOC) | 0 | 4 | 8.35 | 13 | 22 |
-| 1 1 | 1 | 4 | 8.31 | 13 | **17** |
+| 1 1 | 0 | 4 | 8.35 | 13 | 22 |
+| 1 1 (eduSOC) | 1 | 4 | 8.31 | 13 | **17** |
 
 Lazy refresh cuts the worst case by a quarter, from 20 to 15 closed page, from 22 to 17 with open page and interleave; the mean and the 99th percentile hardly move: a REFRESH meets under 1 % of the accesses. Where REFRESH comes more often, the 99th percentile drops too: with the bench's 16 times faster refresh, from 20 to 15 closed page, from 20 to 16 with all three.
 
@@ -323,11 +323,11 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.37.0, Gowin EDA 1.9.12.04, OSS CA
 | `OPEN_PAGE`, planted: rdy right after the READ, the next command a clock later | ❌ WRITE while the SDRAM still drives a READ's word, 11 times; 11 bus fights |
 | `tb_lab_12`, Verilator and JanusHDL: 20 ms of the chip, 3 lines; part 1 and all three part 2 parameters | ✅ |
 | `tb_lab_12` over all 8 MB, Verilator: 3 tests, 6.3 million writes and reads | ✅ 350 ms a test (part 1), 235 ms (`OPEN_PAGE`), 234 ms (all three); the flipped bit found |
-| eduSOC `main` (`5.sim/2.soc-rtl`), Verilator, with `OPEN_PAGE` and `BANK_INTERLEAVE` | ✅ SDRAM pass, 0 timing errors |
+| eduSOC `main` (`5.sim/2.soc-rtl`), Verilator, with all three part 2 parameters | ✅ SDRAM pass, 0 timing errors |
 | eduBOS5 `run-lint.sh`, all phases incl. IOB and CDC (`checkrtl`); `run-format.sh`; LintCrux; `reuse lint` | 0 findings (IOB: no waiver for the SDRAM); clean; 0 findings; compliant |
-| Gowin, timing | met: 108 MHz, Fmax 142.4 MHz (126.4 MHz with all three part 2 parameters); eduSOC (open page, interleave): met, Fmax 110.3 MHz, its worst paths outside the SDRAM |
-| Gowin, resources | 642 LUT (608 + 34 ALU), 375 registers (122 in the I/O blocks), 1 PLL; with all three part 2 parameters 794 LUT, 460 registers; eduSOC: 6367 LUT (5640 + 727 ALU), 3037 registers (149 in the I/O blocks) |
-| Apicula, timing; resources | met at seeds 1, 2 (the script's default), 3: Fmax 114.0, 115.3, 119.5 MHz; with eduSOC's open page and interleave 113.8 MHz; with all three part 2 parameters only seed 3 meets it (111.5 MHz; seeds 1, 2: 107.6, 104.4). 839 LUT4, 228 ALU, 263 DFF; IOLOGICI 33, IOLOGICO 56: all 117 SDRAM pin flops in the I/O blocks |
+| Gowin, timing | met: 108 MHz, Fmax 142.4 MHz (126.4 MHz with all three part 2 parameters); eduSOC (all three): met, Fmax 110.0 MHz, its worst paths outside the SDRAM |
+| Gowin, resources | 642 LUT (608 + 34 ALU), 375 registers (122 in the I/O blocks), 1 PLL; with all three part 2 parameters 794 LUT, 460 registers; eduSOC: 6473 LUT (5744 + 729 ALU), 3047 registers (149 in the I/O blocks) |
+| Apicula, timing; resources | met at seeds 1, 2 (the script's default), 3: Fmax 114.0, 115.3, 119.5 MHz; with open page and interleave 113.8 MHz; with all three part 2 parameters (eduSOC's setting) only seed 3 meets it (111.5 MHz; seeds 1, 2: 107.6, 104.4). 839 LUT4, 228 ALU, 263 DFF; IOLOGICI 33, IOLOGICO 56: all 117 SDRAM pin flops in the I/O blocks |
 
 **Status:** simulated; board test pending.
 
