@@ -440,7 +440,7 @@ def draw_blocks():
     d.box(880, 280, 230, 60, "LED0 pass · LED1 fail", box_style(GRN, 13))
     d.line([(400, 230), (400, 260), (995, 260), (995, 280)], wire_style(arrow=True))
     d.text(40, 470, 1520, 60, "SDRAM: 8 MB, pattern 1: written, read back, 0 errors, "
-           "N ms", 16, "center", extra="fontFamily=Courier New;")
+           "350 ms", 16, "center", extra="fontFamily=Courier New;")
     d.save(OUT)
 
 
