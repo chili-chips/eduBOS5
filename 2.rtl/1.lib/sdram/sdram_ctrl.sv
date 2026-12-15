@@ -59,8 +59,9 @@
 //   own value through a loop back from its output: each loads, in every ce
 //   clock, a value made new from the state machine (pin_next). DQ: the
 //   data out and the output enables from flops (one enable flop for each
-//   of the 32 pins), the data in straight into a flop. No two pins share
-//   a flop, even when they always carry the same value (the pin flops).
+//   of the 32 pins), the data in straight into a flop; these three load
+//   in every clock, as one I/O block needs. No two pins share a flop,
+//   even when they always carry the same value (the pin flops).
 //
 //   The SDRAM clock and its phase:
 //
@@ -314,50 +315,63 @@ module sdram_ctrl
   end : _pin_next
 
   //--------------------------------------
-  // The pin flops: loaded in every ce clock, they drive their pins only.
-  // Each pin has its own flop: synthesis would merge flops that always
-  // hold the same value (the 32 dq_hiz; the 4 dqm_q when all writes are
-  // whole words; the SDRAM clock and a ce made by a toggle flop), and one
-  // flop cannot sit in several I/O blocks. syn_preserve (Gowin) and keep
-  // (Yosys) stop it. dq_hiz: 1 lets the pin go
+  // The pin flops: they drive their pins only. Each pin has its own flop:
+  // synthesis would merge flops that always hold the same value (the 32
+  // DQ enables; the 4 DQM when all writes are whole words; the SDRAM
+  // clock and a ce made by a toggle flop), and one flop cannot sit in
+  // several I/O blocks. syn_preserve on the variable stops Gowin; keep on
+  // the always_ff, a flop of its own for each such pin, stops Yosys
   //--------------------------------------
   (* syn_preserve = 1, keep *)sdram_cmd_t  cmd_q;
   (* syn_preserve = 1, keep *)sdram_ba_t   ba_q;
   (* syn_preserve = 1, keep *)sdram_row_t  a_q;
-  (* syn_preserve = 1, keep *)sdram_dqm_t  dqm_q;
   (* syn_preserve = 1, keep *)sdram_data_t dq_out;
-  (* syn_preserve = 1, keep *)sdram_data_t dq_hiz;
   (* syn_preserve = 1, keep *)logic        sdram_clk;
   sdram_data_t dq_in;
+  logic        wr_sent;  // a WRITE went out at the last ce
+  logic        dq_drive;  // DQ out, in this clock
 
-  always_ff @(negedge arst_n or posedge clk) begin : _pins
-    if (arst_n == 1'b0) begin
-      cmd_q  <= CMD_NOP;
-      ba_q   <= '0;
-      a_q    <= '0;
-      dqm_q  <= '1;
-      dq_out <= '0;
-      dq_hiz <= '1;
-    end
-    else if (ce) begin
-      cmd_q  <= pin_next.cmd;
-      ba_q   <= pin_next.ba;
-      a_q    <= pin_next.a;
-      dqm_q  <= pin_next.dqm;
-      dq_out <= wdat;
-      dq_hiz <= {DATA_WIDTH{~pin_next.drive}};
-    end
-  end : _pins
+  // the command and address pins: loaded in every ce clock
+  (* keep *) always_ff
+    @(negedge arst_n or posedge clk) begin : _pins
+      if (arst_n == 1'b0) begin
+        cmd_q <= CMD_NOP;
+        ba_q  <= '0;
+        a_q   <= '0;
+      end
+      else if (ce) begin
+        cmd_q <= pin_next.cmd;
+        ba_q  <= pin_next.ba;
+        a_q   <= pin_next.a;
+      end
+    end : _pins
+
+  // the byte masks, one flop each
+  for (genvar b = 0; b < DATA_WIDTH / 8; b++) begin : g_dqm
+    (* syn_preserve = 1, keep *) logic dqm_q;
+
+    (* keep *) always_ff @(negedge arst_n or posedge clk) begin : _dqm
+      if (arst_n == 1'b0) begin
+        dqm_q <= 1'b1;
+      end
+      else if (ce) begin
+        dqm_q <= pin_next.dqm[b];
+      end
+    end : _dqm
+
+    assign pad.dqm[b] = dqm_q;
+  end : g_dqm
 
   // the SDRAM clock: high in the clock before each ce clock (see above)
-  always_ff @(negedge arst_n or posedge clk) begin : _sdram_clk
-    if (arst_n == 1'b0) begin
-      sdram_clk <= 1'b0;
-    end
-    else begin
-      sdram_clk <= ~ce;
-    end
-  end : _sdram_clk
+  (* keep *) always_ff
+    @(negedge arst_n or posedge clk) begin : _sdram_clk
+      if (arst_n == 1'b0) begin
+        sdram_clk <= 1'b0;
+      end
+      else begin
+        sdram_clk <= ~ce;
+      end
+    end : _sdram_clk
 
   assign pad.clk   = sdram_clk;
   assign pad.cke   = 1'b1;  // the clock always on
@@ -367,14 +381,44 @@ module sdram_ctrl
   assign pad.wen_n = cmd_q[0];
   assign pad.ba    = ba_q;
   assign pad.addr  = a_q;
-  assign pad.dqm   = dqm_q;
 
-  fpga_iobuf u_dq[DATA_WIDTH-1:0] (
-      .i   (dq_out),
-      .o   (dq_in),
-      .hiz (dq_hiz),
-      .pad (sdram_dq)
-  );
+  // DQ: a pin's in, out and enable flops share its I/O block, so they
+  // share their clock, clock enable and reset too (nextpnr asks it). The
+  // in flop takes DQ in every clock (read data, above), so the out and
+  // enable flops load in every clock as well, the same value in both
+  // clocks of an SDRAM clock: wdat holds from the WRITE to its rdy; the
+  // enable is the WRITE in the ce clock, then wr_sent, the same WRITE
+  assign dq_drive  = ce ? pin_next.drive : wr_sent;
+
+  always_ff @(negedge arst_n or posedge clk) begin : _dq_out
+    if (arst_n == 1'b0) begin
+      dq_out <= '0;
+    end
+    else begin
+      dq_out <= wdat;
+    end
+  end : _dq_out
+
+  for (genvar i = 0; i < DATA_WIDTH; i++) begin : g_dq
+    (* syn_preserve = 1, keep *) logic hiz;  // 1 lets the pin go
+
+    (* keep *) always_ff
+      @(negedge arst_n or posedge clk) begin : _hiz
+        if (arst_n == 1'b0) begin
+          hiz <= 1'b1;
+        end
+        else begin
+          hiz <= ~dq_drive;
+        end
+      end : _hiz
+
+    fpga_iobuf u_dq (
+        .i   (dq_out[i]),
+        .o   (dq_in[i]),
+        .hiz (hiz),
+        .pad (sdram_dq[i])
+    );
+  end : g_dq
 
   // the input flops: DQ in every clock; the word read is here CL SDRAM
   // clocks after the READ, in the clock rdy is high
@@ -392,7 +436,6 @@ module sdram_ctrl
   // CL after a READ (its word in rdat then)
   //--------------------------------------
   logic [CL:0] rd_sent;  // rd_sent[k]: a READ went out k SDRAM clocks ago
-  logic        wr_sent;  // a WRITE went out at the last ce
 
   always_ff @(negedge arst_n or posedge clk) begin : _answer
     if (arst_n == 1'b0) begin

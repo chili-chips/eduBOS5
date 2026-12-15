@@ -128,10 +128,16 @@ module tb_sdram_ctrl
     end
   endtask
 
+  // the controller's DQ enables, one flop a pin: 1 lets the pin go
+  logic [31:0] dq_hiz;
+  for (genvar i = 0; i < 32; i++) begin : g_hiz
+    assign dq_hiz[i] = dut.g_dq[i].hiz;
+  end
+
   // no bus fight: the model drives DQ, and so does a pin of ours
   int fights = 0;
-  always @(dut.dq_hiz or u_sdram.driving) begin
-    if (u_sdram.driving && (dut.dq_hiz != '1)) begin
+  always @(dq_hiz or u_sdram.driving) begin
+    if (u_sdram.driving && (dq_hiz != '1)) begin
       fights++;
       check(0, "bus fight: the controller and the SDRAM both drive DQ");
     end
@@ -142,10 +148,10 @@ module tb_sdram_ctrl
   assign cmd = {pad.ras_n, pad.cas_n, pad.wen_n};
   always @(posedge pad.clk) begin
     if (cmd == CMD_WRITE) begin
-      check(dut.dq_hiz == '0, "a WRITE without its word on DQ");
+      check(dq_hiz == '0, "a WRITE without its word on DQ");
     end
     else begin
-      check(dut.dq_hiz == '1, $sformatf("DQ driven with command %b, not a WRITE", cmd));
+      check(dq_hiz == '1, $sformatf("DQ driven with command %b, not a WRITE", cmd));
     end
   end
 
@@ -280,10 +286,10 @@ module tb_sdram_ctrl
   endfunction
 
   // a line at every change: the last line of a time has the settled values
-  always @(clk or ce or pad.clk or cmd or dq or dut.dq_hiz or u_sdram.driving or vld or rdy) begin
+  always @(clk or ce or pad.clk or cmd or dq or dq_hiz or u_sdram.driving or vld or rdy) begin
     if (tracing) begin
       $fdisplay(csv, "%0.3f,%0d,%0d,%0d,%b,%0d,%h,%b,%s,%0d,%0d,%0d,%0d", $realtime, clk, ce,
-                pad.clk, cmd, pad.ba, pad.addr, pad.dqm, hex_or_z(dq), (dut.dq_hiz == '0),
+                pad.clk, cmd, pad.ba, pad.addr, pad.dqm, hex_or_z(dq), (dq_hiz == '0),
                 u_sdram.driving, vld, rdy);
     end
   end
