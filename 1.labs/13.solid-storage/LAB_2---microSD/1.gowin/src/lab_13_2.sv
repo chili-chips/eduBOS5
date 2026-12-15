@@ -125,7 +125,7 @@ module lab_13_2
   logic    [7:0] spi_tx;
   logic    [7:0] spi_rx;
   logic          spi_busy;
-  logic    [7:0] div;  // the card clock: 400 kHz, then 18 MHz
+  logic    [7:0] div;  // the card clock: 360 kHz, then 18 MHz
 
   assign div = fast ? DIV_FAST : DIV_SLOW;
 

@@ -8,15 +8,15 @@
 // sd_card_model.sv), with no CPU: the bench drives sd_card's CSR ports as
 // the firmware (4.sw/drivers/sd.c) would, step by step.
 //
-//   SD_BUS 0, SPI mode (sd_spi): 80 clocks with CS high at 400 kHz, CMD0,
+//   SD_BUS 0, SPI mode (sd_spi): 80 clocks with CS high at 360 kHz, CMD0,
 //     CMD8, CMD55 + ACMD41 until ready, CMD58 (the OCR), then 18 MHz and
 //     CMD17 for blocks 0 and 64: each 512 bytes and the CRC16 against the
 //     model's, a byte a transfer
-//   SD_BUS 1, the SD bus (sd_bus): 400 kHz; CMD0, CMD8 (its R7 echo and
+//   SD_BUS 1, the SD bus (sd_bus): 360 kHz; CMD0, CMD8 (its R7 echo and
 //     CRC7 checked by sd_bus), ACMD41 (R3: no CRC7) until bit 31, CMD2
 //     (R2, 136 bits), CMD3 (the RCA), CMD7 (R1b: D0 busy), CMD17 on D0;
 //     ACMD6, then 18 MHz and CMD17 on D0-D3; blocks 0 and 64 against the
-//     model's; and a CMD17 at 400 kHz in 4-bit mode
+//     model's; and a CMD17 at 360 kHz in 4-bit mode
 // Both: an SDHC card (block addresses) or, with SDHC 0, an SDSC card
 // (byte addresses). The model's knobs: NCR_SPI, NAC_SPI, NCR_BUS (a
 // response 2 to 64 clocks late), NAC_BUS (a block late). The model must
@@ -36,7 +36,7 @@ module tb_sd_card
     parameter bit WAVES   = 1'b0
 );
 
-  localparam logic [7:0] DIV_400K = 8'd134;  // 108 MHz / (2 x 135) = 400 kHz
+  localparam logic [7:0] DIV_SLOW = 8'd149;  // 108 MHz / (2 x 150) = 360 kHz
   localparam logic [7:0] DIV_FAST = 8'd2;  // 18 MHz
 
   //--------------------------------------
@@ -163,7 +163,7 @@ module tb_sd_card
   task automatic spi_init(output logic sdhc);
     logic [ 7:0] r1, r;
     logic [31:0] w;
-    set_div(DIV_400K);
+    set_div(DIV_SLOW);
     spi_cs(1'b0);
     repeat (10) spi_xfer(8'hff, r);  // 80 clocks, CS high
     spi_cmd(6'd0, 32'h0, r1);
@@ -255,7 +255,7 @@ module tb_sd_card
   task automatic bus_init(output logic sdhc, output logic [15:0] rca);
     logic        fail;
     logic [31:0] ocr;
-    set_div(DIV_400K);
+    set_div(DIV_SLOW);
     #(1ms);  // over 74 clocks: the clock runs from reset
     bus_cmd(6'd0, 32'h0, R_NONE, 1'b0, 1'b0, fail);
     bus_cmd(6'd8, 32'h1aa, R_48, 1'b1, 1'b0, fail);
@@ -316,7 +316,7 @@ module tb_sd_card
     logic [15:0] rca;
     logic        fail;
     from_csr = '0;
-    from_csr.sd.ctrl.div.value = DIV_400K;  // csr.rdl's reset value
+    from_csr.sd.ctrl.div.value = DIV_SLOW;  // csr.rdl's reset value
     #100ns;
     arst_n = 1'b1;
     if (SD_BUS == 1'b0) begin
@@ -326,7 +326,7 @@ module tb_sd_card
     end
     else begin
       bus_init(sdhc, rca);
-      bus_read(0, sdhc, "D0, 400 kHz");  // before ACMD6: 1 data line
+      bus_read(0, sdhc, "D0, 360 kHz");  // before ACMD6: 1 data line
       bus_acmd(6'd6, 32'h2, rca, R_48, 1'b1, fail);
       check(!fail, "bus ACMD6 failed");
       @(posedge clk);
@@ -334,8 +334,8 @@ module tb_sd_card
       set_div(DIV_FAST);
       bus_read(0, sdhc, "D0-D3, 18 MHz");
       bus_read(64, sdhc, "D0-D3, 18 MHz");
-      set_div(DIV_400K);
-      bus_read(1, sdhc, "D0-D3, 400 kHz");
+      set_div(DIV_SLOW);
+      bus_read(1, sdhc, "D0-D3, 360 kHz");
     end
 
     repeat (100) @(posedge clk);

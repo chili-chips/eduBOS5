@@ -100,7 +100,7 @@ Thousands of times more space, removable, and readable on a PC. But first, a han
 
 <table>
 <tr><th>Step</th><th>Why</th></tr>
-<tr><td>🔌 <b>80 clocks, CS high, 400 kHz</b></td><td>the card powers up; until it is ready, 400 kHz at most</td></tr>
+<tr><td>🔌 <b>80 clocks, CS high, 360 kHz</b></td><td>the card powers up; until it is ready, 400 kHz at most</td></tr>
 <tr><td>🔄 <b>CMD0</b> with CS low</td><td>reset; the card picks SPI mode because CS is low</td></tr>
 <tr><td>🔋 <b>CMD8</b></td><td>"do you take 3.3 V?"; a card from 2006 on echoes <code>1aa</code>, an older one says "illegal command"</td></tr>
 <tr><td>⏳ <b>ACMD41</b>, again and again</td><td>starts the card, which takes up to a second; HCS says we understand big cards</td></tr>

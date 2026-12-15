@@ -22,8 +22,8 @@
 //   busy falls, rx_data holds the byte from the card.
 //
 //   The card clock: SCK = clk / (2 x (div + 1)). At most 400 kHz until the
-//   card is ready (ACMD41), then up to 25 MHz; at 108 MHz, div 134 gives
-//   400 kHz, div 2 gives 18 MHz. spi_master needs div >= 1.
+//   card is ready (ACMD41), then up to 25 MHz; at 108 MHz, div 149 gives
+//   360 kHz, div 2 gives 18 MHz. spi_master needs div >= 1.
 //
 //   This file, spi_master.sv and sd_pkg.sv (the CRC7) are all the SPI mode
 //   needs: no part of the native SD bus (sd_bus.sv).

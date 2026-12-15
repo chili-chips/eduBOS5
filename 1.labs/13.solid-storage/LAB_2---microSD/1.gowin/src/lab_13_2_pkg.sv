@@ -9,7 +9,7 @@
 //   The card's start-up, as the SD Physical Layer Simplified Specification
 //   has it (7.2.1, figure 7-2), then one block:
 //
-//     power-up  74 clocks or more with CS high (we send 80), at 400 kHz
+//     power-up  74 clocks or more with CS high (we send 80), at 360 kHz
 //     CMD0      go idle; with CS low the card goes into SPI mode: R1 01
 //     CMD8      2.7-3.6 V, check pattern aa: a version 2 card echoes 1aa
 //     CMD55     "the next one is an application command"
@@ -30,7 +30,7 @@ package lab_13_2_pkg;
   localparam int         BAUD     = 115_200;      // the PC's terminal setting, as in lab 7
 
   // the card clock: 108 MHz / (2 x (div + 1))
-  localparam logic [7:0] DIV_SLOW = 8'd134;       // 400 kHz: until the card is ready
+  localparam logic [7:0] DIV_SLOW = 8'd149;       // 360 kHz (400 at most): until the card is ready
   localparam logic [7:0] DIV_FAST = 8'd2;         // 18 MHz (25 MHz at most)
 
   // the commands, in the order of the start-up

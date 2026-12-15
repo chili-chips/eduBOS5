@@ -12,14 +12,14 @@
 //   SD bus:   CMD2 (CID), CMD3 (its address, RCA), CMD7 (select it),
 //             ACMD6 (4 data lines)
 //   SDSC: CMD16, 512-byte blocks
-// Then the clock goes from 400 kHz to 18 MHz. CMD17 reads a block: its
+// Then the clock goes from 360 kHz to 18 MHz. CMD17 reads a block: its
 // address in blocks (SDHC) or in bytes (SDSC).
 //==========================================================================
 
 #include "edusoc.h"
 #include "sd.h"
 
-#define DIV_400K 134  // card clock = 108 MHz / (2 x (div + 1))
+#define DIV_SLOW 149  // card clock = 108 MHz / (2 x (div + 1)): 360 kHz
 #define DIV_FAST 2    // 18 MHz
 
 static int      bus;   // 1: the SD bus, 0: SPI mode
@@ -92,7 +92,7 @@ static void spi_end(void) {
 }
 
 static int spi_init(void) {
-  sd_div(DIV_400K);
+  sd_div(DIV_SLOW);
   spi_cs(0);
   for (int i = 0; i < 10; i++) {  // 80 clocks to wake the card
     spi_xfer(0xff);
@@ -189,7 +189,7 @@ static int bus_acmd(uint32_t idx, uint32_t arg, uint32_t resp, int crc) {
 }
 
 static int bus_init(void) {
-  CSR(csr.sd.ctrl) = DIV_400K;  // 1 data line; the clock runs from reset
+  CSR(csr.sd.ctrl) = DIV_SLOW;  // 1 data line; the clock runs from reset
   delay_us(1000);               // over 74 clocks
   rca = 0;
   bus_cmd(0, 0, R_NONE, 0, 0);

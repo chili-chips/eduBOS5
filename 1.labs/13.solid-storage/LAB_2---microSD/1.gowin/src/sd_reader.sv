@@ -21,7 +21,7 @@
 //                       +--------+
 //
 //   Before all: S_WAKE, 10 bytes of ff with CS high (80 clocks; the card
-//   needs 74). Until CMD58 the card clock is 400 kHz (fast 0), then 18 MHz.
+//   needs 74). Until CMD58 the card clock is 360 kHz (fast 0), then 18 MHz.
 //
 //   The CRC7 goes along with the bytes: each byte of the command that goes
 //   out goes into crc7 too (sd_pkg::crc7_byte), so the 6th byte is ready.

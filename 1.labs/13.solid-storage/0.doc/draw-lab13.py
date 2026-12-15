@@ -125,7 +125,7 @@ def draw_blocks():
             ("part 1: lab_13_1", "flash_store", "read, erase, program,<br>read back",
              "spi_master", "13.5 MHz", "SPI flash", "8 MB, on the board", "the count"),
             ("part 2: lab_13_2", "sd_reader", "start the card,<br>read block 0",
-             "sd_spi", "400 kHz, then 18 MHz", "microSD card", "in the slot", "pass, fail"))):
+             "sd_spi", "360 kHz, then 18 MHz", "microSD card", "in the slot", "pass, fail"))):
         y = 120 + k * 210
         d.text(30, y, 200, 30, f"<b>{title}</b>", 18)
         d.box(30, y + 40, 180, 110, "<b>S1</b> or<br>power-up", box_style(GRY, 15))
@@ -237,7 +237,7 @@ def draw_flash_steps():
 def draw_sd_init():
     d = Drawing("lab13-sd-init", 1500, 640)
     d.banner("Waking a microSD card in SPI mode",
-             "5 commands at 400 kHz, then the fast clock for the block")
+             "5 commands at 360 kHz, then the fast clock for the block")
     steps = (
         ("80 clocks", "CS high: the card<br>powers up", "", GRY),
         ("CMD0", "go idle; CS low:<br>SPI mode", "R1 <b>01</b>", LAV),
