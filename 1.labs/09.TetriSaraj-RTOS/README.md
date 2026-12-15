@@ -185,6 +185,8 @@ The bench (`check_freertos` in [`tb_soc.sv`](../../5.sim/2.soc-rtl/tb_soc.sv)) w
 
 WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.36.0 and 0.37.0, 2026-12-14. The bench only: not yet on the board.
 
+<img src="../../0.doc/images/caught.svg" height="16" alt="caught"> caught: a known bug (planted, or an older version) made the bench fail, as it must.
+
 | Check | Result |
 |---|---|
 | `freertos`, Verilator: LED0 6 changes, each 2 ms; the UART's byte by its interrupt; the costs; the stacks | ✅ 9 min |
@@ -193,7 +195,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.36.0 and 0.37.0, 2026-12-14. The 
 | `tetris_rtos`, Verilator, lab 8's checks unchanged: HDMI to piece 1; the LCD the whole game (16 pieces, the column cleared, score 55, the sound) | ✅ 83 min |
 | `tetris_rtos`, JanusHDL 0.37.0, lab 8's short game (to the title) | ✅ 28 min (0.36.0 too, with the first stack sizes: ✅ 29 min) |
 | lab 8's `tetris` after the 4-bit well: Verilator, the whole game; `CPU=native`, LCD and HDMI | ✅ |
-| a planted bug: LED0 every 3 ticks, not 2 (`freertos.c`), Verilator | ❌ as it must: "LED0 changed 6 times, every 2 ms (once after 3000 us)" |
+| a planted bug: LED0 every 3 ticks, not 2 (`freertos.c`), Verilator | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> "LED0 changed 6 times, every 2 ms (once after 3000 us)" |
 | `make sanity` (the soc bench runs `freertos` and `freertos_full`) | ✅ 14 of 14 (the soc bench 28 min) |
 | `run-format.sh --check`, `run-lintcrux.sh --fail-on-new-violations`, `reuse lint` | ✅ 0 findings, 0 new violations, compliant |
 

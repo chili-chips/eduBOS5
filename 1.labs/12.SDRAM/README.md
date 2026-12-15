@@ -313,26 +313,28 @@ bash 3.apicula/run-apicula.sh                       # -> 3.apicula/build/lab_12.
 
 WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.37.0, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-09, 2026-12-15:
 
+<img src="../../0.doc/images/caught.svg" height="16" alt="caught"> caught: a known bug (planted, or an older version) made the bench fail, as it must.
+
 | Check | Result |
 |---|---|
 | Verilator lint of `lab_12` | clean |
 | `tb_sdram_ctrl`, Verilator and JanusHDL `--strict --xprop merge`, part 1 and each part 2 setting (`000 100 010 001 111 1111`, and `0011`): 10 ms of the controller, 5464 writes, about 12950 reads, about 10600 REFRESH each | ✅ 0 timing errors, 0 bus fights, every word where the map puts it |
 | `tb_sdram_ctrl` test 8 (`TRAFFIC=1`), Verilator: 21 patterns, open and closed page, bank on top, interleave, interleave + XOR (and XOR of 2 row bits only) | ✅ 0 timing errors in all 8 runs; the table in [Bank interleave](#bank-interleave-two-areas-two-banks) |
-| `tb_sdram_ctrl` with a planted bug (PRECHARGE one clock early) | ❌ tRAS: PRECHARGE 37 ns after ACTIVATE, 3009 times |
-| `tb_sdram_ctrl` with a planted bug (no refresh) | ❌ no REFRESH for 7.8 µs; rows not refreshed for 4 ms; their words read back wrong |
-| `tb_sdram_ctrl` with a planted bug (the read word taken a clock late) | ❌ every read wrong |
-| `OPEN_PAGE`, planted: no PRECHARGE before a REFRESH | ❌ REFRESH with a row open, 9855 times |
-| `OPEN_PAGE`, planted: a hit without checking that the bank has a row open | ❌ WRITE bank 0: no row open; 2967 reads wrong |
-| `OPEN_PAGE`, planted: a miss without the PRECHARGE | ❌ ACTIVATE bank 0: a row is open there, 6264 times |
-| `LAZY_REFRESH`, planted: no limit on the debt | ❌ no REFRESH for 7.8 µs; rows not refreshed for 4064 µs; 320 reads wrong |
-| `LAZY_REFRESH`, planted: 8 owed, not 7 | ❌ the bench: 7.6 µs without REFRESH, more than 7 ticks (the model's 7.8 µs not reached) |
-| `OPEN_PAGE` and `LAZY_REFRESH`, planted: 7 owed, not 6, at the chip's refresh rate | ❌ tRAS max: a row open in bank 0 for 100 µs |
-| `BANK_INTERLEAVE`, planted: the ACTIVATE row taken as if the bank were on top | ❌ 538 reads wrong |
-| `BANK_XOR`, planted: the XOR left out (a map still, so every word reads back right) | ❌ 4803 words not where the map puts them |
-| `BANK_XOR`, planted: the open-row lookup with the bank before the XOR | ❌ ACTIVATE bank 0: a row is open there, 10030 violations; 365 reads wrong |
-| planted: the next command 1 clock after LOAD MODE | ❌ tMRD: a command 1 clock after LOAD MODE |
-| planted: READ with DQM high (read DQM latency 2: the READ edge at CL 2) | ❌ 1987 reads wrong |
-| `OPEN_PAGE`, planted: rdy right after the READ, the next command a clock later | ❌ WRITE while the SDRAM still drives a READ's word, 11 times; 11 bus fights |
+| `tb_sdram_ctrl` with a planted bug (PRECHARGE one clock early) | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> tRAS: PRECHARGE 37 ns after ACTIVATE, 3009 times |
+| `tb_sdram_ctrl` with a planted bug (no refresh) | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> no REFRESH for 7.8 µs; rows not refreshed for 4 ms; their words read back wrong |
+| `tb_sdram_ctrl` with a planted bug (the read word taken a clock late) | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> every read wrong |
+| `OPEN_PAGE`, planted: no PRECHARGE before a REFRESH | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> REFRESH with a row open, 9855 times |
+| `OPEN_PAGE`, planted: a hit without checking that the bank has a row open | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> WRITE bank 0: no row open; 2967 reads wrong |
+| `OPEN_PAGE`, planted: a miss without the PRECHARGE | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> ACTIVATE bank 0: a row is open there, 6264 times |
+| `LAZY_REFRESH`, planted: no limit on the debt | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> no REFRESH for 7.8 µs; rows not refreshed for 4064 µs; 320 reads wrong |
+| `LAZY_REFRESH`, planted: 8 owed, not 7 | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> the bench: 7.6 µs without REFRESH, more than 7 ticks (the model's 7.8 µs not reached) |
+| `OPEN_PAGE` and `LAZY_REFRESH`, planted: 7 owed, not 6, at the chip's refresh rate | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> tRAS max: a row open in bank 0 for 100 µs |
+| `BANK_INTERLEAVE`, planted: the ACTIVATE row taken as if the bank were on top | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> 538 reads wrong |
+| `BANK_XOR`, planted: the XOR left out (a map still, so every word reads back right) | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> 4803 words not where the map puts them |
+| `BANK_XOR`, planted: the open-row lookup with the bank before the XOR | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> ACTIVATE bank 0: a row is open there, 10030 violations; 365 reads wrong |
+| planted: the next command 1 clock after LOAD MODE | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> tMRD: a command 1 clock after LOAD MODE |
+| planted: READ with DQM high (read DQM latency 2: the READ edge at CL 2) | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> 1987 reads wrong |
+| `OPEN_PAGE`, planted: rdy right after the READ, the next command a clock later | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> WRITE while the SDRAM still drives a READ's word, 11 times; 11 bus fights |
 | `tb_lab_12`, Verilator and JanusHDL: 20 ms of the chip, 3 lines; part 1, all three part 2 parameters, and all four | ✅ |
 | `tb_lab_12` over all 8 MB, Verilator: 3 tests, 6.3 million writes and reads | ✅ 350 ms a test (part 1), 235 ms (`OPEN_PAGE`), 234 ms (all three); the flipped bit found |
 | eduSOC `main` (`5.sim/2.soc-rtl`), Verilator, with all three part 2 parameters | ✅ SDRAM pass, 0 timing errors |

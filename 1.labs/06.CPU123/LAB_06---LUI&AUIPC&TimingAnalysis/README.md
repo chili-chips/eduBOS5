@@ -108,12 +108,14 @@ Serial console: none in this lab.
 
 WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.36.0, Gowin EDA 1.9.12.04, 2026-12-12:
 
+<img src="../../../0.doc/images/caught.svg" height="16" alt="caught"> caught: a known bug (planted, or an older version) made the bench fail, as it must.
+
 | Check | Result |
 |---|---|
 | `ROM.sv` is `prog.S` (riscv-none-elf-as 15.2) | same |
 | Verilator lint of `cpu123_lab6` | clean |
 | `tb_cpu123_lab6`, Verilator and JanusHDL `--strict --xprop merge`: 200 instructions; LUI 4, AUIPC 65 | ✅ |
-| the old AUIPC, which also jumps, in the same bench | ❌ at 0x04, next PC 0x000fa004, want 0x08 |
+| the old AUIPC, which also jumps, in the same bench | <img src="../../../0.doc/images/caught.svg" height="16" alt="caught"> at 0x04, next PC 0x000fa004, want 0x08 |
 | eduBOS5 `run-lint.sh`, all phases; `run-format.sh --check`; LintCrux | 0 findings; clean; clean |
 | Gowin, timing | met: 54 MHz, Fmax 65.0 MHz (worst slack +3.146 ns) |
 | Gowin, resources | 1219 logic (946 LUT, 273 ALU), 163 registers (7 in the I/O blocks), 2 BSRAM (the register file), 1 PLL |

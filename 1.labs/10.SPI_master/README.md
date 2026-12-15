@@ -192,11 +192,13 @@ bash 3.apicula/run-apicula.sh                       # -> 3.apicula/build/lab_10.
 
 WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.37.0, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-09, 2026-12-14:
 
+<img src="../../0.doc/images/caught.svg" height="16" alt="caught"> caught: a known bug (planted, or an older version) made the bench fail, as it must.
+
 | Check | Result |
 |---|---|
 | Verilator lint of `lab_10` | clean |
 | `tb_spi_master`, Verilator and JanusHDL `--strict --xprop merge`: 8 configurations, 168 bytes | ✅ |
-| `tb_spi_master` with a planted bug (CPHA ignored when sampling) | ❌ modes 1 and 3 fail, as they must |
+| `tb_spi_master` with a planted bug (CPHA ignored when sampling) | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> modes 1 and 3 fail |
 | `tb_lab_10`, Verilator (3.4 s) and JanusHDL (57 s): 31 ms of the chip, 8 lines | ✅ |
 | eduBOS5 `run-lint.sh`, all phases incl. CDC (`checkrtl`); `run-format.sh --check`; LintCrux; `reuse lint` | 0 findings; clean; clean; compliant |
 | Gowin, timing | met: 108 MHz, Fmax 157.5 MHz |

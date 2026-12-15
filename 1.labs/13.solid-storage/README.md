@@ -203,18 +203,20 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.37.0, Gowin EDA 1.9.12.04, OSS CA
 
 Planted bugs, one at a time, each must fail:
 
+<img src="../../0.doc/images/caught.svg" height="16" alt="caught"> caught: a known bug (planted, or an older version) made the bench fail, as it must.
+
 | Planted bug | Caught by | Result |
 |---|---|---|
-| no write enable (`06`) before the program | the flash model | ❌ "program without write enable", count not stored |
-| no erase before the program | the flash model: a 0 that must become 1 | ❌ "02 over 01 asks a 0 to become 1" |
-| no wait for WIP after the erase | the flash model: a command while busy | ❌ "command 06 while busy" |
-| the guard removed, the counter at `0x0ff000` | the flash model: an erase in the bitstream | ❌ "erase at 0ff000, below 100000", 8 commands, want 0 |
-| a wrong CRC7 polynomial | the card model: CMD0 with a bad CRC7 | ❌ "SPI CMD0 with a bad CRC7": no good answer to CMD00 |
-| ACMD41 without HCS | the card stays busy: no block | ❌ no text in 50 ms, no block read |
-| 40 clocks at power-up, not 74 | the card model | ❌ "CMD or CS low after 40 power-up clocks, 74 needed" |
-| the start-up at 18 MHz, not 400 kHz | the card model | ❌ "CLK at 17999 kHz before the card is ready" |
-| R1 polled 8 bytes, not 10 (a card with NCR 8) | the bench: no R1 | ❌ "no good answer to CMD00, R1 ff" |
-| a wrong CRC16 polynomial, SD bus | `sd_bus`: data CRC error | ❌ CRC16 error on both block reads |
+| no write enable (`06`) before the program | the flash model | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> "program without write enable", count not stored |
+| no erase before the program | the flash model: a 0 that must become 1 | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> "02 over 01 asks a 0 to become 1" |
+| no wait for WIP after the erase | the flash model: a command while busy | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> "command 06 while busy" |
+| the guard removed, the counter at `0x0ff000` | the flash model: an erase in the bitstream | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> "erase at 0ff000, below 100000", 8 commands, want 0 |
+| a wrong CRC7 polynomial | the card model: CMD0 with a bad CRC7 | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> "SPI CMD0 with a bad CRC7": no good answer to CMD00 |
+| ACMD41 without HCS | the card stays busy: no block | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> no text in 50 ms, no block read |
+| 40 clocks at power-up, not 74 | the card model | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> "CMD or CS low after 40 power-up clocks, 74 needed" |
+| the start-up at 18 MHz, not 400 kHz | the card model | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> "CLK at 17999 kHz before the card is ready" |
+| R1 polled 8 bytes, not 10 (a card with NCR 8) | the bench: no R1 | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> "no good answer to CMD00, R1 ff" |
+| a wrong CRC16 polynomial, SD bus | `sd_bus`: data CRC error | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> CRC16 error on both block reads |
 
 **Status:** simulated; board test pending.
 

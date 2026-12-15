@@ -71,11 +71,13 @@ The chip is lab 9's, as it is. To test your own CPU, point `run-sim.sh`'s RTL li
 
 WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.36.0, xPack riscv-none-elf-gcc 15.2.0, 2026-12-12:
 
+<img src="../../../0.doc/images/caught.svg" height="16" alt="caught"> caught: a known bug (planted, or an older version) made the bench fail, as it must.
+
 | Check | Result |
 |---|---|
 | 39 riscv-tests (rv32ui, no fence_i) on lab 9's chip, JanusHDL `--strict --xprop merge` and Verilator: 10799 instructions, each in step with the reference | 39 of 39 PASS |
 | `ma_data`: misaligned loads and stores | ✅ |
-| a wrong SLTU, on purpose | ❌ bgeu, bltu, sltiu, sltu |
+| a wrong SLTU, on purpose | <img src="../../../0.doc/images/caught.svg" height="16" alt="caught"> bgeu, bltu, sltiu, sltu |
 
 **Status:** simulated. No board build: the tests run in the bench.
 

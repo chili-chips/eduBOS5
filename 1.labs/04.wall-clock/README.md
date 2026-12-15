@@ -176,10 +176,12 @@ The stage shortens the path. But whatever was timed to that clock now comes one 
 
 Two bugs of part 2 are planted in the reader (`SHIFT_BUG`), to show they are caught:
 
+<img src="../../0.doc/images/caught.svg" height="16" alt="caught"> caught: a known bug (planted, or an older version) made the bench fail, as it must.
+
 | `SHIFT_BUG` | The bug | The bench |
 |---|---|---|
-| 1 | the load's `nsec` not corrected | ❌, as it must: "a press lost 46 ns, want 36 to 40" |
-| 2 | the flags read in `S_CALC`, still cleared in `S_CHECK` | ❌, as it must: the S1 press lands in `S_CALC`'s clock and is lost, "+ 1 hour never shown" |
+| 1 | the load's `nsec` not corrected | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> "a press lost 46 ns, want 36 to 40" |
+| 2 | the flags read in `S_CALC`, still cleared in `S_CHECK` | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> the S1 press lands in `S_CALC`'s clock and is lost, "+ 1 hour never shown" |
 
 ### Did it help? The critical path moves
 
@@ -261,7 +263,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.37.0, Gowin EDA 1.9.12.04, OSS CA
 | Verilator lint; HDMI pin bench (timing at the pins) | ✅ | ✅ |
 | `tb_clock` noon and midnight, JanusHDL `--xprop merge` and Verilator: 4 times shown, every pixel checked, the day rolls over past 2^32 s | ✅ | ✅ |
 | A press costs the clock | 37, 38 ns ✅ | 37, 38 ns ✅ |
-| `SHIFT_BUG` 1, 2 | | ❌ ❌, as they must |
+| `SHIFT_BUG` 1, 2 | | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> |
 | Writes outside the blanking; screen behind the RTC | 0; under 19 ms | 0; under 19 ms |
 | eduBOS5 `run-lint.sh`, all phases incl. CDC (`checkrtl`); `run-format.sh --check`; LintCrux | 0 findings; clean; clean | 0 findings |
 | Gowin, 1280 x 720 RB2: system clock 108 MHz | Fmax 108.7 MHz ✅ | Fmax 110.0 MHz ✅ |
