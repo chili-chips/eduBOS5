@@ -95,8 +95,13 @@ module sdram_ctrl
   assign pad.cs_n = 1'b0;  //-/  always enable
 
   //--------------------------------------
-  // DQ direction control: 1 for Read (output=HiZ); 0 for Write
-  logic        dq_hiz;
+  // DQ direction control: 1 for Read (output=HiZ); 0 for Write. One flop
+  // per DQ pin, each driving its pin's enable only, so that every one can
+  // sit in its pin's I/O block (an IOB flop): one flop for all 32 could
+  // not, and would reach the pins through the fabric. The 32 are alike, so
+  // synthesis would merge them into one: syn_preserve (Gowin) and keep
+  // (Yosys) stop it
+  (* syn_preserve = 1, keep *)sdram_data_t dq_hiz;
   sdram_data_t dq_out;
   sdram_data_t dq_in;
 
@@ -183,7 +188,7 @@ module sdram_ctrl
       pad.addr  <= '0;
       pad.dqm   <= '1;
       dq_out    <= '0;
-      dq_hiz    <= 1'b1;  // turn off DQ output
+      dq_hiz    <= '1;  // turn off DQ output
 
       wait_cnt  <= '0;
       rdy_q     <= 1'b0;
@@ -297,13 +302,13 @@ module sdram_ctrl
 
               pad.dqm                 <= ~we;  // WE is active-high, whereas DQM is Mask
               dq_out                  <= wdat;
-              dq_hiz                  <= 1'b0;  // DQ output on
+              dq_hiz                  <= '0;  // DQ output on
               rdy_q                   <= 1'b1;  // command captured: Release bus hold
             end
 
             T_RCD + 4'd1: begin
               sdram_cmd <= CMD_NOP;
-              dq_hiz    <= 1'b1;
+              dq_hiz    <= '1;
               rdy_q     <= 1'b0;
             end
 
