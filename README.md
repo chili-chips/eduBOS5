@@ -301,7 +301,7 @@ eduBOS5 is made with, and checked by, free and open-source tools. Thanks to thei
 
 <table>
 <tr><th><sub>Tool</sub></th><th><sub>Version</sub></th><th><sub>For</sub></th></tr>
-<tr><td><sub><a href="https://que.no/janushdl/">JanusHDL</a></sub></td><td><sub>0.37.0</sub></td><td><sub>the primary simulator: every bench but the eduSOC one, 4-state, <code>--xprop merge</code>, <code>--strict</code>; the C/C++ models and VProc through DPI-C (<code>--sv-lib</code>)</sub></td></tr>
+<tr><td><sub><a href="https://que.no/janushdl/">JanusHDL</a></sub></td><td><sub>0.38.0</sub></td><td><sub>the primary simulator: every bench but the eduSOC one, 4-state, <code>--xprop merge</code>, <code>--strict</code>; the C/C++ models and VProc through DPI-C (<code>--sv-lib</code>)</sub></td></tr>
 <tr><td><sub><a href="https://verilator.org">Verilator</a></sub></td><td><sub>5.055 (master <code>7d00ea0d</code>)</sub></td><td><sub>the backup simulator: every bench (<code>SIMS=verilator</code>), the eduSOC bench's default; lint</sub></td></tr>
 <tr><td><sub><a href="https://github.com/steveicarus/iverilog">Icarus Verilog</a> + <a href="https://github.com/zachjs/sv2v">sv2v</a></sub></td><td><sub>14.0 devel, v0.0.13</sub></td><td><sub>for learning and completeness: the core benches, 4-state</sub></td></tr>
 <tr><td><sub><a href="https://github.com/YosysHQ/yosys">Yosys</a> + <a href="https://github.com/MikePopoloski/slang">slang</a></sub></td><td><sub>OSS CAD Suite 2026-12-09 (Yosys 0.71+220)</sub></td><td><sub>lint, LEQ, formal</sub></td></tr>
