@@ -137,13 +137,13 @@ S1 rose 371 samples (3.4 µs) before LED1. Where did the time go? The firmware s
 
 ## Results
 
-WSL2 Ubuntu 26.04, JanusHDL 0.36.0, Verilator 5.055, 2026-12-12. Simulated; the board is still to do.
+WSL2 Ubuntu 26.04, JanusHDL 0.38.0 (2026-12-15), Verilator 5.055, 2026-12-12. Simulated; the board is still to do.
 
 <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> caught: a known bug (planted, or an older version) made the bench fail, as it must.
 
 | Check | Result |
 |---|---|
-| `run-sim.sh`, JanusHDL `--strict --xprop merge`: the short script | ✅ 118 s |
+| `run-sim.sh`, JanusHDL `--strict --xprop merge`: the short script | ✅ 103 s |
 | `SIMS=verilator run-sim.sh`: the full script, every check above | ✅ 69 s |
 | a planted bug: the EIO's `halted` input wired to LED0 | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> on both: "EIO reads halted" |
 | Gowin, `FCAPZ=1`, HDMI and LCD (2026-12-06) | timing met at 108 MHz ([6.build](../../6.build/README.md#bitstream)) |

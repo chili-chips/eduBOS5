@@ -229,16 +229,16 @@ The LCD, the small second screen, at its pins: the title, and the field after th
 
 ## Results
 
-WSL2 Ubuntu 26.04, JanusHDL 0.36.0, Verilator 5.055, Gowin EDA 1.9.12.04, 2026-12-08 (with the music) and 2026-12-13 (the lab bench):
+WSL2 Ubuntu 26.04, JanusHDL 0.38.0, Verilator 5.055, Gowin EDA 1.9.12.04, 2026-12-08 (with the music), 2026-12-13 (the lab bench) and 2026-12-15 (JanusHDL 0.38.0):
 
 <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> caught: a known bug (planted, or an older version) made the bench fail, as it must.
 
 | Check | Result |
 |---|---|
-| `2.sim/run-sim.sh`, JanusHDL `--strict --xprop merge`: the start on the LCD, up to the title (2026-12-13) | ✅ 27 min |
+| `2.sim/run-sim.sh`, JanusHDL `--strict --xprop merge`: the start on the LCD, up to the title (2026-12-15) | ✅ 92 min beside 11 other runs (27 min alone on 0.36.0) |
 | `SIMS=verilator 2.sim/run-sim.sh`: HDMI up to piece 1, the LCD the whole game, every check above (2026-12-13) | ✅ 84 min |
 | the same, after the well became 4-bit blocks and the game moved to `tetris_game.h` (lab 9, 2026-12-14) | ✅ 74 min; `CPU=native`, LCD and HDMI ✅ |
-| a planted bug: SARAJ in the title drawn in another colour (`tetris.c`), the short script on both simulators (2026-12-13) | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> "the title on the screen" |
+| a planted bug: SARAJ in the title drawn in another colour, the short script on both simulators (2026-12-13; JanusHDL 0.38.0 again 2026-12-15) | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> "the title on the screen" |
 | `make soc-tetris`, LCD: the whole game above, 0.49 s of the board's time | ✅ |
 | `make soc-tetris`, HDMI: the title, piece 1 and its fall | ✅ |
 | the same with `CPU=native` (VProc), LCD and HDMI | ✅ |

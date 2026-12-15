@@ -116,13 +116,13 @@ openFPGALoader -b tangnano20k impl/pnr/cpu123_lab14.fs   # or the Gowin Programm
 
 ## Results
 
-WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.36.0, xPack riscv-none-elf-gcc 15.2.0, Gowin EDA 1.9.12.04, 2026-12-12:
+WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.38.0, xPack riscv-none-elf-gcc 15.2.0, Gowin EDA 1.9.12.04, 2026-12-12 (the benches: 2026-12-15):
 
 | Check | Result |
 |---|---|
 | Verilator lint of `cpu123_lab14` | clean |
-| `tb_cpu123_lab14`, JanusHDL `--strict --xprop merge` and Verilator: 3990 instructions, 3 interrupts, each in the clock the reference says; the glitch: no press | ✅ |
-| latency, pin to pending / pending to interrupt | 10 / 1 (in WFI), 10 / 1 (in WFI), 10 / 0 (running) |
+| `tb_cpu123_lab14`, Verilator and JanusHDL `--strict --xprop merge`: 3990 instructions (JanusHDL 3993: press 3 falls at another random clock), 3 interrupts, each in the clock the reference says; the glitch: no press | ✅ |
+| latency, pin to pending / pending to interrupt | 10 / 1 (in WFI), 10 / 1 (in WFI); running: 10 / 0 (Verilator), 10 / 1 (JanusHDL) |
 | riscv-tests: lab 13's 51 (`rv32ui` + `rv32mi`), interrupt line low | 51 of 51 PASS |
 | mutation: the interrupt ignores `mstatus.MIE`; WFI never wakes | both caught by the bench |
 | Gowin, timing | met: 54 MHz, Fmax 54.8 MHz |

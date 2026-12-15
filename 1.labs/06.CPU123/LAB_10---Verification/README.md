@@ -69,7 +69,7 @@ The chip is lab 9's, as it is. To test your own CPU, point `run-sim.sh`'s RTL li
 
 ## Results
 
-WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.36.0, xPack riscv-none-elf-gcc 15.2.0, 2026-12-12:
+WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.38.0, xPack riscv-none-elf-gcc 15.2.0, 2026-12-12 (the benches: 2026-12-15):
 
 <img src="../../../0.doc/images/caught.svg" height="16" alt="caught"> caught: a known bug (planted, or an older version) made the bench fail, as it must.
 

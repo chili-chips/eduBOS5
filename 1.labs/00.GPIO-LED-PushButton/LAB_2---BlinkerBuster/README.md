@@ -77,7 +77,7 @@ Board: as in [lab 0](../LAB_0---IntroToolsSetup/README.md#step-3-build-windows),
 
 ## Results
 
-WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.36.0, Gowin EDA 1.9.12.04, 2026-12-11:
+WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.38.0, Gowin EDA 1.9.12.04, 2026-12-11 (the benches: 2026-12-15):
 
 | Check | Result |
 |---|---|

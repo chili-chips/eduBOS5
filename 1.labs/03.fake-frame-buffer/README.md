@@ -206,13 +206,13 @@ openFPGALoader -b tangnano20k impl/pnr/lab_3.fs     # or the Gowin Programmer
 
 ## Results
 
-WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.29.0, Gowin EDA 1.9.12.04, 2026-12-05:
+WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.38.0, Gowin EDA 1.9.12.04, 2026-12-05 (JanusHDL: 2026-12-15):
 
 | Check | Result |
 |---|---|
 | Verilator lint; HDMI pin bench (timing at the pins) | ✅ |
 | `tb_ffb`, Verilator: 34 frames, 31 334 400 pixels, 33 line steps, 18 435 bus reads | ✅ |
-| `tb_ffb`, JanusHDL 0.36.0 `--xprop merge` (2026-12-13): the same 34 frames, about 10 minutes | ✅ |
+| `tb_ffb`, JanusHDL 0.38.0 `--xprop merge`: the same 34 frames, about 11 minutes | ✅ |
 | eduBOS5 `run-lint.sh`, all phases; `run-format.sh --check`; LintCrux | 0 findings; clean; clean |
 | Gowin, 1280 x 720 RB2 | timing met: pixel clock 60.48 MHz, Fmax 93.6 MHz; 506 LUT+ALU, 179 FF, 13 BSRAM (1 map, 12 character set) |
 
