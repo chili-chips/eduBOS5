@@ -5,9 +5,10 @@
 # Simulation gate: the four core benches of 5.sim/1.core and the lab
 # benches (1.labs, each self-checking: GPIO labs 0 to 3, the RTC, the eight
 # HDMI labs, the fake frame buffer, the wall clock, the debugger (lab 5:
-# fCAPZ in eduSOC, the bench at the JTAG pins), the UART, CPU123 labs 1 to
-# 16, TetriSaraj (lab 8: a scripted game on eduSOC); labs 4 to 8 also check
-# their program against their assembly, labs 9 and 12 to 16 build their C,
+# fCAPZ in eduSOC, the bench at the JTAG pins), the UART, SPI, I2C, SDRAM,
+# storage, I2S (lab 14: a .wav from the pins, with the runner's g++), CPU123
+# labs 1 to 16, TetriSaraj (lab 8: a scripted game on eduSOC); labs 4 to 8
+# also check their program against their assembly, labs 9 and 12 to 16 build their C,
 # labs 10, 11 and 13 to 15 the riscv-tests, with Ubuntu's RISC-V GCC; lab
 # 11 builds the ISS, lab 12 VProc, with the runner's g++ and gcc; every lab
 # joins as it gets a self-checking bench), each in two jobs: JanusHDL (the
@@ -47,8 +48,8 @@ jobs:
       fail-fast: false
       matrix:
         bench: [power-up, muldiv, halt, rtos, soc, mtimer, lab-gpio, lab-rtc, lab-hdmi, lab-ffb,
-                lab-clock, lab-fcapz, lab-uart, lab-spi, lab-i2c, lab-sdram, lab-storage, lab-cpu123,
-                lab-tetris]
+                lab-clock, lab-fcapz, lab-uart, lab-spi, lab-i2c, lab-sdram, lab-storage, lab-i2s,
+                lab-cpu123, lab-tetris]
         sim: [janushdl, verilator]
         exclude:
           - bench: soc       # hours in JanusHDL: Verilator only (run-soc.sh)
@@ -154,6 +155,7 @@ jobs:
               for s in 1.labs/13.solid-storage/LAB_[12]---*/2.sim/run-sim.sh; do
                 bash "$s" || exit 1
               done ;;
+            lab-i2s)   bash 1.labs/14.I2S_master/2.sim/run-sim.sh ;;
             lab-tetris) bash 1.labs/08.TetriSaraj-Bare/2.sim/run-sim.sh ;;
             *)         bash 5.sim/1.core/run-${{ matrix.bench }}.sh ;;
           esac

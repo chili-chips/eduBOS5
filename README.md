@@ -139,7 +139,7 @@ The labs, in order ([`1.labs`](1.labs)):
 <tr>
 <td width="25%">🟢 <b>12</b> <a href="1.labs/12.SDRAM/README.md">SDRAM</a><br><sub>rows, banks, latency, refresh</sub></td>
 <td width="25%">🟢 <b>13</b> <a href="1.labs/13.solid-storage/README.md">solid-storage</a><br><sub><b>suite of 2 labs:</b> SPI flash, then the microSD card</sub><table><tr><td><sub><a href="1.labs/13.solid-storage/README.md#1-the-on-board-spi-flash" title="The on-board SPI flash"><code>1</code></a></sub></td><td><sub><a href="1.labs/13.solid-storage/README.md#2-the-microsd-card" title="The microSD card"><code>2</code></a></sub></td></tr></table></td>
-<td width="25%">⚪ <b>14</b> <a href="1.labs/14.I2S_master/README.md">I2S_master</a><br><sub>I2S audio to the amplifier</sub></td>
+<td width="25%">🟢 <b>14</b> <a href="1.labs/14.I2S_master/README.md">I2S_master</a><br><sub>a note in tune: BCLK, LRCK, a FIFO, no CPU</sub></td>
 <td width="25%">⚪ <b>15</b> <a href="1.labs/15.soundbeeps/README.md">soundbeeps</a><br><sub>oscillators, envelopes: a first synth</sub></td>
 </tr>
 <tr>

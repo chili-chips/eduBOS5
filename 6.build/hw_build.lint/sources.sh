@@ -31,7 +31,8 @@
 #               (1.labs/11.I2C_master, i2c_lab11, top module lab_11); the SDRAM
 #               lab (1.labs/12.SDRAM, sdram_lab12, top module lab_12); the solid
 #               storage labs (1.labs/13.solid-storage: flash_lab13_1, top
-#               module lab_13_1; sd_lab13_2, top module lab_13_2); the CPU123
+#               module lab_13_1; sd_lab13_2, top module lab_13_2); the I2S
+#               lab (1.labs/14.I2S_master, i2s_lab14, top module lab_14); the CPU123
 #               labs 1 to 9 and 13 to 15 (1.labs/06.CPU123/LAB_<nn>---*, top
 #               module cpu123_lab<n>; labs 1 to 6 each with its own ROM, labs
 #               7 to 9 and 13 to 15 with their own core, memory and program,
@@ -53,7 +54,7 @@
 #               clock_lab4,
 #               the UART lab as uart_lab7, the SPI lab as spi_lab10, the I2C
 #               lab as i2c_lab11, the SDRAM lab as sdram_lab12, the solid storage labs as
-#               flash_lab13_1 and sd_lab13_2; the CPU123 labs
+#               flash_lab13_1 and sd_lab13_2; the I2S lab as i2s_lab14; the CPU123 labs
 #               by their top module
 #   top_rtl <2.rtl> <top>   the files of a top, in compile order; eduSOC_top
 #               also takes the PeakRDL CSR (6.build/csr_build/generated-files);
@@ -88,7 +89,7 @@
 #               HDMI labs and lab 3 the HDMI core's hdmi.sdc (their .gprj);
 #               lab_3 (GPIO) its own timing.sdc; clock_lab4 its own timing.sdc
 #               (two PLLs); lab_7 (UART), lab_10 (SPI), lab_11 (I2C), lab_12
-#               (SDRAM), lab_13_1 and lab_13_2 (solid storage) their own
+#               (SDRAM), lab_13_1 and lab_13_2 (solid storage), lab_14 (I2S) their own
 #               timing.sdc; the CPU123 labs (cpu123_lab<n>) each its own
 #               timing.sdc
 #               eduBOS5 alone none
@@ -117,16 +118,17 @@ LINT_TOPS=${LINT_TOPS:-"edubos5
   sdram_lab12:lab_12
   flash_lab13_1:lab_13_1
   sd_lab13_2:lab_13_2
+  i2s_lab14:lab_14
   cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4 cpu123_lab5
   cpu123_lab6 cpu123_lab7 cpu123_lab8 cpu123_lab9 cpu123_lab13
   cpu123_lab14 cpu123_lab15"}
 HDMI_LABS="hdmi_lab0:top hdmi_lab1:top hdmi_lab2:top hdmi_lab3:top
   hdmi_lab4:top hdmi_lab5:top hdmi_lab6:top hdmi_lab7:top"
 CHIP_TOPS="eduSOC_top edusoc_fcapz:eduSOC_top@FCAPZ=1 $HDMI_LABS ffb_lab3:top gpio_lab0:lab_0
-  gpio_lab1:lab_1 gpio_lab2:lab_2 gpio_lab3:lab_3 clock_lab4:top uart_lab7:lab_7 spi_lab10:lab_10 i2c_lab11:lab_11 sdram_lab12:lab_12 flash_lab13_1:lab_13_1 sd_lab13_2:lab_13_2 cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4
+  gpio_lab1:lab_1 gpio_lab2:lab_2 gpio_lab3:lab_3 clock_lab4:top uart_lab7:lab_7 spi_lab10:lab_10 i2c_lab11:lab_11 sdram_lab12:lab_12 flash_lab13_1:lab_13_1 sd_lab13_2:lab_13_2 i2s_lab14:lab_14 cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4
   cpu123_lab5 cpu123_lab6 cpu123_lab7 cpu123_lab8 cpu123_lab9 cpu123_lab13 cpu123_lab14
   cpu123_lab15"
-GOWIN_TOPS="eduSOC_top top lab_0 lab_1 lab_2 lab_3 lab_7 lab_10 lab_11 lab_12 lab_13_1 lab_13_2 cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4
+GOWIN_TOPS="eduSOC_top top lab_0 lab_1 lab_2 lab_3 lab_7 lab_10 lab_11 lab_12 lab_13_1 lab_13_2 lab_14 cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4
   cpu123_lab5 cpu123_lab6 cpu123_lab7 cpu123_lab8 cpu123_lab9 cpu123_lab13 cpu123_lab14
   cpu123_lab15"
 INC_DIRS="6.build/sw_build 2.rtl/1.lib/fpgacapZero 1.labs/04.wall-clock/1.gowin/src"
@@ -136,7 +138,7 @@ GOWIN_PRIMS="rPLL CLKDIV IOBUF OBUF ODDR OSER10 ELVDS_OBUF TLVDS_OBUF GW_JTAG"
 GOWIN_FAMILY=gw2a
 LINTCRUX_GOWIN_PRIMS=""
 LINTCRUX_LAB_TOPS="$HDMI_LABS ffb_lab3:top gpio_lab0:lab_0 gpio_lab1:lab_1 gpio_lab2:lab_2
-  gpio_lab3:lab_3 clock_lab4:top uart_lab7:lab_7 spi_lab10:lab_10 i2c_lab11:lab_11 sdram_lab12:lab_12 flash_lab13_1:lab_13_1 sd_lab13_2:lab_13_2 cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4
+  gpio_lab3:lab_3 clock_lab4:top uart_lab7:lab_7 spi_lab10:lab_10 i2c_lab11:lab_11 sdram_lab12:lab_12 flash_lab13_1:lab_13_1 sd_lab13_2:lab_13_2 i2s_lab14:lab_14 cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4
   cpu123_lab5 cpu123_lab6 cpu123_lab7 cpu123_lab8 cpu123_lab9 cpu123_lab13 cpu123_lab14
   cpu123_lab15"
 RAM_FAMILIES="xilinx gowin gatemate"
@@ -321,6 +323,21 @@ sd_lab_rtl() {
        "$(uart_lab "$1")/1.gowin/src/uart_tx.sv" \
        "$(storage_lab "$1")/0.common/text_printer.sv $s/sd_reader.sv $s/lab_13_2.sv"
 }
+# lab 14, I2S master: its i2s_master and tone_source, with no CPU; the PLL and
+# the debouncer from 1.lib, GPIO lab 3's buttons
+i2s_lab() { echo "$1/../1.labs/14.I2S_master"; }
+i2s_lab_own_rtl() {
+  local s
+  s=$(i2s_lab "$1")/1.gowin/src
+  echo "$s/lab_14_pkg.sv $s/i2s_master.sv $s/tone_source.sv $s/lab_14.sv"
+}
+i2s_lab_rtl() {
+  local s
+  s=$(i2s_lab "$1")/1.gowin/src
+  echo "$s/lab_14_pkg.sv $1/1.lib/0.vendor/GOWIN/fpga_pll.sv $1/1.lib/debounce.sv" \
+       "$(gpio_lab "$1")/1.gowin/src/button_press.sv" \
+       "$s/i2s_master.sv $s/tone_source.sv $s/lab_14.sv"
+}
 edusoc_rtl() {
   local l=$1/1.lib s=$1/3.eduSOC
   echo "$l/sdram/sdram_pkg.sv $s/soc_if.sv $l/sdram/sdram_if.sv" \
@@ -397,6 +414,7 @@ top_rtl() {
     sdram_lab12) sdram_lab_rtl "$1" ;;
     flash_lab13_1) flash_lab_rtl "$1" ;;
     sd_lab13_2) sd_lab_rtl "$1" ;;
+    i2s_lab14) i2s_lab_rtl "$1" ;;
     cpu123_lab1)
       local l1
       l1=$(cpu123_lab "$1" 1)/1.gowin/src
@@ -431,6 +449,7 @@ own_rtl() {
     sdram_lab_own_rtl "$1"
     flash_lab_own_rtl "$1"
     sd_lab_own_rtl "$1"
+    i2s_lab_own_rtl "$1"
     echo "$1/../1.labs/06.CPU123/0.common/cpu123_pll.sv"
     echo "$1/../1.labs/06.CPU123/0.common/cpu123_uart_tx.sv"
     echo "$(cpu123_lab "$1" 1)/1.gowin/src/ROM.sv $(cpu123_lab "$1" 1)/1.gowin/src/cpu123_lab1.sv"
@@ -461,6 +480,7 @@ top_sdc() {
     lab_12) echo "$(sdram_lab "$1/2.rtl")/1.gowin/constraints/timing.sdc" ;;
     lab_13_1) echo "$(flash_lab_dir "$1/2.rtl")/constraints/timing.sdc" ;;
     lab_13_2) echo "$(sd_lab_dir "$1/2.rtl")/constraints/timing.sdc" ;;
+    lab_14) echo "$(i2s_lab "$1/2.rtl")/1.gowin/constraints/timing.sdc" ;;
     cpu123_lab[1-9] | cpu123_lab1[3-5])
       echo "$(cpu123_lab "$1/2.rtl" "${m##*cpu123_lab}")/1.gowin/constraints/timing.sdc" ;;
     edubos5) ;;
@@ -480,6 +500,7 @@ top_cst() {
     lab_12) echo "$(sdram_lab "$1/2.rtl")/1.gowin/constraints/pinout.cst" ;;
     lab_13_1) echo "$(flash_lab_dir "$1/2.rtl")/constraints/pinout.cst" ;;
     lab_13_2) echo "$(sd_lab_dir "$1/2.rtl")/constraints/pinout.cst" ;;
+    lab_14) echo "$(i2s_lab "$1/2.rtl")/1.gowin/constraints/pinout.cst" ;;
     cpu123_lab[1-9] | cpu123_lab1[3-5])
       echo "$(cpu123_lab "$1/2.rtl" "${m##*cpu123_lab}")/1.gowin/constraints/pinout.cst" ;;
     *) echo "top_cst: no pin constraints for top $2 (sources.sh)" >&2; return 1 ;;
