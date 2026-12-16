@@ -239,7 +239,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.38.0, Gowin EDA 1.9.12.04, OSS CA
 | eduBOS5 `run-lint.sh`, all phases; `run-format.sh`; LintCrux; `reuse lint` | 0 findings; clean; clean; compliant |
 | Gowin, timing | met: 108 MHz, Fmax 115.3 MHz |
 | Gowin, resources | 2463 LUT (487 of them ALU), 2186 registers (11 in the I/O blocks), 1 block RAM (the sine table), 4 multipliers 18×18 and 1 36×18 (3 DSP blocks), 1 PLL |
-| Apicula, timing; resources | ❌ missed: Fmax 88.7, 92.4, 92.7 MHz (seeds 1 to 3); 3076 LUT4, 922 ALU, 1874 DFF, 1 block RAM, 5 multipliers 18×18, 2 9×9. Each critical path starts at the reset: nextpnr times its assertion through a flop's CLEAR to Q, about 3.8 ns, then a short data path |
+| Apicula, timing; resources | ❌ missed: Fmax 88.7, 92.4, 92.7 MHz (seeds 1 to 3); 3076 LUT4, 922 ALU, 1874 DFF, 1 block RAM, 5 multipliers 18×18, 2 9×9. Each critical path starts at the reset: nextpnr times its assertion through a flop's CLEAR to Q, about 3.8 ns, then a short data path: [nextpnr#1864](https://github.com/YosysHQ/nextpnr/issues/1864) ([#24](https://github.com/chili-chips/eduBOS5/issues/24)) |
 | eduSOC with the synth and the filter, Gowin (HDMI) | met: 108 MHz, Fmax 113.7 MHz; 8972 LUT (1239 ALU), 5064 registers, 24 block RAMs, 4 DSP blocks. The filter adds about 1090 LUT, 620 registers and a DSP block |
 
 Planted bugs, one at a time, each must fail:
