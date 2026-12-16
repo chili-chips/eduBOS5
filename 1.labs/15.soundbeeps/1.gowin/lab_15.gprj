@@ -13,6 +13,7 @@
         <File path="../../00.GPIO-LED-PushButton/LAB_3---PatternsAndButtons/1.gowin/src/button_press.sv" type="file.verilog" enable="1"/>
         <File path="../../../2.rtl/1.lib/synth/sine_rom.sv" type="file.verilog" enable="1"/>
         <File path="../../../2.rtl/1.lib/synth/cordic_sine.sv" type="file.verilog" enable="1"/>
+        <File path="../../../2.rtl/1.lib/synth/synth_filter.sv" type="file.verilog" enable="1"/>
         <File path="../../../2.rtl/1.lib/synth/synth_voices.sv" type="file.verilog" enable="1"/>
         <File path="../../14.I2S_master/1.gowin/src/i2s_master.sv" type="file.verilog" enable="1"/>
         <File path="src/tune_player.sv" type="file.verilog" enable="1"/>

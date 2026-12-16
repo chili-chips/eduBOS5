@@ -1233,13 +1233,28 @@ typedef union {
 #define CSR__SYNTH__SHAPE__LOUDNESS_bp 16
 #define CSR__SYNTH__SHAPE__LOUDNESS_bw 8
 #define CSR__SYNTH__SHAPE__LOUDNESS_reset 0x80
+#define CSR__SYNTH__SHAPE__RING_bm 0x1000000
+#define CSR__SYNTH__SHAPE__RING_bp 24
+#define CSR__SYNTH__SHAPE__RING_bw 1
+#define CSR__SYNTH__SHAPE__RING_reset 0x0
+#define CSR__SYNTH__SHAPE__SYNC_bm 0x2000000
+#define CSR__SYNTH__SHAPE__SYNC_bp 25
+#define CSR__SYNTH__SHAPE__SYNC_bw 1
+#define CSR__SYNTH__SHAPE__SYNC_reset 0x0
+#define CSR__SYNTH__SHAPE__FILT_bm 0x4000000
+#define CSR__SYNTH__SHAPE__FILT_bp 26
+#define CSR__SYNTH__SHAPE__FILT_bw 1
+#define CSR__SYNTH__SHAPE__FILT_reset 0x0
 typedef union {
     struct __attribute__ ((__packed__)) {
         uint32_t wave :3;
         uint32_t :5;
         uint32_t width :8;
         uint32_t loudness :8;
-        uint32_t :8;
+        uint32_t ring :1;
+        uint32_t sync :1;
+        uint32_t filt :1;
+        uint32_t :5;
     } f;
     uint32_t w;
 } csr__synth__shape_t;
@@ -1349,6 +1364,29 @@ typedef union {
     uint32_t w;
 } csr__synth__ticks_t;
 
+// reg - csr::synth::filter
+#define CSR__SYNTH__FILTER__CUTOFF_bm 0xffff
+#define CSR__SYNTH__FILTER__CUTOFF_bp 0
+#define CSR__SYNTH__FILTER__CUTOFF_bw 16
+#define CSR__SYNTH__FILTER__CUTOFF_reset 0x4000
+#define CSR__SYNTH__FILTER__DAMPING_bm 0xff0000
+#define CSR__SYNTH__FILTER__DAMPING_bp 16
+#define CSR__SYNTH__FILTER__DAMPING_bw 8
+#define CSR__SYNTH__FILTER__DAMPING_reset 0x5a
+#define CSR__SYNTH__FILTER__MODE_bm 0xf000000
+#define CSR__SYNTH__FILTER__MODE_bp 24
+#define CSR__SYNTH__FILTER__MODE_bw 4
+#define CSR__SYNTH__FILTER__MODE_reset 0x4
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t cutoff :16;
+        uint32_t damping :8;
+        uint32_t mode :4;
+        uint32_t :4;
+    } f;
+    uint32_t w;
+} csr__synth__filter_t;
+
 // regfile - csr::synth
 typedef struct __attribute__ ((__packed__)) {
     csr__synth__step_t step;
@@ -1360,6 +1398,7 @@ typedef struct __attribute__ ((__packed__)) {
     csr__synth__play_trigger_write_6f1a0194_t play_trigger;
     csr__synth__status_t status;
     csr__synth__ticks_t ticks;
+    csr__synth__filter_t filter;
 } csr__synth_t;
 
 // addrmap - csr
@@ -1415,7 +1454,7 @@ typedef struct __attribute__ ((__packed__)) {
     eduSOC__dmem_t dmem;
     uint8_t RESERVED_10001000_1fffffff[0xffff000];
     csr_t csr;
-    uint8_t RESERVED_20000d24_2fffffff[0xffff2dc];
+    uint8_t RESERVED_20000d28_2fffffff[0xffff2d8];
     eduSOC__vcell_t vcell;
     uint8_t RESERVED_30008000_3000ffff[0x8000];
     eduSOC__vglyph_t vglyph;

@@ -143,7 +143,7 @@ The labs, in order ([`1.labs`](1.labs)):
 <td width="25%">🟢 <b>15</b> <a href="1.labs/15.soundbeeps/README.md">soundbeeps</a><br><sub>4 voices, sine by table and CORDIC, ADSR</sub></td>
 </tr>
 <tr>
-<td width="25%">⚪ <b>16</b> <a href="1.labs/16.soundmath-minus/README.md">soundmath-minus</a><br><sub>filters, noise: SID-style subtractive</sub></td>
+<td width="25%">🟢 <b>16</b> <a href="1.labs/16.soundmath-minus/README.md">soundmath-minus</a><br><sub>filters, noise: SID-style subtractive</sub></td>
 <td width="25%">⚪ <b>17</b> <a href="1.labs/17.soundmath-plus/README.md">soundmath-plus</a><br><sub>additive synthesis: sines, drawbars</sub></td>
 <td width="25%">⚪ <b>18</b> <a href="1.labs/18.soundsprites/README.md">soundsprites</a><br><sub>wave tables in SDRAM, a MOD player</sub></td>
 <td width="25%">⚪ <b>19</b> <a href="1.labs/19.soundblaster/README.md">soundblaster</a><br><sub>OPL3 FM, checked against Nuked-OPL3</sub></td>

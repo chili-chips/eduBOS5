@@ -26,7 +26,8 @@
 //   0xB00 video    HDMI or the RGB LCD (the frame buffer itself is on its
 //                  own bus page, 0x3000_0000)
 //   0xC00 mtimer   the RISC-V machine timer, mtime and mtimecmp (PLUS_RTOS)
-//   0xD00 synth    the synthesizer: 4 voices into the I2S samples
+//   0xD00 synth    the synthesizer: 4 voices and a filter into the I2S
+//                  samples
 //
 // A register that starts something (a byte to send, a command) has a
 // trigger register after it, "<reg>_trigger": its write, a clock later,
@@ -603,7 +604,7 @@ addrmap csr {
    //-----------------------------------------------------------------------
    regfile synth {
       name = "csr.synth";
-      desc = "The synthesizer (lab 15, synth_voices.sv): 4 voices, each an oscillator, a waveform and an ADSR envelope, added to the I2S samples. Write a note's registers, then play: the voice takes them all and plays the note to its end";
+      desc = "The synthesizer (labs 15 and 16, synth_voices.sv, synth_filter.sv): 4 voices, each an oscillator, a waveform and an ADSR envelope, one filter for the voices routed to it, added to the I2S samples. Write a note's registers, then play: the voice takes them all and plays the note to its end";
 
       reg {
          name = "csr.synth.step";
@@ -614,9 +615,12 @@ addrmap csr {
       reg {
          name = "csr.synth.shape";
          desc = "The waveform and the loudness";
-         field { desc = "0 square, 1 saw, 2 triangle, 3 pulse, 4 sine (table), 5 sine (CORDIC: in eduSOC the table's), 7 silence"; sw = rw; hw = r; } wave[2:0] = 0;
+         field { desc = "0 square, 1 saw, 2 triangle, 3 pulse, 4 sine (table), 5 sine (CORDIC: in eduSOC the table's), 6 noise, 7 silence"; sw = rw; hw = r; } wave[2:0] = 0;
          field { desc = "The pulse: high while the phase's top byte is below width"; sw = rw; hw = r; } width[15:8] = 128;
          field { desc = "The voice's loudness: 0 to 255 (1.0)"; sw = rw; hw = r; } loudness[23:16] = 128;
+         field { desc = "Ring modulation: the wave's sign flipped while the voice before (voice 0: voice 3) is in its upper half"; sw = rw; hw = r; } ring[24:24] = 0;
+         field { desc = "Hard sync: the phase back to 0 each time the voice before wraps"; sw = rw; hw = r; } sync[25:25] = 0;
+         field { desc = "Through the filter (csr.synth.filter)"; sw = rw; hw = r; } filt[26:26] = 0;
       } shape;
 
       reg {
@@ -663,6 +667,14 @@ addrmap csr {
          desc = "Samples since reset: the clock of a program's tune";
          field { sw = r; hw = w; } samples[31:0] = 0;
       } ticks;
+
+      reg {
+         name = "csr.synth.filter";
+         desc = "The filter (lab 16): a one-pole low-pass and a state-variable filter on the voices with filt; the outputs the mode picks are added. Kept stable: cutoff at most 57344, damping 8 to 192";
+         field { desc = "f = 2 sin(pi fc / rate) x 2^16 (the one-pole's a, too)"; sw = rw; hw = r; } cutoff[15:0] = 16384;
+         field { desc = "q = 1/Q = damping / 128: smaller, a higher peak at the cutoff"; sw = rw; hw = r; } damping[23:16] = 90;
+         field { desc = "A bit an output: 0 high-pass, 1 band-pass, 2 low-pass, 3 one-pole low-pass"; sw = rw; hw = r; } mode[27:24] = 4;
+      } filter;
 
       play_trigger.write->next = play.voice->swmod;
    } synth @ 0xD00;

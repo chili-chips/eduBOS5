@@ -144,17 +144,21 @@ module lab_15
   );
 
   synth_voices u_synth (
-      .clk    (clk),
-      .srst_n (srst_n),
-      .play   (play),
-      .stop   (1'b0),
-      .voice  (voice),
-      .cfg    (cfg),
-      .busy   (busy),
-      .tick   (tick),
-      .idle   (idle),
-      .done   (done),
-      .sample (sample)
+      .clk     (clk),
+      .srst_n  (srst_n),
+      .play    (play),
+      .stop    (1'b0),
+      .voice   (voice),
+      .cfg     (cfg),
+      .busy    (busy),
+      .f_start (  /*LINT:OK*/),  // no filter: lab 16's
+      .f_x     (  /*LINT:OK*/),
+      .f_done  (1'b1),
+      .f_y     ('0),
+      .tick    (tick),
+      .idle    (idle),
+      .done    (done),
+      .sample  (sample)
   );
 
   //--------------------------------------

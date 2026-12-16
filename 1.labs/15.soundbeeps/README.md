@@ -118,11 +118,11 @@ After the fourth voice, `S_OUT` clips the sum: a sample every 98 clocks. The env
 | Block | Its job |
 |---|---|
 | [`synth_voices`](../../2.rtl/1.lib/synth/synth_voices.sv) | the 4 voices: oscillators, waveforms, envelopes, the mix |
-| [`synth_pkg`](../../2.rtl/1.lib/synth/synth_pkg.sv) | the types (`voice_cfg_t`, `env_cfg_t`, `voice_state_t`), the envelope, the simple waves, CORDIC's angles |
+| [`synth_pkg`](../../2.rtl/1.lib/synth/synth_pkg.sv) | the types (`voice_cfg_t`, `env_cfg_t`, `voice_state_t`), the envelope, the simple waves, CORDIC's angles, the note table |
 | [`sine_rom`](../../2.rtl/1.lib/synth/sine_rom.sv), [`cordic_sine`](../../2.rtl/1.lib/synth/cordic_sine.sv) | the sine, two ways |
-| [`tune_player`](1.gowin/src/tune_player.sv) | the CPU's part: the tune, the note table, play and wait |
+| [`tune_player`](1.gowin/src/tune_player.sv) | the CPU's part: the tune, play and wait |
 | [`lab_15`](1.gowin/src/lab_15.sv) | the chip: PLL, S1 and S2, a sample a frame into lab 14's [`i2s_master`](../14.I2S_master/1.gowin/src/i2s_master.sv), the LEDs |
-| [`lab_15_pkg`](1.gowin/src/lab_15_pkg.sv) | the rate, the note table, the two envelopes, the tune |
+| [`lab_15_pkg`](1.gowin/src/lab_15_pkg.sv) | the rate, the two envelopes, the tune |
 
 The synth lives in `2.rtl/1.lib/synth`: eduSOC uses the same files. One clock runs it all, 108 MHz; a frame of the I2S master is a strobe that asks for the next sample.
 

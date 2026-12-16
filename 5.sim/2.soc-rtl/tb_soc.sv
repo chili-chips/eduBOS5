@@ -16,7 +16,7 @@
 //               register, the SDRAM, the video frame buffer, an unmapped
 //               page, a free CSR page, each with its checksum; an IMEM
 //               write (IMWR): the CPU restarts
-//   edid, flash, rainbow, gamepad, melody, beeps, sdcard, hspi, video, rtc, irq, tetris: the
+//   edid, flash, rainbow, gamepad, melody, beeps, sid, sdcard, hspi, video, rtc, irq, tetris: the
 //            example 4.sw/examples/<name>.c, loaded from
 //            6.build/sw_build/<name>/imem.hex at time 0; its console and
 //            its device are checked (check_<name> below)
@@ -861,6 +861,48 @@ module tb_soc #(
   endtask
 
   //--------------------------------------------------------
+  // sid: the synth with its filter (lab 16); its first note, E4 (329.63
+  // Hz), a saw through the swept low-pass: its pitch from the upward zero
+  // crossings, from 166 ms in, when the cutoff has passed the note (while
+  // it crosses it, the filter's moving phase bends the pitch heard)
+  //--------------------------------------------------------
+  task automatic check_sid();
+    int first, n, k, a, b;
+    real f;
+    wait_for("sid: playing at 24107 Hz, cutoff 4098 to 40974", 20);
+    check_says("sid: playing at 24107 Hz, cutoff 4098 to 40974");
+    fork
+      wait (u_amp.left.size() >= 10000);
+      #500ms;
+    join_any
+    disable fork;
+    first = 0;
+    while (first < u_amp.left.size() && u_amp.left[first] == 0) begin
+      first++;
+    end
+    // 4000 samples of the first note (400 ms), from its 4000th
+    n = first + 8000;
+    k = 0;
+    a = 0;
+    b = 0;
+    for (int i = first + 4001; i < n && i < u_amp.left.size(); i++) begin
+      if (u_amp.left[i-1] < 0 && u_amp.left[i] >= 0) begin
+        if (k == 0) begin
+          a = i;
+        end
+        b = i;
+        k++;
+      end
+    end
+    f = (k > 1) ? (real'(k - 1) * 24107.0 / real'(b - a)) : 0.0;
+    check(k > 40 && f > 327.0 && f < 332.0,
+          $sformatf("sid: the first note %0.2f Hz (%0d crossings), want 329.63", f, k));
+    if (MELODY_MS > 0) begin
+      #(MELODY_MS * 1ms);
+    end
+  endtask
+
+  //--------------------------------------------------------
   // synth_clocks: each block of the synth, in CPU clocks a sample
   //--------------------------------------------------------
   task automatic check_synth_clocks();
@@ -876,7 +918,9 @@ module tb_soc #(
         "a sample",
         "a new note",
         "hw_play",
-        "a new note, hardware"
+        "a new note, hardware",
+        "svf_step",
+        "hw_filter"
     };
     wait_for("synth_clocks: done", 100);
     check_says("synth_clocks: 24107 Hz at 108 MHz: 4480 clocks a sample");
@@ -1764,6 +1808,7 @@ module tb_soc #(
       "gamepad": check_gamepad();
       "melody":  check_melody();
       "beeps":   check_beeps();
+      "sid":     check_sid();
       "synth_clocks": check_synth_clocks();
       "sdcard":  check_sdcard();
       "hspi":    check_hspi();

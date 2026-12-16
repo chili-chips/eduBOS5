@@ -21,6 +21,8 @@
 #                                   file, its notes checked (MELODY_MS, default 700)
 #   make soc-beeps                  beeps, the hardware synth of lab 15: the same
 #                                   (MELODY_MS, default 1000)
+#   make soc-sid                    sid, the synth with lab 16's filter: the same
+#                                   (MELODY_MS, default 1000)
 #   make songs                      TetriSaraj's songs to .wav files, on the PC
 #                                   (0.models/song_wav.c), into lab 08's folder
 #   make sanity                     after every change, about 50 minutes
@@ -46,7 +48,7 @@ SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 export SEED SIMS RISCV_FORMAL APPS
 
-.PHONY: power-up muldiv halt rtos sims soc soc-native soc-iss soc-video soc-tetris soc-clocks soc-sound soc-beeps soc-fcapz songs \
+.PHONY: power-up muldiv halt rtos sims soc soc-native soc-iss soc-video soc-tetris soc-clocks soc-sound soc-beeps soc-sid soc-fcapz songs \
 	mtimer sanity regression waves rtc-waves clean
 
 power-up:
@@ -100,6 +102,9 @@ soc-sound:
 
 soc-beeps:
 	APPS=beeps WAV=1 MELODY_MS=$(or $(BEEPS_MS),1000) bash 2.soc-rtl/run-soc.sh
+
+soc-sid:
+	APPS=sid WAV=1 MELODY_MS=$(or $(SID_MS),1000) bash 2.soc-rtl/run-soc.sh
 
 sanity:
 	bash run-sanity.sh

@@ -45,7 +45,7 @@
 #   WAV   1: the speaker to <program>.wav in the work folder's wav/ (PLAY=1:
 #         then played, with aplay if there is one); melody:
 #         MELODY_MS more of it, then its notes checked (wav_notes.py); beeps
-#         (the hardware synth, lab 15) the same
+#         (the hardware synth, lab 15) and sid (its filter, lab 16) the same
 #   LIVE  1: the speaker also to a player while it is simulated, in chunks
 #         (WAV=1 implied; the player: I2S_WAV_PLAYER, 5.sim/0.models/i2s_wav.cpp)
 #   BUILDS  the builds to run (default: all, as APPS needs them), e.g. lcd
@@ -62,7 +62,7 @@ R=$(cd "$HERE/../.." && pwd)
 SRC=($(cd "$R" && top_rtl 2.rtl eduSOC_top && ls 5.sim/0.models/*.sv) 5.sim/2.soc-rtl/tb_soc.sv)
 SRC_FCAPZ=($(cd "$R" && top_rtl 2.rtl edusoc_fcapz && ls 5.sim/0.models/*.sv) 5.sim/2.soc-rtl/tb_soc.sv)
 # irq, freertos, freertos_full: eduBOS5's interrupts (PLUS_RTOS); VProc (CPU=native, iss) takes none
-APPS=${APPS:-main edid flash rainbow gamepad melody beeps sdcard hspi video rtc$([ "${CPU:-rtl}" = rtl ] && echo " irq freertos freertos_full")}
+APPS=${APPS:-main edid flash rainbow gamepad melody beeps sid sdcard hspi video rtc$([ "${CPU:-rtl}" = rtl ] && echo " irq freertos freertos_full")}
 SEED=${SEED:-$((RANDOM + 1))}
 CPU=${CPU:-rtl}
 PNG=${PNG:-0}
@@ -130,6 +130,8 @@ MELODY_MS=${MELODY_MS:-0}
 TIMEOUT_US=$((150000 + 1000 * MELODY_MS))
 # tetris (and tetris_rtos) plays a short game: about 0.5 s of the board's time
 case " $APPS " in *" tetris "* | *" tetris_rtos "*) TIMEOUT_US=$((TIMEOUT_US + 600000)) ;; esac
+# sid measures its first note 166 to 330 ms in, after the swept cutoff has passed it
+case " $APPS " in *" sid "*) TIMEOUT_US=$((TIMEOUT_US + 400000)) ;; esac
 WAV_ARGS=()
 if [ "$WAV" = 1 ]; then
   mkdir -p "$W/wav"
@@ -195,15 +197,15 @@ bench() {
         python3 5.sim/0.models/wav_notes.py "$W/wav/$a.wav" 4.sw/examples/melody.c ||
           fails=$((fails + 1))
       fi
-      if [ "$WAV" = 1 ] && [ "$a" = beeps ]; then
-        python3 5.sim/0.models/wav_notes.py "$W/wav/$a.wav" 4.sw/examples/beeps.c --midi \
+      if [ "$WAV" = 1 ] && { [ "$a" = beeps ] || [ "$a" = sid ]; }; then
+        python3 5.sim/0.models/wav_notes.py "$W/wav/$a.wav" "4.sw/examples/$a.c" --midi \
           --max-cents 2 || fails=$((fails + 1))
       fi
     done
   done
 }
 
-bench lcd "-GVIDEO_OUT=0 -GSD_BUS=0" main edid flash rainbow gamepad melody beeps synth_clocks sdcard hspi video rtc \
+bench lcd "-GVIDEO_OUT=0 -GSD_BUS=0" main edid flash rainbow gamepad melody beeps sid synth_clocks sdcard hspi video rtc \
   irq freertos freertos_full tetris tetris_rtos
 bench sdbus "-GVIDEO_OUT=0 -GSD_BUS=1" sdcard
 bench hdmi "-GVIDEO_OUT=1 -GSD_BUS=0" video tetris tetris_rtos

@@ -5,7 +5,9 @@
 //==========================================================================
 // The synthesizer in hardware (csr.synth, lab 15): 4 voices, each an
 // oscillator, a waveform and an ADSR envelope, added to the I2S samples
-// (audio.h; audio_enable(1) turns the amplifier on).
+// (audio.h; audio_enable(1) turns the amplifier on). Lab 16 adds noise,
+// one voice steering the next (ring modulation, hard sync) and a filter
+// for the voices routed to it (hw_filter).
 //
 // A note: set its sound once (hw_sound), then for each note its pitch and
 // length (hw_play): three register writes. The voice plays the note to its
@@ -23,13 +25,21 @@
 #define HW_VOICES 4
 
 // the waveforms (csr.synth.shape.wave)
-enum { HW_SQUARE = 0, HW_SAW = 1, HW_TRI = 2, HW_PULSE = 3, HW_SINE = 4, HW_CORDIC = 5 };
+enum { HW_SQUARE = 0, HW_SAW = 1, HW_TRI = 2, HW_PULSE = 3, HW_SINE = 4, HW_CORDIC = 5, HW_NOISE = 6 };
 
-// the sound of the notes to come: waveform, pulse width, loudness (0 to
-// 255), envelope (attack, decay, release a sample; sustain 0 to 255)
+// lab 16: or'ed into hw_sound's wave. The voice before: voice 0 follows
+// voice 3, voice v voice v - 1
+#define HW_RING CSR__SYNTH__SHAPE__RING_bm  // the sign flipped while the voice before is high
+#define HW_SYNC CSR__SYNTH__SHAPE__SYNC_bm  // the phase back to 0 when the voice before wraps
+#define HW_FILT CSR__SYNTH__SHAPE__FILT_bm  // through the filter
+
+// the sound of the notes to come: waveform (with HW_RING, HW_SYNC,
+// HW_FILT), pulse width, loudness (0 to 255), envelope (attack, decay,
+// release a sample; sustain 0 to 255)
 static inline void hw_sound(uint32_t wave, uint32_t width, uint32_t loudness, uint32_t attack,
                             uint32_t decay, uint32_t sustain, uint32_t release) {
-  CSR(csr.synth.shape) = (wave << CSR__SYNTH__SHAPE__WAVE_bp) |
+  CSR(csr.synth.shape) = ((wave & CSR__SYNTH__SHAPE__WAVE_bm) << CSR__SYNTH__SHAPE__WAVE_bp) |
+                         (wave & (HW_RING | HW_SYNC | HW_FILT)) |
                          (width << CSR__SYNTH__SHAPE__WIDTH_bp) |
                          (loudness << CSR__SYNTH__SHAPE__LOUDNESS_bp);
   CSR(csr.synth.rise) = (attack << CSR__SYNTH__RISE__ATTACK_bp) |
@@ -59,6 +69,30 @@ static inline uint32_t hw_busy(void) {
 // samples since reset
 static inline uint32_t hw_ticks(void) {
   return CSR(csr.synth.ticks);
+}
+
+//--------------------------------------------------------
+// the filter (lab 16): one for the voices with HW_FILT
+//--------------------------------------------------------
+// its outputs, a bit each; those set are added (low + high: a notch)
+enum { HW_HIGH = 1, HW_BAND = 2, HW_LOW = 4, HW_LP1 = 8 };
+
+// cutoff: f x 2^16 (hw_cutoff); damping: q x 128, q = 1/Q (128: Q 1; 16:
+// Q 8, a peak). The hardware keeps them stable: cutoff at most 57344,
+// damping 8 to 192. One write: the filter takes it at its next sample
+static inline void hw_filter(uint32_t cutoff, uint32_t damping, uint32_t mode) {
+  CSR(csr.synth.filter) = (cutoff << CSR__SYNTH__FILTER__CUTOFF_bp) |
+                          (damping << CSR__SYNTH__FILTER__DAMPING_bp) |
+                          (mode << CSR__SYNTH__FILTER__MODE_bp);
+}
+
+// a cutoff in Hz (up to rate / 6) to f x 2^16: f = 2 sin(pi fc / rate),
+// from 2 sin x = 2x - x^3/3 (within 0.1% to 4 kHz); x = pi fc / rate in
+// 16 bits, pi x 2^16 = 205887; 32-bit numbers all through
+static inline uint32_t hw_cutoff(uint32_t rate, uint32_t hz) {
+  uint32_t x  = hz * 205887u / rate;
+  uint32_t x3 = (((x * x) >> 16) * x) >> 16;
+  return 2u * x - x3 / 3u;
 }
 
 //--------------------------------------------------------

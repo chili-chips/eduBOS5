@@ -21,7 +21,8 @@
 //     sd_card      microSD: SPI mode or the native 4-bit SD bus (SD_BUS)
 //     ws2812       the RGB LED
 //     i2s_audio    the MAX98357A amplifier and its speaker
-//     synth_audio  the synthesizer: 4 voices into the I2S samples (lab 15)
+//     synth_audio  the synthesizer: 4 voices and a filter into the I2S
+//                  samples (labs 15, 16)
 //     hspi         the link to the BL616
 //     video        HDMI 1280x720p60 or the 5" RGB LCD (VIDEO_OUT): text and
 //                  tiles from a frame buffer, on its own pixel clock
@@ -363,7 +364,7 @@ module eduSOC_top
       .synth    (synth_sample)
   );
 
-  // the synthesizer (lab 15): its sample into each I2S frame
+  // the synthesizer (labs 15, 16): its sample into each I2S frame
   synth_audio u_synth (
       .arst_n   (srst_n),
       .clk      (clk),

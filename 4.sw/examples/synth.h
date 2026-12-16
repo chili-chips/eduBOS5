@@ -20,6 +20,8 @@
 //   vca          the amplifier: wave x level
 //   mix          the voices added, clipped to 16 bits
 //   i2s_out      the sample into the I2S FIFO (drivers/audio.h)
+//   svf_step     a filter, not used by the game: lab 16's state-variable
+//                filter, to measure what it would cost the CPU
 //
 // A voice is seq + osc + env: the music and the effects are two voices.
 // Used by tetris_game.h and synth_clocks.c, and on the PC by
@@ -183,6 +185,29 @@ static inline int32_t vca(int32_t wave, int32_t level) {
 static inline int32_t mix(int32_t a, int32_t b) {
   int32_t s = a + b;
   return (s > 32767) ? 32767 : (s < -32768) ? -32768 : s;
+}
+
+//--------------------------------------------------------
+// a filter (lab 16, synth_filter.sv): the state-variable filter, its
+// low-pass, in the hardware's numbers: f x 2^16, q x 128, the states a
+// sample x 16, saturated
+//--------------------------------------------------------
+typedef struct {
+  int32_t low, band;
+  int32_t f, q;  // f x 2^16, q x 128
+} svf_t;
+
+static inline int32_t svf_sat(int64_t v) {
+  return (v > 8388607) ? 8388607 : (v < -8388608) ? -8388608 : (int32_t)v;
+}
+
+// a sample in, the low-pass out
+static inline int32_t svf_step(svf_t *s, int32_t x) {
+  int32_t xs   = x * 16;
+  s->low       = svf_sat(s->low + (((int64_t)s->band * s->f) >> 16));
+  int32_t high = svf_sat((int64_t)xs - s->low - (((int64_t)s->band * s->q) >> 7));
+  s->band      = svf_sat(s->band + (((int64_t)high * s->f) >> 16));
+  return s->low >> 4;
 }
 
 //--------------------------------------------------------

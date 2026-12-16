@@ -42,7 +42,7 @@ SRC=$LAB/1.gowin/src
 SYN=$REPO/2.rtl/1.lib/synth
 I2S=$REPO/1.labs/14.I2S_master
 SINE=("$SYN/synth_pkg.sv" "$SYN/sine_rom.sv" "$SYN/cordic_sine.sv")
-RTL=("${SINE[@]}" "$SYN/synth_voices.sv" "$I2S/1.gowin/src/lab_14_pkg.sv"
+RTL=("${SINE[@]}" "$SYN/synth_filter.sv" "$SYN/synth_voices.sv" "$I2S/1.gowin/src/lab_14_pkg.sv"
      "$I2S/1.gowin/src/i2s_master.sv" "$SRC/lab_15_pkg.sv"
      "$REPO/2.rtl/1.lib/0.vendor/GOWIN/fpga_pll.sv" "$REPO/2.rtl/1.lib/debounce.sv"
      "$REPO/1.labs/00.GPIO-LED-PushButton/LAB_3---PatternsAndButtons/1.gowin/src/button_press.sv"

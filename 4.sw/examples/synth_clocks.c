@@ -20,6 +20,10 @@
 // from the note table, its length in samples, hw_play. Once a note; no
 // work a sample.
 //
+// Lab 16's filter: svf_step, the state-variable filter in software, a
+// sample of it; hw_filter, the hardware's: a register write, when the
+// cutoff moves.
+//
 // make load APP=synth_clocks (in 6.build); the table on the console.
 //==========================================================================
 
@@ -31,6 +35,7 @@
 #define N 120  // calls a block; twice N fit in the FIFO (256)
 
 static voice_t          fx;    // the effects' voice, as in tetris_game.h
+static svf_t            svf = {0, 0, 17046, 181};  // fc 1000 Hz, Q 0.7
 static volatile int32_t sink;  // the results, so that no call is left out
 
 typedef int32_t (*block_fn)(uint32_t);
@@ -85,6 +90,15 @@ static BLOCK int32_t t_sample(uint32_t i) {
   if (!i2s_full()) {
     i2s_out((int16_t)mix(voice_sample(&fx), voice_sample(&mus)));
   }
+  return 0;
+}
+
+// lab 16: the filter, a sample in software; its register, in hardware
+static BLOCK int32_t t_svf(uint32_t i) {
+  return svf_step(&svf, (int32_t)(i << 8) - 16384);
+}
+static BLOCK int32_t t_hw_filter(uint32_t i) {
+  hw_filter(17046u + i, 181u, HW_LOW);
   return 0;
 }
 
@@ -166,6 +180,8 @@ int main(void) {
   line("a new note", tenths(t_note), budget);
   line("hw_play", tenths(t_hw_play), budget);
   line("a new note, hardware", tenths(t_hw_note), budget);
+  line("svf_step", tenths(t_svf), budget);
+  line("hw_filter", tenths(t_hw_filter), budget);
   uart_puts("synth_clocks: done\n");
   idle_forever();
 }

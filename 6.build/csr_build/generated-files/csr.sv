@@ -176,6 +176,7 @@ module csr (
             logic play_trigger;
             logic status;
             logic ticks;
+            logic filter;
         } synth;
     } decoded_reg_strb_t;
     decoded_reg_strb_t decoded_reg_strb;
@@ -264,6 +265,7 @@ module csr (
         decoded_reg_strb.synth.play_trigger = cpuif_req_masked & (cpuif_addr == 12'hd18);
         decoded_reg_strb.synth.status = cpuif_req_masked & (cpuif_addr == 12'hd1c) & !cpuif_req_is_wr;
         decoded_reg_strb.synth.ticks = cpuif_req_masked & (cpuif_addr == 12'hd20) & !cpuif_req_is_wr;
+        decoded_reg_strb.synth.filter = cpuif_req_masked & (cpuif_addr == 12'hd24);
         decoded_err = '0;
     end
 
@@ -600,6 +602,18 @@ module csr (
                     logic [7:0] next;
                     logic load_next;
                 } loudness;
+                struct packed {
+                    logic next;
+                    logic load_next;
+                } ring;
+                struct packed {
+                    logic next;
+                    logic load_next;
+                } sync;
+                struct packed {
+                    logic next;
+                    logic load_next;
+                } filt;
             } shape;
             struct packed {
                 struct packed {
@@ -643,6 +657,20 @@ module csr (
                     logic load_next;
                 } write;
             } play_trigger;
+            struct packed {
+                struct packed {
+                    logic [15:0] next;
+                    logic load_next;
+                } cutoff;
+                struct packed {
+                    logic [7:0] next;
+                    logic load_next;
+                } damping;
+                struct packed {
+                    logic [3:0] next;
+                    logic load_next;
+                } mode;
+            } filter;
         } synth;
     } field_combo_t;
     field_combo_t field_combo;
@@ -914,6 +942,15 @@ module csr (
                 struct packed {
                     logic [7:0] value;
                 } loudness;
+                struct packed {
+                    logic value;
+                } ring;
+                struct packed {
+                    logic value;
+                } sync;
+                struct packed {
+                    logic value;
+                } filt;
             } shape;
             struct packed {
                 struct packed {
@@ -949,6 +986,17 @@ module csr (
                     logic value;
                 } write;
             } play_trigger;
+            struct packed {
+                struct packed {
+                    logic [15:0] value;
+                } cutoff;
+                struct packed {
+                    logic [7:0] value;
+                } damping;
+                struct packed {
+                    logic [3:0] value;
+                } mode;
+            } filter;
         } synth;
     } field_storage_t;
     field_storage_t field_storage;
@@ -2290,6 +2338,75 @@ module csr (
         end
     end
     assign hwif_out.synth.shape.loudness.value = field_storage.synth.shape.loudness.value;
+    // Field: csr.synth.shape.ring
+    always_comb begin
+        automatic logic [0:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.synth.shape.ring.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.synth.shape && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.synth.shape.ring.value & ~decoded_wr_biten[24:24]) | (decoded_wr_data[24:24] & decoded_wr_biten[24:24]);
+            load_next_c = '1;
+        end
+        field_combo.synth.shape.ring.next = next_c;
+        field_combo.synth.shape.ring.load_next = load_next_c;
+    end
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
+            field_storage.synth.shape.ring.value <= 1'h0;
+        end else begin
+            if(field_combo.synth.shape.ring.load_next) begin
+                field_storage.synth.shape.ring.value <= field_combo.synth.shape.ring.next;
+            end
+        end
+    end
+    assign hwif_out.synth.shape.ring.value = field_storage.synth.shape.ring.value;
+    // Field: csr.synth.shape.sync
+    always_comb begin
+        automatic logic [0:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.synth.shape.sync.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.synth.shape && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.synth.shape.sync.value & ~decoded_wr_biten[25:25]) | (decoded_wr_data[25:25] & decoded_wr_biten[25:25]);
+            load_next_c = '1;
+        end
+        field_combo.synth.shape.sync.next = next_c;
+        field_combo.synth.shape.sync.load_next = load_next_c;
+    end
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
+            field_storage.synth.shape.sync.value <= 1'h0;
+        end else begin
+            if(field_combo.synth.shape.sync.load_next) begin
+                field_storage.synth.shape.sync.value <= field_combo.synth.shape.sync.next;
+            end
+        end
+    end
+    assign hwif_out.synth.shape.sync.value = field_storage.synth.shape.sync.value;
+    // Field: csr.synth.shape.filt
+    always_comb begin
+        automatic logic [0:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.synth.shape.filt.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.synth.shape && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.synth.shape.filt.value & ~decoded_wr_biten[26:26]) | (decoded_wr_data[26:26] & decoded_wr_biten[26:26]);
+            load_next_c = '1;
+        end
+        field_combo.synth.shape.filt.next = next_c;
+        field_combo.synth.shape.filt.load_next = load_next_c;
+    end
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
+            field_storage.synth.shape.filt.value <= 1'h0;
+        end else begin
+            if(field_combo.synth.shape.filt.load_next) begin
+                field_storage.synth.shape.filt.value <= field_combo.synth.shape.filt.next;
+            end
+        end
+    end
+    assign hwif_out.synth.shape.filt.value = field_storage.synth.shape.filt.value;
     // Field: csr.synth.rise.attack
     always_comb begin
         automatic logic [15:0] next_c;
@@ -2478,6 +2595,75 @@ module csr (
         end
     end
     assign hwif_out.synth.play_trigger.write.value = field_storage.synth.play_trigger.write.value;
+    // Field: csr.synth.filter.cutoff
+    always_comb begin
+        automatic logic [15:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.synth.filter.cutoff.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.synth.filter && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.synth.filter.cutoff.value & ~decoded_wr_biten[15:0]) | (decoded_wr_data[15:0] & decoded_wr_biten[15:0]);
+            load_next_c = '1;
+        end
+        field_combo.synth.filter.cutoff.next = next_c;
+        field_combo.synth.filter.cutoff.load_next = load_next_c;
+    end
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
+            field_storage.synth.filter.cutoff.value <= 16'h4000;
+        end else begin
+            if(field_combo.synth.filter.cutoff.load_next) begin
+                field_storage.synth.filter.cutoff.value <= field_combo.synth.filter.cutoff.next;
+            end
+        end
+    end
+    assign hwif_out.synth.filter.cutoff.value = field_storage.synth.filter.cutoff.value;
+    // Field: csr.synth.filter.damping
+    always_comb begin
+        automatic logic [7:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.synth.filter.damping.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.synth.filter && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.synth.filter.damping.value & ~decoded_wr_biten[23:16]) | (decoded_wr_data[23:16] & decoded_wr_biten[23:16]);
+            load_next_c = '1;
+        end
+        field_combo.synth.filter.damping.next = next_c;
+        field_combo.synth.filter.damping.load_next = load_next_c;
+    end
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
+            field_storage.synth.filter.damping.value <= 8'h5a;
+        end else begin
+            if(field_combo.synth.filter.damping.load_next) begin
+                field_storage.synth.filter.damping.value <= field_combo.synth.filter.damping.next;
+            end
+        end
+    end
+    assign hwif_out.synth.filter.damping.value = field_storage.synth.filter.damping.value;
+    // Field: csr.synth.filter.mode
+    always_comb begin
+        automatic logic [3:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.synth.filter.mode.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.synth.filter && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.synth.filter.mode.value & ~decoded_wr_biten[27:24]) | (decoded_wr_data[27:24] & decoded_wr_biten[27:24]);
+            load_next_c = '1;
+        end
+        field_combo.synth.filter.mode.next = next_c;
+        field_combo.synth.filter.mode.load_next = load_next_c;
+    end
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
+            field_storage.synth.filter.mode.value <= 4'h4;
+        end else begin
+            if(field_combo.synth.filter.mode.load_next) begin
+                field_storage.synth.filter.mode.value <= field_combo.synth.filter.mode.next;
+            end
+        end
+    end
+    assign hwif_out.synth.filter.mode.value = field_storage.synth.filter.mode.value;
 
     //--------------------------------------------------------------------------
     // Write response
@@ -2758,6 +2944,9 @@ module csr (
             readback_data_var[ad_hi(12'hd04)][2:0] = field_storage.synth.shape.wave.value;
             readback_data_var[ad_hi(12'hd04)][15:8] = field_storage.synth.shape.width.value;
             readback_data_var[ad_hi(12'hd04)][23:16] = field_storage.synth.shape.loudness.value;
+            readback_data_var[ad_hi(12'hd04)][24] = field_storage.synth.shape.ring.value;
+            readback_data_var[ad_hi(12'hd04)][25] = field_storage.synth.shape.sync.value;
+            readback_data_var[ad_hi(12'hd04)][26] = field_storage.synth.shape.filt.value;
         end
         if(ad_low(rd_mux_addr) == ad_low(12'hd08)) begin
             readback_data_var[ad_hi(12'hd08)][15:0] = field_storage.synth.rise.attack.value;
@@ -2782,6 +2971,11 @@ module csr (
         end
         if(ad_low(rd_mux_addr) == ad_low(12'hd20)) begin
             readback_data_var[ad_hi(12'hd20)][31:0] = hwif_in.synth.ticks.samples.next;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'hd24)) begin
+            readback_data_var[ad_hi(12'hd24)][15:0] = field_storage.synth.filter.cutoff.value;
+            readback_data_var[ad_hi(12'hd24)][23:16] = field_storage.synth.filter.damping.value;
+            readback_data_var[ad_hi(12'hd24)][27:24] = field_storage.synth.filter.mode.value;
         end
         readback_data_rt_c = readback_data_var;
     end

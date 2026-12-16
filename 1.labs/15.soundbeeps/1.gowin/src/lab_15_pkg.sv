@@ -4,17 +4,11 @@
 
 //==========================================================================
 // Description:
-//   Lab 15, soundbeeps: the numbers of the lab, the note table and the
+//   Lab 15, soundbeeps: the numbers of the lab, its two sounds and the
 //   tune.
 //
 //   The sample rate: eduSOC's, 108 MHz / (64 x 70) = 24 107.14 Hz, half of
-//   lab 14's. The pitch: an oscillator adds step to its 32-bit phase each
-//   sample, so
-//
-//     f = step x 24 107.14 / 2**32        step = f x 2**32 / 24 107.14
-//
-//   The note table holds the 12 steps of the top octave (C9 to B9); an
-//   octave lower is half the step, one shift right.
+//   lab 14's. The note table, from that rate, is synth_pkg's (note_step).
 //==========================================================================
 
 package lab_15_pkg;
@@ -23,39 +17,6 @@ package lab_15_pkg;
 
   localparam int BCLK_HALF = 70;    // 24 107 Hz, as eduSOC
   localparam int UNIT      = 3929;  // a beat's quarter in samples: 163 ms, the song's
-
-  // a note: an octave (4: C4 is middle C) and a semitone (0 C ... 11 B)
-  typedef struct packed {
-    logic [3:0] octave;  // [7:4]
-    logic [3:0] semi;    // [3:0]
-  } pitch_t;
-
-  // the top octave, C9 to B9: round(f x 2**32 / 24 107.14). f = 440 x
-  // 2**((n - 69) / 12) for the MIDI note n: each semitone 2**(1/12) above
-  // the one before
-  function automatic logic [31:0] top_step(input logic [3:0] semi);
-    logic [31:0] s;
-    unique case (semi)
-      4'd0:    s = 32'd1491572191;  // C9  8372.02 Hz
-      4'd1:    s = 32'd1580265689;
-      4'd2:    s = 32'd1674233177;  // D9
-      4'd3:    s = 32'd1773788262;
-      4'd4:    s = 32'd1879263201;  // E9
-      4'd5:    s = 32'd1991010006;  // F9
-      4'd6:    s = 32'd2109401622;
-      4'd7:    s = 32'd2234833170;  // G9
-      4'd8:    s = 32'd2367723265;
-      4'd9:    s = 32'd2508515417;  // A9 14 080 Hz: A4 x 32
-      4'd10:   s = 32'd2657679506;
-      default: s = 32'd2815713354;  // B9
-    endcase
-    return s;
-  endfunction
-
-  // a note's step: the top octave's, one shift right an octave down
-  function automatic logic [31:0] note_step(input pitch_t p);
-    return top_step(p.semi) >> (4'd9 - p.octave);
-  endfunction
 
   //--------------------------------------
   // The sound: S1 the waveform, S2 the envelope

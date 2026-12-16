@@ -13,13 +13,26 @@
 //                phase --> waveform --> x envelope --> x level --> + mix
 //              --> clip to 16 bits --> sample, done
 //
+//   SUBTRACTIVE = 1 adds lab 16's blocks (soundmath-minus):
+//    - noise: WAVE_NOISE, each voice its own LFSR (synth_pkg)
+//    - one voice steering the next: voice v follows voice v - 1 (voice 0
+//      follows the last), as they stood when the sample began: sync, the
+//      phase back to 0 when that voice's phase wrapped; ring, the wave's
+//      sign flipped (~w, never an overflow) while that voice's phase is in
+//      its upper half (its square wave is low)
+//    - the filter: the voices with filt add into a second sum, wet; at
+//      S_FILT it goes out clipped (f_x) to the filter, synth_filter, next to
+//      this block; the sample is the clipped sum of the other voices and the
+//      filter's output (f_y)
+//
 //   One voice at a time: a sample has thousands of clocks (4480 at
 //   24 107 Hz), a voice takes 24, so one oscillator, one CORDIC, two
 //   multipliers and one envelope serve them all; each voice keeps only its
 //   numbers (cfg_r[v], vs[v]). The steps of a voice, a clock each but the
 //   wait:
 //
-//     S_LOAD  its note and state into the working registers (c, cur)
+//     S_LOAD  its note and state into the working registers (c, cur),
+//             its phase 0 for a new note or a hard sync; its orders
 //     S_PREP  the phase to the waveforms, the phase one step on; the
 //             envelope's first step (env_prep)
 //     S_PICK  the envelope's second step (env_pick); the voice's state back
@@ -28,6 +41,7 @@
 //     S_LEVEL x the voice's level (a multiplier)
 //     S_MIX   added to the sum; the next voice, or S_OUT: the sum clipped
 //             to +-32767 (saturated, not wrapped)
+//     S_FILT  (SUBTRACTIVE) the filter's sample, about 17 clocks
 //==========================================================================
 
 module synth_voices
@@ -35,22 +49,32 @@ module synth_voices
 #(
     // the CORDIC sine (lab 15 compares it with the table); without it,
     // WAVE_CORDIC plays the table's sine, and 2600 LUTs and ALUs are saved
-    parameter bit CORDIC = 1'b1
+    parameter bit CORDIC      = 1'b1,
+    // lab 16's noise, ring modulation, hard sync and filter; without them,
+    // lab 15's synth
+    parameter bit SUBTRACTIVE = 1'b0
 ) (
     input  logic                     clk,
     input  logic                     srst_n,
 
     // the controller: a note for a voice, a clock at most
-    input  logic                     play,    // start voice `voice`: cfg is its note
-    input  logic                     stop,    // voice `voice`: the key goes up
+    input  logic                     play,     // start voice `voice`: cfg is its note
+    input  logic                     stop,     // voice `voice`: the key goes up
     input  logic        [    VW-1:0] voice,
     input  voice_cfg_t               cfg,
-    output logic        [VOICES-1:0] busy,    // a voice sounds (or will)
+    output logic        [VOICES-1:0] busy,     // a voice sounds (or will)
+
+    // lab 16's filter (synth_filter), next to the voices: the wet sum out,
+    // the filtered sample back. Without SUBTRACTIVE: f_done 1, f_y 0
+    output logic                     f_start,  // f_x is here: filter it
+    output logic signed [15:0]       f_x,      // the voices routed to the filter
+    input  logic                     f_done,
+    input  logic signed [15:0]       f_y,
 
     // the samples
-    input  logic                     tick,    // make the next sample (while idle)
+    input  logic                     tick,     // make the next sample (while idle)
     output logic                     idle,
-    output logic                     done,    // one clock: sample is new
+    output logic                     done,     // one clock: sample is new
     output logic signed [15:0]       sample
 );
 
@@ -63,7 +87,8 @@ module synth_voices
     S_VCA   = 4'd5,
     S_LEVEL = 4'd6,
     S_MIX   = 4'd7,
-    S_OUT   = 4'd8
+    S_FILT  = 4'd8,
+    S_OUT   = 4'd9
   } step_t;
 
   //--------------------------------------
@@ -91,21 +116,32 @@ module synth_voices
   //--------------------------------------
   // The voice now: its working registers
   //--------------------------------------
-  step_t                 step;
-  logic         [VW-1:0] v;  // the voice now
-  logic         [   4:0] wait_cnt;
-  voice_cfg_t            c;  // its note
-  voice_state_t          cur;  // its state
-  logic                  start;  // its orders
-  logic                  stop_k;
-  logic         [  31:0] phase;  // the phase this sample plays
-  logic         [  31:0] phase_next;
-  env_next_t             e;  // the envelope, half way
-  voice_state_t          picked;  // the state a sample on
+  step_t                     step;
+  logic         [    VW-1:0] v;  // the voice now
+  logic         [       4:0] wait_cnt;
+  // verilator lint_off UNUSEDSIGNAL
+  voice_cfg_t                c;  // its note (its sync bit: read from cfg_r at S_LOAD)
+  // verilator lint_on UNUSEDSIGNAL
+  voice_state_t              cur;  // its state
+  logic                      start;  // its orders
+  logic                      stop_k;
+  logic         [      31:0] phase_next;
+  logic                      wrapped;  // phase + step passed a turn
+  env_next_t                 e;  // the envelope, half way
+  voice_state_t              picked;  // the state a sample on
 
-  assign phase  = start ? '0 : cur.phase;  // a new note starts at phase 0
-  assign picked = env_pick(e);
-  assign idle   = (step == S_IDLE);
+  // lab 16: the voice before (voice 0: the last), as the sample began
+  logic         [    VW-1:0] src;
+  logic         [VOICES-1:0] src_top;  // its phase in the upper half
+  logic         [VOICES-1:0] src_wrap;  // its phase wrapped at its last step
+  logic                      synced;  // hard sync: this voice's phase back to 0
+  logic                      noise_step;  // the phase passed a 16th of a turn
+
+  assign src        = v - 1'b1;  // wraps: 0 - 1 is the last voice
+  assign synced     = SUBTRACTIVE & cfg_r[v].sync & src_wrap[src];
+  assign noise_step = (phase_next[31:28] != cur.phase[31:28]);
+  assign picked     = env_pick(e);
+  assign idle       = (step == S_IDLE);
 
   //--------------------------------------
   // The waveforms: the simple ones from the phase at once; the sines a few
@@ -119,11 +155,20 @@ module synth_voices
   logic signed [    15:0] sine_cordic;
   logic signed [    15:0] w;  // the waveform of this voice
   wave_t                  w_kind;
+  logic                   w_ring;  // ring: its sign flipped
   logic        [    15:0] env;  // the envelope's top 16 bits
   logic        [     7:0] lvl;  // the voice's level
   logic signed [    31:0] vca;  // waveform x envelope
   logic signed [    24:0] amp;  // ... x level
   logic signed [    19:0] sum;  // the voices so far: 4 x 32767 fits
+  logic signed [    19:0] wet;  // lab 16: those to the filter
+  logic        [     7:0] noise_bits;  // lab 16: 8 of the LFSR's 23 bits
+
+  // the SID's bits: spread out, as bits next to each other would follow
+  // one another a step later
+  assign noise_bits = SUBTRACTIVE ? {cur.noise[20], cur.noise[18], cur.noise[14], cur.noise[11],
+                                     cur.noise[9], cur.noise[5], cur.noise[2], cur.noise[0]} : '0;
+  assign f_x = clip16(26'(wet));
 
   sine_rom u_rom (
       .clk    (clk),
@@ -143,6 +188,7 @@ module synth_voices
     assign sine_cordic = sine_tab;
   end : g_table
 
+
   // the data path: no reset, every value is written before it is used.
   // c, cur and e pick waveforms and stages, but only of the voice they were
   // just loaded for: the steps (reset) never read them before S_LOAD
@@ -151,21 +197,24 @@ module synth_voices
       S_LOAD: begin
         c   <= cfg_r[v];
         cur <= vs[v];
+        if ((start_r[v] | synced) == 1'b1) begin  // a new note starts at phase 0; hard sync, too
+          cur.phase <= '0;
+        end
       end
       S_PREP: begin
-        e          <= env_prep(cur, c.env, start, stop_k);
-        simple     <= wave_simple(c.wave, phase[31:16], c.width);
-        phase_next <= phase + c.step;
-        lvl        <= c.level;
+        e                     <= env_prep(cur, c.env, start, stop_k);
+        simple                <= wave_simple(c.wave, cur.phase[31:16], c.width, noise_bits);
+        {wrapped, phase_next} <= {1'b0, cur.phase} + {1'b0, c.step};
+        lvl                   <= c.level;
       end
       S_PICK: begin
         env <= picked.level[ENV_W-1-:16];
       end
       S_WAIT: begin
         unique case (w_kind)
-          WAVE_SINE:   w <= sine_tab;
-          WAVE_CORDIC: w <= sine_cordic;
-          default:     w <= simple;
+          WAVE_SINE:   w <= w_ring ? ~sine_tab : sine_tab;
+          WAVE_CORDIC: w <= w_ring ? ~sine_cordic : sine_cordic;
+          default:     w <= w_ring ? ~simple : simple;
         endcase
       end
       S_VCA: begin
@@ -188,6 +237,8 @@ module synth_voices
       v          <= '0;
       wait_cnt   <= '0;
       sum        <= '0;
+      wet        <= '0;
+      f_start    <= 1'b0;
       sample     <= '0;
       done       <= 1'b0;
       start      <= 1'b0;
@@ -196,18 +247,28 @@ module synth_voices
       stop_r     <= '0;
       wave_phase <= '0;
       w_kind     <= WAVE_SQUARE;
+      w_ring     <= 1'b0;
+      src_top    <= '0;
+      src_wrap   <= '0;
       for (int i = 0; i < VOICES; i++) begin
-        vs[i] <= '0;
+        vs[i]       <= '0;
+        vs[i].noise <= NOISE_SEED;  // an LFSR of all zeros would stay there
       end
     end
     else begin
-      done <= 1'b0;
+      done    <= 1'b0;
+      f_start <= 1'b0;
       unique case (step)
         S_IDLE: begin
           v   <= '0;
           sum <= '0;
+          wet <= '0;
           if (tick == 1'b1) begin
             step <= S_LOAD;
+            for (int i = 0; i < VOICES; i++) begin
+              src_top[i]  <= vs[i].phase[31];
+              src_wrap[i] <= vs[i].wrap;
+            end
           end
         end
         S_LOAD: begin  // the orders taken: cleared, unless a new one comes now (below)
@@ -218,15 +279,22 @@ module synth_voices
           step       <= S_PREP;
         end
         S_PREP: begin
-          wave_phase <= phase[31-:WP_W];
+          wave_phase <= cur.phase[31-:WP_W];
           w_kind     <= c.wave;
+          w_ring     <= SUBTRACTIVE & c.ring & src_top[src];
           step       <= S_PICK;
         end
         S_PICK: begin
           vs[v]       <= picked;
           vs[v].phase <= phase_next;
-          wait_cnt    <= 5'(CORDIC_LAT - 1);
-          step        <= S_WAIT;
+          if (SUBTRACTIVE == 1'b1) begin
+            vs[v].wrap <= wrapped;
+            if (noise_step == 1'b1) begin
+              vs[v].noise <= lfsr_next(cur.noise);
+            end
+          end
+          wait_cnt <= 5'(CORDIC_LAT - 1);
+          step     <= S_WAIT;
         end
         S_WAIT: begin
           wait_cnt <= wait_cnt - 5'd1;
@@ -241,27 +309,27 @@ module synth_voices
           step <= S_MIX;
         end
         S_MIX: begin
-          sum <= sum + 20'(amp >>> 8);
+          // filt: to the filter (wet); else straight to the mix (dry)
+          sum <= sum + ((SUBTRACTIVE & c.filt) ? '0 : 20'(amp >>> 8));
+          wet <= wet + ((SUBTRACTIVE & c.filt) ? 20'(amp >>> 8) : '0);
           if (v == VW'(VOICES - 1)) begin
-            step <= S_OUT;
+            f_start <= SUBTRACTIVE;
+            step    <= SUBTRACTIVE ? S_FILT : S_OUT;
           end
           else begin
             v    <= v + 1'b1;
             step <= S_LOAD;
           end
         end
-        S_OUT: begin
-          if (sum > 20'sd32767) begin
-            sample <= 16'sd32767;
+        S_FILT: begin  // the filter's sample
+          if ((f_start == 1'b0) && (f_done == 1'b1)) begin
+            step <= S_OUT;
           end
-          else if (sum < -20'sd32767) begin
-            sample <= -16'sd32767;
-          end
-          else begin
-            sample <= 16'(sum);
-          end
-          done <= 1'b1;
-          step <= S_IDLE;
+        end
+        S_OUT: begin  // the sum clipped: saturated, not wrapped
+          sample <= clip16(26'(sum) + 26'(f_y));
+          done   <= 1'b1;
+          step   <= S_IDLE;
         end
         default: begin
           step <= S_IDLE;

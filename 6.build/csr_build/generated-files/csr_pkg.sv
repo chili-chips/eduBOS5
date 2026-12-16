@@ -5,7 +5,7 @@ package csr_pkg;
 
     localparam CSR_DATA_WIDTH = 32;
     localparam CSR_MIN_ADDR_WIDTH = 12;
-    localparam CSR_SIZE = 'hd24;
+    localparam CSR_SIZE = 'hd28;
 
     typedef struct packed {
         logic [7:0] next;
@@ -999,9 +999,24 @@ package csr_pkg;
     } csr__synth__shape__loudness__out_t;
 
     typedef struct packed {
+        logic value;
+    } csr__synth__shape__ring__out_t;
+
+    typedef struct packed {
+        logic value;
+    } csr__synth__shape__sync__out_t;
+
+    typedef struct packed {
+        logic value;
+    } csr__synth__shape__filt__out_t;
+
+    typedef struct packed {
         csr__synth__shape__wave__out_t wave;
         csr__synth__shape__width__out_t width;
         csr__synth__shape__loudness__out_t loudness;
+        csr__synth__shape__ring__out_t ring;
+        csr__synth__shape__sync__out_t sync;
+        csr__synth__shape__filt__out_t filt;
     } csr__synth__shape__out_t;
 
     typedef struct packed {
@@ -1061,6 +1076,24 @@ package csr_pkg;
     } csr__synth__play_trigger_write_6f1a0194__out_t;
 
     typedef struct packed {
+        logic [15:0] value;
+    } csr__synth__filter__cutoff__out_t;
+
+    typedef struct packed {
+        logic [7:0] value;
+    } csr__synth__filter__damping__out_t;
+
+    typedef struct packed {
+        logic [3:0] value;
+    } csr__synth__filter__mode__out_t;
+
+    typedef struct packed {
+        csr__synth__filter__cutoff__out_t cutoff;
+        csr__synth__filter__damping__out_t damping;
+        csr__synth__filter__mode__out_t mode;
+    } csr__synth__filter__out_t;
+
+    typedef struct packed {
         csr__synth__step__out_t step;
         csr__synth__shape__out_t shape;
         csr__synth__rise__out_t rise;
@@ -1068,6 +1101,7 @@ package csr_pkg;
         csr__synth__length__out_t length;
         csr__synth__play__out_t play;
         csr__synth__play_trigger_write_6f1a0194__out_t play_trigger;
+        csr__synth__filter__out_t filter;
     } csr__synth__out_t;
 
     typedef struct packed {
