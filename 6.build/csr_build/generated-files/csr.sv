@@ -166,6 +166,17 @@ module csr (
             logic mtimecmp_lo;
             logic mtimecmp_hi;
         } mtimer;
+        struct packed {
+            logic step;
+            logic shape;
+            logic rise;
+            logic fall;
+            logic length;
+            logic play;
+            logic play_trigger;
+            logic status;
+            logic ticks;
+        } synth;
     } decoded_reg_strb_t;
     decoded_reg_strb_t decoded_reg_strb;
     logic decoded_err;
@@ -244,6 +255,15 @@ module csr (
         decoded_reg_strb.mtimer.mtime_hi = cpuif_req_masked & (cpuif_addr == 12'hc04) & !cpuif_req_is_wr;
         decoded_reg_strb.mtimer.mtimecmp_lo = cpuif_req_masked & (cpuif_addr == 12'hc08);
         decoded_reg_strb.mtimer.mtimecmp_hi = cpuif_req_masked & (cpuif_addr == 12'hc0c);
+        decoded_reg_strb.synth.step = cpuif_req_masked & (cpuif_addr == 12'hd00);
+        decoded_reg_strb.synth.shape = cpuif_req_masked & (cpuif_addr == 12'hd04);
+        decoded_reg_strb.synth.rise = cpuif_req_masked & (cpuif_addr == 12'hd08);
+        decoded_reg_strb.synth.fall = cpuif_req_masked & (cpuif_addr == 12'hd0c);
+        decoded_reg_strb.synth.length = cpuif_req_masked & (cpuif_addr == 12'hd10);
+        decoded_reg_strb.synth.play = cpuif_req_masked & (cpuif_addr == 12'hd14);
+        decoded_reg_strb.synth.play_trigger = cpuif_req_masked & (cpuif_addr == 12'hd18);
+        decoded_reg_strb.synth.status = cpuif_req_masked & (cpuif_addr == 12'hd1c) & !cpuif_req_is_wr;
+        decoded_reg_strb.synth.ticks = cpuif_req_masked & (cpuif_addr == 12'hd20) & !cpuif_req_is_wr;
         decoded_err = '0;
     end
 
@@ -560,6 +580,70 @@ module csr (
                 } cmp;
             } mtimecmp_hi;
         } mtimer;
+        struct packed {
+            struct packed {
+                struct packed {
+                    logic [31:0] next;
+                    logic load_next;
+                } step;
+            } step;
+            struct packed {
+                struct packed {
+                    logic [2:0] next;
+                    logic load_next;
+                } wave;
+                struct packed {
+                    logic [7:0] next;
+                    logic load_next;
+                } width;
+                struct packed {
+                    logic [7:0] next;
+                    logic load_next;
+                } loudness;
+            } shape;
+            struct packed {
+                struct packed {
+                    logic [15:0] next;
+                    logic load_next;
+                } attack;
+                struct packed {
+                    logic [15:0] next;
+                    logic load_next;
+                } decay;
+            } rise;
+            struct packed {
+                struct packed {
+                    logic [15:0] next;
+                    logic load_next;
+                } release_step;
+                struct packed {
+                    logic [7:0] next;
+                    logic load_next;
+                } sustain;
+            } fall;
+            struct packed {
+                struct packed {
+                    logic [23:0] next;
+                    logic load_next;
+                } samples;
+            } length;
+            struct packed {
+                struct packed {
+                    logic [1:0] next;
+                    logic load_next;
+                } voice;
+                struct packed {
+                    logic next;
+                    logic load_next;
+                } stop;
+            } play;
+            struct packed {
+                struct packed {
+                    logic next;
+                    logic load_next;
+                } write;
+            } play_trigger;
+        } synth;
     } field_combo_t;
     field_combo_t field_combo;
 
@@ -814,6 +898,58 @@ module csr (
                 } cmp;
             } mtimecmp_hi;
         } mtimer;
+        struct packed {
+            struct packed {
+                struct packed {
+                    logic [31:0] value;
+                } step;
+            } step;
+            struct packed {
+                struct packed {
+                    logic [2:0] value;
+                } wave;
+                struct packed {
+                    logic [7:0] value;
+                } width;
+                struct packed {
+                    logic [7:0] value;
+                } loudness;
+            } shape;
+            struct packed {
+                struct packed {
+                    logic [15:0] value;
+                } attack;
+                struct packed {
+                    logic [15:0] value;
+                } decay;
+            } rise;
+            struct packed {
+                struct packed {
+                    logic [15:0] value;
+                } release_step;
+                struct packed {
+                    logic [7:0] value;
+                } sustain;
+            } fall;
+            struct packed {
+                struct packed {
+                    logic [23:0] value;
+                } samples;
+            } length;
+            struct packed {
+                struct packed {
+                    logic [1:0] value;
+                } voice;
+                struct packed {
+                    logic value;
+                } stop;
+            } play;
+            struct packed {
+                struct packed {
+                    logic value;
+                } write;
+            } play_trigger;
+        } synth;
     } field_storage_t;
     field_storage_t field_storage;
 
@@ -2062,6 +2198,286 @@ module csr (
         end
     end
     assign hwif_out.mtimer.mtimecmp_hi.cmp.value = field_storage.mtimer.mtimecmp_hi.cmp.value;
+    // Field: csr.synth.step.step
+    always_comb begin
+        automatic logic [31:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.synth.step.step.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.synth.step && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.synth.step.step.value & ~decoded_wr_biten[31:0]) | (decoded_wr_data[31:0] & decoded_wr_biten[31:0]);
+            load_next_c = '1;
+        end
+        field_combo.synth.step.step.next = next_c;
+        field_combo.synth.step.step.load_next = load_next_c;
+    end
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
+            field_storage.synth.step.step.value <= 32'h0;
+        end else begin
+            if(field_combo.synth.step.step.load_next) begin
+                field_storage.synth.step.step.value <= field_combo.synth.step.step.next;
+            end
+        end
+    end
+    assign hwif_out.synth.step.step.value = field_storage.synth.step.step.value;
+    // Field: csr.synth.shape.wave
+    always_comb begin
+        automatic logic [2:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.synth.shape.wave.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.synth.shape && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.synth.shape.wave.value & ~decoded_wr_biten[2:0]) | (decoded_wr_data[2:0] & decoded_wr_biten[2:0]);
+            load_next_c = '1;
+        end
+        field_combo.synth.shape.wave.next = next_c;
+        field_combo.synth.shape.wave.load_next = load_next_c;
+    end
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
+            field_storage.synth.shape.wave.value <= 3'h0;
+        end else begin
+            if(field_combo.synth.shape.wave.load_next) begin
+                field_storage.synth.shape.wave.value <= field_combo.synth.shape.wave.next;
+            end
+        end
+    end
+    assign hwif_out.synth.shape.wave.value = field_storage.synth.shape.wave.value;
+    // Field: csr.synth.shape.width
+    always_comb begin
+        automatic logic [7:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.synth.shape.width.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.synth.shape && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.synth.shape.width.value & ~decoded_wr_biten[15:8]) | (decoded_wr_data[15:8] & decoded_wr_biten[15:8]);
+            load_next_c = '1;
+        end
+        field_combo.synth.shape.width.next = next_c;
+        field_combo.synth.shape.width.load_next = load_next_c;
+    end
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
+            field_storage.synth.shape.width.value <= 8'h80;
+        end else begin
+            if(field_combo.synth.shape.width.load_next) begin
+                field_storage.synth.shape.width.value <= field_combo.synth.shape.width.next;
+            end
+        end
+    end
+    assign hwif_out.synth.shape.width.value = field_storage.synth.shape.width.value;
+    // Field: csr.synth.shape.loudness
+    always_comb begin
+        automatic logic [7:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.synth.shape.loudness.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.synth.shape && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.synth.shape.loudness.value & ~decoded_wr_biten[23:16]) | (decoded_wr_data[23:16] & decoded_wr_biten[23:16]);
+            load_next_c = '1;
+        end
+        field_combo.synth.shape.loudness.next = next_c;
+        field_combo.synth.shape.loudness.load_next = load_next_c;
+    end
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
+            field_storage.synth.shape.loudness.value <= 8'h80;
+        end else begin
+            if(field_combo.synth.shape.loudness.load_next) begin
+                field_storage.synth.shape.loudness.value <= field_combo.synth.shape.loudness.next;
+            end
+        end
+    end
+    assign hwif_out.synth.shape.loudness.value = field_storage.synth.shape.loudness.value;
+    // Field: csr.synth.rise.attack
+    always_comb begin
+        automatic logic [15:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.synth.rise.attack.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.synth.rise && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.synth.rise.attack.value & ~decoded_wr_biten[15:0]) | (decoded_wr_data[15:0] & decoded_wr_biten[15:0]);
+            load_next_c = '1;
+        end
+        field_combo.synth.rise.attack.next = next_c;
+        field_combo.synth.rise.attack.load_next = load_next_c;
+    end
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
+            field_storage.synth.rise.attack.value <= 16'h4000;
+        end else begin
+            if(field_combo.synth.rise.attack.load_next) begin
+                field_storage.synth.rise.attack.value <= field_combo.synth.rise.attack.next;
+            end
+        end
+    end
+    assign hwif_out.synth.rise.attack.value = field_storage.synth.rise.attack.value;
+    // Field: csr.synth.rise.decay
+    always_comb begin
+        automatic logic [15:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.synth.rise.decay.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.synth.rise && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.synth.rise.decay.value & ~decoded_wr_biten[31:16]) | (decoded_wr_data[31:16] & decoded_wr_biten[31:16]);
+            load_next_c = '1;
+        end
+        field_combo.synth.rise.decay.next = next_c;
+        field_combo.synth.rise.decay.load_next = load_next_c;
+    end
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
+            field_storage.synth.rise.decay.value <= 16'h100;
+        end else begin
+            if(field_combo.synth.rise.decay.load_next) begin
+                field_storage.synth.rise.decay.value <= field_combo.synth.rise.decay.next;
+            end
+        end
+    end
+    assign hwif_out.synth.rise.decay.value = field_storage.synth.rise.decay.value;
+    // Field: csr.synth.fall.release_step
+    always_comb begin
+        automatic logic [15:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.synth.fall.release_step.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.synth.fall && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.synth.fall.release_step.value & ~decoded_wr_biten[15:0]) | (decoded_wr_data[15:0] & decoded_wr_biten[15:0]);
+            load_next_c = '1;
+        end
+        field_combo.synth.fall.release_step.next = next_c;
+        field_combo.synth.fall.release_step.load_next = load_next_c;
+    end
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
+            field_storage.synth.fall.release_step.value <= 16'h400;
+        end else begin
+            if(field_combo.synth.fall.release_step.load_next) begin
+                field_storage.synth.fall.release_step.value <= field_combo.synth.fall.release_step.next;
+            end
+        end
+    end
+    assign hwif_out.synth.fall.release_step.value = field_storage.synth.fall.release_step.value;
+    // Field: csr.synth.fall.sustain
+    always_comb begin
+        automatic logic [7:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.synth.fall.sustain.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.synth.fall && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.synth.fall.sustain.value & ~decoded_wr_biten[23:16]) | (decoded_wr_data[23:16] & decoded_wr_biten[23:16]);
+            load_next_c = '1;
+        end
+        field_combo.synth.fall.sustain.next = next_c;
+        field_combo.synth.fall.sustain.load_next = load_next_c;
+    end
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
+            field_storage.synth.fall.sustain.value <= 8'hff;
+        end else begin
+            if(field_combo.synth.fall.sustain.load_next) begin
+                field_storage.synth.fall.sustain.value <= field_combo.synth.fall.sustain.next;
+            end
+        end
+    end
+    assign hwif_out.synth.fall.sustain.value = field_storage.synth.fall.sustain.value;
+    // Field: csr.synth.length.samples
+    always_comb begin
+        automatic logic [23:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.synth.length.samples.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.synth.length && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.synth.length.samples.value & ~decoded_wr_biten[23:0]) | (decoded_wr_data[23:0] & decoded_wr_biten[23:0]);
+            load_next_c = '1;
+        end
+        field_combo.synth.length.samples.next = next_c;
+        field_combo.synth.length.samples.load_next = load_next_c;
+    end
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
+            field_storage.synth.length.samples.value <= 24'h0;
+        end else begin
+            if(field_combo.synth.length.samples.load_next) begin
+                field_storage.synth.length.samples.value <= field_combo.synth.length.samples.next;
+            end
+        end
+    end
+    assign hwif_out.synth.length.samples.value = field_storage.synth.length.samples.value;
+    // Field: csr.synth.play.voice
+    always_comb begin
+        automatic logic [1:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.synth.play.voice.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.synth.play && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.synth.play.voice.value & ~decoded_wr_biten[1:0]) | (decoded_wr_data[1:0] & decoded_wr_biten[1:0]);
+            load_next_c = '1;
+        end
+        field_combo.synth.play.voice.next = next_c;
+        field_combo.synth.play.voice.load_next = load_next_c;
+    end
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
+            field_storage.synth.play.voice.value <= 2'h0;
+        end else begin
+            if(field_combo.synth.play.voice.load_next) begin
+                field_storage.synth.play.voice.value <= field_combo.synth.play.voice.next;
+            end
+        end
+    end
+    assign hwif_out.synth.play.voice.value = field_storage.synth.play.voice.value;
+    assign hwif_out.synth.play.voice.swmod = decoded_reg_strb.synth.play && decoded_req_is_wr && |(decoded_wr_biten[1:0]);
+    // Field: csr.synth.play.stop
+    always_comb begin
+        automatic logic [0:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.synth.play.stop.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.synth.play && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.synth.play.stop.value & ~decoded_wr_biten[8:8]) | (decoded_wr_data[8:8] & decoded_wr_biten[8:8]);
+            load_next_c = '1;
+        end
+        field_combo.synth.play.stop.next = next_c;
+        field_combo.synth.play.stop.load_next = load_next_c;
+    end
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
+            field_storage.synth.play.stop.value <= 1'h0;
+        end else begin
+            if(field_combo.synth.play.stop.load_next) begin
+                field_storage.synth.play.stop.value <= field_combo.synth.play.stop.next;
+            end
+        end
+    end
+    assign hwif_out.synth.play.stop.value = field_storage.synth.play.stop.value;
+    // Field: csr.synth.play_trigger.write
+    always_comb begin
+        automatic logic [0:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.synth.play_trigger.write.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.synth.play_trigger && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.synth.play_trigger.write.value & ~decoded_wr_biten[0:0]) | (decoded_wr_data[0:0] & decoded_wr_biten[0:0]);
+            load_next_c = '1;
+        end else begin // HW Write
+            next_c = decoded_reg_strb.synth.play && decoded_req_is_wr && |(decoded_wr_biten[1:0]);
+            load_next_c = '1;
+        end
+        field_combo.synth.play_trigger.write.next = next_c;
+        field_combo.synth.play_trigger.write.load_next = load_next_c;
+    end
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
+            field_storage.synth.play_trigger.write.value <= 1'h0;
+        end else begin
+            if(field_combo.synth.play_trigger.write.load_next) begin
+                field_storage.synth.play_trigger.write.value <= field_combo.synth.play_trigger.write.next;
+            end
+        end
+    end
+    assign hwif_out.synth.play_trigger.write.value = field_storage.synth.play_trigger.write.value;
 
     //--------------------------------------------------------------------------
     // Write response
@@ -2334,6 +2750,38 @@ module csr (
         end
         if(ad_low(rd_mux_addr) == ad_low(12'hc0c)) begin
             readback_data_var[ad_hi(12'hc0c)][31:0] = field_storage.mtimer.mtimecmp_hi.cmp.value;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'hd00)) begin
+            readback_data_var[ad_hi(12'hd00)][31:0] = field_storage.synth.step.step.value;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'hd04)) begin
+            readback_data_var[ad_hi(12'hd04)][2:0] = field_storage.synth.shape.wave.value;
+            readback_data_var[ad_hi(12'hd04)][15:8] = field_storage.synth.shape.width.value;
+            readback_data_var[ad_hi(12'hd04)][23:16] = field_storage.synth.shape.loudness.value;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'hd08)) begin
+            readback_data_var[ad_hi(12'hd08)][15:0] = field_storage.synth.rise.attack.value;
+            readback_data_var[ad_hi(12'hd08)][31:16] = field_storage.synth.rise.decay.value;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'hd0c)) begin
+            readback_data_var[ad_hi(12'hd0c)][15:0] = field_storage.synth.fall.release_step.value;
+            readback_data_var[ad_hi(12'hd0c)][23:16] = field_storage.synth.fall.sustain.value;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'hd10)) begin
+            readback_data_var[ad_hi(12'hd10)][23:0] = field_storage.synth.length.samples.value;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'hd14)) begin
+            readback_data_var[ad_hi(12'hd14)][1:0] = field_storage.synth.play.voice.value;
+            readback_data_var[ad_hi(12'hd14)][8] = field_storage.synth.play.stop.value;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'hd18)) begin
+            readback_data_var[ad_hi(12'hd18)][0] = field_storage.synth.play_trigger.write.value;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'hd1c)) begin
+            readback_data_var[ad_hi(12'hd1c)][3:0] = hwif_in.synth.status.busy.next;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'hd20)) begin
+            readback_data_var[ad_hi(12'hd20)][31:0] = hwif_in.synth.ticks.samples.next;
         end
         readback_data_rt_c = readback_data_var;
     end

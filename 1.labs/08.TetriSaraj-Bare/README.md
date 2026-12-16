@@ -162,7 +162,7 @@ The CPU computes every sample; the I2S hardware only plays them. How much of the
 | a sample: 2 voices, `mix()`, `i2s_out()` | 358.9 | 8.0% | |
 | a new note: `seq_next()` at a note's start | 456.5, once a note | | |
 
-Each block alone costs a call more than it does inside `voice_sample()`, where the compiler inlines them. A new note costs more (its divisions), but once in 75 ms or more: under 0.3 clocks a sample. So one square-wave voice takes 3% of the CPU, the game's two 8%: room for more voices, and for the game. Each sound lab moves blocks from this table into hardware and measures again; a sine, a filter or FM in software would cost far more.
+Each block alone costs a call more than it does inside `voice_sample()`, where the compiler inlines them. A new note costs more (its divisions), but once in 75 ms or more: under 0.3 clocks a sample. So one square-wave voice takes 3% of the CPU, the game's two 8%: room for more voices, and for the game. Each sound lab moves blocks from this table into hardware and measures again; a sine, a filter or FM in software would cost far more. [Lab 15](../15.soundbeeps/README.md#the-software-side-edusoc) did it for the voices: a note costs the CPU `hw_play()`, 30 clocks, and a sample none.
 
 The songs are the tunes alone (no accompaniment, no ornaments), at the printed tempo, from Franjo Kuhač, *Južno-slovjenske narodne popievke*, vol. I, Zagreb, 1878 ([scan](https://archive.org/details/juzno_slovjenske_narodne_popievke_1_knjiga_1878-fr_s_kuhac)):
 

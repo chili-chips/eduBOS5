@@ -1208,6 +1208,160 @@ typedef struct __attribute__ ((__packed__)) {
     csr__mtimer__mtimecmp_hi_t mtimecmp_hi;
 } csr__mtimer_t;
 
+// reg - csr::synth::step
+#define CSR__SYNTH__STEP__STEP_bm 0xffffffff
+#define CSR__SYNTH__STEP__STEP_bp 0
+#define CSR__SYNTH__STEP__STEP_bw 32
+#define CSR__SYNTH__STEP__STEP_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t step :32;
+    } f;
+    uint32_t w;
+} csr__synth__step_t;
+
+// reg - csr::synth::shape
+#define CSR__SYNTH__SHAPE__WAVE_bm 0x7
+#define CSR__SYNTH__SHAPE__WAVE_bp 0
+#define CSR__SYNTH__SHAPE__WAVE_bw 3
+#define CSR__SYNTH__SHAPE__WAVE_reset 0x0
+#define CSR__SYNTH__SHAPE__WIDTH_bm 0xff00
+#define CSR__SYNTH__SHAPE__WIDTH_bp 8
+#define CSR__SYNTH__SHAPE__WIDTH_bw 8
+#define CSR__SYNTH__SHAPE__WIDTH_reset 0x80
+#define CSR__SYNTH__SHAPE__LOUDNESS_bm 0xff0000
+#define CSR__SYNTH__SHAPE__LOUDNESS_bp 16
+#define CSR__SYNTH__SHAPE__LOUDNESS_bw 8
+#define CSR__SYNTH__SHAPE__LOUDNESS_reset 0x80
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t wave :3;
+        uint32_t :5;
+        uint32_t width :8;
+        uint32_t loudness :8;
+        uint32_t :8;
+    } f;
+    uint32_t w;
+} csr__synth__shape_t;
+
+// reg - csr::synth::rise
+#define CSR__SYNTH__RISE__ATTACK_bm 0xffff
+#define CSR__SYNTH__RISE__ATTACK_bp 0
+#define CSR__SYNTH__RISE__ATTACK_bw 16
+#define CSR__SYNTH__RISE__ATTACK_reset 0x4000
+#define CSR__SYNTH__RISE__DECAY_bm 0xffff0000
+#define CSR__SYNTH__RISE__DECAY_bp 16
+#define CSR__SYNTH__RISE__DECAY_bw 16
+#define CSR__SYNTH__RISE__DECAY_reset 0x100
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t attack :16;
+        uint32_t decay :16;
+    } f;
+    uint32_t w;
+} csr__synth__rise_t;
+
+// reg - csr::synth::fall
+#define CSR__SYNTH__FALL__RELEASE_STEP_bm 0xffff
+#define CSR__SYNTH__FALL__RELEASE_STEP_bp 0
+#define CSR__SYNTH__FALL__RELEASE_STEP_bw 16
+#define CSR__SYNTH__FALL__RELEASE_STEP_reset 0x400
+#define CSR__SYNTH__FALL__SUSTAIN_bm 0xff0000
+#define CSR__SYNTH__FALL__SUSTAIN_bp 16
+#define CSR__SYNTH__FALL__SUSTAIN_bw 8
+#define CSR__SYNTH__FALL__SUSTAIN_reset 0xff
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t release_step :16;
+        uint32_t sustain :8;
+        uint32_t :8;
+    } f;
+    uint32_t w;
+} csr__synth__fall_t;
+
+// reg - csr::synth::length
+#define CSR__SYNTH__LENGTH__SAMPLES_bm 0xffffff
+#define CSR__SYNTH__LENGTH__SAMPLES_bp 0
+#define CSR__SYNTH__LENGTH__SAMPLES_bw 24
+#define CSR__SYNTH__LENGTH__SAMPLES_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t samples :24;
+        uint32_t :8;
+    } f;
+    uint32_t w;
+} csr__synth__length_t;
+
+// reg - csr::synth::play
+#define CSR__SYNTH__PLAY__VOICE_bm 0x3
+#define CSR__SYNTH__PLAY__VOICE_bp 0
+#define CSR__SYNTH__PLAY__VOICE_bw 2
+#define CSR__SYNTH__PLAY__VOICE_reset 0x0
+#define CSR__SYNTH__PLAY__STOP_bm 0x100
+#define CSR__SYNTH__PLAY__STOP_bp 8
+#define CSR__SYNTH__PLAY__STOP_bw 1
+#define CSR__SYNTH__PLAY__STOP_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t voice :2;
+        uint32_t :6;
+        uint32_t stop :1;
+        uint32_t :23;
+    } f;
+    uint32_t w;
+} csr__synth__play_t;
+
+// reg - csr::synth::play_trigger_write_6f1a0194
+#define CSR__SYNTH__PLAY_TRIGGER_WRITE_6F1A0194__WRITE_bm 0x1
+#define CSR__SYNTH__PLAY_TRIGGER_WRITE_6F1A0194__WRITE_bp 0
+#define CSR__SYNTH__PLAY_TRIGGER_WRITE_6F1A0194__WRITE_bw 1
+#define CSR__SYNTH__PLAY_TRIGGER_WRITE_6F1A0194__WRITE_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t write :1;
+        uint32_t :31;
+    } f;
+    uint32_t w;
+} csr__synth__play_trigger_write_6f1a0194_t;
+
+// reg - csr::synth::status
+#define CSR__SYNTH__STATUS__BUSY_bm 0xf
+#define CSR__SYNTH__STATUS__BUSY_bp 0
+#define CSR__SYNTH__STATUS__BUSY_bw 4
+#define CSR__SYNTH__STATUS__BUSY_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t busy :4;
+        uint32_t :28;
+    } f;
+    uint32_t w;
+} csr__synth__status_t;
+
+// reg - csr::synth::ticks
+#define CSR__SYNTH__TICKS__SAMPLES_bm 0xffffffff
+#define CSR__SYNTH__TICKS__SAMPLES_bp 0
+#define CSR__SYNTH__TICKS__SAMPLES_bw 32
+#define CSR__SYNTH__TICKS__SAMPLES_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t samples :32;
+    } f;
+    uint32_t w;
+} csr__synth__ticks_t;
+
+// regfile - csr::synth
+typedef struct __attribute__ ((__packed__)) {
+    csr__synth__step_t step;
+    csr__synth__shape_t shape;
+    csr__synth__rise_t rise;
+    csr__synth__fall_t fall;
+    csr__synth__length_t length;
+    csr__synth__play_t play;
+    csr__synth__play_trigger_write_6f1a0194_t play_trigger;
+    csr__synth__status_t status;
+    csr__synth__ticks_t ticks;
+} csr__synth_t;
+
 // addrmap - csr
 typedef struct __attribute__ ((__packed__)) {
     csr__sys_t sys;
@@ -1235,6 +1389,8 @@ typedef struct __attribute__ ((__packed__)) {
     csr__video_t video;
     uint8_t RESERVED_b10_bff[0xf0];
     csr__mtimer_t mtimer;
+    uint8_t RESERVED_c10_cff[0xf0];
+    csr__synth_t synth;
 } csr_t;
 
 // mem - eduSOC::vcell
@@ -1259,7 +1415,7 @@ typedef struct __attribute__ ((__packed__)) {
     eduSOC__dmem_t dmem;
     uint8_t RESERVED_10001000_1fffffff[0xffff000];
     csr_t csr;
-    uint8_t RESERVED_20000c10_2fffffff[0xffff3f0];
+    uint8_t RESERVED_20000d24_2fffffff[0xffff2dc];
     eduSOC__vcell_t vcell;
     uint8_t RESERVED_30008000_3000ffff[0x8000];
     eduSOC__vglyph_t vglyph;

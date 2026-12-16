@@ -5,7 +5,7 @@ package csr_pkg;
 
     localparam CSR_DATA_WIDTH = 32;
     localparam CSR_MIN_ADDR_WIDTH = 12;
-    localparam CSR_SIZE = 'hc10;
+    localparam CSR_SIZE = 'hd24;
 
     typedef struct packed {
         logic [7:0] next;
@@ -446,6 +446,27 @@ package csr_pkg;
     } csr__mtimer__in_t;
 
     typedef struct packed {
+        logic [3:0] next;
+    } csr__synth__status__busy__in_t;
+
+    typedef struct packed {
+        csr__synth__status__busy__in_t busy;
+    } csr__synth__status__in_t;
+
+    typedef struct packed {
+        logic [31:0] next;
+    } csr__synth__ticks__samples__in_t;
+
+    typedef struct packed {
+        csr__synth__ticks__samples__in_t samples;
+    } csr__synth__ticks__in_t;
+
+    typedef struct packed {
+        csr__synth__status__in_t status;
+        csr__synth__ticks__in_t ticks;
+    } csr__synth__in_t;
+
+    typedef struct packed {
         csr__uart__in_t uart;
         csr__gpio__in_t gpio;
         csr__rtc__in_t rtc;
@@ -458,6 +479,7 @@ package csr_pkg;
         csr__hspi__in_t hspi;
         csr__video__in_t video;
         csr__mtimer__in_t mtimer;
+        csr__synth__in_t synth;
     } csr__in_t;
 
     typedef struct packed {
@@ -957,6 +979,98 @@ package csr_pkg;
     } csr__mtimer__out_t;
 
     typedef struct packed {
+        logic [31:0] value;
+    } csr__synth__step__step__out_t;
+
+    typedef struct packed {
+        csr__synth__step__step__out_t step;
+    } csr__synth__step__out_t;
+
+    typedef struct packed {
+        logic [2:0] value;
+    } csr__synth__shape__wave__out_t;
+
+    typedef struct packed {
+        logic [7:0] value;
+    } csr__synth__shape__width__out_t;
+
+    typedef struct packed {
+        logic [7:0] value;
+    } csr__synth__shape__loudness__out_t;
+
+    typedef struct packed {
+        csr__synth__shape__wave__out_t wave;
+        csr__synth__shape__width__out_t width;
+        csr__synth__shape__loudness__out_t loudness;
+    } csr__synth__shape__out_t;
+
+    typedef struct packed {
+        logic [15:0] value;
+    } csr__synth__rise__attack__out_t;
+
+    typedef struct packed {
+        logic [15:0] value;
+    } csr__synth__rise__decay__out_t;
+
+    typedef struct packed {
+        csr__synth__rise__attack__out_t attack;
+        csr__synth__rise__decay__out_t decay;
+    } csr__synth__rise__out_t;
+
+    typedef struct packed {
+        logic [15:0] value;
+    } csr__synth__fall__release_step__out_t;
+
+    typedef struct packed {
+        logic [7:0] value;
+    } csr__synth__fall__sustain__out_t;
+
+    typedef struct packed {
+        csr__synth__fall__release_step__out_t release_step;
+        csr__synth__fall__sustain__out_t sustain;
+    } csr__synth__fall__out_t;
+
+    typedef struct packed {
+        logic [23:0] value;
+    } csr__synth__length__samples__out_t;
+
+    typedef struct packed {
+        csr__synth__length__samples__out_t samples;
+    } csr__synth__length__out_t;
+
+    typedef struct packed {
+        logic [1:0] value;
+        logic swmod;
+    } csr__synth__play__voice__out_t;
+
+    typedef struct packed {
+        logic value;
+    } csr__synth__play__stop__out_t;
+
+    typedef struct packed {
+        csr__synth__play__voice__out_t voice;
+        csr__synth__play__stop__out_t stop;
+    } csr__synth__play__out_t;
+
+    typedef struct packed {
+        logic value;
+    } csr__synth__play_trigger_write_6f1a0194__write_next_1388ccf0__out_t;
+
+    typedef struct packed {
+        csr__synth__play_trigger_write_6f1a0194__write_next_1388ccf0__out_t write;
+    } csr__synth__play_trigger_write_6f1a0194__out_t;
+
+    typedef struct packed {
+        csr__synth__step__out_t step;
+        csr__synth__shape__out_t shape;
+        csr__synth__rise__out_t rise;
+        csr__synth__fall__out_t fall;
+        csr__synth__length__out_t length;
+        csr__synth__play__out_t play;
+        csr__synth__play_trigger_write_6f1a0194__out_t play_trigger;
+    } csr__synth__out_t;
+
+    typedef struct packed {
         csr__uart__out_t uart;
         csr__gpio__out_t gpio;
         csr__rtc__out_t rtc;
@@ -969,5 +1083,6 @@ package csr_pkg;
         csr__hspi__out_t hspi;
         csr__video__out_t video;
         csr__mtimer__out_t mtimer;
+        csr__synth__out_t synth;
     } csr__out_t;
 endpackage

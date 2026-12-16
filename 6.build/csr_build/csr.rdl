@@ -26,6 +26,7 @@
 //   0xB00 video    HDMI or the RGB LCD (the frame buffer itself is on its
 //                  own bus page, 0x3000_0000)
 //   0xC00 mtimer   the RISC-V machine timer, mtime and mtimecmp (PLUS_RTOS)
+//   0xD00 synth    the synthesizer: 4 voices into the I2S samples
 //
 // A register that starts something (a byte to send, a command) has a
 // trigger register after it, "<reg>_trigger": its write, a clock later,
@@ -598,6 +599,73 @@ addrmap csr {
          field { sw = rw; hw = r; } cmp[31:0] = 0xFFFFFFFF;
       } mtimecmp_hi;
    } mtimer @ 0xC00;
+
+   //-----------------------------------------------------------------------
+   regfile synth {
+      name = "csr.synth";
+      desc = "The synthesizer (lab 15, synth_voices.sv): 4 voices, each an oscillator, a waveform and an ADSR envelope, added to the I2S samples. Write a note's registers, then play: the voice takes them all and plays the note to its end";
+
+      reg {
+         name = "csr.synth.step";
+         desc = "The pitch: the phase's step a sample, f = step x rate / 2^32";
+         field { sw = rw; hw = r; } step[31:0] = 0;
+      } step;
+
+      reg {
+         name = "csr.synth.shape";
+         desc = "The waveform and the loudness";
+         field { desc = "0 square, 1 saw, 2 triangle, 3 pulse, 4 sine (table), 5 sine (CORDIC: in eduSOC the table's), 7 silence"; sw = rw; hw = r; } wave[2:0] = 0;
+         field { desc = "The pulse: high while the phase's top byte is below width"; sw = rw; hw = r; } width[15:8] = 128;
+         field { desc = "The voice's loudness: 0 to 255 (1.0)"; sw = rw; hw = r; } loudness[23:16] = 128;
+      } shape;
+
+      reg {
+         name = "csr.synth.rise";
+         desc = "The envelope's attack and decay: its change a sample, of 2^22 full scale";
+         field { desc = "Attack: up to full scale"; sw = rw; hw = r; } attack[15:0] = 0x4000;
+         field { desc = "Decay: down to the sustain level"; sw = rw; hw = r; } decay[31:16] = 0x0100;
+      } rise;
+
+      reg {
+         name = "csr.synth.fall";
+         desc = "The envelope's sustain and release";
+         field { desc = "Release: down to 0 once the key is up, a sample"; sw = rw; hw = r; } release_step[15:0] = 0x0400;
+         field { desc = "Sustain: the level while the key is down, 0 to 255"; sw = rw; hw = r; } sustain[23:16] = 255;
+      } fall;
+
+      reg {
+         name = "csr.synth.length";
+         desc = "Samples the key is down; 0: until a stop";
+         field { sw = rw; hw = r; } samples[23:0] = 0;
+      } length;
+
+      reg {
+         name = "csr.synth.play";
+         desc = "Write it to start a note on a voice, with the registers above; stop = 1: the voice's key goes up instead (its release)";
+         field { sw = rw; hw = r; swmod = true; } voice[1:0] = 0;
+         field { sw = rw; hw = r; } stop[8:8] = 0;
+      } play;
+
+      reg {
+         name = "csr.synth.play_trigger";
+         desc = "Internal: the write of play, a clock later. Do not use";
+         field { } write = 0;
+      } play_trigger;
+
+      reg {
+         name = "csr.synth.status";
+         desc = "The voices";
+         field { desc = "A bit a voice: 1 while it sounds"; sw = r; hw = w; } busy[3:0] = 0;
+      } status;
+
+      reg {
+         name = "csr.synth.ticks";
+         desc = "Samples since reset: the clock of a program's tune";
+         field { sw = r; hw = w; } samples[31:0] = 0;
+      } ticks;
+
+      play_trigger.write->next = play.voice->swmod;
+   } synth @ 0xD00;
 };
 
 //==========================================================================

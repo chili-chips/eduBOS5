@@ -255,6 +255,10 @@ done
 mkdir -p "$W/1.labs/14.I2S_master/1.gowin" &&
   cp -r "$REPO/1.labs/14.I2S_master/1.gowin/src" "$W/1.labs/14.I2S_master/1.gowin/" ||
   { echo "run-lint.sh: cannot copy lab 14 (I2S master)" >&2; exit 2; }
+# lab 15, soundbeeps: its top, package and tune player
+mkdir -p "$W/1.labs/15.soundbeeps/1.gowin" &&
+  cp -r "$REPO/1.labs/15.soundbeeps/1.gowin/src" "$W/1.labs/15.soundbeeps/1.gowin/" ||
+  { echo "run-lint.sh: cannot copy lab 15 (soundbeeps)" >&2; exit 2; }
 # the CPU123 labs: each lab's RTL (labs 1 to 9 and 13 to 15; labs 10 to 12
 # own), and the RTL they share (0.common)
 mkdir -p "$W/1.labs/06.CPU123/0.common" &&

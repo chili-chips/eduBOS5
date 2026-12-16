@@ -21,6 +21,11 @@ lint_off -rule UNUSEDSIGNAL -file "*/2.rtl/*" -match "Bits of signal are not use
 // sees one top
 lint_off -rule UNUSEDPARAM -file "*/2.rtl/3.eduSOC/soc_pkg.sv"
 
+// Lab 14's package, read by lab 15 for the I2S master's sample type: lab 14's
+// own numbers (its BCLK, its loudness) are unused there
+lint_off -rule UNUSEDPARAM -file "*/1.labs/14.I2S_master/1.gowin/src/lab_14_pkg.sv" -match "*'I2S_HALF'*"
+lint_off -rule UNUSEDPARAM -file "*/1.labs/14.I2S_master/1.gowin/src/lab_14_pkg.sv" -match "*'VOL_START'*"
+
 // .PIN (/*LINT:OK*/) on an unused output: run-lint.sh's tags phase checks
 // that each empty pin is an output and carries the tag
 lint_off -rule PINCONNECTEMPTY

@@ -22,6 +22,9 @@
 //   While enabled and the FIFO is empty, a frame of silence goes out and
 //   status.underrun is set (until a read of status). Disabled: silence,
 //   the FIFO keeps its samples.
+//   The synthesizer (synth_audio, csr.synth): tick asks it for a sample at
+//   each frame's start; the one it made for this frame, synth, is added to
+//   both channels, clipped to +-32767.
 //==========================================================================
 
 module i2s_audio
@@ -30,16 +33,19 @@ module i2s_audio
 #(
     parameter int BCLK_HALF = 70  // clocks in half a BCLK period
 ) (
-    input  logic          arst_n,
-    input  logic          clk,
+    input  logic                 arst_n,
+    input  logic                 clk,
 
-    input  csr__out_t     from_csr,
-    output csr__i2s__in_t to_csr,
+    input  csr__out_t            from_csr,
+    output csr__i2s__in_t        to_csr,
 
-    output logic          bclk,      // pins
-    output logic          lrclk,
-    output logic          din,
-    output logic          pa_en
+    output logic                 bclk,      // pins
+    output logic                 lrclk,
+    output logic                 din,
+    output logic                 pa_en,
+
+    output logic                 tick,      // a frame starts: the synth's next sample
+    input  logic signed   [15:0] synth      // the synth's sample for this frame
 );
 
   localparam int RATE_HZ = CLK_MHZ * 1_000_000 / (2 * BCLK_HALF * 32);
@@ -86,6 +92,28 @@ module i2s_audio
   assign fall   = (cnt == '0) & ~bclk_int;  // bclk_int has just fallen
   // the next sample, at the frame's last falling edge: in rd_data by pos 0
   assign re     = fall & (pos == 5'd31) & enable & (level != '0);
+  assign tick   = fall & (pos == 5'd0);
+
+  // the frame's word: the FIFO's sample (or silence) plus the synth's, clipped
+  logic [31:0] word;
+
+  function automatic logic [15:0] add_clip(input logic [15:0] a, input logic signed [15:0] b);
+    logic signed [16:0] s;
+    s = $signed({a[15], a}) + 17'(b);
+    if (s > 17'sd32767) begin
+      return 16'h7FFF;
+    end
+    else if (s < -17'sd32767) begin
+      return 16'h8001;
+    end
+    else begin
+      return s[15:0];
+    end
+  endfunction
+
+  assign word = {
+    add_clip(have ? rd_data[31:16] : '0, synth), add_clip(have ? rd_data[15:0] : '0, synth)
+  };
 
   always_ff @(negedge arst_n or posedge clk) begin : _i2s
     if (arst_n == 1'b0) begin
@@ -116,7 +144,7 @@ module i2s_audio
       if (fall == 1'b1) begin
         pos <= pos + 5'd1;
         if (pos == 5'd0) begin
-          sh <= have ? rd_data[30:0] : '0;
+          sh <= word[30:0];
         end
         else begin
           sh <= {sh[29:0], 1'b0};
@@ -166,7 +194,7 @@ module i2s_audio
       pa_en <= enable;
       if (fall == 1'b1) begin
         lrclk <= (pos >= 5'd15) & (pos != 5'd31);  // high from pos 16 to 31
-        din   <= (pos == 5'd0) ? (have & rd_data[31]) : sh[30];
+        din   <= (pos == 5'd0) ? word[31] : sh[30];
       end
     end
   end : _pins

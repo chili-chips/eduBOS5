@@ -44,7 +44,8 @@
 #         black, as measured at the pins: 5.sim/0.models/video_png.sv)
 #   WAV   1: the speaker to <program>.wav in the work folder's wav/ (PLAY=1:
 #         then played, with aplay if there is one); melody:
-#         MELODY_MS more of it, then its notes checked (wav_notes.py)
+#         MELODY_MS more of it, then its notes checked (wav_notes.py); beeps
+#         (the hardware synth, lab 15) the same
 #   LIVE  1: the speaker also to a player while it is simulated, in chunks
 #         (WAV=1 implied; the player: I2S_WAV_PLAYER, 5.sim/0.models/i2s_wav.cpp)
 #   BUILDS  the builds to run (default: all, as APPS needs them), e.g. lcd
@@ -61,7 +62,7 @@ R=$(cd "$HERE/../.." && pwd)
 SRC=($(cd "$R" && top_rtl 2.rtl eduSOC_top && ls 5.sim/0.models/*.sv) 5.sim/2.soc-rtl/tb_soc.sv)
 SRC_FCAPZ=($(cd "$R" && top_rtl 2.rtl edusoc_fcapz && ls 5.sim/0.models/*.sv) 5.sim/2.soc-rtl/tb_soc.sv)
 # irq, freertos, freertos_full: eduBOS5's interrupts (PLUS_RTOS); VProc (CPU=native, iss) takes none
-APPS=${APPS:-main edid flash rainbow gamepad melody sdcard hspi video rtc$([ "${CPU:-rtl}" = rtl ] && echo " irq freertos freertos_full")}
+APPS=${APPS:-main edid flash rainbow gamepad melody beeps sdcard hspi video rtc$([ "${CPU:-rtl}" = rtl ] && echo " irq freertos freertos_full")}
 SEED=${SEED:-$((RANDOM + 1))}
 CPU=${CPU:-rtl}
 PNG=${PNG:-0}
@@ -194,11 +195,15 @@ bench() {
         python3 5.sim/0.models/wav_notes.py "$W/wav/$a.wav" 4.sw/examples/melody.c ||
           fails=$((fails + 1))
       fi
+      if [ "$WAV" = 1 ] && [ "$a" = beeps ]; then
+        python3 5.sim/0.models/wav_notes.py "$W/wav/$a.wav" 4.sw/examples/beeps.c --midi \
+          --max-cents 2 || fails=$((fails + 1))
+      fi
     done
   done
 }
 
-bench lcd "-GVIDEO_OUT=0 -GSD_BUS=0" main edid flash rainbow gamepad melody synth_clocks sdcard hspi video rtc \
+bench lcd "-GVIDEO_OUT=0 -GSD_BUS=0" main edid flash rainbow gamepad melody beeps synth_clocks sdcard hspi video rtc \
   irq freertos freertos_full tetris tetris_rtos
 bench sdbus "-GVIDEO_OUT=0 -GSD_BUS=1" sdcard
 bench hdmi "-GVIDEO_OUT=1 -GSD_BUS=0" video tetris tetris_rtos

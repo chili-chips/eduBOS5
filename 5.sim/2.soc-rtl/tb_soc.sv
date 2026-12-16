@@ -16,7 +16,7 @@
 //               register, the SDRAM, the video frame buffer, an unmapped
 //               page, a free CSR page, each with its checksum; an IMEM
 //               write (IMWR): the CPU restarts
-//   edid, flash, rainbow, gamepad, melody, sdcard, hspi, video, rtc, irq, tetris: the
+//   edid, flash, rainbow, gamepad, melody, beeps, sdcard, hspi, video, rtc, irq, tetris: the
 //            example 4.sw/examples/<name>.c, loaded from
 //            6.build/sw_build/<name>/imem.hex at time 0; its console and
 //            its device are checked (check_<name> below)
@@ -821,6 +821,46 @@ module tb_soc #(
   endtask
 
   //--------------------------------------------------------
+  // beeps: the hardware synth (csr.synth); its first note, E4 (329.63 Hz),
+  // a sine: its pitch from the upward zero crossings
+  //--------------------------------------------------------
+  task automatic check_beeps();
+    int first, n, k, a, b;
+    real f;
+    wait_for("beeps: playing at 24107 Hz, A4 step 78391571", 20);
+    check_says("beeps: playing at 24107 Hz, A4 step 78391571");
+    fork
+      wait (u_amp.left.size() >= 2000);
+      #100ms;
+    join_any
+    disable fork;
+    first = 0;
+    while (first < u_amp.left.size() && u_amp.left[first] == 0) begin
+      first++;
+    end
+    // 1500 samples of the first note (400 ms), from its 200th
+    n = first + 1700;
+    k = 0;
+    a = 0;
+    b = 0;
+    for (int i = first + 201; i < n && i < u_amp.left.size(); i++) begin
+      if (u_amp.left[i-1] < 0 && u_amp.left[i] >= 0) begin
+        if (k == 0) begin
+          a = i;
+        end
+        b = i;
+        k++;
+      end
+    end
+    f = (k > 1) ? (real'(k - 1) * 24107.0 / real'(b - a)) : 0.0;
+    check(k > 10 && f > 327.0 && f < 332.0,
+          $sformatf("beeps: the first note %0.2f Hz (%0d crossings), want 329.63", f, k));
+    if (MELODY_MS > 0) begin
+      #(MELODY_MS * 1ms);
+    end
+  endtask
+
+  //--------------------------------------------------------
   // synth_clocks: each block of the synth, in CPU clocks a sample
   //--------------------------------------------------------
   task automatic check_synth_clocks();
@@ -834,7 +874,9 @@ module tb_soc #(
         "i2s_out",
         "voice_sample",
         "a sample",
-        "a new note"
+        "a new note",
+        "hw_play",
+        "a new note, hardware"
     };
     wait_for("synth_clocks: done", 100);
     check_says("synth_clocks: 24107 Hz at 108 MHz: 4480 clocks a sample");
@@ -1721,6 +1763,7 @@ module tb_soc #(
       "rainbow": check_rainbow();
       "gamepad": check_gamepad();
       "melody":  check_melody();
+      "beeps":   check_beeps();
       "synth_clocks": check_synth_clocks();
       "sdcard":  check_sdcard();
       "hspi":    check_hspi();

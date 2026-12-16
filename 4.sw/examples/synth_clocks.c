@@ -14,11 +14,18 @@
 // the column-clear arpeggio. i2s_out writes into the FIFO with the
 // amplifier off: N samples or fewer each time, so it never fills.
 //
+// Then the same note in hardware (lab 15, voices.h): the voices count and
+// play every sample, the CPU only starts a note. hw_play: its three
+// register writes; a new note, hardware: the score's next note, its step
+// from the note table, its length in samples, hw_play. Once a note; no
+// work a sample.
+//
 // make load APP=synth_clocks (in 6.build); the table on the console.
 //==========================================================================
 
 #include "edusoc.h"
 #include "audio.h"
+#include "voices.h"
 #include "tetris_music.h"
 
 #define N 120  // calls a block; twice N fit in the FIFO (256)
@@ -81,6 +88,20 @@ static BLOCK int32_t t_sample(uint32_t i) {
   return 0;
 }
 
+// the same in hardware: the CPU's work once a note, none a sample
+static BLOCK int32_t t_hw_play(uint32_t i) {
+  hw_play(0, 78391571u, 1000u + i);  // A4, 1000 samples or more
+  return 0;
+}
+static BLOCK int32_t t_hw_note(uint32_t i) {
+  const score_t *s = mus.seq.score;
+  const note_t  *n = &s->notes[i % s->n];
+  if (n->note != REST && n->note != TIE) {
+    hw_play(0, hw_step(n->note), note_samples(n->len, s->unit_us));
+  }
+  return 0;
+}
+
 // N calls of f, in clocks
 static uint32_t clocks_of(block_fn f) {
   int32_t  acc = 0;
@@ -127,6 +148,7 @@ int main(void) {
   uart_putdec(budget);
   uart_puts(" clocks a sample\n");
 
+  hw_steps_init(synth_rate);
   music_start(songs[0]);
   voice_init(&fx, 3000, 0);
   voice_play(&fx, &fx_line, 0);
@@ -142,6 +164,8 @@ int main(void) {
   line("voice_sample", tenths(t_voice), budget);
   line("a sample", tenths(t_sample), budget);
   line("a new note", tenths(t_note), budget);
+  line("hw_play", tenths(t_hw_play), budget);
+  line("a new note, hardware", tenths(t_hw_note), budget);
   uart_puts("synth_clocks: done\n");
   idle_forever();
 }
