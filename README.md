@@ -371,10 +371,10 @@ eduBOS5 as a poster and a talk: *eduBOS5: RISC-V uController Dev Experience. Fro
 
 ### Our involvement: feedback, ideas, testing, ...
 
-What eduBOS5 and its labs found in the tools, and asked for. Thanks to the maintainers who attended to them.
+**Contributions upstream** from this project: issues, ideas, offers and test cases, open and closed. Thanks to the maintainers who attended to them.
 
 <table>
-<tr><th><sub>Tool</sub></th><th><sub>Issue</sub></th><th><sub>What</sub></th><th><sub>State</sub></th></tr>
+<tr><th><sub>Tool</sub></th><th><sub>Contribution</sub></th><th><sub>What</sub></th><th><sub>State</sub></th></tr>
 <tr><td><sub>Verilator</sub></td><td><sub><a href="https://github.com/verilator/verilator/issues/9589">verilator#9589</a></sub></td><td><sub><code>$dumpoff</code>/<code>$dumpon</code> ignored: lab wave files hold the whole run (<a href="https://github.com/chili-chips/eduBOS5/issues/8">#8</a>)</sub></td><td><sub>fixed</sub></td></tr>
 <tr><td><sub>JanusHDL</sub></td><td><sub><a href="https://github.com/chili-chips/eduBOS5/issues/9">#9</a></sub></td><td><sub><code>%02d</code> pads with blanks, not zeros (the wall clock printed <code> 0: 0: 0</code>)</sub></td><td><sub>closed: JanusHDL follows IEEE 1800 21.2.1.2 (Questa pads with blanks too); the bench prints each digit with <code>%0d</code> (cd94aaf); JanusHDL will flag <code>%0Nd</code> under <code>--portability</code></sub></td></tr>
 <tr><td><sub>JanusHDL</sub></td><td><sub><a href="https://github.com/chili-chips/eduBOS5/issues/10">#10</a></sub></td><td><sub>the long lab benches (HDMI, fake frame buffer, wall clock) run 15 to 30 times slower than on Verilator: 23-26 min against 0.75-1.7 min</sub></td><td><sub>open</sub></td></tr>
