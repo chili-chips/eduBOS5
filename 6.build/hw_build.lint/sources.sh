@@ -390,7 +390,7 @@ edusoc_rtl() {
   echo "$l/sdram/sdram_pkg.sv $s/soc_if.sv $l/sdram/sdram_if.sv" \
        "$l/0.vendor/GOWIN/fpga_pll.sv $l/0.vendor/GOWIN/fpga_iobuf.sv" \
        "$l/fifo/sync_fifo_ram.sv $l/debounce.sv $l/rtc.sv $l/uart.sv" \
-       "$l/0.vendor/GOWIN/fpga_lcd_pll.sv $l/0.vendor/GOWIN/fpga_oddr.sv $(hdmi_core_rtl "$1")" \
+       "$l/0.vendor/GOWIN/fpga_oddr.sv $(hdmi_core_rtl "$1")" \
        "$l/sdram/sdram_ctrl.sv $l/sdram/soc_sdram.sv" \
        "$l/i2c/i2c_pkg.sv $l/i2c/i2c_engine.sv $l/i2c/i2c_master.sv $l/spi/spi_master.sv" \
        "$l/sd/sd_pkg.sv $l/sd/sd_spi.sv $l/sd/sd_bus.sv $l/sd/sd_card.sv" \
@@ -411,8 +411,8 @@ fcapz_rtl() {
 
 # the CPU123 labs (1.labs/06.CPU123), lab <n>: its folder; its package,
 # ROM and top (labs 1 to 6), or package, program (prog_pkg), core, memory
-# and top (labs 7 to 9), each lab its own; labs 2 to 9 share their PLL
-# (0.common/cpu123_pll.sv); lab 1 has its own Gowin IP (gowin_*/, Gowin's
+# and top (labs 7 to 9), each lab its own; labs 2 and up use fpga_pll at
+# 54 MHz; lab 1 has its own Gowin IP (gowin_*/, Gowin's
 # generated Verilog: not in own_rtl)
 cpu123_lab() {
   local n
@@ -470,10 +470,10 @@ top_rtl() {
       echo "$l1/gowin_rpll/gowin_rpll.v $l1/gowin_clkdiv/gowin_clkdiv.v $l1/ROM.sv" \
            "$l1/cpu123_lab1.sv" ;;
     cpu123_lab[2-9])
-      echo "$1/../1.labs/06.CPU123/0.common/cpu123_pll.sv" \
+      echo "$1/1.lib/0.vendor/GOWIN/fpga_pll.sv" \
            "$(cpu123_lab_own_rtl "$1" "${2#cpu123_lab}")" ;;
     cpu123_lab1[3-5])
-      echo "$1/../1.labs/06.CPU123/0.common/cpu123_pll.sv" \
+      echo "$1/1.lib/0.vendor/GOWIN/fpga_pll.sv" \
            "$1/../1.labs/06.CPU123/0.common/cpu123_uart_tx.sv" \
            "$(cpu123_lab_own_rtl "$1" "${2#cpu123_lab}")" ;;
     *) echo "top_rtl: no file list for top $2 (sources.sh)" >&2; return 1 ;;
@@ -501,7 +501,6 @@ own_rtl() {
     i2s_lab_own_rtl "$1"
     synth_lab_own_rtl "$1"
     synth16_lab_own_rtl "$1"
-    echo "$1/../1.labs/06.CPU123/0.common/cpu123_pll.sv"
     echo "$1/../1.labs/06.CPU123/0.common/cpu123_uart_tx.sv"
     echo "$(cpu123_lab "$1" 1)/1.gowin/src/ROM.sv $(cpu123_lab "$1" 1)/1.gowin/src/cpu123_lab1.sv"
     for n in 2 3 4 5 6 7 8 9 13 14 15; do cpu123_lab_own_rtl "$1" $n; done

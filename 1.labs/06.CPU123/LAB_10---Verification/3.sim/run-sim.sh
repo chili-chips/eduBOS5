@@ -44,7 +44,7 @@ TB=tb_cpu123_lab10
 
 SW=$LAB/2.sw
 SRC9=$(cd ../../LAB_09---*/1.gowin/src && pwd)  # lab 9's chip
-RTL=("$COMMON/cpu123_pll.sv"
+RTL=("$REPO/2.rtl/1.lib/0.vendor/GOWIN/fpga_pll.sv"
      "$SRC9/edubos5_pkg.sv" "$SIM/output/prog_pkg.sv" "$SRC9/cpu123_core.sv"
      "$SRC9/cpu123_mem.sv" "$SRC9/cpu123_lab9.sv")
 MODELS=$REPO/5.sim/0.models/gowin_prims.sv  # rPLL (its frequency from its parameters), lock after 1 us

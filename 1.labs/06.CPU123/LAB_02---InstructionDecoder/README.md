@@ -7,7 +7,7 @@ A CPU reads a 32-bit number and knows what to do: add, jump, load. The secret is
 **What you'll build:** the front end of a RISC-V CPU. A program counter walks a ROM of real RISC-V instructions. Each one lands in the instruction register, the decoder says which kind it is, and the immediates (the constants inside the instruction) are put together. The LEDs show the decoder's answer, one instruction every 0.31 s.
 
 <div align="center">
-  <img alt="Block diagram of lab 2 on the Tang Nano 20K. The 27 MHz oscillator on pin 4 feeds cpu123_pll: 54 MHz and a reset until the PLL locks. S1 on pin 88 goes through a 2-flop synchronizer to the reset. A step counter makes one CPU step every 0.31 s. The pc register addresses the ROM with pc bits 4 to 2; the ROM's 8 instructions go to the instr register; the opcode goes to the decoder, marked new, and the instruction bits to the immediates block, marked new. The decoder drives the LED trace, which drives pins 15 to 20, LED0 to LED5: LED0 JAL, LED1 STORE, LED2 LOAD, LED3 ALUIMM, LED4 ALUREG, LED5 a beat; all off for SYSTEM" width="100%" src="0.doc/lab2-blocks.png">
+  <img alt="Block diagram of lab 2 on the Tang Nano 20K. The 27 MHz oscillator on pin 4 feeds fpga_pll: 54 MHz and a reset until the PLL locks. S1 on pin 88 goes through a 2-flop synchronizer to the reset. A step counter makes one CPU step every 0.31 s. The pc register addresses the ROM with pc bits 4 to 2; the ROM's 8 instructions go to the instr register; the opcode goes to the decoder, marked new, and the instruction bits to the immediates block, marked new. The decoder drives the LED trace, which drives pins 15 to 20, LED0 to LED5: LED0 JAL, LED1 STORE, LED2 LOAD, LED3 ALUIMM, LED4 ALUREG, LED5 a beat; all off for SYSTEM" width="100%" src="0.doc/lab2-blocks.png">
 </div>
 
 **Where it lives:** every CPU has one, from the 8-bit chip in a washing machine to a server. In RISC-V the decoder is unusually simple, on purpose: the registers sit at the same bits in every format, so the CPU can read them before it even knows the instruction.
@@ -19,7 +19,7 @@ A CPU reads a 32-bit number and knows what to do: add, jump, load. The secret is
 | [`cpu123_lab2`](1.gowin/src/cpu123_lab2.sv) | the chip: clock and reset, step, pc, instruction register, decoder, immediates, LEDs |
 | [`edubos5_pkg`](1.gowin/src/edubos5_pkg.sv) | the instruction formats as packed structs, one union over them, the opcodes |
 | [`ROM`](1.gowin/src/ROM.sv) | 8 instructions, built by hand from their fields |
-| [`cpu123_pll`](../0.common/cpu123_pll.sv) | 27 MHz x 2 = 54 MHz, and a reset until the PLL locks (labs 2 to 9) |
+| [`fpga_pll`](../../../2.rtl/1.lib/0.vendor/GOWIN/fpga_pll.sv) | 27 MHz x 2 = 54 MHz (`MULT` 2), and a reset until the PLL locks (labs 2 to 9) |
 
 | On the board | What it does |
 |---|---|

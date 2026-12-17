@@ -72,7 +72,7 @@ module lab_12
       .clk_27    (clk_27),
       .force_rst (1'b0),
       .srst_n    (srst_n),
-      .clk_108   (clk)
+      .clk       (clk)
   );
 
   always_ff @(negedge srst_n or posedge clk) begin : _ce

@@ -7,7 +7,7 @@ Until now the CPU walked its program in a straight line. `if`, `for`, `while` an
 **What you'll build:** lab 4's CPU with a next-PC mux. The six branches (`beq`, `bne`, `blt`, `bge`, `bltu`, `bgeu`) jump when their compare is true; `jal` and `jalr` always jump, and save the return address, pc + 4, in rd. That is a function call and its return.
 
 <div align="center">
-  <img alt="Block diagram of lab 5 on the Tang Nano 20K. As in lab 4: the 27 MHz oscillator on pin 4 feeds cpu123_pll at 54 MHz; S1 on pin 88 to the reset; a step every 0.31 s; the FSM; pc, ROM with prog.S, instr, decoder, immediates, register file, rs1 and rs2, ALU with its result back to rd. New: takebranch, which compares rs1 and rs2 for BEQ, BNE, BLT, BGE, BLTU, BGEU, and says taken; and next PC: JAL pc + imm, JALR rs1 + imm, a taken branch pc + imm, else pc + 4. next_pc goes back to pc. JAL and JALR also write the return address, pc + 4, to rd. LED trace: LED0 to LED2 the ALU result's bits 0 to 2, LED3 ALUIMM, LED4 JALR, LED5 JAL" width="100%" src="0.doc/lab5-blocks.png">
+  <img alt="Block diagram of lab 5 on the Tang Nano 20K. As in lab 4: the 27 MHz oscillator on pin 4 feeds fpga_pll at 54 MHz; S1 on pin 88 to the reset; a step every 0.31 s; the FSM; pc, ROM with prog.S, instr, decoder, immediates, register file, rs1 and rs2, ALU with its result back to rd. New: takebranch, which compares rs1 and rs2 for BEQ, BNE, BLT, BGE, BLTU, BGEU, and says taken; and next PC: JAL pc + imm, JALR rs1 + imm, a taken branch pc + imm, else pc + 4. next_pc goes back to pc. JAL and JALR also write the return address, pc + 4, to rd. LED trace: LED0 to LED2 the ALU result's bits 0 to 2, LED3 ALUIMM, LED4 JALR, LED5 JAL" width="100%" src="0.doc/lab5-blocks.png">
 </div>
 
 **Where it lives:** every loop and every function call in every program. A branch is so common (about one instruction in six) that fast CPUs guess its outcome before they know it: branch prediction.
@@ -20,7 +20,7 @@ Until now the CPU walked its program in a straight line. `if`, `for`, `while` an
 | [`edubos5_pkg`](1.gowin/src/edubos5_pkg.sv) | the formats, the ALU's codes, plus the branches' funct3 |
 | [`prog.S`](1.gowin/src/prog.S) | a jump, a call and its return, every branch kind taken |
 | [`ROM`](1.gowin/src/ROM.sv) | `prog.S`, assembled by [`make-rom.sh`](../0.common/make-rom.sh) |
-| [`cpu123_pll`](../0.common/cpu123_pll.sv) | 54 MHz and a reset until the PLL locks |
+| [`fpga_pll`](../../../2.rtl/1.lib/0.vendor/GOWIN/fpga_pll.sv) | 54 MHz and a reset until the PLL locks |
 
 | On the board | What it does |
 |---|---|

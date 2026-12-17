@@ -20,7 +20,7 @@ An immediate in RV32I has 12 bits. So how does a program load 0xdeadbeef, or cal
 | [`edubos5_pkg`](1.gowin/src/edubos5_pkg.sv) | the formats, the opcodes, the ALU's and the branches' codes |
 | [`prog.S`](1.gowin/src/prog.S) | big constants, a call by `auipc` + `jalr`, a loop |
 | [`ROM`](1.gowin/src/ROM.sv) | `prog.S`, assembled by [`make-rom.sh`](../0.common/make-rom.sh) |
-| [`cpu123_pll`](../0.common/cpu123_pll.sv) | 54 MHz and a reset until the PLL locks |
+| [`fpga_pll`](../../../2.rtl/1.lib/0.vendor/GOWIN/fpga_pll.sv) | 54 MHz and a reset until the PLL locks |
 
 | On the board | What it does |
 |---|---|

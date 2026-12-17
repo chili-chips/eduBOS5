@@ -17,8 +17,10 @@
 #
 # INC: include directories; DEFS: -D defines; PARAMS: NAME=VALUE overrides
 # of the top's parameters (all three space-separated).
-# SYNTH_OPTS: more synth_gowin options (-nowidelut). SEED: nextpnr's placer
-# seed (default 1), so a build repeats; another can meet a tight clock.
+# SLANG_OPTS: more read_slang options (--ignore-assertions: a third-party
+# core with SVA). SYNTH_OPTS: more synth_gowin options (-nowidelut). SEED:
+# nextpnr's placer seed (default 1), so a build repeats; another can meet a
+# tight clock.
 # out_dir (default: build): <top>.json, <top>.pnr.json, <top>.fs (load it
 # with openFPGALoader -b tangnano20k), the logs.
 # It fails when synthesis, place and route or packing fails, or when a
@@ -82,7 +84,7 @@ for f in $SRC; do if grep -q '^[[:space:]]*defparam' "$f"; then DP="$DP $f"; els
 
 echo "== yosys: $TOP"
 "$YOSYS" -q -m slang -l "$OUT/yosys.log" -p "$( [ -n "$DP" ] && echo "read_verilog $DP;" )
-  read_slang --top $TOP $LIB $BB $inc $def $SV;
+  read_slang --top $TOP ${SLANG_OPTS:-} $LIB $BB $inc $def $SV;
   synth_gowin ${SYNTH_OPTS:-} -top $TOP -json $OUT/$TOP.json" >/dev/null
 
 # the PLL and CLKDIV outputs, at their own frequencies: nextpnr does not

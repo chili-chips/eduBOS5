@@ -14,7 +14,7 @@
 //
 //   Two clock domains:
 //    - clk (bus.clk, 108 MHz): the fabric's reads and writes, the CSR
-//    - clk_pix (74.25 or 33.75 MHz, fpga_hdmi_pll or fpga_lcd_pll): the screen
+//    - clk_pix (74.25 or 33.75 MHz, fpga_hdmi_pll or fpga_pll): the screen
 //   They meet only here, in the CDC points:
 //    - the frame buffer: dual-clock block RAMs (cells: two 8192 x 8, the
 //      glyph and the colours; glyphs: 4096 x 8). The fabric writes and
@@ -40,7 +40,7 @@
 //   HDMI reuses the core of the HDMI labs (1.labs/02.HDMI123/0.hdmi-core):
 //   hdmi_pkg (the mode MODE_1280X720_CEA, the types), fpga_hdmi_pll,
 //   hdmi_tmds_enc, fpga_oser10, fpga_olvds. The LCD has its own PLL
-//   (fpga_lcd_pll).
+//   (fpga_pll, 27 MHz x 5 / 4 = 33.75 MHz).
 //
 //   Pins. HDMI: 4 TMDS pairs (clock, blue, green, red) out of OSER10
 //   serializers and emulated LVDS buffers, on pins 33-40; pins 25 and 26
@@ -407,11 +407,18 @@ module video
 
   else begin : g_lcd
     // the pixel clock and the reset of its domain
-    fpga_lcd_pll u_pll (
+    logic pll_rst;  // the system reset, active high
+
+    assign pll_rst = ~bus.arst_n;
+
+    fpga_pll #(
+        .MULT (5),
+        .DIV  (4)
+    ) u_pll (
         .clk_27    (clk_27),
-        .arst_n    (bus.arst_n),
-        .clk_pix   (clk_pix),
-        .rst_pix_n (rst_pix_n)
+        .force_rst (pll_rst),
+        .srst_n    (rst_pix_n),
+        .clk       (clk_pix)
     );
 
     // RGB565 from the top bits, each pin from its own flop

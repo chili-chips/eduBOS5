@@ -45,7 +45,7 @@ TOP=cpu123_lab4
 TB=tb_cpu123_lab4
 
 SRC=$LAB/1.gowin/src
-RTL=("$COMMON/cpu123_pll.sv"
+RTL=("$REPO/2.rtl/1.lib/0.vendor/GOWIN/fpga_pll.sv"
      "$SRC/edubos5_pkg.sv" "$SRC/ROM.sv" "$SRC/$TOP.sv")
 MODELS=$REPO/5.sim/0.models/gowin_prims.sv  # rPLL (its frequency from its parameters), lock after 1 us
 

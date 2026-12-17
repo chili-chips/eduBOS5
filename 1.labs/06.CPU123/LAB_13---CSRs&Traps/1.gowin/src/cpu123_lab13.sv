@@ -8,7 +8,7 @@
 //   that takes traps (cpu123_core), and a console: a UART transmitter, so
 //   the trap handler can say what happened.
 //
-//     27 MHz -> cpu123_pll -> clk (54 MHz), srst_n; S1 -> synchronizer
+//     27 MHz -> fpga_pll -> clk (54 MHz), srst_n; S1 -> synchronizer
 //     cpu123_core <- instruction port -> cpu123_mem (prog_pkg: main.c)
 //                 <- data port        -> cpu123_mem, or the I/O below
 //
@@ -46,10 +46,13 @@ module cpu123_lab13 #(
   logic srst_n;  // from the PLL
   logic srst;  // the CPU's reset
 
-  cpu123_pll u_pll (
-      .clk_27 (clk_27),
-      .srst_n (srst_n),
-      .clk    (clk)
+  fpga_pll #(
+      .MULT (2)
+  ) u_pll (
+      .clk_27    (clk_27),
+      .force_rst (1'b0),
+      .srst_n    (srst_n),
+      .clk       (clk)
   );
 
   // S1 through two flops, a synchronizer: the button changes when it

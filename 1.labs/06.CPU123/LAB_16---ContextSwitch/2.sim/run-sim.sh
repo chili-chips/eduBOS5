@@ -63,7 +63,8 @@ if command -v "${CROSS}gcc" > /dev/null; then
 else
   echo "== prog_pkg.sv: no ${CROSS}gcc, the one in git"
 fi
-RTL=("$COMMON/cpu123_pll.sv" "$COMMON/cpu123_uart_tx.sv" "$SRC15/edubos5_pkg.sv" "$PROG"
+RTL=("$REPO/2.rtl/1.lib/0.vendor/GOWIN/fpga_pll.sv" "$COMMON/cpu123_uart_tx.sv"
+     "$SRC15/edubos5_pkg.sv" "$PROG"
      "$SRC15/cpu123_core.sv" "$SRC15/cpu123_mem.sv" "$SRC15/cpu123_lab15.sv")
 
 # 1. the bench, in each simulator of SIMS

@@ -21,7 +21,7 @@
 | [`cpu123_mem`](1.gowin/src/cpu123_mem.sv) | 8 KB, two ports: I (instructions, read) and D (data, read or write, 4 byte lanes) |
 | [`prog.S`](1.gowin/src/prog.S) | every load and store kind, at the offsets that matter, 5 words of data |
 | [`prog_pkg`](1.gowin/src/prog_pkg.sv) | `prog.S` in the memory, by [`make-mem.sh`](../0.common/make-mem.sh) |
-| [`edubos5_pkg`](1.gowin/src/edubos5_pkg.sv), [`cpu123_pll`](../0.common/cpu123_pll.sv) | as in lab 7, plus the loads' funct3 |
+| [`edubos5_pkg`](1.gowin/src/edubos5_pkg.sv), [`fpga_pll`](../../../2.rtl/1.lib/0.vendor/GOWIN/fpga_pll.sv) | as in lab 7, plus the loads' funct3 |
 
 | On the board | What it does |
 |---|---|

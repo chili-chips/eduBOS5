@@ -7,7 +7,7 @@ This is the lab where the CPU starts to compute. 19 of the 40 instructions of RV
 **What you'll build:** lab 3's CPU with an ALU. It adds, subtracts, shifts, compares and does logic, on two registers (ALUREG) or a register and an immediate (ALUIMM), and writes the result back to rd. The program is now real assembly, [`prog.S`](1.gowin/src/prog.S): every ALU instruction at least once. The LEDs show the result's low 4 bits.
 
 <div align="center">
-  <img alt="Block diagram of lab 4 on the Tang Nano 20K. As in lab 3: the 27 MHz oscillator on pin 4 feeds cpu123_pll at 54 MHz; S1 on pin 88 through a synchronizer to the reset; a step every 0.31 s; the FSM FETCH_INSTR, FETCH_REGS, EXECUTE; pc addresses the ROM with pc bits 9 to 2, the ROM holds prog.S in 256 words; instr register; decoder; register file x0 to x31 read into rs1 and rs2. New: the ALU, which takes rs1, rs2 and the immediate: add, sub, shifts, compares, logic. Its result goes back to rd in the register file, and its low bits to the LED trace. LED trace: LED0 to LED3 the ALU result's bits 0 to 3, LED4 ALUIMM, LED5 ALUREG, on pins 15 to 20" width="100%" src="0.doc/lab4-blocks.png">
+  <img alt="Block diagram of lab 4 on the Tang Nano 20K. As in lab 3: the 27 MHz oscillator on pin 4 feeds fpga_pll at 54 MHz; S1 on pin 88 through a synchronizer to the reset; a step every 0.31 s; the FSM FETCH_INSTR, FETCH_REGS, EXECUTE; pc addresses the ROM with pc bits 9 to 2, the ROM holds prog.S in 256 words; instr register; decoder; register file x0 to x31 read into rs1 and rs2. New: the ALU, which takes rs1, rs2 and the immediate: add, sub, shifts, compares, logic. Its result goes back to rd in the register file, and its low bits to the LED trace. LED trace: LED0 to LED3 the ALU result's bits 0 to 3, LED4 ALUIMM, LED5 ALUREG, on pins 15 to 20" width="100%" src="0.doc/lab4-blocks.png">
 </div>
 
 **Where it lives:** in every CPU, GPU core and microcontroller. A modern laptop CPU has a few ALUs per core, so it can start several of these instructions in one clock.
@@ -20,7 +20,7 @@ This is the lab where the CPU starts to compute. 19 of the 40 instructions of RV
 | [`edubos5_pkg`](1.gowin/src/edubos5_pkg.sv) | the formats, plus the ALU's funct3 and funct7 codes |
 | [`prog.S`](1.gowin/src/prog.S) | the program, in RISC-V assembly |
 | [`ROM`](1.gowin/src/ROM.sv) | `prog.S`, assembled by [`make-rom.sh`](../0.common/make-rom.sh) |
-| [`cpu123_pll`](../0.common/cpu123_pll.sv) | 54 MHz and a reset until the PLL locks |
+| [`fpga_pll`](../../../2.rtl/1.lib/0.vendor/GOWIN/fpga_pll.sv) | 54 MHz and a reset until the PLL locks |
 
 | On the board | What it does |
 |---|---|
@@ -132,7 +132,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.38.0, Gowin EDA 1.9.12.04, 2026-1
 
 **Status:** simulated; board test pending.
 
-The ALU is why the clock is 54 MHz, not eduSOC's 108: one step reads a register, goes through the ALU and writes the result, and that takes 14 ns. Lab 6 is about such paths.
+The ALU is why the clock is 54 MHz, not eduSOC's 108: one step reads a register, goes through the ALU and writes the result, and that takes 14 ns. At 108 MHz, labs 4 and 5 miss timing (Fmax 83 and 77 MHz); at 54 MHz they meet it. Lab 6 is about such paths.
 
 ## Try it yourself
 

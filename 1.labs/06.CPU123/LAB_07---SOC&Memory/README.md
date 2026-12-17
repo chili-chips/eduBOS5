@@ -7,7 +7,7 @@ Until now the program was logic: a `case` statement that the synthesis turned in
 **What you'll build:** lab 6's CPU as a core of its own, `cpu123_core`, with an instruction port; an 8 KB memory in block RAM, `cpu123_mem`, loaded with the program at power-up; and a top that wires them. The program computes Fibonacci numbers up to F(47) = 2,971,215,073, the last one that fits 32 bits.
 
 <div align="center">
-  <img alt="Block diagram of lab 7: the 27 MHz oscillator and cpu123_pll, S1 and its synchronizer, the step counter; cpu123_core, lab 6's CPU, with a new instruction port: imem_addr, 11 bits, to cpu123_mem, and imem_rdat, 32 bits, back a clock later; cpu123_mem, new, 8 KB of block RAM, 2048 words, loaded at power-up from prog_pkg.sv, made from prog.S by make-mem.sh; the LED pins" width="100%" src="0.doc/lab7-blocks.png">
+  <img alt="Block diagram of lab 7: the 27 MHz oscillator and fpga_pll, S1 and its synchronizer, the step counter; cpu123_core, lab 6's CPU, with a new instruction port: imem_addr, 11 bits, to cpu123_mem, and imem_rdat, 32 bits, back a clock later; cpu123_mem, new, 8 KB of block RAM, 2048 words, loaded at power-up from prog_pkg.sv, made from prog.S by make-mem.sh; the LED pins" width="100%" src="0.doc/lab7-blocks.png">
 </div>
 
 **Where it lives:** every microcontroller and phone chip is a system on chip (SoC): CPU cores, memories and peripherals on one die, joined by buses. Splitting them is what lets one CPU core go into many chips.
@@ -21,7 +21,7 @@ Until now the program was logic: a `case` statement that the synthesis turned in
 | [`cpu123_mem`](1.gowin/src/cpu123_mem.sv) | 2048 words of 32 bits in block RAM: a read a clock after its address |
 | [`prog.S`](1.gowin/src/prog.S) | Fibonacci, then a check of F(47) |
 | [`prog_pkg`](1.gowin/src/prog_pkg.sv) | `prog.S` as the memory's start-up contents, by [`make-mem.sh`](../0.common/make-mem.sh) |
-| [`edubos5_pkg`](1.gowin/src/edubos5_pkg.sv), [`cpu123_pll`](../0.common/cpu123_pll.sv) | as in lab 6 |
+| [`edubos5_pkg`](1.gowin/src/edubos5_pkg.sv), [`fpga_pll`](../../../2.rtl/1.lib/0.vendor/GOWIN/fpga_pll.sv) | as in lab 6 |
 
 | On the board | What it does |
 |---|---|

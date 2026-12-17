@@ -8,6 +8,7 @@
 // synthesis: Gowin EDA has the real ones.
 //   rPLL   CLKOUT = 27 MHz x (FBDIV_SEL + 1) / (IDIV_SEL + 1), free running
 //          from time 0; LOCK after 1 us. CLKIN only names the input
+//          CLKOUTD3 = CLKOUT / 3; CLKOUTD is 0
 //   IOBUF  tri-state buffer: IO driven from I while OEN is 0
 //   OBUF   output buffer
 //   CLKDIV CLKOUT = HCLKIN / DIV_MODE (2, 4 or 5), from RESETN high
@@ -71,7 +72,12 @@ module rPLL #(
 
   assign CLKOUTP  = CLKOUT;
   assign CLKOUTD  = 1'b0;
-  assign CLKOUTD3 = 1'b0;
+  // CLKOUTD3: CLKOUT / 3, its rising edges on CLKOUT's
+  initial CLKOUTD3 = 1'b0;
+
+  always begin
+    #(3 * HALF) CLKOUTD3 = ~CLKOUTD3;
+  end
 endmodule : rPLL
 
 module IOBUF (

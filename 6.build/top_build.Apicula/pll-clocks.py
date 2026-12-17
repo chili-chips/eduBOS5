@@ -10,7 +10,7 @@ this, it times them at its default frequency, not at their own.
   usage: pll-clocks.py <netlist.json> [top]   > clocks.sdc
 
 rPLL:   CLKOUT  = FCLKIN * (FBDIV_SEL + 1) / (IDIV_SEL + 1)
-        CLKOUTD = CLKOUT / DYN_SDIV_SEL
+        CLKOUTD = CLKOUT / DYN_SDIV_SEL, CLKOUTD3 = CLKOUT / 3
 CLKDIV: CLKOUT  = HCLKIN / DIV_MODE
 """
 import json
@@ -44,7 +44,8 @@ def main():
         if c["type"] == "rPLL":
             p = c["parameters"]
             out = num(p["FCLKIN"]) * (num(p["FBDIV_SEL"]) + 1) / (num(p["IDIV_SEL"]) + 1)
-            for pin, f in (("CLKOUT", out), ("CLKOUTD", out / num(p["DYN_SDIV_SEL"]))):
+            for pin, f in (("CLKOUT", out), ("CLKOUTD", out / num(p["DYN_SDIV_SEL"])),
+                           ("CLKOUTD3", out / 3)):
                 for b in c["connections"].get(pin, []):
                     freq[b] = f
     for c in cells:

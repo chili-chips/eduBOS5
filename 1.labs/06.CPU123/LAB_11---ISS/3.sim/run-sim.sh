@@ -121,7 +121,8 @@ rc=0
 w=$WAVES
 run_rtl() {  # run_rtl PART CORE
   local part=$1 core=$2 sim
-  local rtl=("$COMMON/cpu123_pll.sv" "$SRC9/edubos5_pkg.sv" "$OUT/prog_pkg.sv" "$core"
+  local rtl=("$REPO/2.rtl/1.lib/0.vendor/GOWIN/fpga_pll.sv"
+             "$SRC9/edubos5_pkg.sv" "$OUT/prog_pkg.sv" "$core"
              "$SRC9/cpu123_mem.sv" "$SRC9/cpu123_lab9.sv")
   for sim in janushdl verilator; do
     has $sim || continue

@@ -35,7 +35,7 @@ module clk_rst_gen
       .clk_27    (clk_27),
       .force_rst (force_rst),
       .srst_n    (srst_n),
-      .clk_108   (clk_108)
+      .clk       (clk_108)
   );
 
   // strobe_54 and the 1 us tick, counted in strobe_54 clocks

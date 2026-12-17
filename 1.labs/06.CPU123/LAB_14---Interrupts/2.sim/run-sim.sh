@@ -53,7 +53,7 @@ TB=tb_cpu123_lab14
 
 SRC=$LAB/1.gowin/src
 PROG=$SRC/prog_pkg.sv  # the program: the one in git, or step 0's build
-RTL=("$COMMON/cpu123_pll.sv" "$COMMON/cpu123_uart_tx.sv"
+RTL=("$REPO/2.rtl/1.lib/0.vendor/GOWIN/fpga_pll.sv" "$COMMON/cpu123_uart_tx.sv"
      "$SRC/edubos5_pkg.sv" PROG "$SRC/cpu123_core.sv" "$SRC/cpu123_mem.sv"
      "$SRC/$TOP.sv")
 MODELS=$REPO/5.sim/0.models/gowin_prims.sv  # rPLL (its frequency from its parameters), lock after 1 us

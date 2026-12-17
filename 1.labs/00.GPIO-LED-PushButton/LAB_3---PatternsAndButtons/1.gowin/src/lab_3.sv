@@ -39,7 +39,7 @@ module lab_3
       .clk_27    (clk_27),
       .force_rst (1'b0),
       .srst_n    (srst_n),
-      .clk_108   (clk)
+      .clk       (clk)
   );
 
   //--------------------------------------

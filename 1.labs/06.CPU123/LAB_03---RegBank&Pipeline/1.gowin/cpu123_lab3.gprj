@@ -5,7 +5,7 @@
     <Version>5</Version>
     <Device name="GW2AR-18C" pn="GW2AR-LV18QN88C8/I7">gw2ar18c-000</Device>
     <FileList>
-        <File path="../../0.common/cpu123_pll.sv" type="file.verilog" enable="1"/>
+        <File path="../../../../2.rtl/1.lib/0.vendor/GOWIN/fpga_pll.sv" type="file.verilog" enable="1"/>
         <File path="src/edubos5_pkg.sv" type="file.verilog" enable="1"/>
         <File path="src/ROM.sv" type="file.verilog" enable="1"/>
         <File path="src/cpu123_lab3.sv" type="file.verilog" enable="1"/>
