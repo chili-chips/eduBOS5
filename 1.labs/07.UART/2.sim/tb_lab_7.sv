@@ -28,11 +28,18 @@
 //   6. FIFO:      S2 pauses the echo; 20 bytes in: the FIFO goes full (LED3),
 //                 4 are lost (LED5). S2 again: the first 16 come back, back to
 //                 back; then the FIFO is empty
+//   7. stream:    the bonus. Ctrl-B, burst, gap: packets come back, every
+//                 byte checked (seq, 55 AA FF, the sum); back to back in a
+//                 burst, the gap exact to the clock; Ctrl-C stops at the end
+//                 of a packet; then the echo works again
+//
+// UART_BAUD: the rate of the chip and of the bench (2000000: the bonus).
+// STREAM_BUG 1: a bug planted in uart_stream, which test 7 must catch.
 //
 // TRACE=1: files for draw-sim.py: trace.csv (the sender's bit edges and the
 // receiver's samples: 'K' at 115200, 'U' at 0 %, +4 %, -4 %, +7 %),
 // fifo.csv (the FIFO's fill in test 6), term.txt (what the PC's terminal
-// shows in test 1).
+// shows in test 1), stream.hex (the bytes of test 7, for uart-speed.py).
 // WAVES=1: tb_lab_7.fst, for WaveCrux.
 //==========================================================================
 
@@ -43,12 +50,14 @@ module tb_lab_7
     parameter int TICK_CLKS  = 20,    // button samples (the board: 540 000)
     parameter int FLASH_CLKS = 2000,  // LED flashes (the board: 5 400 000)
     parameter int FIFO_DEPTH = 16,
+    parameter int UART_BAUD  = UART_BAUD_DEFAULT,  // 115200; the bonus: 2000000
+    parameter int STREAM_BUG = 0,                  // a planted bug (1)
     parameter bit TRACE      = 1'b1,
     parameter bit WAVES      = 1'b0
 );
 
-  localparam int BIT_CLKS = bit_clks(CLK_HZ, BAUD);  // as the chip has it
-  localparam realtime BIT_T = 1.0s / BAUD;  // the PC's bit: 8680.6 ns
+  localparam int BIT_CLKS = bit_clks(CLK_HZ, UART_BAUD);  // as the chip has it
+  localparam realtime BIT_T = 1.0s / UART_BAUD;  // the PC's bit: 8680.6 ns at 115200
 
   //--------------------------------------
   // The chip
@@ -68,7 +77,9 @@ module tb_lab_7
   lab_7 #(
       .TICK_CLKS  (TICK_CLKS),
       .FLASH_CLKS (FLASH_CLKS),
-      .FIFO_DEPTH (FIFO_DEPTH)
+      .UART_BAUD  (UART_BAUD),
+      .FIFO_DEPTH (FIFO_DEPTH),
+      .STREAM_BUG (STREAM_BUG)
   ) dut (
       .clk_27  (clk_27),
       .btn     (btn),
@@ -135,6 +146,7 @@ module tb_lab_7
   // The checker on uart_tx: every clock, every bit
   //--------------------------------------
   logic [7:0] got[1024];  // the bytes that came back
+  int got_t[1024];  // and the clock each one's start bit began
   int n_got = 0;
   int n_frames = 0;
   int n_b2b = 0;  // frames that began right after the one before: no gap
@@ -172,6 +184,7 @@ module tb_lab_7
         last_start = start;
         n_frames++;
         got[n_got%1024] = bits[8:1];
+        got_t[n_got%1024] = start;
         n_got++;
         if (fd_term != 0) begin
           $fwrite(fd_term, "%c", bits[8:1]);
@@ -294,6 +307,72 @@ module tb_lab_7
       fill_prev = fill;
     end
   end
+
+  //--------------------------------------
+  // Test 7, the stream: Ctrl-B, burst, gap; at least n_pkt packets; Ctrl-C.
+  // Checks every byte and every frame's start, to the clock
+  //--------------------------------------
+  int fd_stream = 0;
+
+  task automatic stream_test(logic [7:0] burst, logic [7:0] gap, int n_pkt);
+    int g0;
+    int n;
+    int t;
+    int b;  // packets a burst
+    int want;
+    logic [31:0] seq;
+    logic [7:0] sum;
+    logic [7:0] k_want;
+    g0 = n_got;
+    b  = (burst == 8'd0) ? 256 : int'(burst);
+    #(3 * BIT_T);
+    send_byte(CMD_STREAM, 0.0);
+    send_byte(burst, 0.0);
+    send_byte(gap, 0.0);
+    t = 0;
+    while ((n_got - g0 < 8 * n_pkt) && (t < 100_000)) begin
+      #(1us);
+      t++;
+    end
+    send_byte(CMD_STOP, 0.0);
+    #((8 * int'(gap) + 20) * 10 * BIT_T);  // the last packet, and quiet after it
+    n = n_got - g0;
+    check($sformatf("stream B=%0d G=%0d: packets", burst, gap), int'(n >= 8 * n_pkt), 1);
+    check("stream: whole packets only", n % 8, 0);
+    check("stream: off after Ctrl-C", int'(dut.u_stream.active), 0);
+    sum = '0;
+    for (int i = 0; i < n; i++) begin
+      logic [7:0] g;
+      int k;
+      g   = got[(g0+i)%1024];
+      k   = i % 8;
+      seq = 32'(i / 8);
+      sum = (k == 0) ? g : sum + g;
+      if (k < 4) begin
+        k_want = seq[8*k+:8];
+      end
+      else begin
+        k_want = (k == 4) ? 8'h55 : (k == 5) ? 8'hAA : (k == 6) ? 8'hFF : g;
+      end
+      check($sformatf("stream: packet %0d byte %0d", i / 8, k), int'(g), int'(k_want));
+      if (k == 7) begin
+        check($sformatf("stream: packet %0d sum", i / 8), int'(sum), 0);
+      end
+      if (fd_stream != 0) begin
+        $fwrite(fd_stream, "%02x\n", g);
+      end
+      // the frame's start: right after the one before, or after the gap
+      if (i > 0) begin
+        want = ((k == 0) && ((i / 8) % b == 0) && (gap != 8'd0)) ?
+            (8 * int'(gap) + 1) * 10 * BIT_CLKS : 10 * BIT_CLKS;
+        check($sformatf("stream: clocks from frame %0d to %0d", i - 1, i),
+              got_t[(g0+i)%1024] - got_t[(g0+i-1)%1024], want);
+      end
+    end
+    $display("stream B=%0d G=%0d: %0d packets back, every byte and start checked", burst, gap,
+             n / 8);
+    n_got = g0;  // forget it: the echo goes on
+  endtask
 
   //--------------------------------------
   // The test
@@ -424,6 +503,20 @@ module tb_lab_7
       $fclose(fd_fifo);
       fd_fifo = 0;
     end
+
+    // 7. the stream (the bonus): bursts of 3 with gaps of 2 packets, then
+    // back to back (burst 0: 256); the echo after it
+    if (TRACE) begin
+      fd_stream = $fopen("stream.hex", "w");
+    end
+    stream_test(8'd3, 8'd2, 12);
+    if (fd_stream != 0) begin
+      $fclose(fd_stream);
+      fd_stream = 0;
+    end
+    stream_test(8'd0, 8'd0, 8);
+    send_line("echo again\r\n", 0.0, 1'b1);
+    wait_echo("the echo after the stream");
     finish();
   end
 
@@ -431,8 +524,8 @@ module tb_lab_7
     check("LED0 flashed (a byte in)", int'(n_flash_rx > 0), 1);
     check("LED1 flashed (a byte out)", int'(n_flash_tx > 0), 1);
     check("the FIFO was full for a while", int'(n_full > 0), 1);
-    $display("BIT_CLKS=%0d: %0d bytes sent, %0d frames back, each bit checked to the clock;",
-             BIT_CLKS, n_sent, n_frames);
+    $display("UART_BAUD=%0d, BIT_CLKS=%0d: %0d bytes sent, %0d frames back, every bit checked;",
+             UART_BAUD, BIT_CLKS, n_sent, n_frames);
     $display("  %0d framing errors, %0d bytes lost to the full FIFO", n_ferr, n_oflow);
     if (errors == 0) begin
       $display("PASS");
@@ -454,7 +547,7 @@ module tb_lab_7
   end
 
   initial begin
-    #(100ms);
+    #(200ms);
     $display("FAIL: time limit; %0d bytes sent, %0d back, %0d errors", n_sent, n_got, errors);
     $finish;
   end

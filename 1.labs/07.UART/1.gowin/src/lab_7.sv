@@ -17,15 +17,20 @@
 //   - LED0: a byte came in; LED1: a byte went out (each a short flash)
 //   - LED2: paused; LED3: the FIFO is full
 //   - LED4: a framing error was seen; LED5: a byte was lost (FIFO full)
+//
+//   The bonus: UART_BAUD 2_000_000 (2 Mbaud), and the stream test. Ctrl-B
+//   and two bytes, burst and gap, start a stream of packets to the PC
+//   (uart_stream); Ctrl-C stops it. The echo rests meanwhile.
 //==========================================================================
 
 module lab_7
   import lab_7_pkg::*;
 #(
-    parameter int BIT_CLKS   = bit_clks(CLK_HZ, BAUD),  // 938 clocks a bit
-    parameter int FIFO_DEPTH = 16,                      // bytes
-    parameter int TICK_CLKS  = 540_000,                 // button samples: every 5 ms
-    parameter int FLASH_CLKS = 5_400_000                // an LED flash: 50 ms
+    parameter int UART_BAUD  = UART_BAUD_DEFAULT,  // 115200; the bonus: 2_000_000
+    parameter int FIFO_DEPTH = 16,                 // bytes
+    parameter int TICK_CLKS  = 540_000,            // button samples: every 5 ms
+    parameter int FLASH_CLKS = 5_400_000,          // an LED flash: 50 ms
+    parameter int STREAM_BUG = 0                   // the bench: a bug planted in uart_stream
 ) (
     input  logic       clk_27,   // 27 MHz oscillator
     input  logic [1:0] btn,      // S1 (btn[0]), S2 (btn[1]): 1 while pressed
@@ -34,8 +39,16 @@ module lab_7
     output logic [5:0] led_n     // LED0..LED5: 0 lights
 );
 
-  localparam int TICK_W  = $clog2(TICK_CLKS);
-  localparam int FLASH_W = $clog2(FLASH_CLKS + 1);
+  localparam int BIT_CLKS = bit_clks(CLK_HZ, UART_BAUD);  // 938; 54 at 2 Mbaud
+  localparam int TICK_W   = $clog2(TICK_CLKS);
+  localparam int FLASH_W  = $clog2(FLASH_CLKS + 1);
+
+  // 115200 is rounded (937.5 clocks); a faster rate must be a whole number
+  // of clocks a bit, or its error adds up bit by bit
+  if (((UART_BAUD != 115_200) && ((CLK_HZ % UART_BAUD) != 0)) || (BIT_CLKS < 8)) begin : g_bad_baud
+    $error("lab_7: UART_BAUD = %0d is not a whole number (>= 8) of clocks a bit at %0d Hz",
+           UART_BAUD, CLK_HZ);
+  end
 
   //--------------------------------------
   // Clock and reset: 27 MHz x 4. The reset holds until the PLL locks
@@ -102,7 +115,14 @@ module lab_7
   logic       fifo_full;
   logic       fifo_oflow;
   logic       paused;
-  logic       tx_valid;  // a byte for the transmitter: the FIFO has one, not paused
+  logic       tx_valid;  // a byte for the transmitter, not paused
+  logic       fifo_wr;  // a typed byte for the echo
+  logic [7:0] fifo_data;
+  logic       st_start;  // the stream test (the bonus)
+  logic       st_stop;
+  logic       st_valid;
+  logic [7:0] st_data;
+  logic       st_active;
 
   uart_rx #(
       .BIT_CLKS (BIT_CLKS)
@@ -122,16 +142,20 @@ module lab_7
   ) u_fifo (
       .clk    (clk),
       .srst_n (srst_n),
-      .wr     (rx_valid),
+      .wr     (fifo_wr),
       .wdata  (rx_data),
-      .rd     (tx_take),
-      .rdata  (tx_data),
+      .rd     (tx_take & ~st_active),
+      .rdata  (fifo_data),
       .empty  (fifo_empty),
       .full   (fifo_full),
       .oflow  (fifo_oflow)
   );
 
-  assign tx_valid = ~fifo_empty & ~paused;
+  // the transmitter sends the echo, or the stream while it runs
+  always_comb begin
+    tx_valid = ~paused & (st_active ? st_valid : ~fifo_empty);
+    tx_data  = st_active ? st_data : fifo_data;
+  end
 
   uart_tx #(
       .BIT_CLKS (BIT_CLKS)
@@ -142,6 +166,65 @@ module lab_7
       .data   (tx_data),
       .take   (tx_take),
       .tx     (uart_tx)
+  );
+
+  //--------------------------------------
+  // The stream test: Ctrl-B, burst, gap starts it; Ctrl-C stops it. Every
+  // other byte goes to the echo, but not while the stream runs
+  //--------------------------------------
+  typedef enum logic [1:0] {
+    C_ECHO,   // the next byte is typed, or a command
+    C_BURST,  // the next byte is the burst
+    C_GAP     // the next byte is the gap
+  } cmd_t;
+
+  cmd_t       cmd;
+  logic [7:0] st_burst;
+
+  always_comb begin
+    fifo_wr  = rx_valid & (cmd == C_ECHO) & ~st_active & (rx_data != CMD_STREAM) &
+               (rx_data != CMD_STOP);
+    st_start = rx_valid & (cmd == C_GAP);
+    st_stop  = rx_valid & (cmd == C_ECHO) & (rx_data == CMD_STOP);
+  end
+
+  always_ff @(negedge srst_n or posedge clk) begin
+    if (srst_n == 1'b0) begin
+      cmd      <= C_ECHO;
+      st_burst <= '0;
+    end
+    else if (rx_valid) begin
+      unique case (cmd)
+        C_ECHO: begin
+          if (rx_data == CMD_STREAM) begin
+            cmd <= C_BURST;
+          end
+        end
+        C_BURST: begin
+          cmd      <= C_GAP;
+          st_burst <= rx_data;
+        end
+        default: begin  // C_GAP: rx_data is the gap; st_start goes
+          cmd <= C_ECHO;
+        end
+      endcase
+    end
+  end
+
+  uart_stream #(
+      .BIT_CLKS   (BIT_CLKS),
+      .STREAM_BUG (STREAM_BUG)
+  ) u_stream (
+      .clk    (clk),
+      .srst_n (srst_n),
+      .start  (st_start),
+      .stop   (st_stop),
+      .burst  (st_burst),
+      .gap    (rx_data),
+      .valid  (st_valid),
+      .data   (st_data),
+      .take   (tx_take & st_active),
+      .active (st_active)
   );
 
   //--------------------------------------
