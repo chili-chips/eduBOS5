@@ -1,0 +1,43 @@
+<?xml version="1" encoding="UTF-8"?>
+<!DOCTYPE gowin-fpga-project>
+<Project>
+    <Template>FPGA</Template>
+    <Version>5</Version>
+    <Device name="GW2AR-18C" pn="GW2AR-LV18QN88C8/I7">gw2ar18c-000</Device>
+    <FileList>
+        <File path="../../0.common/opl3_pll.sv" type="file.verilog" enable="1"/>
+        <File path="../../opl3_fpga/top_level/pkg/opl3_pkg.sv" type="file.verilog" enable="1"/>
+        <File path="../../0.common/opl3/opl3_regs_pkg.sv" type="file.verilog" enable="1"/>
+        <File path="../../opl3_fpga/clks/src/reset_sync.sv" type="file.verilog" enable="1"/>
+        <File path="../../opl3_fpga/misc/src/pipeline_sr.sv" type="file.verilog" enable="1"/>
+        <File path="../../opl3_fpga/misc/src/mem_simple_dual_port.sv" type="file.verilog" enable="1"/>
+        <File path="../../opl3_fpga/misc/src/mem_simple_dual_port_async_read.sv" type="file.verilog" enable="1"/>
+        <File path="../../opl3_fpga/misc/src/mem_multi_bank.sv" type="file.verilog" enable="1"/>
+        <File path="../../opl3_fpga/misc/src/mem_multi_bank_reset.sv" type="file.verilog" enable="1"/>
+        <File path="../../opl3_fpga/misc/src/mem_byte_write.sv" type="file.verilog" enable="1"/>
+        <File path="../../opl3_fpga/operator/src/opl3_log_sine_lut.sv" type="file.verilog" enable="1"/>
+        <File path="../../opl3_fpga/operator/src/opl3_exp_lut.sv" type="file.verilog" enable="1"/>
+        <File path="../../opl3_fpga/operator/src/ksl_add_rom.sv" type="file.verilog" enable="1"/>
+        <File path="../../opl3_fpga/operator/src/calc_rhythm_phase.sv" type="file.verilog" enable="1"/>
+        <File path="../../opl3_fpga/operator/src/tremolo.sv" type="file.verilog" enable="1"/>
+        <File path="../../opl3_fpga/operator/src/calc_envelope_shift.sv" type="file.verilog" enable="1"/>
+        <File path="../../opl3_fpga/operator/src/envelope_generator.sv" type="file.verilog" enable="1"/>
+        <File path="../../opl3_fpga/channels/src/dac_prep.sv" type="file.verilog" enable="1"/>
+        <File path="../../0.common/opl3/opl3_phase.sv" type="file.verilog" enable="1"/>
+        <File path="../../0.common/opl3/phase_generator.sv" type="file.verilog" enable="1"/>
+        <File path="../../0.common/opl3/operator.sv" type="file.verilog" enable="1"/>
+        <File path="../../0.common/opl3/control_operators.sv" type="file.verilog" enable="1"/>
+        <File path="../../0.common/opl3/channels.sv" type="file.verilog" enable="1"/>
+        <File path="../../0.common/opl3/opl3_strobes.sv" type="file.verilog" enable="1"/>
+        <File path="../../0.common/opl3/opl3_host_if.sv" type="file.verilog" enable="1"/>
+        <File path="../../0.common/opl3/opl3_regs.sv" type="file.verilog" enable="1"/>
+        <File path="../../0.common/opl3/opl3_timers.sv" type="file.verilog" enable="1"/>
+        <File path="src/opl3.sv" type="file.verilog" enable="1"/>
+        <File path="../../../14.I2S_master/1.gowin/src/lab_14_pkg.sv" type="file.verilog" enable="1"/>
+        <File path="../../../14.I2S_master/1.gowin/src/i2s_master.sv" type="file.verilog" enable="1"/>
+        <File path="../../0.common/vgm_player.sv" type="file.verilog" enable="1"/>
+        <File path="src/lab_19_3.sv" type="file.verilog" enable="1"/>
+        <File path="constraints/pinout.cst" type="file.cst" enable="1"/>
+        <File path="constraints/timing.sdc" type="file.sdc" enable="1"/>
+    </FileList>
+</Project>

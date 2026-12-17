@@ -13,8 +13,8 @@
 #
 # env:  SIMS       verilator (default), janushdl, or both
 #       VSAMPLES   Verilator's samples (default 0: all)
-#       SAMPLES    JanusHDL's samples (default 600: 12 ms, the first
-#                  sections); Verilator runs it all
+#       SAMPLES    JanusHDL's samples (default 1100: 22 ms, init and the first note);
+#                  Verilator runs it all
 #       BASELINE   default baseline.txt; "" to write a new one
 #                  (output/lab19_1.baseline)
 #       LAG_L, LAG_R  default 0, -1: Nuked's sample k + LAG is the RTL's k,
@@ -37,7 +37,7 @@ REPO=$(cd ../../../.. && pwd)
 SIMS=${SIMS:-verilator}
 JHDL=${JHDL:-jhdl}
 VERILATOR=${VERILATOR:-verilator}
-SAMPLES=${SAMPLES:-600}
+SAMPLES=${SAMPLES:-1100}
 VSAMPLES=${VSAMPLES:-0}
 BASELINE=${BASELINE-$SIM/baseline.txt}
 LAG_L=${LAG_L:-0}
@@ -140,7 +140,7 @@ for s in verilator janushdl; do
       -gTRACE="$t" -gWAVES="$w")
     echo "== sim: tb_lab_19_1 ${P[*]}, JanusHDL ${JHDL_FLAGS[*]}"
     "$JHDL" --top tb_lab_19_1 "${JHDL_FLAGS[@]}" --timescale 1ns/1ps --sv-lib ./libmodels.so \
-      -I"$COM" "${P[@]}" "${FILES[@]}" 2>&1 | tee tb_lab_19_1.jhdl.log
+      +incdir+"$COM" "${P[@]}" "${FILES[@]}" 2>&1 | tee tb_lab_19_1.jhdl.log
     grep -q '^PASS' tb_lab_19_1.jhdl.log || rc=1
   else
     P=(-GSAMPLES="$VSAMPLES" -GBASELINE="\"$BASELINE\"" -GLAG_L="$LAG_L" -GLAG_R="$LAG_R"

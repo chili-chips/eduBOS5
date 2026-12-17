@@ -1,4 +1,4 @@
-[< Prev: 19. Soundblaster](../README.md) · [Back to **Soundblaster**](../README.md) · [Next: 20. Videosprites >](../../20.videosprites/README.md)<!-- nav -->
+[< Prev: 19. Soundblaster](../README.md) · [Back to **Soundblaster**](../README.md) · [Next: Soundblaster lab 2: the host bus, registers, timers >](../LAB_2---HostRegsTimers/README.md)<!-- nav -->
 
 # Soundblaster lab 1: the port, as it is
 
@@ -12,95 +12,124 @@ Someone else's OPL3 on our board, before we change a line of it. [gtaylormb/opl3
 
 The YMF262 made a sample every 288 clocks of 14.31818 MHz: 49 715.909 Hz. opl3_fpga needs only a clock enable at that rate. So the clock must divide by a whole number into it:
 
-| Clock | Clocks a sample | Rate | Fits? |
-|---|---|---|---|
-| **35 MHz** (105 / 3) | **704** = 64 × 11 | **49 715.909 Hz, exact** | ✅ also a whole I2S frame: 64 bits of 11 clocks |
-| 105 MHz (27 / 9 × 35) | 2112 = 64 × 33 | exact | ❌ opl3_fpga's Fmax is 67 MHz |
-| 108 or 54 MHz | 2176 or 1088 | 49 632 Hz | ❌ 0.17 % flat |
+<table>
+<tr><th><sub>Clock</sub></th><th><sub>Clocks a sample</sub></th><th><sub>Rate</sub></th><th><sub>Fits?</sub></th></tr>
+<tr><td><sub><b>35 MHz</b> (105 / 3)</sub></td><td><sub><b>704</b> = 64 × 11</sub></td><td><sub><b>49 715.909 Hz, exact</b></sub></td><td><sub>✅ also a whole I2S frame: 64 bits of 11 clocks</sub></td></tr>
+<tr><td><sub>105 MHz (27 / 9 × 35)</sub></td><td><sub>2112 = 64 × 33</sub></td><td><sub>exact</sub></td><td><sub>❌ opl3_fpga's Fmax is 67 MHz</sub></td></tr>
+<tr><td><sub>108 or 54 MHz</sub></td><td><sub>2176 or 1088</sub></td><td><sub>49 632 Hz</sub></td><td><sub>❌ 0.17 % flat</sub></td></tr>
+</table>
 
-The PLL makes 105 MHz; its CLKOUTD3 output divides it by 3. The whole design runs on that one clock, the I2S too. Upstream ran at 12.727 MHz, 256 clocks a sample, on a Zybo board.
+The PLL makes 105 MHz; its CLKOUTD3 output divides it by 3. The whole design runs on that one clock, the I2S too. The labs' shared `fpga_pll` has no 35 MHz (27 × 35 / 27 needs a divider of 27; the rPLL stops at 9), so this step has its own `opl3_pll`. Step 2 onwards aims at 105 MHz. Upstream ran at 12.727 MHz, 256 clocks a sample, on a Zybo board.
 
 ## What we added around it
 
 The rule: copy the RTL as it is, change only what blocks the build.
 
-| Glue | Why |
-|---|---|
-| `opl3_pkg.sv`: `CLK_FREQ` 35e6, `CLK_DIV_COUNT` 704 by hand | `$ceil(CLK_FREQ / 49.7159e3)` gives 705: the rate constant is rounded down |
-| [`afifo.sv`](../0.common/afifo.sv): our one-clock FIFO, same name and ports | upstream's `afifo.v` is GPL-3.0, so it is not copied. One clock needs no clock crossing |
-| [`opl3_pll.sv`](../0.common/opl3_pll.sv) | 35 MHz from CLKOUTD3 |
-| [`vgm_player.sv`](../0.common/vgm_player.sv), [`make_vgm.py`](../0.common/make_vgm.py) | the CPU's stand-in: register writes from a ROM, with their timing |
-| `--ignore-assertions` for Yosys | upstream's one SVA `assert property` stops Yosys's SystemVerilog reader |
-| mono: L + R, clipped | the MAX98357A has one speaker |
+<table>
+<tr><th><sub>Glue</sub></th><th><sub>Why</sub></th></tr>
+<tr><td><sub><code>opl3_pkg.sv</code>: <code>CLK_FREQ</code> 35e6, <code>CLK_DIV_COUNT</code> 704 by hand</sub></td><td><sub><code>$ceil(CLK_FREQ / 49.7159e3)</code> gives 705: the rate constant is rounded down</sub></td></tr>
+<tr><td><sub><a href="../0.common/afifo.sv"><code>afifo.sv</code></a>: our one-clock FIFO, same name and ports</sub></td><td><sub>upstream's <code>afifo.v</code> is GPL-3.0, so it is not copied. One clock needs no clock crossing</sub></td></tr>
+<tr><td><sub><a href="../0.common/opl3_pll.sv"><code>opl3_pll.sv</code></a></sub></td><td><sub>35 MHz from CLKOUTD3</sub></td></tr>
+<tr><td><sub><a href="../0.common/vgm_player.sv"><code>vgm_player.sv</code></a>, <a href="../0.common/make_vgm.py"><code>make_vgm.py</code></a></sub></td><td><sub>the CPU's stand-in: register writes from a ROM, with their timing</sub></td></tr>
+<tr><td><sub><code>--ignore-assertions</code> for Yosys</sub></td><td><sub>upstream's one SVA <code>assert property</code> stops Yosys's SystemVerilog reader</sub></td></tr>
+<tr><td><sub>mono: L + R, clipped</sub></td><td><sub>the MAX98357A has one speaker</sub></td></tr>
+</table>
 
 ## The test
 
 `make_vgm.py` writes the music: [`opl3-test.vgm`](../0.common/opl3-test.vgm) (play it in any VGM player) and the ROM. 9.5 s, 603 register writes, 11 sections:
 
-| Section | What it plays |
-|---|---|
-| init, waveforms | the 8 waveforms, one note each |
-| fm-pair, feedback | a modulator on a carrier; feedback 0 to 7 |
-| ksl-ksr, vib-trem | key scaling; vibrato and tremolo, deep |
-| 4op | channels 0 and 3 as one, the four connections |
-| outputs | A, B, A + B, C, D, all four |
-| rhythm | bass drum, snare, tom, cymbal, hi-hat |
-| opl2 | the same note with the OPL3 mode off |
-| sevdalinka | "Ali djepjen srma jelek", four bars, from Kuhač's collection (public domain) |
+<table>
+<tr><th><sub>Section</sub></th><th><sub>What it plays</sub></th></tr>
+<tr><td><sub>init, waveforms</sub></td><td><sub>the 8 waveforms, one note each</sub></td></tr>
+<tr><td><sub>fm-pair, feedback</sub></td><td><sub>a modulator on a carrier; feedback 0 to 7</sub></td></tr>
+<tr><td><sub>ksl-ksr, vib-trem</sub></td><td><sub>key scaling; vibrato and tremolo, deep</sub></td></tr>
+<tr><td><sub>4op</sub></td><td><sub>channels 0 and 3 as one, the four connections</sub></td></tr>
+<tr><td><sub>outputs</sub></td><td><sub>A, B, A + B, C, D, all four</sub></td></tr>
+<tr><td><sub>rhythm</sub></td><td><sub>bass drum, snare, tom, cymbal, hi-hat</sub></td></tr>
+<tr><td><sub>opl2</sub></td><td><sub>the same note with the OPL3 mode off</sub></td></tr>
+<tr><td><sub>sevdalinka</sub></td><td><sub>"Ali djepjen srma jelek", four bars, from Kuhač's collection (public domain)</sub></td></tr>
+</table>
 
 ## The baseline: opl3_fpga against Nuked-OPL3
 
 The bench compares the left with Nuked's output A, the right with B: a Sound Blaster's two outputs. Nuked's B comes one sample after the RTL's (`LAG_R` −1). [`baseline.txt`](2.sim/baseline.txt) keeps each section's counts; the bench fails when one changes.
 
-| Section | Samples | Differ | Max \|d\| | First difference: RTL, Nuked | Against A + C |
-|---|---|---|---|---|---|
-| init | 1 002 | ✅ 0 | 0 | | 0 |
-| waveforms | 63 640 | ❌ 748 | 717 | 1 008 L: 3, 9 | 748 |
-| fm-pair | 17 896 | ❌ 74 | 1 723 | 64 642 L: 232, 0 | 74 |
-| feedback | 24 855 | ❌ 2 805 | 8 137 | 82 538 L: −2 396, 1 452 | 2 805 |
-| ksl-ksr | 7 955 | ❌ 140 | 577 | 107 393 L: −2, −579 | 140 |
-| vib-trem | 26 847 | ❌ 769 | 93 | 115 349 L: 7, −2 | 769 |
-| 4op | 29 828 | ❌ 337 | 2 780 | 142 195 L: −1, −2 | 337 |
-| outputs | 19 389 | ❌ 12 445 | 4 090 | 172 023 L: 68, 914 | 3 502 |
-| rhythm | 35 797 | ❌ 31 740 | 18 888 | 191 414 L: 267, −3 | 31 740 |
-| opl2 | 9 446 | ❌ 9 437 | 4 335 | 227 209 L: 212, 1 917 | 9 437 |
-| sevdalinka | 235 875 | ❌ 139 414 | 723 | 236 655 L: −225, −22 | 139 414 |
-| **all** | **472 530** | **❌ 197 909** | | | |
+<table>
+<tr><th><sub>Section</sub></th><th><sub>Samples</sub></th><th><sub>Differ</sub></th><th><sub>Max |d|</sub></th><th><sub>First difference: RTL, Nuked</sub></th><th><sub>Against A + C</sub></th></tr>
+<tr><td><sub>init</sub></td><td><sub>1 002</sub></td><td><sub>✅ 0</sub></td><td><sub>0</sub></td><td><sub></sub></td><td><sub>0</sub></td></tr>
+<tr><td><sub>waveforms</sub></td><td><sub>63 640</sub></td><td><sub>❌ 748</sub></td><td><sub>717</sub></td><td><sub>1 008 L: 3, 9</sub></td><td><sub>748</sub></td></tr>
+<tr><td><sub>fm-pair</sub></td><td><sub>17 896</sub></td><td><sub>❌ 74</sub></td><td><sub>1 723</sub></td><td><sub>64 642 L: 232, 0</sub></td><td><sub>74</sub></td></tr>
+<tr><td><sub>feedback</sub></td><td><sub>24 855</sub></td><td><sub>❌ 2 805</sub></td><td><sub>8 137</sub></td><td><sub>82 538 L: −2 396, 1 452</sub></td><td><sub>2 805</sub></td></tr>
+<tr><td><sub>ksl-ksr</sub></td><td><sub>7 955</sub></td><td><sub>❌ 140</sub></td><td><sub>577</sub></td><td><sub>107 393 L: −2, −579</sub></td><td><sub>140</sub></td></tr>
+<tr><td><sub>vib-trem</sub></td><td><sub>26 847</sub></td><td><sub>❌ 769</sub></td><td><sub>93</sub></td><td><sub>115 349 L: 7, −2</sub></td><td><sub>769</sub></td></tr>
+<tr><td><sub>4op</sub></td><td><sub>29 828</sub></td><td><sub>❌ 337</sub></td><td><sub>2 780</sub></td><td><sub>142 195 L: −1, −2</sub></td><td><sub>337</sub></td></tr>
+<tr><td><sub>outputs</sub></td><td><sub>19 389</sub></td><td><sub>❌ 12 445</sub></td><td><sub>4 090</sub></td><td><sub>172 023 L: 68, 914</sub></td><td><sub>3 502</sub></td></tr>
+<tr><td><sub>rhythm</sub></td><td><sub>35 797</sub></td><td><sub>❌ 31 740</sub></td><td><sub>18 888</sub></td><td><sub>191 414 L: 267, −3</sub></td><td><sub>31 740</sub></td></tr>
+<tr><td><sub>opl2</sub></td><td><sub>9 446</sub></td><td><sub>❌ 9 437</sub></td><td><sub>4 335</sub></td><td><sub>227 209 L: 212, 1 917</sub></td><td><sub>9 437</sub></td></tr>
+<tr><td><sub>sevdalinka</sub></td><td><sub>235 875</sub></td><td><sub>❌ 139 414</sub></td><td><sub>723</sub></td><td><sub>236 655 L: −225, −22</sub></td><td><sub>139 414</sub></td></tr>
+<tr><td><sub><b>all</b></sub></td><td><sub><b>472 530</b></sub></td><td><sub><b>❌ 197 909</b></sub></td><td><sub></sub></td><td><sub></sub></td><td><sub></sub></td></tr>
+</table>
 
 The differences, in classes, with a first explanation:
 
-| Class | Where | First explanation |
-|---|---|---|
-| the outputs C and D | outputs: C, D, all four | opl3_fpga adds them in: L = A + C, R = B + D. A Sound Blaster wires only A and B. Against A + C, these match |
-| OPL2 mode: +6 dB | opl2: every sample, 2.00 × | with the OPL3 mode off, each channel goes to all four outputs. A + C is then 2 × A |
-| the rhythm | rhythm, up to 18 888 | the noise drums (snare, cymbal, hi-hat) follow another noise sequence; the bass drum differs from its 13th sample (step 6) |
-| strong feedback | feedback 4 to 7, up to 8 137 | feedback this strong is chaotic: a one-step difference grows into another waveform |
-| a write, a sample apart | the first sample of a section, a note's first samples | the RTL takes a register write one sample before or after Nuked (steps 2 and 3) |
-| one sample at an envelope step | waveforms, fm-pair, ksl-ksr, 4op: one sample in 256, \|d\| up to about 100 | the envelope steps one sample apart from Nuked's (step 5) |
-| tremolo steps | vib-trem: about 21 samples in 1000, \|d\| up to 93 | the same, at each tremolo step (step 5) |
-| sevdalinka | 59 % of the song; \|d\| up to 723 in the first bar, then 140 | several voices at once: the classes above, summed. To split in steps 3 to 7 |
+<table>
+<tr><th><sub>Class</sub></th><th><sub>Where</sub></th><th><sub>First explanation</sub></th></tr>
+<tr><td><sub>the outputs C and D</sub></td><td><sub>outputs: C, D, all four</sub></td><td><sub>opl3_fpga adds them in: L = A + C, R = B + D. A Sound Blaster wires only A and B. Against A + C, these match</sub></td></tr>
+<tr><td><sub>OPL2 mode: +6 dB</sub></td><td><sub>opl2: every sample, 2.00 ×</sub></td><td><sub>with the OPL3 mode off, each channel goes to all four outputs. A + C is then 2 × A</sub></td></tr>
+<tr><td><sub>the rhythm</sub></td><td><sub>rhythm, up to 18 888</sub></td><td><sub>the noise drums (snare, cymbal, hi-hat) follow another noise sequence; the bass drum differs from its 13th sample (step 6)</sub></td></tr>
+<tr><td><sub>strong feedback</sub></td><td><sub>feedback 4 to 7, up to 8 137</sub></td><td><sub>feedback this strong is chaotic: a one-step difference grows into another waveform</sub></td></tr>
+<tr><td><sub>a write, a sample apart</sub></td><td><sub>the first sample of a section, a note's first samples</sub></td><td><sub>the RTL takes a register write one sample before or after Nuked (steps 2 and 3)</sub></td></tr>
+<tr><td><sub>one sample at an envelope step</sub></td><td><sub>waveforms, fm-pair, ksl-ksr, 4op: one sample in 256, |d| up to about 100</sub></td><td><sub>the envelope steps one sample apart from Nuked's (step 5)</sub></td></tr>
+<tr><td><sub>tremolo steps</sub></td><td><sub>vib-trem: about 21 samples in 1000, |d| up to 93</sub></td><td><sub>the same, at each tremolo step (step 5)</sub></td></tr>
+<tr><td><sub>sevdalinka</sub></td><td><sub>59 % of the song; |d| up to 723 in the first bar, then 140</sub></td><td><sub>several voices at once: the classes above, summed. To split in steps 3 to 7</sub></td></tr>
+</table>
 
 ## Planted bugs
 
 <img src="../../../0.doc/images/caught.svg" height="16" alt="caught"> caught: a planted bug made the bench fail, as it must.
 
-PLANTED_TABLE
+<table>
+<tr><th><sub>Planted bug (<code>RTL=</code> a changed copy, <code>VSAMPLES=66000</code>)</sub></th><th><sub>Result</sub></th></tr>
+<tr><td><sub>one entry of the log-sine table one too high: <code>8'h1: out &lt;= 1732</code> (1731)</sub></td><td><sub><img src="../../../0.doc/images/caught.svg" height="16" alt="caught"> "waveforms: 63640 samples, 766 differ, the first at 1008; the baseline: 63640, 748, 1008". The first difference does not move: only the count catches it</sub></td></tr>
+<tr><td><sub>multiplier 1 played as 1.5: <code>'h1: multiplier_p1 &lt;= 3</code> (2)</sub></td><td><sub><img src="../../../0.doc/images/caught.svg" height="16" alt="caught"> "waveforms: 63640 samples, 52690 differ, the first at 1007; the baseline: 63640, 748, 1008"</sub></td></tr>
+</table>
 
 ## Results
 
 WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.39.0, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-09, 2026-12-17:
 
-| Check | Result |
-|---|---|
-| Verilator lint of the chip (our files; opl3_fpga as it is, not linted) | clean |
-| `tb_lab_19_1`, Verilator, all 9.5 s | CONFIRM_LINE |
-| `tb_lab_19_1`, JanusHDL, the first 600 samples | JH_LINE |
-| eduBOS5 `run-lint.sh`, `run-format.sh --check`, `reuse lint` | 0 findings (lab 19 is not in their scope yet); clean; compliant |
-| Gowin, timing | met: 35 MHz, Fmax 61.1 MHz. At 105 MHz: ❌ Fmax 66.7 MHz, 18 logic levels |
-| Gowin, resources | 1931 LUT (333 of them ALU, 57 RAM16), 931 registers (14 of them latches, see below; 9 in the I/O blocks), 6 block RAMs, 1 DSP block, 1 PLL |
-| Apicula, timing; resources | met: 35 MHz, Fmax 38.3 MHz (seed 1); the critical path is the mix in `channels.sv`. 3185 LUT4, 616 ALU, 1411 DFF, 82 RAM16SDP4, 5 block RAMs, 1 multiplier 18×18 |
+<table>
+<tr><th><sub>Check</sub></th><th><sub>Result</sub></th></tr>
+<tr><td><sub>Verilator lint of the chip (our files; opl3_fpga as it is, not linted)</sub></td><td><sub>clean</sub></td></tr>
+<tr><td><sub><code>tb_lab_19_1</code>, Verilator, all 9.5 s</sub></td><td><sub>✅ 472 530 samples, 603 register writes; every section as the baseline; 472 528 frames at the pins, 0 errors; 115 clipped in the mono sum; <code>lab19_1.wav</code></sub></td></tr>
+<tr><td><sub><code>tb_lab_19_1</code>, JanusHDL <code>--strict --xprop merge</code>, the first 1100 samples</sub></td><td><sub>✅ init exact, the first note's 24 differences as Verilator's; 1098 frames at the pins, 0 errors. JanusHDL 0.39 stops on <code>++i</code> in a <code>for</code> header (<code>leds.sv</code>, legal SystemVerilog): run with <code>RTL=</code> a copy that says <code>i++</code></sub></td></tr>
+<tr><td><sub>eduBOS5 <code>run-lint.sh</code>, <code>run-format.sh --check</code>, <code>reuse lint</code></sub></td><td><sub>0 findings (lab 19 is not in their scope yet); clean; compliant</sub></td></tr>
+<tr><td><sub>Gowin, timing</sub></td><td><sub>met: 35 MHz, Fmax 61.1 MHz. At 105 MHz: ❌ Fmax 66.7 MHz, 18 logic levels</sub></td></tr>
+<tr><td><sub>Gowin, resources</sub></td><td><sub>1931 LUT (333 of them ALU, 57 RAM16), 931 registers (14 of them latches, see below; 9 in the I/O blocks), 6 block RAMs, 1 DSP block, 1 PLL</sub></td></tr>
+<tr><td><sub>Apicula, timing; resources</sub></td><td><sub>met: 35 MHz, Fmax 38.3 MHz (seed 1); the critical path is the mix in <code>channels.sv</code>. 3185 LUT4, 616 ALU, 1411 DFF, 82 RAM16SDP4, 5 block RAMs, 1 multiplier 18×18</sub></td></tr>
+</table>
 
 **Status:** simulated; board test pending.
+
+## Porting lessons: from Xilinx to Gowin and Apicula
+
+opl3_fpga was written for a Zybo (Xilinx Zynq) and Vivado. Moving it to another vendor took no new logic, but many small fixes. These are the ones we met, each one shown in this lab's files:
+
+<table>
+<tr><th><sub>Symptom</sub></th><th><sub>Cause</sub></th><th><sub>Our fix</sub></th></tr>
+<tr><td><sub>no 12.727 MHz, and no 35 MHz straight from 27 MHz</sub></td><td><sub>upstream's clock came from a Xilinx MMCM on 125 MHz (<code>opl3_pkg.sv:49</code>). Gowin's rPLL divides its input by 9 at most: 27 × 35 / 27 is out of reach</sub></td><td><sub><code>opl3_pll.sv:35-39</code>: 27 / 9 × 35 = 105 MHz, then CLKOUTD3 ÷ 3 (<code>:53</code>)</sub></td></tr>
+<tr><td><sub>the sample rate a step off: 705 clocks, not 704</sub></td><td><sub><code>$ceil(CLK_FREQ / 49.7159e3)</code> (<code>opl3_pkg.sv:65</code>): the rate constant is rounded down. At 12.727 MHz it was harmless</sub></td><td><sub><code>CLK_DIV_COUNT = 704</code> by hand (<code>opl3_pkg.sv:66</code>)</sub></td></tr>
+<tr><td><sub><code>afifo</code> missing (<code>host_if.sv:84</code>)</sub></td><td><sub>a third-party asynchronous FIFO, GPL-3.0, between two clocks: the host's and the chip's</sub></td><td><sub><a href="../0.common/afifo.sv"><code>afifo.sv</code></a>: one clock, same ports. Part 2 drops the FIFO</sub></td></tr>
+<tr><td><sub>Yosys stops on <code>control_operators.sv:555</code></sub></td><td><sub>an SVA <code>assert property</code> in synthesized code. Vivado skips it; Yosys's SystemVerilog reader (slang) does not</sub></td><td><sub><code>--ignore-assertions</code> (<code>3.apicula/run-apicula.sh:15</code>)</sub></td></tr>
+<tr><td><sub>Gowin: 14 latches, two used as clocks</sub></td><td><sub><code>unique case</code> without a <code>default</code> (<code>control_operators.sv:259</code>, <code>:431</code>). Vivado treats <code>unique</code> as a full case; Gowin infers a latch for the missing values (synthesis log, EX2420)</sub></td><td><sub>kept as it is: the parts to come rewrite these blocks. Our rule: every <code>unique case</code> has a <code>default</code></sub></td></tr>
+<tr><td><sub>the timing constraint matches no pin</sub></td><td><sub>Gowin's synthesis renames the rPLL <code>u_pll</code> to <code>u_pll_s1</code></sub></td><td><sub>the SDC names <code>u_pll/u_pll_s1/CLKOUTD3</code> (<code>1.gowin/constraints/timing.sdc:14</code>)</sub></td></tr>
+<tr><td><sub>Apicula ignores the generated clock</sub></td><td><sub>nextpnr's SDC takes <code>create_clock</code> only (<code>run-apicula.sh:14</code>)</sub></td><td><sub>the build script finds the PLL's output clocks itself (<code>6.build/top_build.Apicula/run-apicula.sh:92</code>, <code>pll-clocks.py</code>)</sub></td></tr>
+<tr><td><sub>the whole chip silent in simulation</sub></td><td><sub>our rPLL model tied CLKOUTD3 to 0: no lab had used it before</sub></td><td><sub>CLKOUT / 3 in <a href="../../../5.sim/0.models/gowin_prims.sv"><code>gowin_prims.sv</code></a> (commit 5a283e3)</sub></td></tr>
+<tr><td><sub>the I2S pins 54, 55, 56 refuse to be outputs</sub></td><td><sub>on the GW2AR they are SSPI pins, for loading the FPGA</sub></td><td><sub><code>-use_sspi_as_gpio 1</code> (<code>1.gowin/run-gowin.tcl:31</code>)</sub></td></tr>
+<tr><td><sub>JanusHDL 0.39 stops on <code>leds.sv:56</code></sub></td><td><sub><code>++i</code> in a <code>for</code> header: legal SystemVerilog, not yet in this simulator</sub></td><td><sub>a copy with <code>i++</code> (<code>RTL=</code>); part 2 drops <code>leds.sv</code></sub></td></tr>
+<tr><td><sub>the same RTL, other numbers</sub></td><td><sub>each tool maps RAMs its own way, and times its own placement</sub></td><td><sub>measure both. Gowin: 6 block RAMs, 57 RAM16, 61.1 MHz; Apicula: 5, 82, 38.3 MHz (Results, above)</sub></td></tr>
+</table>
 
 ## What we would report upstream
 
@@ -112,7 +141,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.39.0, Gowin EDA 1.9.12.04, OSS CA
 ## Try it yourself
 
 1. Listen to `2.sim/output/lab19_1.wav`. Can you hear the +6 dB of the OPL2 section?
-2. Plant a bug of your own in a copy of an opl3_fpga file and run `RTL=<your copy> VSAMPLES=66000 bash run-sim.sh`. Which section catches it?
+2. Plant a bug of your own in a copy of an opl3_fpga file and run `RTL=<your copy> VSAMPLES=66000 bash 2.sim/run-sim.sh`. Which section catches it?
 
 ## Build and run
 
@@ -120,7 +149,7 @@ Simulation (WSL or Linux; [Verilator](https://verilator.org) 5, `g++`, Python 3)
 
 ```sh
 bash 2.sim/run-sim.sh                 # lint, then all 9.5 s in Verilator (6 min); output in 2.sim/output
-SIMS=janushdl bash 2.sim/run-sim.sh   # JanusHDL, the first 600 samples
+SIMS=janushdl RTL=leds.sv bash 2.sim/run-sim.sh  # JanusHDL, the first 1100 samples (leds.sv: i++, above)
 TRACE=1 bash 2.sim/run-sim.sh         # also lab19_1.csv: every sample of both
 BASELINE= bash 2.sim/run-sim.sh       # a new baseline, in output/lab19_1.baseline
 aplay 2.sim/output/lab19_1.wav        # listen
@@ -136,7 +165,7 @@ openFPGALoader -b tangnano20k impl/pnr/lab_19_1.fs    # or the Gowin Programmer
 bash 3.apicula/run-apicula.sh                         # -> 3.apicula/build/lab_19_1.fs
 ```
 
-[Next: 20. Videosprites >](../../20.videosprites/README.md)<!-- nav -->
+[Next: Soundblaster lab 2: the host bus, registers, timers >](../LAB_2---HostRegsTimers/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

@@ -25,16 +25,17 @@ It brings the sound labs before it together:
 
 Eight steps, each a page. Step 1 ports opl3_fpga as it is and measures it against the real chip. Steps 2 to 7 rebuild it block by block, in the house style, each checked against the same model. Step 8 puts it on eduSOC.
 
-| Lab | Topic | What you learn |
-|---|---|---|
-| [1](LAB_1---PortAsIs/README.md) | the port, as it is | someone else's core on our board; one clock for the chip's own rate; a golden model; the baseline: every difference, with a first explanation |
-| 2 (planned) | the host bus, registers, timers | the YMF262's two-step writes; two register banks; the timers and their IRQ |
-| 3 (planned) | the phase generator, vibrato | F-number, block and multiplier; a phase that adds a step, 36 times a sample |
-| 4 (planned) | the log-sine and exponent tables | gain without a multiplier: add in the log domain, then one table |
-| 5 (planned) | the envelope, KSL, KSR, tremolo | ADSR in decibels; rates that grow with the note |
-| 6 (planned) | the operator, FM, feedback, 4-op, rhythm | the operator's pipeline; the connections; five drums from three channels |
-| 7 (planned) | the channels, the mix, 49.716 kHz | four outputs, two sides, one clamp |
-| 8 (planned) | eduSOC | the CPU writes the registers; a VGM player from the microSD card; the sampled channel |
+<table>
+<tr><th><sub>Lab</sub></th><th><sub>Topic</sub></th><th><sub>What you learn</sub></th></tr>
+<tr><td><sub><a href="LAB_1---PortAsIs/README.md">1</a></sub></td><td><sub>the port, as it is</sub></td><td><sub>someone else's core on our board; one clock for the chip's own rate; a golden model; the baseline: every difference, with a first explanation</sub></td></tr>
+<tr><td><sub><a href="LAB_2---HostRegsTimers/README.md">2</a></sub></td><td><sub>the host bus, registers, timers</sub></td><td><sub>the YMF262's two-step writes; two register banks; the timers and their IRQ</sub></td></tr>
+<tr><td><sub><a href="LAB_3---PhaseGen/README.md">3</a></sub></td><td><sub>the phase generator, vibrato</sub></td><td><sub>F-number, block and multiplier; a phase that adds a step, 36 times a sample</sub></td></tr>
+<tr><td><sub>4 (planned)</sub></td><td><sub>the log-sine and exponent tables</sub></td><td><sub>gain without a multiplier: add in the log domain, then one table</sub></td></tr>
+<tr><td><sub>5 (planned)</sub></td><td><sub>the envelope, KSL, KSR, tremolo</sub></td><td><sub>ADSR in decibels; rates that grow with the note</sub></td></tr>
+<tr><td><sub>6 (planned)</sub></td><td><sub>the operator, FM, feedback, 4-op, rhythm</sub></td><td><sub>the operator's pipeline; the connections; five drums from three channels</sub></td></tr>
+<tr><td><sub>7 (planned)</sub></td><td><sub>the channels, the mix, 49.716 kHz</sub></td><td><sub>four outputs, two sides, one clamp</sub></td></tr>
+<tr><td><sub>8 (planned)</sub></td><td><sub>eduSOC</sub></td><td><sub>the CPU writes the registers; a VGM player from the microSD card; the sampled channel</sub></td></tr>
+</table>
 
 ## Verification and the golden model
 
@@ -42,11 +43,12 @@ Eight steps, each a page. Step 1 ports opl3_fpga as it is and measures it agains
 
 A bench needs to know the right answer. Three ways to get it:
 
-| How the bench knows | Example in these labs | Good for |
-|---|---|---|
-| hand-written expected values | GPIO lab 0: "S2 let go: all six LEDs toggle at once, a step every 16 clocks" | small blocks, corner cases |
-| properties: rules that must always hold | the RTC never goes backwards; lab 3's FSM writes only in the blanking | catching what no one thought to test |
-| a **golden model**: a second, independent design of the same thing | the ISS against eduBOS5 ([06.CPU123](../06.CPU123), lab 11); Nuked-OPL3 against the OPL3 here | big designs, where no one can write the expected values by hand |
+<table>
+<tr><th><sub>How the bench knows</sub></th><th><sub>Example in these labs</sub></th><th><sub>Good for</sub></th></tr>
+<tr><td><sub>hand-written expected values</sub></td><td><sub>GPIO lab 0: "S2 let go: all six LEDs toggle at once, a step every 16 clocks"</sub></td><td><sub>small blocks, corner cases</sub></td></tr>
+<tr><td><sub>properties: rules that must always hold</sub></td><td><sub>the RTC never goes backwards; lab 3's FSM writes only in the blanking</sub></td><td><sub>catching what no one thought to test</sub></td></tr>
+<tr><td><sub>a <b>golden model</b>: a second, independent design of the same thing</sub></td><td><sub>the ISS against eduBOS5 (<a href="../06.CPU123">06.CPU123</a>, lab 11); Nuked-OPL3 against the OPL3 here</sub></td><td><sub>big designs, where no one can write the expected values by hand</sub></td></tr>
+</table>
 
 **The golden model** is a trusted reference, written another way. It is usually in C: simpler, slower, without the hardware's tricks. The bench feeds both the same input and compares the outputs. When they differ, one of the two is wrong. The first difference points at the spot. A model is only worth something if it is right. It has to be checked against the real thing. And it has to come from somewhere else than the RTL, or both share the same mistake.
 
@@ -65,11 +67,12 @@ The same three steps check the CPU against the ISS. They will check any block th
 
 **Licenses:**
 
-| What | Where | License |
-|---|---|---|
-| opl3_fpga, upstream commit [93f8bcb](https://github.com/gtaylormb/opl3_fpga/tree/93f8bcb) | [`opl3_fpga/`](opl3_fpga) | LGPL-3.0-or-later |
-| Nuked-OPL3 1.8, commit [267ec68](https://github.com/nukeykt/Nuked-OPL3/tree/267ec68), the bench only | [`0.common/nuked-opl3/`](0.common/nuked-opl3) | LGPL-2.1-or-later |
-| our glue, bench, scripts and music | everything else | BSD-3-Clause |
+<table>
+<tr><th><sub>What</sub></th><th><sub>Where</sub></th><th><sub>License</sub></th></tr>
+<tr><td><sub>opl3_fpga, upstream commit <a href="https://github.com/gtaylormb/opl3_fpga/tree/93f8bcb">93f8bcb</a></sub></td><td><sub><a href="opl3_fpga"><code>opl3_fpga/</code></a></sub></td><td><sub>LGPL-3.0-or-later</sub></td></tr>
+<tr><td><sub>Nuked-OPL3 1.8, commit <a href="https://github.com/nukeykt/Nuked-OPL3/tree/267ec68">267ec68</a>, the bench only</sub></td><td><sub><a href="0.common/nuked-opl3"><code>0.common/nuked-opl3/</code></a></sub></td><td><sub>LGPL-2.1-or-later</sub></td></tr>
+<tr><td><sub>our glue, bench, scripts and music</sub></td><td><sub>everything else</sub></td><td><sub>BSD-3-Clause</sub></td></tr>
+</table>
 
 **Reference:** [openCologne, Advanced 4: Yamaha OPL3 FM Synth](https://github.com/chili-chips/openCologne/tree/main/4.Advanced--4--Yamaha-OPL3-FM-Synth): our port of the same design to Yosys and GateMate (sv2v), work in progress, with an external codec board. [carlosbravoa/opl3-tang20k](https://github.com/carlosbravoa/opl3-tang20k): another port to the Tang Nano 20K.
 

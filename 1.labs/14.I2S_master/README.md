@@ -187,7 +187,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.38.0, Gowin EDA 1.9.12.04, OSS CA
 | `tb_i2s_master`, `BCLK_HALF` 2, 3, 35: Verilator, JanusHDL `--strict --xprop merge` | ✅ 48 to 49 samples in and out, 5 silent frames, each run |
 | `tb_lab_14`: Verilator, JanusHDL | ✅ 3697 frames at the pins, 0 errors; C4 261.75 Hz (+1.0 cents), D4 293.99 (+1.7), C5 523.12 (−0.6); `lab14.wav` 48 210 Hz (the clock model's 4.630 ns) |
 | eduBOS5 `run-lint.sh`, all phases incl. IOB and CDC; `run-format.sh --check`; LintCrux; `reuse lint` | 0 findings; clean; clean; compliant |
-| Gowin, timing | met: 108 MHz, Fmax 167.8 MHz |
+| Gowin, timing | met: 108 MHz, Fmax 161.6 MHz |
 | Gowin, resources | 352 LUT (45 of them ALU), 298 registers (11 in the I/O blocks), the FIFO in registers, 1 PLL |
 | Apicula, timing; resources | met at seed 2: Fmax 109.3 MHz (seeds 1 and 3: 105.7, 103.9); 451 LUT4, 130 ALU, 234 DFF; 11 pin flops in the I/O blocks |
 

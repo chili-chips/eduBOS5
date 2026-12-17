@@ -11,8 +11,9 @@
 // them, section by section:
 //   - left: the RTL's against Nuked's A, right: against B (OPL3_Generate,
 //     a Sound Blaster's two outputs). Nuked makes A and C one sample
-//     after B and D (its slot order), and the RTL is one sample behind:
-//     the bench's LAG_L is 0, LAG_R -1 (measured)
+//     after B and D (its slot order). Upstream's RTL is one sample behind
+//     (LAB_1, LAB_2: LAG_L 0, LAG_R -1). From LAB_3 on, the key-on fix
+//     makes it LAG_L 1, LAG_R 0 (measured)
 //   - also against A + C and B + D, clipped: the four outputs summed, as
 //     opl3_fpga does
 // It prints a table, the first mismatch of each section, and writes
