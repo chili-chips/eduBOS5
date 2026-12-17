@@ -129,7 +129,7 @@ opl3_fpga was written for a Zybo (Xilinx Zynq) and Vivado. Moving it to another 
 <tr><td><sub>the whole chip silent in simulation</sub></td><td><sub>our rPLL model tied CLKOUTD3 to 0: no lab had used it before</sub></td><td><sub>CLKOUT / 3 in <a href="../../../5.sim/0.models/gowin_prims.sv"><code>gowin_prims.sv</code></a> (commit 5a283e3)</sub></td></tr>
 <tr><td><sub>the I2S pins 54, 55, 56 refuse to be outputs</sub></td><td><sub>on the GW2AR they are SSPI pins, for loading the FPGA</sub></td><td><sub><code>-use_sspi_as_gpio 1</code> (<code>1.gowin/run-gowin.tcl:31</code>)</sub></td></tr>
 <tr><td><sub>JanusHDL 0.39 stops on <code>leds.sv:56</code></sub></td><td><sub><code>++i</code> in a <code>for</code> header: legal SystemVerilog, not yet in this simulator</sub></td><td><sub>a copy with <code>i++</code> (<code>RTL=</code>); part 2 drops <code>leds.sv</code></sub></td></tr>
-<tr><td><sub>the same RTL, other numbers</sub></td><td><sub>each tool maps RAMs its own way, and times its own placement</sub></td><td><sub>measure both. Gowin: 6 block RAMs, 57 RAM16, 61.1 MHz; Apicula: 5, 82, 38.3 MHz (Results, above)</sub></td></tr>
+<tr><td><sub>the same RTL, other numbers: Gowin 6 block RAMs, Apicula 5</sub></td><td><sub>the phase accumulator, 64 × 20 bits (<code>phase_generator.sv:157</code>, its RAM at <code>mem_simple_dual_port.sv:61</code>): Gowin maps it to a block RAM, Yosys to 20 RAM16SDP4. The other block RAMs map alike. Each tool also times its own placement</sub></td><td><sub>measure both. Gowin: 6 block RAMs, 57 RAM16, 61.1 MHz; Apicula: 5, 82, 38.3 MHz (Results, above)</sub></td></tr>
 </table>
 
 ## What we would report upstream

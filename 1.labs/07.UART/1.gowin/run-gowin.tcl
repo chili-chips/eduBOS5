@@ -18,7 +18,8 @@
 # Another rate: Gowin EDA has no option to set a parameter of the top. So,
 # as Elreg-Phase2's build does for its UART_BAUD, the script makes the
 # project impl/lab_7_<rate>/lab_7_<rate>.gprj with the files of lab_7.gprj,
-# but lab_7_pkg.sv a copy with UART_BAUD_DEFAULT = <rate>. Output:
+# but lab_7_pkg.sv a copy, impl/lab_7_pkg_<rate>.sv, with UART_BAUD_DEFAULT
+# = <rate>. Output:
 # impl/lab_7_<rate>/impl/pnr/lab_7_<rate>.fs, .rpt.txt, _tr_content.html.
 #==========================================================================
 
@@ -41,8 +42,8 @@ if {$baud == 115200} {
    set pnr  [file join impl pnr]
 } else {
    set base lab_7_$baud
-   set dir  [file normalize [file join impl $base]]
-   set pnr  [file join $dir impl pnr]
+   set dir  [file normalize impl]
+   set pnr  [file join $dir $base impl pnr]
    file mkdir $dir
    set fh [open [file join $src lab_7_pkg.sv] r]
    set t  [read $fh]
@@ -51,7 +52,7 @@ if {$baud == 115200} {
       puts "run-gowin.tcl: no UART_BAUD_DEFAULT in [file join $src lab_7_pkg.sv]"
       exit 2
    }
-   set fh [open [file join $dir lab_7_pkg.sv] w]
+   set fh [open [file join $dir lab_7_pkg_$baud.sv] w]
    puts -nonewline $fh $t
    close $fh
    # the files of lab_7.gprj, in its order (create_project moves into $dir)
@@ -61,12 +62,12 @@ if {$baud == 115200} {
    set files {}
    foreach {all f} [regexp -all -inline {<File path="([^"]*)"} $g] {
       set f [file normalize $f]
-      if {$f eq [file join $src lab_7_pkg.sv]} { set f [file join $dir lab_7_pkg.sv] }
+      if {$f eq [file join $src lab_7_pkg.sv]} { set f [file join $dir lab_7_pkg_$baud.sv] }
       lappend files $f
    }
    create_project -name $base -dir $dir -pn GW2AR-LV18QN88C8/I7 -device_version C -force
    foreach f $files { add_file $f }
-   puts "UART_BAUD=$baud: [file join $dir lab_7_pkg.sv] instead of lab_7_pkg.sv"
+   puts "UART_BAUD=$baud: [file join $dir lab_7_pkg_$baud.sv] instead of lab_7_pkg.sv"
 }
 
 set_option -top_module            lab_7

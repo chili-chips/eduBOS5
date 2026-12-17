@@ -55,19 +55,22 @@ Upstream had a ROM for each table: two block RAMs. Waveforms 6 and 7 were logic,
 
 All of it is [`opl3_wave.sv`](../0.common/opl3/opl3_wave.sv): p3 to p6 of upstream's `phase_generator`, with its two table files. The waveform comes in as the enum `wave_e`, the envelope as `env_t` ([`opl3_regs_pkg.sv`](../0.common/opl3/opl3_regs_pkg.sv)). The ROM's contents are an include, [`opl3-tables.INIT.vh`](../0.common/opl3-tables.INIT.vh), as the music's.
 
-**The block alone**: Gowin at 105 MHz, both fed by the same 25-flop input chain (not counted below); Yosys `synth_gowin`, the block by itself:
+**The block alone, against Carlos's.** Upstream targets Xilinx LUT6, so its sizes are no fair yardstick here. [opl3-tang20k](https://github.com/carlosbravoa/opl3-tang20k/tree/5688d10) targets this board. It builds p3 to p6 of opl3_fpga [491a4dc](https://github.com/gtaylormb/opl3_fpga/tree/491a4dc) as they are, with both table files. Both blocks are fed by the same 25-flop input chain (not counted below). Gowin and nextpnr run at 105 MHz; Yosys `synth_gowin` takes the block by itself:
 
 <table>
-<tr><th><sub>Tool</sub></th><th><sub>Upstream: p3 to p6, two tables</sub></th><th><sub><code>opl3_wave</code></sub></th></tr>
-<tr><td><sub>Gowin: LUT, ALU</sub></td><td><sub>107, 11</sub></td><td><sub>94, 11</sub></td></tr>
+<tr><th><sub>Tool</sub></th><th><sub>Carlos's: p3 to p6, two tables</sub></th><th><sub><code>opl3_wave</code></sub></th></tr>
+<tr><td><sub>Gowin: LUT, ALU</sub></td><td><sub>107, 13</sub></td><td><sub>93, 13</sub></td></tr>
 <tr><td><sub>Gowin: registers, block RAM</sub></td><td><sub>43, 2</sub></td><td><sub>33, 1</sub></td></tr>
 <tr><td><sub>Gowin: Fmax</sub></td><td><sub>130.1 MHz ✅</sub></td><td><sub>124.7 MHz ✅</sub></td></tr>
-<tr><td><sub>Yosys: LUT4, MUX, ALU, flops, block RAM</sub></td><td><sub>152, 73, 27, 43, 2</sub></td><td><sub>103, 26, 17, 33, 1</sub></td></tr>
+<tr><td><sub>Yosys: LUT, MUX, ALU, flops, block RAM</sub></td><td><sub>152, 73, 27, 43, 2</sub></td><td><sub>109, 27, 17, 33, 1</sub></td></tr>
+<tr><td><sub>nextpnr (Apicula): Fmax</sub></td><td><sub>129.6 MHz ✅</sub></td><td><sub>143.1 MHz ✅</sub></td></tr>
 </table>
 
-12 % fewer Gowin LUTs, a quarter fewer flops, half the block RAMs. A third fewer LUTs in Yosys. The address mux costs a few MHz, still far above 105.
+Ours has 13 % fewer Gowin LUTs, a quarter fewer flops and half the block RAMs. In Yosys it has 28 % fewer LUTs. The address mux costs Gowin 5 MHz; nextpnr gains 13 MHz.
 
-**Measure it fairly:** the input chain shifts only on an enable pin. A plain shift chain flattered upstream: Gowin found its input flops were just the chain's next stage and merged them, 23 flops "free".
+**Block RAMs, whole chip: Gowin 5, Apicula 4.** It is the phase accumulator, `acc_ram`, 64 × 19 bits ([`opl3_phase.sv:141`](../0.common/opl3/opl3_phase.sv#L141)). Gowin puts it in a block RAM (SDPB); Yosys puts it in 20 RAM16SDP4. The other four are the same in both: the music ROM, the operator registers, the feedback RAM and this part's ROM.
+
+**Measure it fairly:** the input chain shifts only on an enable pin. A plain shift chain flattered Carlos's block: Gowin found its input flops were just the chain's next stage and merged them, 23 flops "free".
 
 ## Against Nuked-OPL3: nothing moves
 

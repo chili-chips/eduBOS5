@@ -60,18 +60,19 @@ module uart_stream
   logic   [       7:0] gap_q;
   logic   [SLOT_W-1:0] slot_cnt;  // clocks left in this byte time, minus one
   logic   [      10:0] slots;  // byte times left in the gap
+  logic                gap_done;  // the gap is over: the next burst may go
   logic                stop_req;  // stop at the end of this packet
-  logic                pkt_end;  // the last byte of a packet goes now
-  logic                gap_end;  // the last clock of the gap
-  packet_t             pkt;
+  logic                took;  // uart_tx took a byte a clock ago
+  logic                pkt_end;  // ... and it was a packet's last
+  logic   [       1:0] settle;  // 1s: seq or nbyte just changed, data not yet
+  packet_t             pkt;  // this packet, a clock behind seq
 
+  // take goes into one flop, took, and nothing else: all the rest works a
+  // clock later. uart_tx is busy for a whole frame then, so valid may stay
+  // up meanwhile
   always_comb begin
-    pkt     = make_packet(seq);
-    data    = pkt[8*nbyte+:8];
-    pkt_end = take & (nbyte == 3'd7);
-    gap_end = (state == S_GAP) & (slot_cnt == '0) & (slots == 11'd1);
-    // gap_end: the next frame starts on time, unless the stream stops
-    valid   = (state == S_SEND) | (gap_end & ~stop & ~stop_req);
+    pkt_end = took & (nbyte == 3'd7);
+    valid   = ((state == S_SEND) & (settle == '0)) | ((state == S_GAP) & gap_done & ~stop_req);
     active  = (state != S_OFF);
   end
 
@@ -85,13 +86,16 @@ module uart_stream
       gap_q    <= '0;
       slot_cnt <= '0;
       slots    <= '0;
+      gap_done <= 1'b0;
       stop_req <= 1'b0;
+      took     <= 1'b0;
     end
     else begin
+      took <= take;
       if (stop) begin
         stop_req <= 1'b1;
       end
-      if (take) begin
+      if (took) begin
         nbyte <= nbyte + 1'b1;
       end
       if (pkt_end) begin
@@ -113,13 +117,13 @@ module uart_stream
         S_SEND: begin
           if (pkt_end) begin
             left <= left - 1'b1;
-            if (stop | stop_req) begin  // between packets: done
+            if (stop_req) begin  // between packets: done
               state <= S_OFF;
             end
             else if ((left == '0) & (gap_q != '0)) begin  // the burst is over: rest
               state    <= S_GAP;
               left     <= burst_q - 1'b1;
-              slot_cnt <= SLOT_W'(SLOT_CLKS - 1);
+              slot_cnt <= SLOT_W'(SLOT_CLKS - 2);  // took is a clock late
               // G x 8 byte times of idle, plus the frame now going out
               slots    <= {gap_q, 3'b000} + ((STREAM_BUG == 1) ? 11'd0 : 11'd1);
             end
@@ -129,16 +133,19 @@ module uart_stream
           end
         end
         S_GAP: begin
-          if (stop | stop_req) begin
-            state <= S_OFF;
+          if (took) begin  // the next burst has begun
+            state    <= S_SEND;
+            gap_done <= 1'b0;
           end
-          else if (gap_end) begin  // the next burst waits for uart_tx
-            if (take) begin
-              state <= S_SEND;
-            end
+          else if (stop_req) begin
+            state    <= S_OFF;
+            gap_done <= 1'b0;
+          end
+          else if (gap_done) begin  // wait for uart_tx (S2 may pause it)
           end
           else if (slot_cnt != '0) begin
             slot_cnt <= slot_cnt - 1'b1;
+            gap_done <= (slot_cnt == SLOT_W'(1)) & (slots == 11'd1);
           end
           else begin  // a byte time is over
             slot_cnt <= SLOT_W'(SLOT_CLKS - 1);
@@ -149,6 +156,22 @@ module uart_stream
           state <= S_OFF;
         end
       endcase
+    end
+  end
+
+  // the byte for uart_tx, from flops: the packet a clock after seq, the
+  // byte a clock after that. Two clocks of wait (settle) after each byte
+  // cost nothing, and keep the adders and the byte mux off uart_tx's path
+  always_ff @(negedge srst_n or posedge clk) begin
+    if (srst_n == 1'b0) begin
+      pkt    <= '0;
+      data   <= '0;
+      settle <= '0;
+    end
+    else begin
+      pkt    <= make_packet(seq);
+      data   <= pkt[8*nbyte+:8];
+      settle <= {settle[0], took | start};
     end
   end
 

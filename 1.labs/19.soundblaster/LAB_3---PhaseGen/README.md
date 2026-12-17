@@ -51,17 +51,20 @@ The registers it reads come in as one struct, `pitch_t`; the operator as `op_id_
 
 **The pace stays upstream's for now:** the sweep starts an operator every 2 clocks. At 105 MHz a slot has 58 clocks, and one adder could do all of this in turn. That needs a sweep that spreads over the whole sample, so it waits for step 6. Until then, register writes land between two sweeps, as Nuked-OPL3 expects them.
 
-**The block alone**: Gowin at 105 MHz, both fed through the same 27-flop input chain (not counted below); Yosys `synth_gowin`, the block by itself:
+**The block alone, against Carlos's.** Upstream targets Xilinx LUT6, so its sizes are no fair yardstick here. [opl3-tang20k](https://github.com/carlosbravoa/opl3-tang20k/tree/5688d10) targets this board. Its phase path is Carlos's own `calc_phase_inc.sv` (the vibrato on F-number, as Nuked-OPL3) and the accumulator of opl3_fpga [491a4dc](https://github.com/gtaylormb/opl3_fpga/tree/491a4dc). Both blocks are fed by the same 27-flop input chain (not counted below). It shifts only on an enable pin. Gowin and nextpnr run at 105 MHz; Yosys `synth_gowin` takes the block by itself:
 
 <table>
-<tr><th><sub>Tool</sub></th><th><sub>Upstream's three</sub></th><th><sub><code>opl3_phase</code></sub></th></tr>
-<tr><td><sub>Gowin: LUT, ALU</sub></td><td><sub>63, 47</sub></td><td><sub>82, 45</sub></td></tr>
-<tr><td><sub>Gowin: registers, block RAM, DSP</sub></td><td><sub>51, 1, 1 (MULTALU36X18)</sub></td><td><sub>44, 1, ½ (MULT18X18)</sub></td></tr>
-<tr><td><sub>Gowin: Fmax</sub></td><td><sub>127.9 MHz ✅</sub></td><td><sub>121.3 MHz ✅</sub></td></tr>
-<tr><td><sub>Yosys: LUT4, MUX, ALU, flops, RAM16SDP4</sub></td><td><sub>219, 122, 48, 136, 20</sub></td><td><sub>186, 73, 47, 106, 20</sub></td></tr>
+<tr><th><sub>Tool</sub></th><th><sub>Carlos's</sub></th><th><sub><code>opl3_phase</code></sub></th></tr>
+<tr><td><sub>Gowin: LUT, ALU</sub></td><td><sub>145, 58</sub></td><td><sub>82, 45</sub></td></tr>
+<tr><td><sub>Gowin: registers; the RAM; DSP</sub></td><td><sub>152; 20 RAM16; 1 (MULTALU36X18)</sub></td><td><sub>44; 1 block RAM; ½ (MULT18X18)</sub></td></tr>
+<tr><td><sub>Gowin: Fmax</sub></td><td><sub>120.8 MHz ✅</sub></td><td><sub>112.8 MHz ✅</sub></td></tr>
+<tr><td><sub>Yosys: LUT, MUX, ALU, flops, RAM16SDP4</sub></td><td><sub>296, 176, 54, 176, 20</sub></td><td><sub>186, 73, 47, 106, 20</sub></td></tr>
+<tr><td><sub>nextpnr (Apicula): Fmax</sub></td><td><sub>132.5 MHz ✅</sub></td><td><sub>89.5 MHz ❌ (seeds 1 to 4: 89 to 92)</sub></td></tr>
 </table>
 
-The extra Gowin LUTs are the key-on fix below: a 19-bit mux in front of the adder. Upstream's reset went into the register's own clear.
+Carlos's RAM has two banks of 32 words, each with two output stages: 76 flops. Ours is one RAM of 64 words.
+
+**nextpnr misses 105 MHz on ours.** In p0, the vibrato add and the octave shift sit in one clock ([`opl3_phase.sv:103-105`](../0.common/opl3/opl3_phase.sv#L103-L105)). The labs run at 35 MHz, so this is harmless for now. Step 6 needs 105 MHz, and will split p0.
 
 ## Against Nuked-OPL3: the key-on bug
 

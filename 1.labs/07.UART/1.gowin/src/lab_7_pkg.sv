@@ -42,11 +42,11 @@ package lab_7_pkg;
   localparam logic [7:0] CMD_STOP   = 8'h03;  // Ctrl-C: stop after this packet
 
   typedef struct packed {
-    logic [7:0]  sum;   // byte 7: the 8 bytes add up to 0
-    logic [7:0]  ff;    // byte 6: 0xFF
-    logic [7:0]  aa;    // byte 5: 0xAA
-    logic [7:0]  h55;   // byte 4: 0x55
-    logic [31:0] seq;   // bytes 0 to 3, low byte first
+    logic [7:0]  sum;  // [63:56] byte 7: the 8 bytes add up to 0
+    logic [7:0]  ff;   // [55:48] byte 6: 0xFF
+    logic [7:0]  aa;   // [47:40] byte 5: 0xAA
+    logic [7:0]  h55;  // [39:32] byte 4: 0x55
+    logic [31:0] seq;  // [31:0]  bytes 0 to 3, low byte first
   } packet_t;
 
   function automatic packet_t make_packet(logic [31:0] seq);
