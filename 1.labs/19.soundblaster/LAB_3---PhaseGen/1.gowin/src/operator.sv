@@ -16,7 +16,8 @@
 #       Initial version
 #   2026          eduBOS5 lab 19, part 3 (Chili.CHIPS)
 #       opl3_phase takes the place of calc_phase_inc and of the phase
-#       accumulators in phase_generator
+#       accumulators in phase_generator. The feedback RAM is our own, in
+#       LUT RAM (was mem_multi_bank)
 #
 #   Copyright (C) 2014 Greg Taylor <gtaylor@sonic.net>
 #
@@ -215,23 +216,23 @@ module operator
         feedback_p6[1] = feedback_p[6][0];
     end
 
-    mem_multi_bank #(
-        .DATA_WIDTH(OP_OUT_WIDTH*2),
-        .DEPTH(NUM_OPERATORS_PER_BANK),
-        .OUTPUT_DELAY(1),
-        .DEFAULT_VALUE(0),
-        .NUM_BANKS(NUM_BANKS)
-    ) feedback_mem (
-        .clk,
-        .wea(sample_clk_en_p[6]),
-        .reb(sample_clk_en),
-        .banka(bank_num_p[6]),
-        .addra(op_num_p[6]),
-        .bankb(bank_num),
-        .addrb(op_num),
-        .dia(feedback_p6),
-        .dob(feedback_p1)
-    );
+    // The feedback RAM: 64 x 26 bits, {bank, op}. Small (under 4096 bits and
+    // 256 words): LUT RAM in both tools. Gowin alone would take a block RAM
+    (* ram_style = "distributed" *)
+    logic [OP_OUT_WIDTH*2-1:0] feedback_ram [2**(BANK_NUM_WIDTH+OP_NUM_WIDTH)] /* synthesis syn_ramstyle = "distributed_ram" */;
+
+    initial
+        for (int i = 0; i < 2**(BANK_NUM_WIDTH+OP_NUM_WIDTH); i++)
+            feedback_ram[i] = 0;
+
+    // a plain always: the initial block writes the RAM too
+    always @(posedge clk)
+        if (sample_clk_en_p[6])
+            feedback_ram[{bank_num_p[6], op_num_p[6]}] <= feedback_p6;
+
+    always_ff @(posedge clk)
+        if (sample_clk_en)
+            feedback_p1 <= feedback_ram[{bank_num, op_num}];
 
     pipeline_sr #(
         .DATA_WIDTH(OP_OUT_WIDTH*2),

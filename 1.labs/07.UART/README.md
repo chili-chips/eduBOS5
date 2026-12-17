@@ -189,11 +189,11 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.38.0, Gowin EDA 1.9.12.04, 2026-1
 | `tb_lab_7` with the stream test, Verilator and JanusHDL, at 115200 and at 2 Mbaud: 216 bytes in, 385 frames back | ✅ ✅ |
 | `uart-speed.py` reads the bench's stream: 12 packets | 0 lost, 0 junk |
 | +7 %: 'U' comes back as | 0x95 (wrong, as it must be), at both rates |
-| eduBOS5 `run-lint.sh`, all phases incl. CDC (`checkrtl`); `run-format.sh --check`; LintCrux | 0 findings; clean; clean |
-| Gowin, timing | met: 108 MHz, Fmax 116.7 MHz (2 Mbaud: 150.3, 3 Mbaud: 128.2; before the bonus: 154.5) |
-| Gowin, resources | 523 logic (454 LUT, 57 ALU, 2 RAM16 for the FIFO), 274 registers (10 in the I/O blocks), 1 PLL; 2 Mbaud: 495 logic, 262 registers. Before the bonus: 246 logic (212 LUT, 22 ALU), 157 registers |
-| Apicula (seed 1), timing | met: Fmax 113.3 MHz (2 Mbaud: 117.4, 3 Mbaud: 111.8; before the bonus: 122.9) |
-| Apicula, resources | 868 LUT4, 220 ALU, 281 DFF, 2 RAM16SDP4; 2 Mbaud: 713 LUT4, 208 ALU, 269 DFF. Before the bonus: 417, 114, 163 |
+| eduBOS5 `run-lint.sh`, all phases incl. CDC (`checkrtl`) and `init`; `run-format.sh --check`; LintCrux | 0 findings; clean; clean (with the bonus too) |
+| Gowin, timing | met: 108 MHz, Fmax 116.7 MHz (2 Mbaud: 143.8, 3 Mbaud: 128.2; before the bonus: 154.5) |
+| Gowin, resources | 523 logic (454 LUT, 57 ALU, 2 RAM16 for the FIFO), 274 registers (10 in the I/O blocks), 1 PLL; 2 Mbaud: 490 logic, 262 registers. Before the bonus: 246 logic (212 LUT, 22 ALU), 157 registers |
+| Apicula (seed 4, in `run-apicula.sh`), timing | met: Fmax 112.8 MHz (2 Mbaud: 122.1, 3 Mbaud: 115.9; before the bonus: 122.9) |
+| Apicula, resources | 867 LUT4, 220 ALU, 281 DFF, 2 RAM16SDP4 for the FIFO (LUT RAM, as in Gowin); 2 Mbaud: 715 LUT4, 208 ALU, 269 DFF. Before the bonus: 417, 114, 163 |
 | board: echo at 115200 and 2 Mbaud; `uart-speed.py` sweep at 1, 2, 3 Mbaud | 🟠 pending |
 
 Planted bug, to show the stream test catches it:

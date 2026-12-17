@@ -21,7 +21,9 @@
 #   2026          eduBOS5 lab 19, part 4 (Chili.CHIPS)
 #       The sweep stops in a reset: a sweep started before it made a stray
 #       sample after it. No initial values: the sweep's counters and
-#       ops_done_pulse start from the reset. The SVA is under OPL3_CHECK
+#       ops_done_pulse start from the reset. The SVA is under OPL3_CHECK.
+#       The operator registers' RAM is our own, in LUT RAM (was
+#       mem_byte_write)
 #
 #   Copyright (C) 2014 Greg Taylor <gtaylor@sonic.net>
 #
@@ -150,7 +152,7 @@ module control_operators
     always_comb operator_mem_rd_address = op_reg_address(op_num);
     always_comb next_operator_mem_rd_address = op_reg_address(next_op_num);
 
-    // Registers $20-$95 (AM VIB EGT KSR MULT, KSL TL, AR DR, SL RR) share one block RAM, one byte
+    // Registers $20-$95 (AM VIB EGT KSR MULT, KSL TL, AR DR, SL RR) share one RAM, one byte
     // lane each. The read is registered, so it is addressed from next_state: the output then holds
     // the registers of the current operator slot for both cycles of the slot.
     always_comb begin
@@ -163,17 +165,24 @@ module control_operators
         end
     end
 
-    mem_byte_write #(
-        .NUM_BYTES(4),
-        .DEPTH(2**(BANK_NUM_WIDTH + $clog2('h16)))
-    ) op_reg_mem (
-        .clk,
-        .wea(op_reg_wea),
-        .addra({opl3_reg_wr.bank_num, opl3_reg_wr.address[$clog2('h16)-1:0]}),
-        .dia({4{opl3_reg_wr.data}}),
-        .addrb({next_bank_num, next_operator_mem_rd_address}),
-        .dob(op_reg_dob)
-    );
+    // 64 x 32 bits: small (under 4096 bits and 256 words), so LUT RAM in
+    // both tools. Upstream's mem_byte_write asks for a block RAM
+    localparam OP_REG_DEPTH = 2**(BANK_NUM_WIDTH + $clog2('h16));
+    (* ram_style = "distributed" *)
+    logic [4*REG_FILE_DATA_WIDTH-1:0] op_reg_ram [OP_REG_DEPTH] /* synthesis syn_ramstyle = "distributed_ram" */;
+
+    initial
+        for (int i = 0; i < OP_REG_DEPTH; i++)
+            op_reg_ram[i] = 0;
+
+    // a plain always: the initial block writes the RAM too
+    always @(posedge clk)
+        for (int i = 0; i < 4; i++)
+            if (op_reg_wea[i])
+                op_reg_ram[{opl3_reg_wr.bank_num, opl3_reg_wr.address[$clog2('h16)-1:0]}][i*8 +: 8] <= opl3_reg_wr.data;
+
+    always_ff @(posedge clk)
+        op_reg_dob <= op_reg_ram[{next_bank_num, next_operator_mem_rd_address}];
 
     always_comb {sl, rr, ar, dr, ksl, tl, am, vib, egt, ksr, mult} = op_reg_dob;
 

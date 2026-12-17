@@ -139,9 +139,11 @@ module opl3_phase
 
   //--------------------------------------
   // The accumulators: a RAM of 64 words, one per {bank, op}. Read at p1,
-  // written at p2. Small: LUT RAM in both tools, read without a clock
+  // written at p2; read without a clock
   //--------------------------------------
-  // Gowin alone would put it in a block RAM (Yosys: LUT RAM by itself)
+  // small (under 4096 bits and 256 words): LUT RAM in both tools. Gowin
+  // alone would take a block RAM
+  (* ram_style = "distributed" *)
   phase_acc_t acc_ram [2 ** $bits(op_id_t)] /* synthesis syn_ramstyle = "distributed_ram" */;
   phase_acc_t acc_rd;   // the word read, at p1
   phase_acc_t acc_p2;
