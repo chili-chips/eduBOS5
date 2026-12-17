@@ -48,6 +48,8 @@ A red job is fixed at the root before more work goes on top. Tool versions are p
 ## Rules
 
 - **RTL:** follow [CONTRIBUTING.md#rtl-coding-rules](CONTRIBUTING.md#rtl-coding-rules). No synthesis directives or tool pragmas: write RTL the tools infer from. Parameters, not macros, for features and test knobs (`-G` in the benches); only `SYNTHESIS`, `RISCV_FORMAL` (with riscv-formal's own `RISCV_FORMAL_ALTOPS`), `EDUBOS5_MCP_CHECK`, `EDUBOS5_MCP_FORMAL` select views.
+- **Comments:** short and plain, for humans. One idea per sentence, about 15 words at most. Group facts under a short label (`Requests:`, `Errors:`), not one long list. No asides in parentheses unless they carry a fact. Keep every number and spec reference. A comment-only change must leave the code identical: strip comments and whitespace and compare with `git show HEAD:<file>`.
+  - **TODO:** rework the existing comments in `2.rtl` and the lab sources to this style, as done in openCologne-PCIE. File by file, each checked as above; then lint and format.
 - **Format:** only `bash 6.build/hw_build.lint/run-format.sh`. Never call `verible-verilog-format` on a repo file directly: another version or other flags rewrite the file.
 - **Lint:** `bash 6.build/hw_build.lint/run-lint.sh` must show 0 findings. Fix at the root; a waiver only for a false positive, with its reason, in `run-lint-waivers.txt`.
 - **Cleanups:** prove them with `run-leq.sh` (gold: a copy of `2.rtl` from before).
