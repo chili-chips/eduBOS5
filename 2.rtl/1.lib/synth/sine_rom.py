@@ -20,7 +20,7 @@ import pathlib
 
 N = 256
 values = [round(32767 * math.sin(2 * math.pi * (i + 0.5) / (4 * N))) for i in range(N)]
-rows = "\n".join(f"      8'd{i}: q = 15'd{v};" for i, v in enumerate(values) if i != N - 1)
+rows = "\n".join(f"      8'd{i}: e = 15'd{v};" for i, v in enumerate(values) if i != N - 1)
 
 text = f"""// SPDX-FileCopyrightText: 2026 Chili.CHIPS
 //
@@ -50,12 +50,12 @@ module sine_rom (
 
   // the quarter sine: 0 to 32767, the table
   function automatic logic [14:0] quarter(input logic [7:0] i);
-    logic [14:0] q;
+    logic [14:0] e;  // the entry
     unique case (i)
 {rows}
-      default: q = 15'd{values[-1]};  // 8'd{N - 1}
+      default: e = 15'd{values[-1]};  // 8'd{N - 1}
     endcase
-    return q;
+    return e;
   endfunction
 
   logic [ 7:0] addr;

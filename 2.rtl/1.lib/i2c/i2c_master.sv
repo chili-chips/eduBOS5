@@ -135,19 +135,20 @@ module i2c_master
     eng_tx   = wbyte;
     eng_nack = 1'b1;
     unique0 case (state)
-      M_START:                   eng_op = I2C_START;
+      M_START:                                 eng_op = I2C_START;
       M_ADDR: begin
         eng_op = I2C_WRITE;
         eng_tx = {cmd.addr, cmd.read};
       end
-      M_WRITE:                   eng_op = I2C_WRITE;
-      M_READ:                    eng_op = I2C_READ;
+      M_WRITE:                                 eng_op = I2C_WRITE;
+      M_READ:                                  eng_op = I2C_READ;
       M_ACK: begin
         eng_op   = I2C_ACK;
         eng_nack = 1'b0;
       end
-      M_NACK_START, M_NACK_STOP: eng_op = I2C_ACK;
-      M_STOP:                    eng_op = I2C_STOP;
+      M_NACK_START, M_NACK_STOP:               eng_op = I2C_ACK;
+      M_STOP:                                  eng_op = I2C_STOP;
+      M_FREE, M_WROTE, M_READ_WAIT, M_TX_WAIT: ;  // no op: no command, or waiting
     endcase
   end : _op
 
