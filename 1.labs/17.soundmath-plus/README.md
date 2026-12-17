@@ -1,4 +1,4 @@
-[< Prev: 16. Sound math, minus: subtractive synthesis](../16.soundmath-minus/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: 18. Soundsprites: wave tables >](../18.soundsprites/README.md)<!-- nav -->
+[< Prev: Sound math, minus lab 3: the wah, and the mix](../16.soundmath-minus/LAB_3---WahAndMix/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: 18. Soundsprites: wave tables >](../18.soundsprites/README.md)<!-- nav -->
 
 # Sound math, plus: additive synthesis (planned)
 

@@ -1,17 +1,22 @@
-[< Prev: Soundbeeps lab 7: effects and tricks of the trade](../15.soundbeeps/LAB_7---EffectsAndTricks/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: 17. Sound math, plus: additive synthesis >](../17.soundmath-plus/README.md)<!-- nav -->
+[< Prev: Soundbeeps lab 7: effects and tricks of the trade](../15.soundbeeps/LAB_7---EffectsAndTricks/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: Sound math, minus lab 1: the filter >](LAB_1---Filter/README.md)<!-- nav -->
 
 # Sound math, minus: subtractive synthesis
 
-Lab 15's voices beep. An instrument needs more: a sound rich in harmonics, then a **filter** that takes away what you don't want. That is subtractive synthesis, the recipe of the analog synthesizers of the '70s and of most synthesizers today.
+Lab 15's voices beep. An instrument needs more: a sound rich in harmonics, and a **filter** that takes away what you don't want. That is subtractive synthesis, the recipe of the '70s analog synthesizers and of most synthesizers today.
 
-**What you'll build:** lab 15's four voices, plus three things. A filter: a one-pole low-pass, and a state-variable filter (low-, band- and high-pass at once) with a cutoff and a resonance the player sweeps. Noise, from an LFSR. One voice steering the next: ring modulation and hard sync. A player stands in for the CPU: the tune of lab 15 through the swept filter (the "wah"), then four bars SID style: a bass, a synced saw, a ring-modulated bell, a noise hi-hat. S1 changes the filter's mode, S2 its resonance.
+**What you'll build:** lab 15's four voices, plus a filter, noise, and one voice steering the next.
+- **The filter:** a one-pole low-pass, and a state-variable filter that gives low-, band- and high-pass at once. The player sweeps its cutoff and resonance.
+- **Noise** from an LFSR.
+- **Ring modulation and hard sync:** a voice follows the one before.
+
+A player stands in for the CPU. It plays lab 15's tune through the swept filter (the "wah"), then four bars SID style: a bass, a synced saw, a ring-modulated bell and a noise hi-hat. S1 changes the filter's mode, S2 its resonance.
 
 ```
 power-up: low-pass, Q 1.4, the cutoff swept 240 to 2440 Hz and back
 the filter: within 0.01 dB of its equations; Q 8 peaks 8.00 x; Q 0 asked: stable
 ```
 
-**Where it lives:** the state-variable filter (Chamberlin, 1985) is in most digital synthesizers and audio plug-ins. LFSRs make the noise of the Commodore 64 and the NES, the scrambling of Wi-Fi and PCIe, and the test patterns of every SerDes.
+**Where it lives:** the state-variable filter (Chamberlin, 1985) is in most digital synthesizers and audio plug-ins. LFSRs make the noise of the Commodore 64, and the scrambling of Wi-Fi and PCIe.
 
 <div align="center">
   <img alt="Block diagram of lab_16. The 27 MHz oscillator feeds fpga_pll, 108 MHz. S1 and S2 go through button_press: the filter's mode and the peak. sid_player, in the CPU's place, plays the tune and four bars SID style and sweeps the cutoff a step a sample. synth_voices (lab 15) with SUBTRACTIVE: phase += step for 4 voices in turn; noise, an LFSR each, 23 bits; sync and ring, the voice before steers; times the envelope and the level; dry, the voices not filtered, and wet, the voices with filt. The wet sum goes to synth_filter as x: one-pole low-pass, state-variable filter low, band, high, one multiplier, cutoff and damping kept stable. Its y goes back to the mix: dry + filtered, clipped to +-32767. The sample goes to lab 14's i2s_master, FIFO 32 samples, 24 107 Hz, on pins 56, 55, 54, 51 to the MAX98357A and the speaker. LED0-3 the mode, LED4 the peak, LED5 a click. In eduSOC the CPU is the player: csr.synth gains noise, ring, sync, filt and a filter register; sid.c; synth_clocks.c measures svf_step" width="100%" src="0.doc/lab16-blocks.png">
@@ -19,7 +24,7 @@ the filter: within 0.01 dB of its equations; Q 8 peaks 8.00 x; Q 0 asked: stable
 
 ## Subtractive synthesis and the SID
 
-Start from a waveform rich in harmonics (a saw or a pulse buzzes with all of them), take away with the filter what you don't want, shape the loudness with the envelope. Oscillator, filter, envelope.
+Start from a waveform rich in harmonics; a saw or a pulse buzzes with all of them. Filter away what you don't want, then shape the loudness with the envelope. Oscillator, filter, envelope.
 
 Its most famous chip is the **SID** (MOS 6581, 1982), the sound of the Commodore 64. It is this lab on one chip:
 
@@ -34,107 +39,17 @@ Its most famous chip is the **SID** (MOS 6581, 1982), the sound of the Commodore
 
 The SID's filter is analog, and it varies from chip to chip: two C64s don't sound quite the same. Ours is digital: every board sounds alike.
 
-## How it works
+## The steps
 
-### The filter: two integrators in a loop
+The lab comes in three steps, each a page. All three use lab 16's chip, below.
 
-<div align="center">
-  <img alt="The state-variable filter: two integrators in a loop. x minus low minus q times band is high; high times f into the band integrator; band times f into the low integrator. low, band and high come out. The equations: low += f band; high = x - low - q band; band += f high; f = 2 sin(pi fc / rate), q = 1/Q; the one-pole beside it: lp1 += a (x - lp1). One multiplier, four times a sample, three clocks a product: S_LP1, S_LOW, S_DAMP, S_BAND, S_ADD1-3, S_OUT. The states hold a sample x 16 with room for 16 x a full sample, saturated. The f, q plane: the curve f^2 + 2fq = 4, past it unstable; q = 0 rings forever; the limits box f <= 0.875, 1/16 <= q <= 1.5" width="100%" src="0.doc/lab16-svf.png">
-</div>
-
-**The one-pole low-pass** is the simplest filter: each sample the output moves a part of the way toward the input.
-
-lp1 += a × (x − lp1)
-
-A small `a` moves slowly: the high tones, which change fast, are smoothed away. Above its cutoff it takes away 6 dB an octave.
-
-**The state-variable filter** (Chamberlin) is two such integrators in a loop. Each sample:
-
-```
-low  += f × band
-high  = x − low − q × band
-band += f × high
-```
-
-f = 2 sin(π f<sub>c</sub> / rate) sets the cutoff f<sub>c</sub>; q = 1/Q sets the resonance. Low-, band- and high-pass come out at once; low + high is a notch. The low- and high-pass take away 12 dB an octave. With a small q the loop rings at the cutoff: a peak of Q × the input.
-
-[`synth_filter`](../../2.rtl/1.lib/synth/synth_filter.sv) runs both on the same input. The mode bits pick the outputs, and they are added:
-
-| Mode bit | Output | LED |
+| Lab | Topic | What you learn |
 |---|---|---|
-| 0 | high-pass | LED0 |
-| 1 | band-pass | LED1 |
-| 2 | low-pass | LED2 |
-| 3 | one-pole low-pass | LED3 |
+| [1](LAB_1---Filter/README.md) | the filter | a one-pole and a state-variable filter; when a filter becomes an oscillator; the response, measured |
+| [2](LAB_2---NoiseRingSync/README.md) | noise, ring modulation, hard sync | an LFSR's noise; one voice steering the next |
+| [3](LAB_3---WahAndMix/README.md) | the wah, and the mix | a cutoff that moves; how the filter joins lab 15's voices |
 
-**The numbers.** Fixed point, as in lab 15: a state is a sample × 16 (4 bits below a sample, so a low cutoff still moves it), 24 bits: room for 16 × a full sample, the peak of Q 16. A state that would go past **saturates**; it never wraps. The cutoff is f × 2<sup>16</sup> (16 bits), the damping q × 128 (8 bits).
-
-**One multiplier.** Four products a sample: a × (x − lp1), f × band, q × band, f × high. One multiplier serves them in turn, three clocks a product (the operands into registers, the multiply, the add), then three adds and the clip: 17 clocks of the 4480 a sample.
-
-### Its limits: when a filter becomes an oscillator
-
-The loop feeds band back to itself through f twice; q damps it. The loop is stable while
-
-q > 0 and f² + 2fq < 4
-
-At q = 0 nothing damps: a click rings forever. A sine oscillator, not a filter. Past the curve the ringing grows each sample until the states saturate. So `filter_limit` ([`synth_pkg`](../../2.rtl/1.lib/synth/synth_pkg.sv)) keeps what the player asks inside a box:
-
-| Number | Limit | Why |
-|---|---|---|
-| cutoff | f ≤ 0.875 (57 344): f<sub>c</sub> ≤ 3474 Hz | f² + 2fq stays below 4 |
-| damping | q ≥ 1/16 (8): Q ≤ 16, a peak of 24 dB | rings, but dies away; the peak fits the states |
-| damping | q ≤ 1.5 (192) | f² + 2fq ≤ 0.77 + 2.63 = 3.39 at most |
-
-The bench asks for damping 0 and cutoff 65 535: the filter stays stable, and the click's ringing dies away.
-
-### The response, measured
-
-<div align="center">
-  <img alt="The filter's response, measured by tb_filter: a sine at each frequency through the RTL, its gain against the equations' (dashed), fc 1000 Hz. Q 0.7: no peak; the low-pass falls 12 dB an octave above 1 kHz, the one-pole 6 dB, the high-pass its mirror, the band-pass 6 dB an octave both ways; each SVF output -3 dB at the cutoff. Near 12 kHz the low-pass levels off at -34 dB and the high-pass rises 2 dB. Q 8: a peak of 8 x, 18 dB, at the cutoff in the low-, band- and high-pass. Measured and computed agree within 0.01 dB" width="100%" src="0.doc/lab16-response.png">
-</div>
-
-`tb_filter` plays a sine through the RTL at each frequency and measures the output's gain. The dashed lines are the same equations with real numbers: |H(e<sup>jω</sup>)| of
-
-low = f² z<sup>−1</sup> / D, band = f (1 − z<sup>−1</sup>) / D, high = (1 − z<sup>−1</sup>)² / D, D = (1 − z<sup>−1</sup>)² + f q z<sup>−1</sup> (1 − z<sup>−1</sup>) + f² z<sup>−1</sup>
-
-| Filter, f<sub>c</sub> 1000 Hz | 247 Hz | 1001 Hz | 4002 Hz |
-|---|---|---|---|
-| one-pole | −0.26 dB | −2.99 dB | −11.91 dB |
-| low-pass, Q 0.7 | −0.11 dB | −3.01 dB | −21.55 dB |
-| band-pass, Q 0.7 | −12.22 dB | −3.01 dB | −9.88 dB |
-| high-pass, Q 0.7 | −24.34 dB | −3.00 dB | +1.79 dB |
-| notch, Q 0.7 | −0.66 dB | −62.65 dB | +1.18 dB |
-| low-pass, Q 8 | +2.37 dB (494 Hz) | +18.07 dB: 8.00 × | −9.20 dB (2001 Hz) |
-
-Every gain equals the analytic one to 0.01 dB.
-
-### Noise, ring modulation, hard sync
-
-<div align="center">
-  <img alt="Noise, and one voice steering another. The LFSR: 23 bits, shifts left; bit 22 xor bit 17 comes in at bit 0. The sample takes 8 bits, spread out as the SID's: 20, 18, 14, 11, 9, 5, 2, 0. 2^23 - 1 = 8 388 607 states before it repeats. 400 noise samples from the seed. From the chip, the first bar: voice 1, the bass, a pulse at A2, the master, dashed lines at its periods; voice 2, a saw set to C4, hard-synced: it starts again with each of the bass's periods; voice 3, a triangle at C5, ring-modulated: its sign flips while voice 2 is in its upper half" width="100%" src="0.doc/lab16-steer.png">
-</div>
-
-**Noise** is a 23-bit **LFSR**, a linear-feedback shift register: each step it shifts left and takes in bit 22 xor bit 17. It walks through all 2<sup>23</sup> − 1 = 8 388 607 states but zero before it repeats: 2 minutes of steps at the hi-hat's pitch (C8, 16 steps a period). The sample takes 8 of its bits, spread out as the SID's (neighbors would only repeat a step later). As in the SID, the LFSR steps when the voice's phase passes a 16th of a turn: the note's step sets the noise's color.
-
-**Ring modulation:** the voice's wave times ±1, the sign of the voice before (its phase's top bit). The sum and difference of the two pitches come out: a bell, a robot.
-
-**Hard sync:** when the voice before wraps (a new period), this voice's phase starts again at 0. The pair sounds at the master's pitch, with the slave's color: move the slave's step and the color changes, not the note. The SID wires it the same way: voice v follows voice v − 1, voice 0 the last. Both read the voice before as the sample began, so the order the voices are computed in does not matter.
-
-### The wah
-
-<div align="center">
-  <img alt="The wah: a cutoff that moves while a note holds. The cutoff over the bench's samples, up and down between 240 and 2440 Hz. Two moments of the lead, a saw: with the cutoff low, the output is nearly a sine; with it high, the saw's edge comes back. The saw's own pitch does not move; the pitch heard bends by up to 23 cents while the cutoff crosses the note, as the filter's phase there moves with it" width="100%" src="0.doc/lab16-wah.png">
-</div>
-
-The player moves the cutoff a step each sample, from 240 Hz to 2440 Hz and back in about 1.3 s. With the cutoff low, the low-pass leaves little more than the saw's first harmonic: dark. With it high, the saw's edge comes back: bright. The sound of a wah pedal, and of every synth bass since the Minimoog.
-
-A moving filter also bends the pitch a little. While the cutoff crosses the note, the filter's phase at the note's frequency moves with it, and a phase that moves is a small change of frequency. Measured on the tune: the saw into the filter is exact (0.00 cents); out of it, the first note is 23 cents sharp, where the filter's phase says 21.
-
-### One voice at a time, and one filter
-
-Lab 15's [`synth_voices`](../../2.rtl/1.lib/synth/synth_voices.sv) gains a parameter, `SUBTRACTIVE`. With it, each voice also keeps its LFSR and its wrap bit; a voice with `filt` adds into the **wet** sum, the others into the **dry** one. After the last voice the wet sum goes to the filter (`f_start`, `f_x`); its output comes back (`f_y`) and is added to the dry sum, clipped: about 17 clocks more than lab 15's 98 a sample. Lab 15 sets `SUBTRACTIVE = 0`: the same voices, no filter.
-
-### The chip: lab_16
+## The chip: lab_16
 
 | Block | Its job |
 |---|---|
@@ -156,18 +71,18 @@ Lab 15's [`synth_voices`](../../2.rtl/1.lib/synth/synth_voices.sv) gains a param
 
 Connect a speaker as in [lab 14](../14.I2S_master/README.md#connect-it).
 
-### The software side: eduSOC
+## The software side: eduSOC
 
-eduSOC's [`synth_audio`](../../2.rtl/1.lib/synth/synth_audio.sv) holds the same voices and filter. `csr.synth` gains:
+eduSOC's [`synth_audio`](../../2.rtl/1.lib/synth/synth_audio.sv) has the same voices and filter. `csr.synth` gains:
 
 | Register | Fields |
 |---|---|
 | `shape` | `wave` 6: noise; `ring`, `sync`, `filt`: one bit each |
 | `filter` | `cutoff` (f × 2<sup>16</sup>, 16 bits), `damping` (q × 128, 8 bits), `mode` (4 bits, as above) |
 
-[`voices.h`](../../4.sw/drivers/voices.h) adds `HW_NOISE`, `HW_RING`, `HW_SYNC`, `HW_FILT`, `hw_filter(cutoff, damping, mode)`, and `hw_cutoff(rate, hz)`: f from a frequency, 2 sin(x) as 2x − x³/3, no floating point. [`sid.c`](../../4.sw/examples/sid.c) plays this lab's tune and bars, and moves the cutoff once a millisecond: one register write.
+[`voices.h`](../../4.sw/drivers/voices.h) adds `HW_NOISE`, `HW_RING`, `HW_SYNC`, `HW_FILT`, `hw_filter(cutoff, damping, mode)` and `hw_cutoff(rate, hz)`. The last turns a frequency into f, with 2 sin(x) as 2x − x³/3 and no floating point. [`sid.c`](../../4.sw/examples/sid.c) plays this lab's tune and bars, and moves the cutoff once a millisecond, one register write each time.
 
-**What the filter costs the CPU.** [`synth_clocks.c`](../../4.sw/examples/synth_clocks.c) also runs the same low-pass in software (`svf_step()` in [`synth.h`](../../4.sw/examples/synth.h)), on the eduSOC bench:
+**What the filter costs the CPU.** [`synth_clocks.c`](../../4.sw/examples/synth_clocks.c) also runs the same low-pass in software (`svf_step()` in [`synth.h`](../../4.sw/examples/synth.h)) on the eduSOC bench:
 
 | Work | Clocks | How often |
 |---|---|---|
@@ -175,19 +90,19 @@ eduSOC's [`synth_audio`](../../2.rtl/1.lib/synth/synth_audio.sv) holds the same 
 | `hw_filter()`: a new cutoff to the hardware | 26.0 | each change |
 | a sample through the filter, hardware | 0 | |
 
-In software the filter takes 5.4 % of the CPU's 4480 clocks a sample; in hardware the CPU pays only when it moves the cutoff.
+In software the filter takes 5.4% of the CPU's 4480 clocks a sample. In hardware the CPU pays only when it moves the cutoff.
 
 ```sh
 cd 6.build && make load APP=sid    # on the board
 cd 5.sim && make soc-sid           # in simulation: sid.wav, its notes checked
 ```
 
-eduSOC keeps the whole filter: with it the SoC still meets 108 MHz on Gowin (Fmax 113.7 MHz), for about 1090 LUTs, 620 registers and a DSP block.
+eduSOC keeps the whole filter; its cost is in the [results](#results).
 
 ## The real-life concept
 
-- **Digital filters:** a few multiplies and adds a sample, with feedback. The same equations as an analog filter's, sampled; near half the rate they part.
-- **Stability:** a feedback loop with too little damping is an oscillator. Know its limits and enforce them in hardware, not in the caller's good will.
+- **Digital filters:** a few multiplies and adds a sample, with feedback. They follow an analog filter's equations, sampled, and part from them near half the rate.
+- **Stability:** a feedback loop with too little damping is an oscillator. Know its limits, and enforce them in hardware, not by trusting the caller.
 - **Fixed point:** headroom for the peak, bits below the sample for the slow moves, saturation where a wrap would be heard.
 - **LFSRs:** one XOR, a long sequence: noise, scramblers, CRCs, test patterns.
 - **Time-multiplexing:** one multiplier for four products, as lab 15's voices share theirs.
@@ -259,11 +174,7 @@ Planted bugs, one at a time, each must fail:
 
 ## Try it yourself
 
-1. Play `2.sim/output/lab16.wav`. On the board, press S2 for the peak, then S1 through the modes: which one sounds like a wah, which like a telephone?
-2. Set the damping to 0 in `lab_16_pkg` (`DAMP_PEAK`). What does `filter_limit` make of it? Remove the limit and run `tb_filter`: what happens to the click?
-3. Give the LFSR the taps of a 15-bit one (x<sup>15</sup> + x<sup>14</sup> + 1). How much shorter is its period? Can you hear it repeat?
-4. Move the synced saw's note (`bar()` in `lab_16_pkg`) up and down. The pitch heard stays; what changes?
-5. **Bold:** a second filter, for the dry voices, or a 24 dB low-pass: two state-variable filters in a row. How many clocks a sample, how many multipliers?
+Play `2.sim/output/lab16.wav`, then try each step's questions: [1](LAB_1---Filter/README.md#try-it-yourself), [2](LAB_2---NoiseRingSync/README.md#try-it-yourself), [3](LAB_3---WahAndMix/README.md#try-it-yourself).
 
 ## Go further
 
@@ -275,7 +186,7 @@ Planted bugs, one at a time, each must fail:
 
 The next lab takes the opposite road: [additive synthesis](../17.soundmath-plus), where a sound is built up from sines instead of carved out of a buzz.
 
-[Next: 17. Sound math, plus: additive synthesis >](../17.soundmath-plus/README.md)<!-- nav -->
+[Next: Sound math, minus lab 1: the filter >](LAB_1---Filter/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document
