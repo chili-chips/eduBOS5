@@ -1,4 +1,4 @@
-[< Prev: 12. SDRAM](../12.SDRAM/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
+[< Prev: 12. SDRAM](../12.SDRAM/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: 14. I2S master >](../14.I2S_master/README.md)<!-- nav -->
 
 # Solid storage
 

@@ -1,4 +1,4 @@
-[< Prev: HDMI lab 7: flight on click (game step 6)](../02.HDMI123/LAB_7---FlightOnClick/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
+[< Prev: HDMI lab 7: flight on click (game step 6)](../02.HDMI123/LAB_7---FlightOnClick/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: 4. Wall clock >](../04.wall-clock/README.md)<!-- nav -->
 
 # Fake frame buffer
 

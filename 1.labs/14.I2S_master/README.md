@@ -1,4 +1,4 @@
-[< Prev: 13. Solid storage](../13.solid-storage/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
+[< Prev: 13. Solid storage](../13.solid-storage/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: 15. Soundbeeps: oscillators and a first synth >](../15.soundbeeps/README.md)<!-- nav -->
 
 # I2S master
 
@@ -77,11 +77,13 @@ The I2S side takes a sample every 20.7 µs, no sooner, no later. The source writ
 
 A deeper FIFO gives the writer more slack, and makes every change late by its depth: press S1, and the new note starts 0.66 ms later.
 
-### A note in tune
+### Our first tunable square-wave generator
 
 <div align="center">
   <img alt="C4, 261.63 Hz, from the bench: a square wave of +2048 and -2048 over 1000 samples, 20.74 ms. Each half period is a run of 92 samples, and every few runs one of 93 (purple). Each sample, acc += 2f (5232, in tenths of a Hz); when acc reaches the rate R (482 143), the wave flips and R comes off acc: the rest stays. On average 92.15: the note is in tune. A plain counter to 92 would play 262.0 Hz, 2.7 cents sharp" width="100%" src="0.doc/lab14-tone.png">
 </div>
+
+This is our basic **DDS** (direct digital synthesis): a number that steps along each sample and makes a tone of any pitch. It is here only to give the I2S master something to play; [lab 15](../15.soundbeeps/LAB_1---DDS/README.md) builds the real one, with a phase, many waveforms and sines.
 
 A square wave of f Hz flips every R / 2f samples: for C4, 92.15. A sample is whole, so a half period is 92 or 93. `tone_source` keeps the remainder: each sample adds 2f to `acc`; when `acc` reaches R, the wave flips and R comes off. The 0.15 left over piles up until a run of 93 pays it back. No error accumulates. It is [Bresenham's line algorithm](https://en.wikipedia.org/wiki/Bresenham%27s_line_algorithm), drawn in time instead of pixels.
 

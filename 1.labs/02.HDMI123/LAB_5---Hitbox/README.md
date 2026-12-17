@@ -1,4 +1,4 @@
-[< Prev: HDMI lab 4: obstacles (game step 3)](../LAB_4---Obstacles/README.md) · [Back to **HDMI123**](../README.md)<!-- nav -->
+[< Prev: HDMI lab 4: obstacles (game step 3)](../LAB_4---Obstacles/README.md) · [Back to **HDMI123**](../README.md) · [Next: HDMI lab 6: constant flight (game step 5) >](../LAB_6---ConstantFlight/README.md)<!-- nav -->
 
 # HDMI lab 5: hitbox (game step 4)
 

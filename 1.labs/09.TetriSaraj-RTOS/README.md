@@ -1,4 +1,4 @@
-[< Prev: 8. TetriSaraj on bare metal](../08.TetriSaraj-Bare/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
+[< Prev: 8. TetriSaraj on bare metal](../08.TetriSaraj-Bare/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: 10. SPI master >](../10.SPI_master/README.md)<!-- nav -->
 
 # TetriSaraj on an RTOS (WIP)
 

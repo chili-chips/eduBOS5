@@ -1,4 +1,4 @@
-[< Prev: CPU123 lab 5: jumps and branches](../LAB_05---JUMP&BRANCH/README.md) · [Back to **eduBOS5**](../../../README.md)<!-- nav -->
+[< Prev: CPU123 lab 5: jumps and branches](../LAB_05---JUMP&BRANCH/README.md) · [Back to **eduBOS5**](../../../README.md) · [Next: CPU123 lab 7: a system on chip, and its memory >](../LAB_07---SOC&Memory/README.md)<!-- nav -->
 
 # CPU123 lab 6: LUI, AUIPC and timing analysis
 

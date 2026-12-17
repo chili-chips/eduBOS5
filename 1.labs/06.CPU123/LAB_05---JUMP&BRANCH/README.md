@@ -1,4 +1,4 @@
-[< Prev: CPU123 lab 4: the ALU](../LAB_04---ALU/README.md) · [Back to **eduBOS5**](../../../README.md)<!-- nav -->
+[< Prev: CPU123 lab 4: the ALU](../LAB_04---ALU/README.md) · [Back to **eduBOS5**](../../../README.md) · [Next: CPU123 lab 6: LUI, AUIPC and timing analysis >](../LAB_06---LUI&AUIPC&TimingAnalysis/README.md)<!-- nav -->
 
 # CPU123 lab 5: jumps and branches
 

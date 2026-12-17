@@ -1,4 +1,4 @@
-[< Prev: CPU123 lab 16: a context switch](../06.CPU123/LAB_16---ContextSwitch/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
+[< Prev: CPU123 lab 16: a context switch](../06.CPU123/LAB_16---ContextSwitch/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: 8. TetriSaraj on bare metal >](../08.TetriSaraj-Bare/README.md)<!-- nav -->
 
 # UART
 

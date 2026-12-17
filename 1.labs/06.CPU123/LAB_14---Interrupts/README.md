@@ -1,4 +1,4 @@
-[< Prev: CPU123 lab 13: CSRs and traps](../LAB_13---CSRs&Traps/README.md) · [Back to **eduBOS5**](../../../README.md)<!-- nav -->
+[< Prev: CPU123 lab 13: CSRs and traps](../LAB_13---CSRs&Traps/README.md) · [Back to **eduBOS5**](../../../README.md) · [Next: CPU123 lab 15: the timer >](../LAB_15---Timer/README.md)<!-- nav -->
 
 # CPU123 lab 14: interrupts
 

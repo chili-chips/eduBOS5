@@ -1,4 +1,4 @@
-[< Prev: 20. Videosprites](../20.videosprites/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
+[< Prev: 20. Videosprites](../20.videosprites/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: 22. Soundmind: music by machine learning >](../22.soundmind/README.md)<!-- nav -->
 
 # TetriSaraj, the full game (planned)
 

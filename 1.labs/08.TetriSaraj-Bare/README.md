@@ -1,4 +1,4 @@
-[< Prev: 7. UART](../07.UART/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
+[< Prev: 7. UART](../07.UART/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: 9. TetriSaraj on an RTOS (WIP) >](../09.TetriSaraj-RTOS/README.md)<!-- nav -->
 
 # TetriSaraj on bare metal
 

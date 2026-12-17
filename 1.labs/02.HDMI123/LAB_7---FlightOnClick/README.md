@@ -1,4 +1,4 @@
-[< Prev: HDMI lab 6: constant flight (game step 5)](../LAB_6---ConstantFlight/README.md) · [Back to **HDMI123**](../README.md)<!-- nav -->
+[< Prev: HDMI lab 6: constant flight (game step 5)](../LAB_6---ConstantFlight/README.md) · [Back to **HDMI123**](../README.md) · [Next: 3. Fake frame buffer >](../../03.fake-frame-buffer/README.md)<!-- nav -->
 
 # HDMI lab 7: flight on click (game step 6)
 

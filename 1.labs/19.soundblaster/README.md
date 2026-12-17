@@ -1,10 +1,10 @@
-[< Prev: 18. Soundsprites: wave tables](../18.soundsprites/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
+[< Prev: 18. Soundsprites: wave tables](../18.soundsprites/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: 20. Videosprites >](../20.videosprites/README.md)<!-- nav -->
 
 # Soundblaster (planned)
 
 The '90s Sound Blaster card in the FPGA. It had two halves, and so does this lab: a Yamaha OPL3 (YMF262) FM synthesizer for music, and a digital channel that plays recorded sound (speech, explosions). Both on eduSOC's bus, mixed, and heard through the Tang Nano 20K's own audio chip, the MAX98357A (an I2S DAC with a class-D amplifier), as in [14.I2S_master](../14.I2S_master). No add-on board.
 
-It brings the sound labs before it together. Its operators can be added (additive, [17.soundmath-plus](../17.soundmath-plus)) or modulate each other (FM, new here: one oscillator bends the phase of another, and harmonics come from the modulation instead of a filter), and each picks its wave from 8 small tables in ROM (wave tables, [18.soundsprites](../18.soundsprites)). Its sampled channel plays recordings, as soundsprites do.
+It brings the sound labs before it together. Its operators can be added (additive, [17.soundmath-plus](../17.soundmath-plus)) or modulate each other (FM: one oscillator bends the phase of another, and harmonics come from the modulation instead of a filter; lab 15 gave a taste of it, [modulation](../15.soundbeeps/LAB_7---EffectsAndTricks/README.md#modulation-fm-pm-am-for-both-sines), here it is the whole instrument), and each picks its wave from 8 small tables in ROM (wave tables, [18.soundsprites](../18.soundsprites)). Its sampled channel plays recordings, as soundsprites do.
 
 **Hardware:**
 - **FM:** a port of [gtaylormb/opl3_fpga](https://github.com/gtaylormb/opl3_fpga), a reverse-engineered OPL3 in SystemVerilog:

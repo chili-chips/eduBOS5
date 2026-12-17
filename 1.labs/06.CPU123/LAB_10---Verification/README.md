@@ -1,4 +1,4 @@
-[< Prev: CPU123 lab 9: a smaller core, and C on it](../LAB_09---SizeOptimization&Compiling/README.md) · [Back to **eduBOS5**](../../../README.md)<!-- nav -->
+[< Prev: CPU123 lab 9: a smaller core, and C on it](../LAB_09---SizeOptimization&Compiling/README.md) · [Back to **eduBOS5**](../../../README.md) · [Next: CPU123 lab 11: the ISS >](../LAB_11---ISS/README.md)<!-- nav -->
 
 # CPU123 lab 10: verification with riscv-tests
 

@@ -1,4 +1,4 @@
-[< Prev: HDMI lab 1: video modes](../LAB_1---VideoModes/README.md) · [Back to **HDMI123**](../README.md)<!-- nav -->
+[< Prev: HDMI lab 1: video modes](../LAB_1---VideoModes/README.md) · [Back to **HDMI123**](../README.md) · [Next: HDMI lab 3: jumping (game step 2) >](../LAB_3---Jumping/README.md)<!-- nav -->
 
 # HDMI lab 2: animation (game step 1)
 

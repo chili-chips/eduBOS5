@@ -1,4 +1,4 @@
-[< Prev: HDMI lab 0: test pattern](../LAB_0---TestPattern/README.md) · [Back to **HDMI123**](../README.md)<!-- nav -->
+[< Prev: HDMI lab 0: test pattern](../LAB_0---TestPattern/README.md) · [Back to **HDMI123**](../README.md) · [Next: HDMI lab 2: animation (game step 1) >](../LAB_2---Animation/README.md)<!-- nav -->
 
 # HDMI lab 1: video modes
 

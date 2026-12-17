@@ -1,4 +1,4 @@
-[< Prev: 15. Soundbeeps: oscillators and a first synth](../15.soundbeeps/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
+[< Prev: Soundbeeps lab 7: effects and tricks of the trade](../15.soundbeeps/LAB_7---EffectsAndTricks/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: 17. Sound math, plus: additive synthesis >](../17.soundmath-plus/README.md)<!-- nav -->
 
 # Sound math, minus: subtractive synthesis
 

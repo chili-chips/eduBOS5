@@ -1,4 +1,4 @@
-[< Prev: 0. GPIO: LEDs and push buttons](../README.md) · [Back to **GPIO**](../README.md)<!-- nav -->
+[< Prev: 0. GPIO: LEDs and push buttons](../README.md) · [Back to **GPIO**](../README.md) · [Next: GPIO lab 1: my first crude Verilog blinker >](../LAB_1---My1stCrudeVerilogBlinker/README.md)<!-- nav -->
 
 # GPIO lab 0: tools setup
 

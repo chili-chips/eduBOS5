@@ -1,4 +1,4 @@
-[< Prev: 5. Debug and bring-up](../../05.debug-bringup/README.md) · [Back to **eduBOS5**](../../../README.md)<!-- nav -->
+[< Prev: 5. Debug and bring-up](../../05.debug-bringup/README.md) · [Back to **eduBOS5**](../../../README.md) · [Next: CPU123 lab 2: the instruction decoder >](../LAB_02---InstructionDecoder/README.md)<!-- nav -->
 
 # CPU123 lab 1: memory with preloaded patterns
 

@@ -1,4 +1,4 @@
-[< Prev: 11. I2C master](../11.I2C_master/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
+[< Prev: 11. I2C master](../11.I2C_master/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: 13. Solid storage >](../13.solid-storage/README.md)<!-- nav -->
 
 # SDRAM
 

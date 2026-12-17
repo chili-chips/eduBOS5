@@ -1,4 +1,4 @@
-[< Prev: GPIO lab 1: my first crude Verilog blinker](../LAB_1---My1stCrudeVerilogBlinker/README.md) · [Back to **GPIO**](../README.md)<!-- nav -->
+[< Prev: GPIO lab 1: my first crude Verilog blinker](../LAB_1---My1stCrudeVerilogBlinker/README.md) · [Back to **GPIO**](../README.md) · [Next: 1. Poor student's RTC >](../../01.poor-student-RTC/README.md)<!-- nav -->
 
 # GPIO lab 2: blinker buster
 

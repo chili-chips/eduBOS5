@@ -1,4 +1,4 @@
-[< Prev: 1. Poor student's RTC](../01.poor-student-RTC/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
+[< Prev: 1. Poor student's RTC](../01.poor-student-RTC/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: HDMI lab 0: test pattern >](LAB_0---TestPattern/README.md)<!-- nav -->
 
 # HDMI123: video labs
 

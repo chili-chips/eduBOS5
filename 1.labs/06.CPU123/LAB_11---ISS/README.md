@@ -1,4 +1,4 @@
-[< Prev: CPU123 lab 10: verification with riscv-tests](../LAB_10---Verification/README.md) · [Back to **eduBOS5**](../../../README.md)<!-- nav -->
+[< Prev: CPU123 lab 10: verification with riscv-tests](../LAB_10---Verification/README.md) · [Back to **eduBOS5**](../../../README.md) · [Next: CPU123 lab 12: VProc >](../LAB_12---VProc/README.md)<!-- nav -->
 
 # CPU123 lab 11: the ISS
 

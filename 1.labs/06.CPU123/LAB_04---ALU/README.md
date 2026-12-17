@@ -1,4 +1,4 @@
-[< Prev: CPU123 lab 3: register file and pipeline](../LAB_03---RegBank&Pipeline/README.md) · [Back to **eduBOS5**](../../../README.md)<!-- nav -->
+[< Prev: CPU123 lab 3: register file and pipeline](../LAB_03---RegBank&Pipeline/README.md) · [Back to **eduBOS5**](../../../README.md) · [Next: CPU123 lab 5: jumps and branches >](../LAB_05---JUMP&BRANCH/README.md)<!-- nav -->
 
 # CPU123 lab 4: the ALU
 

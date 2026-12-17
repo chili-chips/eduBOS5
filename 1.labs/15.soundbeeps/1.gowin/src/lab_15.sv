@@ -26,9 +26,13 @@ module lab_15
   import synth_pkg::*;
   import lab_15_pkg::*;
 #(
-    parameter int UNIT_SAMPLES = UNIT,    // a unit of the tune: 163 ms
-    parameter int FIFO_AW      = 5,       // a FIFO of 32 samples, 1.3 ms
-    parameter int TICK_CLKS    = 540_000  // button samples: every 5 ms
+    parameter int      UNIT_SAMPLES = UNIT,           // a unit of the tune: 163 ms
+    parameter int      FIFO_AW      = 5,              // a FIFO of 32 samples, 1.3 ms
+    parameter int      TICK_CLKS    = 540_000,        // button samples: every 5 ms
+    // the CORDIC, and whether it is cordic_rotate (AM, each voice panned):
+    // lab 15's steps fix these in their own tops (LAB_1, LAB_2, LAB_4)
+    parameter cordic_t CORDIC       = CORDIC_ROLLED,  // a sine every 17 clocks
+    parameter bit      ROTATE       = 1'b1
 ) (
     input  logic       clk_27,    // 27 MHz oscillator
     input  logic       btn_s1,    // S1, S2: 1 while pressed
@@ -147,8 +151,8 @@ module lab_15
   );
 
   synth_voices #(
-      .CORDIC (CORDIC_ROLLED),  // a sine every 17 clocks: enough, in a third of the logic
-      .ROTATE (1'b1)            // ... as cordic_rotate: AM, and each voice panned
+      .CORDIC (CORDIC),
+      .ROTATE (ROTATE)
   ) u_synth (
       .clk      (clk),
       .srst_n   (srst_n),

@@ -1,4 +1,4 @@
-[< Prev: 10. SPI master](../10.SPI_master/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
+[< Prev: 10. SPI master](../10.SPI_master/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: 12. SDRAM >](../12.SDRAM/README.md)<!-- nav -->
 
 # I2C master
 

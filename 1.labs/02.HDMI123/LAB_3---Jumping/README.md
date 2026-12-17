@@ -1,4 +1,4 @@
-[< Prev: HDMI lab 2: animation (game step 1)](../LAB_2---Animation/README.md) · [Back to **HDMI123**](../README.md)<!-- nav -->
+[< Prev: HDMI lab 2: animation (game step 1)](../LAB_2---Animation/README.md) · [Back to **HDMI123**](../README.md) · [Next: HDMI lab 4: obstacles (game step 3) >](../LAB_4---Obstacles/README.md)<!-- nav -->
 
 # HDMI lab 3: jumping (game step 2)
 

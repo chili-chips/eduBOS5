@@ -1,4 +1,4 @@
-[< Prev: CPU123 lab 6: LUI, AUIPC and timing analysis](../LAB_06---LUI&AUIPC&TimingAnalysis/README.md) · [Back to **eduBOS5**](../../../README.md)<!-- nav -->
+[< Prev: CPU123 lab 6: LUI, AUIPC and timing analysis](../LAB_06---LUI&AUIPC&TimingAnalysis/README.md) · [Back to **eduBOS5**](../../../README.md) · [Next: CPU123 lab 8: loads and stores, aligned or not >](../LAB_08---LOAD&STOREunaligned/README.md)<!-- nav -->
 
 # CPU123 lab 7: a system on chip, and its memory
 

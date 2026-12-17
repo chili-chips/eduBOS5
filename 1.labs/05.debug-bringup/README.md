@@ -1,4 +1,4 @@
-[< Prev: 4. Wall clock](../04.wall-clock/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
+[< Prev: 4. Wall clock](../04.wall-clock/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: CPU123 lab 1: memory with preloaded patterns >](../06.CPU123/LAB_01---MemoryPreloadedPatterns/README.md)<!-- nav -->
 
 # Debug and bring-up
 

@@ -1,4 +1,4 @@
-[< Prev: CPU123 lab 2: the instruction decoder](../LAB_02---InstructionDecoder/README.md) · [Back to **eduBOS5**](../../../README.md)<!-- nav -->
+[< Prev: CPU123 lab 2: the instruction decoder](../LAB_02---InstructionDecoder/README.md) · [Back to **eduBOS5**](../../../README.md) · [Next: CPU123 lab 4: the ALU >](../LAB_04---ALU/README.md)<!-- nav -->
 
 # CPU123 lab 3: register file and pipeline
 

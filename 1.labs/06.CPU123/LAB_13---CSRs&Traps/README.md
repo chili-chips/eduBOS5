@@ -1,4 +1,4 @@
-[< Prev: CPU123 lab 12: VProc](../LAB_12---VProc/README.md) · [Back to **eduBOS5**](../../../README.md)<!-- nav -->
+[< Prev: CPU123 lab 12: VProc](../LAB_12---VProc/README.md) · [Back to **eduBOS5**](../../../README.md) · [Next: CPU123 lab 14: interrupts >](../LAB_14---Interrupts/README.md)<!-- nav -->
 
 # CPU123 lab 13: CSRs and traps
 

@@ -1,4 +1,4 @@
-[< Prev: 19. Soundblaster](../19.soundblaster/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
+[< Prev: 19. Soundblaster](../19.soundblaster/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: 21. TetriSaraj, the full game >](../21.TetriSaraj-Full/README.md)<!-- nav -->
 
 # Videosprites (planned)
 

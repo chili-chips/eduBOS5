@@ -1,4 +1,4 @@
-[< Prev: GPIO lab 0: tools setup](../LAB_0---IntroToolsSetup/README.md) · [Back to **GPIO**](../README.md)<!-- nav -->
+[< Prev: GPIO lab 0: tools setup](../LAB_0---IntroToolsSetup/README.md) · [Back to **GPIO**](../README.md) · [Next: GPIO lab 2: blinker buster >](../LAB_2---BlinkerBuster/README.md)<!-- nav -->
 
 # GPIO lab 1: my first crude Verilog blinker
 

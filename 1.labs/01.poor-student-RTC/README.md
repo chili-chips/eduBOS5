@@ -1,4 +1,4 @@
-[< Prev: GPIO lab 2: blinker buster](../00.GPIO-LED-PushButton/LAB_2---BlinkerBuster/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
+[< Prev: GPIO lab 2: blinker buster](../00.GPIO-LED-PushButton/LAB_2---BlinkerBuster/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: 2. HDMI123: video labs >](../02.HDMI123/README.md)<!-- nav -->
 
 # Poor student's RTC
 

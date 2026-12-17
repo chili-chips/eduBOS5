@@ -7,9 +7,10 @@
 The order: the lab folders by number (00, 01, ...), each folder's README.md
 first, then its parts (LAB_0, LAB_1, ... or LAB_01, ...) by number. A folder
 or part without a README.md is skipped. The first line of a page gets
-"[< Prev: ...]" in front of its "Back to" link; the end of the page gets
-"[Next: ... >]" before the End-of-Document line. Both carry a <!-- nav -->
-mark, so a new run replaces them. Old hand-written "Next:" lines go.
+"[< Prev: ...]" in front of its "Back to" link and "[Next: ... >]" after it;
+the end of the page gets "[Next: ... >]" again, before the End-of-Document
+line. Both carry a <!-- nav --> mark, so a new run replaces them. Old
+hand-written "Next:" lines go.
 
 usage: python3 1.labs/lab-nav.py           # rewrite the pages
        python3 1.labs/lab-nav.py --check   # exit 1 if a page is out of date
@@ -74,12 +75,15 @@ def description(line):
 
 def render(text, prev, nxt, nxt_dir):
     lines = text.split("\n")
-    # the first line: drop an old Prev, add the new one before "Back to"
+    # the first line: drop an old Prev and Next, then Prev before "Back to"
+    # and Next after it
     first = lines[0]
     if first.endswith(MARK):
         first = first[: -len(MARK)]
-        first = first.split(" · ", 1)[1] if " · " in first else first
-    lines[0] = f"{prev} · {first}{MARK}" if prev else first
+        first = " · ".join(p for p in first.split(" · ")
+                           if not p.startswith(("[< Prev", "[Next")))
+    top = [p for p in (prev, first, nxt) if p]
+    lines[0] = " · ".join(top) + MARK if (prev or nxt) else first
     # the end: drop old Next lines (ours and hand-written) and a "## Next"
     # section; keep the description of one that points to the same lab; a
     # "## Next" that points elsewhere (a later lab) becomes "## Later"

@@ -1,4 +1,4 @@
-[< Prev: 2. HDMI123: video labs](../README.md) · [Back to **HDMI123**](../README.md)<!-- nav -->
+[< Prev: 2. HDMI123: video labs](../README.md) · [Back to **HDMI123**](../README.md) · [Next: HDMI lab 1: video modes >](../LAB_1---VideoModes/README.md)<!-- nav -->
 
 # HDMI lab 0: test pattern
 

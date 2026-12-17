@@ -1,4 +1,4 @@
-[< Prev: 3. Fake frame buffer](../03.fake-frame-buffer/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
+[< Prev: 3. Fake frame buffer](../03.fake-frame-buffer/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: 5. Debug and bring-up >](../05.debug-bringup/README.md)<!-- nav -->
 
 # Wall clock
 

@@ -1,4 +1,4 @@
-[< Prev: CPU123 lab 1: memory with preloaded patterns](../LAB_01---MemoryPreloadedPatterns/README.md) · [Back to **eduBOS5**](../../../README.md)<!-- nav -->
+[< Prev: CPU123 lab 1: memory with preloaded patterns](../LAB_01---MemoryPreloadedPatterns/README.md) · [Back to **eduBOS5**](../../../README.md) · [Next: CPU123 lab 3: register file and pipeline >](../LAB_03---RegBank&Pipeline/README.md)<!-- nav -->
 
 # CPU123 lab 2: the instruction decoder
 

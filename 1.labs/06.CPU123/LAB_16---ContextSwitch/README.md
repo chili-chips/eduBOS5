@@ -1,4 +1,4 @@
-[< Prev: CPU123 lab 15: the timer](../LAB_15---Timer/README.md) · [Back to **eduBOS5**](../../../README.md)<!-- nav -->
+[< Prev: CPU123 lab 15: the timer](../LAB_15---Timer/README.md) · [Back to **eduBOS5**](../../../README.md) · [Next: 7. UART >](../../07.UART/README.md)<!-- nav -->
 
 # CPU123 lab 16: a context switch
 

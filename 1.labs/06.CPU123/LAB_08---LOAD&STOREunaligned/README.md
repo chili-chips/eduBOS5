@@ -1,4 +1,4 @@
-[< Prev: CPU123 lab 7: a system on chip, and its memory](../LAB_07---SOC&Memory/README.md) · [Back to **eduBOS5**](../../../README.md)<!-- nav -->
+[< Prev: CPU123 lab 7: a system on chip, and its memory](../LAB_07---SOC&Memory/README.md) · [Back to **eduBOS5**](../../../README.md) · [Next: CPU123 lab 9: a smaller core, and C on it >](../LAB_09---SizeOptimization&Compiling/README.md)<!-- nav -->
 
 # CPU123 lab 8: loads and stores, aligned or not
 
