@@ -51,19 +51,19 @@ package opl3_pkg;
     // give us a 49.7148KHz sample clock. We don't have to worry about clock
     // domain crossings.
     // eduBOS5 lab 19 (2026 Chili.CHIPS): the Tang Nano 20K's PLL makes
-    // 105 MHz from 27 MHz. 105 MHz / 2112 = 49 715.909 Hz, the chip's
+    // 35 MHz from 27 MHz. 35 MHz / 704 = 49 715.909 Hz, the chip's
     // 14.31818 MHz / 288 exactly. Was: 12.727e6
-    localparam CLK_FREQ = 105e6;
+    localparam CLK_FREQ = 35e6;
     localparam DAC_OUTPUT_WIDTH = 24;
     localparam INSTANTIATE_TIMERS = 0; // set to 1 to use timers, 0 to save area
     localparam NUM_LEDS = 4; // connected to kon bank 0 starting at 0
     localparam INSTANTIATE_SAMPLE_SYNC_TO_DAC_CLK = 0;
 
     localparam DESIRED_SAMPLE_FREQ = 49.7159e3;
-    // eduBOS5 lab 19: set by hand. $ceil gives 2113, as 49.7159e3 is
-    // rounded down; 2112 = 64 x 33 is also the I2S frame. Was:
+    // eduBOS5 lab 19: set by hand. $ceil gives 705, as 49.7159e3 is
+    // rounded down; 704 = 64 x 11 is also the I2S frame. Was:
     // int'($ceil(CLK_FREQ/DESIRED_SAMPLE_FREQ))
-    localparam CLK_DIV_COUNT = 2112;
+    localparam CLK_DIV_COUNT = 704;
     localparam ACTUAL_SAMPLE_FREQ = CLK_FREQ/CLK_DIV_COUNT;
 
     localparam NUM_REG_PER_BANK = 'hF6;

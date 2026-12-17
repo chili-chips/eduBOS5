@@ -161,3 +161,26 @@ path = "0.doc/artwork/mido.logo.png"
 precedence = "override"
 SPDX-FileCopyrightText = "2020 Ole Martin Bjorndalen"
 SPDX-License-Identifier = "CC-BY-4.0"
+
+# opl3_fpga (Greg Taylor), lab 19: its RTL as upstream, commit 93f8bcb
+# (2026-12-15), LGPL-3.0-or-later. opl3_pkg.sv carries our clock change,
+# marked in the file
+[[annotations]]
+path = ["1.labs/19.soundblaster/opl3_fpga/**"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2014-2026 Greg Taylor <gtaylor@sonic.net>", "2008 Robson Cozendey", "2012 Steffen Ohrendorf", "2010-2013 carbon14 and opl3"]
+SPDX-License-Identifier = "LGPL-3.0-or-later"
+
+[[annotations]]
+path = "1.labs/19.soundblaster/opl3_fpga/top_level/pkg/opl3_pkg.sv"
+precedence = "override"
+SPDX-FileCopyrightText = ["2014-2026 Greg Taylor <gtaylor@sonic.net>", "2008 Robson Cozendey", "2012 Steffen Ohrendorf", "2010-2013 carbon14 and opl3", "2026 Chili.CHIPS"]
+SPDX-License-Identifier = "LGPL-3.0-or-later"
+
+# Nuked-OPL3 (Nuke.YKT), lab 19's golden model in the bench only: opl3.c
+# and opl3.h as upstream, commit 267ec68 (2026-12-12), LGPL-2.1-or-later
+[[annotations]]
+path = ["1.labs/19.soundblaster/0.common/nuked-opl3/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "2013-2020 Nuke.YKT"
+SPDX-License-Identifier = "LGPL-2.1-or-later"

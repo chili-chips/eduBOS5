@@ -45,3 +45,8 @@ Makefile* text eol=lf
 # would make them text)
 *.fst     binary
 *.mid     binary
+
+# lab 19's third-party code, as upstream (git stores it with LF):
+# opl3_fpga (LGPL-3.0) and Nuked-OPL3 (LGPL-2.1)
+1.labs/19.soundblaster/opl3_fpga/**           linguist-vendored
+1.labs/19.soundblaster/0.common/nuked-opl3/** linguist-vendored
