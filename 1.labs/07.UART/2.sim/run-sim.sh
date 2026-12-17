@@ -63,6 +63,8 @@ cd "$OUT"
 # PINCONNECTEMPTY; any other finding fails
 echo "== lint: lab_7, UART_BAUD=$UART_BAUD"
 printf '`verilator_config\nlint_off -file "%s"\n' "$MODELS" > models.vlt
+# -GUART_BAUD sets the rate, so the package's default goes unused
+printf 'lint_off -rule UNUSEDPARAM -file "*/lab_7_pkg.sv" -match "*UART_BAUD_DEFAULT*"\n' >> models.vlt
 "$VERILATOR" --lint-only -Wall --timing --top-module lab_7 -GUART_BAUD="$UART_BAUD" models.vlt \
   "$MODELS" "${RTL[@]}" \
   > lint.log 2>&1 || true
@@ -131,11 +133,11 @@ if [ "$BUGS" = 1 ]; then
   w=0
   t=0
   "$first" 1 sim.bug1.log || true
-  if grep -q '^PASS' sim.bug1.log; then
+  if ! grep -q 'ERROR.*stream: clocks' sim.bug1.log; then
     echo "-- STREAM_BUG=1 NOT caught"
     rc=1
   else
-    echo "-- STREAM_BUG=1 caught: $(grep -m1 'ERROR' sim.bug1.log)"
+    echo "-- STREAM_BUG=1 caught: $(grep -m1 'ERROR.*stream: clocks' sim.bug1.log)"
   fi
 fi
 

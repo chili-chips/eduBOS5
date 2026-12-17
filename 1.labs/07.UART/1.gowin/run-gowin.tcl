@@ -6,19 +6,71 @@
 # Build lab 7, UART, with Gowin EDA in batch mode (gw_sh; SUG100:
 # Tcl commands). Run it in this folder:
 #
-#   gw_sh run-gowin.tcl
+#   gw_sh run-gowin.tcl              115200 baud, lab_7_pkg's default
+#   gw_sh run-gowin.tcl 2000000      the bonus: UART_BAUD = 2 Mbaud
 #
 # It builds lab_7.gprj for the Tang Nano 20K (GW2AR-LV18QN88C8/I7) and
 # fails when a clock misses its timing. Output: impl/pnr/lab_7.fs (load it
 # with the Gowin Programmer or openFPGALoader); reports:
 # impl/pnr/lab_7.rpt.txt (resources), lab_7_tr_content.html (timing). The
 # IDE does the same: open lab_7.gprj, Run All.
+#
+# Another rate: Gowin EDA has no option to set a parameter of the top. So,
+# as Elreg-Phase2's build does for its UART_BAUD, the script makes the
+# project impl/lab_7_<rate>/lab_7_<rate>.gprj with the files of lab_7.gprj,
+# but lab_7_pkg.sv a copy with UART_BAUD_DEFAULT = <rate>. Output:
+# impl/lab_7_<rate>/impl/pnr/lab_7_<rate>.fs, .rpt.txt, _tr_content.html.
 #==========================================================================
 
-open_project lab_7.gprj
+set baud [expr {[llength $argv] > 0 ? [lindex $argv 0] : 115200}]
+set src  [file normalize src]
+
+if {![string is integer -strict $baud] || $baud <= 0} {
+   puts "usage: gw_sh run-gowin.tcl \[UART_BAUD\]"
+   exit 2
+}
+# as lab_7.sv checks: 115200, or a whole number (>= 8) of 108 MHz clocks a bit
+if {$baud != 115200 && (108000000 % $baud != 0 || 108000000 / $baud < 8)} {
+   puts "UART_BAUD=$baud is not a whole number of 108 MHz clocks a bit: 1000000, 1500000, 2000000, 3000000 or 115200"
+   exit 2
+}
+
+if {$baud == 115200} {
+   open_project lab_7.gprj
+   set base lab_7
+   set pnr  [file join impl pnr]
+} else {
+   set base lab_7_$baud
+   set dir  [file normalize [file join impl $base]]
+   set pnr  [file join $dir impl pnr]
+   file mkdir $dir
+   set fh [open [file join $src lab_7_pkg.sv] r]
+   set t  [read $fh]
+   close $fh
+   if {[regsub {(localparam\s+int\s+UART_BAUD_DEFAULT\s*=\s*)[0-9_]+} $t "\\1$baud" t] != 1} {
+      puts "run-gowin.tcl: no UART_BAUD_DEFAULT in [file join $src lab_7_pkg.sv]"
+      exit 2
+   }
+   set fh [open [file join $dir lab_7_pkg.sv] w]
+   puts -nonewline $fh $t
+   close $fh
+   # the files of lab_7.gprj, in its order (create_project moves into $dir)
+   set fh [open lab_7.gprj r]
+   set g  [read $fh]
+   close $fh
+   set files {}
+   foreach {all f} [regexp -all -inline {<File path="([^"]*)"} $g] {
+      set f [file normalize $f]
+      if {$f eq [file join $src lab_7_pkg.sv]} { set f [file join $dir lab_7_pkg.sv] }
+      lappend files $f
+   }
+   create_project -name $base -dir $dir -pn GW2AR-LV18QN88C8/I7 -device_version C -force
+   foreach f $files { add_file $f }
+   puts "UART_BAUD=$baud: [file join $dir lab_7_pkg.sv] instead of lab_7_pkg.sv"
+}
 
 set_option -top_module            lab_7
-set_option -output_base_name      lab_7
+set_option -output_base_name      $base
 set_option -verilog_std           sysv2017
 set_option -print_all_synthesis_warning 1
 set_option -timing_driven         1
@@ -32,7 +84,7 @@ run all
 # Setup or Hold: clock, type, TNS, failing endpoints. Every row must have
 # 0, and the system clock (clk_108: fpga_pll's u_pll*/CLKOUT, timing.sdc)
 # must be among them
-set rpt [file join impl pnr lab_7_tr_content.html]
+set rpt [file join $pnr ${base}_tr_content.html]
 if {![file exists $rpt]} {
    puts "TIMING CHECK FAILED: no timing report $rpt"
    exit 3
@@ -86,4 +138,4 @@ if {$f >= 0} {
       }
    }
 }
-puts "run-gowin.tcl: lab_7 built, timing met"
+puts "run-gowin.tcl: $base built, timing met"

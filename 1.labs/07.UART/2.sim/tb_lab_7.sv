@@ -323,6 +323,7 @@ module tb_lab_7
     logic [31:0] seq;
     logic [7:0] sum;
     logic [7:0] k_want;
+    realtime quiet;
     g0 = n_got;
     b  = (burst == 8'd0) ? 256 : int'(burst);
     #(3 * BIT_T);
@@ -335,7 +336,8 @@ module tb_lab_7
       t++;
     end
     send_byte(CMD_STOP, 0.0);
-    #((8 * int'(gap) + 20) * 10 * BIT_T);  // the last packet, and quiet after it
+    quiet = real'(8 * int'(gap) + 20) * 10.0 * BIT_T;  // the last packet, and quiet after it
+    #(quiet);
     n = n_got - g0;
     check($sformatf("stream B=%0d G=%0d: packets", burst, gap), int'(n >= 8 * n_pkt), 1);
     check("stream: whole packets only", n % 8, 0);
@@ -409,7 +411,9 @@ module tb_lab_7
     send_line("fast by 4 %\r\n", 4.0, 1'b1);
     wait_echo("baud error +-4 %");
     for (int i = 0; i < 48; i++) begin
-      send_ok(8'(rand_range(0, 255)), real'(rand_range(-400, 400)) / 100.0,
+      int b;
+      b = rand_range(0, 253);  // any byte but 0x02, 0x03: the stream's commands
+      send_ok(8'((b < 2) ? b : b + 2), real'(rand_range(-400, 400)) / 100.0,
               (i % 3 == 0) ? 0 : rand_range(1, 5000));
     end
     wait_echo("random bytes, random error");

@@ -123,31 +123,39 @@ module tb_lab_19_3
   int         n_writes = 0;
   int         n_clipped = 0;
   bit         ended = 1'b0;
+  bit         was_reset = 1'b0;  // srst_n seen low: the flops hold real values
 
   always @(posedge dut.clk) begin : _taps
-    // a bus cycle starts: wr_n and cs_n fall
-    if ((dut.wr_n === 1'b0) && (dut.cs_n === 1'b0) && (wr_q === 1'b1)) begin
-      if (dut.address[0] == 1'b0) begin
-        sel = {dut.address[1], dut.din};
+    // before a reset the flops hold power-up noise: listen only after one
+    if (dut.srst_n !== 1'b1) begin
+      was_reset = 1'b1;
+      wr_q      = 1'b1;
+    end
+    else if (was_reset) begin
+      // a bus cycle starts: wr_n and cs_n fall
+      if ((dut.wr_n === 1'b0) && (dut.cs_n === 1'b0) && (wr_q === 1'b1)) begin
+        if (dut.address[0] == 1'b0) begin
+          sel = {dut.address[1], dut.din};
+        end
+        else begin
+          ref_write(int'(sel), int'(dut.din));
+          n_writes++;
+        end
       end
-      else begin
-        ref_write(int'(sel), int'(dut.din));
-        n_writes++;
+      wr_q = dut.wr_n | dut.cs_n;
+
+      if ((dut.u_player.mark === 1'b1) && (dut.u_player.section != 16'hffff)) begin
+        ref_mark(int'(dut.u_player.section));
       end
-    end
-    wr_q = dut.wr_n | dut.cs_n;
+      if (dut.u_player.done === 1'b1) begin
+        ended = 1'b1;
+      end
 
-    if ((dut.u_player.mark === 1'b1) && (dut.u_player.section != 16'hffff)) begin
-      ref_mark(int'(dut.u_player.section));
-    end
-    if (dut.u_player.done === 1'b1) begin
-      ended = 1'b1;
-    end
-
-    if ((dut.opl_valid === 1'b1) && !ended) begin
-      ref_sample(int'(dut.left), int'(dut.right));
-      made.push_back(int'(dut.mono));
-      n_clipped += int'(dut.clip);
+      if ((dut.opl_valid === 1'b1) && !ended) begin
+        ref_sample(int'(dut.left), int'(dut.right));
+        made.push_back(int'(dut.mono));
+        n_clipped += int'(dut.clip);
+      end
     end
   end : _taps
 

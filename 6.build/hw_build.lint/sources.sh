@@ -236,14 +236,14 @@ uart_lab() { echo "$1/../1.labs/07.UART"; }
 uart_lab_own_rtl() {
   local s
   s=$(uart_lab "$1")/1.gowin/src
-  echo "$s/lab_7_pkg.sv $s/uart_rx.sv $s/uart_fifo.sv $s/uart_tx.sv $s/lab_7.sv"
+  echo "$s/lab_7_pkg.sv $s/uart_rx.sv $s/uart_fifo.sv $s/uart_tx.sv $s/uart_stream.sv $s/lab_7.sv"
 }
 uart_lab_rtl() {
   local s
   s=$(uart_lab "$1")/1.gowin/src
   echo "$s/lab_7_pkg.sv $1/1.lib/0.vendor/GOWIN/fpga_pll.sv $1/1.lib/debounce.sv" \
        "$(gpio_lab "$1")/1.gowin/src/button_press.sv" \
-       "$s/uart_rx.sv $s/uart_fifo.sv $s/uart_tx.sv $s/lab_7.sv"
+       "$s/uart_rx.sv $s/uart_fifo.sv $s/uart_tx.sv $s/uart_stream.sv $s/lab_7.sv"
 }
 # lab 10, SPI master: eduSOC's spi_master and lab 7's UART transmitter, with
 # no CPU; the PLL and the debouncer from 1.lib, GPIO lab 3's buttons
