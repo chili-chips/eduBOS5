@@ -5,16 +5,18 @@
 //==========================================================================
 // Description:
 //   Lab 15, soundbeeps, on the Tang Nano 20K: a first synthesizer. Four
-//   voices, each an oscillator, a waveform and an ADSR envelope, mixed and
-//   sent over lab 14's I2S master to the MAX98357A amplifier. A tune player
+//   voices, each an oscillator, a waveform, an ADSR envelope and a pan,
+//   mixed in stereo and sent over lab 14's I2S master to the MAX98357A
+//   amplifier (it plays the left channel). A tune player
 //   stands in for the CPU: it says which note, how loud, and for how long.
 //
 //     27 MHz -> fpga_pll -> clk (108 MHz), srst_n
 //     S1, S2 -> button_press -> wave, organ
 //     tune_player -> synth_voices -> FIFO -> i2s_master -> MAX98357A
 //
-//   - S1: the next waveform: sine (table) at power-up, sine (CORDIC),
-//     square, saw, triangle, pulse, then the table's sine again
+//   - S1: the next waveform: sine (table) at power-up, sine (CORDIC:
+//     cordic_rotate, the envelope in its start vector, AM with no
+//     multiplier), square, saw, triangle, pulse, then the table's sine again
 //   - S2: the envelope: a pluck or an organ
 //   - LED0..LED2: the waveform, LED3: organ, LED4: a voice sounds, LED5:
 //     the FIFO ran empty once (a click); a lit LED is a 1
@@ -127,7 +129,8 @@ module lab_15
   logic                     tick;
   logic                     idle;
   logic                     done;
-  logic signed [      15:0] sample;
+  logic signed [      15:0] sample;  // left
+  logic signed [      15:0] sample_r;  // right
 
   tune_player #(
       .UNIT_SAMPLES (UNIT_SAMPLES)
@@ -143,22 +146,26 @@ module lab_15
       .cfg         (cfg)
   );
 
-  synth_voices u_synth (
-      .clk     (clk),
-      .srst_n  (srst_n),
-      .play    (play),
-      .stop    (1'b0),
-      .voice   (voice),
-      .cfg     (cfg),
-      .busy    (busy),
-      .f_start (  /*LINT:OK*/),  // no filter: lab 16's
-      .f_x     (  /*LINT:OK*/),
-      .f_done  (1'b1),
-      .f_y     ('0),
-      .tick    (tick),
-      .idle    (idle),
-      .done    (done),
-      .sample  (sample)
+  synth_voices #(
+      .CORDIC (CORDIC_ROLLED),  // a sine every 17 clocks: enough, in a third of the logic
+      .ROTATE (1'b1)            // ... as cordic_rotate: AM, and each voice panned
+  ) u_synth (
+      .clk      (clk),
+      .srst_n   (srst_n),
+      .play     (play),
+      .stop     (1'b0),
+      .voice    (voice),
+      .cfg      (cfg),
+      .busy     (busy),
+      .f_start  (  /*LINT:OK*/),  // no filter: lab 16's
+      .f_x      (  /*LINT:OK*/),
+      .f_done   (1'b1),
+      .f_y      ('0),
+      .tick     (tick),
+      .idle     (idle),
+      .done     (done),
+      .sample   (sample),
+      .sample_r (sample_r)
   );
 
   //--------------------------------------
@@ -194,8 +201,8 @@ module lab_15
       .clk      (clk),
       .srst_n   (srst_n),
       .wr       (done),
-      .wr_data  ({sample, sample}),
-      .full     (  /*LINT:OK*/),     // the feed watches the level
+      .wr_data  ({sample, sample_r}),  // left, right
+      .full     (  /*LINT:OK*/),       // the feed watches the level
       .level    (level),
       .underrun (underrun),
       .bclk     (i2s_bclk),

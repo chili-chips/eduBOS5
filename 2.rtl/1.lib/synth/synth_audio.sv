@@ -45,6 +45,7 @@ module synth_audio
 
   // the registers, as a voice's note
   always_comb begin : _cfg
+    cfg.pan               = '0;  // unused: the pan (ROTATE) is lab 15's
     cfg.step              = from_csr.synth.step.step.value;
     cfg.wave              = wave_t'(from_csr.synth.shape.wave.value);
     cfg.width             = from_csr.synth.shape.width.value;
@@ -65,27 +66,28 @@ module synth_audio
   assign play = from_csr.synth.play_trigger.write.value & ~from_csr.synth.play.stop.value;
   assign stop = from_csr.synth.play_trigger.write.value & from_csr.synth.play.stop.value;
 
-  // eduSOC keeps the table's sine: CORDIC's 2600 LUTs and ALUs cost the
-  // SoC its 108 MHz, for the same sound (lab 15)
+  // eduSOC keeps the table's sine: the pipelined CORDIC (2600 LUTs and ALUs)
+  // cost the SoC its 108 MHz, for the same sound (lab 15)
   synth_voices #(
-      .CORDIC      (1'b0),
+      .CORDIC      (CORDIC_NONE),
       .SUBTRACTIVE (1'b1)
   ) u_voices (
-      .clk     (clk),
-      .srst_n  (arst_n),
-      .play    (play),
-      .stop    (stop),
-      .voice   (from_csr.synth.play.voice.value),
-      .cfg     (cfg),
-      .busy    (busy),
-      .f_start (f_start),
-      .f_x     (f_x),
-      .f_done  (f_done),
-      .f_y     (f_y),
-      .tick    (tick),
-      .idle    (  /*LINT:OK*/),                    // a frame is far longer than a sample's work
-      .done    (  /*LINT:OK*/),                    // the sample waits for the next frame
-      .sample  (sample)
+      .clk      (clk),
+      .srst_n   (arst_n),
+      .play     (play),
+      .stop     (stop),
+      .voice    (from_csr.synth.play.voice.value),
+      .cfg      (cfg),
+      .busy     (busy),
+      .f_start  (f_start),
+      .f_x      (f_x),
+      .f_done   (f_done),
+      .f_y      (f_y),
+      .tick     (tick),
+      .idle     (  /*LINT:OK*/),                    // a frame is far longer than a sample's work
+      .done     (  /*LINT:OK*/),                    // the sample waits for the next frame
+      .sample   (sample),
+      .sample_r (  /*LINT:OK*/)                     // mono: the same as sample
   );
 
   synth_filter u_filter (

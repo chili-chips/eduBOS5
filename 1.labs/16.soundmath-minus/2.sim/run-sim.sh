@@ -46,7 +46,8 @@ SRC=$LAB/1.gowin/src
 SYN=$REPO/2.rtl/1.lib/synth
 I2S=$REPO/1.labs/14.I2S_master
 FILT=("$SYN/synth_pkg.sv" "$SYN/synth_filter.sv")
-RTL=("$SYN/synth_pkg.sv" "$SYN/sine_rom.sv" "$SYN/cordic_sine.sv" "$SYN/synth_filter.sv"
+RTL=("$SYN/synth_pkg.sv" "$SYN/sine_rom.sv" "$SYN/cordic_sine.sv" "$SYN/cordic_sine_rolled.sv"
+     "$SYN/cordic_sine_serial.sv" "$SYN/cordic_rotate.sv" "$SYN/synth_filter.sv"
      "$SYN/synth_voices.sv" "$I2S/1.gowin/src/lab_14_pkg.sv"
      "$I2S/1.gowin/src/i2s_master.sv" "$SRC/lab_16_pkg.sv"
      "$REPO/2.rtl/1.lib/0.vendor/GOWIN/fpga_pll.sv" "$REPO/2.rtl/1.lib/debounce.sv"

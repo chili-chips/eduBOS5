@@ -79,6 +79,7 @@ module tune_player
             cfg.wave       <= wave;
             cfg.width      <= PULSE_WIDTH;
             cfg.level      <= (t.voice == 2'd0) ? MELODY_LEVEL : CHORD_LEVEL;
+            cfg.pan        <= voice_pan(t.voice);
             // the key up a quarter unit early: a breath between notes
             cfg.env.length <= 24'(t.hold) * 24'(UNIT_SAMPLES) - 24'(UNIT_SAMPLES / 4);
           end

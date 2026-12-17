@@ -19,7 +19,10 @@
 //   right half of the circle, where sin(180 - a) = sin(a).
 //
 //   Pipelined, a step a stage: a new phase every clock, its sine
-//   CORDIC_LAT (18) clocks later.
+//   CORDIC_LAT (18) clocks later. All 16 steps are built side by side;
+//   cordic_sine_rolled builds one and uses it 16 times: the same sines,
+//   one every 17 clocks, for a ninth of the registers and under half the
+//   logic.
 //==========================================================================
 
 module cordic_sine
@@ -30,31 +33,15 @@ module cordic_sine
     output logic signed [15:0] sine    // Q15
 );
 
-  localparam logic signed [ANGLE_W-1:0] QUARTER = ANGLE_W'(2 ** 18);  // 90 degrees
-  localparam logic signed [ANGLE_W-1:0] HALF    = ANGLE_W'(2 ** 19);  // 180 degrees
-
-  logic signed [CORDIC_W-1:0] x[CORDIC_N];
+  logic signed [CORDIC_W-1:0] x[  CORDIC_N];
   logic signed [CORDIC_W-1:0] y[CORDIC_N+1];
-  logic signed [ANGLE_W-1:0] z[CORDIC_N];  // the angle still to turn
-  logic signed [ANGLE_W-1:0] a;  // the phase as an angle: -180 to +180 degrees
-  logic signed [CORDIC_W-4:0] y_round;  // y / 8, rounded
-
-  assign a       = ANGLE_W'($signed(phase));
-  assign y_round = (CORDIC_W - 3)'((y[CORDIC_N] + CORDIC_W'(4)) >>> 3);
+  logic signed [ ANGLE_W-1:0] z[  CORDIC_N];  // the angle still to turn
 
   always_ff @(posedge clk) begin : _pipe
-    // stage 0: fold the angle into -90 to +90 degrees
+    // stage 0: the angle folded into -90 to +90 degrees (synth_pkg)
     x[0] <= CORDIC_W'(CORDIC_X0);
     y[0] <= '0;
-    if (a >= QUARTER) begin
-      z[0] <= HALF - a;
-    end
-    else if (a < -QUARTER) begin
-      z[0] <= -HALF - a;
-    end
-    else begin
-      z[0] <= a;
-    end
+    z[0] <= cordic_fold(phase);
 
     // stages 1 to CORDIC_N: turn by atan(2**-i), towards z = 0
     for (int i = 0; i < CORDIC_N; i++) begin
@@ -76,15 +63,7 @@ module cordic_sine
     end
 
     // the last stage: back to Q15, kept within +-32767
-    if (y_round > 32767) begin
-      sine <= 16'sd32767;
-    end
-    else if (y_round < -32767) begin
-      sine <= -16'sd32767;
-    end
-    else begin
-      sine <= 16'(y_round);
-    end
+    sine <= cordic_out(y[CORDIC_N]);
   end : _pipe
 
 endmodule : cordic_sine

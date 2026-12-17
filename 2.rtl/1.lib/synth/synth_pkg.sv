@@ -49,6 +49,7 @@ package synth_pkg;
 
   // what the controller writes for a voice: a note and its sound
   typedef struct packed {
+    logic [7:0]  pan;    // [141:134] lab 15, ROTATE: pan x 90 / 256 degrees, 0 left, 128 the middle
     logic [31:0] step;   // [133:102] the pitch: the phase's step a sample
     wave_t       wave;   // [101:99]
     logic [7:0]  width;  // [98:91] the pulse: high while phase[31:24] < width
@@ -357,6 +358,53 @@ package synth_pkg;
   localparam int CORDIC_X0  = 159183;        // 0.6072529 x 32767 x 8
   localparam int CORDIC_LAT = CORDIC_N + 2;  // clocks from a phase to its sine
   localparam int CORDIC_W   = 20;            // x and y: at most 32767 x 8, a sign, a bit of room
+
+  // the same steps, built three ways (lab 15): all 16 side by side, one
+  // used 16 times, or one a bit wide used 16 x 21 times
+  typedef enum logic [1:0] {
+    CORDIC_NONE      = 2'd0,  // none: WAVE_CORDIC plays the table's sine
+    CORDIC_ROLLED    = 2'd1,  // one stage: a sine every 17 clocks (cordic_sine_rolled)
+    CORDIC_PIPELINED = 2'd2,  // 16 stages: a sine every clock (cordic_sine)
+    CORDIC_SERIAL    = 2'd3   // a bit a clock: a sine every 379 clocks (cordic_sine_serial)
+  } cordic_t;
+
+  // the first step: the phase (a turn is 2**20) as an angle, folded into
+  // -90 to +90 degrees, where the steps reach: sin(180 - a) = sin(a)
+  function automatic logic signed [ANGLE_W-1:0] cordic_fold(input logic [19:0] phase);
+    logic signed [ANGLE_W-1:0] a;
+    logic signed [ANGLE_W-1:0] z;
+    a = ANGLE_W'($signed(phase));  // -180 to +180 degrees
+    if (a >= ANGLE_W'(2 ** 18)) begin  // 90 degrees
+      z = ANGLE_W'(2 ** 19) - a;  // 180 - a
+    end
+    else if (a < -ANGLE_W'(2 ** 18)) begin
+      z = -ANGLE_W'(2 ** 19) - a;  // -180 - a
+    end
+    else begin
+      z = a;
+    end
+    return z;
+  endfunction
+
+  // y / 8, rounded, back to 16 bits: 32767.5 rounds to 32768, one too many
+  function automatic logic signed [15:0] cordic_clip(input logic signed [CORDIC_W-4:0] r);
+    logic signed [15:0] s;
+    if (r > 32767) begin
+      s = 16'sd32767;
+    end
+    else if (r < -32767) begin
+      s = -16'sd32767;
+    end
+    else begin
+      s = 16'(r);
+    end
+    return s;
+  endfunction
+
+  // the last step: y back to Q15 (y / 8, rounded), kept within +-32767
+  function automatic logic signed [15:0] cordic_out(input logic signed [CORDIC_W-1:0] y);
+    return cordic_clip((CORDIC_W - 3)'((y + CORDIC_W'(4)) >>> 3));
+  endfunction
 
 endpackage : synth_pkg
 

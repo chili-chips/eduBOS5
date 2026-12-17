@@ -23,6 +23,9 @@
 //   - the FIFO: at slot 1 the frame takes the next sample. An empty FIFO
 //     sends a silent frame (zeros) and pulses underrun: you would hear a
 //     click
+//   - the start: BCLK and the frames wait for the first sample. Until the
+//     FIFO holds one, the pins stay low; then the first frame carries it.
+//     Only a FIFO that runs empty later is an underrun
 //
 //   The three pins come straight from flops, so they leave the chip
 //   together, in the I/O blocks.
@@ -99,17 +102,23 @@ module i2s_master
   logic [HW-1:0] cnt_next;
   logic          fall;
 
-  assign fall     = (cnt == HW'(PERIOD - 1));
+  logic          run;  // the first sample came: BCLK runs, for good
+
+  assign fall     = run & (cnt == HW'(PERIOD - 1));
   assign cnt_next = fall ? '0 : cnt + 1'b1;
 
   always_ff @(negedge srst_n or posedge clk) begin : _bclk
     if (srst_n == 1'b0) begin
+      run  <= 1'b0;
       cnt  <= '0;
       bclk <= 1'b0;
     end
     else begin
-      cnt  <= cnt_next;
-      bclk <= (cnt_next >= HW'(BCLK_HALF));
+      run <= run | (level != '0);
+      if (run == 1'b1) begin
+        cnt  <= cnt_next;
+        bclk <= (cnt_next >= HW'(BCLK_HALF));
+      end
     end
   end : _bclk
 

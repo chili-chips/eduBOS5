@@ -26,33 +26,50 @@
 //      filter's output (f_y)
 //
 //   One voice at a time: a sample has thousands of clocks (4480 at
-//   24 107 Hz), a voice takes 24, so one oscillator, one CORDIC, two
-//   multipliers and one envelope serve them all; each voice keeps only its
-//   numbers (cfg_r[v], vs[v]). The steps of a voice, a clock each but the
-//   wait:
+//   24 107 Hz), a voice takes 24 (386 with the serial CORDIC, 54 with
+//   ROTATE), so one
+//   oscillator, one CORDIC, two multipliers and one envelope serve them
+//   all; each voice keeps only its numbers (cfg_r[v], vs[v]). The steps
+//   of a voice, a clock each but the wait:
 //
 //     S_LOAD  its note and state into the working registers (c, cur),
 //             its phase 0 for a new note or a hard sync; its orders
 //     S_PREP  the phase to the waveforms, the phase one step on; the
 //             envelope's first step (env_prep)
 //     S_PICK  the envelope's second step (env_pick); the voice's state back
-//     S_WAIT  CORDIC_LAT clocks: the sines come out of their pipelines
-//     S_VCA   the waveform x the envelope (a multiplier)
+//     S_SINE  (ROTATE) the CORDIC starts: the vector (envelope, 0) turned
+//             to the phase
+//     S_WAIT  the sines are made (CORDIC, the table): until the rolled,
+//             serial or rotating CORDIC is done, or CORDIC_LAT clocks
+//     S_VCA   the waveform x the envelope (a multiplier; ROTATE: the CORDIC
+//             sine has it already)
 //     S_LEVEL x the voice's level (a multiplier)
+//     S_PAN   (ROTATE) the CORDIC again: the vector (the voice, 0) turned
+//             to its pan
+//     S_PANW  until it is done: left = x, right = y
 //     S_MIX   added to the sum; the next voice, or S_OUT: the sum clipped
 //             to +-32767 (saturated, not wrapped)
 //     S_FILT  (SUBTRACTIVE) the filter's sample, about 17 clocks
+//
+//   ROTATE = 1 (lab 15): one CORDIC, cordic_rotate, used twice a voice.
+//   First AM with no multiplier: a CORDIC voice's sine starts at the
+//   envelope's length, so it comes out at its loudness. Then the pan: every
+//   voice is turned by its pan angle into left and right. Stereo: sample is
+//   left, sample_r right; without ROTATE they are the same
 //==========================================================================
 
 module synth_voices
   import synth_pkg::*;
 #(
-    // the CORDIC sine (lab 15 compares it with the table); without it,
-    // WAVE_CORDIC plays the table's sine, and 2600 LUTs and ALUs are saved
-    parameter bit CORDIC      = 1'b1,
+    // the CORDIC sine (lab 15 compares it with the table): rolled, one
+    // step used 16 times, or pipelined, 16 steps side by side; NONE:
+    // WAVE_CORDIC plays the table's sine
+    parameter cordic_t CORDIC      = CORDIC_ROLLED,
     // lab 16's noise, ring modulation, hard sync and filter; without them,
     // lab 15's synth
-    parameter bit SUBTRACTIVE = 1'b0
+    parameter bit      SUBTRACTIVE = 1'b0,
+    // lab 15: cordic_rotate in place of the CORDIC above, for AM and the pan
+    parameter bit      ROTATE      = 1'b0
 ) (
     input  logic                     clk,
     input  logic                     srst_n,
@@ -75,7 +92,8 @@ module synth_voices
     input  logic                     tick,     // make the next sample (while idle)
     output logic                     idle,
     output logic                     done,     // one clock: sample is new
-    output logic signed [15:0]       sample
+    output logic signed [15:0]       sample,   // left (ROTATE), or both
+    output logic signed [15:0]       sample_r  // right (ROTATE), or sample
 );
 
   typedef enum logic [3:0] {
@@ -88,7 +106,10 @@ module synth_voices
     S_LEVEL = 4'd6,
     S_MIX   = 4'd7,
     S_FILT  = 4'd8,
-    S_OUT   = 4'd9
+    S_OUT   = 4'd9,
+    S_SINE  = 4'd10,
+    S_PAN   = 4'd11,
+    S_PANW  = 4'd12
   } step_t;
 
   //--------------------------------------
@@ -145,9 +166,10 @@ module synth_voices
 
   //--------------------------------------
   // The waveforms: the simple ones from the phase at once; the sines a few
-  // clocks later, from their pipelines
+  // clocks later: the table's 2, CORDIC's CORDIC_LAT
   //--------------------------------------
-  localparam int WP_W = CORDIC ? 20 : 10;  // CORDIC takes 20 bits, the table 10
+  // CORDIC takes 20 bits of the phase, the table 10
+  localparam int WP_W = (ROTATE | (CORDIC != CORDIC_NONE)) ? 20 : 10;
 
   logic        [WP_W-1:0] wave_phase;  // the phase's top bits, into the sines
   logic signed [    15:0] simple;  // square, saw, triangle, pulse
@@ -160,7 +182,8 @@ module synth_voices
   logic        [     7:0] lvl;  // the voice's level
   logic signed [    31:0] vca;  // waveform x envelope
   logic signed [    24:0] amp;  // ... x level
-  logic signed [    19:0] sum;  // the voices so far: 4 x 32767 fits
+  logic signed [    19:0] sum;  // the voices so far: 4 x 32767 fits (ROTATE: the left)
+  logic signed [    19:0] sum_r;  // ROTATE: the right
   logic signed [    19:0] wet;  // lab 16: those to the filter
   logic        [     7:0] noise_bits;  // lab 16: 8 of the LFSR's 23 bits
 
@@ -177,16 +200,91 @@ module synth_voices
       .sine   (sine_tab)
   );
 
-  if (CORDIC == 1'b1) begin : g_cordic
-    cordic_sine u_cordic (
-        .clk   (clk),
-        .phase (wave_phase),
-        .sine  (sine_cordic)
+  // the rolled and the serial CORDIC start once a voice, the clock after
+  // S_PREP set wave_phase, and S_WAIT waits for their done: 18 clocks, or
+  // 380. The voice waits for its sine, not for a fixed count; a sample has
+  // room for 4 x 380. The pipelined one and the table: S_WAIT counts
+  // CORDIC_LAT clocks
+  logic               sine_ok;  // the sines are out: S_WAIT ends
+
+  // ROTATE: cordic_rotate, twice a voice. At S_SINE the vector is the
+  // envelope (Q15: its top 15 bits), turned to the phase: y is the sine at
+  // the envelope's loudness. At S_PAN it is the voice's sample, turned to
+  // its pan: x left, y right. 23 clocks each
+  logic               rot_done;
+  logic signed [15:0] rot_x;  // the pan's left (y, the right, is sine_cordic)
+
+  if (ROTATE == 1'b1) begin : g_rotate
+    logic               rot_start;
+    logic signed [15:0] rot_a;  // the vector's length
+    logic        [19:0] rot_angle;
+
+    assign rot_start = (step == S_SINE) | (step == S_PAN);
+    assign rot_a     = (step == S_PAN) ? 16'(amp >>> 8)        : $signed({1'b0, env[15:1]});
+    assign rot_angle = (step == S_PAN) ? {2'b00, c.pan, 10'd0} : wave_phase;
+
+    cordic_rotate u_cordic (
+        .clk    (clk),
+        .srst_n (srst_n),
+        .start  (rot_start),
+        .a      (rot_a),
+        .angle  (rot_angle),
+        .busy   (  /*LINT:OK*/),  // free again before the next start
+        .done   (rot_done),
+        .x      (rot_x),
+        .y      (sine_cordic)
     );
-  end : g_cordic
-  else begin : g_table
-    assign sine_cordic = sine_tab;
-  end : g_table
+    assign sine_ok = rot_done;
+  end : g_rotate
+  else if ((CORDIC == CORDIC_ROLLED) || (CORDIC == CORDIC_SERIAL)) begin : g_folded
+    logic cordic_start;
+    logic cordic_done;
+
+    assign cordic_start = (step == S_PICK);
+    assign sine_ok      = cordic_done;
+
+    if (CORDIC == CORDIC_ROLLED) begin : g_rolled
+      cordic_sine_rolled u_cordic (
+          .clk    (clk),
+          .srst_n (srst_n),
+          .start  (cordic_start),
+          .phase  (wave_phase),
+          .busy   (  /*LINT:OK*/),  // free again before the next voice
+          .done   (cordic_done),
+          .sine   (sine_cordic)
+      );
+    end : g_rolled
+    else begin : g_serial
+      cordic_sine_serial u_cordic (
+          .clk    (clk),
+          .srst_n (srst_n),
+          .start  (cordic_start),
+          .phase  (wave_phase),     // held: S_PREP sets it once a voice
+          .busy   (  /*LINT:OK*/),
+          .done   (cordic_done),
+          .sine   (sine_cordic)
+      );
+    end : g_serial
+  end : g_folded
+  else begin : g_counted
+    assign sine_ok = (wait_cnt == '0);
+
+    if (CORDIC == CORDIC_PIPELINED) begin : g_pipelined
+      cordic_sine u_cordic (
+          .clk   (clk),
+          .phase (wave_phase),
+          .sine  (sine_cordic)
+      );
+    end : g_pipelined
+    else begin : g_table
+      assign sine_cordic = sine_tab;
+    end : g_table
+  end : g_counted
+
+  if (ROTATE == 1'b0) begin : g_mono
+    assign rot_done = 1'b0;
+    assign rot_x    = '0;
+  end : g_mono
 
 
   // the data path: no reset, every value is written before it is used.
@@ -218,7 +316,12 @@ module synth_voices
         endcase
       end
       S_VCA: begin
-        vca <= w * $signed({1'b0, env});
+        if (ROTATE && (w_kind == WAVE_CORDIC)) begin
+          vca <= {w, 16'd0};  // AM done: the CORDIC started at the envelope's length
+        end
+        else begin
+          vca <= w * $signed({1'b0, env});
+        end
       end
       S_LEVEL: begin
         amp <= 25'(vca >>> 16) * $signed({1'b0, lvl});
@@ -237,9 +340,11 @@ module synth_voices
       v          <= '0;
       wait_cnt   <= '0;
       sum        <= '0;
+      sum_r      <= '0;
       wet        <= '0;
       f_start    <= 1'b0;
       sample     <= '0;
+      sample_r   <= '0;
       done       <= 1'b0;
       start      <= 1'b0;
       stop_k     <= 1'b0;
@@ -260,9 +365,10 @@ module synth_voices
       f_start <= 1'b0;
       unique case (step)
         S_IDLE: begin
-          v   <= '0;
-          sum <= '0;
-          wet <= '0;
+          v     <= '0;
+          sum   <= '0;
+          sum_r <= '0;
+          wet   <= '0;
           if (tick == 1'b1) begin
             step <= S_LOAD;
             for (int i = 0; i < VOICES; i++) begin
@@ -294,11 +400,14 @@ module synth_voices
             end
           end
           wait_cnt <= 5'(CORDIC_LAT - 1);
-          step     <= S_WAIT;
+          step     <= ROTATE ? S_SINE : S_WAIT;
+        end
+        S_SINE: begin  // ROTATE: the CORDIC starts (env is in)
+          step <= S_WAIT;
         end
         S_WAIT: begin
           wait_cnt <= wait_cnt - 5'd1;
-          if (wait_cnt == '0) begin
+          if (sine_ok == 1'b1) begin
             step <= S_VCA;
           end
         end
@@ -306,12 +415,22 @@ module synth_voices
           step <= S_LEVEL;
         end
         S_LEVEL: begin
-          step <= S_MIX;
+          step <= ROTATE ? S_PAN : S_MIX;
+        end
+        S_PAN: begin  // ROTATE: the CORDIC starts again (amp is in)
+          step <= S_PANW;
+        end
+        S_PANW: begin
+          if (rot_done == 1'b1) begin
+            step <= S_MIX;
+          end
         end
         S_MIX: begin
-          // filt: to the filter (wet); else straight to the mix (dry)
-          sum <= sum + ((SUBTRACTIVE & c.filt) ? '0 : 20'(amp >>> 8));
-          wet <= wet + ((SUBTRACTIVE & c.filt) ? 20'(amp >>> 8) : '0);
+          // filt: to the filter (wet); else straight to the mix (dry).
+          // ROTATE: the pan's left and right
+          sum   <= sum + ((SUBTRACTIVE & c.filt) ? '0 : (ROTATE ? 20'(rot_x) : 20'(amp >>> 8)));
+          sum_r <= sum_r + (ROTATE ? 20'(sine_cordic) : '0);
+          wet   <= wet + ((SUBTRACTIVE & c.filt) ? 20'(amp >>> 8) : '0);
           if (v == VW'(VOICES - 1)) begin
             f_start <= SUBTRACTIVE;
             step    <= SUBTRACTIVE ? S_FILT : S_OUT;
@@ -327,9 +446,10 @@ module synth_voices
           end
         end
         S_OUT: begin  // the sum clipped: saturated, not wrapped
-          sample <= clip16(26'(sum) + 26'(f_y));
-          done   <= 1'b1;
-          step   <= S_IDLE;
+          sample   <= clip16(26'(sum) + 26'(f_y));
+          sample_r <= ROTATE ? clip16(26'(sum_r)) : clip16(26'(sum) + 26'(f_y));
+          done     <= 1'b1;
+          step     <= S_IDLE;
         end
         default: begin
           step <= S_IDLE;

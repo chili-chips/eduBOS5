@@ -45,6 +45,21 @@ package lab_15_pkg;
   localparam logic [7:0] CHORD_LEVEL  = 8'd96;   // voices 1 to 3: 3 x 96 + 160 > 256: it clips
   localparam logic [7:0] PULSE_WIDTH  = 8'd64;   // a quarter of the period high
 
+  localparam logic [7:0] PAN_CENTER   = 8'd128;  // 45 degrees: each side 0.707, -3 dB
+
+  // where each voice stands (synth_voices, ROTATE): the tune in the middle,
+  // the chord spread from left to right. The board's amplifier plays the left
+  // channel; lab15.wav has both
+  function automatic logic [7:0] voice_pan(input logic [1:0] v);
+    logic [7:0] p;
+    unique case (v)
+      2'd1:    p = 8'd64;  // 22.5 degrees: left 0.92, right 0.38
+      2'd3:    p = 8'd192;  // 67.5 degrees: left 0.38, right 0.92
+      default: p = PAN_CENTER;  // 45 degrees: 0.71 each
+    endcase
+    return p;
+  endfunction
+
   //--------------------------------------
   // The tune: the first line of "Sto cu, majko" (lab 08's first song),
   // then four chords under it. A step: a voice plays a note, its key down

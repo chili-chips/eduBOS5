@@ -37,8 +37,8 @@ on:
   workflow_dispatch:   # gitlab-mr-import.yml starts it on an imported branch
 
 env:
-  JANUSHDL_VERSION: 0.38.0
-  JANUSHDL_SHA256: 6525909c401c3d4f89f77c16fd694597a891d7ec434b7ab3246c6b998dc0a731
+  JANUSHDL_VERSION: 0.39.0
+  JANUSHDL_SHA256: 934470e0204fbda4c47d7cfbf5ff2f10db840321902d07cf8bcf192018cb4f50
   VERILATOR_REV: v5.054-550-g7d00ea0d   # git describe; built from its hash
   VERILATOR_SHA: 7d00ea0d
   OSS_CAD_SUITE_VERSION: '2026-12-09'

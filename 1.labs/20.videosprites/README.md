@@ -6,29 +6,31 @@ Mario, Pac-Man's ghosts, the fighter in Galaga: none of them were drawn by the C
 
 **What you'll build:** the picture twin of [18.soundsprites](../18.soundsprites): mega-characters on steroids. A tile of [03.fake-frame-buffer](../03.fake-frame-buffer) sits on the 40x30 grid of 32x24-pixel tiles; a sprite goes anywhere, to the pixel, and floats over the tiles.
 
-| | Mega-character (lab 3) | Sprite (this lab) |
-|---|---|---|
-| position | a grid cell: `row`, `col` | any pixel: `x`, `y`, moved by two register writes |
-| how many | one per cell, the whole screen | a few, each with its own registers |
-| background | it *is* the background | drawn over it: a transparent colour lets the tiles show through |
-| order | none | a priority: which sprite is in front |
-| extras | | mirror, hit detection: two sprites' solid pixels on the same spot |
+<table>
+<tr><th><sub></sub></th><th><sub>Mega-character (lab 3)</sub></th><th><sub>Sprite (this lab)</sub></th></tr>
+<tr><td><sub>position</sub></td><td><sub>a grid cell: <code>row</code>, <code>col</code></sub></td><td><sub>any pixel: <code>x</code>, <code>y</code>, moved by two register writes</sub></td></tr>
+<tr><td><sub>how many</sub></td><td><sub>one per cell, the whole screen</sub></td><td><sub>a few, each with its own registers</sub></td></tr>
+<tr><td><sub>background</sub></td><td><sub>it <i>is</i> the background</sub></td><td><sub>drawn over it: a transparent colour lets the tiles show through</sub></td></tr>
+<tr><td><sub>order</sub></td><td><sub>none</sub></td><td><sub>a priority: which sprite is in front</sub></td></tr>
+<tr><td><sub>extras</sub></td><td><sub></sub></td><td><sub>mirror, hit detection: two sprites' solid pixels on the same spot</sub></td></tr>
+</table>
 
 ## Like the Commodore 64's VIC-II, only bigger
 
 The C64's video chip, the **VIC-II** (MOS 6567/6569, 1982), made sprites famous at home. Ours follows its register model, with an FPGA's room:
 
-| | VIC-II | This lab |
-|---|---|---|
-| how many | 8 | 32 or more: a parameter |
-| size | 24x21 pixels | up to 64x64, at 1280x720 |
-| colours | 1, or 3 in multicolour mode (pixels twice as wide) | 15 per sprite from an RGB444 palette, plus transparent |
-| stretch | x2 wide, x2 tall | x1, x2, x4, each way |
-| mirror | no | horizontal and vertical |
-| priority | over or under the background, per sprite | the same, and between sprites by their number |
-| collisions | sprite-sprite and sprite-background registers | the same, plus which pair hit |
-| images | in the 64 KB the CPU shares | in block RAM, more in the [SDRAM](../12.SDRAM) |
-| more than the chip has | reuse sprites lower on the screen, from a raster interrupt (multiplexing) | the same trick works, as an exercise |
+<table>
+<tr><th><sub></sub></th><th><sub>VIC-II</sub></th><th><sub>This lab</sub></th></tr>
+<tr><td><sub>how many</sub></td><td><sub>8</sub></td><td><sub>32 or more: a parameter</sub></td></tr>
+<tr><td><sub>size</sub></td><td><sub>24x21 pixels</sub></td><td><sub>up to 64x64, at 1280x720</sub></td></tr>
+<tr><td><sub>colours</sub></td><td><sub>1, or 3 in multicolour mode (pixels twice as wide)</sub></td><td><sub>15 per sprite from an RGB444 palette, plus transparent</sub></td></tr>
+<tr><td><sub>stretch</sub></td><td><sub>x2 wide, x2 tall</sub></td><td><sub>x1, x2, x4, each way</sub></td></tr>
+<tr><td><sub>mirror</sub></td><td><sub>no</sub></td><td><sub>horizontal and vertical</sub></td></tr>
+<tr><td><sub>priority</sub></td><td><sub>over or under the background, per sprite</sub></td><td><sub>the same, and between sprites by their number</sub></td></tr>
+<tr><td><sub>collisions</sub></td><td><sub>sprite-sprite and sprite-background registers</sub></td><td><sub>the same, plus which pair hit</sub></td></tr>
+<tr><td><sub>images</sub></td><td><sub>in the 64 KB the CPU shares</sub></td><td><sub>in block RAM, more in the <a href="../12.SDRAM">SDRAM</a></sub></td></tr>
+<tr><td><sub>more than the chip has</sub></td><td><sub>reuse sprites lower on the screen, from a raster interrupt (multiplexing)</sub></td><td><sub>the same trick works, as an exercise</sub></td></tr>
+</table>
 
 **Hardware:** a sprite engine beside the frame buffer, on the same pixel clock and the same writer port.
 - per sprite: position, image, colours, stretch, mirror, priority, on/off;
@@ -47,15 +49,16 @@ The C64's video chip, the **VIC-II** (MOS 6567/6569, 1982), made sprites famous 
 
 ## Who did it before
 
-| Machine, chip | Sprites | What it teaches |
-|---|---|---|
-| Atari 2600, TIA (1977) | 2 "players", 2 "missiles", a ball; no frame buffer at all | racing the beam: the CPU rewrites the registers on every line |
-| TI-99/4A, TMS9918 (1979) | 32 sprites, 4 per line | the name: its designers at TI called them sprites; the per-line limit and its flicker. Also in MSX and ColecoVision |
-| Atari 400/800, ANTIC + GTIA (1979) | 4 players and 4 missiles, the screen's full height | a video coprocessor (ANTIC) running a display list; its designer, Jay Miner, later led the Amiga's chips |
-| Commodore 64, VIC-II (1982) | 8 sprites, 24x21 | this lab's model (above) |
-| NES, PPU (1983) | 64 sprites, 8 per line | the sprite table (OAM), loaded by DMA every frame; sprites chosen per line, as our line buffer does |
-| Amiga, Denise + Copper + Blitter (1985) | 8 sprites, 16 pixels wide, any height | the Copper reuses sprites down the screen in hardware; the Blitter draws "bobs" into the frame buffer |
-| Apple II (1977) | none | the counter-example: the CPU draws every shape into the frame buffer, and XORs it away to move it; what sprite hardware saves |
+<table>
+<tr><th><sub>Machine, chip</sub></th><th><sub>Sprites</sub></th><th><sub>What it teaches</sub></th></tr>
+<tr><td><sub>Atari 2600, TIA (1977)</sub></td><td><sub>2 "players", 2 "missiles", a ball; no frame buffer at all</sub></td><td><sub>racing the beam: the CPU rewrites the registers on every line</sub></td></tr>
+<tr><td><sub>TI-99/4A, TMS9918 (1979)</sub></td><td><sub>32 sprites, 4 per line</sub></td><td><sub>the name: its designers at TI called them sprites; the per-line limit and its flicker. Also in MSX and ColecoVision</sub></td></tr>
+<tr><td><sub>Atari 400/800, ANTIC + GTIA (1979)</sub></td><td><sub>4 players and 4 missiles, the screen's full height</sub></td><td><sub>a video coprocessor (ANTIC) running a display list; its designer, Jay Miner, later led the Amiga's chips</sub></td></tr>
+<tr><td><sub>Commodore 64, VIC-II (1982)</sub></td><td><sub>8 sprites, 24x21</sub></td><td><sub>this lab's model (above)</sub></td></tr>
+<tr><td><sub>NES, PPU (1983)</sub></td><td><sub>64 sprites, 8 per line</sub></td><td><sub>the sprite table (OAM), loaded by DMA every frame; sprites chosen per line, as our line buffer does</sub></td></tr>
+<tr><td><sub>Amiga, Denise + Copper + Blitter (1985)</sub></td><td><sub>8 sprites, 16 pixels wide, any height</sub></td><td><sub>the Copper reuses sprites down the screen in hardware; the Blitter draws "bobs" into the frame buffer</sub></td></tr>
+<tr><td><sub>Apple II (1977)</sub></td><td><sub>none</sub></td><td><sub>the counter-example: the CPU draws every shape into the frame buffer, and XORs it away to move it; what sprite hardware saves</sub></td></tr>
+</table>
 
 ### How the Apple II did without them
 
@@ -74,15 +77,16 @@ Each trick costs CPU time or memory that a sprite engine gives for free, and so 
 
 Open-source re-implementations, good reading next to this lab: each re-creates its machine's video chip in HDL, sprites included.
 
-| Machine | Project |
-|---|---|
-| Atari 2600 | [Atari2600_MiSTer](https://github.com/MiSTer-devel/Atari2600_MiSTer) |
-| ColecoVision (TMS9918) | [ColecoVision_MiSTer](https://github.com/MiSTer-devel/ColecoVision_MiSTer) |
-| Atari 800XL | [Atari800_MiSTer](https://github.com/MiSTer-devel/Atari800_MiSTer) |
-| Commodore 64 | [C64_MiSTer](https://github.com/MiSTer-devel/C64_MiSTer) |
-| NES | [NES_MiSTer](https://github.com/MiSTer-devel/NES_MiSTer) |
-| Amiga | [Minimig-AGA_MiSTer](https://github.com/MiSTer-devel/Minimig-AGA_MiSTer) |
-| Apple II | [Apple-II_MiSTer](https://github.com/MiSTer-devel/Apple-II_MiSTer) |
+<table>
+<tr><th><sub>Machine</sub></th><th><sub>Project</sub></th></tr>
+<tr><td><sub>Atari 2600</sub></td><td><sub><a href="https://github.com/MiSTer-devel/Atari2600_MiSTer">Atari2600_MiSTer</a></sub></td></tr>
+<tr><td><sub>ColecoVision (TMS9918)</sub></td><td><sub><a href="https://github.com/MiSTer-devel/ColecoVision_MiSTer">ColecoVision_MiSTer</a></sub></td></tr>
+<tr><td><sub>Atari 800XL</sub></td><td><sub><a href="https://github.com/MiSTer-devel/Atari800_MiSTer">Atari800_MiSTer</a></sub></td></tr>
+<tr><td><sub>Commodore 64</sub></td><td><sub><a href="https://github.com/MiSTer-devel/C64_MiSTer">C64_MiSTer</a></sub></td></tr>
+<tr><td><sub>NES</sub></td><td><sub><a href="https://github.com/MiSTer-devel/NES_MiSTer">NES_MiSTer</a></sub></td></tr>
+<tr><td><sub>Amiga</sub></td><td><sub><a href="https://github.com/MiSTer-devel/Minimig-AGA_MiSTer">Minimig-AGA_MiSTer</a></sub></td></tr>
+<tr><td><sub>Apple II</sub></td><td><sub><a href="https://github.com/MiSTer-devel/Apple-II_MiSTer">Apple-II_MiSTer</a></sub></td></tr>
+</table>
 
 **The real-life concept:** compositing layers in hardware, as the arcade machines and home consoles of the '80s did: what the hardware does per pixel, so the CPU only does a few writes per frame.
 

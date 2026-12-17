@@ -181,33 +181,35 @@ def draw_blocks():
     d.line([(470, 530), (520, 530)], wire_style(arrow=True), "play")
     # the voices
     d.box(520, 130, 560, 480, "", box_style(LAV, 14, "verticalAlign=top;"))
-    d.text(535, 135, 540, 30, "<b>synth_voices</b>: 4 voices, one after the other, 24 clocks "
+    d.text(535, 135, 540, 30, "<b>synth_voices</b>: 4 voices, made one after the other, 54 clocks "
            "each", 15)
     d.box(540, 175, 250, 60, "<b>cfg[4], state[4]</b><br>each voice's note and numbers",
           box_style(GRY, 13))
     d.box(540, 260, 200, 60, "<b>phase += step</b><br>32 bits: the pitch", box_style(YEL, 14))
     d.box(540, 345, 160, 50, "square, saw,<br>triangle, pulse", box_style(YEL, 13))
     d.box(710, 345, 150, 50, "<b>sine_rom</b><br>a quarter, 256", box_style(BLU, 13))
-    d.box(870, 345, 190, 50, "<b>cordic_sine</b><br>16 turns, 18 clocks", box_style(BLU, 13))
+    d.box(870, 345, 190, 50, "<b>cordic_rotate</b><br>env × sin; then the pan",
+          box_style(BLU, 13))
     d.line([(640, 320), (640, 345)], wire_style(arrow=True))
     d.line([(740, 290), (785, 290), (785, 345)], wire_style(arrow=True))
     d.line([(785, 290), (965, 290), (965, 345)], wire_style(arrow=True))
     d.box(540, 425, 150, 55, "<b>× envelope</b><br>ADSR", box_style(YEL, 14))
     d.box(705, 425, 150, 55, "<b>× level</b><br>0 to 255", box_style(YEL, 14))
-    d.box(870, 425, 190, 55, "<b>+ mix</b>, 4 voices<br>clipped to ±32767", box_style(YEL, 14))
+    d.box(870, 425, 190, 55, "<b>pan</b>, <b>+ mix</b> left, right<br>clipped to ±32767",
+          box_style(YEL, 14))
     d.line([(615, 395), (615, 425)], wire_style(arrow=True))
     d.line([(785, 395), (785, 410), (615, 410)], wire_style())
     d.line([(965, 395), (965, 410), (785, 410)], wire_style())
     d.line([(690, 452), (705, 452)], wire_style(arrow=True))
     d.line([(855, 452), (870, 452)], wire_style(arrow=True))
-    d.text(540, 495, 520, 100, "Two multipliers (the FPGA's DSP blocks), one envelope, one "
-           "oscillator adder: shared by the 4 voices. A sample needs about 100 of its 4480 "
-           "clocks.", 14, color="#333333")
+    d.text(540, 495, 520, 100, "Two multipliers (the FPGA's DSP blocks), one CORDIC (twice "
+           "a voice), one envelope, one oscillator adder: shared by the 4 voices. A sample "
+           "needs 218 of its 4480 clocks.", 14, color="#333333")
     # the FIFO and the I2S master
     d.box(1110, 130, 200, 200, "<b>i2s_master</b><br>(lab 14)<br><br>FIFO 32 samples<br>"
           "BCLK = 108 MHz / 140<br>24 107 Hz", box_style(LAV, 14))
     d.line([(1060, 452), (1085, 452), (1085, 230), (1110, 230)], wire_style(arrow=True),
-           "sample")
+           "left, right")
     d.text(1110, 340, 210, 60, "a sample when the FIFO has room and the player is between "
            "notes", 13, color="#555555")
     for k, (name, p) in enumerate((("BCLK", 56), ("LRCK", 55), ("DIN", 54), ("PA_EN", 51))):
@@ -285,12 +287,13 @@ def draw_waves():
 
 
 #--------------------------------------------------------------------------
-# 3. CORDIC, and the sine two ways
+# 3. CORDIC, and the sine five ways
 #--------------------------------------------------------------------------
 def draw_cordic():
-    d = Drawing("lab15-cordic", 1640, 900)
-    d.banner("The sine, two ways: a table or CORDIC",
-             "CORDIC turns a vector toward the angle, by shifts and adds only")
+    d = Drawing("lab15-cordic", 1640, 960)
+    d.banner("The sine, five ways: look it up, or compute it",
+             "a table, a table and a line; CORDIC, which turns a vector toward the angle by "
+             "shifts and adds: pipelined, rolled, bit-serial")
     # the turns, for 60 degrees
     cx, cy, r = 260, 520, 330
     d.line([(cx - 20, cy), (cx + r + 40, cy)], wire_style("#999999", 1))
@@ -324,8 +327,10 @@ def draw_cordic():
     d.box(620, 120, 980, 150,
           "<b>one stage</b>: if z ≥ 0 turn up, else down<br>"
           "x' = x ∓ (y &gt;&gt;&gt; i)&nbsp;&nbsp;&nbsp;&nbsp; y' = y ± (x &gt;&gt;&gt; i)"
-          "&nbsp;&nbsp;&nbsp;&nbsp; z' = z ∓ atan(2<sup>-i</sup>)<br>shifts and adds: no table, no multiplier. Pipelined, a stage a step: "
-          "a new sine every clock, 18 clocks after its phase", box_style(LAV, 16))
+          "&nbsp;&nbsp;&nbsp;&nbsp; z' = z ∓ atan(2<sup>-i</sup>)<br>shifts and adds: no table, no "
+          "multiplier. <b>Pipelined</b>: 16 stages, a sine sample every clock. <b>Rolled</b>: one "
+          "stage used 16 times, every 17 clocks. <b>Serial</b>: one stage a bit wide, used "
+          "16 × 21 times, every 379 clocks. The same numbers", box_style(LAV, 16))
     # the errors, from the bench
     rows = rows_of("sine.csv")
     x0, y0, w, h = 620, 320, 980, 330
@@ -335,23 +340,33 @@ def draw_cordic():
     q = [r for r in rows if r[0] < 16384]  # the first quarter turn
     et = [r[3] - r[1] for r in q]
     ec = [r[2] - r[1] for r in q]
+    ei = [r[4] - r[1] for r in q]
     plot(d, x0 + 10, y0 + 40, w - 20, h - 50, et, -130, 130, "#6C8EBF", 2)
     plot(d, x0 + 10, y0 + 40, w - 20, h - 50, ec, -130, 130, "#B85450", 3)
+    plot(d, x0 + 10, y0 + 40, w - 20, h - 50, ei, -130, 130, "#82B366", 3)
     d.text(x0 + 15, y0 + 8, 700, 26, "the error against round(32767 sin), the first quarter "
            "turn (tb_sine)", 14, color="#333333")
     d.text(x0 + 15, y0 + h - 60, 950, 26, "<b>table</b>: each entry is the sine at the middle "
            "of its 1024th of a turn; at the start of one it is off by up to 101, where the "
            "sine is steepest", 14, color="#6C8EBF")
-    d.text(x0 + 15, y0 + h - 34, 450, 26, "<b>CORDIC</b>: ±2", 14, color="#B85450")
+    d.text(x0 + 15, y0 + h - 34, 450, 26, "<b>CORDIC</b>, all three: ±2", 14, color="#B85450")
+    d.text(x0 + 470, y0 + h - 34, 480, 26, "<b>table and a line</b>: ±1", 14, color="#82B366")
     t = ("<table border=\"1\" cellpadding=\"4\" style=\"border-collapse:collapse\">"
-         "<tr><th></th><th>sine_rom</th><th>cordic_sine</th></tr>"
-         "<tr><td>logic (Yosys, synth_gowin)</td><td>23 LUT, 16 ALU, 17 FF</td>"
-         "<td>811 LUT, 1723 ALU, 895 FF</td></tr>"
-         "<tr><td>block RAM</td><td>1 (4 Kbit of 18)</td><td>0</td></tr>"
-         "<tr><td>clocks</td><td>2</td><td>18</td></tr>"
-         "<tr><td>largest error, RMS (of 32767)</td><td>101, 41.0</td><td>2, 0.64</td></tr>"
-         "</table>")
-    d.text(620, 680, 980, 180, t, 15)
+         "<tr><th></th><th>sine_rom</th><th>sine_interp</th><th>cordic_sine</th>"
+         "<th>..._rolled</th><th>..._serial</th></tr>"
+         "<tr><td>alone (Yosys)</td><td>24 LUT, 16 ALU, 17 FF, 1 BRAM</td>"
+         "<td>34 LUT, 53 ALU, 54 FF, 1 BRAM, 1 DSP</td><td>814 LUT, 1727 ALU, 895 FF</td>"
+         "<td>341 LUT, 137 ALU, 82 MUX, 102 FF</td><td>175 LUT, 48 ALU, 66 MUX, 99 FF</td></tr>"
+         "<tr><td>in lab_15 (Gowin)</td><td>1 block RAM</td><td></td><td>+1137 logic, +889 FF</td>"
+         "<td>+461 logic, +90 FF</td><td>+169 logic, +91 FF</td></tr>"
+         "<tr><td>a new sine sample every</td><td>clock</td><td>clock</td><td>clock</td><td>17 clocks</td>"
+         "<td>379 clocks</td></tr>"
+         "<tr><td>clocks to a sample</td><td>2</td><td>3</td><td>18</td><td>18</td><td>380</td></tr>"
+         "<tr><td>largest error, RMS</td><td>101, 41.05</td><td>1, 0.47</td><td>2, 0.64</td>"
+         "<td>2, 0.64</td><td>2, 0.64</td></tr></table>")
+    d.box(30, 880, 560, 60, "<b>look it up</b>: a table, or a table and a line (blue, green); "
+          "<b>compute it</b>: CORDIC (red)", box_style(YEL, 14))
+    d.text(620, 670, 990, 260, t, 12)
     d.save(OUT)
 
 
@@ -510,9 +525,609 @@ def draw_alias():
     d.save(OUT)
 
 
+#--------------------------------------------------------------------------
+# 6. Parallel or sequential: CORDIC pipelined, rolled and bit-serial
+#--------------------------------------------------------------------------
+def draw_fold():
+    d = Drawing("lab15-fold", 1640, 1480)
+    d.banner("Parallel or sequential: area against throughput",
+             "the same 16 CORDIC steps, built 16 times, built once, or built one bit wide")
+    # pipelined: 16 stages in a row
+    d.text(40, 110, 1560, 30, "<b>Pipelined</b> (cordic_sine): 16 stages side by side, a "
+           "register after each. A new phase goes in every clock; 16 sines are on their way "
+           "at once.", 16)
+    x, y = 120, 160
+    d.box(30, y + 10, 80, 50, "phase", box_style(GRY, 14))
+    for i in range(16):
+        bx = x + i * 88
+        d.box(bx, y, 78, 70, f"<b>step {i}</b><br>&gt;&gt;&gt; {i}", box_style(LAV, 13))
+        if i:
+            d.line([(bx - 10, y + 35), (bx, y + 35)], wire_style(arrow=True))
+    d.line([(110, y + 35), (120, y + 35)], wire_style(arrow=True))
+    d.line([(x + 15 * 88 + 78, y + 35), (x + 15 * 88 + 100, y + 35)], wire_style(arrow=True))
+    d.text(x + 15 * 88 + 102, y + 20, 80, 30, "sine", 14)
+    d.text(120, y + 80, 1400, 26, "each shift is fixed: <b>&gt;&gt;&gt; i</b> is only wires; "
+           "each angle atan(2<sup>-i</sup>) a constant. The cost: 16 adders of each kind, 16 "
+           "sets of x, y, z registers.", 14, color="#333333")
+    # rolled: one stage in a loop
+    y2 = 300
+    d.text(40, y2, 1560, 30, "<b>Rolled</b> (cordic_sine_rolled): one stage, its x, y, z fed "
+           "back; a counter i says which step it is. A new phase every 17 clocks.", 16)
+    d.box(30, y2 + 70, 80, 50, "phase", box_style(GRY, 14))
+    d.box(150, y2 + 55, 150, 80, "<b>start</b>: x = X0, y = 0, z = the angle",
+          box_style(GRY, 13))
+    d.box(360, y2 + 45, 330, 100, "<b>one step, 20 bits</b><br>x ∓ (y &gt;&gt;&gt; i), y ± "
+          "(x &gt;&gt;&gt; i), z ∓ atan(2<sup>-i</sup>)", box_style(LAV, 14))
+    d.box(750, y2 + 55, 140, 80, "<b>x, y, z</b><br>registers", box_style(YEL, 14))
+    d.line([(110, y2 + 95), (150, y2 + 95)], wire_style(arrow=True))
+    d.line([(300, y2 + 95), (360, y2 + 95)], wire_style(arrow=True))
+    d.line([(690, y2 + 95), (750, y2 + 95)], wire_style(arrow=True))
+    d.line([(820, y2 + 135), (820, y2 + 175), (525, y2 + 175), (525, y2 + 145)],
+           wire_style(arrow=True), "16 times")
+    d.line([(890, y2 + 95), (950, y2 + 95)], wire_style(arrow=True))
+    d.text(955, y2 + 80, 80, 30, "sine", 14)
+    d.box(360, y2 + 200, 160, 60, "<b>i</b>: 0 to 15<br>a counter", box_style(ORA, 13))
+    d.box(540, y2 + 200, 180, 60, "<b>2 barrel shifters</b><br>20 bits, 16 ways",
+          box_style(RED, 13))
+    d.box(740, y2 + 200, 180, 60, "<b>atan ROM</b><br>16 angles", box_style(RED, 13))
+    d.text(1040, y2 + 45, 560, 220, "Saved: 15 of the 16 stages, their adders and registers."
+           "<br><br>Added (red): the fixed wires become <b>muxes</b>. A shift by i, where i "
+           "changes, is a barrel shifter, a mux on every bit; 16 constants become a small "
+           "ROM.", 14)
+    # serial: one stage, a bit at a time
+    y3 = 600
+    d.text(40, y3, 1560, 30, "<b>Serial</b> (cordic_sine_serial): the same stage, one bit "
+           "wide. x, y, z are shift registers; a bit of each a clock, 21 clocks a step. A new "
+           "phase every 379 clocks.", 16)
+    d.box(30, y3 + 70, 80, 50, "phase", box_style(GRY, 14))
+    d.box(150, y3 + 55, 150, 80, "<b>a load pass</b><br>21 clocks", box_style(GRY, 13))
+    d.box(360, y3 + 45, 330, 100, "<b>3 adders of 1 bit</b><br>x, y, z: bit 0 ± a tap; the "
+          "carry in a flop, for the next bit", box_style(LAV, 14))
+    d.box(750, y3 + 45, 220, 100, "<b>x, y, z</b><br>shift registers, 21 bits; the new bit "
+          "in at the top", box_style(YEL, 13))
+    d.line([(110, y3 + 95), (150, y3 + 95)], wire_style(arrow=True))
+    d.line([(300, y3 + 95), (360, y3 + 95)], wire_style(arrow=True))
+    d.line([(690, y3 + 95), (750, y3 + 95)], wire_style(arrow=True))
+    d.line([(860, y3 + 145), (860, y3 + 175), (525, y3 + 175), (525, y3 + 145)],
+           wire_style(arrow=True), "16 × 21 times, + 21 to round")
+    d.line([(970, y3 + 95), (1010, y3 + 95)], wire_style(arrow=True))
+    d.text(1015, y3 + 80, 60, 30, "sine", 14)
+    d.box(360, y3 + 200, 160, 60, "<b>k, p</b>: the bit, the pass", box_style(ORA, 13))
+    d.box(540, y3 + 200, 180, 60, "<b>2 taps</b><br>1 bit of 16", box_style(RED, 13))
+    d.box(740, y3 + 200, 180, 60, "<b>atan ROM</b><br>a bit at a time", box_style(RED, 13))
+    d.text(1100, y3 + 45, 500, 220, "The barrel shifter is gone: while x adds its bit k, bit "
+           "k + i of y waits in place i of y's register. One tap of 16 picks it.<br><br>"
+           "The 20-bit adders are now 1 bit; the state, x, y, z, is not smaller.", 14)
+    # the numbers
+    t = ("<table border=\"1\" cellpadding=\"5\" style=\"border-collapse:collapse\">"
+         "<tr><th></th><th>sine samples a second</th><th>× what 4 voices need</th>"
+         "<th>logic alone (Yosys)</th><th>registers alone</th><th>in lab_15 (Gowin)</th></tr>"
+         "<tr><td>needed: 4 voices × 24 107 Hz</td><td>96 428</td><td>1</td><td></td><td></td>"
+         "<td></td></tr>"
+         "<tr><td><b>serial</b>: 108 MHz / 379</td><td>285 000</td><td>3</td><td>289</td>"
+         "<td>99</td><td>+169 logic, +91 reg</td></tr>"
+         "<tr><td><b>rolled</b>: 108 MHz / 17</td><td>6 353 000</td><td>66</td><td>560</td>"
+         "<td>102</td><td>+461 logic, +90 reg</td></tr>"
+         "<tr><td><b>pipelined</b>: 108 MHz / 1</td><td>108 000 000</td><td>1120</td>"
+         "<td>2542</td><td>895</td><td>+1137 logic, +889 reg</td></tr></table>")
+    d.text(40, 890, 1000, 200, t, 15)
+    # throughput bars, a log scale
+    bx, by, bw = 1080, 900, 520
+    d.text(bx, by - 10, bw, 26, "sine samples a second, a log scale", 14, color="#333333")
+    for k, (lab, v, c) in enumerate((("needed", 96428, GRN), ("serial", 2.85e5, YEL),
+                                     ("rolled", 6.353e6, BLU), ("pipelined", 108e6, LAV))):
+        w = bw * (math.log10(v) - 4) / (math.log10(108e6) - 4)
+        d.box(bx, by + 25 + k * 42, w, 32, f"<b>{lab}</b>", cell_style(c, 13))
+    # why not 16 times
+    rows = [("<b>the operators</b>: 16 adders of each kind, then 1, then 1 bit wide",
+             "fold: 1727 ALUs, 137, 48"),
+            ("<b>the choosers</b>: barrel shifters, taps, the angle ROM",
+             "folding adds them: fixed wires become muxes"),
+            ("<b>the state</b>: x, y, z, 61 bits; the sine out, 16",
+             "does not fold: the registers stop at about 100"),
+            ("<b>the ends</b>: fold the angle in, round and clip the sine, count, start, done",
+             "does not fold: once in each")]
+    t2 = ("<table border=\"1\" cellpadding=\"5\" style=\"border-collapse:collapse\">"
+          "<tr><th>part</th><th>when folded</th></tr>"
+          + "".join(f"<tr><td>{a}</td><td>{b}</td></tr>" for a, b in rows) + "</table>")
+    d.text(40, 1100, 1000, 200, t2, 15)
+    d.box(1080, 1110, 520, 180, "<b>Why not 16 times smaller?</b> Folding divides only what "
+          "repeats. Pipelined to rolled: logic 4.5 times less (Yosys), 2.5 in the chip. "
+          "Rolled to serial: 1.9 and 2.7, the registers the same. Each fold pays less: what "
+          "is left is what does not fold.", box_style(RED, 14))
+    d.box(40, 1320, 1560, 130,
+          "<b>The rule</b>: build only the throughput you need. Each sine here is wanted once "
+          "a voice, 96 428 a second. The pipelined CORDIC makes 1120 times that; rolled, 66 "
+          "times; serial, 3 times: the smallest that does the job. One fold more, one adder "
+          "for x, y and z in turn, would be too slow for 4 voices. The voices are folded the "
+          "same way: one data path, used 4 times a sample (synth_voices).", box_style(YEL, 16))
+    d.save(OUT)
+
+
+#--------------------------------------------------------------------------
+# 6b. How a table answers: one read, whatever its size; and what size costs
+#--------------------------------------------------------------------------
+def draw_lookup():
+    sys.path.insert(0, os.path.join(HERE, "..", "2.sim"))
+    import sine_spectrum as sp
+    d = Drawing("lab15-lookup", 1640, 1260)
+    d.banner("A table answers in one read, whatever its size",
+             "it is not searched: the phase's bits are the address, and the decoder lights one "
+             "row at once")
+    # the phase's 10 bits
+    y = 130
+    d.text(40, y, 600, 28, "<b>the phase</b>: its top 10 bits (sine_rom)", 15)
+    bits = [("9", "sign", RED), ("8", "mirror", ORA)] + [(str(b), "", BLU) for b in range(7, -1, -1)]
+    for k, (b, lab, c) in enumerate(bits):
+        d.box(40 + k * 50, y + 35, 50, 44, f"<b>{b}</b>", cell_style(c, 14))
+    d.text(40, y + 82, 100, 22, "sign", 12, "center", "#B85450")
+    d.text(90, y + 82, 60, 22, "mirror", 12, "center", "#D79B00")
+    d.text(140, y + 82, 400, 22, "the address: 0 to 255", 12, "center", "#6C8EBF")
+    # the decoder and the rows
+    dx, dy = 140, 260
+    d.box(dx, dy, 200, 360, "<b>decoder</b><br><br>8 bits in, 256 row selects out: each row "
+          "is an AND of the 8 bits, or their inverses. Exactly one is 1.", box_style(ORA, 14))
+    d.line([(340 - 200 + 100, y + 104), (240, dy)], wire_style(arrow=True), "8")
+    rx, ry, rw = 420, 250, 380
+    shown = [0, 1, 2, 3, None, 163, None, 253, 254, 255]
+    vals = [round(32767 * math.sin(2 * math.pi * (i + 0.5) / 1024)) for i in range(256)]
+    for k, i in enumerate(shown):
+        yy = ry + k * 38
+        if i is None:
+            d.text(rx, yy, rw, 34, "⋮", 18, "center", "#777777")
+            continue
+        lit = (i == 163)
+        d.box(rx, yy, rw, 34, f"row {i}: {vals[i]}", cell_style(YEL if lit else GRY, 13,
+              "fontStyle=1;" if lit else ""))
+        d.line([(340, yy + 17), (rx, yy + 17)], wire_style("#D79B00" if lit else "#BBBBBB",
+                                                         3 if lit else 1))
+    d.text(rx, ry + 10 * 38 + 4, rw, 26, "256 rows of 15 bits: the block RAM", 13, "center",
+           "#555555")
+    # out
+    d.box(860, 380, 150, 70, "<b>q</b><br>the row read", box_style(YEL, 14))
+    d.line([(800, ry + 5 * 38 + 17), (830, ry + 5 * 38 + 17), (830, 415), (860, 415)],
+           wire_style("#D79B00", 3, arrow=True))
+    d.box(1070, 380, 150, 70, "<b>± q</b><br>the sign", box_style(RED, 14))
+    d.line([(1010, 415), (1070, 415)], wire_style(arrow=True))
+    d.line([(1220, 415), (1270, 415)], wire_style(arrow=True))
+    d.text(1275, 400, 100, 30, "<b>sine</b>", 15)
+    d.box(860, 470, 150, 40, "clock 1", cell_style(BLU, 13))
+    d.box(1070, 470, 150, 40, "clock 2", cell_style(BLU, 13))
+    d.text(860, 530, 740, 120, "One read, whatever the table's size: 256 rows or 16 384, the "
+           "decoder picks one in the same clock. In software, <b>sine[i]</b> is one load, not "
+           "a loop. What a bigger table costs is memory, not time.", 15)
+    # what size costs: entries, block RAMs, SINAD
+    by = 700
+    d.text(40, by, 1000, 30, "<b>What accuracy costs a table</b>: each 4 times the entries, "
+           "2 bits, 12 dB more", 16)
+    rows = [("256 a quarter (sine_rom)", 10, "1 block RAM", BLU),
+            ("1024", 12, "1 block RAM", BLU),
+            ("4096", 14, "4 block RAMs", BLU),
+            ("16 384: CORDIC's accuracy", 16, "14 of the chip's 46", ORA),
+            ("65 536", 18, "960 Kbit: the chip has 828", RED)]
+    for k, (lab, b, cost, c) in enumerate(rows):
+        sinad, _, emax = sp.coherent((lambda b: lambda p: sp.table(p, b))(b))
+        yy = by + 45 + k * 56
+        d.box(40, yy, 5.5 * sinad, 44, f"<b>{sinad:.1f} dB</b>", cell_style(c, 13,
+              "align=right;spacingRight=6;"))
+        d.text(50 + 5.5 * sinad, yy + 9, 480, 26, f"<b>{lab}</b>: {cost}; largest error "
+               f"{emax:.1f}", 14)
+    sinad, _, emax = sp.coherent(sp.interp)
+    yy = by + 45 + 5 * 56
+    d.box(40, yy, 5.5 * sinad, 44, f"<b>{sinad:.1f} dB</b>", cell_style(GRN, 13,
+          "align=right;spacingRight=6;"))
+    d.text(50 + 5.5 * sinad, yy + 9, 480, 26, f"<b>256 and a line</b> (sine_interp): 1 block "
+           f"RAM, 1 multiplier; largest error {emax:.1f}", 14)
+    # the line between two points
+    lx, ly, lw, lh = 1080, 700, 520, 320
+    frame(d, lx, ly, lw, lh, zero=False)
+    d.text(lx + 10, ly + 5, 500, 26, "<b>a line between two points</b>, much enlarged", 14)
+    j0, n = 100, 3
+    pts = [round(32767 * math.sin(2 * math.pi * j / 1024)) for j in range(j0, j0 + n + 1)]
+    lo, hi = pts[0] - 300, pts[-1] + 300
+
+    def px(t):
+        return lx + 30 + (lw - 60) * t / n
+
+    def py(v):
+        return ly + 40 + (lh - 70) * (hi - v) / (hi - lo)
+    curve = [(px(t / 20), py(32767 * math.sin(2 * math.pi * (j0 + t / 20) / 1024)))
+             for t in range(n * 20 + 1)]
+    d.line(curve, wire_style("#999999", 2, dashed=True))
+    for k in range(n):
+        d.line([(px(k), py(pts[k])), (px(k + 1), py(pts[k + 1]))], wire_style("#82B366", 3))
+    for k in range(n + 1):
+        d.box(px(k) - 6, py(pts[k]) - 6, 12, 12, "", "ellipse;fillColor=#6C8EBF;"
+              "strokeColor=#6C8EBF;")
+    d.text(px(0) + 10, py(pts[0]) + 4, 120, 22, "t(j)", 13, color="#6C8EBF")
+    d.text(px(1) + 10, py(pts[1]) + 4, 120, 22, "t(j + 1)", 13, color="#6C8EBF")
+    d.text(lx + 20, ly + lh - 32, 500, 26, "sine = t(j) + d(j) × f / 1024; d(j) = t(j + 1) − "
+           "t(j), in the same entry", 13, color="#333333")
+    d.box(40, 1120, 1560, 110,
+          "<b>Memory or math.</b> A table buys accuracy with memory: to match CORDIC it needs "
+          "64 times sine_rom, 14 block RAMs. A straight line between its points, one "
+          "multiplier, does better from the same 256 entries. The error left is the curve "
+          "between two points: at most 32767 × (2π / 1024)² / 8 = 0.15.",
+          box_style(GRN, 16))
+    d.save(OUT)
+
+
+#--------------------------------------------------------------------------
+# 7. The envelope in hardware: its stages, and its two clocks
+#--------------------------------------------------------------------------
+def draw_envelope():
+    d = Drawing("lab15-envelope", 1640, 960)
+    d.banner("The envelope in hardware",
+             "a level, a stage and a counter for each voice; two clocks a sample bring them on")
+    # the stages
+    st = {"IDLE": (60, 200), "ATTACK": (330, 200), "DECAY": (600, 200),
+          "SUSTAIN": (600, 420), "RELEASE": (330, 420)}
+    for name, (x, y) in st.items():
+        d.box(x, y, 170, 70, f"<b>{name}</b>",
+              f"ellipse;whiteSpace=wrap;html=1;fillColor={YEL[0]};strokeColor={YEL[1]};"
+              f"strokeWidth=2;fontSize=15;{FONT}")
+    d.line([(230, 235), (330, 235)], wire_style(arrow=True), "play")
+    d.line([(500, 235), (600, 235)], wire_style(arrow=True), "full")
+    d.line([(685, 270), (685, 420)], wire_style(arrow=True), "at sustain")
+    d.line([(600, 455), (500, 455)], wire_style(arrow=True), "key up")
+    d.line([(415, 270), (415, 420)], wire_style(arrow=True), "key up")
+    d.line([(650, 270), (500, 430)], wire_style(arrow=True), "key up")
+    d.line([(330, 455), (145, 455), (145, 270)], wire_style(arrow=True), "at 0")
+    d.line([(380, 420), (380, 270)], wire_style("#B85450", 2, arrow=True, dashed=True))
+    d.text(200, 320, 170, 60, "play again: up from the level now", 13, color="#B85450")
+    d.text(40, 120, 760, 60, "The stages, as <b>stage</b> holds them. <b>key up</b>: the "
+           "player's stop, or <b>left</b>, the samples the key is down, reaching 0.", 15)
+    d.box(40, 530, 760, 130,
+          "<b>Each voice keeps</b> (voice_state_t): <b>level</b>, 22 bits, 0 to 4 194 303; "
+          "<b>stage</b>; <b>key</b>, down or up; <b>left</b>, 24 bits, counted down a sample. "
+          "Its note's <b>env_cfg_t</b> gives the steps: attack_step, decay_step, "
+          "release_step, and sustain_level.", box_style(GRY, 15))
+    # the two clocks
+    x0 = 860
+    d.text(x0, 120, 740, 30, "<b>Two clocks a sample</b>, in synth_voices", 16)
+    d.box(x0, 160, 220, 60, "<b>vs[v]</b>: level, stage, key, left", box_style(GRY, 13))
+    d.box(x0, 260, 740, 150, "", box_style(BLU, 13, "verticalAlign=top;"))
+    d.text(x0 + 10, 262, 720, 26, "<b>S_PREP: env_prep</b>, every next level at once", 14)
+    for k, s in enumerate(("level + attack_step", "level − decay_step",
+                           "level − release_step", "the sustain level")):
+        d.box(x0 + 15 + k * 180, 300, 165, 50, s, box_style(YEL, 13))
+    d.text(x0 + 15, 355, 710, 50, "and the key: play (stage ATTACK, left = length), stop or "
+           "left at 1 (stage RELEASE), else left − 1. Bit 22 of each sum: past full, below 0",
+           13, color="#333333")
+    d.box(x0, 450, 740, 110, "<b>S_PICK: env_pick</b>, the stage chooses one<br>ATTACK: up "
+          "(full: DECAY); DECAY: down (at sustain: SUSTAIN); SUSTAIN: the sustain level; "
+          "RELEASE: down (at 0: IDLE)", box_style(BLU, 14))
+    d.box(x0, 600, 320, 60, "<b>vs[v]</b> written back", box_style(GRY, 13))
+    d.box(x0 + 420, 600, 320, 60, "<b>level's top 16 bits</b> × the wave (S_VCA)",
+          box_style(GRN, 13))
+    d.line([(x0 + 110, 220), (x0 + 110, 260)], wire_style(arrow=True))
+    d.line([(x0 + 370, 410), (x0 + 370, 450)], wire_style(arrow=True), "registered")
+    d.line([(x0 + 160, 560), (x0 + 160, 600)], wire_style(arrow=True))
+    d.line([(x0 + 580, 560), (x0 + 580, 600)], wire_style(arrow=True))
+    d.text(x0, 670, 740, 50, "One long path, add then compare then choose, missed 108 MHz; a "
+           "register between them splits it in two.", 14, color="#333333")
+    # from times to steps
+    rate = 24107.14
+    rows = "".join(
+        f"<tr><td>{n}</td><td>{ms} ms</td><td>{s}</td></tr>" for n, ms, s in
+        (("pluck: attack", 3, 58254), ("pluck: decay to 0", 400, 435),
+         ("organ: attack", 10, 17399), ("organ: release", 50, 3480)))
+    d.box(40, 740, 1560, 200, "", box_style(YEL, 15))
+    d.text(60, 750, 760, 180, "<b>From a time to a step</b>: the level moves by its step "
+           "each sample, a straight line. A full swing, 2<sup>22</sup>, in t seconds:<br><br>"
+           f"step = 2<sup>22</sup> / (t × {rate:.0f})<br><br>Analog synths ramp along an RC "
+           "curve, fast first, then slower; a straight line in this level sounds close, and "
+           "costs an adder.", 15)
+    d.text(860, 760, 700, 170, "<table border=\"1\" cellpadding=\"4\" "
+           "style=\"border-collapse:collapse\"><tr><th>lab_15_pkg</th><th>time</th>"
+           f"<th>step</th></tr>{rows}</table>", 14)
+    d.save(OUT)
+
+
+#--------------------------------------------------------------------------
+# 8. Four voices in one sample, and a chord
+#--------------------------------------------------------------------------
+def draw_voices():
+    d = Drawing("lab15-voices", 1640, 900)
+    d.banner("Four voices at once: a chord",
+             "one data path makes the 4 voices one after the other, then they sound together")
+    # one sample's clocks
+    x0, y0, w = 40, 140, 1560
+    d.text(x0, y0 - 30, 1200, 26, "<b>One sample: 4480 clocks</b> (108 MHz / 24 107 Hz)", 16)
+    used = 218
+    d.box(x0, y0, w, 50, "", cell_style(GRY))
+    d.box(x0, y0, w * used / 4480 * 3, 50, "", cell_style(LAV))  # drawn 3 times wider
+    d.text(x0 + w * used / 4480 * 3 + 10, y0 + 10, 1100, 30, "idle: 4262 clocks, room for "
+           "82 voices at 54 clocks each (186 at 24 without the pan)", 14, color="#555555")
+    d.text(x0, y0 + 55, 600, 22, "(the busy part drawn 3 times wider)", 12, color="#777777")
+    # the zoom: 4 voices of 54 clocks, then the output
+    zy = y0 + 110
+    cw = 6.95
+    colors = [BLU, GRN, YEL, ORA]
+    steps = [("", 4), ("WAIT: sine", 23), ("", 3), ("PANW", 23), ("", 1)]
+    for v in range(4):
+        vx = x0 + v * 54 * cw
+        d.box(vx, zy, 54 * cw, 34, f"<b>voice {v}</b>", cell_style(colors[v], 14))
+        sx = vx
+        for name, n in steps:
+            d.box(sx, zy + 34, n * cw, 60, name, cell_style(colors[v], 11))
+            sx += n * cw
+    ox = x0 + 216 * cw
+    d.box(ox, zy, 2 * cw + 40, 94, "<b>OUT</b>", cell_style(RED, 12))
+    d.text(x0, zy + 100, 1560, 26, "A voice: LOAD, PREP, PICK, SINE, <b>WAIT</b> for the sine "
+           "(23), VCA, LEVEL, PAN, <b>PANW</b> for the pan (23), MIX. <b>OUT</b>: left and "
+           "right clipped, 218 clocks after the start", 13)
+    # a chord: A minor, A3 C4 E4 under A4, at the lab's levels
+    notes = [("voice 1: A3", 220.0, 96, 64), ("voice 2: C4", 261.63, 96, 128),
+             ("voice 3: E4", 329.63, 96, 192), ("voice 0: A4", 440.0, 160, 128)]
+    n = int(RATE * 0.02)  # 20 ms
+    cy = 440
+    for k, (lab, f, lv, _) in enumerate(notes):
+        ys = [32767 * lv / 256 * math.sin(2 * math.pi * f * i / RATE) for i in range(0, n, 3)]
+        bx = x0 + k * 395
+        frame(d, bx, cy, 375, 150)
+        plot(d, bx + 5, cy + 30, 365, 115, ys, -22000, 22000, "#6C8EBF", 2)
+        d.text(bx + 10, cy + 3, 360, 26, f"<b>{lab}</b>, {f:g} Hz, level {lv}", 13)
+    mixes = ([], [])
+    for i in range(n):
+        for ch, g in enumerate((math.cos, math.sin)):
+            s = sum(32767 * lv / 256 * math.sin(2 * math.pi * f * i / RATE)
+                    * g(math.pi / 2 * pan / 256) for _, f, lv, pan in notes)
+            mixes[ch].append(max(-32767, min(32767, s)))
+    frame(d, x0, cy + 180, 1160, 180)
+    plot(d, x0 + 5, cy + 210, 1150, 145, mixes[1], -36000, 36000, "#6C8EBF", 2)
+    plot(d, x0 + 5, cy + 210, 1150, 145, mixes[0], -36000, 36000, "#B85450", 2)
+    for lim in (32767, -32767):
+        yy = cy + 210 + 145 * (36000 - lim) / 72000
+        d.line([(x0, yy), (x0 + 1160, yy)], wire_style("#B85450", 1, dashed=True))
+    d.text(x0 + 10, cy + 183, 1140, 26, "<b>the sample</b>, 20 ms: <font color=\"#B85450\">"
+           "left</font> and <font color=\"#6C8EBF\">right</font>, the 4 voices panned and "
+           "added; flat where a side passes ±32767", 13)
+    d.box(x0 + 1190, cy + 180, 370, 180,
+          "<b>A chord</b>: the player gives voices 1, 2, 3 and 0 a note each, in four clocks "
+          "(after = 0). All four start at the next sample's edge.", box_style(GRN, 14))
+    d.save(OUT)
+
+
+#--------------------------------------------------------------------------
+# 9. How clean a sine: the spectra, from 2.sim/sine_spectrum.py's model
+#--------------------------------------------------------------------------
+def draw_accuracy():
+    sys.path.insert(0, os.path.join(HERE, "..", "2.sim"))
+    import sine_spectrum as sp
+    d = Drawing("lab15-accuracy", 1640, 1060)
+    d.banner("How clean a sine: the spectrum",
+             "a 1502 Hz tone; every spur below it is an error of the sine, heard as a faint "
+             "tone that is not in the music")
+    ph = [(k * sp.STEP) & 0xFFFFFFFF for k in range(sp.NS)]
+    cordic16 = lambda p: sp.cordic(p >> 12, 16)  # noqa: E731
+    for row, (name, fun, color) in enumerate((
+            ("<b>the table</b>, 256 a quarter (sine_rom)", lambda p: sp.table(p, 10), "#6C8EBF"),
+            ("<b>the table and a line</b> (sine_interp)", sp.interp, "#82B366"),
+            ("<b>CORDIC</b>, 16 steps (all three)", cordic16, "#B85450"))):
+        sinad, sfdr, _ = sp.coherent(fun)
+        s = np.array([fun(p) for p in ph], float)
+        spec = np.abs(np.fft.rfft(s)) ** 2
+        db = 10 * np.log10(spec / spec.max() + 1e-20)
+        x0, y0, w, h = 60, 120 + row * 240, 1000, 220
+        frame(d, x0, y0, w, h, zero=False)
+        lo = -170.0
+        pts, last = [], -1
+        for k, v in enumerate(db):
+            px = x0 + w * k / (len(db) - 1)
+            py = y0 + 30 + (h - 40) * min(-v, -lo) / -lo
+            if int(px) != last:
+                pts.append((px, py))
+                last = int(px)
+            elif py < pts[-1][1]:
+                pts[-1] = (px, py)
+        d.line(pts, wire_style(color, 1))
+        for dbv in (0, -40, -80, -120, -160):
+            yy = y0 + 30 + (h - 40) * dbv / lo
+            d.text(x0 - 58, yy - 11, 54, 22, f"{dbv} dB", 12, "right", "#555555")
+        d.text(x0 + 15, y0 + 4, 960, 26, f"{name}: SINAD {sinad:.1f} dB, the largest spur "
+               f"{sfdr:.1f} dB below", 14)
+    d.text(60, 840, 1000, 22, "0 to 12 053 Hz (half the rate); " + f"{sp.NS:,}".replace(",", " ")
+           + " samples, the tone on a bin, its phases between every table's entries", 12,
+           color="#555555")
+    # SINAD by the number of steps, and the other ways
+    bars = [("CORDIC, 8 steps", lambda p: sp.cordic(p >> 12, 8), RED),
+            ("CORDIC, 12 steps", lambda p: sp.cordic(p >> 12, 12), RED),
+            ("CORDIC, 16 steps", cordic16, RED),
+            ("table, 256 a quarter", lambda p: sp.table(p, 10), BLU),
+            ("table, 1024: the same block RAM", lambda p: sp.table(p, 12), BLU),
+            ("table, 16 384: 14 block RAMs", lambda p: sp.table(p, 16), BLU),
+            ("table 256 and a line", sp.interp, GRN),
+            ("ideal 16 bits", sp.ideal, GRY)]
+    bx, by = 1110, 130
+    d.text(bx, by - 10, 500, 26, "<b>SINAD</b>, dB: the tone against all its errors", 14)
+    for k, (lab, fun, c) in enumerate(bars):
+        v = sp.coherent(fun)[0]
+        d.box(bx, by + 25 + k * 52, 470 * v / 100, 40, f"<b>{v:.1f}</b>", cell_style(c, 13,
+              "align=right;spacingRight=6;"))
+        d.text(bx + 470 * v / 100 + 8, by + 25 + k * 52 + 7, 300, 26, lab, 13)
+    d.box(1110, 580, 500, 250, "<b>Each CORDIC step: about 6 dB</b>, one bit. Pipelined, a "
+          "step is a 16th of the area; rolled or serial, it is a few clocks and a ROM entry: "
+          "accuracy almost free.<br><br><b>Each 4 times the table: 12 dB</b>, and past 1024 "
+          "entries, 4 times the block RAM.", box_style(YEL, 14))
+    d.box(60, 880, 1550, 150,
+          "<b>Three ways to a cleaner sine.</b> (1) More CORDIC steps, x and y wider: up to "
+          "the 98 dB of a 16-bit sample. (2) A bigger table: 1024 entries still fit in the one "
+          "block RAM, +12 dB for nothing; CORDIC's 92 dB take 14 block RAMs. (3) A line "
+          "between two entries: one multiplier, 95.7 dB from the same 256. Across the tune's "
+          "notes (220 Hz to 2 kHz) the largest spur stays where it is: 60 dB below the tone "
+          "for the table, 105 dB for CORDIC.", box_style(GRN, 16))
+    d.save(OUT)
+
+
+#--------------------------------------------------------------------------
+# 10. Modulation: the phase, the step, the amplitude, for both sines
+#--------------------------------------------------------------------------
+def draw_modulation():
+    d = Drawing("lab15-modulation", 1640, 900)
+    d.banner("Modulation: change the pitch, the phase or the loudness while it plays",
+             "the table and CORDIC take the same phase; CORDIC also gives the cosine, and "
+             "scales without a multiplier")
+    # the chain
+    y = 160
+    d.box(40, y, 170, 70, "<b>step</b><br>the pitch", box_style(GRY, 14))
+    d.box(260, y, 90, 70, "<b>+ FM</b>", box_style(ORA, 15))
+    d.box(400, y, 190, 70, "<b>phase += </b>", box_style(YEL, 15))
+    d.box(640, y, 90, 70, "<b>+ PM</b>", box_style(ORA, 15))
+    d.box(780, y, 260, 70, "<b>sine</b>: the table, or CORDIC", box_style(BLU, 15))
+    d.box(1090, y, 90, 70, "<b>× AM</b>", box_style(ORA, 15))
+    d.box(1230, y, 160, 70, "the voice", box_style(GRN, 15))
+    for a, b in ((210, 260), (350, 400), (590, 640), (730, 780), (1040, 1090), (1180, 1230)):
+        d.line([(a, y + 35), (b, y + 35)], wire_style(arrow=True))
+    rows = [
+        ("<b>FM</b>: add to the step", "vibrato (a 5 Hz wobble of the pitch), a slide from "
+         "note to note", "the same: both only see the phase", "the same"),
+        ("<b>PM</b>: add to the phase", "FM synthesis as the Yamaha DX7 did it: one sine's "
+         "output added to another's phase", "the same; it reads 10 bits of the phase: a PM "
+         "under a 1024th of a turn is lost", "the same; CORDIC takes 20 bits of "
+         "the phase, so a small PM is not lost"),
+        ("<b>AM</b>: multiply the output", "tremolo, the envelope (the VCA), ring modulation",
+         "a multiplier (a DSP block): synth_voices's S_VCA", "none: start x at A × X0, not "
+         "X0, and y ends at A sin"),
+        ("<b>I and Q</b>: cos and sin of one phase", "a radio's mixer: shift a signal's "
+         "frequency, single sideband", "a second read, a quarter turn on (the block RAM's "
+         "second port)", "free: x ends as the cosine, y as the sine"),
+        ("<b>rotate a vector</b> (I, Q) by the phase", "a modem's mixer: I cos − Q sin",
+         "4 multipliers", "start at (I, Q) not (X0, 0): one CORDIC, no multiplier")]
+    t = ("<table border=\"1\" cellpadding=\"6\" style=\"border-collapse:collapse\">"
+         "<tr><th>modulation</th><th>what it is for</th><th>the table</th><th>CORDIC</th></tr>"
+         + "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td><td>{e}</td></tr>"
+                   for a, b, c, e in rows) + "</table>")
+    d.text(40, 280, 1560, 420, t, 15)
+    d.box(40, 730, 1560, 140,
+          "<b>The phase is the common ground</b>: change the pitch (FM) or the phase (PM) "
+          "and both sines follow, sample for sample. CORDIC is the vector rotator: it gives "
+          "the cosine with the sine, and scales or turns any vector without a multiplier. "
+          "The price: its 17 clocks a turn against the table's 2.", box_style(YEL, 16))
+    d.save(OUT)
+
+
+
+
+#--------------------------------------------------------------------------
+# 11. CORDIC does more: the cosine, the gain, AM, the pan (cordic_rotate)
+#--------------------------------------------------------------------------
+def draw_rotate():
+    d = Drawing("lab15-rotate", 1640, 1340)
+    d.banner("CORDIC does more than sines: cordic_rotate",
+             "any vector, any angle: the cosine for free, the gain undone by the same adder, "
+             "AM with no multiplier, a voice turned between two speakers")
+    # the vector: (a, 0) turned by the angle to (a cos, a sin)
+    cx, cy, r = 200, 470, 260
+    d.line([(cx - 30, cy), (cx + r + 60, cy)], wire_style("#999999", 1))
+    d.line([(cx, cy + 30), (cx, cy - r - 60)], wire_style("#999999", 1))
+    arc = [(cx + r * math.cos(math.radians(t)), cy - r * math.sin(math.radians(t)))
+           for t in range(0, 91, 3)]
+    d.line(arc, wire_style("#BBBBBB", 1, dashed=True))
+    th = math.radians(35)
+    ex, ey = cx + r * math.cos(th), cy - r * math.sin(th)
+    d.line([(cx, cy), (cx + r, cy)], wire_style("#999999", 3, arrow=True))
+    d.text(cx + r - 40, cy + 8, 160, 26, "start: (a, 0)", 14, color="#666666")
+    d.line([(cx, cy), (ex, ey)], wire_style("#9033D6", 4, arrow=True))
+    d.line([(ex, ey), (ex, cy)], wire_style("#6C8EBF", 2, dashed=True))
+    d.line([(cx, ey), (ex, ey)], wire_style("#B85450", 2, dashed=True))
+    d.text(ex + 8, ey - 34, 260, 30, "<b>(a cos θ, a sin θ)</b>", 15, color="#9033D6")
+    d.text(ex - 70, cy + 34, 170, 26, "x = a cos θ", 15, color="#6C8EBF")
+    d.text(cx - 190, ey - 13, 180, 26, "y = a sin θ", 15, color="#B85450", align="right")
+    d.text(cx + 95, cy - 38, 60, 26, "θ", 18)
+    d.text(30, 640, 520, 90, "16 turns by ±atan(2<sup>−i</sup>), each a shift and an add, as "
+           "in cordic_sine: the vector ends at angle θ. Its length grew 1.6468 times on the "
+           "way; five passes undo that first.", 14)
+    # the four steps
+    steps = [
+        ("1. The cosine, for free", "x was there all along; cordic_sine threw it away. Past "
+         "±90° the angle is folded to 180° − θ: the sine stays, the cosine flips, so x is "
+         "negated.", BLU),
+        ("2. The gain, by the same adder", "x = x ± (x >>> k), five times: × 0.60725 = "
+         "1 / 1.6468 to 16 bits. Five fixed shifts of x feed the adder in place of y.", YEL),
+        ("3. AM, no multiplier", "start at (envelope, 0): y = envelope × sin. The CORDIC "
+         "voice comes out at its loudness; S_VCA passes it through.", GRN),
+        ("4. Pan: a turn between two speakers", "turn the voice's sample s by its pan θ "
+         "(0° left, 90° right): left = s cos θ, right = s sin θ.", ORA)]
+    for k, (t, s, c) in enumerate(steps):
+        d.box(620, 130 + k * 125, 980, 100, f"<b>{t}</b><br>{s}", box_style(c, 15))
+    # the gain's passes, as bars
+    gy, gx, gw = 800, 40, 520
+    d.text(gx, gy - 40, 560, 30, "<b>The gain's five passes</b>: x × (1 ± 2<sup>−k</sup>)", 15)
+    vals, v = [("start", 1.0)], 1.0
+    for k, s in ((1, -1), (2, 1), (5, -1), (9, 1), (10, 1)):
+        v *= 1 + s * 2.0 ** -k
+        vals.append((f"{'−' if s < 0 else '+'} 2<sup>−{k}</sup>", v))
+    for k, (lab, v) in enumerate(vals):
+        yy = gy + k * 44
+        d.box(gx + 110, yy, gw * v * 0.62, 34, "", cell_style(YEL if k else GRY))
+        d.text(gx, yy + 4, 105, 26, lab, 14, align="right")
+        d.text(gx + 120 + gw * v * 0.62, yy + 4, 120, 26, f"{v:.5f}", 14)
+    tx = gx + 110 + gw * 0.62 / 1.6468
+    d.line([(tx, gy - 6), (tx, gy + 6 * 44)], wire_style("#B85450", 2, dashed=True))
+    d.text(tx - 90, gy + 6 * 44, 300, 26, "1 / 1.6468 = 0.60725", 13, color="#B85450")
+    # the pan law
+    px0, py0, pw, ph = 700, 720, 520, 300
+    frame(d, px0, py0, pw, ph, zero=False)
+    d.text(px0, py0 - 32, 520, 26, "<b>The pan law</b>: gain against pan, 0 left, 255 right",
+           14)
+    n = 64
+
+    def pp(i):
+        return px0 + 20 + (pw - 40) * i / n
+
+    def py(v):
+        return py0 + 40 + (ph - 70) * (1.0 - v)
+
+    for f, col, w in ((lambda t: math.cos(t), "#6C8EBF", 3), (lambda t: math.sin(t), "#B85450", 3),
+                      (lambda t: 1.0, "#9033D6", 2)):
+        d.line([(pp(i), py(f(math.pi / 2 * i / n))) for i in range(n + 1)], wire_style(col, w))
+    d.line([(pp(i), py(1 - i / n)) for i in (0, n)], wire_style("#999999", 1, dashed=True))
+    d.line([(pp(i), py(i / n)) for i in (0, n)], wire_style("#999999", 1, dashed=True))
+    d.text(pp(n * 0.3), py(1.0) + 4, 300, 24, "left² + right² = 1: as loud anywhere", 13,
+           color="#9033D6")
+    d.text(pp(1), py(0.86), 120, 24, "left: cos", 13, color="#6C8EBF")
+    d.text(pp(n * 0.72), py(0.95), 120, 24, "right: sin", 13, color="#B85450")
+    d.text(pp(n * 0.6), py(0.22), 200, 40, "a straight pan (grey): 0.5 each in the middle, "
+           "−6 dB", 12, color="#777777")
+    for v, lab in ((64, "voice 1"), (128, "voices 0, 2"), (192, "voice 3")):
+        x = pp(n * v / 256)
+        d.line([(x, py0 + 40), (x, py0 + ph - 30)], wire_style("#D79B00", 1, dashed=True))
+        d.text(x - 50, py0 + ph - 28, 100, 24, lab, 12, align="center", color="#D79B00")
+    d.text(px0 + pw + 20, py0 + 20, 360, 280,
+           "In the middle each side gets <b>0.71</b> (−3 dB), not 0.5: two speakers at 0.71 "
+           "carry the same power as one at 1.<br><br>The chord spreads: voice 1 at 22.5° "
+           "(0.92 left, 0.38 right), voice 3 at 67.5°. The tune stays in the middle.", 14)
+    # one voice now: the CORDIC twice
+    vy = 1130
+    d.text(40, vy - 34, 1200, 28, "<b>One voice, 54 clocks</b>: the CORDIC used twice", 15)
+    parts = [("L", 1, GRY), ("P", 1, GRY), ("P", 1, GRY), ("S", 1, BLU),
+             ("WAIT: envelope × sine, 23", 23, BLU), ("V", 1, GRY), ("L", 1, GRY),
+             ("P", 1, ORA), ("PANW: left, right, 23", 23, ORA), ("M", 1, GRY)]
+    cw, sx = 28.0, 40
+    for name, k, c in parts:
+        d.box(sx, vy, k * cw, 50, name, cell_style(c, 13))
+        sx += k * cw
+    d.text(40, vy + 56, 1560, 26, "LOAD, PREP, PICK, <b>SINE</b> (start), WAIT, VCA, LEVEL, "
+           "<b>PAN</b> (start), PANW, MIX. Four voices: 218 of 4480 clocks; room for 82.", 13,
+           color="#555555")
+    d.box(40, vy + 100, 1560, 90,
+          "<b>One block, four jobs</b>: the sine, the cosine, AM and the pan, by shifts and "
+          "adds. Alone it is 1.5 times the rolled sine (Yosys: 522 LUT, 186 ALU against 341, "
+          "137): the second output, x, and the gain's shifts.", box_style(YEL, 15))
+    d.save(OUT)
+
+
 if __name__ == "__main__":
     draw_blocks()
     draw_waves()
     draw_cordic()
     draw_adsr()
     draw_alias()
+    draw_fold()
+    draw_lookup()
+    draw_envelope()
+    draw_voices()
+    draw_accuracy()
+    draw_modulation()
+    draw_rotate()

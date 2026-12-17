@@ -68,6 +68,8 @@ The I2S side takes a sample every 20.7 µs, no sooner, no later. The source writ
 
 [`tone_source`](1.gowin/src/tone_source.sv) acts as a CPU would: it waits until the FIFO is down to 16, then fills it in one burst. That leaves it 332 µs to come back. If it is late, the FIFO runs empty: `i2s_master` sends a silent frame, pulses `underrun`, and LED5 lights. On the speaker: a click.
 
+**The first frame waits for the first sample.** After reset, BCLK and LRCK stay low until the FIFO holds a sample; the first frame carries it. The writer sets when the stream starts. From then on the frames run on their own, a sample every 4480 clocks, and only a FIFO that runs empty is an underrun. (Lab 15's serial CORDIC needs this: its first sample takes 1550 clocks.)
+
 | FIFO | Latency | Margin at half full |
 |---|---|---|
 | 32 samples (lab 14) | 0.66 ms | 332 µs |

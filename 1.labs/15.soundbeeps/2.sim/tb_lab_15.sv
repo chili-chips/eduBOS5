@@ -7,9 +7,10 @@
 // the synthesizer as its scoreboard.
 //   - the scoreboard: each note the tune player gives a voice (the play
 //     port) goes into a model written from the lab's rules (the phase,
-//     the waveforms, ADSR, the level, the mix, clipping); each sample the
-//     synth makes must equal the model's: exactly, or within 3 a voice for
-//     the CORDIC sine (the model uses the true sine)
+//     the waveforms, ADSR, the level, the pan, the mix, clipping); each
+//     sample the synth makes, left and right, must equal the model's within
+//     a few a voice: the model takes the true sine and cosine, the chip
+//     CORDIC's (AM for the CORDIC sine, the pan for every voice)
 //   - the pins: the amplifier model (i2s_rx) must get those samples, in
 //     order; i2s_check the I2S rules (lab 14's); i2s_wav writes lab15.wav
 //   - the notes: lab15-tune.h, the tune's first line as {Hz, ms}, for
@@ -136,7 +137,8 @@ module tb_lab_15
   int      n_samples = 0;  // the synth's samples so far
   int      n_clipped = 0;
   int      n_wave[8] = '{default: 0};  // notes played of each waveform
-  int      made[$];  // the synth's samples, for the pins
+  int      made[$];  // the synth's samples, for the pins: left
+  int      made_r[$];  // ... right
   int      fd_notes = 0;
   int      fd_samples = 0;
 
@@ -218,8 +220,14 @@ module tb_lab_15
     endcase
     p = m[i].phase;
     m[i].phase += m[i].c.step;
-    w   = wave_of(m[i].c, p, tol);
-    vca = floor_shift(longint'(w) * longint'(m[i].level >> 6), 16);
+    w = wave_of(m[i].c, p, tol);
+    if (m[i].c.wave == WAVE_CORDIC) begin  // AM in the CORDIC: the envelope's top 15 bits x sin
+      vca = int'($rtoi($floor(real'(m[i].level >> 7) * $sin(2.0 * PI * real'(p) / 4294967296.0)
+                              + 0.5)));
+    end
+    else begin
+      vca = floor_shift(longint'(w) * longint'(m[i].level >> 6), 16);
+    end
     return floor_shift(longint'(vca) * longint'(m[i].c.level), 8);
   endfunction
 
@@ -241,24 +249,39 @@ module tb_lab_15
     end
   end : _notes
 
-  // each sample of the synth against the model's
+  function automatic int clip(input int x);
+    return (x > 32767) ? 32767 : (x < -32767) ? -32767 : x;
+  endfunction
+
+  // each sample of the synth against the model's: each voice turned to its
+  // pan, left = a cos, right = a sin (CORDIC: within 3 of each)
   always @(posedge dut.clk) begin : _samples
-    int sum, tol, t, want, got;
+    int sum, sum_r, tol, t, a, want, want_r, got, got_r;
+    real th;
     if (dut.u_synth.done === 1'b1) begin
-      sum = 0;
-      tol = 0;
+      sum   = 0;
+      sum_r = 0;
+      tol   = 0;
       for (int i = 0; i < VOICES; i++) begin
-        sum += voice_sample(i, t);
-        tol += t;
+        a   = voice_sample(i, t);
+        th  = 2.0 * PI * real'(m[i].c.pan) / 1024.0;  // pan x 90 / 256 degrees
+        sum   += int'($rtoi($floor(real'(a) * $cos(th) + 0.5)));
+        sum_r += int'($rtoi($floor(real'(a) * $sin(th) + 0.5)));
+        tol   += t + 3;
       end
-      want = (sum > 32767) ? 32767 : (sum < -32767) ? -32767 : sum;
+      want   = clip(sum);
+      want_r = clip(sum_r);
       n_clipped += int'(want != sum);
-      got = int'(dut.u_synth.sample);
+      got   = int'(dut.u_synth.sample);
+      got_r = int'(dut.u_synth.sample_r);
       check((got >= want - tol) && (got <= want + tol),
-            $sformatf("sample %0d: %0d, want %0d (+-%0d)", n_samples, got, want, tol));
+            $sformatf("sample %0d, left: %0d, want %0d (+-%0d)", n_samples, got, want, tol));
+      check((got_r >= want_r - tol) && (got_r <= want_r + tol),
+            $sformatf("sample %0d, right: %0d, want %0d (+-%0d)", n_samples, got_r, want_r, tol));
       made.push_back(got);
+      made_r.push_back(got_r);
       if (fd_samples != 0) begin
-        $fwrite(fd_samples, "%0d,%0d\n", n_samples, got);
+        $fwrite(fd_samples, "%0d,%0d,%0d\n", n_samples, got, got_r);
       end
       n_samples++;
     end
@@ -319,7 +342,7 @@ module tb_lab_15
       fd_notes = $fopen("notes.csv", "w");
       $fwrite(fd_notes, "sample,voice,wave,step,length\n");
       fd_samples = $fopen("samples.csv", "w");
-      $fwrite(fd_samples, "n,sample\n");
+      $fwrite(fd_samples, "n,sample,right\n");
     end
 
     if (NOTES > 0) begin
@@ -350,7 +373,8 @@ module tb_lab_15
       check(n_clipped > 0, "no sample clipped: the mixer's limit is not tested");
     end
 
-    // the pins: the synth's samples, in order, left = right
+    // the pins: the synth's samples, in order: the amplifier's left, and
+    // both words of each frame, from the first (it carries the first sample)
     wait (u_amp.left.size() >= made.size() - 40);
     for (int i = 0; i < u_amp.left.size(); i++) begin
       if (int'(u_amp.left[i]) != made[i]) begin
@@ -359,10 +383,12 @@ module tb_lab_15
         break;
       end
     end
-    for (int i = 0; i < u_chk.frames.size(); i++) begin
-      if (u_chk.frames[i].left != u_chk.frames[i].right) begin
-        check(0, $sformatf("frame %0d: left %0d, right %0d", i, u_chk.frames[i].left,
-                           u_chk.frames[i].right));
+    for (int i = 0; (i < u_chk.frames.size()) && (i < made.size()); i++) begin
+      if ((int'($signed(16'(u_chk.frames[i].left))) != made[i]) ||
+          (int'($signed(16'(u_chk.frames[i].right))) != made_r[i])) begin
+        check(0, $sformatf("frame %0d: left %0d, right %0d; the synth made %0d, %0d", i,
+                           $signed(16'(u_chk.frames[i].left)), $signed(16'(u_chk.frames[i].right)),
+                           made[i], made_r[i]));
         break;
       end
     end

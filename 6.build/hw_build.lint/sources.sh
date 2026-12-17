@@ -352,7 +352,7 @@ i2s_lab_rtl() {
 synth_lab() { echo "$1/../1.labs/15.soundbeeps"; }
 synth_rtl() {
   local y=$1/1.lib/synth
-  echo "$y/synth_pkg.sv $y/sine_rom.sv $y/cordic_sine.sv $y/synth_filter.sv $y/synth_voices.sv"
+  echo "$y/synth_pkg.sv $y/sine_rom.sv $y/cordic_sine.sv $y/cordic_sine_rolled.sv $y/cordic_sine_serial.sv $y/cordic_rotate.sv $y/synth_filter.sv $y/synth_voices.sv"
 }
 synth_lab_own_rtl() {
   local s

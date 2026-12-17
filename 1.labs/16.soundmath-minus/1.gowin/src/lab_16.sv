@@ -156,24 +156,25 @@ module lab_16
 
   // lab 16 plays no sine: the table, without CORDIC
   synth_voices #(
-      .CORDIC      (1'b0),
+      .CORDIC      (CORDIC_NONE),
       .SUBTRACTIVE (1'b1)
   ) u_synth (
-      .clk     (clk),
-      .srst_n  (srst_n),
-      .play    (play),
-      .stop    (1'b0),
-      .voice   (voice),
-      .cfg     (cfg),
-      .busy    (  /*LINT:OK*/),  // the LEDs show the filter
-      .f_start (f_start),
-      .f_x     (f_x),
-      .f_done  (f_done),
-      .f_y     (f_y),
-      .tick    (tick),
-      .idle    (idle),
-      .done    (done),
-      .sample  (sample)
+      .clk      (clk),
+      .srst_n   (srst_n),
+      .play     (play),
+      .stop     (1'b0),
+      .voice    (voice),
+      .cfg      (cfg),
+      .busy     (  /*LINT:OK*/),  // the LEDs show the filter
+      .f_start  (f_start),
+      .f_x      (f_x),
+      .f_done   (f_done),
+      .f_y      (f_y),
+      .tick     (tick),
+      .idle     (idle),
+      .done     (done),
+      .sample   (sample),
+      .sample_r (  /*LINT:OK*/)   // mono: the same as sample
   );
 
   synth_filter u_filter (

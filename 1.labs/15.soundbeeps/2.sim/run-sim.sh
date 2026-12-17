@@ -5,8 +5,8 @@
 #
 # Lab 15, soundbeeps, in JanusHDL (Verilator the backup):
 #   1. lint of the chip, lab_15 (Verilator -Wall)
-#   2. tb_sine: the sine by CORDIC and by table, every phase, against the
-#      true sine
+#   2. tb_sine: the sine by CORDIC (pipelined, rolled, serial) and by table
+#      (plain, with a line), every phase, against the true sine
 #   3. tb_lab_15: the chip; every sample against the model; the I2S rules;
 #      the sound in lab15.wav, its notes' pitch by wav_notes.py
 #
@@ -41,7 +41,8 @@ has janushdl || has verilator || { echo "SIMS: janushdl, verilator or both"; exi
 SRC=$LAB/1.gowin/src
 SYN=$REPO/2.rtl/1.lib/synth
 I2S=$REPO/1.labs/14.I2S_master
-SINE=("$SYN/synth_pkg.sv" "$SYN/sine_rom.sv" "$SYN/cordic_sine.sv")
+SINE=("$SYN/synth_pkg.sv" "$SYN/sine_rom.sv" "$SYN/cordic_sine.sv" "$SYN/cordic_sine_rolled.sv"
+      "$SYN/cordic_sine_serial.sv" "$SYN/cordic_rotate.sv" "$SYN/sine_interp.sv")
 RTL=("${SINE[@]}" "$SYN/synth_filter.sv" "$SYN/synth_voices.sv" "$I2S/1.gowin/src/lab_14_pkg.sv"
      "$I2S/1.gowin/src/i2s_master.sv" "$SRC/lab_15_pkg.sv"
      "$REPO/2.rtl/1.lib/0.vendor/GOWIN/fpga_pll.sv" "$REPO/2.rtl/1.lib/debounce.sv"
