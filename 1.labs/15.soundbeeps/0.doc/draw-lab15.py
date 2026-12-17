@@ -290,50 +290,13 @@ def draw_waves():
 # 3. CORDIC, and the sine five ways
 #--------------------------------------------------------------------------
 def draw_cordic():
-    d = Drawing("lab15-cordic", 1640, 960)
-    d.banner("The sine, five ways: look it up, or compute it",
-             "a table, a table and a line; CORDIC, which turns a vector toward the angle by "
-             "shifts and adds: pipelined, rolled, bit-serial")
-    # the turns, for 60 degrees
-    cx, cy, r = 260, 520, 330
-    d.line([(cx - 20, cy), (cx + r + 40, cy)], wire_style("#999999", 1))
-    d.line([(cx, cy + 20), (cx, cy - r - 40)], wire_style("#999999", 1))
-    target = math.radians(60)
-    x, y, z = 1.0, 0.0, target
-    K = 1.0
-    for i in range(16):
-        K /= math.sqrt(1 + 2 ** (-2 * i))
-    pts = [(K, 0.0)]
-    zs = [z]
-    for i in range(6):
-        s = 1 if z >= 0 else -1
-        x, y = x - s * y * 2 ** -i, y + s * x * 2 ** -i
-        z -= s * math.atan(2 ** -i)
-        pts.append((x * K, y * K))
-        zs.append(z)
-    colors = ["#999999", "#D79B00", "#82B366", "#6C8EBF", "#9673A6", "#B85450", "#9033D6"]
-    for i, (px, py) in enumerate(pts):
-        d.line([(cx, cy), (cx + r * px, cy - r * py)], wire_style(colors[i], 3, arrow=True))
-        d.text(cx + r * px + 6, cy - r * py - 14, 60, 24, f"<b>{i}</b>", 14, color=colors[i])
-    d.line([(cx, cy), (cx + (r + 30) * math.cos(target), cy - (r + 30) * math.sin(target))],
-           wire_style("#000000", 1, dashed=True))
-    d.text(cx + 60, cy - 60, 80, 26, "60°", 15)
-    d.text(30, 120, 520, 60, "Start at (X0, 0), X0 = 1 / 1.6468; turn by ±atan(2<sup>-i</sup>) "
-           "toward the angle: 45°, 26.6°, 14.0°, 7.1° ...", 15)
-    tbl = "".join(f"<tr><td>{i}</td><td>{math.degrees(zs[i]):+.2f}°</td></tr>"
-                  for i in range(len(zs)))
-    d.text(30, 560, 520, 280, "<b>angle left to turn</b><table>" + tbl + "</table>", 14)
-    # one stage
-    d.box(620, 120, 980, 150,
-          "<b>one stage</b>: if z ≥ 0 turn up, else down<br>"
-          "x' = x ∓ (y &gt;&gt;&gt; i)&nbsp;&nbsp;&nbsp;&nbsp; y' = y ± (x &gt;&gt;&gt; i)"
-          "&nbsp;&nbsp;&nbsp;&nbsp; z' = z ∓ atan(2<sup>-i</sup>)<br>shifts and adds: no table, no "
-          "multiplier. <b>Pipelined</b>: 16 stages, a sine sample every clock. <b>Rolled</b>: one "
-          "stage used 16 times, every 17 clocks. <b>Serial</b>: one stage a bit wide, used "
-          "16 × 21 times, every 379 clocks. The same numbers", box_style(LAV, 16))
+    d = Drawing("lab15-cordic", 1640, 780)
+    d.banner("The sine, five ways: how close each comes, and what it costs",
+             "look it up: a table, a table and a line; compute it: CORDIC, pipelined, rolled, "
+             "bit-serial (how each works: step 2)")
     # the errors, from the bench
     rows = rows_of("sine.csv")
-    x0, y0, w, h = 620, 320, 980, 330
+    x0, y0, w, h = 40, 120, 1560, 330
     frame(d, x0, y0, w, h, zero=False)
     d.line([(x0, y0 + 40 + (h - 50) / 2), (x0 + w, y0 + 40 + (h - 50) / 2)],
            wire_style("#BBBBBB", 1, dashed=True))
@@ -364,9 +327,9 @@ def draw_cordic():
          "<tr><td>clocks to a sample</td><td>2</td><td>3</td><td>18</td><td>18</td><td>380</td></tr>"
          "<tr><td>largest error, RMS</td><td>101, 41.05</td><td>1, 0.47</td><td>2, 0.64</td>"
          "<td>2, 0.64</td><td>2, 0.64</td></tr></table>")
-    d.box(30, 880, 560, 60, "<b>look it up</b>: a table, or a table and a line (blue, green); "
-          "<b>compute it</b>: CORDIC (red)", box_style(YEL, 14))
-    d.text(620, 670, 990, 260, t, 12)
+    d.text(40, 470, 1560, 220, t, 14)
+    d.box(40, 705, 1560, 50, "<b>look it up</b>: a table, or a table and a line (blue, green); "
+          "<b>compute it</b>: CORDIC (red)", box_style(YEL, 15))
     d.save(OUT)
 
 
@@ -650,56 +613,13 @@ def draw_fold():
 def draw_lookup():
     sys.path.insert(0, os.path.join(HERE, "..", "2.sim"))
     import sine_spectrum as sp
-    d = Drawing("lab15-lookup", 1640, 1260)
-    d.banner("A table answers in one read, whatever its size",
-             "it is not searched: the phase's bits are the address, and the decoder lights one "
-             "row at once")
-    # the phase's 10 bits
-    y = 130
-    d.text(40, y, 600, 28, "<b>the phase</b>: its top 10 bits (sine_rom)", 15)
-    bits = [("9", "sign", RED), ("8", "mirror", ORA)] + [(str(b), "", BLU) for b in range(7, -1, -1)]
-    for k, (b, lab, c) in enumerate(bits):
-        d.box(40 + k * 50, y + 35, 50, 44, f"<b>{b}</b>", cell_style(c, 14))
-    d.text(40, y + 82, 100, 22, "sign", 12, "center", "#B85450")
-    d.text(90, y + 82, 60, 22, "mirror", 12, "center", "#D79B00")
-    d.text(140, y + 82, 400, 22, "the address: 0 to 255", 12, "center", "#6C8EBF")
-    # the decoder and the rows
-    dx, dy = 140, 260
-    d.box(dx, dy, 200, 360, "<b>decoder</b><br><br>8 bits in, 256 row selects out: each row "
-          "is an AND of the 8 bits, or their inverses. Exactly one is 1.", box_style(ORA, 14))
-    d.line([(340 - 200 + 100, y + 104), (240, dy)], wire_style(arrow=True), "8")
-    rx, ry, rw = 420, 250, 380
-    shown = [0, 1, 2, 3, None, 163, None, 253, 254, 255]
-    vals = [round(32767 * math.sin(2 * math.pi * (i + 0.5) / 1024)) for i in range(256)]
-    for k, i in enumerate(shown):
-        yy = ry + k * 38
-        if i is None:
-            d.text(rx, yy, rw, 34, "⋮", 18, "center", "#777777")
-            continue
-        lit = (i == 163)
-        d.box(rx, yy, rw, 34, f"row {i}: {vals[i]}", cell_style(YEL if lit else GRY, 13,
-              "fontStyle=1;" if lit else ""))
-        d.line([(340, yy + 17), (rx, yy + 17)], wire_style("#D79B00" if lit else "#BBBBBB",
-                                                         3 if lit else 1))
-    d.text(rx, ry + 10 * 38 + 4, rw, 26, "256 rows of 15 bits: the block RAM", 13, "center",
-           "#555555")
-    # out
-    d.box(860, 380, 150, 70, "<b>q</b><br>the row read", box_style(YEL, 14))
-    d.line([(800, ry + 5 * 38 + 17), (830, ry + 5 * 38 + 17), (830, 415), (860, 415)],
-           wire_style("#D79B00", 3, arrow=True))
-    d.box(1070, 380, 150, 70, "<b>± q</b><br>the sign", box_style(RED, 14))
-    d.line([(1010, 415), (1070, 415)], wire_style(arrow=True))
-    d.line([(1220, 415), (1270, 415)], wire_style(arrow=True))
-    d.text(1275, 400, 100, 30, "<b>sine</b>", 15)
-    d.box(860, 470, 150, 40, "clock 1", cell_style(BLU, 13))
-    d.box(1070, 470, 150, 40, "clock 2", cell_style(BLU, 13))
-    d.text(860, 530, 740, 120, "One read, whatever the table's size: 256 rows or 16 384, the "
-           "decoder picks one in the same clock. In software, <b>sine[i]</b> is one load, not "
-           "a loop. What a bigger table costs is memory, not time.", 15)
+    d = Drawing("lab15-lookup", 1640, 700)
+    d.banner("What accuracy costs a table: memory, or a line",
+             "each 4 times the entries buy 2 bits; a straight line between the points buys "
+             "more, from the same 256")
     # what size costs: entries, block RAMs, SINAD
-    by = 700
-    d.text(40, by, 1000, 30, "<b>What accuracy costs a table</b>: each 4 times the entries, "
-           "2 bits, 12 dB more", 16)
+    by = 120
+    d.text(40, by, 1000, 30, "<b>SINAD</b>: each 4 times the entries, 2 bits, 12 dB more", 16)
     rows = [("256 a quarter (sine_rom)", 10, "1 block RAM", BLU),
             ("1024", 12, "1 block RAM", BLU),
             ("4096", 14, "4 block RAMs", BLU),
@@ -719,7 +639,7 @@ def draw_lookup():
     d.text(50 + 5.5 * sinad, yy + 9, 480, 26, f"<b>256 and a line</b> (sine_interp): 1 block "
            f"RAM, 1 multiplier; largest error {emax:.1f}", 14)
     # the line between two points
-    lx, ly, lw, lh = 1080, 700, 520, 320
+    lx, ly, lw, lh = 1080, 120, 520, 320
     frame(d, lx, ly, lw, lh, zero=False)
     d.text(lx + 10, ly + 5, 500, 26, "<b>a line between two points</b>, much enlarged", 14)
     j0, n = 100, 3
@@ -743,7 +663,7 @@ def draw_lookup():
     d.text(px(1) + 10, py(pts[1]) + 4, 120, 22, "t(j + 1)", 13, color="#6C8EBF")
     d.text(lx + 20, ly + lh - 32, 500, 26, "sine = t(j) + d(j) × f / 1024; d(j) = t(j + 1) − "
            "t(j), in the same entry", 13, color="#333333")
-    d.box(40, 1120, 1560, 110,
+    d.box(40, 560, 1560, 110,
           "<b>Memory or math.</b> A table buys accuracy with memory: to match CORDIC it needs "
           "64 times sine_rom, 14 block RAMs. A straight line between its points, one "
           "multiplier, does better from the same 256 entries. The error left is the curve "
@@ -1118,6 +1038,204 @@ def draw_rotate():
     d.save(OUT)
 
 
+#--------------------------------------------------------------------------
+# 13. Look it up: a quarter of a sine, the whole turn (lab 15, step 2)
+#--------------------------------------------------------------------------
+def draw_quarter():
+    d = Drawing("lab15-quarter", 1640, 1180)
+    d.banner("Look it up: 256 entries, a whole sine",
+             "the table holds a quarter of a turn; the phase's top two bits mirror it and "
+             "negate it into the other three")
+    # the phase's top 10 bits
+    y = 120
+    d.text(40, y, 700, 28, "<b>the phase</b>: its top 10 bits, 1024 points a turn", 15)
+    bits = [("9", RED), ("8", ORA)] + [(str(b), BLU) for b in range(7, -1, -1)]
+    for k, (b, c) in enumerate(bits):
+        d.box(40 + k * 50, y + 34, 50, 44, f"<b>{b}</b>", cell_style(c, 14))
+    d.text(40, y + 80, 50, 22, "<b>sign</b>", 12, "center", "#B85450")
+    d.text(90, y + 80, 50, 22, "<b>mirror</b>", 12, "center", "#D79B00")
+    d.text(140, y + 80, 400, 22, "<b>a</b>: the address, 0 to 255", 12, "center", "#6C8EBF")
+    # the hardware: two clocks
+    d.box(600, 200, 170, 70, "<b>bit 8 ? ~a : a</b><br>8 inverters", box_style(ORA, 14))
+    d.line([(540, y + 56), (570, y + 56), (570, 235), (600, 235)], wire_style(arrow=True))
+    dx, dy = 820, 120
+    d.box(dx, dy, 160, 290, "<b>decoder</b><br><br>8 bits in, 256 row selects out: each an "
+          "AND of the 8 bits or their inverses. Exactly one is 1.", box_style(ORA, 14))
+    d.line([(770, 235), (dx, 235)], wire_style(arrow=True), "8")
+    rx, ry, rw = 1040, 120, 260
+    shown = [0, 1, 2, None, 163, None, 254, 255]
+    vals = [round(32767 * math.sin(2 * math.pi * (i + 0.5) / 1024)) for i in range(256)]
+    for k, i in enumerate(shown):
+        yy = ry + k * 36
+        if i is None:
+            d.text(rx, yy, rw, 32, "⋮", 18, "center", "#777777")
+            continue
+        lit = (i == 163)
+        d.box(rx, yy, rw, 32, f"row {i}: {vals[i]}", cell_style(YEL if lit else GRY, 13,
+              "fontStyle=1;" if lit else ""))
+        d.line([(dx + 160, yy + 16), (rx, yy + 16)], wire_style("#D79B00" if lit else "#BBBBBB",
+                                                               3 if lit else 1))
+    d.text(rx - 20, ry + 8 * 36, rw + 40, 24, "256 rows of 15 bits: 1 block RAM", 13, "center",
+           "#555555")
+    ly = ry + 4 * 36 + 16
+    d.box(1360, ly - 35, 150, 70, "<b>bit 9 ? −q : q</b><br>the sign", box_style(RED, 14))
+    d.line([(rx + rw, ly), (1360, ly)], wire_style("#D79B00", 3, arrow=True), "q")
+    d.line([(1510, ly), (1550, ly)], wire_style(arrow=True))
+    d.text(1552, ly - 15, 60, 30, "<b>sine</b>", 15)
+    d.box(dx, 440, rx + rw - dx, 30, "clock 1: the read", cell_style(BLU, 13))
+    d.box(1360, 440, 150, 30, "clock 2", cell_style(BLU, 13))
+    d.text(40, 260, 520, 200, "<b>Not searched</b>: the phase's bits are the address, and "
+           "the decoder lights one row at once. 256 rows or 16 384, one read: in software, "
+           "<b>sine[i]</b> is one load, not a loop.", 15)
+    # the turn, quarter by quarter
+    x0, y0, w, h = 40, 500, 1560, 440
+    frame(d, x0, y0, w, h)
+    quarters = [("00", "t[a]", "the table as it is", BLU),
+                ("01", "t[~a]", "read backwards: mirrored", ORA),
+                ("10", "−t[a]", "negated", RED),
+                ("11", "−t[~a]", "mirrored and negated", LAV)]
+    t = [round(32767 * math.sin(2 * math.pi * (i + 0.5) / 1024)) for i in range(256)]
+    qw = w / 4
+    for k, (b98, f, what, c) in enumerate(quarters):
+        qx = x0 + k * qw
+        if k:
+            d.line([(qx, y0), (qx, y0 + h)], wire_style("#BBBBBB", 1, dashed=True))
+        d.box(qx + 10, y0 + (h - 66 if k < 2 else 8), qw - 20, 58,
+              f"<b>bits 9, 8 = {b98}: {f}</b><br>{what}", box_style(c, 14))
+        pts = []
+        for j in range(0, 257, 4):
+            i = k * 256 + min(j, 255)
+            v = 32767 * math.sin(2 * math.pi * (i + 0.5) / 1024)
+            pts.append((qx + qw * min(j, 256) / 256, y0 + h / 2 - (h / 2 - 20) * v / 32767))
+        d.line(pts, wire_style(c[1], 4))
+        for j in range(8, 256, 16):  # every 16th entry, a dot
+            a = j if k in (0, 2) else 255 - j
+            v = t[a] * (1 if k < 2 else -1)
+            px = qx + qw * (j + 0.5) / 256
+            py = y0 + h / 2 - (h / 2 - 20) * v / 32767
+            d.box(px - 5, py - 5, 10, 10, "", f"ellipse;fillColor={c[1]};strokeColor={c[1]};")
+    d.text(x0 + 10, y0 + h + 6, 400, 24, "0°", 13, color="#555555")
+    for k, deg in enumerate(("90°", "180°", "270°", "360°")):
+        d.text(x0 + (k + 1) * qw - 60, y0 + h + 6, 60, 24, deg, 13, "right", "#555555")
+    d.text(x0 + 10, y0 + h + 32, 1500, 24, "the dots: every 16th entry. Each entry is the sine "
+           "at the middle of its 1024th of a turn, so the mirror is exact: entry 255 − a is ~a",
+           13, color="#555555")
+    d.box(40, 1020, 1560, 140,
+          "<b>A quarter is enough.</b> The sine rises 0 to 90°, falls back the same way to "
+          "180° (the same entries read backwards: 255 − a, which in 8 bits is ~a, 8 inverters), "
+          "and the second half is the first, negated. 256 entries of 15 bits, 3.75 Kbit, give "
+          "1024 points a turn: a quarter of the memory, for 8 inverters and a negation. The "
+          "16th bit, the sign, is not stored either.", box_style(GRN, 16))
+    d.save(OUT)
+
+
+#--------------------------------------------------------------------------
+# 14. Compute it: CORDIC, pipelined (lab 15, step 2)
+#--------------------------------------------------------------------------
+def draw_pipeline():
+    d = Drawing("lab15-pipeline", 1640, 1180)
+    d.banner("Compute it: CORDIC turns a vector, 16 times, one stage each",
+             "each turn is two shifts and three adds; 16 stages in a row make a new sine "
+             "sample every clock")
+    # the turns, for 60 degrees
+    cx, cy, r = 70, 600, 430
+    d.line([(cx - 20, cy), (cx + r + 30, cy)], wire_style("#999999", 1))
+    d.line([(cx, cy + 20), (cx, cy - r - 30)], wire_style("#999999", 1))
+    arc = [(cx + r * math.cos(math.radians(a)), cy - r * math.sin(math.radians(a)))
+           for a in range(0, 91, 3)]
+    d.line(arc, wire_style("#CCCCCC", 1, dashed=True))
+    target = math.radians(60)
+    K = 1.0
+    for i in range(16):
+        K /= math.sqrt(1 + 2 ** (-2 * i))
+    x, y, z = K, 0.0, target
+    pts, dirs = [(x, y)], []
+    for i in range(16):
+        s = 1 if z >= 0 else -1
+        x, y = x - s * y * 2 ** -i, y + s * x * 2 ** -i
+        z -= s * math.atan(2 ** -i)
+        pts.append((x, y))
+        dirs.append(s)
+    colors = ["#999999", "#D79B00", "#82B366", "#6C8EBF", "#9673A6", "#B85450"]
+    for i in range(5):
+        px, py = pts[i]
+        d.line([(cx, cy), (cx + r * px, cy - r * py)], wire_style(colors[i], 3, arrow=True))
+        d.text(cx + r * px + 6, cy - r * py - 10, 40, 22, f"<b>{i}</b>", 14, color=colors[i])
+    px, py = pts[16]
+    d.line([(cx, cy), (cx + r * px, cy - r * py)], wire_style("#000000", 3, arrow=True))
+    d.text(cx + r * px - 4, cy - r * py - 34, 60, 22, "<b>16</b>", 14)
+    d.line([(cx + r * px, cy - r * py), (cx + r * px, cy)], wire_style("#9033D6", 3, dashed=True))
+    d.text(cx + r * px + 8, cy - r * py / 2 - 12, 200, 48,
+           "<b>y = the sine</b><br>sin 60° = 0.866", 14, color="#9033D6")
+    d.text(cx + 150, cy - 50, 60, 24, "60°", 15)
+    d.text(30, cy + 30, 560, 80, "<b>0</b>: start at (X0, 0). <b>1 to 16</b>: turn by "
+           "±atan(2<sup>−i</sup>), whichever way brings the angle left, z, nearer to 0. "
+           "Shown: 0 to 4, and 16", 14)
+    # one stage, the hardware
+    sx, sy = 640, 130
+    d.text(sx, sy, 960, 28, "<b>Stage i</b>: two shifts cross over; z's sign picks the way, up "
+           "(z ≥ 0) or down", 16)
+    cs = [sx + 130 + k * 320 for k in range(3)]
+    for name, c in zip("xyz", cs):
+        d.box(c - 100, sy + 50, 200, 44, f"<b>{name}</b>", cell_style(YEL, 15))
+        d.line([(c - 60, sy + 94), (c - 60, sy + 290)], wire_style(arrow=True))
+    for t, c in (("x &gt;&gt;&gt; i", cs[0]), ("y &gt;&gt;&gt; i", cs[1])):
+        d.box(c - 20, sy + 130, 160, 50, f"<b>{t}</b><br>wires, no logic", box_style(GRY, 13))
+        d.line([(c + 60, sy + 94), (c + 60, sy + 130)], wire_style(arrow=True))
+    d.box(cs[2] - 20, sy + 130, 160, 50, "<b>atan(2<sup>−i</sup>)</b><br>a constant",
+          box_style(GRY, 13))
+    d.line([(cs[2] + 60, sy + 180), (cs[2] + 60, sy + 290)], wire_style(arrow=True))
+    # the cross-over: x's shift into y's adder, y's into x's
+    d.line([(cs[0] + 60, sy + 180), (cs[1] + 60, sy + 290)], wire_style("#6C8EBF", 3, arrow=True))
+    d.line([(cs[1] + 60, sy + 180), (cs[0] + 60, sy + 290)], wire_style("#D79B00", 3, arrow=True))
+    adds = ("x ∓ (y &gt;&gt;&gt; i)", "y ± (x &gt;&gt;&gt; i)", "z ∓ atan(2<sup>−i</sup>)")
+    for t, c in zip(adds, cs):
+        d.box(c - 110, sy + 290, 220, 56, f"<b>{t}</b><br>add or subtract", box_style(BLU, 13))
+        d.line([(c, sy + 346), (c, sy + 430)], wire_style(arrow=True))
+        d.box(c - 100, sy + 430, 200, 44, f"<b>{"xyz"[cs.index(c)]}'</b>", cell_style(YEL, 15))
+    # the way, from z's sign, to all three adders
+    wy = sy + 390
+    d.line([(cs[2] + 100, sy + 72), (cs[2] + 150, sy + 72), (cs[2] + 150, wy), (cs[0] - 140, wy),
+            (cs[0] - 140, sy + 318), (cs[0] - 110, sy + 318)],
+           wire_style("#B85450", 2, arrow=True, dashed=True))
+    for c in cs[1:]:
+        d.line([(c - 140, wy), (c - 140, sy + 318), (c - 110, sy + 318)],
+               wire_style("#B85450", 2, arrow=True, dashed=True))
+    d.text(cs[1] + 10, wy + 2, 200, 24, "z's sign: the way", 13, color="#B85450")
+    d.text(sx, sy + 490, 960, 50, "A shift by a fixed i is only wiring. The stage's logic is "
+           "its three adders: no table, no multiplier.", 14, color="#333333")
+    # the pipeline
+    py0 = 780
+    d.text(40, py0 - 40, 1560, 28, "<b>16 stages in a row</b>, each turning by its own "
+           "angle; a register after each", 16)
+    d.box(40, py0, 90, 60, "<b>fold</b><br>X0", cell_style(ORA, 13))
+    cw = 1290 / 16
+    for i in range(16):
+        deg = math.degrees(math.atan(2 ** -i))
+        ang = f"{deg:.1f}" if deg >= 1 else f"{deg:.2g}"
+        d.box(140 + i * cw, py0, cw - 6, 60, f"<b>{i + 1}</b><br>{ang}°",
+              cell_style(BLU, 12))
+    d.box(1440, py0, 160, 60, "<b>round</b><br>y → sine", cell_style(GRN, 13))
+    d.text(40, py0 + 66, 1560, 24, "clock: 1, then one a stage, then 1: <b>18 clocks</b> from "
+           "a phase to its sine", 13, color="#555555")
+    # in flight
+    fy = py0 + 110
+    d.text(40, fy, 1560, 26, "<b>In flight</b>: on each clock every stage holds a different "
+           "phase, one step further along. A new phase goes in, a finished sine comes out.", 14)
+    for i in range(16):
+        d.box(140 + i * cw, fy + 34, cw - 6, 30, f"p<sub>{20 - i}</sub>",
+              cell_style(LAV, 12))
+    d.box(40, fy + 34, 90, 30, "p<sub>21</sub>", cell_style(LAV, 12))
+    d.box(1440, fy + 34, 160, 30, "sin p<sub>4</sub>", cell_style(GRN, 12))
+    d.box(40, fy + 90, 1560, 110,
+          "<b>Every clock, one sine sample.</b> The angles get smaller, each about half the "
+          "last: each stage adds a bit of accuracy, and 16 stages give 16 bits. Each turn "
+          "also stretches the vector by √(1 + 2<sup>−2i</sup>), 1.6468 over all 16, so it "
+          "starts shorter, X0 = 32767 / 1.6468 = 19 898. The angle is first folded into −90° "
+          "to +90°, where the turns reach (sin(180° − a) = sin a).", box_style(GRN, 15))
+    d.save(OUT)
+
+
 if __name__ == "__main__":
     draw_blocks()
     draw_waves()
@@ -1131,3 +1249,5 @@ if __name__ == "__main__":
     draw_accuracy()
     draw_modulation()
     draw_rotate()
+    draw_quarter()
+    draw_pipeline()
