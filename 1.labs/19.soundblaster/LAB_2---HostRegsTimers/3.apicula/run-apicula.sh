@@ -11,7 +11,5 @@
 #==========================================================================
 cd "$(dirname "$0")"
 export SEED=${SEED:-1}
-# control_operators (upstream's): its SVA assertion is for simulation
-export SLANG_OPTS="--ignore-assertions"
 INC=../../0.common exec bash "$(git rev-parse --show-toplevel)/6.build/top_build.Apicula/run-apicula.sh" \
   ../1.gowin/lab_19_2.gprj lab_19_2 build

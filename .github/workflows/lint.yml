@@ -4,8 +4,8 @@
 #
 # RTL lint gate: 6.build/hw_build.lint/run-lint.sh on eduBOS5 in each
 # configuration of LINT_TOPS (sources.sh), chip and simulation views; phases
-# tags, verilator, yosys, reset, ram, iob, checkrtl (chip view only) and slang
-# (verible: verible.yml). Tools as in the local runs (README.md, Tools): OSS
+# tags, verilator, yosys, reset, init, ram, iob, checkrtl (chip view only) and
+# slang (verible: verible.yml). Tools as in the local runs (README.md, Tools): OSS
 # CAD Suite 2026-12-09 for Yosys with read_slang and slang, Verilator built
 # from master at VERILATOR_REV (cached), as its newer checks are not in the
 # suite yet, and checkrtl, a Yosys plugin, built for the suite's Yosys at
@@ -105,7 +105,7 @@ jobs:
       - name: run-lint (chip view)
         env:
           LINT_WORK: ${{ runner.temp }}/lint/chip
-        run: bash 6.build/hw_build.lint/run-lint.sh tags verilator yosys reset ram iob checkrtl slang
+        run: bash 6.build/hw_build.lint/run-lint.sh tags verilator yosys reset init ram iob checkrtl slang
 
       - name: run-lint (simulation view)
         if: always()

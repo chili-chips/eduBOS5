@@ -16,10 +16,14 @@
 #              conflicting drivers, used-but-undriven wires, latches
 #   reset      Yosys netlist and run-lint-reset.py: a control flop or flag with
 #              no reset (data and address flops need none: waived by name)
+#   init       Yosys netlist after proc and run-lint-init.py: an initial value
+#              on an output port or a signal (initializer or initial block);
+#              start values come from the reset. Memory contents are allowed
 #   ram        Yosys memory_libmap of each family in RAM_FAMILIES (synth_xilinx,
 #              synth_gowin, synth_gatemate; a Gowin design, GOWIN_TOPS, Gowin
 #              only) and run-lint-ram.py: a memory mapped to block or LUT RAM
-#              with read-first or transparency logic built in fabric
+#              with read-first or transparency logic built in fabric; a small
+#              memory in block RAM or a large one in LUT RAM
 #   iob        the same netlist as reset, and run-lint-iob.py, on each chip
 #              top (CHIP_TOPS: eduSOC_top): every data pin reaches its flop
 #              directly (input: pin to D; output: Q to pin and nothing else),
@@ -126,7 +130,7 @@ WAIVERS=$(readlink -m -- "$WAIVERS") || { echo "run-lint.sh: cannot resolve LINT
 if [ -n "${LINT_WAIVERS:-}" ] && [ ! -f "$WAIVERS" ]; then
   echo "run-lint.sh: cannot read LINT_WAIVERS=$WAIVERS" >&2; exit 2
 fi
-PHASE_NAMES="tags verilator yosys reset ram iob checkrtl slang verible"
+PHASE_NAMES="tags verilator yosys reset init ram iob checkrtl slang verible"
 PHASES=${*:-$PHASE_NAMES}
 [ -n "${PHASES//[[:space:]]/}" ] || { echo "run-lint.sh: no phases selected" >&2; exit 2; }
 for ph in $PHASES; do
@@ -186,7 +190,7 @@ printf '%s\n' "$MARK_TOKEN" > "$W/$MARK" || { echo "run-lint.sh: cannot write $W
 clean_outputs() {
   local f
   for f in "$W"/*.log "$W"/*.out "$W"/*.findings "$W"/*.all "$W"/*.inline "$W"/*.waivers \
-           "$W"/*.raw "$W"/*.hard "$W"/*.json "$W"/*.lat "$W"/*.sdc "$W"/bb.sv "$W"/bb.tmp \
+           "$W"/*.raw "$W"/*.hard "$W"/*.json "$W"/*.mem "$W"/*.lat "$W"/*.sdc "$W"/bb.sv "$W"/bb.tmp \
            "$W"/lint_ok.txt "$W"/tops_per_file.txt "$W"/waive.vlt "$W"/run-lint.verible; do
     [ -e "$f" ] || [ -L "$f" ] || continue
     if [ -d "$f" ] && [ ! -L "$f" ]; then
@@ -199,7 +203,7 @@ clean_outputs() {
 # ---- work copy ----------------------------------------------------------------
 # a reused LINT_WORK keeps no stale sources, stubs or netlists (iob reads
 # reset's netlist when both run)
-rm -rf "$W/2.rtl" "$W/bb.sv" "$W"/reset*.json "$W"/ram*.json || exit 2
+rm -rf "$W/2.rtl" "$W/bb.sv" "$W"/reset*.json "$W"/init*.json "$W"/ram*.json || exit 2
 cp -r "$REPO/2.rtl" "$W/" || { echo "run-lint.sh: cannot copy the RTL sources" >&2; exit 2; }
 # the HDMI labs: their core (eduSOC's video uses it too) and their tops
 rm -rf "$W/1.labs" || exit 2
@@ -567,7 +571,8 @@ run_reset() {
   for t in $TOPS; do
     g=$(t_tag "$t")
     "$YOSYS" $YOSYS_ARGS -q -l reset.$g.log -p "$(slang_read "$t"); hierarchy -check -top $(t_mod "$t"); \
-        proc; flatten; opt_expr; opt_clean; opt_dff; opt_clean; write_json reset.$g.json" >/dev/null 2>&1
+        proc; write_json init.$g.json; flatten; opt_expr; opt_clean; opt_dff; opt_clean; \
+        write_json reset.$g.json" >/dev/null 2>&1
     rc=$?
     cat reset.$g.log >> reset.log
     [ $rc -eq 0 ] && [ -s reset.$g.json ] || { failed reset "top $t: exit $rc, no netlist"; return; }
@@ -579,6 +584,31 @@ run_reset() {
   found reset < <(sed -E 's#^(\.\./)+[^ ]*/(2\.rtl)/#\2/#' reset.out | sort -u)
 }
 
+# Our rule: no initial value on an output port or a signal; a flop starts from
+# its reset. Gowin drops an output port's initial value (EX2478), so the chip
+# and the simulation differ. Uses the netlist after proc that the reset phase
+# writes when this run made one; the rules are in run-lint-init.py
+run_init() {
+  [ $VIEW = sim ] && { na init "chip view only"; return; }
+  have "$YOSYS" || { skip init "$YOSYS not found"; return; }
+  bb || { failed init "no vendor stubs"; return; }
+  local t g rc
+  : > init.log; : > init.out
+  for t in $TOPS; do
+    g=$(t_tag "$t")
+    if [[ " $PHASES " != *" reset "* ]] || [ ! -s init.$g.json ]; then
+      "$YOSYS" $YOSYS_ARGS -q -l init.$g.log -p "$(slang_read "$t"); hierarchy -check -top $(t_mod "$t"); \
+          proc; write_json init.$g.json" >/dev/null 2>&1
+      rc=$?
+      cat init.$g.log >> init.log
+      [ $rc -eq 0 ] && [ -s init.$g.json ] || { failed init "top $t: exit $rc, no netlist"; return; }
+    fi
+    "$PYTHON" "$HERE/run-lint-init.py" init.$g.json >> init.out 2>> init.log ||
+      { failed init "top $t: netlist check failed"; return; }
+  done
+  found init < <(sed -E 's#^(\.\./)+[^ ]*/(2\.rtl)/#\2/#' init.out | sort -u)
+}
+
 # A memory mapped to block or LUT RAM must need no read-first or transparency
 # logic in fabric: Yosys builds it there, saying so only in its debug log.
 # For each family of RAM_FAMILIES, its synth script up to its memory mapping,
@@ -586,11 +616,15 @@ run_reset() {
 # own. The memories' source lines come from a netlist written before it, flat,
 # so its memory names are the log's. One finding per memory, at its source
 # line; the rules are in run-lint-ram.py.
-ram_steps() {  # $1 family, $2 top module: the synth script up to the mapping, the mapping
+# Also the size of each memory, from a dump of the memories just before the
+# mapping: block RAM only for a large one, LUT RAM for a small one
+# (RAM_BRAM_MIN_BITS, RAM_BRAM_MIN_DEPTH in run-lint-ram.py)
+ram_steps() {  # $1 family, $2 top module, $3 memory dump: the synth script up to the mapping, the mapping
+  local mems="tee -q -o $3 dump t:\$mem_v2"
   case $1 in
-    xilinx)   echo "synth_xilinx -family xc7 -top $2 -run begin:map_memory; debug synth_xilinx -family xc7 -top $2 -run map_memory:map_ffram" ;;
-    gowin)    echo "synth_gowin -family $GOWIN_FAMILY -top $2 -run begin:map_ram; debug synth_gowin -family $GOWIN_FAMILY -top $2 -run map_ram:map_ffram" ;;
-    gatemate) echo "synth_gatemate -top $2 -run begin:map_bram; debug synth_gatemate -top $2 -run map_bram:map_ffram" ;;
+    xilinx)   echo "synth_xilinx -family xc7 -top $2 -run begin:map_memory; $mems; debug synth_xilinx -family xc7 -top $2 -run map_memory:map_ffram" ;;
+    gowin)    echo "synth_gowin -family $GOWIN_FAMILY -top $2 -run begin:map_ram; $mems; debug synth_gowin -family $GOWIN_FAMILY -top $2 -run map_ram:map_ffram" ;;
+    gatemate) echo "synth_gatemate -top $2 -run begin:map_bram; $mems; debug synth_gatemate -top $2 -run map_bram:map_ffram" ;;
     *) return 1 ;;
   esac
 }
@@ -606,14 +640,14 @@ run_ram() {
       # a Gowin design (GOWIN_TOPS: its I/O primitives) maps to Gowin only
       if [[ " $(echo $GOWIN_TOPS) " == *" $(t_mod "$t") "* ]] && [ "$f" != gowin ]; then continue; fi
       g=$f.$(t_tag "$t")
-      steps=$(ram_steps "$f" "$(t_mod "$t")") || { failed ram "unknown family $f (RAM_FAMILIES)"; return; }
+      steps=$(ram_steps "$f" "$(t_mod "$t")" ram.$g.mem) || { failed ram "unknown family $f (RAM_FAMILIES)"; return; }
       "$YOSYS" $YOSYS_ARGS -q -l ram.$g.log -p "$(slang_read "$t"); hierarchy -check -top $(t_mod "$t"); \
           proc; flatten; write_json ram.$g.json; $steps" >/dev/null 2>&1
       rc=$?
       cat ram.$g.log >> ram.log
-      [ $rc -eq 0 ] && [ -s ram.$g.json ] && grep -q 'Executing MEMORY_LIBMAP' ram.$g.log ||
+      [ $rc -eq 0 ] && [ -s ram.$g.json ] && [ -e ram.$g.mem ] && grep -q 'Executing MEMORY_LIBMAP' ram.$g.log ||
         { failed ram "$f, top $t: exit $rc, memory_libmap not reached"; return; }
-      "$PYTHON" "$HERE/run-lint-ram.py" ram.$g.log ram.$g.json > ram.$g.out 2>> ram.log ||
+      "$PYTHON" "$HERE/run-lint-ram.py" ram.$g.log ram.$g.json ram.$g.mem > ram.$g.out 2>> ram.log ||
         { failed ram "$f, top $t: log check failed"; return; }
       sed "s/\$/ [$f]/" ram.$g.out >> ram.out
     done
@@ -748,7 +782,7 @@ run_checkrtl() {
     -e 's#^[^ :]*/hw_build\.lint/(checkrtl_models/)#\1#' checkrtl.out | sort -u)
 }
 
-# The chip view through read_slang, the front end the yosys, reset, ram and
+# The chip view through read_slang, the front end the yosys, reset, init, ram and
 # iob phases use; the simulation view through standalone slang, a full IEEE
 # compiler: read_slang rejects the simulation-only constructs a synthesis
 # front end has no use for

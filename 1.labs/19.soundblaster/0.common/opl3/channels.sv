@@ -18,6 +18,9 @@
 #       The registers come from opl3_regs: 104, 105, BD and C0..C8. In
 #       OPL2 mode a channel goes to A and B only, as opl3_regs stores it:
 #       the 2x of OPL2 mode is gone. One clock: clk_dac goes
+#   2026          eduBOS5 lab 19, part 4 (Chili.CHIPS)
+#       No initial values: channel_valid starts from the reset; the sums
+#       are cleared at each sample
 #
 #   Copyright (C) 2014 Greg Taylor <gtaylor@sonic.net>
 #
@@ -69,9 +72,9 @@ module channels
     typedef ch_out_t ch_reg_t;
 
     operator_out_t operator_out;
-    logic signed [SAMPLE_WIDTH-1:0] channel_l = 0;
-    logic signed [SAMPLE_WIDTH-1:0] channel_r = 0;
-    logic channel_valid = 0;
+    logic signed [SAMPLE_WIDTH-1:0] channel_l;
+    logic signed [SAMPLE_WIDTH-1:0] channel_r;
+    logic channel_valid;
     logic ops_done_pulse;
     logic [REG_CONNECTION_SEL_WIDTH-1:0] connection_sel;
     logic is_new; // 1 = OPL3, 0 = OPL2
@@ -86,8 +89,8 @@ module channels
     logic weight_4op;
     logic [2:0] factor_l;
     logic [2:0] factor_r;
-    logic signed [CHANNEL_ACCUMULATOR_WIDTH-1:0] channel_l_acc_pre_clamp = 0;
-    logic signed [CHANNEL_ACCUMULATOR_WIDTH-1:0] channel_r_acc_pre_clamp = 0;
+    logic signed [CHANNEL_ACCUMULATOR_WIDTH-1:0] channel_l_acc_pre_clamp;
+    logic signed [CHANNEL_ACCUMULATOR_WIDTH-1:0] channel_r_acc_pre_clamp;
 
     always_comb begin
         connection_sel = glb.conn;
@@ -174,7 +177,10 @@ module channels
         end
 
     always_ff @(posedge clk)
-        channel_valid <= ops_done_pulse;
+        if (reset)
+            channel_valid <= 0;
+        else
+            channel_valid <= ops_done_pulse;
 
     // Clamp output channels once the last operator has been added
     always_ff @(posedge clk)

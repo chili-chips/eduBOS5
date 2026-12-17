@@ -237,7 +237,7 @@ eduBOS5 is proven, not only simulated: riscv-formal checks every instruction aga
 ```sh
 S=6.build/hw_build.lint
 bash $S/run-format.sh --check        # Verible format; without --check it formats
-bash $S/run-lint.sh                  # tags, verilator, yosys, reset, ram, iob, checkrtl, slang, verible
+bash $S/run-lint.sh                  # tags, verilator, yosys, reset, init, ram, iob, checkrtl, slang, verible
 VIEW=sim bash $S/run-lint.sh         # the simulation view: RVFI and SVA compiled in
 bash $S/run-lintcrux.sh --fail-on-new-violations   # LintCrux
 bash $S/run-lint.sh checkrtl         # CDC, RDC, reset and clock checks: the checkrtl Yosys plugin
@@ -389,6 +389,7 @@ eduBOS5 as a poster and a talk: *eduBOS5: RISC-V uController Dev Experience. Fro
 <tr><td><sub>opl3_fpga</sub></td><td><sub><a href="https://github.com/gtaylormb/opl3_fpga/issues/57">gtaylormb/opl3_fpga#57</a></sub></td><td><sub>OPL2 mode (NEW = 0) 6 dB too loud: C added into the left (lab 19 part 2)</sub></td><td><sub>open</sub></td></tr>
 <tr><td><sub>opl3_fpga</sub></td><td><sub><a href="https://github.com/gtaylormb/opl3_fpga/issues/58">gtaylormb/opl3_fpga#58</a></sub></td><td><sub>register 04 with bit 7 set also changes the timer start and mask bits (lab 19 part 2)</sub></td><td><sub>open</sub></td></tr>
 <tr><td><sub>opl3-tang20k</sub></td><td><sub><a href="https://github.com/carlosbravoa/opl3-tang20k/issues/1">carlosbravoa/opl3-tang20k#1</a></sub></td><td><sub>request: real-YMF262 captures (serial DAC stream + register writes), free license, for simulation benches</sub></td><td><sub>open</sub></td></tr>
+<tr><td><sub>fpgacapZero</sub></td><td><sub><a href="https://github.com/lcapossio/fpgacapZero/issues/107">lcapossio/fpgacapZero#107</a></sub></td><td><sub>request: ELA start-up state from a reset, not initial values (11 registers our <code>init</code> lint waives)</sub></td><td><sub>open</sub></td></tr>
 <tr><td><sub>Icarus Verilog</sub></td><td><sub><a href="https://github.com/steveicarus/iverilog/issues/1820">iverilog#1820</a></sub></td><td><sub><code>unique if</code>, <code>unique0 if</code>, <code>priority if</code>: syntax error (<a href="https://github.com/chili-chips/eduBOS5/issues/15">#15</a>)</sub></td><td><sub>open</sub></td></tr>
 <tr><td><sub>EBMC</sub></td><td><sub><a href="https://github.com/diffblue/hw-cbmc/issues/2341">hw-cbmc#2341</a></sub></td><td><sub>6.2 rejects a 1-bit enum</sub></td><td><sub>fixed</sub></td></tr>
 <tr><td><sub>EBMC</sub></td><td><sub><a href="https://github.com/diffblue/hw-cbmc/issues/2662">hw-cbmc#2662</a></sub></td><td><sub>6.3: a function imported with <code>import p::*;</code> is unknown (<a href="https://github.com/chili-chips/eduBOS5/issues/16">#16</a>)</sub></td><td><sub>open; fix in PR <a href="https://github.com/diffblue/hw-cbmc/pull/2691">#2691</a></sub></td></tr>

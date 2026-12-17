@@ -179,17 +179,30 @@ Then type in [Tera Term](../../6.build/README.md#console), 115200 baud 8N1, on t
 
 ## Results
 
-WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.38.0, Gowin EDA 1.9.12.04, 2026-12-11 (the benches: 2026-12-15):
+WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.38.0, Gowin EDA 1.9.12.04, 2026-12-11 (the benches: 2026-12-15); the bonus: JanusHDL 0.39.0, OSS CAD Suite 2026-12-09, 2026-12-17:
 
 | Check | Result |
 |---|---|
-| Verilator lint of `lab_7` | clean |
+| Verilator lint of `lab_7` | clean, at 115200 and 2 Mbaud |
 | `tb_lab_7`, Verilator, seeds 1 to 4: 204 bytes, every TX bit checked to the clock | ✅ |
 | `tb_lab_7`, JanusHDL `--strict --xprop merge` | ✅ |
-| +7 %: 'U' comes back as | 0x95 (wrong, as it must be) |
+| `tb_lab_7` with the stream test, Verilator and JanusHDL, at 115200 and at 2 Mbaud: 216 bytes in, 385 frames back | ✅ ✅ |
+| `uart-speed.py` reads the bench's stream: 12 packets | 0 lost, 0 junk |
+| +7 %: 'U' comes back as | 0x95 (wrong, as it must be), at both rates |
 | eduBOS5 `run-lint.sh`, all phases incl. CDC (`checkrtl`); `run-format.sh --check`; LintCrux | 0 findings; clean; clean |
-| Gowin, timing | met: 108 MHz, Fmax 154.5 MHz |
-| Gowin, resources | 246 logic (212 LUT, 22 ALU, 2 RAM16 for the FIFO), 157 registers (10 in the I/O blocks), 1 PLL |
+| Gowin, timing | met: 108 MHz, Fmax 116.7 MHz (2 Mbaud: 150.3, 3 Mbaud: 128.2; before the bonus: 154.5) |
+| Gowin, resources | 523 logic (454 LUT, 57 ALU, 2 RAM16 for the FIFO), 274 registers (10 in the I/O blocks), 1 PLL; 2 Mbaud: 495 logic, 262 registers. Before the bonus: 246 logic (212 LUT, 22 ALU), 157 registers |
+| Apicula (seed 1), timing | met: Fmax 113.3 MHz (2 Mbaud: 117.4, 3 Mbaud: 111.8; before the bonus: 122.9) |
+| Apicula, resources | 868 LUT4, 220 ALU, 281 DFF, 2 RAM16SDP4; 2 Mbaud: 713 LUT4, 208 ALU, 269 DFF. Before the bonus: 417, 114, 163 |
+| board: echo at 115200 and 2 Mbaud; `uart-speed.py` sweep at 1, 2, 3 Mbaud | 🟠 pending |
+
+Planted bug, to show the stream test catches it:
+
+<img src="../../0.doc/images/caught.svg" height="16" alt="caught"> caught: a known bug (planted, or an older version) made the bench fail, as it must.
+
+| `STREAM_BUG` | The bug | The bench (`BUGS=1`) |
+|---|---|---|
+| 1 | the gap forgets the frame still on the line: one byte too short | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> "stream: clocks from frame 23 to 24: 8640, want 9180" (2 Mbaud) |
 
 **Status:** simulated; board test pending.
 
@@ -207,7 +220,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.38.0, Gowin EDA 1.9.12.04, 2026-1
 
 <table>
 <tr><th><sub>Rate</sub></th><th><sub>108 MHz / rate</sub></th><th><sub>BIT_CLKS</sub></th><th><sub>Rate error</sub></th><th><sub>1 clock of a bit</sub></th><th><sub>8N1 kB/s</sub></th><th><sub>Builds</sub></th></tr>
-<tr><td><sub>115200</sub></td><td><sub>937.5</sub></td><td><sub>938</sub></td><td><sub>-0.05 %</sub></td><td><sub>0.1 %</sub></td><td><sub>11.5</sub></td><td><sub>✅ the default</sub></td></tr>
+<tr><td><sub>115200</sub></td><td><sub>937.5</sub></td><td><sub>938</sub></td><td><sub>rounded: challenge 2</sub></td><td><sub>0.1 %</sub></td><td><sub>11.5</sub></td><td><sub>✅ the default</sub></td></tr>
 <tr><td><sub>921600</sub></td><td><sub>117.19</sub></td><td><sub></sub></td><td><sub></sub></td><td><sub></sub></td><td><sub>92</sub></td><td><sub>❌ not whole</sub></td></tr>
 <tr><td><sub>1 M</sub></td><td><sub>108</sub></td><td><sub>108</sub></td><td><sub>0</sub></td><td><sub>0.9 %</sub></td><td><sub>100</sub></td><td><sub>✅</sub></td></tr>
 <tr><td><sub>1.5 M</sub></td><td><sub>72</sub></td><td><sub>72</sub></td><td><sub>0</sub></td><td><sub>1.4 %</sub></td><td><sub>150</sub></td><td><sub>✅</sub></td></tr>
@@ -265,6 +278,7 @@ python 4.host/uart-speed.py --port COM4 --baud 2000000 --burst 8 --gap 12  # one
 3. Set `FIFO_DEPTH` to 4, rebuild, and paste a long line into the terminal while paused. What comes back?
 4. Add a parity bit (8E1): the transmitter sends it, the receiver checks it. Set your terminal to "even", and light an LED on a bad byte.
 5. **Bold:** a tiny command line on the board: `led 3 on`, `time`, `help`. In hardware, or in C on eduSOC's CPU.
+6. **Bonus:** run the sweep on your board at 1, 2 and 3 Mbaud. Which pacing wins, and how long may a burst be? Then make a pasted file come back whole at 2 Mbaud: what must the echo do?
 
 ## Go further
 

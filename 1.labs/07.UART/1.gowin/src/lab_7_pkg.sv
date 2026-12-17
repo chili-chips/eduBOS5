@@ -27,7 +27,7 @@
 
 package lab_7_pkg;
 
-  localparam int CLK_HZ            = 108_000_000;  // the system clock, fpga_pll's
+  localparam int CLK_HZ = 108_000_000;  // the system clock, fpga_pll's
   localparam int UART_BAUD_DEFAULT = 115_200;  // the PC's terminal setting; the bonus: 2_000_000
 
   // clocks per bit, rounded to the nearest whole clock
@@ -46,7 +46,7 @@ package lab_7_pkg;
     logic [7:0]  ff;   // [55:48] byte 6: 0xFF
     logic [7:0]  aa;   // [47:40] byte 5: 0xAA
     logic [7:0]  h55;  // [39:32] byte 4: 0x55
-    logic [31:0] seq;  // [31:0]  bytes 0 to 3, low byte first
+    logic [31:0] seq;  // [31:0] bytes 0 to 3, low byte first
   } packet_t;
 
   function automatic packet_t make_packet(logic [31:0] seq);

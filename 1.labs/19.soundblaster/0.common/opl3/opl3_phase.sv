@@ -24,8 +24,8 @@
 //
 //   Timing: the operator sweep starts an operator every 2 clocks. op_en
 //   marks its first clock, p0. The phase comes out at p2, as upstream's.
-//     p0  read the accumulator; f and base from the registers
-//     p1  step = base x MULT_X2 / 2
+//     p0  f from the registers, with the vibrato
+//     p1  base, then step = base x MULT_X2 / 2; read the accumulator
 //     p2  the phase out; the new accumulator written back
 //==========================================================================
 
@@ -79,11 +79,10 @@ module opl3_phase
   end : _vib_count
 
   //--------------------------------------
-  // p0: f with the vibrato, then the octave
+  // p0: f, F-number with the vibrato
   //--------------------------------------
-  logic [      2:0] vib;   // how far the vibrato bends F-number
-  logic [  F_W-1:0] f;
-  logic [BASE_W-1:0] base;
+  logic [    2:0] vib;  // how far the vibrato bends F-number
+  logic [F_W-1:0] f;
 
   always_comb begin : _p0
     vib = pitch.fnum[FNUM_W-1-:3];
@@ -102,20 +101,21 @@ module opl3_phase
       // one adder: + vib, or + its negative on the way down
       f = f + ((vib_pos[2] == 1'b1) ? -F_W'(vib) : F_W'(vib));
     end
-    base = BASE_W'(SH_W'(f) << pitch.block >> 1);
   end : _p0
 
   //--------------------------------------
-  // p1: the step. p2: the phase, and the accumulator back
+  // p1: the octave, then the step. p2: the phase, the accumulator back
   //--------------------------------------
   typedef struct packed {
     logic   en;
     op_id_t op;
   } stage_t;
 
-  stage_t     [2:1] st;     // the operator at p1, p2
-  logic [BASE_W-1:0] base_p1;
+  stage_t     [2:1] st;        // the operator at p1, p2
+  logic [   F_W-1:0] f_p1;
+  logic [       2:0] block_p1;
   logic [       4:0] mult_p1;
+  logic [BASE_W-1:0] base_p1;  // (f << block) >> 1
   phase_acc_t        step_p2;
 
   always_ff @(negedge srst_n or posedge clk) begin : _stages
@@ -128,18 +128,22 @@ module opl3_phase
     end
   end : _stages
 
+  assign base_p1 = BASE_W'(SH_W'(f_p1) << block_p1 >> 1);
+
   always_ff @(posedge clk) begin : _step
-    base_p1 <= base;
-    mult_p1 <= mult_x2(pitch.mult);
-    step_p2 <= ACC_W'((PROD_W'(base_p1) * mult_p1) >> 1);
+    f_p1     <= f;
+    block_p1 <= pitch.block;
+    mult_p1  <= mult_x2(pitch.mult);
+    step_p2  <= ACC_W'((PROD_W'(base_p1) * mult_p1) >> 1);
   end : _step
 
   //--------------------------------------
-  // The accumulators: a RAM of 64 words, one per {bank, op}. Read at p0,
-  // out at p2; written at p2
+  // The accumulators: a RAM of 64 words, one per {bank, op}. Read at p1,
+  // written at p2. Small: LUT RAM in both tools, read without a clock
   //--------------------------------------
-  phase_acc_t acc_ram [2 ** $bits(op_id_t)];
-  phase_acc_t acc_p1;
+  // Gowin alone would put it in a block RAM (Yosys: LUT RAM by itself)
+  phase_acc_t acc_ram [2 ** $bits(op_id_t)] /* synthesis syn_ramstyle = "distributed_ram" */;
+  phase_acc_t acc_rd;   // the word read, at p1
   phase_acc_t acc_p2;
   phase_acc_t acc_new;
 
@@ -155,15 +159,16 @@ module opl3_phase
   end
 
   // a plain always: the RAM rule, the initial block writes acc_ram too
-  always @(posedge clk) begin : _acc_ram
+  always @(posedge clk) begin : _acc_write
     if (st[2].en == 1'b1) begin
       acc_ram[st[2].op] <= acc_new;
     end
-    acc_p1 <= acc_ram[op];
-  end : _acc_ram
+  end : _acc_write
 
-  always_ff @(posedge clk) begin : _acc_out
-    acc_p2 <= acc_p1;
-  end : _acc_out
+  assign acc_rd = acc_ram[st[1].op];
+
+  always_ff @(posedge clk) begin : _acc_read
+    acc_p2 <= acc_rd;
+  end : _acc_read
 
 endmodule : opl3_phase

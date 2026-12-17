@@ -19,7 +19,8 @@
 #       Initial version
 #   2026          eduBOS5 lab 19, part 3 (Chili.CHIPS)
 #       The phase comes from opl3_phase, which keeps the accumulators:
-#       phase_p2 in, phase_inc_p2 and pg_reset_p2 out, phase_acc_mem gone
+#       phase_p2 in, phase_inc_p2 and pg_reset_p2 out, phase_acc_mem gone.
+#       No initial values on the p4..p6 pipeline: each clock writes them
 #
 #   Copyright (C) 2014 Greg Taylor <gtaylor@sonic.net>
 #
@@ -64,7 +65,7 @@ module phase_generator
     input wire [FINAL_ENV_WIDTH-1:0] env_p3,
     input wire [OP_OUT_WIDTH-1:0] modulation_p1,
     input var operator_t op_type_p0,
-    output logic signed [OP_OUT_WIDTH-1:0] out_p6 = 0
+    output logic signed [OP_OUT_WIDTH-1:0] out_p6
 );
     localparam LOG_SIN_OUT_WIDTH = 12;
     localparam EXP_OUT_WIDTH = 10;
@@ -84,12 +85,12 @@ module phase_generator
     logic [PIPELINE_DELAY:1] [OP_NUM_WIDTH-1:0] op_num_p;
     logic [PIPELINE_DELAY:2] [OP_OUT_WIDTH-1:0] modulation_p;
     logic [PIPELINE_DELAY:4] [PHASE_FINAL_WIDTH-1:0] final_phase_p;
-    logic [FINAL_ENV_WIDTH+3-1:0] env_shifted_p4 = 0;
+    logic [FINAL_ENV_WIDTH+3-1:0] env_shifted_p4;
     logic [OP_OUT_WIDTH-1:0] level_p4;
-    logic [OP_OUT_WIDTH-1:0] level_p5 = 0;
+    logic [OP_OUT_WIDTH-1:0] level_p5;
     logic [EXP_OUT_WIDTH-1:0] exp_out_p5;
     logic [OP_OUT_WIDTH-1:0] exp_out_post_level_p5;
-    logic [OP_OUT_WIDTH-1:0] neg_p5 = 0;
+    logic [OP_OUT_WIDTH-1:0] neg_p5;
 
     pipeline_sr #(
         .ENDING_CYCLE(PIPELINE_DELAY)

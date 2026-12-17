@@ -150,9 +150,13 @@ module uart_rx #(
   end
 
   // the data bits: each sample goes in at the top, so bit 0, the first
-  // one, ends at the bottom after eight
-  always_ff @(posedge clk) begin
-    if ((state == S_DATA) & sample) begin
+  // one, ends at the bottom after eight. A reset too: the byte steers the
+  // lab's commands, so it must never be X
+  always_ff @(negedge srst_n or posedge clk) begin
+    if (srst_n == 1'b0) begin
+      shift <= '0;
+    end
+    else if ((state == S_DATA) & sample) begin
       shift <= {rx_sync, shift[7:1]};
     end
   end

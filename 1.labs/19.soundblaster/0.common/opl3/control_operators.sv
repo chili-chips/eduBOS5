@@ -20,7 +20,8 @@
 #       NTS (08) and BD come from opl3_regs, which decodes them once
 #   2026          eduBOS5 lab 19, part 4 (Chili.CHIPS)
 #       The sweep stops in a reset: a sweep started before it made a stray
-#       sample after it
+#       sample after it. No initial values: the sweep's counters and
+#       ops_done_pulse start from the reset. The SVA is under OPL3_CHECK
 #
 #   Copyright (C) 2014 Greg Taylor <gtaylor@sonic.net>
 #
@@ -65,22 +66,22 @@ module control_operators
     input wire ryt,
     input var glb_regs_t glb,
     output operator_out_t operator_out,
-    output logic ops_done_pulse = 0
+    output logic ops_done_pulse
 );
     localparam PIPELINE_DELAY = 6;
     localparam MODULATION_DELAY = 1; // output of operator 0 must be ready by cycle 2 of operator 3 so it can modulate it
     localparam NUM_OPERATOR_UPDATE_STATES = NUM_BANKS*NUM_OPERATORS_PER_BANK + 1; // 36 operators + idle state
-    logic [$clog2(MODULATION_DELAY+1)-1:0] delay_counter = 0;
+    logic [$clog2(MODULATION_DELAY+1)-1:0] delay_counter;
 
-    logic [$clog2(NUM_OPERATOR_UPDATE_STATES)-1:0] state = 0;
+    logic [$clog2(NUM_OPERATOR_UPDATE_STATES)-1:0] state;
     logic [$clog2(NUM_OPERATOR_UPDATE_STATES)-1:0] next_state;
 
     logic [BANK_NUM_WIDTH-1:0] bank_num;
-    logic [BANK_NUM_WIDTH-1:0] bank_num_p1 = 0;
+    logic [BANK_NUM_WIDTH-1:0] bank_num_p1;
     logic [OP_NUM_WIDTH-1:0] op_num;
-    logic [OP_NUM_WIDTH-1:0] op_num_p1 = 0;
+    logic [OP_NUM_WIDTH-1:0] op_num_p1;
 
-    logic use_feedback_p1 = 0;
+    logic use_feedback_p1;
     logic signed [OP_OUT_WIDTH-1:0] modulation_p1;
     logic signed [OP_OUT_WIDTH-1:0] out_p6;
     logic signed [OP_OUT_WIDTH-1:0] modulation_out_p1;
@@ -89,8 +90,8 @@ module control_operators
     logic [PIPELINE_DELAY:1] op_sample_clk_en_p;
     logic [PIPELINE_DELAY:1] [BANK_NUM_WIDTH-1:0] bank_num_p;
     logic [PIPELINE_DELAY:1] [OP_NUM_WIDTH-1:0] op_num_p;
-    logic [REG_CONNECTION_SEL_WIDTH-1:0] connection_sel_p1 = 0;
-    logic ryt_p1 = 0;
+    logic [REG_CONNECTION_SEL_WIDTH-1:0] connection_sel_p1;
+    logic ryt_p1;
 
     logic am;  // amplitude modulation (tremolo on/off)
     logic vib; // vibrato on/off
@@ -450,7 +451,9 @@ module control_operators
             next_state = state;
 
     always_ff @(posedge clk)
-        if (next_state != state)
+        if (reset)
+            delay_counter <= 0;
+        else if (next_state != state)
             delay_counter <= 0;
         else if (delay_counter == MODULATION_DELAY)
             delay_counter <= 0;
@@ -555,9 +558,13 @@ module control_operators
     always_ff @(posedge clk)
         modulation_out_p1 <= out_p6;
 
+`ifdef OPL3_CHECK
+    // simulation only (`define OPL3_CHECK, Verilator --assert): Yosys's
+    // read_slang takes no SVA
     ERROR_operators_not_aligned_for_modulation:
     assert property (@(posedge clk)
         op_sample_clk_en && op_num == 3 |-> operator_out.valid && operator_out.op_num == 0);
+`endif
 
     always_comb begin
         operator_out.valid = op_sample_clk_en_p[6];
@@ -567,6 +574,9 @@ module control_operators
     end
 
     always_ff @(posedge clk)
-        ops_done_pulse <= operator_out.valid && operator_out.bank_num == 1 && operator_out.op_num == 17;
+        if (reset)
+            ops_done_pulse <= 0;
+        else
+            ops_done_pulse <= operator_out.valid && operator_out.bank_num == 1 && operator_out.op_num == 17;
 endmodule
 `default_nettype wire

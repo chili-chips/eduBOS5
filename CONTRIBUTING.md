@@ -32,7 +32,8 @@ IEEE 1800-2009 SystemVerilog, the same rules as [openPCIE](https://github.com/ch
 - **Case:** signals and ports lower case; parameters, localparams, enum values and macros UPPER case. Vendor primitive pins keep vendor names.
 - **Procedural blocks:** `always_ff` for flops, `always_comb` for logic, never plain `always`, except in a RAM: one plain `always` per port when two processes write the memory (two ports, or an `initial` with the contents), as IEEE 1800 allows only one `always_ff` to write a variable (`soc_ram.sv`, `imem.sv`, `edubos5_rf.sv`). Every `case` is `unique`, `unique0` or `priority`; a `unique` or `priority` case keeps a `default`, also when its items cover every value. No latches: every variable an `always_comb` assigns gets a default at its top.
 - **`logic`, not `wire`:** every signal and port is `logic`, every port typed; a tri-state pin (`inout`) is a `wire`. Declare a signal before its first use.
-- **Resets:** every control flop and flag has a reset; data and address flops need none (`run-lint.sh`, reset phase). No initial values on registers.
+- **Resets:** every control flop and flag has a reset; data and address flops need none (`run-lint.sh`, reset phase).
+- **No initial values:** not on a signal (`logic x = 0`), not on an output port (`output logic q = 0`), not from an `initial` block. A start value comes from the reset. Gowin drops an output port's initial value (EX2478). Memory and ROM contents are fine (`run-lint.sh`, init phase).
 - **`initial` blocks:** not in RTL, except a RAM's contents (the program, or the register file cleared so that x0 reads 0).
 - **Variants in one file:** a parameter selects the variant, in named `generate` branches (`if (P) begin : g_x`). Never a copy of the module.
 - **Open outputs:** `.PIN (  /*LINT:OK*/),  // why`. Never on an input; tie unused inputs off. Unused bits of a bus output go to `NC_` signals.

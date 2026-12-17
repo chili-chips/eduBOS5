@@ -46,8 +46,11 @@ module lab_7
   // 115200 is rounded (937.5 clocks); a faster rate must be a whole number
   // of clocks a bit, or its error adds up bit by bit
   if (((UART_BAUD != 115_200) && ((CLK_HZ % UART_BAUD) != 0)) || (BIT_CLKS < 8)) begin : g_bad_baud
-    $error("lab_7: UART_BAUD = %0d is not a whole number (>= 8) of clocks a bit at %0d Hz",
-           UART_BAUD, CLK_HZ);
+    $error(
+        "lab_7: UART_BAUD = %0d is not a whole number (>= 8) of clocks a bit at %0d Hz",
+        UART_BAUD,
+        CLK_HZ
+    );
   end
 
   //--------------------------------------
@@ -118,6 +121,8 @@ module lab_7
   logic       tx_valid;  // a byte for the transmitter, not paused
   logic       fifo_wr;  // a typed byte for the echo
   logic [7:0] fifo_data;
+  logic       fifo_rd;  // the echo's byte goes out
+  logic       st_take;  // the stream's byte goes out
   logic       st_start;  // the stream test (the bonus)
   logic       st_stop;
   logic       st_valid;
@@ -144,7 +149,7 @@ module lab_7
       .srst_n (srst_n),
       .wr     (fifo_wr),
       .wdata  (rx_data),
-      .rd     (tx_take & ~st_active),
+      .rd     (fifo_rd),
       .rdata  (fifo_data),
       .empty  (fifo_empty),
       .full   (fifo_full),
@@ -155,6 +160,8 @@ module lab_7
   always_comb begin
     tx_valid = ~paused & (st_active ? st_valid : ~fifo_empty);
     tx_data  = st_active ? st_data : fifo_data;
+    fifo_rd  = tx_take & ~st_active;
+    st_take  = tx_take & st_active;
   end
 
   uart_tx #(
@@ -182,10 +189,13 @@ module lab_7
   logic [7:0] st_burst;
 
   always_comb begin
-    fifo_wr  = rx_valid & (cmd == C_ECHO) & ~st_active & (rx_data != CMD_STREAM) &
-               (rx_data != CMD_STOP);
+    fifo_wr  = rx_valid
+             & (cmd == C_ECHO)
+             & ~st_active
+             & (rx_data != CMD_STREAM)
+             & (rx_data != CMD_STOP);
     st_start = rx_valid & (cmd == C_GAP);
-    st_stop  = rx_valid & (cmd == C_ECHO) & (rx_data == CMD_STOP);
+    st_stop = rx_valid & (cmd == C_ECHO) & (rx_data == CMD_STOP);
   end
 
   always_ff @(negedge srst_n or posedge clk) begin
@@ -223,7 +233,7 @@ module lab_7
       .gap    (rx_data),
       .valid  (st_valid),
       .data   (st_data),
-      .take   (tx_take & st_active),
+      .take   (st_take),
       .active (st_active)
   );
 

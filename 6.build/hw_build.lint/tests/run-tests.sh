@@ -126,11 +126,11 @@ run_case symlink-log 0 "$W" env VERIBLE="$F/verible-ok" bash "$LINT" verible
 if [ "$(cat "$OUT")" = "sentinel" ]; then pass "symlink-outside-preserved"; else fail "symlink-outside-preserved" "outside file changed"; fi
 
 W="$BASE/w/out-symlink"; mark_work "$W"
-for out in reset ram iob; do
+for out in reset init ram iob; do
   OUT="$BASE/outside-$out.out"; printf 'sentinel\n' > "$OUT"; ln -s "$OUT" "$W/$out.out"
 done
 run_case out-symlink-cleanup 0 "$W" env VERIBLE="$F/verible-ok" bash "$LINT" verible
-for out in reset ram iob; do
+for out in reset init ram iob; do
   if [ "$(cat "$BASE/outside-$out.out")" = "sentinel" ] && [ ! -e "$W/$out.out" ] && [ ! -L "$W/$out.out" ]; then
     pass "out-symlink-$out-cleaned"
   else
@@ -167,7 +167,7 @@ run_case missing-waiver 2 "$W" env LINT_WAIVERS="$BASE/does-not-exist" VERIBLE="
 
 # Applicability precedes tool availability
 W="$BASE/w/na-missing"; new_work "$W"
-run_case na-missing-yosys 0 "$W" env VIEW=sim YOSYS=/nonexistent bash "$LINT" yosys reset ram iob checkrtl
+run_case na-missing-yosys 0 "$W" env VIEW=sim YOSYS=/nonexistent bash "$LINT" yosys reset init ram iob checkrtl
 
 # D6
 W="$BASE/w/foreign"; new_work "$W"; printf 'keep\n' > "$W/notes.txt"
@@ -228,6 +228,57 @@ else
   fail "iob-iobuf" "got:" "$(cat "$BASE/iob-iobuf.out")" "want:" "$want"
 fi
 
+# run-lint-ram.py, memory sizes: a 64x19 memory in block RAM (small: a
+# finding), a 512x16 one in LUT RAM (large: a finding), a 16x8 one in LUT RAM,
+# a 1024x8 ROM in block RAM, and a 32x32 one in block RAM with no LUT RAM
+# candidate (GateMate): fine
+cat > "$BASE/ram-size.log" <<'EOF'
+Memory top.small mapping candidates (post-geometry):
+- $__GOWIN_LUTRAM_:
+  - cost: 30.000000
+- $__GOWIN_SDP_:
+  - cost: 10.000000
+mapping memory top.small via $__GOWIN_SDP_
+Memory top.cc_rf mapping candidates (post-geometry):
+- $__CC_BRAM_SDP_:
+  - cost: 10.000000
+mapping memory top.cc_rf via $__CC_BRAM_SDP_
+Memory top.big mapping candidates (post-geometry):
+- $__GOWIN_LUTRAM_:
+  - cost: 900.000000
+mapping memory top.big via $__GOWIN_LUTRAM_
+Memory top.fifo mapping candidates (post-geometry):
+- $__GOWIN_LUTRAM_:
+  - cost: 8.000000
+mapping memory top.fifo via $__GOWIN_LUTRAM_
+Memory top.$auto$proc_rom.cc:155:do_switch$6 mapping candidates (post-geometry):
+- $__GOWIN_SP_:
+  - cost: 20.000000
+mapping memory top.$auto$proc_rom.cc:155:do_switch$6 via $__GOWIN_SP_
+EOF
+cat > "$BASE/ram-size.json" <<'EOF'
+{"modules": {"top": {"attributes": {"top": 1}, "cells": {
+ "r1": {"type": "$memrd_v2", "parameters": {"MEMID": "\\small"}, "attributes": {"src": "top.sv:10.3-10.9"}},
+ "r2": {"type": "$memrd_v2", "parameters": {"MEMID": "\\big"}, "attributes": {"src": "top.sv:20.3-20.9"}},
+ "r3": {"type": "$memrd_v2", "parameters": {"MEMID": "\\fifo"}, "attributes": {"src": "top.sv:30.3-30.9"}}
+ }}}}
+EOF
+mem_cell() {  # src memid depth width
+  printf '  attribute \\src "%s"\n  cell $mem_v2 $m  # \\x\n    parameter \\MEMID "%s"\n    parameter \\WIDTH %s\n    parameter \\SIZE %s\n  end\n' "$1" "$2" "$4" "$3"
+}
+{ mem_cell top.sv:9.15 '\\small' 64 19; mem_cell top.sv:19.15 '\\big' 512 16
+  mem_cell top.sv:29.15 '\\fifo' 16 8; mem_cell top.sv:49.15 '\\cc_rf' 32 32
+  mem_cell 'top.sv:40.5-60.12' '$auto$proc_rom.cc:155:do_switch$6' 1024 8
+} > "$BASE/ram-size.mem"
+python3 "$HERE/../run-lint-ram.py" "$BASE/ram-size.log" "$BASE/ram-size.json" "$BASE/ram-size.mem" > "$BASE/ram-size.out" 2>&1
+want="top.sv:20: memory top.big (512x16) mapped to \$__GOWIN_LUTRAM_: large memory in LUT RAM: use block RAM
+top.sv:10: memory top.small (64x19) mapped to \$__GOWIN_SDP_: small memory in block RAM: use LUT RAM"
+if [ "$(cat "$BASE/ram-size.out")" = "$want" ]; then
+  pass "ram-size"
+else
+  fail "ram-size" "got:" "$(cat "$BASE/ram-size.out")" "want:" "$want"
+fi
+
 # Optional: real-tool-dependent checks
 if command -v yosys-config >/dev/null 2>&1 && command -v yosys >/dev/null 2>&1; then
   W="$BASE/w/D3"; new_work "$W"
@@ -245,9 +296,55 @@ if command -v yosys-config >/dev/null 2>&1 && command -v yosys >/dev/null 2>&1; 
   ( cd "$REPO" && TMPDIR="$BASE/tmp" LEQ_TOPS=edubos5 bash "$HERE/../run-leq.sh" "$G" "$H" ) > "$BASE/D7-empty-leq.log" 2>&1
   if [ $? -eq 1 ]; then pass "D7-empty-leq"; else fail "D7-empty-leq" "expected exit 1"; fi
   expect_log D7-empty-leq 'No .equiv cells found|LEQ: FAILED'
+
+  # run-lint-init.py: an output port initializer, a variable initializer and
+  # an initial block are findings; ROM contents ($readmemh, an array
+  # initializer), a net declaration and automatic locals are not
+  I="$BASE/init"; mkdir -p "$I"
+  cat > "$I/plant.sv" <<'EOF'
+module plant (input logic clk, input logic rst, input logic [3:0] a,
+              output logic q = 1'b0, output logic [7:0] d, output logic [3:0] fo);
+  logic [3:0] cnt = '0;
+  logic       flag;
+  logic [3:0] ok;
+  logic [7:0] rom [16];
+  logic [7:0] rom2 [4] = '{8'h1, 8'h2, 8'h3, 8'h4};
+  wire  [3:0] w = a + 4'd1;
+  initial flag = 1'b1;
+  initial $readmemh("rom.hex", rom);
+  function automatic logic [3:0] f(input logic [3:0] x);
+    logic [3:0] t = 4'd1;
+    return t + x;
+  endfunction
+  always @(posedge clk) begin
+    cnt  <= cnt + 4'd1;
+    q    <= cnt[3];
+    flag <= ~flag;
+    if (rst) ok <= '0; else ok <= w;
+    d    <= rom[cnt] ^ rom2[cnt[1:0]];
+  end
+  always_comb begin
+    automatic logic [3:0] u = 4'd2;
+    fo = f(u ^ ok);
+  end
+endmodule
+EOF
+  printf '00\n01\n' > "$I/rom.hex"
+  SLANG_M=""; yosys -p 'help read_slang' 2>/dev/null | grep -q 'read_slang \[' || SLANG_M="-m slang"
+  ( cd "$I" && yosys $SLANG_M -q -p 'read_slang --top plant plant.sv; hierarchy -top plant; proc; write_json plant.json' &&
+    python3 "$HERE/../run-lint-init.py" plant.json ) > "$I/init.out" 2>&1
+  want="plant.sv:2: 'q' output port has an initial value (initializer or initial block): give it a reset
+plant.sv:3: 'cnt' signal has an initial value (initializer or initial block): give it a reset
+plant.sv:4: 'flag' signal has an initial value (initializer or initial block): give it a reset"
+  if [ "$(cat "$I/init.out")" = "$want" ]; then
+    pass "init-plant"
+  else
+    fail "init-plant" "got:" "$(cat "$I/init.out")" "want:" "$want"
+  fi
 else
   skip D3-exit3 "yosys-config/yosys not on PATH"
   skip D7-empty-leq "yosys not on PATH"
+  skip init-plant "yosys not on PATH"
 fi
 
 echo "PASS=$PASS FAIL=$FAIL SKIP=$SKIP"

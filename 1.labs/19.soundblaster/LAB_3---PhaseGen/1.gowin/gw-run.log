@@ -1,0 +1,235 @@
+*** GOWIN Tcl Command Line Console  *** 
+Open project Z:/0.Git-Repo/eduBOS5/1.labs/19.soundblaster/LAB_3---PhaseGen/1.gowin/lab_19_3.gprj finished
+GowinSynthesis start
+Running parser ...
+Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3_pll.sv'
+Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\top_level\pkg\opl3_pkg.sv'
+Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_regs_pkg.sv'
+Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\clks\src\reset_sync.sv'
+Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\pipeline_sr.sv'
+WARN  (EX2478) : Non-net output port 'out' cannot be initialized at declaration in SystemVerilog mode("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\pipeline_sr.sv":52)
+Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_simple_dual_port.sv'
+Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_simple_dual_port_async_read.sv'
+Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_multi_bank.sv'
+Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_multi_bank_reset.sv'
+Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_byte_write.sv'
+WARN  (EX2478) : Non-net output port 'dob' cannot be initialized at declaration in SystemVerilog mode("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_byte_write.sv":45)
+Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\opl3_log_sine_lut.sv'
+WARN  (EX2478) : Non-net output port 'out' cannot be initialized at declaration in SystemVerilog mode("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\opl3_log_sine_lut.sv":52)
+Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\opl3_exp_lut.sv'
+WARN  (EX2478) : Non-net output port 'out' cannot be initialized at declaration in SystemVerilog mode("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\opl3_exp_lut.sv":52)
+Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\ksl_add_rom.sv'
+WARN  (EX2478) : Non-net output port 'ksl_add_p2' cannot be initialized at declaration in SystemVerilog mode("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\ksl_add_rom.sv":52)
+Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\calc_rhythm_phase.sv'
+WARN  (EX2478) : Non-net output port 'rhythm_phase_p3' cannot be initialized at declaration in SystemVerilog mode("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\calc_rhythm_phase.sv":58)
+Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\tremolo.sv'
+WARN  (EX2478) : Non-net output port 'am_val_p2' cannot be initialized at declaration in SystemVerilog mode("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\tremolo.sv":52)
+Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\calc_envelope_shift.sv'
+WARN  (EX2478) : Non-net output port 'rate_hi_p2' cannot be initialized at declaration in SystemVerilog mode("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\calc_envelope_shift.sv":60)
+WARN  (EX2478) : Non-net output port 'env_shift_p2' cannot be initialized at declaration in SystemVerilog mode("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\calc_envelope_shift.sv":61)
+Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\envelope_generator.sv'
+WARN  (EX2478) : Non-net output port 'env_p3' cannot be initialized at declaration in SystemVerilog mode("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\envelope_generator.sv":71)
+Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\channels\src\dac_prep.sv'
+Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_phase.sv'
+Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_3---PhaseGen\1.gowin\src\phase_generator.sv'
+Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_3---PhaseGen\1.gowin\src\operator.sv'
+Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\control_operators.sv'
+Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\channels.sv'
+Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_strobes.sv'
+Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_host_if.sv'
+Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_regs.sv'
+Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_timers.sv'
+Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_3---PhaseGen\1.gowin\src\opl3.sv'
+Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\14.I2S_master\1.gowin\src\lab_14_pkg.sv'
+Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\14.I2S_master\1.gowin\src\i2s_master.sv'
+Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\vgm_player.sv'
+Analyzing included file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3-test.INIT.vh'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\vgm_player.sv":57)
+Back to file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\vgm_player.sv'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\vgm_player.sv":57)
+Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_3---PhaseGen\1.gowin\src\lab_19_3.sv'
+Compiling module 'lab_19_3'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_3---PhaseGen\1.gowin\src\lab_19_3.sv":25)
+Compiling module 'opl3_pll'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3_pll.sv":23)
+Compiling module 'vgm_player'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\vgm_player.sv":28)
+Extracting RAM for identifier 'rom'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\vgm_player.sv":52)
+Compiling module 'opl3'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_3---PhaseGen\1.gowin\src\opl3.sv":21)
+Compiling module 'reset_sync'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\clks\src\reset_sync.sv":50)
+Compiling module 'opl3_strobes'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_strobes.sv":19)
+Compiling module 'opl3_host_if'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_host_if.sv":23)
+Compiling module 'opl3_regs'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_regs.sv":24)
+Compiling module 'opl3_timers'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_timers.sv":26)
+Compiling module 'channels'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\channels.sv":55)
+Compiling module 'control_operators'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\control_operators.sv":56)
+Compiling module 'mem_byte_write(NUM_BYTES=4,DEPTH=64)'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_byte_write.sv":36)
+Extracting RAM for identifier 'ram'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_byte_write.sv":47)
+Compiling module 'mem_multi_bank(DATA_WIDTH=3,DEPTH='h16,NUM_BANKS=2)'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_multi_bank.sv":44)
+Compiling module 'mem_simple_dual_port_async_read(DATA_WIDTH=3,DEPTH=64)'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_simple_dual_port_async_read.sv":48)
+Extracting RAM for identifier 'ram'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_simple_dual_port_async_read.sv":61)
+WARN  (EX3005) : Unique/priority if/case is not full("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\control_operators.sv":260)
+WARN  (EX2420) : Latch inferred for net 'kon_block_fnum_channel_mem_rd_address[3]'; We do not recommend the use of latches in FPGA designs, as they may lead to timing problems("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\control_operators.sv":261)
+WARN  (EX3101) : 'kon_block_fnum_channel_mem_rd_address' inside always_comb block does not represent combinational logic("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\control_operators.sv":261)
+Compiling module 'mem_multi_bank(DATA_WIDTH=8,DEPTH='h9,NUM_BANKS=2)'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_multi_bank.sv":44)
+Compiling module 'mem_simple_dual_port_async_read(DATA_WIDTH=8,DEPTH=32)'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_simple_dual_port_async_read.sv":48)
+Extracting RAM for identifier 'ram'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_simple_dual_port_async_read.sv":61)
+Compiling module 'mem_multi_bank_reset(DATA_WIDTH=1,DEPTH='h9,DEFAULT_VALUE=0,NUM_BANKS=2)'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_multi_bank_reset.sv":45)
+WARN  (EX3791) : Expression size 2 truncated to fit in target size 1("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_multi_bank_reset.sv":114)
+WARN  (EX3791) : Expression size 5 truncated to fit in target size 4("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_multi_bank_reset.sv":117)
+WARN  (EX3005) : Unique/priority if/case is not full("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_multi_bank_reset.sv":119)
+Compiling module 'mem_simple_dual_port_async_read(DATA_WIDTH=1,DEPTH=32)'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_simple_dual_port_async_read.sv":48)
+Extracting RAM for identifier 'ram'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_simple_dual_port_async_read.sv":61)
+Compiling module 'mem_multi_bank(DATA_WIDTH=5,DEPTH='h9,NUM_BANKS=2)'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_multi_bank.sv":44)
+Compiling module 'mem_simple_dual_port_async_read(DATA_WIDTH=5,DEPTH=32)'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_simple_dual_port_async_read.sv":48)
+Extracting RAM for identifier 'ram'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_simple_dual_port_async_read.sv":61)
+Compiling module 'mem_multi_bank(DATA_WIDTH=4,DEPTH='h9,OUTPUT_DELAY=1,NUM_BANKS=2)'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_multi_bank.sv":44)
+Compiling module 'mem_simple_dual_port(DATA_WIDTH=4,DEPTH=32,OUTPUT_DELAY=1)'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_simple_dual_port.sv":44)
+Extracting RAM for identifier 'ram'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_simple_dual_port.sv":61)
+Compiling module 'mem_multi_bank(DATA_WIDTH=1,DEPTH='h9,OUTPUT_DELAY=1,NUM_BANKS=2)'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_multi_bank.sv":44)
+Compiling module 'mem_simple_dual_port(DATA_WIDTH=1,DEPTH=32,OUTPUT_DELAY=1)'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_simple_dual_port.sv":44)
+Extracting RAM for identifier 'ram'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_simple_dual_port.sv":61)
+WARN  (EX3005) : Unique/priority if/case is not full("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\control_operators.sv":377)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 13("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\control_operators.sv":389)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 13("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\control_operators.sv":417)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 13("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\control_operators.sv":424)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 13("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\control_operators.sv":431)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 13("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\control_operators.sv":432)
+WARN  (EX3005) : Unique/priority if/case is not full("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\control_operators.sv":433)
+WARN  (EX2420) : Latch inferred for net 'modulation_p1[12]'; We do not recommend the use of latches in FPGA designs, as they may lead to timing problems("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\control_operators.sv":433)
+WARN  (EX3101) : 'modulation_p1' inside always_comb block does not represent combinational logic("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\control_operators.sv":433)
+WARN  (EX3791) : Expression size 7 truncated to fit in target size 6("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\control_operators.sv":448)
+WARN  (EX3791) : Expression size 2 truncated to fit in target size 1("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\control_operators.sv":461)
+Compiling module 'operator'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_3---PhaseGen\1.gowin\src\operator.sv":51)
+Compiling module 'pipeline_sr(ENDING_CYCLE=6)'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\pipeline_sr.sv":44)
+Compiling module 'pipeline_sr(DATA_WIDTH=5,ENDING_CYCLE=6)'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\pipeline_sr.sv":44)
+Compiling module 'opl3_phase'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_phase.sv":32)
+Extracting RAM for identifier 'acc_ram'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_phase.sv":145)
+WARN  (EX3780) : Using initial value of 'i' since it is never assigned("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_phase.sv":156)
+Compiling module 'envelope_generator'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\envelope_generator.sv":47)
+Compiling module 'pipeline_sr(ENDING_CYCLE=3)'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\pipeline_sr.sv":44)
+Compiling module 'pipeline_sr(DATA_WIDTH=5,ENDING_CYCLE=3)'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\pipeline_sr.sv":44)
+Compiling module 'pipeline_sr(DATA_WIDTH=6,ENDING_CYCLE=3)'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\pipeline_sr.sv":44)
+Compiling module 'pipeline_sr(DATA_WIDTH=4,ENDING_CYCLE=3)'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\pipeline_sr.sv":44)
+Compiling module 'pipeline_sr(DATA_WIDTH=9,ENDING_CYCLE=3)'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\pipeline_sr.sv":44)
+Compiling module 'ksl_add_rom'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\ksl_add_rom.sv":45)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 6("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\ksl_add_rom.sv":83)
+Compiling module 'mem_multi_bank_reset(DATA_WIDTH=4,DEPTH=18,DEFAULT_VALUE=4'b1000,NUM_BANKS=2)'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_multi_bank_reset.sv":45)
+WARN  (EX3791) : Expression size 2 truncated to fit in target size 1("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_multi_bank_reset.sv":114)
+WARN  (EX3791) : Expression size 6 truncated to fit in target size 5("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_multi_bank_reset.sv":117)
+Compiling module 'mem_simple_dual_port_async_read(DATA_WIDTH=4,DEPTH=64,DEFAULT_VALUE=4'b1000)'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_simple_dual_port_async_read.sv":48)
+Extracting RAM for identifier 'ram'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_simple_dual_port_async_read.sv":61)
+Compiling module 'calc_envelope_shift'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\calc_envelope_shift.sv":48)
+WARN  (EX3791) : Expression size 14 truncated to fit in target size 13("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\calc_envelope_shift.sv":183)
+Compiling module 'mem_multi_bank_reset(DATA_WIDTH=9,DEPTH=18,DEFAULT_VALUE=511,NUM_BANKS=2)'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_multi_bank_reset.sv":45)
+WARN  (EX3791) : Expression size 2 truncated to fit in target size 1("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_multi_bank_reset.sv":114)
+WARN  (EX3791) : Expression size 6 truncated to fit in target size 5("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_multi_bank_reset.sv":117)
+Compiling module 'mem_simple_dual_port_async_read(DATA_WIDTH=9,DEPTH=64,DEFAULT_VALUE=511)'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_simple_dual_port_async_read.sv":48)
+Extracting RAM for identifier 'ram'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_simple_dual_port_async_read.sv":61)
+Compiling module 'tremolo'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\tremolo.sv":44)
+WARN  (EX3791) : Expression size 7 truncated to fit in target size 6("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\tremolo.sv":64)
+WARN  (EX3791) : Expression size 9 truncated to fit in target size 8("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\tremolo.sv":66)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 9("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\envelope_generator.sv":312)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 9("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\envelope_generator.sv":316)
+WARN  (EX3005) : Unique/priority if/case is not full("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\envelope_generator.sv":318)
+WARN  (EX3791) : Expression size 12 truncated to fit in target size 11("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\envelope_generator.sv":336)
+Compiling module 'phase_generator'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_3---PhaseGen\1.gowin\src\phase_generator.sv":55)
+Compiling module 'pipeline_sr(DATA_WIDTH=13,STARTING_CYCLE=2,ENDING_CYCLE=6)'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\pipeline_sr.sv":44)
+Compiling module 'pipeline_sr(DATA_WIDTH=10,STARTING_CYCLE=4,ENDING_CYCLE=6)'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\pipeline_sr.sv":44)
+Compiling module 'pipeline_sr(DATA_WIDTH=3,ENDING_CYCLE=6)'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\pipeline_sr.sv":44)
+Compiling module 'calc_rhythm_phase'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\calc_rhythm_phase.sv":49)
+Compiling module 'pipeline_sr(DATA_WIDTH=3,ENDING_CYCLE=3,POR_VALUE=3'b000)'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\pipeline_sr.sv":44)
+WARN  (EX3791) : Expression size 9 truncated to fit in target size 8("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_3---PhaseGen\1.gowin\src\phase_generator.sv":176)
+Compiling module 'opl3_log_sine_lut'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\opl3_log_sine_lut.sv":49)
+Compiling module 'opl3_exp_lut'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\opl3_exp_lut.sv":49)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 13("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_3---PhaseGen\1.gowin\src\phase_generator.sv":213)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 13("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_3---PhaseGen\1.gowin\src\phase_generator.sv":214)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 13("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_3---PhaseGen\1.gowin\src\phase_generator.sv":220)
+Compiling module 'mem_multi_bank(DATA_WIDTH=26,DEPTH=18,OUTPUT_DELAY=1,NUM_BANKS=2)'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_multi_bank.sv":44)
+Compiling module 'mem_simple_dual_port(DATA_WIDTH=26,DEPTH=64,OUTPUT_DELAY=1)'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_simple_dual_port.sv":44)
+Extracting RAM for identifier 'ram'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_simple_dual_port.sv":61)
+Compiling module 'pipeline_sr(DATA_WIDTH=26,STARTING_CYCLE=2,ENDING_CYCLE=6)'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\pipeline_sr.sv":44)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 22("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_3---PhaseGen\1.gowin\src\operator.sv":248)
+Compiling module 'dac_prep'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\channels\src\dac_prep.sv":44)
+Compiling module 'i2s_master(BCLK_HALF=11,AW=3)'("Z:\0.Git-Repo\eduBOS5\1.labs\14.I2S_master\1.gowin\src\i2s_master.sv":34)
+NOTE  (EX0101) : Current top module is "lab_19_3"
+WARN  (EX0200) : Property "syn_ramstyle" set invalid for "mem_simple_dual_port_async_read(DATA_WIDTH=3,DEPTH=64)"("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\misc\src\mem_simple_dual_port_async_read.sv":48)
+[5%] Running netlist conversion ...
+Running device independent optimization ...
+[10%] Optimizing Phase 0 completed
+[15%] Optimizing Phase 1 completed
+[25%] Optimizing Phase 2 completed
+Running inference ...
+[30%] Inferring Phase 0 completed
+[40%] Inferring Phase 1 completed
+[50%] Inferring Phase 2 completed
+[55%] Inferring Phase 3 completed
+Running technical mapping ...
+[60%] Tech-Mapping Phase 0 completed
+[65%] Tech-Mapping Phase 1 completed
+WARN  (DI0003) : Latch inferred for net 'kon_block_fnum_channel_mem_rd_address[2]';We do not recommend the use of latches in FPGA designs, as they may lead to timing problems("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\control_operators.sv":261)
+WARN  (DI0003) : Latch inferred for net 'kon_block_fnum_channel_mem_rd_address[1]';We do not recommend the use of latches in FPGA designs, as they may lead to timing problems("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\control_operators.sv":261)
+WARN  (DI0003) : Latch inferred for net 'kon_block_fnum_channel_mem_rd_address[0]';We do not recommend the use of latches in FPGA designs, as they may lead to timing problems("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\control_operators.sv":261)
+WARN  (DI0003) : Latch inferred for net 'fb_cnt0_channel_mem_rd_address[3]';We do not recommend the use of latches in FPGA designs, as they may lead to timing problems("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\control_operators.sv":261)
+WARN  (DI0003) : Latch inferred for net 'modulation_p1[9]';We do not recommend the use of latches in FPGA designs, as they may lead to timing problems("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\control_operators.sv":433)
+WARN  (DI0003) : Latch inferred for net 'modulation_p1[8]';We do not recommend the use of latches in FPGA designs, as they may lead to timing problems("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\control_operators.sv":433)
+WARN  (DI0003) : Latch inferred for net 'modulation_p1[7]';We do not recommend the use of latches in FPGA designs, as they may lead to timing problems("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\control_operators.sv":433)
+WARN  (DI0003) : Latch inferred for net 'modulation_p1[6]';We do not recommend the use of latches in FPGA designs, as they may lead to timing problems("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\control_operators.sv":433)
+WARN  (DI0003) : Latch inferred for net 'modulation_p1[5]';We do not recommend the use of latches in FPGA designs, as they may lead to timing problems("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\control_operators.sv":433)
+WARN  (DI0003) : Latch inferred for net 'modulation_p1[4]';We do not recommend the use of latches in FPGA designs, as they may lead to timing problems("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\control_operators.sv":433)
+WARN  (DI0003) : Latch inferred for net 'modulation_p1[3]';We do not recommend the use of latches in FPGA designs, as they may lead to timing problems("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\control_operators.sv":433)
+WARN  (DI0003) : Latch inferred for net 'modulation_p1[2]';We do not recommend the use of latches in FPGA designs, as they may lead to timing problems("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\control_operators.sv":433)
+WARN  (DI0003) : Latch inferred for net 'modulation_p1[1]';We do not recommend the use of latches in FPGA designs, as they may lead to timing problems("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\control_operators.sv":433)
+WARN  (DI0003) : Latch inferred for net 'modulation_p1[0]';We do not recommend the use of latches in FPGA designs, as they may lead to timing problems("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\control_operators.sv":433)
+[75%] Tech-Mapping Phase 2 completed
+[80%] Tech-Mapping Phase 3 completed
+[90%] Tech-Mapping Phase 4 completed
+WARN  (NL0002) : The module "pipeline_sr" instantiated to "bank_num_sr" is swept in optimizing("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\control_operators.sv":544)
+WARN  (NL0002) : The module "pipeline_sr" instantiated to "op_num_sr" is swept in optimizing("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\control_operators.sv":553)
+WARN  (NL0002) : The module "pipeline_sr" instantiated to "bank_num_sr" is swept in optimizing("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\envelope_generator.sv":126)
+WARN  (NL0002) : The module "pipeline_sr" instantiated to "bank_num_sr" is swept in optimizing("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\calc_envelope_shift.sv":107)
+WARN  (NL0002) : The module "pipeline_sr" instantiated to "op_num_sr" is swept in optimizing("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\calc_envelope_shift.sv":116)
+WARN  (NL0002) : The module "pipeline_sr" instantiated to "sample_clk_en_sr" is swept in optimizing("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\calc_envelope_shift.sv":98)
+WARN  (NL0002) : The module "pipeline_sr" instantiated to "op_num_sr" is swept in optimizing("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\envelope_generator.sv":135)
+WARN  (NL0002) : The module "pipeline_sr" instantiated to "sample_clk_en_sr" is swept in optimizing("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\envelope_generator.sv":117)
+WARN  (NL0002) : The module "pipeline_sr" instantiated to "bank_num_sr" is swept in optimizing("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_3---PhaseGen\1.gowin\src\phase_generator.sv":110)
+WARN  (NL0002) : The module "pipeline_sr" instantiated to "bank_num_sr" is swept in optimizing("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\calc_rhythm_phase.sv":100)
+WARN  (NL0002) : The module "pipeline_sr" instantiated to "op_num_sr" is swept in optimizing("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\calc_rhythm_phase.sv":109)
+WARN  (NL0002) : The module "pipeline_sr" instantiated to "sample_clk_en_sr" is swept in optimizing("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\operator\src\calc_rhythm_phase.sv":81)
+WARN  (NL0002) : The module "pipeline_sr" instantiated to "op_num_sr" is swept in optimizing("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_3---PhaseGen\1.gowin\src\phase_generator.sv":119)
+WARN  (NL0002) : The module "pipeline_sr" instantiated to "sample_clk_en_sr" is swept in optimizing("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_3---PhaseGen\1.gowin\src\phase_generator.sv":101)
+WARN  (NL0002) : The module "pipeline_sr" instantiated to "sample_clk_en_sr" is swept in optimizing("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\control_operators.sv":535)
+WARN  (NL0002) : The module "opl3_timers" instantiated to "u_timers" is swept in optimizing("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_3---PhaseGen\1.gowin\src\opl3.sv":109)
+[95%] Generate netlist file "Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_3---PhaseGen\1.gowin\impl\gwsynthesis\lab_19_3.vg" completed
+[100%] Generate report file "Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_3---PhaseGen\1.gowin\impl\gwsynthesis\lab_19_3_syn.rpt.html" completed
+GowinSynthesis finish
+Reading netlist file: "Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_3---PhaseGen\1.gowin\impl\gwsynthesis\lab_19_3.vg"
+Parsing netlist file "Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_3---PhaseGen\1.gowin\impl\gwsynthesis\lab_19_3.vg" completed
+Processing netlist completed
+Reading constraint file: "Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_3---PhaseGen\1.gowin\constraints\pinout.cst"
+Physical Constraint parsed completed
+Running placement......
+[10%] Placement Phase 0 completed
+[20%] Placement Phase 1 completed
+[30%] Placement Phase 2 completed
+WARN  (TA1132) :  'u_opl3/u_channels/control_operators/n197_41' was determined to be a clock but was not created.
+WARN  (TA1132) :  'u_opl3/u_channels/control_operators/n655_41' was determined to be a clock but was not created.
+[50%] Placement Phase 3 completed
+Running routing......
+[60%] Routing Phase 0 completed
+[70%] Routing Phase 1 completed
+[80%] Routing Phase 2 completed
+WARN  (PR1014) : Generic routing resource will be used to clock signal 'clk_27_d' by the specified constraint. And then it may lead to the excessive delay or skew
+[90%] Routing Phase 3 completed
+Running timing analysis......
+[95%] Timing analysis completed
+Placement and routing completed
+Bitstream generation in progress......
+Bitstream generation completed
+Running power analysis......
+[100%] Power analysis completed
+Generate file "Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_3---PhaseGen\1.gowin\impl\pnr\lab_19_3.power.html" completed
+Generate file "Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_3---PhaseGen\1.gowin\impl\pnr\lab_19_3.pin.html" completed
+Generate file "Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_3---PhaseGen\1.gowin\impl\pnr\lab_19_3.rpt.html" completed
+Generate file "Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_3---PhaseGen\1.gowin\impl\pnr\lab_19_3.rpt.txt" completed
+Generate file "Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_3---PhaseGen\1.gowin\impl\pnr\lab_19_3.tr.html" completed
+Generate file "Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_3---PhaseGen\1.gowin\impl\pnr\lab_19_3.tr" completed
+Thu Dec 17 14:22:24 2026
+
+Timing: clk_35, clock 35.000(MHz), Fmax 56.800(MHz)
+run-gowin.tcl: lab_19_3 built, timing met

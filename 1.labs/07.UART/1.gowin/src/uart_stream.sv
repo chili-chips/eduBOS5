@@ -43,7 +43,7 @@ module uart_stream
     output logic       active   // 1 while the stream owns the line
 );
 
-  localparam int SLOT_CLKS = 10 * BIT_CLKS;  // a byte time: 10 bits
+  localparam int SLOT_CLKS = 10 * BIT_CLKS;      // a byte time: 10 bits
   localparam int SLOT_W    = $clog2(SLOT_CLKS);
 
   typedef enum logic [1:0] {
@@ -52,26 +52,31 @@ module uart_stream
     S_GAP
   } state_t;
 
-  state_t              state;
-  logic   [      31:0] seq;  // this packet's number
-  logic   [       2:0] nbyte;  // which of its 8 bytes is next
-  logic   [       7:0] left;  // packets left in this burst, minus one
-  logic   [       7:0] burst_q;  // B and G, as start gave them
-  logic   [       7:0] gap_q;
-  logic   [SLOT_W-1:0] slot_cnt;  // clocks left in this byte time, minus one
-  logic   [      10:0] slots;  // byte times left in the gap
-  logic                gap_done;  // the gap is over: the next burst may go
-  logic                stop_req;  // stop at the end of this packet
-  logic                took;  // uart_tx took a byte a clock ago
-  logic                pkt_end;  // ... and it was a packet's last
-  logic   [       1:0] settle;  // 1s: seq or nbyte just changed, data not yet
-  packet_t             pkt;  // this packet, a clock behind seq
+  state_t               state;
+  logic    [      31:0] seq;  // this packet's number
+  logic    [       2:0] nbyte;  // which of its 8 bytes is next
+  logic    [       7:0] left;  // packets left in this burst, minus one
+  logic    [       7:0] burst_q;  // B and G, as start gave them
+  logic    [       7:0] gap_q;
+  logic    [SLOT_W-1:0] slot_cnt;  // clocks left in this byte time, minus one
+  logic    [      10:0] slots;  // byte times left in the gap
+  logic                 gap_done;  // the gap is over: the next burst may go
+  logic                 stop_req;  // stop at the end of this packet
+  logic                 took;  // uart_tx took a byte a clock ago
+  logic                 pkt_end;  // ... and it was a packet's last
+  logic    [       1:0] settle;  // 1s: seq or nbyte just changed, data not yet
+  packet_t              fresh;  // this packet, made from seq now
+  packet_t              pkt;  // the same, but its sum from sum_q
+  logic    [       7:0] sum_q;  // the sum, a clock behind seq
 
   // take goes into one flop, took, and nothing else: all the rest works a
   // clock later. uart_tx is busy for a whole frame then, so valid may stay
   // up meanwhile
   always_comb begin
     pkt_end = took & (nbyte == 3'd7);
+    fresh   = make_packet(seq);
+    pkt     = fresh;
+    pkt.sum = sum_q;
     valid   = ((state == S_SEND) & (settle == '0)) | ((state == S_GAP) & gap_done & ~stop_req);
     active  = (state != S_OFF);
   end
@@ -159,17 +164,17 @@ module uart_stream
     end
   end
 
-  // the byte for uart_tx, from flops: the packet a clock after seq, the
+  // the byte for uart_tx, from flops: the sum a clock after seq, the
   // byte a clock after that. Two clocks of wait (settle) after each byte
   // cost nothing, and keep the adders and the byte mux off uart_tx's path
   always_ff @(negedge srst_n or posedge clk) begin
     if (srst_n == 1'b0) begin
-      pkt    <= '0;
+      sum_q  <= '0;
       data   <= '0;
       settle <= '0;
     end
     else begin
-      pkt    <= make_packet(seq);
+      sum_q  <= fresh.sum;
       data   <= pkt[8*nbyte+:8];
       settle <= {settle[0], took | start};
     end
