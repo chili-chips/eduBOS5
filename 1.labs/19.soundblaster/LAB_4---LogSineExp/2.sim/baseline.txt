@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 Chili.CHIPS
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# Lab 19 part 4: our host bus, registers, timers, phase generator and
+# tables, the rest opl3_fpga at 93f8bcb, against Nuked-OPL3 1.8 (267ec68),
+# LAG_L 1, LAG_R 0. One line a section: name, samples, samples that differ
+# (left or right), the first one (-1: none). Part 3's, the same numbers:
+# ../../LAB_3---PhaseGen/2.sim/baseline.txt. A change in any number fails
+# the bench: a fix lowers it, and the new baseline goes in with the fix
+# (BASELINE= bash run-sim.sh).
+init 1002 0 -1
+waveforms 63640 146 1006
+fm-pair 17896 13 64644
+feedback 24855 0 -1
+ksl-ksr 7955 77 108011
+vib-trem 26847 97 115391
+4op 29828 35 142197
+outputs 19389 9517 180972
+rhythm 35797 30712 191414
+opl2 9446 6763 227209
+sevdalinka 235875 7320 236657

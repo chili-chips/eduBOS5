@@ -12,6 +12,7 @@
 # (draw.io -x -f png -s 1.5 -o x.png x.drawio).
 
 import html
+import math
 import os
 import sys
 
@@ -274,8 +275,116 @@ def phase():
     d.save(OUT)
 
 
+def wave_points(ws, n=96):
+    """One turn of waveform ws at full level, -1..1, as the chip makes it."""
+    pts = []
+    for k in range(n + 1):
+        p = (k * 1024 // n) & 1023 if k < n else 1023
+        x = p / 1024 * 2 * math.pi
+        h, q = p >> 9, (p >> 8) & 1
+        if ws == 0:
+            v = math.sin(x)
+        elif ws == 1:
+            v = max(math.sin(x), 0)
+        elif ws == 2:
+            v = abs(math.sin(x))
+        elif ws == 3:
+            v = 0 if q else abs(math.sin(x))
+        elif ws == 4:
+            v = 0 if h else math.sin(2 * x)
+        elif ws == 5:
+            v = 0 if h else abs(math.sin(2 * x))
+        elif ws == 6:
+            v = -1 if h else 1
+        else:  # the attenuation grows 8 steps a phase step: 2^(-p / 32)
+            s = (p & 511) ^ (511 if h else 0)
+            v = (-1 if h else 1) * 2 ** (-s / 32)
+        pts.append((k / n, v))
+    return pts
+
+
+def tables():
+    """Part 4: the log-sine and exponent tables in one ROM; the 8 waveforms."""
+    d = Drawing("lab19-tables", 1500, 1060)
+    d.banner("lab_19_4: the log-sine and exponent tables",
+             "gain without a multiplier: add in the log domain, then one exponent. "
+             "opl3_wave: one ROM, three tables, one port")
+
+    # the inputs
+    d.box(40, 130, 220, 110, "<b>phase_p3</b>: 10 bits<br>1024 steps a turn<br>"
+          "(with the modulation)", box_style(BLU, 14))
+    d.box(40, 260, 220, 80, "<b>ws</b>: E0..F5<br>one of 8 waveforms", box_style(BLU, 14))
+    d.box(40, 360, 220, 110, "<b>env_p3</b>: 11 bits<br>the envelope,<br>0.1875 dB a step",
+          box_style(BLU, 14))
+
+    # p3
+    d.box(310, 130, 300, 210, "<b>p3: where to read</b><br><br>a quarter wave: phase[7:0]<br>"
+          "2nd quarter: backwards, ~phase<br>ws 4, 5: twice as fast<br>"
+          "ws 6, 7: the log-saw<br>mute, neg: from phase[9:8]", box_style(YEL, 14))
+    d.line([(260, 185), (310, 185)], wire_style())
+    d.line([(260, 300), (310, 300)], wire_style())
+
+    # the ROM
+    d.box(680, 130, 280, 340, "", box_style(YEL, 14, "verticalAlign=top;"))
+    d.text(690, 135, 260, 30, "<b>rom</b>: 1024 × 12, one port", 15, "center")
+    d.box(700, 170, 240, 85, "<b>0..255: log-sine</b><br>−log2(sin x) × 256: 2137 .. 0",
+          box_style(ORA, 13))
+    d.box(700, 265, 240, 85, "<b>512..1023: log-saw</b><br>x × 8 (ws 7); word 0 for ws 6",
+          box_style(ORA, 13))
+    d.box(700, 360, 240, 95, "<b>256..511: exponent</b><br>2<sup>x / 256</sup> × 1024:<br>"
+          "2042 .. 1024", box_style(ORA, 13))
+    d.line([(610, 235), (680, 235)], wire_style(), "p3: where")
+
+    # p4
+    d.box(1030, 130, 430, 150, "<b>p4: att = word + env × 8</b><br><br>"
+          "a product is a sum of logs:<br>sin × gain = 2<sup>−(att)</sup>", box_style(YEL, 14))
+    d.line([(960, 235), (1030, 235)], wire_style(), "p4: word")
+    d.line([(260, 415), (290, 415), (290, 500), (1245, 500), (1245, 280)], wire_style())
+    d.line([(1100, 280), (1100, 300), (980, 300), (980, 385), (960, 385)], wire_style(), "att[7:0]")
+
+    # p5, p6
+    d.box(1030, 320, 200, 150, "<b>p5</b><br>(exp × 2) &gt;&gt; att[11:8]<br>"
+          "att ≥ 12 × 256: 0", box_style(YEL, 14))
+    d.box(1280, 320, 180, 150, "<b>p6: out</b><br>13 bits, signed<br>neg: ~mag", box_style(GRN, 14))
+    d.line([(1230, 395), (1280, 395)], wire_style())
+    d.line([(960, 440), (1030, 440)], wire_style(), "p5: exp")
+    d.text(300, 360, 360, 120, "<b>Upstream</b>: a ROM for each table, 2 block RAMs, and logic for ws 6, 7. "
+           "Here one ROM does all. The sweep starts an operator every 2 clocks, "
+           "so its p3 and the last one's p4 never meet", 13)
+
+    # the ROM's port, clock by clock
+    x0, y0, cw = 310, 560, 140
+    d.text(40, y0, 260, 40, "<b>The ROM's port</b>,<br>clock by clock:", 14)
+    who = ["op k: wave", "op k: exp", "op k+1: wave", "op k+1: exp",
+           "op k+2: wave", "op k+2: exp", "op k+3: wave", "op k+3: exp"]
+    for i, t in enumerate(who):
+        d.box(x0 + i * cw, y0, cw - 6, 40, t, box_style(ORA if i % 2 == 0 else YEL, 12,
+                                                        "shadow=0;arcSize=5;"))
+
+    # the 8 waveforms
+    names = ["0: sine", "1: half-sine", "2: abs-sine", "3: pulse-sine",
+             "4: sine, 2× (OPL3)", "5: abs-sine, 2× (OPL3)", "6: square (OPL3)",
+             "7: log-saw (OPL3)"]
+    d.text(40, 630, 1400, 30, "<b>The 8 waveforms</b>: one turn of the phase each, at full level. "
+           "The same table, read another way", 15)
+    bw, bh = 340, 170
+    for ws in range(8):
+        bx = 40 + (ws % 4) * (bw + 15)
+        by = 670 + (ws // 4) * (bh + 15)
+        d.box(bx, by, bw, bh, "", box_style(GRY, 12, "shadow=0;"))
+        d.text(bx + 8, by + 4, bw - 16, 24, f"<b>{names[ws]}</b>", 13)
+        px, py, pw, ph = bx + 15, by + 32, bw - 30, bh - 44
+        d.line([(px, py + ph / 2), (px + pw, py + ph / 2)],
+               "endArrow=none;html=1;strokeWidth=1;strokeColor=#999999;")
+        pts = [(px + u * pw, py + ph / 2 - v * ph / 2) for u, v in wave_points(ws)]
+        d.line(pts, f"endArrow=none;html=1;rounded=0;strokeWidth=2;strokeColor={PURPLE};")
+    d.save(OUT)
+
+
 if __name__ == "__main__":
     port()
     host()
     phase()
-    print(f"draw-lab19.py: {OUT}/lab19-port.drawio, lab19-host.drawio, lab19-phase.drawio")
+    tables()
+    print(f"draw-lab19.py: {OUT}/lab19-port.drawio, lab19-host.drawio, lab19-phase.drawio, "
+          "lab19-tables.drawio")

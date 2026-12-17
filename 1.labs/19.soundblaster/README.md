@@ -30,7 +30,7 @@ Eight steps, each a page. Step 1 ports opl3_fpga as it is and measures it agains
 <tr><td><sub><a href="LAB_1---PortAsIs/README.md">1</a></sub></td><td><sub>the port, as it is</sub></td><td><sub>someone else's core on our board; one clock for the chip's own rate; a golden model; the baseline: every difference, with a first explanation</sub></td></tr>
 <tr><td><sub><a href="LAB_2---HostRegsTimers/README.md">2</a></sub></td><td><sub>the host bus, registers, timers</sub></td><td><sub>the YMF262's two-step writes; two register banks; the timers and their IRQ</sub></td></tr>
 <tr><td><sub><a href="LAB_3---PhaseGen/README.md">3</a></sub></td><td><sub>the phase generator, vibrato</sub></td><td><sub>F-number, block and multiplier; a phase that adds a step, 36 times a sample</sub></td></tr>
-<tr><td><sub>4 (planned)</sub></td><td><sub>the log-sine and exponent tables</sub></td><td><sub>gain without a multiplier: add in the log domain, then one table</sub></td></tr>
+<tr><td><sub><a href="LAB_4---LogSineExp/README.md">4</a></sub></td><td><sub>the log-sine and exponent tables</sub></td><td><sub>gain without a multiplier: add in the log domain, then one table; one ROM, shared in time</sub></td></tr>
 <tr><td><sub>5 (planned)</sub></td><td><sub>the envelope, KSL, KSR, tremolo</sub></td><td><sub>ADSR in decibels; rates that grow with the note</sub></td></tr>
 <tr><td><sub>6 (planned)</sub></td><td><sub>the operator, FM, feedback, 4-op, rhythm</sub></td><td><sub>the operator's pipeline; the connections; five drums from three channels</sub></td></tr>
 <tr><td><sub>7 (planned)</sub></td><td><sub>the channels, the mix, 49.716 kHz</sub></td><td><sub>four outputs, two sides, one clamp</sub></td></tr>
@@ -74,7 +74,7 @@ The same three steps check the CPU against the ISS. They will check any block th
 <tr><td><sub>our glue, bench, scripts and music</sub></td><td><sub>everything else</sub></td><td><sub>BSD-3-Clause</sub></td></tr>
 </table>
 
-**Reference:** [openCologne, Advanced 4: Yamaha OPL3 FM Synth](https://github.com/chili-chips/openCologne/tree/main/4.Advanced--4--Yamaha-OPL3-FM-Synth): our port of the same design to Yosys and GateMate (sv2v), work in progress, with an external codec board. [carlosbravoa/opl3-tang20k](https://github.com/carlosbravoa/opl3-tang20k): another port to the Tang Nano 20K.
+**Reference:** [openCologne, Advanced 4: Yamaha OPL3 FM Synth](https://github.com/chili-chips/openCologne/tree/main/4.Advanced--4--Yamaha-OPL3-FM-Synth): our port of the same design to Yosys and GateMate (sv2v), work in progress, with an external codec board. [carlosbravoa/opl3-tang20k](https://github.com/carlosbravoa/opl3-tang20k), by Carlos B ([@carlosbravoa](https://github.com/carlosbravoa)): another port to the Tang Nano 20K, a look-alike of the RetroWave OPL3 Express (USB, real YMF262). He found five accuracy bugs in opl3_fpga against Nuked-OPL3 and a real chip, and sent the fixes upstream as [opl3_fpga #53](https://github.com/gtaylormb/opl3_fpga/pull/53): vibrato depth, the tremolo slot and period, 4-op pan, and OPL2 volume. The first four are in the 93f8bcb we port; [part 2](LAB_2---HostRegsTimers/README.md) fixes the fifth ([opl3_fpga #57](https://github.com/gtaylormb/opl3_fpga/issues/57)).
 
 [Next: Soundblaster lab 1: the port, as it is >](LAB_1---PortAsIs/README.md)<!-- nav -->
 

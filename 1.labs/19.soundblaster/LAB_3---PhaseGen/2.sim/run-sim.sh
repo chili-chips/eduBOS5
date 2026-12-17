@@ -65,7 +65,7 @@ UPSTREAM=("$UP/top_level/pkg/opl3_pkg.sv" "$UP/clks/src/reset_sync.sv"
   "$UP/operator/src/tremolo.sv" "$UP/operator/src/calc_envelope_shift.sv"
   "$UP/operator/src/envelope_generator.sv" "$UP/channels/src/dac_prep.sv")
 # upstream's, lightly changed: they take their registers from opl3_regs
-CHANGED=("$OPL/phase_generator.sv" "$OPL/operator.sv" "$OPL/control_operators.sv"
+CHANGED=("$LAB/1.gowin/src/phase_generator.sv" "$LAB/1.gowin/src/operator.sv" "$OPL/control_operators.sv"
   "$OPL/channels.sv")
 # part 2's blocks, the chip's top, and the board around it
 OURS=("$OPL/opl3_regs_pkg.sv" "$OPL/opl3_phase.sv" "$OPL/opl3_strobes.sv"

@@ -236,4 +236,10 @@ int ref_close(int complete) {
   return differ;
 }
 
+// One operator output, as Nuked makes it: waveform ws, phase (10 bits),
+// envelope (an attenuation). For a bench of the tables alone (lab 19, part 4)
+int ref_wave(int ws, int phase, int env) {
+  return envelope_sin[ws & 7](uint16_t(phase), uint16_t(env));
+}
+
 }  // extern "C"

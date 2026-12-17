@@ -17,6 +17,8 @@
 #   2026          eduBOS5 lab 19, part 3 (Chili.CHIPS)
 #       opl3_phase takes the place of calc_phase_inc and of the phase
 #       accumulators in phase_generator
+#   2026          eduBOS5 lab 19, part 4 (Chili.CHIPS)
+#       reset into phase_generator, for opl3_wave
 #
 #   Copyright (C) 2014 Greg Taylor <gtaylor@sonic.net>
 #
@@ -198,6 +200,7 @@ module operator
     // input (it is always operator 1 in any channel scheme)
     phase_generator phase_generator (
         .clk,
+        .reset,
         .sample_clk_en,
         .is_new,
         .bank_num,

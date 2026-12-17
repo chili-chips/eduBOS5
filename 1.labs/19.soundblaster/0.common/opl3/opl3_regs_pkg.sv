@@ -204,4 +204,29 @@ package opl3_regs_pkg;
     logic              vib;    // 20..35 bit 6: vibrato on
   } pitch_t;
 
+  //--------------------------------------
+  // Part 4: the log-sine and exponent tables, the 8 waveforms
+  //--------------------------------------
+  localparam int ENV_W  = 11;  // the envelope's attenuation, 0.1875 dB a step
+  localparam int ROM_W  = 12;  // a table word
+  localparam int ATT_W  = 15;  // an attenuation: 1/256 of an octave a step
+  localparam int WAVE_W = 13;  // an operator's output, signed
+
+  typedef logic        [ ENV_W-1:0] env_t;
+  typedef logic        [ ROM_W-1:0] rom_word_t;
+  typedef logic        [ ATT_W-1:0] att_t;
+  typedef logic signed [WAVE_W-1:0] wave_t;
+
+  // E0..F5 bits 2..0: the waveform. 4 to 7 need the OPL3 mode
+  typedef enum logic [2:0] {
+    WS_SINE   = 3'd0,  // sine
+    WS_HALF   = 3'd1,  // the positive half, then silence
+    WS_ABS    = 3'd2,  // both halves positive
+    WS_PULSE  = 3'd3,  // the first quarter of each half
+    WS_ALT    = 3'd4,  // a sine at twice the pitch, then silence
+    WS_CAMEL  = 3'd5,  // WS_ALT, both halves positive
+    WS_SQUARE = 3'd6,  // a square
+    WS_LOGSAW = 3'd7   // a ramp in the log domain
+  } wave_e;
+
 endpackage : opl3_regs_pkg

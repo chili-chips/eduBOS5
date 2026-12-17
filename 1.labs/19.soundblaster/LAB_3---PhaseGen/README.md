@@ -1,4 +1,4 @@
-[< Prev: Soundblaster lab 2: the host bus, registers, timers](../LAB_2---HostRegsTimers/README.md) · [Back to **Soundblaster**](../README.md) · [Next: 20. Videosprites >](../../20.videosprites/README.md)<!-- nav -->
+[< Prev: Soundblaster lab 2: the host bus, registers, timers](../LAB_2---HostRegsTimers/README.md) · [Back to **Soundblaster**](../README.md) · [Next: Soundblaster lab 4: the log-sine and exponent tables >](../LAB_4---LogSineExp/README.md)<!-- nav -->
 
 # Soundblaster lab 3: the phase generator, vibrato
 
@@ -145,7 +145,7 @@ bash 3.apicula/run-apicula.sh                         # -> 3.apicula/build/lab_1
 
 **Licenses:** [`opl3_phase.sv`](../0.common/opl3/opl3_phase.sv) and the changed copies of `operator.sv` and `phase_generator.sv` derive from opl3_fpga: LGPL-3.0-or-later. The board's top, benches and scripts: BSD-3-Clause.
 
-[Next: 20. Videosprites >](../../20.videosprites/README.md)<!-- nav -->
+[Next: Soundblaster lab 4: the log-sine and exponent tables >](../LAB_4---LogSineExp/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

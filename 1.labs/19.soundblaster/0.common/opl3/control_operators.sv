@@ -18,6 +18,9 @@
 #       Initial version
 #   2026          eduBOS5 lab 19, part 2 (Chili.CHIPS)
 #       NTS (08) and BD come from opl3_regs, which decodes them once
+#   2026          eduBOS5 lab 19, part 4 (Chili.CHIPS)
+#       The sweep stops in a reset: a sweep started before it made a stray
+#       sample after it
 #
 #   Copyright (C) 2014 Greg Taylor <gtaylor@sonic.net>
 #
@@ -429,7 +432,10 @@ module control_operators
         endcase
 
     always_ff @(posedge clk)
-        state <= next_state;
+        if (reset)
+            state <= 0;
+        else
+            state <= next_state;
 
     always_comb
         if (state == 0)

@@ -20,6 +20,9 @@
 #   2026          eduBOS5 lab 19, part 3 (Chili.CHIPS)
 #       The phase comes from opl3_phase, which keeps the accumulators:
 #       phase_p2 in, phase_inc_p2 and pg_reset_p2 out, phase_acc_mem gone
+#   2026          eduBOS5 lab 19, part 4 (Chili.CHIPS)
+#       opl3_wave takes the place of the waveforms, both tables and the
+#       gain, p3 to p6; reset in, for it
 #
 #   Copyright (C) 2014 Greg Taylor <gtaylor@sonic.net>
 #
@@ -53,8 +56,10 @@
 
 module phase_generator
     import opl3_pkg::*;
+    import opl3_regs_pkg::*;
 (
     input wire clk,
+    input wire reset,
     input wire sample_clk_en,
     input wire is_new,
     input wire [BANK_NUM_WIDTH-1:0] bank_num,
@@ -64,32 +69,16 @@ module phase_generator
     input wire [FINAL_ENV_WIDTH-1:0] env_p3,
     input wire [OP_OUT_WIDTH-1:0] modulation_p1,
     input var operator_t op_type_p0,
-    output logic signed [OP_OUT_WIDTH-1:0] out_p6 = 0
+    output logic signed [OP_OUT_WIDTH-1:0] out_p6
 );
-    localparam LOG_SIN_OUT_WIDTH = 12;
-    localparam EXP_OUT_WIDTH = 10;
-    localparam PIPELINE_DELAY = 6;
+    localparam PIPELINE_DELAY = 3;
 
     logic [PIPELINE_DELAY:1] sample_clk_en_p;
-    logic [PHASE_FINAL_WIDTH-1:0] phase_acc_shifted_p2;
     logic [PHASE_FINAL_WIDTH-1:0] final_phase_p3;
-    logic [7:0] theta_p3;
     logic [PHASE_FINAL_WIDTH-1:0] rhythm_phase_p3;
-    logic [LOG_SIN_OUT_WIDTH-1:0] log_sin_out_p4;
-    logic [OP_OUT_WIDTH-1:0] pre_gain_p4;
-    logic [FINAL_ENV_WIDTH+4-1:0] post_gain_p4; // need extra bits to detect overflow
     logic [REG_WS_WIDTH-1:0] ws_post_opl_p0;
     logic [PIPELINE_DELAY:1] [REG_WS_WIDTH-1:0] ws_post_opl_p;
-    logic [PIPELINE_DELAY:1] [BANK_NUM_WIDTH-1:0] bank_num_p;
-    logic [PIPELINE_DELAY:1] [OP_NUM_WIDTH-1:0] op_num_p;
     logic [PIPELINE_DELAY:2] [OP_OUT_WIDTH-1:0] modulation_p;
-    logic [PIPELINE_DELAY:4] [PHASE_FINAL_WIDTH-1:0] final_phase_p;
-    logic [FINAL_ENV_WIDTH+3-1:0] env_shifted_p4 = 0;
-    logic [OP_OUT_WIDTH-1:0] level_p4;
-    logic [OP_OUT_WIDTH-1:0] level_p5 = 0;
-    logic [EXP_OUT_WIDTH-1:0] exp_out_p5;
-    logic [OP_OUT_WIDTH-1:0] exp_out_post_level_p5;
-    logic [OP_OUT_WIDTH-1:0] neg_p5 = 0;
 
     pipeline_sr #(
         .ENDING_CYCLE(PIPELINE_DELAY)
@@ -100,24 +89,6 @@ module phase_generator
     );
 
     pipeline_sr #(
-        .DATA_WIDTH(BANK_NUM_WIDTH),
-        .ENDING_CYCLE(PIPELINE_DELAY)
-    ) bank_num_sr (
-        .clk,
-        .in(bank_num),
-        .out(bank_num_p)
-    );
-
-    pipeline_sr #(
-        .DATA_WIDTH(OP_NUM_WIDTH),
-        .ENDING_CYCLE(PIPELINE_DELAY)
-    ) op_num_sr (
-        .clk,
-        .in(op_num),
-        .out(op_num_p)
-    );
-
-    pipeline_sr #(
         .DATA_WIDTH(OP_OUT_WIDTH),
         .STARTING_CYCLE(2),
         .ENDING_CYCLE(PIPELINE_DELAY)
@@ -125,16 +96,6 @@ module phase_generator
         .clk,
         .in(modulation_p1),
         .out(modulation_p)
-    );
-
-    pipeline_sr #(
-        .DATA_WIDTH(PHASE_FINAL_WIDTH),
-        .STARTING_CYCLE(4),
-        .ENDING_CYCLE(PIPELINE_DELAY)
-    ) final_phase_sr (
-        .clk,
-        .in(final_phase_p3),
-        .out(final_phase_p)
     );
 
     // OPL2 only supports first 4 waveforms
@@ -152,8 +113,6 @@ module phase_generator
         .out(ws_post_opl_p)
     );
 
-    always_comb phase_acc_shifted_p2 = phase_p2;
-
     // Some rhythm instruments modify the phase, otherwise pass-through normally.
     // Bottom bits of phase accumulator are fractional and get dropped off.
      calc_rhythm_phase calc_rhythm_phase (
@@ -161,66 +120,23 @@ module phase_generator
         .sample_clk_en,
         .bank_num,
         .op_num,
-        .phase_p2(phase_acc_shifted_p2),
+        .phase_p2,
         .op_type_p0,
         .rhythm_phase_p3
     );
 
-    always_comb begin
-        final_phase_p3 = PHASE_FINAL_WIDTH'(rhythm_phase_p3 + modulation_p[3]);
+    always_comb final_phase_p3 = PHASE_FINAL_WIDTH'(rhythm_phase_p3 + modulation_p[3]);
 
-        unique case (ws_post_opl_p[3])
-        0, 1, 2: theta_p3 = final_phase_p3[8] ? final_phase_p3[7:0] ^ 'hff : final_phase_p3[7:0];
-        3:       theta_p3 = final_phase_p3[7:0];
-        4, 5:    theta_p3 = final_phase_p3[7] ? (final_phase_p3[7:0] ^ 'hff) << 1 : final_phase_p3[7:0] << 1;
-        default: theta_p3 = final_phase_p3[7:0]; // 6 and 7 don't use the log_sine_lut
-        endcase
-    end
-
-    opl3_log_sine_lut log_sine_lut_inst (
+    // the waveform, the tables, the gain: part 4
+    opl3_wave u_wave (
         .clk,
-        .theta(theta_p3),
-        .out(log_sin_out_p4)
+        .srst_n(~reset),
+        .op_en_p3(sample_clk_en_p[3]),
+        .phase_p3(final_phase_p3),
+        .ws_p3(wave_e'(ws_post_opl_p[3])),
+        .env_p3,
+        .out_p6
     );
-
-    always_ff @(posedge clk)
-        env_shifted_p4 <= env_p3 << 3;
-
-    always_comb begin
-        unique case (ws_post_opl_p[4])
-        0, 2:       pre_gain_p4 = OP_OUT_WIDTH'(log_sin_out_p4);
-        1, 4, 5:    pre_gain_p4 = final_phase_p[4][9] ? OP_OUT_WIDTH'('h1000) : OP_OUT_WIDTH'(log_sin_out_p4); // setting msb effectively mutes
-        3:          pre_gain_p4 = final_phase_p[4][8] ? OP_OUT_WIDTH'('h1000) : OP_OUT_WIDTH'(log_sin_out_p4);
-        6:          pre_gain_p4 = 0;
-        7:          pre_gain_p4 = OP_OUT_WIDTH'(final_phase_p[4][9] ? (final_phase_p[4][8:0] ^ 9'h1ff) : final_phase_p[4][9:0]) << 3;
-        endcase
-
-        post_gain_p4 = pre_gain_p4 + env_shifted_p4;
-        level_p4 = post_gain_p4 > 'h1fff ? OP_OUT_WIDTH'('h1fff) : OP_OUT_WIDTH'(post_gain_p4); // clamp level
-    end
-
-    opl3_exp_lut exp_lut_inst (
-        .clk,
-        .in(~post_gain_p4[7:0]),
-        .out(exp_out_p5)
-    );
-
-    always_ff @(posedge clk) begin
-        level_p5 <= level_p4;
-
-        unique case (ws_post_opl_p[4])
-        0, 6, 7: neg_p5 <= final_phase_p[4][9] ? '1 : 0;
-        4:       neg_p5 <= final_phase_p[4][9:8] == 1 ? '1 : 0;
-        default: neg_p5 <= 0;
-        endcase
-    end
-
-    always_comb
-        exp_out_post_level_p5 = ((exp_out_p5 | 'h400) << 1) >> (level_p5 >> 8);
-
-    always_ff @(posedge clk)
-        out_p6 <= signed'(exp_out_post_level_p5 ^ neg_p5);
 
 endmodule
 `default_nettype wire
-
