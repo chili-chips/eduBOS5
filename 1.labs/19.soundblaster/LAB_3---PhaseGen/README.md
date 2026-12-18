@@ -127,15 +127,15 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.39.0, Gowin EDA 1.9.12.04, OSS CA
 
 Three videos of the whole test tune, stereo, 49 716 Hz. The RTL:
 
-<!-- MP4: lab19_3-rtl.mp4 -->
+https://github.com/user-attachments/assets/ce339634-02f9-4292-87cb-15a681a79a68
 
 Nuked-OPL3, the golden model:
 
-<!-- MP4: lab19_3-nuked.mp4 -->
+https://github.com/user-attachments/assets/5a0dae3e-155e-4c74-8a5f-7deb8a6bc339
 
 The difference × 256, silent where the two are bit-exact:
 
-<!-- MP4: lab19_3-diff.mp4 -->
+https://github.com/user-attachments/assets/d162554b-7b23-4835-bf36-f6c607f5c814
 
 The difference drops by three quarters: after a key-on the phase no longer runs a step behind Nuked's. You can't hear that shift; the difference can. What is left: ticks at envelope steps, the drums, the mix. On the board: `openFPGALoader -b tangnano20k 1.gowin/impl/pnr/lab_19_3.fs`.
 

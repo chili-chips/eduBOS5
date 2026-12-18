@@ -136,15 +136,15 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.40.0, Gowin EDA 1.9.12.04, OSS CA
 
 Three videos of the whole test tune, stereo, 49 716 Hz. The RTL:
 
-<!-- MP4: lab19_7-rtl.mp4 -->
+https://github.com/user-attachments/assets/d20b8ce2-2607-43b1-87db-c8a0fd26bf1f
 
 Nuked-OPL3, the golden model:
 
-<!-- MP4: lab19_7-nuked.mp4 -->
+https://github.com/user-attachments/assets/1752f4d5-e262-4585-a797-11275de9fad8
 
 The difference × 256, silent where the two are bit-exact:
 
-<!-- MP4: lab19_7-diff.mp4 -->
+https://github.com/user-attachments/assets/68763820-dfc5-43c5-b44a-e8297f7fbde1
 
 The difference is silent from start to end: the RTL is Nuked, sample for sample. On the board: `openFPGALoader -b tangnano20k 1.gowin/impl/pnr/lab_19_7.fs`.
 

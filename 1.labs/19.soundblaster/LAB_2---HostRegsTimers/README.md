@@ -124,15 +124,15 @@ The timers cost nothing in this build: nothing reads the status yet, so synthesi
 
 Three videos of the whole test tune, stereo, 49 716 Hz. The RTL:
 
-<!-- MP4: lab19_2-rtl.mp4 -->
+https://github.com/user-attachments/assets/8cb23372-8cbc-4e77-b6be-493ee562b038
 
 Nuked-OPL3, the golden model:
 
-<!-- MP4: lab19_2-nuked.mp4 -->
+https://github.com/user-attachments/assets/781024a5-aa5e-4556-b7e0-58c411cad3c4
 
 The difference × 256, silent where the two are bit-exact:
 
-<!-- MP4: lab19_2-diff.mp4 -->
+https://github.com/user-attachments/assets/7cd77cef-788c-4c6f-a6cc-b433771cf677
 
 The OPL2 section at 4.6 s now plays at Nuked's level. The rest of the difference is as in part 1. On the board: `openFPGALoader -b tangnano20k 1.gowin/impl/pnr/lab_19_2.fs`.
 

@@ -149,15 +149,15 @@ opl3_fpga was written for a Zybo (Xilinx Zynq) and Vivado. Moving it to another 
 
 Three videos of the whole test tune, stereo, 49 716 Hz. The RTL:
 
-<!-- MP4: lab19_1-rtl.mp4 -->
+https://github.com/user-attachments/assets/90a6680d-f386-43b0-92c9-e9c8c05cceb7
 
 Nuked-OPL3, the golden model:
 
-<!-- MP4: lab19_1-nuked.mp4 -->
+https://github.com/user-attachments/assets/3c25e11e-1114-4e3e-8ccd-3c83c95adcfd
 
 The difference × 256, silent where the two are bit-exact:
 
-<!-- MP4: lab19_1-diff.mp4 -->
+https://github.com/user-attachments/assets/7ed5da5c-9d0a-4288-aff0-9cf2ed3486de
 
 Listen for the OPL2 section at 4.6 s: 6 dB louder than Nuked. The difference is loud almost everywhere: the drums, the mix, the envelope. On the board: `openFPGALoader -b tangnano20k 1.gowin/impl/pnr/lab_19_1.fs`.
 
