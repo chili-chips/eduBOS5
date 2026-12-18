@@ -23,7 +23,8 @@
 #       sample after it. No initial values: the sweep's counters and
 #       ops_done_pulse start from the reset. The SVA is under OPL3_CHECK.
 #       The operator registers' RAM is our own, in LUT RAM (was
-#       mem_byte_write)
+#       mem_byte_write). Each unique case on op_num has a default: no
+#       latches, and no case error on a power-up op_num
 #
 #   Copyright (C) 2014 Greg Taylor <gtaylor@sonic.net>
 #
@@ -266,6 +267,10 @@ module control_operators
             kon_block_fnum_channel_mem_rd_address = 8;
             fb_cnt0_channel_mem_rd_address = 8;
         end
+        default: begin  // no operator: no latch
+            kon_block_fnum_channel_mem_rd_address = 0;
+            fb_cnt0_channel_mem_rd_address = 0;
+        end
         endcase
     end
 
@@ -383,6 +388,7 @@ module control_operators
         8: if (bank_num == 0) use_feedback_p1 <= !connection_sel[2];
            else               use_feedback_p1 <= !connection_sel[5];
         13, 14:               use_feedback_p1 <= !(bank_num == 0 && ryt); // hi-hat and tom-tom do not use feedback
+        default:              use_feedback_p1 <= 0;
         endcase
 
     always_ff @(posedge clk) begin
@@ -439,6 +445,7 @@ module control_operators
                 endcase
             else                  modulation_p1 = cnt0_p1 ? 0 : modulation_out_p1;
         16, 17:                   modulation_p1 = cnt0_p1 || (ryt_p1 && bank_num_p1 == 0) ? 0 : modulation_out_p1; // snare drum and top cymbal do not use modulation
+        default:                  modulation_p1 = 0;  // no operator: no latch
         endcase
 
     always_ff @(posedge clk)

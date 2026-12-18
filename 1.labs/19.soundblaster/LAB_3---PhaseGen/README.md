@@ -5,7 +5,7 @@
 Every operator is a sine wave, and every sine needs a phase: where in its turn it is now. This step rebuilds the counter that moves it. It is one adder, 36 times a sample. Small, yet rebuilding it found a bug that made every note one step late, and the golden model now agrees with the RTL in 9 samples out of 10 where it agreed in 6.
 
 <div align="center">
-  <img alt="lab_19_3: opl3_phase. p0: vib from F-number's top 3 bits, 0 at vibrato steps 0 and 4, half on the slopes, half again when DVB is 0; f = F-number plus or minus vib; base = (f shifted left by block) shifted right by 1. p1: step = base x MULT_X2 / 2, a 17 x 5 multiply. p2: acc = acc + step, or 0 + step after a key-on, as Nuked (upstream: 0, one step short); the phase is acc bits 18..9. acc_ram: 64 x 19 bits. The phase goes on to upstream's phase_generator. The vibrato: 8 steps of 1024 samples, 0, +1/2, +1, +1/2, 0, -1/2, -1, -1/2" width="100%" src="../0.doc/lab19-phase.png">
+  <img alt="lab_19_3: opl3_phase. p0: vib from F-number's top 3 bits, 0 at vibrato steps 0 and 4, half on the slopes, half again when DVB is 0; f = F-number plus or minus vib. p1: base = (f shifted left by block) shifted right by 1; step = base x MULT_X2 / 2, a 17 x 5 multiply. p2: acc = acc + step, or 0 + step after a key-on, as Nuked (upstream: 0, one step short); the phase is acc bits 18..9. acc_ram: 64 x 19 bits, LUT RAM, read at p1. The phase goes on to upstream's phase_generator. The vibrato: 8 steps of 1024 samples, 0, +1/2, +1, +1/2, 0, -1/2, -1, -1/2" width="100%" src="../0.doc/lab19-phase.png">
 </div>
 
 ## A phase is a counter that wraps
@@ -44,7 +44,7 @@ Upstream spread the phase over three files. `opl3_phase` does it all, in our sty
 <tr><th><sub>Upstream</sub></th><th><sub>Now</sub></th></tr>
 <tr><td><sub><code>calc_phase_inc.sv</code>: F-number, vibrato, block shift, a 19 × 5 multiply</sub></td><td><sub><code>opl3_phase</code>, p0 and p1: a 17 × 5 multiply, half a DSP block on Gowin</sub></td></tr>
 <tr><td><sub><code>vibrato.sv</code>: the triangle, its own counter</sub></td><td><sub><code>opl3_phase</code>, p0. One adder for + and −</sub></td></tr>
-<tr><td><sub><code>phase_generator.sv</code>: a 64 × 20 RAM, an adder, a 20-bit register before the write</sub></td><td><sub><code>opl3_phase</code>, p2: 64 × 19 bits, written straight from the adder</sub></td></tr>
+<tr><td><sub><code>phase_generator.sv</code>: a 64 × 20 RAM, an adder, a 20-bit register before the write</sub></td><td><sub><code>opl3_phase</code>, p2: 64 × 19 bits of LUT RAM, written straight from the adder</sub></td></tr>
 </table>
 
 The registers it reads come in as one struct, `pitch_t`; the operator as `op_id_t`. Both live in [`opl3_regs_pkg.sv`](../0.common/opl3/opl3_regs_pkg.sv). The rest of upstream's `phase_generator` (rhythm, modulation, waveform, tables) stays for steps 4 and 6. Its copy and `operator.sv` change a few lines, marked in their headers.
@@ -55,16 +55,18 @@ The registers it reads come in as one struct, `pitch_t`; the operator as `op_id_
 
 <table>
 <tr><th><sub>Tool</sub></th><th><sub>Carlos's</sub></th><th><sub><code>opl3_phase</code></sub></th></tr>
-<tr><td><sub>Gowin: LUT, ALU</sub></td><td><sub>145, 58</sub></td><td><sub>82, 45</sub></td></tr>
-<tr><td><sub>Gowin: registers; the RAM; DSP</sub></td><td><sub>152; 20 RAM16; 1 (MULTALU36X18)</sub></td><td><sub>44; 1 block RAM; ½ (MULT18X18)</sub></td></tr>
-<tr><td><sub>Gowin: Fmax</sub></td><td><sub>120.8 MHz ✅</sub></td><td><sub>112.8 MHz ✅</sub></td></tr>
-<tr><td><sub>Yosys: LUT, MUX, ALU, flops, RAM16SDP4</sub></td><td><sub>296, 176, 54, 176, 20</sub></td><td><sub>186, 73, 47, 106, 20</sub></td></tr>
-<tr><td><sub>nextpnr (Apicula): Fmax</sub></td><td><sub>132.5 MHz ✅</sub></td><td><sub>89.5 MHz ❌ (seeds 1 to 4: 89 to 92)</sub></td></tr>
+<tr><td><sub>Gowin: LUT, ALU</sub></td><td><sub>145, 58</sub></td><td><sub>127, 45</sub></td></tr>
+<tr><td><sub>Gowin: registers; the RAM; DSP</sub></td><td><sub>152; 20 RAM16; 1 (MULTALU36X18)</sub></td><td><sub>60; 20 RAM16; ½ (MULT18X18)</sub></td></tr>
+<tr><td><sub>Gowin: Fmax</sub></td><td><sub>120.8 MHz ✅</sub></td><td><sub>179.6 MHz ✅</sub></td></tr>
+<tr><td><sub>Yosys: LUT, MUX, ALU, flops, RAM16SDP4</sub></td><td><sub>296, 176, 54, 176, 20</sub></td><td><sub>151, 28, 47, 84, 20</sub></td></tr>
+<tr><td><sub>nextpnr (Apicula): Fmax</sub></td><td><sub>132.5 MHz ✅</sub></td><td><sub>118.8 MHz ✅ (seeds 1 to 3: 119 to 125)</sub></td></tr>
 </table>
 
 Carlos's RAM has two banks of 32 words, each with two output stages: 76 flops. Ours is one RAM of 64 words.
 
-**nextpnr misses 105 MHz on ours.** In p0, the vibrato add and the octave shift sit in one clock ([`opl3_phase.sv:103-105`](../0.common/opl3/opl3_phase.sv#L103-L105)). The labs run at 35 MHz, so this is harmless for now. Step 6 needs 105 MHz, and will split p0.
+**Two changes, made in part 4:**
+- **p0 split.** The vibrato add and the octave shift sat in one clock, and nextpnr reached only 89.5 MHz. The shift moved to p1, before the multiply ([`opl3_phase.sv:131`](../0.common/opl3/opl3_phase.sv#L131)). It also saved 35 LUTs and 45 MUXes in Yosys.
+- **LUT RAM.** The accumulators are 64 × 19 bits, a small memory. Gowin put them in a block RAM, Yosys in 20 RAM16. Now both use LUT RAM ([`opl3_phase.sv:147`](../0.common/opl3/opl3_phase.sv#L147)). The rule is in the [lab README](../README.md).
 
 ## Against Nuked-OPL3: the key-on bug
 
@@ -112,9 +114,9 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.39.0, Gowin EDA 1.9.12.04, OSS CA
 <tr><td><sub><code>tb_opl3_phase</code>, Verilator</sub></td><td><sub>✅ 20 000 samples, 720 000 phases, 0 errors</sub></td></tr>
 <tr><td><sub><code>tb_lab_19_3</code>, Verilator, all 9.5 s</sub></td><td><sub>✅ 472 530 samples, 603 register writes; every section as <code>baseline.txt</code>; 472 528 frames at the pins, 0 errors; <code>lab19_3.wav</code></sub></td></tr>
 <tr><td><sub><code>tb_lab_19_3</code>, JanusHDL <code>--strict --xprop merge</code>, the first 1100 samples</sub></td><td><sub>✅ as the baseline so far; 1098 frames at the pins, 0 errors</sub></td></tr>
-<tr><td><sub>Gowin, timing</sub></td><td><sub>met: 35 MHz, Fmax 63.6 MHz (part 2: 57.9)</sub></td></tr>
-<tr><td><sub>Gowin, resources</sub></td><td><sub>1849 LUT, 313 of them ALU, 41 RAM16 (part 2: 1823, 315, 41); 904 registers (912; 14 latches, upstream's); 6 block RAMs; half a DSP block, MULT18X18 (part 2: one, MULTALU36X18). The whole chip's LUTs move by a few dozen from one small change to the next: the block alone, above, is the fair measure</sub></td></tr>
-<tr><td><sub>Apicula, timing; resources</sub></td><td><sub>met: 35 MHz, Fmax 41.6 MHz (part 2: 40.2, seed 1). 3152 LUT4 (3133), 606 ALU (608), 1342 DFF (1351), 62 RAM16SDP4 (62), 5 block RAMs, 1 multiplier 18×18</sub></td></tr>
+<tr><td><sub>Gowin, timing</sub></td><td><sub>met: 35 MHz, Fmax 55.9 MHz (part 2: 58.6)</sub></td></tr>
+<tr><td><sub>Gowin, resources</sub></td><td><sub>2480 LUT, 313 of them ALU, 121 RAM16 (part 2: 2049, 316, 73); 965 registers (929), no latches; 3 block RAMs, as Apicula; half a DSP block, MULT18X18 (part 2: one, MULTALU36X18) (since part 4: no initial values, no latches, small memories in LUT RAM). The whole chip's LUTs move by a few dozen from one small change to the next: the block alone, above, is the fair measure</sub></td></tr>
+<tr><td><sub>Apicula, timing; resources</sub></td><td><sub>met: 35 MHz, Fmax 39.7 MHz (part 2: 41.7, seed 1). 3658 LUT4 (3281), 642 ALU (644), 1664 DFF (1551), 122 RAM16SDP4 (94), 3 block RAMs, 1 multiplier 18×18</sub></td></tr>
 </table>
 
 **Status:** simulated; board test pending.

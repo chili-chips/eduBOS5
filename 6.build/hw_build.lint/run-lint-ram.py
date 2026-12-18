@@ -20,14 +20,18 @@
 # address register Yosys took back out ("Extracted addr FF") costs nothing:
 # that is the RTL's asynchronous read, so its emulation is not a finding. One
 # whose data register it took out ("Extracted data FF") needs the bypass.
-# Size (with the memory dump): block RAM is for large memories, LUT RAM for
-# small ones, so every tool maps a memory the same way. Small: under
-# RAM_BRAM_MIN_BITS bits (default 4096) and under RAM_BRAM_MIN_DEPTH words
-# (default 256), as Yosys left it (unused bits trimmed). Flagged: a small
-# memory in block RAM where LUT RAM was a candidate (GateMate has none), a
-# large one in LUT RAM. Fix it in the RTL: an
-# asynchronous read for LUT RAM, a registered read for block RAM.
-# The same file in openPCIE, openCologne-PCIE and wireguard-fpga.
+# Size (with the memory dump): every tool maps a memory the same way.
+#   1. Depth first: LUT RAM up to RAM_LUT_MAX_DEPTH_<FAMILY> words, block
+#      RAM beyond. Defaults: 64 on the LUT4 families (GOWIN, EFINIX), 256 on
+#      the LUT6 ones (XILINX). Depth as Yosys left it (unused words trimmed).
+#   2. Width second: LUT RAM takes odd and very wide words, so width alone
+#      never sends a shallow memory to block RAM.
+# Flagged: a shallow memory in block RAM where LUT RAM was a candidate, a
+# deep one in LUT RAM. GateMate has no LUT RAM: block RAM is fine there. Fix
+# it in the RTL: an asynchronous read for LUT RAM, a registered read for
+# block RAM.
+# The same file in eduBOS5, openPCIE, wireguard-fpga, Elreg-Phase2 and
+# openCologne (7.SerDes/3.iclink-sv); openCologne-PCIE's has its own header.
 #
 # usage: run-lint-ram.py <memory_libmap debug log> <netlist.json> [<memories>]
 #   the log of "debug memory_libmap" (or of a synth script under debug), the
@@ -36,8 +40,8 @@
 #   memory's size; without it, no size check). One finding per memory and
 #   check on stdout:
 #     <file>:<line>: memory <name> mapped to <cell>: emulates <what>
-#     <file>:<line>: memory <name> (<depth>x<width>) mapped to <cell>: small memory in block RAM: use LUT RAM
-#     <file>:<line>: memory <name> (<depth>x<width>) mapped to <cell>: large memory in LUT RAM: use block RAM
+#     <file>:<line>: memory <name> (<depth>x<width>) mapped to <cell>: shallow memory in block RAM: use LUT RAM
+#     <file>:<line>: memory <name> (<depth>x<width>) mapped to <cell>: deep memory in LUT RAM: use block RAM
 
 import json
 import os
@@ -46,8 +50,14 @@ import sys
 
 log_path, json_path = sys.argv[1], sys.argv[2]
 mem_path = sys.argv[3] if len(sys.argv) > 3 else None
-BRAM_MIN_BITS = int(os.environ.get("RAM_BRAM_MIN_BITS", "4096"))
-BRAM_MIN_DEPTH = int(os.environ.get("RAM_BRAM_MIN_DEPTH", "256"))
+# deepest LUT RAM per family, by the Yosys cell prefix ($__GOWIN_SDP_)
+LUT_MAX_DEPTH = {f: int(os.environ.get(f"RAM_LUT_MAX_DEPTH_{f}", d))
+                 for f, d in (("GOWIN", 64), ("EFINIX", 64), ("XILINX", 256))}
+
+
+def lut_max_depth(cell):
+    m = re.match(r"\$__([A-Z0-9]+)_", cell)
+    return LUT_MAX_DEPTH.get(m.group(1) if m else "", 64)
 
 # source line of each memory, by its name in the log (<module>.<memid>)
 src = {}
@@ -156,17 +166,17 @@ if mem_path:
         if memid not in size:
             sys.exit(f"run-lint-ram.py: no size for memory {name} in the dump")
         depth, width, ms = size[memid]
-        small = depth * width < BRAM_MIN_BITS and depth < BRAM_MIN_DEPTH
+        shallow = depth <= lut_max_depth(c)
         lut = "LUTRAM" in c
-        if small == lut:
+        if shallow == lut:
             continue
         # a family with no LUT RAM for it (GateMate has none): block RAM is fine
-        if small and not any("LUTRAM" in k for k in cands.get(name, {})):
+        if shallow and not any("LUTRAM" in k for k in cands.get(name, {})):
             continue
         s = src.get(name, "?:0")
         if s == "?:0" and ms:  # a ROM Yosys made from a case: the dump's line
             m = re.match(r"([^:|]+):(\d+)", ms)
             s = f"{m.group(1)}:{m.group(2)}" if m else s
-        what = ("small memory in block RAM: use LUT RAM" if small
-                else "large memory in LUT RAM: use block RAM")
+        what = ("shallow memory in block RAM: use LUT RAM" if shallow
+                else "deep memory in LUT RAM: use block RAM")
         print(f"{s}: memory {name} ({depth}x{width}) mapped to {c}: {what}")

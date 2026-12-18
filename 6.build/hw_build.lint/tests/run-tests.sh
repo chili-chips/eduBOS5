@@ -228,29 +228,47 @@ else
   fail "iob-iobuf" "got:" "$(cat "$BASE/iob-iobuf.out")" "want:" "$want"
 fi
 
-# run-lint-ram.py, memory sizes: a 64x19 memory in block RAM (small: a
-# finding), a 512x16 one in LUT RAM (large: a finding), a 16x8 one in LUT RAM,
-# a 1024x8 ROM in block RAM, and a 32x32 one in block RAM with no LUT RAM
-# candidate (GateMate): fine
+# run-lint-ram.py, memory sizes: depth decides, LUT RAM up to 64 words on
+# Gowin and 256 on Xilinx. Gowin: 64x19 in LUT RAM (fine), 65x8 in LUT RAM
+# (deep: a finding), 64x200 in block RAM (shallow, however wide: a finding).
+# Xilinx: 128x32 in LUT RAM (fine), 257x8 in LUT RAM (a finding). A 1024x8
+# ROM in block RAM, and a 32x32 one in block RAM with no LUT RAM candidate
+# (GateMate): fine
 cat > "$BASE/ram-size.log" <<'EOF'
-Memory top.small mapping candidates (post-geometry):
+Memory top.g64 mapping candidates (post-geometry):
 - $__GOWIN_LUTRAM_:
-  - cost: 30.000000
+  - cost: 40.000000
 - $__GOWIN_SDP_:
   - cost: 10.000000
-mapping memory top.small via $__GOWIN_SDP_
+mapping memory top.g64 via $__GOWIN_LUTRAM_
+Memory top.g65 mapping candidates (post-geometry):
+- $__GOWIN_LUTRAM_:
+  - cost: 60.000000
+- $__GOWIN_SDP_:
+  - cost: 10.000000
+mapping memory top.g65 via $__GOWIN_LUTRAM_
+Memory top.wide mapping candidates (post-geometry):
+- $__GOWIN_LUTRAM_:
+  - cost: 400.000000
+- $__GOWIN_SDP_:
+  - cost: 70.000000
+mapping memory top.wide via $__GOWIN_SDP_
+Memory top.x128 mapping candidates (post-geometry):
+- $__XILINX_LUTRAM_SDP_:
+  - cost: 64.000000
+- $__XILINX_BLOCKRAM_:
+  - cost: 70.000000
+mapping memory top.x128 via $__XILINX_LUTRAM_SDP_
+Memory top.x257 mapping candidates (post-geometry):
+- $__XILINX_LUTRAM_SDP_:
+  - cost: 40.000000
+- $__XILINX_BLOCKRAM_:
+  - cost: 70.000000
+mapping memory top.x257 via $__XILINX_LUTRAM_SDP_
 Memory top.cc_rf mapping candidates (post-geometry):
 - $__CC_BRAM_SDP_:
   - cost: 10.000000
 mapping memory top.cc_rf via $__CC_BRAM_SDP_
-Memory top.big mapping candidates (post-geometry):
-- $__GOWIN_LUTRAM_:
-  - cost: 900.000000
-mapping memory top.big via $__GOWIN_LUTRAM_
-Memory top.fifo mapping candidates (post-geometry):
-- $__GOWIN_LUTRAM_:
-  - cost: 8.000000
-mapping memory top.fifo via $__GOWIN_LUTRAM_
 Memory top.$auto$proc_rom.cc:155:do_switch$6 mapping candidates (post-geometry):
 - $__GOWIN_SP_:
   - cost: 20.000000
@@ -258,25 +276,80 @@ mapping memory top.$auto$proc_rom.cc:155:do_switch$6 via $__GOWIN_SP_
 EOF
 cat > "$BASE/ram-size.json" <<'EOF'
 {"modules": {"top": {"attributes": {"top": 1}, "cells": {
- "r1": {"type": "$memrd_v2", "parameters": {"MEMID": "\\small"}, "attributes": {"src": "top.sv:10.3-10.9"}},
- "r2": {"type": "$memrd_v2", "parameters": {"MEMID": "\\big"}, "attributes": {"src": "top.sv:20.3-20.9"}},
- "r3": {"type": "$memrd_v2", "parameters": {"MEMID": "\\fifo"}, "attributes": {"src": "top.sv:30.3-30.9"}}
+ "r1": {"type": "$memrd_v2", "parameters": {"MEMID": "\\g64"}, "attributes": {"src": "top.sv:10.3-10.9"}},
+ "r2": {"type": "$memrd_v2", "parameters": {"MEMID": "\\g65"}, "attributes": {"src": "top.sv:20.3-20.9"}},
+ "r3": {"type": "$memrd_v2", "parameters": {"MEMID": "\\wide"}, "attributes": {"src": "top.sv:30.3-30.9"}},
+ "r4": {"type": "$memrd_v2", "parameters": {"MEMID": "\\x128"}, "attributes": {"src": "top.sv:60.3-60.9"}},
+ "r5": {"type": "$memrd_v2", "parameters": {"MEMID": "\\x257"}, "attributes": {"src": "top.sv:70.3-70.9"}}
  }}}}
 EOF
 mem_cell() {  # src memid depth width
   printf '  attribute \\src "%s"\n  cell $mem_v2 $m  # \\x\n    parameter \\MEMID "%s"\n    parameter \\WIDTH %s\n    parameter \\SIZE %s\n  end\n' "$1" "$2" "$4" "$3"
 }
-{ mem_cell top.sv:9.15 '\\small' 64 19; mem_cell top.sv:19.15 '\\big' 512 16
-  mem_cell top.sv:29.15 '\\fifo' 16 8; mem_cell top.sv:49.15 '\\cc_rf' 32 32
+{ mem_cell top.sv:9.15 '\\g64' 64 19; mem_cell top.sv:19.15 '\\g65' 65 8
+  mem_cell top.sv:29.15 '\\wide' 64 200; mem_cell top.sv:49.15 '\\cc_rf' 32 32
+  mem_cell top.sv:59.15 '\\x128' 128 32; mem_cell top.sv:69.15 '\\x257' 257 8
   mem_cell 'top.sv:40.5-60.12' '$auto$proc_rom.cc:155:do_switch$6' 1024 8
 } > "$BASE/ram-size.mem"
 python3 "$HERE/../run-lint-ram.py" "$BASE/ram-size.log" "$BASE/ram-size.json" "$BASE/ram-size.mem" > "$BASE/ram-size.out" 2>&1
-want="top.sv:20: memory top.big (512x16) mapped to \$__GOWIN_LUTRAM_: large memory in LUT RAM: use block RAM
-top.sv:10: memory top.small (64x19) mapped to \$__GOWIN_SDP_: small memory in block RAM: use LUT RAM"
+want="top.sv:20: memory top.g65 (65x8) mapped to \$__GOWIN_LUTRAM_: deep memory in LUT RAM: use block RAM
+top.sv:30: memory top.wide (64x200) mapped to \$__GOWIN_SDP_: shallow memory in block RAM: use LUT RAM
+top.sv:70: memory top.x257 (257x8) mapped to \$__XILINX_LUTRAM_SDP_: deep memory in LUT RAM: use block RAM"
 if [ "$(cat "$BASE/ram-size.out")" = "$want" ]; then
   pass "ram-size"
 else
   fail "ram-size" "got:" "$(cat "$BASE/ram-size.out")" "want:" "$want"
+fi
+
+# check-gowin-ram.py: a Gowin netlist against Yosys. A 64x19 memory Gowin put
+# in an SDPB, Yosys in LUT RAM (a finding, and shallow: rule LUTRAM); a 1024x8
+# one Gowin put in a DPB, Yosys in flops (a finding); a FIFO in LUT RAM on
+# both (fine); a shift register in a RAM16 (a note). Then both waived
+cat > "$BASE/gw.vg" <<'EOF'
+module ph (clk);
+  input clk;
+  SDPB acc_acc_0_0_s (
+    .CLKA(clk)
+  );
+endmodule
+module top (clk);
+  input clk;
+  ph u_ph (
+    .clk(clk)
+  );
+  DPB dm_dm_0_0_s (
+    .CLKA(clk)
+  );
+  RAM16SDP4 fifo_fifo_0_0_s (
+    .CLK(clk)
+  );
+  RAM16SDP4 \out[2]_0_s1 (
+    .CLK(clk)
+  );
+endmodule
+EOF
+printf '%s\n' 'mapping memory top.u_ph.acc via $__GOWIN_LUTRAM_' \
+  'using FF mapping for memory top.dm' 'mapping memory top.fifo via $__GOWIN_LUTRAM_' > "$BASE/gw.log"
+{ mem_cell top.sv:9.15 '\\dm' 1024 8; mem_cell top.sv:19.15 '\\u_ph.acc' 64 19
+  mem_cell top.sv:29.15 '\\fifo' 16 8
+} > "$BASE/gw.mem"
+: > "$BASE/gw.none"
+GW=(python3 "$HERE/../check-gowin-ram.py" --vg "$BASE/gw.vg" --ylog "$BASE/gw.log" --ymem "$BASE/gw.mem")
+"${GW[@]}" --waivers "$BASE/gw.none" > "$BASE/gw.out" 2>&1
+rc=$?
+want="  note: out[2]: Gowin RAM16SDP4 with no RTL memory (a shift register or logic)
+top.sv:9: memory dm (1024x8): Gowin BSRAM, Yosys logic
+top.sv:19: memory u_ph.acc (64x19): Gowin BSRAM, Yosys LUTRAM, rule LUTRAM"
+if [ $rc -eq 1 ] && [ "$(cat "$BASE/gw.out")" = "$want" ]; then
+  pass "gowin-ram"
+else
+  fail "gowin-ram" "exit $rc, want 1; got:" "$(cat "$BASE/gw.out")" "want:" "$want"
+fi
+printf '%s\n' '# fixture' 'gowin-ram memory (dm|u_ph\.acc) \(' > "$BASE/gw.waive"
+if "${GW[@]}" --waivers "$BASE/gw.waive" > "$BASE/gw-waived.out" 2>&1; then
+  pass "gowin-ram-waived"
+else
+  fail "gowin-ram-waived" "$(cat "$BASE/gw-waived.out")"
 fi
 
 # Optional: real-tool-dependent checks

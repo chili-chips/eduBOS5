@@ -68,7 +68,19 @@ All of it is [`opl3_wave.sv`](../0.common/opl3/opl3_wave.sv): p3 to p6 of upstre
 
 Ours has 13 % fewer Gowin LUTs, a quarter fewer flops and half the block RAMs. In Yosys it has 28 % fewer LUTs. The address mux costs Gowin 5 MHz; nextpnr gains 13 MHz.
 
-**Block RAMs, whole chip: Gowin 5, Apicula 4.** It is the phase accumulator, `acc_ram`, 64 × 19 bits ([`opl3_phase.sv:141`](../0.common/opl3/opl3_phase.sv#L141)). Gowin puts it in a block RAM (SDPB); Yosys puts it in 20 RAM16SDP4. The other four are the same in both: the music ROM, the operator registers, the feedback RAM and this part's ROM.
+**The memories: one rule, both tools.** A memory up to 64 words deep goes to LUT RAM, however wide; a deeper one to block RAM. Before, Gowin and Yosys each chose by their own cost: Gowin 5 block RAMs, Apicula 4. Now both build the same:
+
+<table>
+<tr><th><sub>Memory</sub></th><th><sub>Words × bits</sub></th><th><sub>Before: Gowin, Yosys</sub></th><th><sub>Now, both</sub></th></tr>
+<tr><td><sub>the music ROM (<code>vgm_player.sv</code>)</sub></td><td><sub>1024 × 18</sub></td><td><sub>block RAM, block RAM</sub></td><td><sub>block RAM</sub></td></tr>
+<tr><td><sub>the tables (<code>opl3_wave.sv</code>)</sub></td><td><sub>1024 × 12</sub></td><td><sub>block RAM, block RAM</sub></td><td><sub>block RAM</sub></td></tr>
+<tr><td><sub>the operator registers (<code>control_operators.sv</code>)</sub></td><td><sub>64 × 32</sub></td><td><sub>block RAM, block RAM</sub></td><td><sub>LUT RAM</sub></td></tr>
+<tr><td><sub>the feedback (<code>operator.sv</code>)</sub></td><td><sub>64 × 26</sub></td><td><sub>block RAM, block RAM</sub></td><td><sub>LUT RAM</sub></td></tr>
+<tr><td><sub>the phase accumulators (<code>opl3_phase.sv</code>)</sub></td><td><sub>64 × 19</sub></td><td><sub>block RAM, LUT RAM</sub></td><td><sub>LUT RAM</sub></td></tr>
+<tr><td><sub>nine more: channel registers, envelopes, the I2S FIFO</sub></td><td><sub>8 to 64 words</sub></td><td><sub>LUT RAM, LUT RAM</sub></td><td><sub>LUT RAM</sub></td></tr>
+</table>
+
+The cost: 80 more RAM16 on Gowin (121; Apicula: 122 of 648 sites), and Fmax 57.7 → 53.6 MHz, still well above 35. Two block RAMs of 46 stay in use. The RTL asks for LUT RAM in both tools' words: `(* ram_style = "distributed" *)` for Yosys and `/* synthesis syn_ramstyle = "distributed_ram" */` for Gowin. Without the comment, Gowin takes a block RAM even for a read without a clock.
 
 **Measure it fairly:** the input chain shifts only on an enable pin. A plain shift chain flattered Carlos's block: Gowin found its input flops were just the chain's next stage and merged them, 23 flops "free".
 
@@ -112,9 +124,9 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.39.0, Gowin EDA 1.9.12.04, OSS CA
 <tr><td><sub><code>tb_opl3_wave</code>, Verilator</sub></td><td><sub>✅ every input: 16 777 216, 0 errors</sub></td></tr>
 <tr><td><sub><code>tb_lab_19_4</code>, Verilator, all 9.5 s</sub></td><td><sub>✅ 472 530 samples, 603 register writes; every section as <code>baseline.txt</code>; 472 528 frames at the pins, 0 errors; <code>lab19_4.wav</code></sub></td></tr>
 <tr><td><sub><code>tb_opl3_wave</code> and <code>tb_lab_19_4</code>, JanusHDL <code>--strict --xprop merge</code>: 65 536 random inputs; the first 1100 samples</sub></td><td><sub>✅ 65 536, 0 errors; as the baseline so far, 1098 frames at the pins, 0 errors. No JanusHDL failure</sub></td></tr>
-<tr><td><sub>Gowin, timing</sub></td><td><sub>met: 35 MHz, Fmax 57.7 MHz (part 3: 63.6). The critical path is upstream's sweep, 18 levels; the same build without its new reset: 62.0 MHz. Part 6 replaces the sweep</sub></td></tr>
-<tr><td><sub>Gowin, resources</sub></td><td><sub>1782 LUT, 313 of them ALU, 41 RAM16 (part 3: 1849, 313, 41); 894 registers (904; 14 latches, upstream's); 5 block RAMs (6); half a DSP block, MULT18X18</sub></td></tr>
-<tr><td><sub>Apicula, timing; resources</sub></td><td><sub>met: 35 MHz, Fmax 40.4 MHz (part 3: 41.6, seed 1). 3133 LUT4 (3152), 596 ALU (606), 1332 DFF (1342), 62 RAM16SDP4 (62), 4 block RAMs (5), 1 multiplier 18×18</sub></td></tr>
+<tr><td><sub>Gowin, timing</sub></td><td><sub>met: 35 MHz, Fmax 53.6 MHz (part 3: 55.9). The critical path is upstream's sweep; part 6 replaces it</sub></td></tr>
+<tr><td><sub>Gowin, resources</sub></td><td><sub>2446 LUT, 314 of them ALU, 121 RAM16 (part 3: 2480, 313, 121); 955 registers (965), no latches; 2 block RAMs (3), as Apicula; half a DSP block, MULT18X18</sub></td></tr>
+<tr><td><sub>Apicula, timing; resources</sub></td><td><sub>met: 35 MHz, Fmax 40.7 MHz (part 3: 39.7, seed 1). 3787 LUT4 (3658), 632 ALU (642), 1654 DFF (1664), 122 RAM16SDP4 (122), 2 block RAMs (3), 1 multiplier 18×18</sub></td></tr>
 </table>
 
 **Status:** simulated; board test pending.

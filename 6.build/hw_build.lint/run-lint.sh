@@ -22,8 +22,9 @@
 #   ram        Yosys memory_libmap of each family in RAM_FAMILIES (synth_xilinx,
 #              synth_gowin, synth_gatemate; a Gowin design, GOWIN_TOPS, Gowin
 #              only) and run-lint-ram.py: a memory mapped to block or LUT RAM
-#              with read-first or transparency logic built in fabric; a small
-#              memory in block RAM or a large one in LUT RAM
+#              with read-first or transparency logic built in fabric; a
+#              shallow memory in block RAM or a deep one in LUT RAM (LUT RAM
+#              up to 64 words on Gowin, 256 on Xilinx; RAM_LUT_MAX_DEPTH_*)
 #   iob        the same netlist as reset, and run-lint-iob.py, on each chip
 #              top (CHIP_TOPS: eduSOC_top): every data pin reaches its flop
 #              directly (input: pin to D; output: Q to pin and nothing else),
@@ -617,8 +618,8 @@ run_init() {
 # so its memory names are the log's. One finding per memory, at its source
 # line; the rules are in run-lint-ram.py.
 # Also the size of each memory, from a dump of the memories just before the
-# mapping: block RAM only for a large one, LUT RAM for a small one
-# (RAM_BRAM_MIN_BITS, RAM_BRAM_MIN_DEPTH in run-lint-ram.py)
+# mapping: depth first, LUT RAM up to RAM_LUT_MAX_DEPTH_<FAMILY> words,
+# block RAM deeper; width never decides (run-lint-ram.py)
 ram_steps() {  # $1 family, $2 top module, $3 memory dump: the synth script up to the mapping, the mapping
   local mems="tee -q -o $3 dump t:\$mem_v2"
   case $1 in

@@ -18,6 +18,12 @@
 //   A plain always per port, not always_ff: both write mem, and IEEE 1800
 //   (9.2.2.4) allows only one always_ff to write a variable. It is the
 //   form of the vendor RAM templates.
+//
+//   BEWARE: Yosys (synth_gowin, so Apicula) does not map this RAM to block
+//   RAM. With two write ports it finds no candidate and builds each lane
+//   from flops: 32 Kbit of DFFs in all. Gowin EDA maps each lane to one
+//   DPB. Kept as is, two true ports, until Yosys maps it:
+//   https://github.com/YosysHQ/yosys/issues/6687
 //==========================================================================
 
 module soc_ram

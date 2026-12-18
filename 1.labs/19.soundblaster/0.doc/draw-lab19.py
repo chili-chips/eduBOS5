@@ -236,20 +236,20 @@ def phase():
     # the stages
     d.box(330, 130, 330, 410, "<b>p0</b><br><br>vib = F-number[9:7]<br>"
           "0 at steps 0 and 4<br>half on the slopes<br>half again if DVB = 0<br><br>"
-          "f = F-number ± vib<br>(− at steps 5, 6, 7)<br><br>"
-          "base = (f &lt;&lt; block) &gt;&gt; 1", box_style(YEL, 15))
-    d.box(700, 130, 300, 410, "<b>p1</b><br><br>MULT_X2:<br>1, 2, 4, 6 .. 20,<br>20, 24, 24, 30, 30"
+          "f = F-number ± vib<br>(− at steps 5, 6, 7)", box_style(YEL, 15))
+    d.box(700, 130, 300, 410, "<b>p1</b><br><br>base = (f &lt;&lt; block) &gt;&gt; 1<br><br>"
+          "MULT_X2:<br>1, 2, 4, 6 .. 20,<br>20, 24, 24, 30, 30"
           "<br><br>step = base × MULT_X2 / 2<br><br>17 × 5 bits,<br>"
           "upstream: 19 × 5, one DSP", box_style(YEL, 15))
     d.box(1040, 130, 420, 270, "<b>p2</b><br><br>acc = <i>acc</i> + step<br>"
           "a key-on: acc = 0 + step, as Nuked<br>(upstream: 0, one step short)<br><br>"
           "phase = acc[18:9]: 1024 steps a turn", box_style(YEL, 15))
     d.box(1040, 430, 420, 110, "<b>acc_ram</b>: 64 × 19 bits<br>one accumulator per operator<br>"
-          "read at p0, written at p2", box_style(YEL, 14))
+          "read at p1, written at p2; LUT RAM", box_style(YEL, 14))
     d.line([(270, 205), (330, 205)], wire_style())
     d.line([(270, 355), (330, 355)], wire_style())
     d.line([(270, 485), (330, 485)], wire_style())
-    d.line([(660, 335), (700, 335)], wire_style(), "base")
+    d.line([(660, 335), (700, 335)], wire_style(), "f")
     d.line([(1000, 265), (1040, 265)], wire_style(), "step")
     d.line([(1250, 430), (1250, 400)], wire_style(), "acc")
     d.line([(1460, 265), (1480, 265), (1480, 600), (1250, 600), (1250, 640)], wire_style(), "phase_p2")

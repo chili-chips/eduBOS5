@@ -27,7 +27,10 @@
 #   make hw_all    the bitstream, Gowin EDA in batch mode ($(GW)/run-hwbuild.tcl);
 #                  GW_SH: its gw_sh (gw_sh.exe on Windows). VIDEO_OUT=LCD:
 #                  the RGB LCD instead of HDMI. FCAPZ=1: with fCAPZ, the logic
-#                  analyzer and virtual I/O on JTAG (eduSOC.fcapz.prob)
+#                  analyzer and virtual I/O on JTAG (eduSOC.fcapz.prob);
+#                  then gowin_ram
+#   make gowin_ram each memory of the finished build mapped as Yosys maps it
+#                  (hw_build.lint/check-gowin-ram.py)
 #   make load      the firmware into a running board over the UART (PORT);
 #                  APP=<name>: an example instead of main.c
 #   make all       csr_all, sw_all, hw_all
@@ -103,7 +106,7 @@ CFLAGS  := -march=rv32im_zicsr_zicntr -mabi=ilp32 -Os -std=gnu11 -Wall -Wextra -
 LDFLAGS  = -nostdlib -nostartfiles -static -Wl,--gc-sections,--no-relax-gp \
            -Wl,-T,$(SW_BLD)/main.lds,-Map,$(OUT).map $(RTOS_LD)
 
-.PHONY: all csr_all sw_all app apps music font filelist hw_all load clean
+.PHONY: all csr_all sw_all app apps music font filelist hw_all gowin_ram load clean
 
 all: csr_all sw_all hw_all
 
@@ -178,6 +181,10 @@ filelist:
 hw_all: filelist
 	$(MAKE) APP=main $(SW_BLD)/imem.INIT.vh
 	cd $(GW) && $(GW_SH) run-hwbuild.tcl
+	$(MAKE) gowin_ram
+
+gowin_ram:
+	$(PYTHON) hw_build.lint/check-gowin-ram.py $(GW)/hw_build
 
 load: $(OUT).bin
 	$(PYTHON) imem.UART.py --port $(PORT) $<

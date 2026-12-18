@@ -14,6 +14,7 @@ Open an [Issue](https://github.com/chili-chips/eduBOS5/issues). For a bug, say h
    - **`make sanity`** in [5.sim](5.sim) passes; before the Pull Request, **`make regression`**.
    - **[run-lint](6.build/hw_build.lint/run-lint.sh)** shows no findings. Fix them at the root; waive only as the last resort, following [run-lint-waivers.txt](6.build/hw_build.lint/run-lint-waivers.txt).
    - **[run-format --check](6.build/hw_build.lint/run-format.sh)** passes. Format only through this script.
+   - After a Gowin build: **[check-gowin-ram](6.build/hw_build.lint/check-gowin-ram.py)** shows no findings: Gowin puts each memory where Yosys does.
    - A mere cleanup: **[run-leq](6.build/hw_build.lint/run-leq.sh)** proves there is no functional change.
 4. Open a Pull Request against `main`.
 5. The maintainer ([@chili-chips](https://github.com/chili-chips), the code owner in [CODEOWNERS](.github/CODEOWNERS)) reviews it. Nothing merges without that approval.
@@ -34,6 +35,7 @@ IEEE 1800-2009 SystemVerilog, the same rules as [openPCIE](https://github.com/ch
 - **`logic`, not `wire`:** every signal and port is `logic`, every port typed; a tri-state pin (`inout`) is a `wire`. Declare a signal before its first use.
 - **Resets:** every control flop and flag has a reset; data and address flops need none (`run-lint.sh`, reset phase).
 - **No initial values:** not on a signal (`logic x = 0`), not on an output port (`output logic q = 0`), not from an `initial` block. A start value comes from the reset. Gowin drops an output port's initial value (EX2478). Memory and ROM contents are fine (`run-lint.sh`, init phase).
+- **Memories by depth:** LUT RAM up to 64 words on Gowin and Efinix (LUT4), 256 on AMD (LUT6); deeper goes to block RAM. Width never decides: LUT RAM takes odd and very wide words. GateMate has no LUT RAM. Every tool maps a memory the same way (`run-lint.sh`, ram phase; `check-gowin-ram.py`).
 - **`initial` blocks:** not in RTL, except a RAM's contents (the program, or the register file cleared so that x0 reads 0).
 - **Variants in one file:** a parameter selects the variant, in named `generate` branches (`if (P) begin : g_x`). Never a copy of the module.
 - **Open outputs:** `.PIN (  /*LINT:OK*/),  // why`. Never on an input; tie unused inputs off. Unused bits of a bus output go to `NC_` signals.

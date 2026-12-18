@@ -5,7 +5,8 @@
 # Accepted lint findings, read by run-lint.sh.
 #
 # One waiver per line:  <phase> <regex>
-#   <phase>  tags | verilator | yosys | reset | init | ram | iob | checkrtl | slang | verible
+#   <phase>  tags | verilator | yosys | reset | init | ram | iob | checkrtl | slang | verible,
+#            or gowin-ram (check-gowin-ram.py, on a finished Gowin build)
 #   <regex>  extended regex (grep -E), matched against one finding line as it
 #            appears in <phase>.all of a run-lint.sh work directory
 # A finding that matches is waived. Put the reason on a comment line above it.
@@ -252,3 +253,7 @@ init ^2\.rtl/1\.lib/fpgacapZero/reset_sync\.v:[0-9]+: 'sync_ff' signal has
 # Description: RISC-V CPU for teaching and FPGA SoCs
 # Ported from: wireguard-fpga (3.build/hw_build.openXC7), openPCIE (4.build)
 # -----------------------------------------------------------------------------
+# gowin-ram: eduSOC DMEM, two true read-write ports. Gowin EDA maps each lane
+# to a DPB; Yosys (synth_gowin) finds no block RAM for two write ports and
+# uses flops. Kept on purpose until Yosys maps it (yosys#6687; soc_ram.sv)
+gowin-ram ^2\.rtl/3\.eduSOC/soc_ram\.sv:[0-9]+: memory [^ ]*u_dmem\.g_lane\[[0-3]\]\.mem 

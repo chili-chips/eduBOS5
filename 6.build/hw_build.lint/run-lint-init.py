@@ -19,6 +19,8 @@
 # declaration: "output" before the name on its source line.
 #
 # Output: one line per signal, "<file>:<line>: '<signal>' ...".
+# The same file in eduBOS5, openPCIE, wireguard-fpga, openCologne-PCIE,
+# openCologne (7.SerDes/3.iclink-sv) and Elreg-Phase2; only the footer differs.
 
 import json, re, sys
 
