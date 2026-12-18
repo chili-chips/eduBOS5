@@ -123,9 +123,32 @@ Both channels carry the same sample; the amplifier plays the left one.
 
 ### Connect it
 
-1. **A speaker** on the board's speaker connector, next to the amplifier (any small 4 to 8 Ω speaker). The MAX98357A and its pins are on the board.
+1. **A speaker** on J4, the two speaker pads P and N ("SPK" on the back): one wire to each, neither to GND. No amplifier to add: the board's MAX98357A is one.
 2. **The USB-C cable** for power and to load the bitstream.
 3. Load the bitstream (below). A C4 plays at once. Start quiet: S2 doubles the swing at each press.
+
+<div align="center">
+  <img alt="A speaker on the Tang Nano 20K: two wires, no amplifier to add. On the board, the GW2AR-18 FPGA drives the MAX98357A (I2S DAC and class D amp; VDD and GAIN_SLOT on 5 V from USB, gain 6 dB) over BCLK pin 56, LRCK pin 55, DIN pin 54 and PA_EN pin 51. The amp drives the pads P and N of J4 (SPK); a red wire from P and a black one from N go to the speaker, 4 to 8 ohm, rated at least the power it gets. A dashed line from a wire to GND is crossed out: neither wire to GND, the amp drives both ends. A table: what the amp gives lab 14's square wave, S2 step 0 (±1024) 1.6 mW into 8 ohm and 3.2 mW into 4 ohm; step 1 (±2048) 6.3 and 13 mW; step 2 (±4096) 25 and 50 mW; step 3 (±8192) 101 and 202 mW; full scale (±32767) 1.6 W and 3.2 W, too much for a 0.5 W speaker. Four rules: 4 to 8 ohm, never below 4; rated power at least what the amp gives at your loudest level; one wire to P, one to N, neither to GND; no headphones on the pads" width="100%" src="0.doc/lab14-speaker.png">
+</div>
+
+| The speaker | |
+|---|---|
+| **Impedance** | 4 to 8 Ω; never below 4 Ω |
+| **Power rating** | at least what the amp gives at your loudest level (below) |
+| **Connector** | J4: two pads, P and N; solder the wires or a 2-pin header |
+| **Not** | a wire to GND; headphones (up to 3.6 V on the pads: far too loud) |
+
+| S2 step | Swing | Into 8 Ω | Into 4 Ω |
+|---|---|---|---|
+| 0 | ±1024 | 1.6 mW | 3.2 mW |
+| 1 (power-up) | ±2048 | 6.3 mW | 13 mW |
+| 2 | ±4096 | 25 mW | 50 mW |
+| 3 | ±8192 | 0.10 W | 0.20 W |
+| full scale | ±32767 | 1.6 W | 3.2 W (the amp's limit) |
+
+💡 **A 0.5 W, 8 Ω speaker is safe at every S2 step: 0.1 W at most.** Your own code: keep a square wave within ±16384, 0.4 W into 8 Ω. Lab 8's game peaks at ±4200: 27 mW.
+
+How we got the numbers: the board feeds the amp 5 V from USB and ties GAIN_SLOT to 5 V, a gain of 6 dB ([schematic v3923](https://dl.sipeed.com/fileList/TANG/Nano_20K/2_Schematic/v3923/Tang_Nano_20K_3923_Schematics.pdf), AUDIO sheet). The DAC's full scale is 2.1 dBV; with 6 dB, a full-scale sine is 2.54 V rms, 3.6 V peak ([MAX98357A data sheet](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX98357A-MAX98357B.pdf), gain table). A square wave's power is peak² / R. At 5 V the amp gives at most 1.8 W into 8 Ω, 3.2 W into 4 Ω (10 % THD), and it survives a shorted output.
 
 The I2S pins 54 to 56 are also the SSPI pins, which can load the FPGA from a host. `-use_sspi_as_gpio` hands them to `lab_14` after the load.
 

@@ -442,9 +442,110 @@ def draw_tone():
     d.save(OUT)
 
 
+#--------------------------------------------------------------------------
+# 6. The speaker: how to wire it, and the power it gets
+#--------------------------------------------------------------------------
+# The MAX98357A data sheet: the DAC's full scale is 2.1 dBV, the gain 6 dB
+# (GAIN_SLOT on VDD, as on the board): a full-scale sine is 2.54 V rms,
+# 3.59 V peak. A square wave's power is peak^2 / R.
+FS_PEAK = 10 ** ((2.1 + 6) / 20) * math.sqrt(2)
+
+
+def watts(swing, ohms):
+    return (FS_PEAK * swing / 32768) ** 2 / ohms
+
+
+def fmt_w(w):
+    return f"{w * 1000:.1f} mW" if w < 0.01 else (f"{w * 1000:.0f} mW" if w < 1 else f"{w:.1f} W")
+
+
+def draw_speaker():
+    d = Drawing("lab14-speaker", 1600, 690)
+    d.banner("A speaker on the Tang Nano 20K: two wires, no amplifier to add",
+             "the MAX98357A on the board is the amplifier: 5 V from USB-C, gain 6 dB")
+    # the board
+    d.box(40, 130, 620, 340, "",
+          "rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#1F2A38;strokeColor=#000000;"
+          "strokeWidth=2;shadow=1;")
+    d.text(60, 425, 400, 30, "<b>TANG NANO 20K</b>", 16, color="#FFFFFF")
+    chip = "fontColor=#FFFFFF;"
+    d.box(70, 190, 160, 170, "<b>GW2AR-18</b><br>FPGA", box_style(("#3A3A3A", "#000000"), 16, chip))
+    d.box(380, 190, 170, 170, "<b>MAX98357A</b><br>I2S DAC +<br>class D amp",
+          box_style(("#3A3A3A", "#000000"), 16, chip))
+    for i, (name, p) in enumerate((("BCLK", 56), ("LRCK", 55), ("DIN", 54), ("PA_EN", 51))):
+        y = 215 + i * 38
+        d.line([(230, y), (380, y)], wire_style("#FFFFFF", 2, arrow=True))
+        d.text(240, y - 22, 140, 20, f"{name} · pin {p}", 13, "center", "#FFFFFF")
+    d.text(380, 368, 270, 50, "VDD, GAIN_SLOT: 5 V (USB)<br>PA_EN high: on, left channel",
+           13, color="#FFD966")
+    # the pads, J4
+    for name, y in (("P", 230), ("N", 320)):
+        d.line([(550, y), (600, y)], wire_style("#FFFFFF", 3))
+        d.box(600, y - 18, 36, 36, f"<b>{name}</b>",
+              "ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#F5C242;"
+              f"strokeColor=#8C6D00;strokeWidth=3;fontSize=15;{FONT}")
+    d.text(560, 150, 100, 50, "<b>J4</b><br>\"SPK\"", 14, "center", "#FFD966")
+    # the wires and the speaker
+    d.line([(636, 230), (900, 230)], wire_style("#C00000", 4))
+    d.line([(636, 320), (900, 320)], wire_style("#000000", 4))
+    d.text(740, 200, 160, 25, "SPEAKER_P", 14, "center")
+    d.text(740, 290, 160, 25, "SPEAKER_N", 14, "center")
+    d.box(900, 215, 40, 120, "", "rounded=0;whiteSpace=wrap;html=1;fillColor=#808080;"
+          "strokeColor=#404040;strokeWidth=2;")
+    d.box(940, 175, 80, 200, "", "shape=trapezoid;perimeter=trapezoidPerimeter;direction=south;"
+          "whiteSpace=wrap;html=1;fixedSize=1;size=45;fillColor=#BDBDBD;strokeColor=#404040;"
+          "strokeWidth=2;")
+    d.text(1025, 220, 70, 110, ")))", 44, "center", "#9673A6")
+    d.box(880, 385, 220, 70, "<b>4 to 8 Ω</b><br>rated ≥ the power it gets", box_style(GRN, 16))
+    # not to GND
+    d.line([(735, 320), (735, 400)], wire_style("#C00000", 2, dashed=True))
+    d.text(718, 342, 34, 34, "<b>✗</b>", 28, "center", "#C00000")
+    d.box(680, 400, 110, 40, "<b>GND</b>", box_style(GRY, 15, "shadow=0;"))
+    d.text(660, 470, 460, 30, "<b>Neither wire to GND</b>: the amp drives both ends", 15,
+           "left", "#C00000")
+    # what the amp gives, per S2 step
+    x0, y0, cw, rh = 1150, 140, (100, 100, 100, 100), 40
+    d.text(x0, y0 - 10, 400, 30, "<b>What the amp gives</b> (lab 14's square wave)", 15)
+    heads = ("S2 step", "swing", "into 8 Ω", "into 4 Ω")
+    rows = [(str(v), f"±{1024 << v}", 1024 << v) for v in range(4)]
+    rows.append(("full scale", "±32767", 32767))
+    y = y0 + 25
+    x = x0
+    for k, hd in enumerate(heads):
+        d.box(x, y, cw[k], rh, f"<b>{hd}</b>", cell_style(GRY, 14))
+        x += cw[k]
+    for step, sw, a in rows:
+        y += rh
+        x = x0
+        cells = (step, sw, watts(a, 8), watts(a, 4))
+        for k, c in enumerate(cells):
+            if k < 2:
+                d.box(x, y, cw[k], rh, c, cell_style(GRY if k == 0 else YEL, 14))
+            else:
+                d.box(x, y, cw[k], rh, fmt_w(c), cell_style(GRN if c <= 0.5 else RED, 14))
+            x += cw[k]
+    d.text(x0, y + rh + 5, 400, 70, "green: fine for a <b>0.5\u00a0W</b> speaker; red: too much. "
+           "Full scale into 4\u00a0Ω is the amp's limit.", 14)
+    # the rules
+    rules = (("4 to 8 Ω", "never below 4 Ω"),
+             ("Rated power", "at least what the amp gives at your loudest level"),
+             ("Two wires", "one to P, one to N; neither to GND"),
+             ("No headphones", "on the pads: up to 3.6 V, far too loud"))
+    for i, (h, t) in enumerate(rules):
+        x = 40 + i * 385
+        d.num(x, 550, i + 1)
+        d.box(x + 40, 530, 330, 70, f"<b>{h}</b><br>{t}", box_style(YEL, 15))
+    d.text(40, 615, 1520, 50,
+           "Tang Nano 20K schematic v3923, AUDIO sheet: VDD and GAIN_SLOT on +5 V, OUTP/OUTN to "
+           "J4. MAX98357A data sheet: full scale 2.1 dBV + 6 dB gain = 2.54 V rms sine, 3.6 V "
+           "peak; a square wave's power: peak² / R.", 13, color="#555555")
+    d.save(OUT)
+
+
 if __name__ == "__main__":
     draw_blocks()
     draw_frame()
     draw_divider()
     draw_fifo()
     draw_tone()
+    draw_speaker()
