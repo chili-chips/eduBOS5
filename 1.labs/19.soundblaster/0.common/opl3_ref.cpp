@@ -281,4 +281,44 @@ int ref_env_dam() { return echip.tremoloshift == 2; }
 int ref_env_out(int slot) { return echip.slot[slot].eg_out; }
 int ref_env_reset(int slot) { return echip.slot[slot].pg_reset; }
 
+// The operator alone (lab 19, part 6): the same second chip, read as
+// opl3_operator's inputs. Each slot's out is then what that sample made
+
+// A slot's pitch, as pitch_t: F-number, block, MULT, VIB
+int ref_op_pitch(int slot) {
+  const opl3_slot& s = echip.slot[slot];
+  return s.channel->f_num << 8 | s.channel->block << 5 | s.reg_mult << 1 | s.reg_vib;
+}
+
+int ref_op_ws(int slot) { return echip.slot[slot].reg_wf; }
+
+// Its channel, as ch_regs_t: the channel's own key (not the drum's), FB,
+// CNT; in a 4-op pair's second channel CNT is the first's, CNT2 its own
+int ref_op_ch(int slot) {
+  const opl3_slot&    s   = echip.slot[slot];
+  const opl3_channel* c   = s.channel;
+  int                 num = slot % 18;
+  int                 cnt = c->con, cnt2 = 0;
+  if (num >= 6 && num < 12 && c->chtype == ch_4op2) {
+    cnt  = c->pair->con;
+    cnt2 = c->con;
+  }
+  return (s.key & egk_norm) << 5 | c->fb << 2 | cnt << 1 | cnt2;
+}
+
+// BD as rhythm_regs_t: DAM, DVB, then the rhythm bits as written
+int ref_op_bd() {
+  return (echip.tremoloshift == 2) << 7 | (echip.vibshift == 0) << 6 | (echip.rhy & 0x3f);
+}
+
+// 104: a bit per 4-op pair, channels 0, 1, 2, 9, 10, 11
+int ref_op_conn() {
+  static const int first[6] = {0, 1, 2, 9, 10, 11};
+  int              v = 0;
+  for (int i = 0; i < 6; i++) v |= (echip.channel[first[i]].chtype == ch_4op) << i;
+  return v;
+}
+
+int ref_op_out(int slot) { return echip.slot[slot].out; }
+
 }  // extern "C"

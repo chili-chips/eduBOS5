@@ -470,11 +470,107 @@ def envelope():
     d.save(OUT)
 
 
+def chain(d, x, y, ops, label):
+    """A 4-op connection: ops is a list of groups; each group modulates in a row."""
+    d.text(x, y, 300, 22, f"<b>{label}</b>", 13)
+    cy = y + 30
+    n = 1
+    for grp in ops:
+        gx = x + 10
+        for i in range(grp):
+            d.box(gx, cy, 40, 30, f"<b>{n}</b>", box_style(YEL, 13, "shadow=0;"))
+            if i:
+                d.line([(gx - 22, cy + 15), (gx, cy + 15)], wire_style(width=1))
+            gx += 62
+            n += 1
+        d.line([(gx - 22, cy + 15), (x + 270, cy + 15)], wire_style(GRN[1], 1, dashed=True))
+        cy += 38
+    d.text(x + 272, y + 30, 30, 38 * len(ops), "<b>Σ</b>", 18, "center")
+
+
+def operator():
+    """Part 6: the operator's pipeline, the connections, feedback, the drums."""
+    d = Drawing("lab19-operator", 1500, 1060)
+    d.banner("lab_19_6: the operator, FM, feedback, 4-op, rhythm",
+             "opl3_operator: one datapath for 36 operators, in turn; opl3_rhythm: five drums "
+             "from three channels")
+
+    # the pipeline
+    y = 130
+    d.text(40, y - 5, 1400, 26, "<b>One operator</b>, a slot of 2 clocks: phase + modulation, "
+           "then the tables of part 4", 15)
+    y += 30
+    d.box(40, y, 200, 80, "<b>opl3_phase</b><br>part 3: the phase,<br>10 bits", box_style(YEL, 13))
+    d.box(300, y, 210, 80, "<b>opl3_rhythm</b><br>a drum's phase<br>(rhythm mode)",
+          box_style(YEL, 13))
+    d.box(570, y + 10, 60, 60, "<b>+</b>", box_style(GRY, 24, "shadow=0;"))
+    d.box(690, y, 240, 80, "<b>opl3_wave</b><br>part 4: log-sine + env,<br>exponent, sign",
+          box_style(YEL, 13))
+    d.box(990, y, 200, 80, "<b>out</b><br>13 bits, signed", box_style(GRN, 13))
+    d.box(690, y + 120, 240, 60, "<b>opl3_env</b>, part 5: the attenuation", box_style(YEL, 13))
+    d.line([(240, y + 40), (300, y + 40)], wire_style())
+    d.line([(510, y + 40), (570, y + 40)], wire_style())
+    d.line([(630, y + 40), (690, y + 40)], wire_style())
+    d.line([(930, y + 40), (990, y + 40)], wire_style())
+    d.line([(810, y + 120), (810, y + 80)], wire_style())
+    d.box(1230, y, 230, 80, "<b>p0</b> key, connection, feedback sum<br><b>p1</b> the shift, the source<br>"
+          "<b>p2</b> + modulation  <b>p3..p6</b> opl3_wave", box_style(GRY, 12,
+          "align=left;spacingLeft=8;shadow=0;"))
+
+    # the modulation: three sources
+    my = y + 220
+    d.box(40, my, 300, 110, "<b>none</b><br>a carrier alone (CNT 1),<br>"
+          "the hi-hat, snare, tom, cymbal", box_style(GRY, 13))
+    d.box(380, my, 330, 110, "<b>feedback</b>: a first operator's own<br>last two outputs:<br>"
+          "(out[n-1] + out[n-2]) >> (9 − FB)", box_style(YEL, 13))
+    d.box(750, my, 330, 110, "<b>FM</b>: the operator 3 slots before:<br>its p6 is this one's "
+          "p0.<br>Its channel's first, or the pair's", box_style(YEL, 13))
+    for x in (190, 545, 915):
+        d.line([(x, my), (x, my - 30), (600, my - 30), (600, y + 70)], wire_style(PURPLE, 2))
+    d.box(1120, my, 340, 110, "<b>The feedback RAM</b>: 2 × 32 × 13, one per channel.<br>"
+          "Even samples write one, odd the other:<br>the sum needs no order. A second "
+          "operator writes its first's output", box_style(ORA, 12, "align=left;spacingLeft=8;"))
+
+    # the connections
+    cy = my + 160
+    d.text(40, cy - 10, 1400, 26, "<b>The connections</b>: CNT per channel; 104 pairs channels "
+           "c and c + 3 into one of four (operators 1 to 4; → FM, Σ the output)", 15)
+    cy += 25
+    chain(d, 40, cy, [2], "2-op, CNT 0: FM")
+    chain(d, 40, cy + 90, [1, 1], "2-op, CNT 1: added (AM)")
+    chain(d, 400, cy, [4], "4-op 0, 0")
+    chain(d, 400, cy + 90, [2, 2], "4-op 0, 1")
+    chain(d, 760, cy, [1, 3], "4-op 1, 0")
+    chain(d, 760, cy + 120, [1, 2, 1], "4-op 1, 1")
+
+    # the drums
+    dy = cy + 290
+    d.text(40, dy - 10, 1400, 26, "<b>Rhythm mode</b> (BD bit 5): channels 6, 7, 8 of bank 0 "
+           "become five drums, keyed by BD bits 4..0", 15)
+    dy += 25
+    drums = [("bass drum", "channel 6: an FM pair,<br>as any other"),
+             ("hi-hat", "7, first: noise,<br>the two phases' XOR"),
+             ("snare", "7, second: noise,<br>the hi-hat's bit 8"),
+             ("tom-tom", "8, first: a plain sine"),
+             ("cymbal", "8, second: the XOR,<br>no noise")]
+    for i, (t, s) in enumerate(drums):
+        d.box(40 + i * 230, dy, 210, 90, f"<b>{t}</b><br>{s}", box_style(YEL, 13))
+    d.box(1200, dy, 260, 90, "<b>The noise</b>: 23-bit LFSR,<br>taps 14 and 0, a step<br>"
+          "every slot: 36 a sample", box_style(LAV, 13))
+    d.box(40, dy + 120, 1420, 60, "<b>Fixed here</b>, against upstream: the noise (Nuked's "
+          "23-bit LFSR every slot, not 0x800302 once a sample); a drum's key ORs the channel's "
+          "with BD's; the cymbal's bits only in rhythm mode; OPL2 waveforms masked at the write. "
+          "Rhythm, left side: exact",
+          box_style(ORA, 13, "align=left;spacingLeft=10;"))
+    d.save(OUT)
+
+
 if __name__ == "__main__":
     port()
     host()
     phase()
     tables()
     envelope()
+    operator()
     print(f"draw-lab19.py: {OUT}/lab19-port.drawio, lab19-host.drawio, lab19-phase.drawio, "
-          "lab19-tables.drawio, lab19-envelope.drawio")
+          "lab19-tables.drawio, lab19-envelope.drawio, lab19-operator.drawio")

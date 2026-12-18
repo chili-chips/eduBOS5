@@ -116,7 +116,7 @@ package opl3_regs_pkg;
     logic       chc;  // [6]   bit 6: to C
     logic       chb;  // [5]   bit 5: to B, the right
     logic       cha;  // [4]   bit 4: to A, the left
-    logic [2:0] fb;   // [3:1] bits 3..1: feedback, in control_operators until part 6
+    logic [2:0] fb;   // [3:1] bits 3..1: feedback, 0 is off
     logic       cnt;  // [0]   bit 0: FM (0) or added (1)
   } ch_out_reg_t;
 
@@ -268,5 +268,39 @@ package opl3_regs_pkg;
     eg_gen_e gen;    // [10:9]
     level_t  level;  // [8:0]
   } eg_slot_t;
+
+  //--------------------------------------
+  // Part 6: the operator, FM, feedback, 4-op, rhythm
+  //--------------------------------------
+  // A channel's registers, as one of its operators reads them
+  typedef struct packed {
+    logic       kon;   // [5]   B0..B8 bit 5: the key
+    logic [2:0] fb;    // [4:2] C0..C8 bits 3..1: feedback, 0 is off
+    logic       cnt;   // [1]   C0..C8 bit 0: FM 0, added 1. 4-op: the first channel's
+    logic       cnt2;  // [0]   a 4-op pair: its second channel's CNT
+  } ch_regs_t;
+
+  // All an operator reads, at p0
+  typedef struct packed {
+    pitch_t    pitch;  // [53:36] the phase generator's
+    env_regs_t env;    // [35:9] the envelope's
+    wave_e     ws;     // [8:6]  E0..F5 bits 2..0
+    ch_regs_t  ch;     // [5:0]
+  } op_regs_t;
+
+  // Where an operator's phase modulation comes from
+  typedef enum logic [1:0] {
+    MOD_NONE = 2'd0,  // none: a carrier on its own, or a drum
+    MOD_FB   = 2'd1,  // its own last two outputs: feedback
+    MOD_PREV = 2'd2   // the operator 3 slots before it: FM
+  } mod_src_e;
+
+  // The drums' operators, bank 0 in rhythm mode: channels 6, 7, 8
+  localparam logic [4:0] OP_BD1 = 5'd12;  // bass drum: channel 6, both operators
+  localparam logic [4:0] OP_HH  = 5'd13;  // hi-hat: channel 7's first
+  localparam logic [4:0] OP_TOM = 5'd14;  // tom-tom: channel 8's first
+  localparam logic [4:0] OP_BD2 = 5'd15;
+  localparam logic [4:0] OP_SD  = 5'd16;  // snare drum: channel 7's second
+  localparam logic [4:0] OP_TC  = 5'd17;  // top cymbal: channel 8's second
 
 endpackage : opl3_regs_pkg

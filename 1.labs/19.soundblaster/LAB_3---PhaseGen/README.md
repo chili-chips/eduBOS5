@@ -49,7 +49,7 @@ Upstream spread the phase over three files. `opl3_phase` does it all, in our sty
 
 The registers it reads come in as one struct, `pitch_t`; the operator as `op_id_t`. Both live in [`opl3_regs_pkg.sv`](../0.common/opl3/opl3_regs_pkg.sv). The rest of upstream's `phase_generator` (rhythm, modulation, waveform, tables) stays for steps 4 and 6. Its copy, `phase_generator.ORIG.sv`, and `operator.ORIG.sv` change a few lines, marked in their headers.
 
-**The pace stays upstream's for now:** the sweep starts an operator every 2 clocks. At 105 MHz a slot has 58 clocks, and one adder could do all of this in turn. That needs a sweep that spreads over the whole sample, so it waits for step 6. Until then, register writes land between two sweeps, as Nuked-OPL3 expects them.
+**The pace stays upstream's for now:** the sweep starts an operator every 2 clocks. At 105 MHz a slot has 58 clocks, and one adder could do all of this in turn. That needs a sweep that spreads over the whole sample, so it waits for step 7. Until then, register writes land between two sweeps, as Nuked-OPL3 expects them.
 
 **The block alone, against Carlos's.** Upstream targets Xilinx LUT6, so its sizes are no fair yardstick here. [opl3-tang20k](https://github.com/carlosbravoa/opl3-tang20k/tree/5688d10) targets this board. Its phase path is Carlos's own `calc_phase_inc.sv` (the vibrato on F-number, as Nuked-OPL3) and the accumulator of opl3_fpga [491a4dc](https://github.com/gtaylormb/opl3_fpga/tree/491a4dc). Both blocks are fed by the same 27-flop input chain (not counted below). It shifts only on an enable pin. Gowin and nextpnr run at 105 MHz; Yosys `synth_gowin` takes the block by itself:
 

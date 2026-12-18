@@ -269,13 +269,13 @@ mkdir -p "$W/1.labs/16.soundmath-minus/1.gowin" &&
   cp -r "$REPO/1.labs/16.soundmath-minus/1.gowin/src" "$W/1.labs/16.soundmath-minus/1.gowin/" ||
   { echo "run-lint.sh: cannot copy lab 16 (soundmath-minus)" >&2; exit 2; }
 # lab 19, OPL3: upstream opl3_fpga, our blocks and tables (0.common), and
-# parts 2 to 5: their Gowin projects (the file lists), RTL and constraints
+# parts 2 to 6: their Gowin projects (the file lists), RTL and constraints
 O=1.labs/19.soundblaster
 mkdir -p "$W/$O/0.common/opl3" &&
   cp -r "$REPO/$O/opl3_fpga" "$W/$O/" &&
   cp "$REPO/$O"/0.common/*.sv "$REPO/$O"/0.common/*.vh "$W/$O/0.common/" &&
   cp "$REPO/$O"/0.common/opl3/*.sv "$W/$O/0.common/opl3/" &&
-  for d in "$REPO/$O"/LAB_[2-5]---*/; do
+  for d in "$REPO/$O"/LAB_[2-6]---*/; do
     mkdir -p "$W/$O/$(basename "$d")/1.gowin" &&
       cp -r "$d/1.gowin/src" "$d/1.gowin/constraints" "$d"/1.gowin/*.gprj \
         "$W/$O/$(basename "$d")/1.gowin/" || exit 2

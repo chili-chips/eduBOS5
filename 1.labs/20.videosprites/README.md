@@ -1,4 +1,4 @@
-[< Prev: Soundblaster lab 5: the envelope](../19.soundblaster/LAB_5---Envelope/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: 21. TetriSaraj, the full game >](../21.TetriSaraj-Full/README.md)<!-- nav -->
+[< Prev: Soundblaster lab 6: the operator, FM, feedback, 4-op, rhythm](../19.soundblaster/LAB_6---Operator/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: 21. TetriSaraj, the full game >](../21.TetriSaraj-Full/README.md)<!-- nav -->
 
 # Videosprites (planned)
 

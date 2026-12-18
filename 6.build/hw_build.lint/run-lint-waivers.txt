@@ -231,7 +231,7 @@ reset ^2\.rtl/1\.lib/fpgacapZero/fcapz_ela\.v:[0-9]+: '[^']*\.capture_gen_rst_d'
 init ^2\.rtl/1\.lib/fpgacapZero/fcapz_ela\.v:[0-9]+: '(startup_pend_sync1|startup_pend_sync2|jtag_startup_arm|jtag_trig_ext|armed|done|triggered|startup_arm_pending|capture_gen|capture_gen_rst_d)' signal has
 init ^2\.rtl/1\.lib/fpgacapZero/reset_sync\.v:[0-9]+: 'sync_ff' signal has
 
-# Lab 19 (OPL3, 1.labs/19.soundblaster), parts 2 to 5.
+# Lab 19 (OPL3, 1.labs/19.soundblaster), parts 2 to 6.
 # Upstream opl3_fpga (93f8bcb): upstream kept as-is (LAB_1 teaches its
 # issues). Waived by path, in every phase, where the finding itself is
 tags ^(2\.rtl/\.\./)?1\.labs/19\.soundblaster/opl3_fpga/

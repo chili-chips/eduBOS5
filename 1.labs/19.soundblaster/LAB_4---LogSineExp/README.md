@@ -124,7 +124,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.39.0, Gowin EDA 1.9.12.04, OSS CA
 <tr><td><sub><code>tb_opl3_wave</code>, Verilator</sub></td><td><sub>✅ every input: 16 777 216, 0 errors</sub></td></tr>
 <tr><td><sub><code>tb_lab_19_4</code>, Verilator, all 9.5 s</sub></td><td><sub>✅ 472 530 samples, 603 register writes; every section as <code>baseline.txt</code>; 472 528 frames at the pins, 0 errors; <code>lab19_4.wav</code></sub></td></tr>
 <tr><td><sub><code>tb_opl3_wave</code> and <code>tb_lab_19_4</code>, JanusHDL <code>--strict --xprop merge</code>: 65 536 random inputs; the first 1100 samples</sub></td><td><sub>✅ 65 536, 0 errors; as the baseline so far, 1098 frames at the pins, 0 errors. No JanusHDL failure</sub></td></tr>
-<tr><td><sub>Gowin, timing</sub></td><td><sub>met: 35 MHz, Fmax 53.6 MHz (part 3: 55.9). The critical path is upstream's sweep; part 6 replaces it</sub></td></tr>
+<tr><td><sub>Gowin, timing</sub></td><td><sub>met: 35 MHz, Fmax 53.6 MHz (part 3: 55.9). The critical path is upstream's sweep; part 7 replaces it</sub></td></tr>
 <tr><td><sub>Gowin, resources</sub></td><td><sub>2446 LUT, 314 of them ALU, 121 RAM16 (part 3: 2480, 313, 121); 955 registers (965), no latches; 2 block RAMs (3), as Apicula; half a DSP block, MULT18X18</sub></td></tr>
 <tr><td><sub>Apicula, timing; resources</sub></td><td><sub>met: 35 MHz, Fmax 40.7 MHz (part 3: 39.7, seed 1). 3787 LUT4 (3658), 632 ALU (642), 1654 DFF (1664), 122 RAM16SDP4 (122), 2 block RAMs (3), 1 multiplier 18×18</sub></td></tr>
 </table>

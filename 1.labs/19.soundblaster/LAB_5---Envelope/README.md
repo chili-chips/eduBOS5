@@ -1,4 +1,4 @@
-[< Prev: Soundblaster lab 4: the log-sine and exponent tables](../LAB_4---LogSineExp/README.md) · [Back to **Soundblaster**](../README.md) · [Next: 20. Videosprites >](../../20.videosprites/README.md)<!-- nav -->
+[< Prev: Soundblaster lab 4: the log-sine and exponent tables](../LAB_4---LogSineExp/README.md) · [Back to **Soundblaster**](../README.md) · [Next: Soundblaster lab 6: the operator, FM, feedback, 4-op, rhythm >](../LAB_6---Operator/README.md)<!-- nav -->
 
 # Soundblaster lab 5: the envelope
 
@@ -154,7 +154,7 @@ bash 3.apicula/run-apicula.sh                         # -> 3.apicula/build/lab_1
 
 **Licenses:** [`opl3_env.sv`](../0.common/opl3/opl3_env.sv) and the `.ORIG.` copies derive from opl3_fpga: LGPL-3.0-or-later. The board's top, benches and scripts: BSD-3-Clause.
 
-[Next: 20. Videosprites >](../../20.videosprites/README.md)<!-- nav -->
+[Next: Soundblaster lab 6: the operator, FM, feedback, 4-op, rhythm >](../LAB_6---Operator/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

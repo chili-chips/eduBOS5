@@ -1,0 +1,487 @@
+// SPDX-FileCopyrightText: 2014-2026 Greg Taylor <gtaylor@sonic.net>
+// SPDX-FileCopyrightText: 2026 Chili.CHIPS
+//
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+/*******************************************************************************
+#   +html+<pre>
+#
+#   FILENAME: control_operators.ORIG.sv
+#   AUTHOR: Greg Taylor     CREATION DATE: 17 Nov 2014
+#
+#   DESCRIPTION:
+#   Implement the state-machine for time-sharing operator resources across
+#   all operator slots
+#
+#   CHANGE HISTORY:
+#   17 Nov 2014    Greg Taylor
+#       Initial version
+#   2026          eduBOS5 lab 19, part 2 (Chili.CHIPS)
+#       NTS (08) and BD come from opl3_regs, which decodes them once
+#   2026          eduBOS5 lab 19, part 4 (Chili.CHIPS)
+#       The sweep stops in a reset: a sweep started before it made a stray
+#       sample after it. No initial values: the sweep's counters and
+#       ops_done_pulse start from the reset. The SVA is under OPL3_CHECK.
+#       The operator registers' RAM is our own, in LUT RAM (was
+#       mem_byte_write). Each unique case on op_num has a default: no
+#       latches, and no case error on a power-up op_num
+#   2026          eduBOS5 lab 19, part 6 (Chili.CHIPS)
+#       opl3_operator takes the place of operator, and of the modulation
+#       and feedback choice here. FB and CNT are read at p0, as the other
+#       channel registers. OPL2 mode keeps waveforms 0..3 when E0..F5 is
+#       written, as Nuked-OPL3: a later NEW keeps them
+#
+#   Copyright (C) 2014 Greg Taylor <gtaylor@sonic.net>
+#
+#   This file is part of OPL3 FPGA.
+#
+#   OPL3 FPGA is free software: you can redistribute it and/or modify
+#   it under the terms of the GNU Lesser General Public License as published by
+#   the Free Software Foundation, either version 3 of the License, or
+#   (at your option) any later version.
+#
+#   OPL3 FPGA is distributed in the hope that it will be useful,
+#   but WITHOUT ANY WARRANTY; without even the implied warranty of
+#   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#   GNU Lesser General Public License for more details.
+#
+#   You should have received a copy of the GNU Lesser General Public License
+#   along with OPL3 FPGA.  If not, see <http://www.gnu.org/licenses/>.
+#
+#   Original Java Code:
+#   Copyright (C) 2008 Robson Cozendey <robson@cozendey.com>
+#
+#   Original C++ Code:
+#   Copyright (C) 2012  Steffen Ohrendorf <steffen.ohrendorf@gmx.de>
+#
+#   Some code based on forum posts in:
+#   http://forums.submarine.org.uk/phpBB/viewforum.php?f=9,
+#   Copyright (C) 2010-2013 by carbon14 and opl3
+#
+#******************************************************************************/
+`default_nettype none
+
+module control_operators
+    import opl3_pkg::*;
+    import opl3_regs_pkg::*;
+(
+    input wire clk,
+    input wire reset,
+    input wire sample_clk_en,
+    input var opl3_reg_wr_t opl3_reg_wr,
+    input wire [REG_CONNECTION_SEL_WIDTH-1:0] connection_sel,
+    input wire is_new,
+    input wire ryt,
+    input var glb_regs_t glb,
+    output operator_out_t operator_out,
+    output logic ops_done_pulse
+);
+    localparam PIPELINE_DELAY = 6;
+    localparam MODULATION_DELAY = 1; // output of operator 0 must be ready by cycle 2 of operator 3 so it can modulate it
+    localparam NUM_OPERATOR_UPDATE_STATES = NUM_BANKS*NUM_OPERATORS_PER_BANK + 1; // 36 operators + idle state
+    logic [$clog2(MODULATION_DELAY+1)-1:0] delay_counter;
+
+    logic [$clog2(NUM_OPERATOR_UPDATE_STATES)-1:0] state;
+    logic [$clog2(NUM_OPERATOR_UPDATE_STATES)-1:0] next_state;
+
+    logic [BANK_NUM_WIDTH-1:0] bank_num;
+    logic [OP_NUM_WIDTH-1:0] op_num;
+
+    logic signed [OP_OUT_WIDTH-1:0] out_p6;
+
+    logic op_sample_clk_en;
+    logic [PIPELINE_DELAY:1] op_sample_clk_en_p;
+    logic [PIPELINE_DELAY:1] [BANK_NUM_WIDTH-1:0] bank_num_p;
+    logic [PIPELINE_DELAY:1] [OP_NUM_WIDTH-1:0] op_num_p;
+
+    logic am;  // amplitude modulation (tremolo on/off)
+    logic vib; // vibrato on/off
+    logic egt; // envelope type (select sustain/decay)
+    logic ksr; // key scale rate
+    logic [REG_MULT_WIDTH-1:0] mult; // frequency data multiplier
+    logic [REG_KSL_WIDTH-1:0] ksl;   // key scale level
+    logic [REG_TL_WIDTH-1:0] tl;     // total level (modulation, volume setting)
+    logic [REG_ENV_WIDTH-1:0] ar;    // attack rate
+    logic [REG_ENV_WIDTH-1:0] dr;    // decay rate
+    logic [REG_ENV_WIDTH-1:0] sl;    // sustain level
+    logic [REG_ENV_WIDTH-1:0] rr;    // release rate
+    logic [REG_WS_WIDTH-1:0] ws;     // waveform select
+    logic [$clog2('h16)-1:0] operator_mem_rd_address;
+    logic [$clog2('h16)-1:0] next_operator_mem_rd_address;
+    logic [BANK_NUM_WIDTH-1:0] next_bank_num;
+    logic [OP_NUM_WIDTH-1:0] next_op_num;
+    logic [3:0] op_reg_wea;
+    logic [4*REG_FILE_DATA_WIDTH-1:0] op_reg_dob;
+
+    logic [REG_FNUM_WIDTH-1:0] fnum;   // f-number (scale data within the octave)
+    logic [REG_BLOCK_WIDTH-1:0] block; // octave data
+    logic kon;                         // key-on (sound generation on/off)
+    logic [REG_FB_WIDTH-1:0] fb;       // feedback (modulation for slot 1 FM feedback)
+    logic cnt0;                         // operator connection
+    logic cnt1;                         // operator connection
+    logic [$clog2('h9)-1:0] kon_block_fnum_channel_mem_rd_address;
+    logic [$clog2('h9)-1:0] fb_cnt0_channel_mem_rd_address;
+    logic [$clog2('h9)-1:0] cnt1_channel_mem_rd_address;
+
+    // operator number (0-17) to register offset (0-5, 8-'hd, 'h10-'h15)
+    function automatic logic [$clog2('h16)-1:0] op_reg_address(input logic [OP_NUM_WIDTH-1:0] op);
+        if (op < 6)
+            return $clog2('h16)'(op);
+        else if (op < 12)
+            return $clog2('h16)'(op + 2);
+        else
+            return $clog2('h16)'(op + 4);
+    endfunction
+
+    always_comb operator_mem_rd_address = op_reg_address(op_num);
+    always_comb next_operator_mem_rd_address = op_reg_address(next_op_num);
+
+    // Registers $20-$95 (AM VIB EGT KSR MULT, KSL TL, AR DR, SL RR) share one RAM, one byte
+    // lane each. The read is registered, so it is addressed from next_state: the output then holds
+    // the registers of the current operator slot for both cycles of the slot.
+    always_comb begin
+        op_reg_wea = 0;
+        if (opl3_reg_wr.valid) begin
+            op_reg_wea[0] = opl3_reg_wr.address >= 'h20 && opl3_reg_wr.address <= 'h35;
+            op_reg_wea[1] = opl3_reg_wr.address >= 'h40 && opl3_reg_wr.address <= 'h55;
+            op_reg_wea[2] = opl3_reg_wr.address >= 'h60 && opl3_reg_wr.address <= 'h75;
+            op_reg_wea[3] = opl3_reg_wr.address >= 'h80 && opl3_reg_wr.address <= 'h95;
+        end
+    end
+
+    // 64 x 32 bits: up to 64 words deep, so LUT RAM in
+    // both tools. Upstream's mem_byte_write asks for a block RAM
+    localparam OP_REG_DEPTH = 2**(BANK_NUM_WIDTH + $clog2('h16));
+    (* ram_style = "distributed" *)
+    logic [4*REG_FILE_DATA_WIDTH-1:0] op_reg_ram [OP_REG_DEPTH] /* synthesis syn_ramstyle = "distributed_ram" */;
+
+    initial
+        for (int i = 0; i < OP_REG_DEPTH; i++)
+            op_reg_ram[i] = 0;
+
+    // a plain always: the initial block writes the RAM too
+    always @(posedge clk)
+        for (int i = 0; i < 4; i++)
+            if (op_reg_wea[i])
+                op_reg_ram[{opl3_reg_wr.bank_num, opl3_reg_wr.address[$clog2('h16)-1:0]}][i*8 +: 8] <= opl3_reg_wr.data;
+
+    always_ff @(posedge clk)
+        op_reg_dob <= op_reg_ram[{next_bank_num, next_operator_mem_rd_address}];
+
+    always_comb {sl, rr, ar, dr, ksl, tl, am, vib, egt, ksr, mult} = op_reg_dob;
+
+    mem_multi_bank #(
+        .DATA_WIDTH(REG_WS_WIDTH),
+        .DEPTH('h16),
+        .OUTPUT_DELAY(0),
+        .DEFAULT_VALUE(0),
+        .NUM_BANKS(NUM_BANKS)
+    ) ws_mem (
+        .clk,
+        .wea(opl3_reg_wr.valid && opl3_reg_wr.address >= 'hE0 && opl3_reg_wr.address <= 'hF5),
+        .reb(op_sample_clk_en),
+        .banka(opl3_reg_wr.bank_num),
+        .addra(opl3_reg_wr.address[$clog2('h16)-1:0]),
+        .bankb(bank_num),
+        .addrb(operator_mem_rd_address),
+        .dia({opl3_reg_wr.data[2] & is_new, opl3_reg_wr.data[1:0]}), // OPL2: 0..3
+        .dob(ws)
+    );
+
+    always_comb begin
+        cnt1_channel_mem_rd_address = 0;
+
+        unique case (op_num)
+        0, 3: begin
+            kon_block_fnum_channel_mem_rd_address = 0;
+            fb_cnt0_channel_mem_rd_address = 0;
+        end
+        1, 4: begin
+            kon_block_fnum_channel_mem_rd_address = 1;
+            fb_cnt0_channel_mem_rd_address = 1;
+        end
+        2, 5: begin
+            kon_block_fnum_channel_mem_rd_address = 2;
+            fb_cnt0_channel_mem_rd_address = 2;
+        end
+        6, 9: begin
+            cnt1_channel_mem_rd_address = 3;
+            if (bank_num == 0) begin
+                kon_block_fnum_channel_mem_rd_address = connection_sel[0] ? 0 : 3;
+                fb_cnt0_channel_mem_rd_address = connection_sel[0] ? 0 : 3;
+            end
+            else begin
+                kon_block_fnum_channel_mem_rd_address = connection_sel[3] ? 0 : 3;
+                fb_cnt0_channel_mem_rd_address = connection_sel[3] ? 0 : 3;
+            end
+        end
+        7, 10: begin
+            cnt1_channel_mem_rd_address = 4;
+            if (bank_num == 0) begin
+                kon_block_fnum_channel_mem_rd_address = connection_sel[1] ? 1 : 4;
+                fb_cnt0_channel_mem_rd_address = connection_sel[1] ? 1 : 4;
+            end
+            else begin
+                kon_block_fnum_channel_mem_rd_address = connection_sel[4] ? 1 : 4;
+                fb_cnt0_channel_mem_rd_address = connection_sel[4] ? 1 : 4;
+                cnt1_channel_mem_rd_address = 4;
+            end
+        end
+        8, 11: begin
+            cnt1_channel_mem_rd_address = 5;
+            if (bank_num == 0) begin
+                kon_block_fnum_channel_mem_rd_address = connection_sel[2] ? 2 : 5;
+                fb_cnt0_channel_mem_rd_address = connection_sel[2] ? 2 : 5;
+            end
+            else begin
+                kon_block_fnum_channel_mem_rd_address = connection_sel[5] ? 2 : 5;
+                fb_cnt0_channel_mem_rd_address = connection_sel[5] ? 2 : 5;
+            end
+        end
+        12, 15: begin
+            kon_block_fnum_channel_mem_rd_address = 6;
+            fb_cnt0_channel_mem_rd_address = 6;
+        end
+        13, 16: begin
+            kon_block_fnum_channel_mem_rd_address = 7;
+            fb_cnt0_channel_mem_rd_address = 7;
+        end
+        14, 17: begin
+            kon_block_fnum_channel_mem_rd_address = 8;
+            fb_cnt0_channel_mem_rd_address = 8;
+        end
+        default: begin  // no operator: no latch
+            kon_block_fnum_channel_mem_rd_address = 0;
+            fb_cnt0_channel_mem_rd_address = 0;
+        end
+        endcase
+    end
+
+    mem_multi_bank #(
+        .DATA_WIDTH(REG_FILE_DATA_WIDTH),
+        .DEPTH('h9),
+        .OUTPUT_DELAY(0),
+        .DEFAULT_VALUE(0),
+        .NUM_BANKS(NUM_BANKS)
+    ) fnum_low_mem (
+        .clk,
+        .wea(opl3_reg_wr.valid && opl3_reg_wr.address >= 'hA0 && opl3_reg_wr.address <= 'hA8),
+        .reb(op_sample_clk_en),
+        .banka(opl3_reg_wr.bank_num),
+        .addra(opl3_reg_wr.address[$clog2('h9)-1:0]),
+        .bankb(bank_num),
+        .addrb(kon_block_fnum_channel_mem_rd_address),
+        .dia(opl3_reg_wr.data),
+        .dob(fnum[7:0])
+    );
+
+    // store kon in separate memory that is wrapped in reset state machine, so kon goes low on
+    // reset, bringing envelope into RELEASE state
+    mem_multi_bank_reset #(
+        .DATA_WIDTH(1),
+        .DEPTH('h9),
+        .OUTPUT_DELAY(0),
+        .DEFAULT_VALUE(0),
+        .NUM_BANKS(NUM_BANKS)
+    ) kon_mem (
+        .clk,
+        .reset('0),
+        .reset_mem(reset),
+        .wea(opl3_reg_wr.valid && opl3_reg_wr.address >= 'hB0 && opl3_reg_wr.address <= 'hB8),
+        .reb(op_sample_clk_en),
+        .banka(opl3_reg_wr.bank_num),
+        .addra(opl3_reg_wr.address[$clog2('h9)-1:0]),
+        .bankb(bank_num),
+        .addrb(kon_block_fnum_channel_mem_rd_address),
+        .dia(opl3_reg_wr.data[5]),
+        .dob(kon),
+        .reset_mem_done_pulse()
+    );
+
+    localparam block_fnum_high_mem_width = $bits(block) + $bits(fnum[9:8]);
+
+    mem_multi_bank #(
+        .DATA_WIDTH(block_fnum_high_mem_width),
+        .DEPTH('h9),
+        .OUTPUT_DELAY(0),
+        .DEFAULT_VALUE(0),
+        .NUM_BANKS(NUM_BANKS)
+    ) block_fnum_high_mem (
+        .clk,
+        .wea(opl3_reg_wr.valid && opl3_reg_wr.address >= 'hB0 && opl3_reg_wr.address <= 'hB8),
+        .reb(op_sample_clk_en),
+        .banka(opl3_reg_wr.bank_num),
+        .addra(opl3_reg_wr.address[$clog2('h9)-1:0]),
+        .bankb(bank_num),
+        .addrb(kon_block_fnum_channel_mem_rd_address),
+        .dia(opl3_reg_wr.data[block_fnum_high_mem_width-1:0]),
+        .dob({block, fnum[9:8]})
+    );
+
+    localparam fb_cnt_mem_width = $bits(fb) + $bits(cnt0);
+
+    mem_multi_bank #(
+        .DATA_WIDTH(fb_cnt_mem_width),
+        .DEPTH('h9),
+        .OUTPUT_DELAY(0),
+        .DEFAULT_VALUE(0),
+        .NUM_BANKS(NUM_BANKS)
+    ) fb_cnt0_mem (
+        .clk,
+        .wea(opl3_reg_wr.valid && opl3_reg_wr.address >= 'hC0 && opl3_reg_wr.address <= 'hC8),
+        .reb(op_sample_clk_en),
+        .banka(opl3_reg_wr.bank_num),
+        .addra(opl3_reg_wr.address[$clog2('h9)-1:0]),
+        .bankb(bank_num),
+        .addrb(fb_cnt0_channel_mem_rd_address),
+        .dia(opl3_reg_wr.data[fb_cnt_mem_width-1:0]),
+        .dob({fb, cnt0})
+    );
+
+    // used for 4 op connections, need both cnt0 and cnt1 simultaneously
+    localparam cnt_mem_width = $bits(cnt1);
+
+    mem_multi_bank #(
+        .DATA_WIDTH(cnt_mem_width),
+        .DEPTH('h9),
+        .OUTPUT_DELAY(0),
+        .DEFAULT_VALUE(0),
+        .NUM_BANKS(NUM_BANKS)
+    ) fb_cnt1_mem (
+        .clk,
+        .wea(opl3_reg_wr.valid && opl3_reg_wr.address >= 'hC0 && opl3_reg_wr.address <= 'hC8),
+        .reb(op_sample_clk_en),
+        .banka(opl3_reg_wr.bank_num),
+        .addra(opl3_reg_wr.address[$clog2('h9)-1:0]),
+        .bankb(bank_num),
+        .addrb(cnt1_channel_mem_rd_address),
+        .dia(opl3_reg_wr.data[cnt_mem_width-1:0]),
+        .dob(cnt1)
+    );
+
+    always_ff @(posedge clk)
+        if (reset)
+            state <= 0;
+        else
+            state <= next_state;
+
+    always_comb
+        if (state == 0)
+            next_state = ($clog2(NUM_OPERATOR_UPDATE_STATES))'(sample_clk_en);
+        else if (delay_counter == MODULATION_DELAY) begin
+            if (state == NUM_OPERATOR_UPDATE_STATES - 1)
+                next_state = 0;
+            else
+                next_state = state + 1;
+        end
+        else
+            next_state = state;
+
+    always_ff @(posedge clk)
+        if (reset)
+            delay_counter <= 0;
+        else if (next_state != state)
+            delay_counter <= 0;
+        else if (delay_counter == MODULATION_DELAY)
+            delay_counter <= 0;
+        else
+            delay_counter <= delay_counter + 1;
+
+    function automatic logic [BANK_NUM_WIDTH-1:0] state_bank_num(
+        input logic [$clog2(NUM_OPERATOR_UPDATE_STATES)-1:0] st
+    );
+        return st > NUM_OPERATORS_PER_BANK;
+    endfunction
+
+    function automatic logic [OP_NUM_WIDTH-1:0] state_op_num(
+        input logic [$clog2(NUM_OPERATOR_UPDATE_STATES)-1:0] st
+    );
+        if (st == 0)
+            return 0;
+        else if (st > NUM_OPERATORS_PER_BANK)
+            return OP_NUM_WIDTH'(st - NUM_OPERATORS_PER_BANK - 1);
+        else
+            return OP_NUM_WIDTH'(st - 1);
+    endfunction
+
+    always_comb begin
+        bank_num = state_bank_num(state);
+        op_num = state_op_num(state);
+        next_bank_num = state_bank_num(next_state);
+        next_op_num = state_op_num(next_state);
+    end
+
+    always_comb op_sample_clk_en = state != 0 && delay_counter == 0;
+
+    // The sample_clk_en input for each operator slot is pulsed in the first
+    // cycle of that time slot. Operator is fully pipelined so we can issue
+    // back to back. Part 6: our operator, with the connections and feedback
+    op_regs_t op_regs;
+
+    always_comb begin
+        op_regs.pitch = '{fnum: fnum, block: block, mult: mult, vib: vib};
+        op_regs.env = '{am: am, egt: egt, ksr: ksr, ksl: ksl, tl: tl, ar: ar, dr: dr, sl: sl, rr: rr};
+        op_regs.ws = wave_e'(ws);
+        op_regs.ch = '{kon: kon, fb: fb, cnt: cnt0, cnt2: cnt1};
+    end
+
+    opl3_operator u_operator (
+        .clk,
+        .srst_n(~reset),
+        .op_en(op_sample_clk_en),
+        .op(op_id_t'({bank_num, op_num})),
+        .regs(op_regs),
+        .nts(glb.nts),
+        .bd(glb.bd),
+        .conn(glb.conn),
+        .out_p6
+    );
+
+    pipeline_sr #(
+        .ENDING_CYCLE(PIPELINE_DELAY)
+    ) sample_clk_en_sr (
+        .clk,
+        .in(op_sample_clk_en),
+        .out(op_sample_clk_en_p)
+    );
+
+    pipeline_sr #(
+        .DATA_WIDTH(BANK_NUM_WIDTH),
+        .ENDING_CYCLE(PIPELINE_DELAY)
+    ) bank_num_sr (
+        .clk,
+        .in(bank_num),
+        .out(bank_num_p)
+    );
+
+    pipeline_sr #(
+        .DATA_WIDTH(OP_NUM_WIDTH),
+        .ENDING_CYCLE(PIPELINE_DELAY)
+    ) op_num_sr (
+        .clk,
+        .in(op_num),
+        .out(op_num_p)
+    );
+
+`ifdef OPL3_CHECK
+    // simulation only (`define OPL3_CHECK, Verilator --assert): Yosys's
+    // read_slang takes no SVA
+    ERROR_operators_not_aligned_for_modulation:
+    assert property (@(posedge clk)
+        op_sample_clk_en && op_num == 3 |-> operator_out.valid && operator_out.op_num == 0);
+`endif
+
+    always_comb begin
+        operator_out.valid = op_sample_clk_en_p[6];
+        operator_out.bank_num = bank_num_p[6];
+        operator_out.op_num = op_num_p[6];
+        operator_out.op_out = out_p6;
+    end
+
+    always_ff @(posedge clk)
+        if (reset)
+            ops_done_pulse <= 0;
+        else
+            ops_done_pulse <= operator_out.valid && operator_out.bank_num == 1 && operator_out.op_num == 17;
+endmodule
+`default_nettype wire
