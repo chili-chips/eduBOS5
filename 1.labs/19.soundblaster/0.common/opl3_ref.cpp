@@ -16,6 +16,9 @@
 //     makes it LAG_L 1, LAG_R 0 (measured)
 //   - also against A + C and B + D, clipped: the four outputs summed, as
 //     opl3_fpga does
+//   - part 7 on: the RTL gives all four outputs (ref_sample4). C is
+//     checked as A, D as B; a sample differs when any of the four does.
+//     The last column then counts the samples whose C or D differ
 // It prints a table, the first mismatch of each section, and writes
 // <out>.csv (all samples) when asked. With a baseline file (section,
 // samples, mismatches, first mismatch, one line each) it returns the
@@ -38,6 +41,7 @@ namespace {
 
 struct Sample {
   int16_t l, r;     // the RTL
+  int16_t c = 0, d = 0;  // the RTL's C and D, part 7 on
   int16_t n[4];     // Nuked: A, B, C, D
   int     section;
 };
@@ -50,6 +54,7 @@ int                      section = 0;
 int                      lag[2] = {0, 0};  // left (A, C), right (B, D)
 std::string              base_file, out_file;
 bool                     csv = false;
+bool                     four = false;  // the RTL gave C and D too
 
 int16_t clip(int v) { return v > 32767 ? 32767 : (v < -32768 ? -32768 : v); }
 
@@ -103,6 +108,14 @@ void ref_sample(int l, int r) {
   all.push_back(s);
 }
 
+// Part 7 on: all four outputs of the RTL
+void ref_sample4(int a, int b, int c, int d) {
+  four = true;
+  ref_sample(a, b);
+  all.back().c = (int16_t)c;
+  all.back().d = (int16_t)d;
+}
+
 int ref_close(int complete) {
   int n = (int)all.size();
   // the RTL's sample k against Nuked's k + lag. Nuked's may be out of the
@@ -135,41 +148,46 @@ int ref_close(int complete) {
   FILE*            f = nullptr;
   if (csv) {
     f = fopen((out_file + ".csv").c_str(), "w");
-    if (f) fprintf(f, "n,section,rtl_l,rtl_r,a,b,c,d\n");
+    if (f) fprintf(f, "n,section,rtl_l,rtl_r,a,b,c,d%s\n", four ? ",rtl_c,rtl_d" : "");
   }
   for (int k = 0; k < n; k++) {
     Row& w = rows[all[k].section];
     w.samples++;
-    bool bad = false, bad4 = false;
-    for (int ch = 0; ch < 2; ch++) {
-      if (!has(k, ch)) continue;
-      int rtl = ch ? all[k].r : all[k].l;
-      int a   = ref(k, ch, false);
+    bool          bad = false, bad4 = false;
+    const int16_t rtls[4] = {all[k].l, all[k].r, all[k].c, all[k].d};
+    for (int ch = 0; ch < (four ? 4 : 2); ch++) {
+      int side = ch % 2;  // C as A, D as B
+      if (!has(k, side)) continue;
+      int rtl = rtls[ch];
+      int a   = all[k + lag[side]].n[ch];
       if (rtl != a) {
         bad = true;
         int d = abs(rtl - a);
         if (d > w.maxd) w.maxd = d;
         if (w.first < 0) {
           w.first = k;
-          w.ch    = ch ? 'R' : 'L';
+          w.ch    = four ? "ABCD"[ch] : (side ? 'R' : 'L');
           w.rtl   = rtl;
           w.want  = a;
         }
+        if (four && ch >= 2) bad4 = true;
       }
-      if (rtl != ref(k, ch, true)) bad4 = true;
+      if (!four && rtl != ref(k, ch, true)) bad4 = true;
     }
     w.bad += bad;
     w.bad4 += bad4;
     if (f) {
       const int16_t* v = all[k].n;
-      fprintf(f, "%d,%d,%d,%d,%d,%d,%d,%d\n", k, all[k].section, all[k].l, all[k].r, v[0], v[1],
+      fprintf(f, "%d,%d,%d,%d,%d,%d,%d,%d", k, all[k].section, all[k].l, all[k].r, v[0], v[1],
               v[2], v[3]);
+      if (four) fprintf(f, ",%d,%d", all[k].c, all[k].d);
+      fprintf(f, "\n");
     }
   }
   if (f) fclose(f);
 
   printf("\n%-12s %8s %8s %8s  %-28s %8s\n", "section", "samples", "differ", "max |d|",
-         "first difference", "vs A+C");
+         "first difference", four ? "C or D" : "vs A+C");
   std::string table;
   for (size_t i = 0; i < names.size(); i++) {
     Row&  w = rows[i];
@@ -255,10 +273,13 @@ void ref_env_write(int reg, int data) {
   OPL3_WriteReg(&echip, (uint16_t)reg, (uint8_t)data);
 }
 
-void ref_env_sample() {
-  int16_t buf[4];
-  OPL3_Generate4Ch(&echip, buf);
-}
+static int16_t ebuf[4];  // its last sample: A, B, C, D
+
+void ref_env_sample() { OPL3_Generate4Ch(&echip, ebuf); }
+
+// The chip alone (lab 19, part 7): the second chip's last sample, output
+// 0..3: A, B, C, D
+int ref_env_buf(int i) { return ebuf[i & 3]; }
 
 // A slot's envelope registers, packed as env_regs_t: am, egt, ksr, ksl, tl,
 // ar, dr, sl, rr

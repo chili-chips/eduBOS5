@@ -125,7 +125,19 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.39.0, Gowin EDA 1.9.12.04, OSS CA
 
 ## Listen
 
-Three WAVs of the whole test tune, stereo, 49 716 Hz: [the RTL](https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_3-rtl.wav), [Nuked-OPL3](https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_3-nuked.wav), and [the difference × 256](https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_3-diff.wav), silent where the two are bit-exact. The difference drops by three quarters: after a key-on the phase no longer runs a step behind Nuked's. You can't hear that shift; the difference can. What is left: ticks at envelope steps, the drums, the mix. On the board: `openFPGALoader -b tangnano20k 1.gowin/impl/pnr/lab_19_3.fs`.
+Three videos of the whole test tune, stereo, 49 716 Hz. The RTL:
+
+<!-- MP4: lab19_3-rtl.mp4 -->
+
+Nuked-OPL3, the golden model:
+
+<!-- MP4: lab19_3-nuked.mp4 -->
+
+The difference × 256, silent where the two are bit-exact:
+
+<!-- MP4: lab19_3-diff.mp4 -->
+
+The difference drops by three quarters: after a key-on the phase no longer runs a step behind Nuked's. You can't hear that shift; the difference can. What is left: ticks at envelope steps, the drums, the mix. On the board: `openFPGALoader -b tangnano20k 1.gowin/impl/pnr/lab_19_3.fs`.
 
 ## Try it yourself
 

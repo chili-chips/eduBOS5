@@ -123,7 +123,19 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.40.0, Gowin EDA 1.9.12.04, OSS CA
 
 ## Listen
 
-Three WAVs of the whole test tune, stereo, 49 716 Hz: [the RTL](https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_5-rtl.wav), [Nuked-OPL3](https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_5-nuked.wav), and [the difference × 256](https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_5-diff.wav), silent where the two are bit-exact. The difference is silent for the first 3.6 s: init to 4op, now exact. From the outputs section on, the drums and the mix of parts 6 and 7 remain. On the board: `openFPGALoader -b tangnano20k 1.gowin/impl/pnr/lab_19_5.fs`.
+Three videos of the whole test tune, stereo, 49 716 Hz. The RTL:
+
+<!-- MP4: lab19_5-rtl.mp4 -->
+
+Nuked-OPL3, the golden model:
+
+<!-- MP4: lab19_5-nuked.mp4 -->
+
+The difference × 256, silent where the two are bit-exact:
+
+<!-- MP4: lab19_5-diff.mp4 -->
+
+The difference is silent for the first 3.6 s: init to 4op, now exact. From the outputs section on, the drums and the mix of parts 6 and 7 remain. On the board: `openFPGALoader -b tangnano20k 1.gowin/impl/pnr/lab_19_5.fs`.
 
 ## Try it yourself
 

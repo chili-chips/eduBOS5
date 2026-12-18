@@ -303,4 +303,88 @@ package opl3_regs_pkg;
   localparam logic [4:0] OP_SD  = 5'd16;  // snare drum: channel 7's second
   localparam logic [4:0] OP_TC  = 5'd17;  // top cymbal: channel 8's second
 
+  //--------------------------------------
+  // Part 7: the registers by slot, the sweep, the mix
+  //--------------------------------------
+  // 20..35, 40..55, 60..75, 80..95: an operator's four bytes
+  typedef struct packed {
+    logic       am;    // [7]   bit 7: tremolo on
+    logic       vib;   // [6]   bit 6: vibrato on
+    logic       egt;   // [5]   bit 5: hold at the sustain level
+    logic       ksr;   // [4]   bit 4: key scale rate
+    logic [3:0] mult;  // [3:0] bits 3..0: the multiple
+  } r20_t;
+
+  typedef struct packed {
+    logic [1:0] ksl;  // [7:6] bits 7..6: key scale level
+    logic [5:0] tl;   // [5:0] bits 5..0: total level
+  } r40_t;
+
+  typedef struct packed {
+    logic [3:0] ar;  // [7:4] bits 7..4: attack rate
+    logic [3:0] dr;  // [3:0] bits 3..0: decay rate
+  } r60_t;
+
+  typedef struct packed {
+    logic [3:0] sl;  // [7:4] bits 7..4: sustain level
+    logic [3:0] rr;  // [3:0] bits 3..0: release rate
+  } r80_t;
+
+  // An operator's register offset, 0..21, from its number, 0..17: three
+  // groups of six, with two unused offsets after each group
+  function automatic logic [4:0] op_offset(input logic [4:0] num);
+    if (num < 5'd6) begin
+      return num;
+    end
+    else if (num < 5'd12) begin
+      return num + 5'd2;
+    end
+    return num + 5'd4;
+  endfunction
+
+  // An operator's channel in its bank, 0..8: a channel's first operator
+  // is 0..2, 6..8 or 12..14, its second 3 slots later
+  function automatic logic [3:0] op_channel(input logic [4:0] num);
+    if (num < 5'd3) begin
+      return 4'(num);
+    end
+    else if (num < 5'd9) begin
+      return 4'(num - 5'd3);
+    end
+    else if (num < 5'd15) begin
+      return 4'(num - 5'd6);
+    end
+    return 4'(num - 5'd9);
+  endfunction
+
+  function automatic logic op_is_first(input logic [4:0] num);
+    return (num < 5'd3) | ((num >= 5'd6) & (num < 5'd9)) | ((num >= 5'd12) & (num < 5'd15));
+  endfunction
+
+  // A slot, 0..35, as its operator: bank 0 first
+  function automatic op_id_t slot_op(input slot_t s);
+    return (s < slot_t'(OPERATORS)) ? op_id_t'({1'b0, 5'(s)})
+                                    : op_id_t'({1'b1, 5'(s - slot_t'(OPERATORS))});
+  endfunction
+
+  function automatic slot_t op_slot(input op_id_t op);
+    return (op.bank == 1'b1) ? slot_t'(op.num) + slot_t'(OPERATORS) : slot_t'(op.num);
+  endfunction
+
+  // The four outputs. A and B are a Sound Blaster's left and right;
+  // C and D a second pair, for four speakers
+  localparam int SAMPLE_W = 16;
+  localparam int OUTS     = 4;
+
+  typedef logic signed [SAMPLE_W-1:0] sample_t;
+
+  typedef enum logic [1:0] {
+    OUT_A = 2'd0,  // left
+    OUT_B = 2'd1,  // right
+    OUT_C = 2'd2,
+    OUT_D = 2'd3
+  } out_e;
+
+  typedef sample_t [OUTS-1:0] opl3_out_t;  // [OUT_A] .. [OUT_D]
+
 endpackage : opl3_regs_pkg

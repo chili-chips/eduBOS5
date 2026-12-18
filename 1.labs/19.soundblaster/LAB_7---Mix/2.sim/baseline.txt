@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 Chili.CHIPS
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# Lab 19 part 7: the whole OPL3 ours, against Nuked-OPL3 1.8 (267ec68),
+# LAG_L 1, LAG_R 0; all four outputs, A and C as the left, B and D as the
+# right. One line a section: name, samples, samples that differ (any
+# output), the first one (-1: none). Against part 6's
+# (../../LAB_6---Operator/2.sim/baseline.txt): outputs, rhythm, opl2 and
+# sevdalinka go to 0, with four outputs and the chip's mix delay. Bit-exact:
+# any difference fails the bench.
+init 1002 0 -1
+waveforms 63640 0 -1
+fm-pair 17896 0 -1
+feedback 24855 0 -1
+ksl-ksr 7955 0 -1
+vib-trem 26847 0 -1
+4op 29828 0 -1
+outputs 19389 0 -1
+rhythm 35797 0 -1
+opl2 9446 0 -1
+sevdalinka 235875 0 -1

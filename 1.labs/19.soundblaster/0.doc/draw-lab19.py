@@ -565,6 +565,81 @@ def operator():
     d.save(OUT)
 
 
+
+def mix():
+    """Part 7: the chip all ours; a sample's sweep and the mix's delay; the four outputs."""
+    d = Drawing("lab19-mix", 1500, 1000)
+    d.banner("lab_19_7: the channels, the mix, 49.716 kHz",
+             "opl3_op_regs: the registers by slot; opl3_mix: four outputs, as the YMF262 "
+             "takes them; no upstream block left")
+
+    # the chip
+    y = 130
+    d.text(40, y - 5, 1400, 26, "<b>The chip</b>, every block ours: a slot's registers, "
+           "its operator, then the mix", 15)
+    y += 50
+    d.box(40, y, 190, 90, "<b>opl3_host_if</b><br>the YMF262's bus<br>(part 2)", box_style(YEL, 13))
+    d.box(290, y - 20, 230, 60, "<b>opl3_regs</b>: chip-wide,<br>C0's outputs and CNT",
+          box_style(YEL, 13))
+    d.box(290, y + 60, 230, 70, "<b>opl3_op_regs</b>: 20..F5, A0..C8<br>in LUT RAMs, by slot; "
+          "the keys", box_style(YEL, 13))
+    d.box(580, y + 60, 230, 70, "<b>opl3_operator</b><br>part 6: one for all 36",
+          box_style(YEL, 13))
+    d.box(870, y, 230, 130, "<b>opl3_mix</b><br>once, twice or not;<br>to A, B, C, D by C0;<br>"
+          "36 summed, clamped", box_style(YEL, 13))
+    d.box(1160, y, 300, 130, "<b>A, B, C, D</b>: 16 bits each<br>A left, B right: a Sound "
+          "Blaster's two.<br>C and D: a second pair, not wired on the card",
+          box_style(GRN, 13))
+    d.line([(230, y + 45), (260, y + 45), (260, y + 10), (290, y + 10)], wire_style())
+    d.line([(260, y + 45), (260, y + 95), (290, y + 95)], wire_style())
+    d.line([(520, y + 95), (580, y + 95)], wire_style(), "regs")
+    d.line([(810, y + 95), (870, y + 95)], wire_style(), "out")
+    d.line([(520, y + 10), (870, y + 10)], wire_style(), "C0, 104, BD")
+    d.line([(1100, y + 65), (1160, y + 65)], wire_style())
+    d.box(40, y + 150, 480, 50, "<b>opl3_strobes</b>: sample_en every 704 clocks; "
+          "then 36 slots, 2 clocks each", box_style(ORA, 13))
+
+    # a sample: the sweep and the delay
+    sy = 410
+    d.text(40, sy - 10, 1400, 26, "<b>A sample</b>, 704 clocks: the 36 slots in the first 72; "
+           "the chip takes B, D after slot 14 and A, C after slot 32", 15)
+    sy += 30
+    x0, sw = 40, 38
+    for s in range(36):
+        late_bd = s >= 15
+        late_ac = s >= 33
+        c = GRN if not late_bd else (LAV if late_ac else BLU)
+        d.box(x0 + s * sw, sy, sw - 4, 40, f"{s}", box_style(c, 11, "shadow=0;arcSize=20;"))
+    for s, t in ((14, "B, D taken"), (32, "A, C taken")):
+        x = x0 + (s + 1) * sw - 2
+        d.line([(x, sy - 6), (x, sy + 70)], f"endArrow=none;html=1;strokeWidth=3;"
+               f"strokeColor={PURPLE};")
+        d.text(x - 80, sy + 72, 160, 24, f"<b>{t}</b>", 13, "center", PURPLE)
+    d.box(40, sy + 110, 440, 70, "<b>slots 0..14</b>: this sample's output on all four",
+          box_style(GRN, 13))
+    d.box(510, sy + 110, 440, 70, "<b>slots 15..32</b>: this sample's on A, C;<br>"
+          "the sample before's on B, D", box_style(BLU, 13))
+    d.box(980, sy + 110, 480, 70, "<b>slots 33..35</b>: the sample before's on all four.<br>"
+          "Each keeps its last output: 21 × 13 LUT RAM", box_style(LAV, 13))
+
+    # how often
+    hy = sy + 220
+    d.text(40, hy - 10, 1400, 26, "<b>How often</b> an operator counts, then C0 bits 4..7 "
+           "send it to A, B, C, D", 15)
+    hy += 25
+    rows = [("2-op", "the second operator; the first too with CNT 1"),
+            ("4-op pair", "by both CNTs; the second channel's C0 routes"),
+            ("drums", "twice each; the bass drum's first operator never")]
+    for i, (t, s) in enumerate(rows):
+        d.box(40 + i * 480, hy, 450, 60, f"<b>{t}</b>: {s}", box_style(YEL, 13))
+    d.box(40, hy + 90, 1420, 80, "<b>Fixed here</b>, against upstream, as Nuked-OPL3: "
+          "four outputs, each clamped (upstream summed A + C and B + D); the chip's mix delay; a key is a B0 write, and a "
+          "pair's first channel keys all four; NTS counts from a channel's next frequency write. "
+          "The whole test tune and 100 000 random samples: exact",
+          box_style(ORA, 13, "align=left;spacingLeft=10;"))
+    d.save(OUT)
+
+
 if __name__ == "__main__":
     port()
     host()
@@ -572,5 +647,6 @@ if __name__ == "__main__":
     tables()
     envelope()
     operator()
+    mix()
     print(f"draw-lab19.py: {OUT}/lab19-port.drawio, lab19-host.drawio, lab19-phase.drawio, "
-          "lab19-tables.drawio, lab19-envelope.drawio, lab19-operator.drawio")
+          "lab19-tables.drawio, lab19-envelope.drawio, lab19-operator.drawio, lab19-mix.drawio")

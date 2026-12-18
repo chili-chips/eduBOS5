@@ -21,7 +21,7 @@ module i2s_check
     parameter int BCLK_HALF = 35
 ) (
     input logic clk,
-    input logic rst_n,  // 0: the master is in reset, nothing checked yet
+    input logic rst_n,  // 0: the master is in reset; nothing checked before the first
     input logic bclk,
     input logic lrck,
     input logic sdata
@@ -43,6 +43,7 @@ module i2s_check
   int          rises = -1;  // rising BCLK edges since the last LRCK edge
   int          frame = -1;  // clocks since the last LRCK fall
   bit          on = 1'b0;  // the first BCLK edge was seen
+  bit          was_reset = 1'b0;  // rst_n seen low: before it, power-up noise
 
   function automatic void fail(input string what);
     errors++;
@@ -56,7 +57,8 @@ module i2s_check
     b = bclk;
     l = lrck;
     d = sdata;
-    if (rst_n !== 1'b1) begin
+    was_reset = was_reset | (rst_n === 1'b0);
+    if ((rst_n !== 1'b1) || !was_reset) begin
       half = -1;
       rises = -1;
       frame = -1;

@@ -1,4 +1,4 @@
-[< Prev: Soundblaster lab 5: the envelope](../LAB_5---Envelope/README.md) · [Back to **Soundblaster**](../README.md) · [Next: 20. Videosprites >](../../20.videosprites/README.md)<!-- nav -->
+[< Prev: Soundblaster lab 5: the envelope](../LAB_5---Envelope/README.md) · [Back to **Soundblaster**](../README.md) · [Next: Soundblaster lab 7: the channels, the mix, 49.716 kHz >](../LAB_7---Mix/README.md)<!-- nav -->
 
 # Soundblaster lab 6: the operator, FM, feedback, 4-op, rhythm
 
@@ -137,7 +137,19 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.40.0, Gowin EDA 1.9.12.04, OSS CA
 
 ## Listen
 
-Three WAVs of the whole test tune, stereo, 49 716 Hz: [the RTL](https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_6-rtl.wav), [Nuked-OPL3](https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_6-nuked.wav), and [the difference × 256](https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_6-diff.wav), silent where the two are bit-exact. The difference is silent for the first 3.6 s. In the rhythm section (3.9 to 4.6 s) it is on the right side only; what is left is the mix of part 7. On the board: `openFPGALoader -b tangnano20k 1.gowin/impl/pnr/lab_19_6.fs`.
+Three videos of the whole test tune, stereo, 49 716 Hz. The RTL:
+
+<!-- MP4: lab19_6-rtl.mp4 -->
+
+Nuked-OPL3, the golden model:
+
+<!-- MP4: lab19_6-nuked.mp4 -->
+
+The difference × 256, silent where the two are bit-exact:
+
+<!-- MP4: lab19_6-diff.mp4 -->
+
+The difference is silent for the first 3.6 s. In the rhythm section (3.9 to 4.6 s) it is on the right side only; what is left is the mix of part 7. On the board: `openFPGALoader -b tangnano20k 1.gowin/impl/pnr/lab_19_6.fs`.
 
 ## Try it yourself
 
@@ -167,7 +179,7 @@ bash 3.apicula/run-apicula.sh                         # -> 3.apicula/build/lab_1
 
 **Licenses:** [`opl3_operator.sv`](../0.common/opl3/opl3_operator.sv), [`opl3_rhythm.sv`](../0.common/opl3/opl3_rhythm.sv) and the `.ORIG.` copies derive from opl3_fpga: LGPL-3.0-or-later. The board's top, benches and scripts: BSD-3-Clause.
 
-[Next: 20. Videosprites >](../../20.videosprites/README.md)<!-- nav -->
+[Next: Soundblaster lab 7: the channels, the mix, 49.716 kHz >](../LAB_7---Mix/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

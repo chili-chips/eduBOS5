@@ -14,12 +14,16 @@
 //     slot              0..35, then SLOT_IDLE until the sample ends
 //
 //   sample_en and the first slot_en come in the same clock.
+//
+//   Part 7 sets SLOT_CLKS to 2: the 36 slots run back to back, in the
+//   first 72 clocks of the sample, as the operator's pipeline wants.
 //==========================================================================
 
 module opl3_strobes
   import opl3_regs_pkg::*;
 #(
-    parameter int SAMPLE_CLKS = 704
+    parameter int SAMPLE_CLKS = 704,
+    parameter int SLOT_CLKS   = SAMPLE_CLKS / SLOTS
 ) (
     input  logic  clk,        //i
     input  logic  srst_n,     //i
@@ -28,9 +32,8 @@ module opl3_strobes
     output slot_t slot        //o the slot, SLOT_IDLE when idle
 );
 
-  localparam int SLOT_CLKS = SAMPLE_CLKS / SLOTS;
-  localparam int CW        = $clog2(SAMPLE_CLKS);
-  localparam int SW        = $clog2(SLOT_CLKS);
+  localparam int CW = $clog2(SAMPLE_CLKS);
+  localparam int SW = $clog2(SLOT_CLKS);
 
   logic [CW-1:0] cnt;  // clocks into the sample
   logic [SW-1:0] sub;  // clocks into the slot

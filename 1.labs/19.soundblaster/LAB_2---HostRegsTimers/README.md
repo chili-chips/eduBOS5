@@ -122,7 +122,19 @@ The timers cost nothing in this build: nothing reads the status yet, so synthesi
 
 ## Listen
 
-Three WAVs of the whole test tune, stereo, 49 716 Hz: [the RTL](https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_2-rtl.wav), [Nuked-OPL3](https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_2-nuked.wav), and [the difference × 256](https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_2-diff.wav), silent where the two are bit-exact. The OPL2 section at 4.6 s now plays at Nuked's level. The rest of the difference is as in part 1. On the board: `openFPGALoader -b tangnano20k 1.gowin/impl/pnr/lab_19_2.fs`.
+Three videos of the whole test tune, stereo, 49 716 Hz. The RTL:
+
+<!-- MP4: lab19_2-rtl.mp4 -->
+
+Nuked-OPL3, the golden model:
+
+<!-- MP4: lab19_2-nuked.mp4 -->
+
+The difference × 256, silent where the two are bit-exact:
+
+<!-- MP4: lab19_2-diff.mp4 -->
+
+The OPL2 section at 4.6 s now plays at Nuked's level. The rest of the difference is as in part 1. On the board: `openFPGALoader -b tangnano20k 1.gowin/impl/pnr/lab_19_2.fs`.
 
 ## Try it yourself
 

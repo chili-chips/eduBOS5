@@ -231,7 +231,7 @@ reset ^2\.rtl/1\.lib/fpgacapZero/fcapz_ela\.v:[0-9]+: '[^']*\.capture_gen_rst_d'
 init ^2\.rtl/1\.lib/fpgacapZero/fcapz_ela\.v:[0-9]+: '(startup_pend_sync1|startup_pend_sync2|jtag_startup_arm|jtag_trig_ext|armed|done|triggered|startup_arm_pending|capture_gen|capture_gen_rst_d)' signal has
 init ^2\.rtl/1\.lib/fpgacapZero/reset_sync\.v:[0-9]+: 'sync_ff' signal has
 
-# Lab 19 (OPL3, 1.labs/19.soundblaster), parts 2 to 6.
+# Lab 19 (OPL3, 1.labs/19.soundblaster), parts 2 to 7.
 # Upstream opl3_fpga (93f8bcb): upstream kept as-is (LAB_1 teaches its
 # issues). Waived by path, in every phase, where the finding itself is
 tags ^(2\.rtl/\.\./)?1\.labs/19\.soundblaster/opl3_fpga/
@@ -253,9 +253,10 @@ slang ^[^ :]*\.ORIG\.sv:
 # stage: data, not state. Each result is kept only where a stage's en, which
 # is reset, writes a RAM (the levels at p2, the phases at p2) or where the
 # next block reads it at its own stage. After 2 clocks they hold real values
+# (part 7: the mix reads out_p6 only when its en6, reset, says a slot is there)
 reset ^1\.labs/19\.soundblaster/0\.common/opl3/opl3_env\.sv:[0-9]+: '[^']*u_env\.(am_p1|ksl_p1|nonzero_p1|rate_p1|sl_p1|cur_p2|kon_p2|pg_reset_p2|rate15_p2|shift_p2|sl_hit_p2)' has no reset
 reset ^1\.labs/19\.soundblaster/0\.common/opl3/opl3_phase\.sv:[0-9]+: '[^']*u_phase\.acc_p2' has no reset
-reset ^1\.labs/19\.soundblaster/0\.common/opl3/opl3_wave\.sv:[0-9]+: '[^']*u_wave\.quiet_p5' has no reset
+reset ^1\.labs/19\.soundblaster/0\.common/opl3/opl3_wave\.sv:[0-9]+: '[^']*u_wave\.(quiet_p5|out_p6)' has no reset
 checkrtl ^1\.labs/19\.soundblaster/0\.common/opl3/opl3_env\.sv:[0-9]+: '[^']*u_env\.(rate_p1 \[[0-9:]+\]|nonzero_p1)' xctrl/unreset_control: [^(]*\([^ ]*u_env\.shift_p2 
 # reset, checkrtl: lab 19's music player, the ROM's read register (a block
 # RAM's output, no reset), as eduSOC's IMEM. The FSM decodes it only in
