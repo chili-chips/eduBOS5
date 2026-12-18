@@ -245,10 +245,29 @@ def collect(code, c, w):
             except Exception: pass
 
 nocomment = lambda s: re.sub(r'//[^\n]*', '', s)
-pc, pw = {}, dict(BASE)
+# the packages by name; a file sees only those it imports or names (pkg::),
+# and theirs: two labs may each have a type of the same name
 pkgs = [f for f in files + os.environ.get('PKG_FILES', '').split() if f.endswith('_pkg.sv')]
-for p in pkgs + pkgs:
-    collect(nocomment(open(p).read()), pc, pw)
+pkg_code = {}
+for p in pkgs:
+    code = nocomment(open(p).read())
+    m = re.search(r'\bpackage\s+(\w+)', code)
+    if m:
+        pkg_code.setdefault(m.group(1), code)
+
+def used_pkgs(code, out):
+    for n in re.findall(r'\b(\w+)::', code):
+        if n in pkg_code and n not in out:
+            out.append(n)
+            used_pkgs(pkg_code[n], out)
+    return out
+
+def pkg_scope(code):
+    c, w = {}, dict(BASE)
+    names = used_pkgs(code, [])
+    for n in reversed(names + names):  # a package before the ones that import it
+        collect(pkg_code[n], c, w)
+    return c, w
 
 todo = bad = 0
 for f in files:
@@ -257,7 +276,7 @@ for f in files:
     s = open(f).read()
     if not STRUCT.search(s):
         continue
-    c, w = dict(pc), dict(pw)
+    c, w = pkg_scope(nocomment(s))
     collect(nocomment(s), c, w)
     code = nocomment(s)
     # the parameters of the module or interface header, and what derives from them

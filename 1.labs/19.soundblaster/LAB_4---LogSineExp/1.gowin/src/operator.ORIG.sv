@@ -6,7 +6,7 @@
 /*******************************************************************************
 #   +html+<pre>
 #
-#   FILENAME: operator.sv
+#   FILENAME: operator.ORIG.sv
 #   AUTHOR: Greg Taylor     CREATION DATE: 13 Oct 2014
 #
 #   DESCRIPTION:
@@ -219,8 +219,8 @@ module operator
         feedback_p6[1] = feedback_p[6][0];
     end
 
-    // The feedback RAM: 64 x 26 bits, {bank, op}. Small (under 4096 bits and
-    // 256 words): LUT RAM in both tools. Gowin alone would take a block RAM
+    // The feedback RAM: 64 x 26 bits, {bank, op}. Up to 64 words deep: LUT
+    // RAM in both tools. Gowin alone would take a block RAM
     (* ram_style = "distributed" *)
     logic [OP_OUT_WIDTH*2-1:0] feedback_ram [2**(BANK_NUM_WIDTH+OP_NUM_WIDTH)] /* synthesis syn_ramstyle = "distributed_ram" */;
 

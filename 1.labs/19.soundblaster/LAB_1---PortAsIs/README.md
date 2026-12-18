@@ -103,7 +103,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.39.0, Gowin EDA 1.9.12.04, OSS CA
 <tr><th><sub>Check</sub></th><th><sub>Result</sub></th></tr>
 <tr><td><sub>Verilator lint of the chip (our files; opl3_fpga as it is, not linted)</sub></td><td><sub>clean</sub></td></tr>
 <tr><td><sub><code>tb_lab_19_1</code>, Verilator, all 9.5 s</sub></td><td><sub>✅ 472 530 samples, 603 register writes; every section as the baseline; 472 528 frames at the pins, 0 errors; 115 clipped in the mono sum; <code>lab19_1.wav</code></sub></td></tr>
-<tr><td><sub><code>tb_lab_19_1</code>, JanusHDL <code>--strict --xprop merge</code>, the first 1100 samples</sub></td><td><sub>✅ init exact, the first note's 24 differences as Verilator's; 1098 frames at the pins, 0 errors. JanusHDL 0.39 stops on <code>++i</code> in a <code>for</code> header (<code>leds.sv</code>, legal SystemVerilog): run with <code>RTL=</code> a copy that says <code>i++</code></sub></td></tr>
+<tr><td><sub><code>tb_lab_19_1</code>, JanusHDL <code>--strict --xprop merge</code>, the first 1100 samples</sub></td><td><sub>✅ init exact, the first note's 24 differences as Verilator's; 1098 frames at the pins, 0 errors. JanusHDL 0.39 stopped on <code>++i</code> in a <code>for</code> header (<code>leds.sv</code>); 0.40 runs it as is</sub></td></tr>
 <tr><td><sub>eduBOS5 <code>run-lint.sh</code>, <code>run-format.sh --check</code>, <code>reuse lint</code></sub></td><td><sub>0 findings (lab 19 is not in their scope yet); clean; compliant</sub></td></tr>
 <tr><td><sub>Gowin, timing</sub></td><td><sub>met: 35 MHz, Fmax 61.1 MHz. At 105 MHz: ❌ Fmax 66.7 MHz, 18 logic levels</sub></td></tr>
 <tr><td><sub>Gowin, resources</sub></td><td><sub>1931 LUT (333 of them ALU, 57 RAM16), 931 registers (14 of them latches, see below; 9 in the I/O blocks), 6 block RAMs, 1 DSP block, 1 PLL</sub></td></tr>
@@ -111,6 +111,8 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.39.0, Gowin EDA 1.9.12.04, OSS CA
 </table>
 
 **Status:** simulated; board test pending.
+
+**`.ORIG.` files still in use** ([what they are](../README.md#the-steps)): none yet: this part runs upstream's 31 files as is.
 
 ## Porting lessons: from Xilinx to Gowin and Apicula
 
@@ -123,13 +125,14 @@ opl3_fpga was written for a Zybo (Xilinx Zynq) and Vivado. Moving it to another 
 <tr><td><sub><code>afifo</code> missing (<code>host_if.sv:84</code>)</sub></td><td><sub>a third-party asynchronous FIFO, GPL-3.0, between two clocks: the host's and the chip's</sub></td><td><sub><a href="../0.common/afifo.sv"><code>afifo.sv</code></a>: one clock, same ports. Part 2 drops the FIFO</sub></td></tr>
 <tr><td><sub>Yosys stops on <code>control_operators.sv:555</code></sub></td><td><sub>an SVA <code>assert property</code> in synthesized code. Vivado skips it; Yosys's SystemVerilog reader (slang) does not</sub></td><td><sub><code>--ignore-assertions</code> (<code>3.apicula/run-apicula.sh:15</code>)</sub></td></tr>
 <tr><td><sub>Gowin: 14 latches, two used as clocks</sub></td><td><sub><code>unique case</code> without a <code>default</code> (<code>control_operators.sv:259</code>, <code>:431</code>). Vivado treats <code>unique</code> as a full case; Gowin infers a latch for the missing values (synthesis log, EX2420)</sub></td><td><sub>kept as it is: the parts to come rewrite these blocks. Our rule: every <code>unique case</code> has a <code>default</code></sub></td></tr>
-<tr><td><sub>Gowin: 18 warnings EX2478, an initial value dropped</sub></td><td><sub>upstream sets a flop's power-up value where it declares an output port: <code>out = 0</code> (<code>opl3_log_sine_lut.sv:52</code>), <code>env_p3 = SILENCE</code> (<code>envelope_generator.sv:71</code>). Verilator keeps it. Gowin drops it in SystemVerilog mode: the flop starts at 0, so the envelope starts loud, not silent (synthesis log)</sub></td><td><sub>our blocks set no initial values; a reset where the value matters. Part 4's <code>opl3_wave</code> takes the place of both tables (<code>opl3_wave.sv:151</code>); our copies of <code>channels.sv</code> and <code>control_operators.sv</code> lose theirs</sub></td></tr>
+<tr><td><sub>Gowin: 18 warnings EX2478, an initial value dropped</sub></td><td><sub>upstream sets a flop's power-up value where it declares an output port: <code>out = 0</code> (<code>opl3_log_sine_lut.sv:52</code>), <code>env_p3 = SILENCE</code> (<code>envelope_generator.sv:71</code>). Verilator keeps it. Gowin drops it in SystemVerilog mode: the flop starts at 0, so the envelope starts loud, not silent (synthesis log)</sub></td><td><sub>our blocks set no initial values; a reset where the value matters. Part 4's <code>opl3_wave</code> takes the place of both tables (<code>opl3_wave.sv:151</code>); our copies of <code>channels.ORIG.sv</code> and <code>control_operators.ORIG.sv</code> lose theirs</sub></td></tr>
 <tr><td><sub>the timing constraint matches no pin</sub></td><td><sub>Gowin's synthesis renames the rPLL <code>u_pll</code> to <code>u_pll_s1</code></sub></td><td><sub>the SDC names <code>u_pll/u_pll_s1/CLKOUTD3</code> (<code>1.gowin/constraints/timing.sdc:14</code>)</sub></td></tr>
 <tr><td><sub>Apicula ignores the generated clock</sub></td><td><sub>nextpnr's SDC takes <code>create_clock</code> only (<code>run-apicula.sh:14</code>)</sub></td><td><sub>the build script finds the PLL's output clocks itself (<code>6.build/top_build.Apicula/run-apicula.sh:92</code>, <code>pll-clocks.py</code>)</sub></td></tr>
 <tr><td><sub>the whole chip silent in simulation</sub></td><td><sub>our rPLL model tied CLKOUTD3 to 0: no lab had used it before</sub></td><td><sub>CLKOUT / 3 in <a href="../../../5.sim/0.models/gowin_prims.sv"><code>gowin_prims.sv</code></a> (commit 5a283e3)</sub></td></tr>
 <tr><td><sub>the I2S pins 54, 55, 56 refuse to be outputs</sub></td><td><sub>on the GW2AR they are SSPI pins, for loading the FPGA</sub></td><td><sub><code>-use_sspi_as_gpio 1</code> (<code>1.gowin/run-gowin.tcl:31</code>)</sub></td></tr>
-<tr><td><sub>JanusHDL 0.39 stops on <code>leds.sv:56</code></sub></td><td><sub><code>++i</code> in a <code>for</code> header: legal SystemVerilog, not yet in this simulator</sub></td><td><sub>a copy with <code>i++</code> (<code>RTL=</code>); part 2 drops <code>leds.sv</code></sub></td></tr>
+<tr><td><sub>JanusHDL 0.39 stopped on <code>leds.sv:56</code></sub></td><td><sub><code>++i</code> in a <code>for</code> header: legal SystemVerilog (<a href="https://github.com/chili-chips/eduBOS5/issues/30">#30</a>)</sub></td><td><sub>fixed in JanusHDL 0.40; part 2 drops <code>leds.sv</code> anyway</sub></td></tr>
 <tr><td><sub>the same RTL, other numbers: Gowin 6 block RAMs, Apicula 5</sub></td><td><sub>the phase accumulator, 64 × 20 bits (<code>phase_generator.sv:157</code>, its RAM at <code>mem_simple_dual_port.sv:61</code>): Gowin maps it to a block RAM, Yosys to 20 RAM16SDP4. The other block RAMs map alike. Each tool also times its own placement</sub></td><td><sub>measure both. Gowin: 6 block RAMs, 57 RAM16, 61.1 MHz; Apicula: 5, 82, 38.3 MHz (Results, above). From part 3 on, one rule: up to 64 words deep, LUT RAM, asked for in both tools' words (<code>opl3_phase.sv:147</code>); parts 3 and 4 then match</sub></td></tr>
+<tr><td><sub>Gowin: a 64-word RAM built from 704 flops, no RAM16</sub></td><td><sub>the RAM is an array of packed structs (part 5's <code>eg_slot_t</code>). Gowin infers RAM only from an array of plain vectors; Yosys maps either</sub></td><td><sub>a vector array, cast on read (<code>opl3_env.sv:185</code>): 12 RAM16, 171 flops. Lab 14's FIFO had the same flaw since lab 14 (<code>i2s_master.sv:64</code>), found by <code>check-gowin-ram.py</code></sub></td></tr>
 </table>
 
 ## What we would report upstream
@@ -139,6 +142,12 @@ opl3_fpga was written for a Zybo (Xilinx Zynq) and Vivado. Moving it to another 
 - `afifo.v` is GPL-3.0 inside an LGPL-3.0 core.
 - `$ceil(CLK_FREQ/49.7159e3)` is one too many at 35 MHz.
 - The operator sweep in `control_operators.sv` (line 434) has no reset. A sweep that starts just before a reset runs on and makes one stray sample after it: found by part 4's bench, fixed there.
+- `calc_envelope_shift.sv` (lines 66-71): `EG_INC_STEP` is a packed `[3:0][3:0]`, listed from index 3 down, so `EG_INC_STEP[rate_lo][eg_timer_lo]` reads Nuked's `eg_incstep` with both indices reversed. Fast rates (rate 48 up) step at the wrong samples. Fix: `{4'b0111, 4'b0101, 4'b0001, 4'b0000}`. Found by part 5's bench.
+- `tremolo.sv` (lines 62-73) steps a sample early (it counts at operator 0, Nuked at the sample's end) and takes a new DAM at once, where Nuked waits for the sample's end. With the table above, 350 428 of 1 440 000 envelope outputs are wrong in part 5's bench; the tremolo alone, 14 621. Carlos's fork has both.
+
+## Listen
+
+Three WAVs of the whole test tune, stereo, 49 716 Hz: [the RTL](https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_1-rtl.wav), [Nuked-OPL3](https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_1-nuked.wav), and [the difference × 256](https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_1-diff.wav), silent where the two are bit-exact. Listen for the OPL2 section at 4.6 s: 6 dB louder than Nuked. The difference is loud almost everywhere: the drums, the mix, the envelope. On the board: `openFPGALoader -b tangnano20k 1.gowin/impl/pnr/lab_19_1.fs`.
 
 ## Try it yourself
 
@@ -151,7 +160,7 @@ Simulation (WSL or Linux; [Verilator](https://verilator.org) 5, `g++`, Python 3)
 
 ```sh
 bash 2.sim/run-sim.sh                 # lint, then all 9.5 s in Verilator (6 min); output in 2.sim/output
-SIMS=janushdl RTL=leds.sv bash 2.sim/run-sim.sh  # JanusHDL, the first 1100 samples (leds.sv: i++, above)
+SIMS=janushdl bash 2.sim/run-sim.sh   # JanusHDL, the first 1100 samples
 TRACE=1 bash 2.sim/run-sim.sh         # also lab19_1.csv: every sample of both
 BASELINE= bash 2.sim/run-sim.sh       # a new baseline, in output/lab19_1.baseline
 aplay 2.sim/output/lab19_1.wav        # listen

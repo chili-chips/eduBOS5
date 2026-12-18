@@ -25,9 +25,10 @@ module lab_16
   import synth_pkg::*;
   import lab_16_pkg::*;
 #(
-    parameter int UNIT_SAMPLES = UNIT,    // a unit of the tune: 163 ms
-    parameter int FIFO_AW      = 5,       // a FIFO of 32 samples, 1.3 ms
-    parameter int TICK_CLKS    = 540_000  // button samples: every 5 ms
+    parameter int UNIT_SAMPLES = UNIT,     // a unit of the tune: 163 ms
+    parameter int FIFO_AW      = 5,        // a FIFO of 32 samples, 1.3 ms
+    parameter int TICK_CLKS    = 540_000,  // button samples: every 5 ms
+    parameter bit ENV_PIPE     = 1'b0      // the bonus: lab_16_bonus sets it
 ) (
     input  logic       clk_27,    // 27 MHz oscillator
     input  logic       btn_s1,    // S1, S2: 1 while pressed
@@ -157,7 +158,8 @@ module lab_16
   // lab 16 plays no sine: the table, without CORDIC
   synth_voices #(
       .CORDIC      (CORDIC_NONE),
-      .SUBTRACTIVE (1'b1)
+      .SUBTRACTIVE (1'b1),
+      .ENV_PIPE    (ENV_PIPE)
   ) u_synth (
       .clk      (clk),
       .srst_n   (srst_n),

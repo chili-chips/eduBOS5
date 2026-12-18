@@ -42,21 +42,20 @@ module opl3_phase
     output phase_t phase_p2      //o the phase for this sample
 );
 
-  localparam int F_W    = FNUM_W + 1;      // f: F-number plus vibrato, up to 1030
-  localparam int SH_W   = F_W + 7;         // f << block: block is at most 7
-  localparam int BASE_W = SH_W - 1;        // >> 1
-  localparam int PROD_W = ACC_W + 1;       // base x MULT_X2, before the >> 1
-  localparam int VIB_W  = 13;              // samples: 8 vibrato steps of 1024
+  localparam int F_W    = FNUM_W + 1;  // f: F-number plus vibrato, up to 1030
+  localparam int SH_W   = F_W + 7;     // f << block: block is at most 7
+  localparam int BASE_W = SH_W - 1;    // >> 1
+  localparam int PROD_W = ACC_W + 1;   // base x MULT_X2, before the >> 1
+  localparam int VIB_W  = 13;          // samples: 8 vibrato steps of 1024
 
   // MULT, times 2: 1/2, 1, 2, 3 .. 10, 10, 12, 12, 15, 15
   function automatic logic [4:0] mult_x2(input logic [3:0] mult);
     unique case (mult)
-      4'h0:    return 5'd1;
-      4'hb:    return 5'd20;
-      4'hd:    return 5'd24;
-      4'he,
-      4'hf:    return 5'd30;
-      default: return {mult, 1'b0};  // 1..a, c: 2 x MULT
+      4'h0:       return 5'd1;
+      4'hb:       return 5'd20;
+      4'hd:       return 5'd24;
+      4'he, 4'hf: return 5'd30;
+      default:    return {mult, 1'b0};  // 1..a, c: 2 x MULT
     endcase
   endfunction
 
@@ -107,16 +106,16 @@ module opl3_phase
   // p1: the octave, then the step. p2: the phase, the accumulator back
   //--------------------------------------
   typedef struct packed {
-    logic   en;
-    op_id_t op;
+    logic   en;  // [6]
+    op_id_t op;  // [5:0]
   } stage_t;
 
-  stage_t     [2:1] st;        // the operator at p1, p2
-  logic [   F_W-1:0] f_p1;
-  logic [       2:0] block_p1;
-  logic [       4:0] mult_p1;
-  logic [BASE_W-1:0] base_p1;  // (f << block) >> 1
-  phase_acc_t        step_p2;
+  stage_t     [       2:1] st;  // the operator at p1, p2
+  logic       [   F_W-1:0] f_p1;
+  logic       [       2:0] block_p1;
+  logic       [       4:0] mult_p1;
+  logic       [BASE_W-1:0] base_p1;  // (f << block) >> 1
+  phase_acc_t              step_p2;
 
   always_ff @(negedge srst_n or posedge clk) begin : _stages
     if (srst_n == 1'b0) begin
@@ -141,11 +140,11 @@ module opl3_phase
   // The accumulators: a RAM of 64 words, one per {bank, op}. Read at p1,
   // written at p2; read without a clock
   //--------------------------------------
-  // small (under 4096 bits and 256 words): LUT RAM in both tools. Gowin
+  // up to 64 words deep: LUT RAM in both tools. Gowin
   // alone would take a block RAM
   (* ram_style = "distributed" *)
-  phase_acc_t acc_ram [2 ** $bits(op_id_t)] /* synthesis syn_ramstyle = "distributed_ram" */;
-  phase_acc_t acc_rd;   // the word read, at p1
+  phase_acc_t acc_ram[2 ** $bits(op_id_t)]  /* synthesis syn_ramstyle = "distributed_ram" */;
+  phase_acc_t acc_rd;  // the word read, at p1
   phase_acc_t acc_p2;
   phase_acc_t acc_new;
 
@@ -153,15 +152,20 @@ module opl3_phase
   assign acc_new  = ((pg_reset_p2 == 1'b1) ? '0 : acc_p2) + step_p2;
   assign phase_p2 = acc_p2[ACC_W-1-:PHASE_W];
 
-  // starts at 0, as Nuked-OPL3 after its reset
-  initial begin
-    for (int i = 0; i < 2 ** $bits(op_id_t); i++) begin
-      acc_ram[i] = '0;
-    end
-  end
+  // the first sample reads 0: each phase starts at 0, as Nuked-OPL3 after
+  // its reset. It writes every word, so the RAM needs no initial value
+  logic fresh;
 
-  // a plain always: the RAM rule, the initial block writes acc_ram too
-  always @(posedge clk) begin : _acc_write
+  always_ff @(negedge srst_n or posedge clk) begin : _fresh
+    if (srst_n == 1'b0) begin
+      fresh <= 1'b1;
+    end
+    else if ((st[1].en == 1'b1) && (st[1].op == OP_LAST)) begin
+      fresh <= 1'b0;
+    end
+  end : _fresh
+
+  always_ff @(posedge clk) begin : _acc_write
     if (st[2].en == 1'b1) begin
       acc_ram[st[2].op] <= acc_new;
     end
@@ -170,7 +174,7 @@ module opl3_phase
   assign acc_rd = acc_ram[st[1].op];
 
   always_ff @(posedge clk) begin : _acc_read
-    acc_p2 <= acc_rd;
+    acc_p2 <= (fresh == 1'b1) ? '0 : acc_rd;
   end : _acc_read
 
 endmodule : opl3_phase

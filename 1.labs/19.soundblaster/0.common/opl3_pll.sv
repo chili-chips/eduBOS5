@@ -32,11 +32,11 @@ module opl3_pll (
       .DEVICE           ("GW2AR-18C"),
       .FCLKIN           ("27"),
       .DYN_IDIV_SEL     ("false"),
-      .IDIV_SEL         (8),           // / 9: 3 MHz to the phase detector
+      .IDIV_SEL         (8),            // / 9: 3 MHz to the phase detector
       .DYN_FBDIV_SEL    ("false"),
-      .FBDIV_SEL        (34),          // x 35: CLKOUT 105 MHz
+      .FBDIV_SEL        (34),           // x 35: CLKOUT 105 MHz
       .DYN_ODIV_SEL     ("false"),
-      .ODIV_SEL         (8),           // VCO 840 MHz / 8
+      .ODIV_SEL         (8),            // VCO 840 MHz / 8
       .PSDA_SEL         ("0000"),
       .DYN_DA_EN        ("true"),
       .DUTYDA_SEL       ("1000"),
@@ -50,7 +50,7 @@ module opl3_pll (
       .CLKOUTD_BYPASS   ("false"),
       .DYN_SDIV_SEL     (2),
       .CLKOUTD_SRC      ("CLKOUT"),
-      .CLKOUTD3_SRC     ("CLKOUT")         // CLKOUTD3: CLKOUT / 3
+      .CLKOUTD3_SRC     ("CLKOUT")      // CLKOUTD3: CLKOUT / 3
   ) u_pll (
       .CLKOUT   (  /*LINT:OK*/),  // 105 MHz: too fast for opl3_fpga
       .LOCK     (pll_lock),

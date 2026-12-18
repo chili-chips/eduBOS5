@@ -23,6 +23,8 @@
 #                  tune's first 2 notes and steps the LFSR 100 000 times,
 #                  Verilator runs it all (two loops of the script, about
 #                  two minutes)
+#       ENV_PIPE   1: tb_lab_16 on the bonus chip, the envelope pipelined
+#                  (synth_voices ENV_PIPE; README, the bonus)
 #       JHDL       default jhdl (0.38 or later)
 #       VERILATOR  default verilator (also the lint)
 # Output in 2.sim/output; exit 0 only when all pass.
@@ -38,6 +40,7 @@ VERILATOR=${VERILATOR:-verilator}
 SEED=${SEED:-1}
 WAVES=${WAVES:-0}
 TRACE=${TRACE:-0}
+ENV_PIPE=${ENV_PIPE:-0}
 has() { case " $SIMS " in *" $1 "*) ;; *) return 1 ;; esac; }
 has janushdl || has verilator || { echo "SIMS: janushdl, verilator or both"; exit 1; }
 . "$REPO/5.sim/jhdl-flags.sh"
@@ -127,9 +130,9 @@ for s in janushdl verilator; do
   fi
   run $s tb_noise tb_noise -GTRACE="$t" -GFULL=$full -- "$SYN/synth_pkg.sv" "$SIM/tb_noise.sv"
   run $s tb_filter tb_filter -GTRACE="$t" -- "${FILT[@]}" "$SIM/tb_filter.sv"
-  run $s tb_lab_16 tb_lab_16 -GNOTES=$notes -GTRACE="$t" -GWAVES="$w" -- "$MODELS" "${SPEAKER[@]}" \
-    $([ "$s" = verilator ] && echo "$M/i2s_wav.cpp") "${RTL[@]}" "$I2S/2.sim/i2s_check.sv" \
-    "$SIM/tb_lab_16.sv"
+  run $s tb_lab_16 tb_lab_16 -GNOTES=$notes -GTRACE="$t" -GWAVES="$w" -GENV_PIPE="$ENV_PIPE" \
+    -- "$MODELS" "${SPEAKER[@]}" $([ "$s" = verilator ] && echo "$M/i2s_wav.cpp") "${RTL[@]}" \
+    "$I2S/2.sim/i2s_check.sv" "$SIM/tb_lab_16.sv"
   # the notes' pitch, from the speaker's file: within 30 cents, as the
   # cutoff sweeping across a note bends the pitch heard (its phase moves:
   # up to 23 cents); a wrong note is 100 cents off. The voices' own pitch

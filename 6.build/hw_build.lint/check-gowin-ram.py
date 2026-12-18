@@ -274,6 +274,10 @@ def check_build(gprj, work):
     if not cfg.exists():  # named after the project, not the output
         cfg = newest((base / "impl").glob("*_process_config.json")) or cfg
     inc = json.loads(cfg.read_text()).get("IncludePath", []) if cfg.exists() else []
+    if not inc:  # gw_sh in batch mode may not write it: the build script's option
+        for tcl in base.glob("*.tcl"):
+            inc += re.findall(r"-include_path\s+(?:\[file normalize\s+)?([^\]\s]+)",
+                              tcl.read_text(errors="replace"))
     inc = [win2wsl(i, base) for i in inc]
     files = [win2wsl(m, base) for m in re.findall(
         r'<File path="([^"]+)" type="file\.verilog" enable="1"', gprj.read_text())]

@@ -1,4 +1,4 @@
-[< Prev: Soundblaster lab 4: the log-sine and exponent tables](../19.soundblaster/LAB_4---LogSineExp/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: 21. TetriSaraj, the full game >](../21.TetriSaraj-Full/README.md)<!-- nav -->
+[< Prev: Soundblaster lab 5: the envelope](../19.soundblaster/LAB_5---Envelope/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: 21. TetriSaraj, the full game >](../21.TetriSaraj-Full/README.md)<!-- nav -->
 
 # Videosprites (planned)
 

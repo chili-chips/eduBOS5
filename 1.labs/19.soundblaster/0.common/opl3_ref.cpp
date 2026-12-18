@@ -105,11 +105,12 @@ void ref_sample(int l, int r) {
 
 int ref_close(int complete) {
   int n = (int)all.size();
-  // the RTL's sample k against Nuked's k + lag
+  // the RTL's sample k against Nuked's k + lag. Nuked's may be out of the
+  // run: at the end (lag 1, the run cut before Nuked made it) or at the
+  // start (lag -1). Such a sample has nothing to check against
+  auto has = [&](int k, int ch) -> bool { return k + lag[ch] >= 0 && k + lag[ch] < n; };
   auto ref = [&](int k, int ch, bool four) -> int {
-    int j = k + lag[ch];
-    if (j < 0 || j >= n) return 0;
-    const int16_t* v = all[j].n;
+    const int16_t* v = all[k + lag[ch]].n;
     return four ? clip(v[ch] + v[ch + 2]) : v[ch];
   };
 
@@ -141,6 +142,7 @@ int ref_close(int complete) {
     w.samples++;
     bool bad = false, bad4 = false;
     for (int ch = 0; ch < 2; ch++) {
+      if (!has(k, ch)) continue;
       int rtl = ch ? all[k].r : all[k].l;
       int a   = ref(k, ch, false);
       if (rtl != a) {
@@ -241,5 +243,42 @@ int ref_close(int complete) {
 int ref_wave(int ws, int phase, int env) {
   return envelope_sin[ws & 7](uint16_t(phase), uint16_t(env));
 }
+
+// The envelope alone (lab 19, part 5): a second chip. The bench writes its
+// registers, reads them back per slot, then makes a sample. Each slot's
+// eg_out and pg_reset are then what that sample used
+static opl3_chip echip;
+
+void ref_env_open() { OPL3_Reset(&echip, 49716); }
+
+void ref_env_write(int reg, int data) {
+  OPL3_WriteReg(&echip, (uint16_t)reg, (uint8_t)data);
+}
+
+void ref_env_sample() {
+  int16_t buf[4];
+  OPL3_Generate4Ch(&echip, buf);
+}
+
+// A slot's envelope registers, packed as env_regs_t: am, egt, ksr, ksl, tl,
+// ar, dr, sl, rr
+int ref_env_regs(int slot) {
+  const opl3_slot& s = echip.slot[slot];
+  int am = s.trem == &echip.tremolo;
+  return am << 26 | s.reg_type << 25 | s.reg_ksr << 24 | s.reg_ksl << 22 | s.reg_tl << 16 |
+         s.reg_ar << 12 | s.reg_dr << 8 | (s.reg_sl & 0x0f) << 4 | s.reg_rr;
+}
+
+// Its channel's note, as note_t: F-number, block
+int ref_env_note(int slot) {
+  const opl3_channel* c = echip.slot[slot].channel;
+  return c->f_num << 3 | c->block;
+}
+
+int ref_env_key(int slot) { return echip.slot[slot].key != 0; }
+int ref_env_nts() { return echip.nts; }
+int ref_env_dam() { return echip.tremoloshift == 2; }
+int ref_env_out(int slot) { return echip.slot[slot].eg_out; }
+int ref_env_reset(int slot) { return echip.slot[slot].pg_reset; }
 
 }  // extern "C"

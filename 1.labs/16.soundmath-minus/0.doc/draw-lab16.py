@@ -6,9 +6,11 @@
 # The drawings of lab 16, as draw.io files (lab16-*.drawio). Four come from
 # the benches' traces (TRACE=1 bash 2.sim/run-sim.sh): the response
 # (response.csv), the noise (noise.csv), the voices and the cutoff
-# (voices.csv, notes.csv).
+# (voices.csv, notes.csv). The bonus's, lab16-timing, from the numbers of
+# Gowin's timing reports (below, TIMING_*): it needs no trace.
 #
 #   python3 0.doc/draw-lab16.py [trace_dir] [out_dir]
+#   python3 0.doc/draw-lab16.py --timing [out_dir]    # lab16-timing only
 #
 # trace_dir: default 2.sim/output; out_dir: default 0.doc. Then export
 # each to PNG with draw.io (draw.io -x -f png -s 1.5 -o x.png x.drawio).
@@ -22,7 +24,9 @@ import sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TRACE = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "2.sim", "output")
+ONLY_TIMING = len(sys.argv) > 1 and sys.argv[1] == "--timing"
+TRACE = (sys.argv[1] if len(sys.argv) > 1 and not ONLY_TIMING
+         else os.path.join(HERE, "..", "2.sim", "output"))
 OUT = sys.argv[2] if len(sys.argv) > 2 else HERE
 
 
@@ -513,9 +517,118 @@ def draw_wah():
     d.save(OUT)
 
 
+#--------------------------------------------------------------------------
+# 6. The bonus: the critical path, before and after the pipeline register.
+# Gowin EDA 1.9.12.04, the timing reports (impl/pnr/*_tr_content.html),
+# Path1 and the env path: each step's delay in ns, in order. "L": logic (a
+# LUT, the carry chain, the flop's clock to Q), "R": routing
+#--------------------------------------------------------------------------
+TIMING_PERIOD = 9.259  # 108 MHz
+TIMING_BEFORE = [  # lab_16: e.dec -> vs[0].level, slack 0.027
+    ("L", 0.232, "clock to Q"), ("R", 1.011, ""), ("L", 1.218, "compare: 22-bit carry chain"),
+    ("R", 0.883, ""), ("L", 0.517, "stage"), ("R", 0.904, ""), ("L", 0.517, "level"),
+    ("R", 0.889, "fanout 22"), ("L", 0.570, ""), ("R", 0.172, ""), ("L", 0.517, "voice v"),
+    ("R", 1.767, "to vs[0]")]
+TIMING_AFTER = [  # lab_16_bonus: e.dec -> picked_r.level, slack 1.723
+    ("L", 0.232, "clock to Q"), ("R", 0.673, ""), ("L", 1.218, "compare: 22-bit carry chain"),
+    ("R", 0.640, ""), ("L", 0.371, "stage"), ("R", 0.908, ""), ("L", 0.555, "level"),
+    ("R", 0.422, ""), ("L", 0.453, ""), ("R", 0.909, ""), ("L", 0.549, ""), ("R", 0.001, ""),
+    ("L", 0.570, "")]
+TIMING_NEXT = [  # lab_16_bonus, Path1: step -> vs[3].left (its enable), slack 1.632
+    ("L", 0.232, "clock to Q"), ("R", 0.709, ""), ("L", 0.517, "step"), ("R", 1.218, ""),
+    ("L", 0.462, "voice 3"), ("R", 4.454, "the enable: fanout 106")]
+
+
+def draw_timing():
+    d = Drawing("lab16-timing", 1700, 900)
+    d.banner("Bonus: timing closure, one pipeline register",
+             "lab 16's critical path, from Gowin's timing report: before and after")
+    x0, ns = 200, 130.0  # the time axis: 130 px a ns
+    x_end = x0 + TIMING_PERIOD * ns
+
+    def bar(y, steps, title, slack):
+        d.text(20, y, 175, 44, title, 14, "right")
+        t, k = 0.0, 0
+        for kind, dt, what in steps:
+            c = YEL if kind == "L" else BLU
+            d.box(x0 + t * ns, y, dt * ns, 44, "", cell_style(c, 12))
+            if what:  # the labels on two rows, so that short steps keep theirs
+                d.text(x0 + t * ns, y + 46 + 18 * (k % 2), 190, 20, what, 12, "left", "#555555")
+                k += 1
+            t += dt
+        d.text(x0 + max(t, TIMING_PERIOD) * ns + 10, y + 2, 260, 40,
+               f"<b>{t:.2f} ns</b>, slack <b>{slack:.2f}</b>", 15)
+        return t
+
+    def period(y0, y1):
+        d.line([(x_end, y0), (x_end, y1)], wire_style("#B85450", 3, dashed=True))
+        d.text(x_end - 260, y0 - 26, 255, 24, "the clock: 9.26 ns (108 MHz)", 13, "right",
+               "#B85450")
+
+    def flop(x, y, name, c=GRN):
+        d.box(x, y, 120, 60, f"<b>flop</b><br>{name}", box_style(c, 13))
+
+    def logic(x, y, w, text):
+        d.box(x, y, w, 60, text, box_style(YEL, 13))
+
+    def arrow(xa, xb, y):
+        d.line([(xa, y), (xb, y)], wire_style(arrow=True))
+
+    # before: one long path
+    d.text(20, 105, 1660, 30, "<b>lab_16</b>: env_pick and the write-back in one clock. "
+           "Fmax <b>108.3 MHz</b>: 0.3 MHz to spare", 17)
+    y = 145
+    flop(20, y, "e<br>(env_prep)")
+    logic(185, y, 250, "<b>compare</b><br>dec &gt; sus: a carry chain")
+    logic(480, y, 250, "<b>env_pick</b><br>the stage, the level")
+    logic(775, y, 250, "<b>write-back</b><br>to voice v of 4")
+    flop(1070, y, "vs[v]<br>(the voice)")
+    for xa, xb in ((140, 185), (435, 480), (730, 775), (1025, 1070)):
+        arrow(xa, xb, y + 30)
+    period(250, 320)
+    bar(255, TIMING_BEFORE, "data path", 0.027)
+    d.text(1260, 145, 420, 60, "<b>61% routing</b>: 5.63 ns of wires,<br>3.34 ns of logic, "
+           "9 levels", 14, color="#6C8EBF")
+
+    # after: cut in two
+    d.text(20, 360, 1660, 30, "<b>lab_16_bonus</b>: a pipeline register, picked_r, after "
+           "env_pick; the write-back a clock later (S_KEEP). Fmax <b>131.1 MHz</b>", 17)
+    y = 400
+    flop(20, y, "e<br>(env_prep)")
+    logic(185, y, 250, "<b>compare</b><br>dec &gt; sus: a carry chain")
+    logic(480, y, 250, "<b>env_pick</b><br>the stage, the level")
+    flop(775, y, "<b>picked_r</b><br>new", ORA)
+    logic(940, y, 200, "<b>write-back</b><br>to voice v of 4")
+    flop(1185, y, "vs[v]<br>(the voice)")
+    for xa, xb in ((140, 185), (435, 480), (730, 775), (895, 940), (1140, 1185)):
+        arrow(xa, xb, y + 30)
+    d.text(1320, 400, 360, 60, "clock 1: S_PICK<br>clock 2: S_KEEP", 14, color="#D79B00")
+    period(505, 680)
+    bar(510, TIMING_AFTER, "e to picked_r", 1.723)
+    bar(600, TIMING_NEXT, "the new worst:<br>step to vs[3]", 1.632)
+
+    # the key
+    d.box(200, 705, 30, 22, "", cell_style(YEL, 12))
+    d.text(236, 703, 300, 26, "logic: LUTs, the carry chain, a flop", 14)
+    d.box(560, 705, 30, 22, "", cell_style(BLU, 12))
+    d.text(596, 703, 400, 26, "routing: the wires between them", 14)
+
+    d.box(20, 760, 1660, 120,
+          "<b>Slack</b> = the clock period minus the path's delay. Above 0: timing met. The "
+          "pipeline register splits the long path in two, each a clock long. The envelope's "
+          "path shrinks from 9.20 ns to 7.50 ns, and the slack grows from 0.03 to 1.72 ns. "
+          "Now another path is the worst: the step register enables all 106 bits of voice "
+          "3's state, a wire of 4.45 ns. Fmax 108.3 to 131.1 MHz. The cost: 73 flops, and one "
+          "clock more a voice: 4 of the 4480 clocks of a sample. The sound does not change.",
+          box_style(YEL, 16))
+    d.save(OUT)
+
+
 if __name__ == "__main__":
-    draw_blocks()
-    draw_svf()
-    draw_response()
-    draw_steer()
-    draw_wah()
+    draw_timing()
+    if not ONLY_TIMING:
+        draw_blocks()
+        draw_svf()
+        draw_response()
+        draw_steer()
+        draw_wah()

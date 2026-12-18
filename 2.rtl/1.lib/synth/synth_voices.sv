@@ -37,6 +37,7 @@
 //     S_PREP  the phase to the waveforms, the phase one step on; the
 //             envelope's first step (env_prep)
 //     S_PICK  the envelope's second step (env_pick); the voice's state back
+//     S_KEEP  (ENV_PIPE) the voice's state back, a clock after S_PICK
 //     S_SINE  (ROTATE) the CORDIC starts: the vector (envelope, 0) turned
 //             to the phase
 //     S_WAIT  the sines are made (CORDIC, the table): until the rolled,
@@ -69,7 +70,10 @@ module synth_voices
     // lab 15's synth
     parameter bit      SUBTRACTIVE = 1'b0,
     // lab 15: cordic_rotate in place of the CORDIC above, for AM and the pan
-    parameter bit      ROTATE      = 1'b0
+    parameter bit      ROTATE      = 1'b0,
+    // lab 16's bonus, timing closure: a pipeline register after env_pick.
+    // One more clock a voice, a shorter path
+    parameter bit      ENV_PIPE    = 1'b0
 ) (
     input  logic                     clk,
     input  logic                     srst_n,
@@ -109,7 +113,8 @@ module synth_voices
     S_OUT   = 4'd9,
     S_SINE  = 4'd10,
     S_PAN   = 4'd11,
-    S_PANW  = 4'd12
+    S_PANW  = 4'd12,
+    S_KEEP  = 4'd13
   } step_t;
 
   //--------------------------------------
@@ -150,6 +155,7 @@ module synth_voices
   logic                      wrapped;  // phase + step passed a turn
   env_next_t                 e;  // the envelope, half way
   voice_state_t              picked;  // the state a sample on
+  voice_state_t              picked_r;  // ENV_PIPE: picked, a clock later
 
   // lab 16: the voice before (voice 0: the last), as the sample began
   logic         [    VW-1:0] src;
@@ -306,7 +312,12 @@ module synth_voices
         lvl                   <= c.level;
       end
       S_PICK: begin
-        env <= picked.level[ENV_W-1-:16];
+        if (ENV_PIPE == 1'b1) begin
+          picked_r <= picked;  // the pipeline register
+        end
+        else begin
+          env <= picked.level[ENV_W-1-:16];
+        end
       end
       S_WAIT: begin
         unique case (w_kind)
@@ -329,6 +340,12 @@ module synth_voices
       default: begin
       end
     endcase
+
+    // ENV_PIPE, S_KEEP: env from the pipeline register. Outside the case:
+    // without ENV_PIPE, the case is the same as ever
+    if ((ENV_PIPE == 1'b1) && (step == S_KEEP)) begin
+      env <= picked_r.level[ENV_W-1-:16];
+    end
   end : _data
 
   //--------------------------------------
@@ -391,16 +408,21 @@ module synth_voices
           step       <= S_PICK;
         end
         S_PICK: begin
-          vs[v]       <= picked;
-          vs[v].phase <= phase_next;
-          if (SUBTRACTIVE == 1'b1) begin
-            vs[v].wrap <= wrapped;
-            if (noise_step == 1'b1) begin
-              vs[v].noise <= lfsr_next(cur.noise);
-            end
+          if (ENV_PIPE == 1'b1) begin
+            step <= S_KEEP;  // picked waits a clock in picked_r
           end
-          wait_cnt <= 5'(CORDIC_LAT - 1);
-          step     <= ROTATE ? S_SINE : S_WAIT;
+          else begin
+            vs[v]       <= picked;
+            vs[v].phase <= phase_next;
+            if (SUBTRACTIVE == 1'b1) begin
+              vs[v].wrap <= wrapped;
+              if (noise_step == 1'b1) begin
+                vs[v].noise <= lfsr_next(cur.noise);
+              end
+            end
+            wait_cnt <= 5'(CORDIC_LAT - 1);
+            step     <= ROTATE ? S_SINE : S_WAIT;
+          end
         end
         S_SINE: begin  // ROTATE: the CORDIC starts (env is in)
           step <= S_WAIT;
@@ -455,6 +477,22 @@ module synth_voices
           step <= S_IDLE;
         end
       endcase
+
+      // ENV_PIPE, S_KEEP: S_PICK's write-back, a clock later, from the
+      // pipeline register. Outside the case, after its default: without
+      // ENV_PIPE, the case is the same as ever
+      if ((ENV_PIPE == 1'b1) && (step == S_KEEP)) begin
+        vs[v]       <= picked_r;
+        vs[v].phase <= phase_next;
+        if (SUBTRACTIVE == 1'b1) begin
+          vs[v].wrap <= wrapped;
+          if (noise_step == 1'b1) begin
+            vs[v].noise <= lfsr_next(cur.noise);
+          end
+        end
+        wait_cnt <= 5'(CORDIC_LAT - 1);
+        step     <= ROTATE ? S_SINE : S_WAIT;
+      end
 
       // the controller's orders: after the clear above, so a new one wins
       if (play == 1'b1) begin

@@ -132,7 +132,7 @@ JanusHDL plays only the tune's first 2 notes (`NOTES=2`) and steps the LFSR 100 
 Board (Gowin EDA 1.9.12, on a Windows path), or open tools only (Apicula):
 
 ```sh
-cd 1.gowin
+cd 1.gowin && gw_sh run-gowin-bonus.tcl && cd ..   # -> 1.gowin/impl/pnr/lab_16_bonus.fs, and its timing report
 gw_sh run-gowin.tcl                                 # -> impl/pnr/lab_16.fs; fails if timing is missed
 openFPGALoader -b tangnano20k impl/pnr/lab_16.fs    # or the Gowin Programmer
 
@@ -152,8 +152,8 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.38.0, Gowin EDA 1.9.12.04, OSS CA
 | `tb_lab_16`, JanusHDL, the first 2 notes (6 min) | ✅ 1800 samples against the scoreboard; 1768 frames at the pins, 0 errors; the first note +23.16 cents |
 | eduSOC bench (Verilator): `sid`, `synth_clocks`, `beeps` | ✅ `sid`: the first note 329.21 Hz, `wav_notes.py` 7 notes within 1.97 cents; the clocks in the table above; `beeps` as in lab 15 (5 notes within 0.17 cents) |
 | eduBOS5 `run-lint.sh`, all phases; `run-format.sh`; LintCrux; `reuse lint` | 0 findings; clean; clean; compliant |
-| Gowin, timing | met: 108 MHz, Fmax 115.3 MHz |
-| Gowin, resources | 2463 LUT (487 of them ALU), 2186 registers (11 in the I/O blocks), 1 block RAM (the sine table), 4 multipliers 18×18 and 1 36×18 (3 DSP blocks), 1 PLL |
+| Gowin, timing | met: 108 MHz, Fmax 108.3 MHz (115.3 with the I2S FIFO in registers) |
+| Gowin, resources | 2210 LUT (487 of them ALU), 16 RAM16 (the I2S FIFO), 1676 registers (11 in the I/O blocks), 1 block RAM (the sine table), 4 multipliers 18×18 and 1 36×18 (3 DSP blocks), 1 PLL |
 | Apicula, timing; resources | ❌ missed: Fmax 88.7, 92.4, 92.7 MHz (seeds 1 to 3); 3076 LUT4, 922 ALU, 1874 DFF, 1 block RAM, 5 multipliers 18×18, 2 9×9. Each critical path starts at the reset: nextpnr times its assertion through a flop's CLEAR to Q, about 3.8 ns, then a short data path: [nextpnr#1864](https://github.com/YosysHQ/nextpnr/issues/1864) ([#24](https://github.com/chili-chips/eduBOS5/issues/24)) |
 | eduSOC with the synth and the filter, Gowin (HDMI) | met: 108 MHz, Fmax 113.7 MHz; 8972 LUT (1239 ALU), 5064 registers, 24 block RAMs, 4 DSP blocks. The filter adds about 1090 LUT, 620 registers and a DSP block |
 
@@ -175,6 +175,7 @@ Planted bugs, one at a time, each must fail:
 ## Try it yourself
 
 Play `2.sim/output/lab16.wav`, then try each step's questions: [1](LAB_1---Filter/README.md#try-it-yourself), [2](LAB_2---NoiseRingSync/README.md#try-it-yourself), [3](LAB_3---WahAndMix/README.md#try-it-yourself).
+Then, if you like, the [bonus: timing closure](#bonus-timing-closure-optional).
 
 ## Go further
 
@@ -185,6 +186,99 @@ Play `2.sim/output/lab16.wav`, then try each step's questions: [1](LAB_1---Filte
 - [Subtractive synthesis](https://en.wikipedia.org/wiki/Subtractive_synthesis): from the Moog to today.
 
 The next lab takes the opposite road: [additive synthesis](../17.soundmath-plus), where a sound is built up from sines instead of carved out of a buzz.
+
+## Bonus: timing closure (optional)
+
+*Outside the lab's main story: a side trip for the curious. The lab works without it.*
+
+Lab 14 met its 108 MHz with room to spare. Lab 16 reuses its I2S master, adds the synth, and meets 108 MHz by a hair. Where did the margin go, and how do you win it back?
+
+### Slack, Fmax, margin
+
+- **A path** runs from one flop to the next: through LUTs (logic) and the wires between them (routing). It must arrive within one clock: 9.26 ns at 108 MHz.
+- **Slack** = the clock period minus the path's delay. Above 0: met. Below 0: the chip may compute wrong values.
+- **Fmax** = 1 / the worst path's delay: the fastest clock the design could take.
+- **Margin** = Fmax over the clock we run. A small margin is fragile: any change moves the placement, and Fmax with it.
+
+### Lab 14 alone, then inside lab 16
+
+Gowin EDA 1.9.12.04, the same 108 MHz clock:
+
+<table>
+<tr><th></th><th>Lab 14</th><th>Lab 16</th></tr>
+<tr><td>logic (LUT, ALU, RAM16)</td><td>268 of 20 736: 2%</td><td>2306: 12%</td></tr>
+<tr><td>registers</td><td>140 of 15 750: under 1%</td><td>1676: 11%</td></tr>
+<tr><td>Fmax</td><td>167.1 MHz</td><td>108.3 MHz</td></tr>
+<tr><td>margin over 108 MHz</td><td><b>59.1 MHz</b> (55%)</td><td><b>0.3 MHz</b> (0.3%)</td></tr>
+<tr><td>the worst path</td><td>i2s_master: slot to level, the FIFO's count, 5.95 ns</td><td>synth_voices: the envelope, e to vs[0].level, 9.20 ns</td></tr>
+<tr><td>its logic levels; logic and routing</td><td>9; 3.82 ns logic, 1.90 ns routing (32%)</td><td>9; 3.34 ns logic, 5.63 ns routing (<b>61%</b>)</td></tr>
+<tr><td>i2s_master's worst path</td><td>5.95 ns, slack 3.28</td><td>5.86 ns, slack 3.40</td></tr>
+</table>
+
+Two lessons:
+- **The worst path is not the one you expect.** Lab 14's I2S master keeps its slack inside lab 16. The new critical path is lab 15's envelope, which lab 14 never had.
+- **A fuller chip has longer wires.** Nine times the logic is spread over more of the die. The envelope's path spends 61% of its time in wires; lab 14's spent 32%. One of its nets drives 22 inputs, and the last wire, to voice 0's register, is 1.77 ns alone.
+
+### Read Gowin's timing report
+
+Open `1.gowin/impl/pnr/lab_16_tr_content.html` (or the IDE: Timing Analysis Report):
+
+1. **Max Frequency Summary:** Fmax and the logic levels of the worst path.
+2. **Setup Paths Table:** the 25 worst paths, Path 1 first: its slack, From, To.
+3. **Path1, Data Arrival Path:** one row a step. `tC2Q`: the flop's clock to Q. `tINS`: a cell (a LUT, an ALU of the carry chain). `tNET`: a wire. `FANOUT`: the inputs a net drives.
+4. **Path Statistics:** the cell and route shares. Mostly route: think placement, fanout, distance. Mostly cell: think fewer logic levels.
+
+Names come from the RTL: `u_synth/e.dec_1_s0` is bit 1 of `e.dec` in `synth_voices`; `n1786_s45` to `_s64` are the ALUs of one carry chain: `e.dec > e.sus`, in `env_pick` ([`synth_pkg`](../../2.rtl/1.lib/synth/synth_pkg.sv)).
+
+### The pipeline stage
+
+A **pipeline register** cuts a long path in two. Each half gets its own clock. The cost: one clock of latency, and the flops.
+
+Here the voice FSM already spends a clock a step, so the cut is cheap. With `ENV_PIPE`, `synth_voices` keeps `env_pick`'s result in a new register, `picked_r`, at `S_PICK`. A new step, `S_KEEP`, writes it back to the voice a clock later.
+
+<div align="center">
+  <img alt="Lab 16's critical path before and after the pipeline register. Before: the flop e, the compare dec greater than sus on a carry chain, env_pick, the write-back to voice v of 4, the flop vs[v]: 9.20 ns of a 9.26 ns clock, slack 0.03, 61% routing. After: the same up to env_pick, then the new flop picked_r; the write-back a clock later. e to picked_r: 7.50 ns, slack 1.72. The new worst path: the step register to the enable of voice 3's 106 bits, 7.59 ns, slack 1.63, mostly one long wire. Fmax 108.3 to 131.1 MHz; 73 flops and one clock a voice" width="100%" src="0.doc/lab16-timing.png">
+</div>
+
+| | Lab 16 | Lab 16 bonus |
+|---|---|---|
+| Fmax | 108.3 MHz | **131.1 MHz** |
+| margin over 108 MHz | 0.3 MHz | **23.1 MHz** (21%) |
+| the worst path | e to vs[0].level, 9.20 ns, 9 levels | step to vs[3]'s enable, 7.59 ns, 3 levels, 84% routing |
+| the envelope's path | 9.20 ns, slack 0.03 | e to picked_r: 7.50 ns, slack 1.72 |
+| resources | 2210 LUT, 1676 registers | 2209 LUT, 1749 registers (+73) |
+| clocks a voice | 24 | 25: a sample 4 clocks later, of 4480 |
+
+**Is the latency harmless?** Yes. A sample now takes 4 clocks (37 ns) more, of the 4480 between two samples, and the I2S FIFO holds 32 samples. The samples are the same: `tb_lab_16` on the bonus chip checks all 36 300 against its model, 0 errors, and 36 268 frames at the pins (Verilator); JanusHDL passes the first 2 notes. The bonus's `lab16.wav` is byte for byte lab 16's.
+
+**How it is selected.** Lab 16 stays as it is. The bonus is a build of its own, with nothing to remember:
+
+| File | What it does |
+|---|---|
+| [`synth_voices`](../../2.rtl/1.lib/synth/synth_voices.sv) | parameter `ENV_PIPE`, default 0: `picked_r` and `S_KEEP`. With 0 the code is the same as ever: Gowin builds lab 16 exactly as before (2210 LUT, 108.3 MHz) |
+| [`lab_16_bonus`](1.gowin/src/lab_16_bonus.sv) | lab_16 with `ENV_PIPE` 1, the same pins |
+| [`lab_16_bonus.gprj`](1.gowin/lab_16_bonus.gprj), [`timing_bonus.sdc`](1.gowin/constraints/timing_bonus.sdc) | the project; the clocks, one level down (`u_lab/u_pll`) |
+| [`run-gowin-bonus.tcl`](1.gowin/run-gowin-bonus.tcl) | the build: `run-gowin.tcl` with the top `lab_16_bonus` |
+
+A parameter, not a copy: one source, two builds. Gowin can't set a top-level parameter, so a small wrapper does.
+
+```sh
+cd 1.gowin && gw_sh run-gowin-bonus.tcl && cd ..   # -> 1.gowin/impl/pnr/lab_16_bonus.fs, and its timing report
+ENV_PIPE=1 SIMS=verilator bash 2.sim/run-sim.sh   # the bench on the bonus chip
+```
+
+### Try it yourself
+
+1. **Find the I2S master in lab 16.** Add `report_timing -setup -mod_ins {u_i2s} -max_paths 3` to `timing.sdc` and rebuild. Is its slack the same as in lab 14? (Gowin then shows only your report: take the line out again.)
+2. **The next wall.** The new worst path is the write enable of a voice's 106 bits: one LUT drives them all over a long wire. Decode `v` and `S_KEEP` into a one-hot register a clock earlier (`S_PICK`), and build again. How much Fmax does it buy?
+3. **Push the clock.** In `timing_bonus.sdc`, make `-multiply_by 4` a 5: timing now asks for 135 MHz (the PLL still makes 108). Which paths fail, and are they logic or routing?
+4. **Where else?** `env_prep` and `env_pick` were already split in two for 108 MHz (see `synth_pkg`). Why can't the compare `dec > sus` simply move into `env_prep`?
+
+### Read more
+
+- [Timing closure](https://en.wikipedia.org/wiki/Timing_closure) and [static timing analysis](https://en.wikipedia.org/wiki/Static_timing_analysis): the ideas, in a page each.
+- [Pipelining](https://en.wikipedia.org/wiki/Instruction_pipelining): the same trick in a CPU, as in [lab 6](../06.CPU123).
+- Gowin's guides, in the install's `IDE/doc/EN` (also on [gowinsemi.com](https://www.gowinsemi.com/en/support/database/)): SUG940, *Design Timing Constraints* (`report_timing`, the SDC); SUG100, *Software User Guide* (the timing report).
 
 [Next: Sound math, minus lab 1: the filter >](LAB_1---Filter/README.md)<!-- nav -->
 

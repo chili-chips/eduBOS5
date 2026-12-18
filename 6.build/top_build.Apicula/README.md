@@ -16,7 +16,6 @@ It reads the sources and pins from a Gowin project, so both flows build the same
 |---|---|
 | Yosys's Gowin cell library, read as library files, each cell a black box | `read_slang` does not know `rPLL` and the other primitives |
 | a Verilog file with `defparam` goes to `read_verilog` | sv-elab turns a `defparam` string into bits ([apicula#710](https://github.com/YosysHQ/apicula/issues/710)) |
-| a pin pair `IO_LOC "x_p[n]" P,N` split into a P and an N line | nextpnr leaves the N side of a bus bit unconstrained ([nextpnr#1988](https://github.com/YosysHQ/nextpnr/issues/1988)) |
 | [`pll-clocks.py`](pll-clocks.py): a `create_clock` for each rPLL and CLKDIV output, from their settings in the netlist | nextpnr does not derive them, and times them at 27 MHz ([nextpnr#1863](https://github.com/YosysHQ/nextpnr/issues/1863)) |
 | `--freq` from the first `create_clock` | nextpnr puts the SDC clock on the pad, but times the net after the input buffer |
 
@@ -42,7 +41,7 @@ The pin flops in the I/O blocks move Fmax by a few MHz either way (seed 1, all 3
 
 **The reset as data:** nextpnr times a flop's asynchronous clear to its output (`CLEAR` to `Q`, 1.15 ns) as a data path. So a path can start at the reset flop, go through the clear of a flop, and on through its logic: about 3.4 ns more than from a clock edge. Gowin EDA checks the clear apart (recovery, removal). The wall clock's worst path is one: 12.3 ns, of which 9 ns is the RTC's. With the reset tied to 1 (an experiment, seeds 1 to 3, both parts) it reaches 99 to 110 MHz. nextpnr reads `set_false_path` but does nothing with it yet.
 
-`SYNTH_OPTS=-nowidelut` is no default: it takes the wall clock to 88.5 MHz but HDMI LAB_1 down to 69.6. nextpnr's own options (`--tmg-ripup`, router1, the criticality exponent, the timing weight) do not help the wall clock; `--placer sa` crashes on Gowin ([nextpnr#1989](https://github.com/YosysHQ/nextpnr/issues/1989)).
+`SYNTH_OPTS=-nowidelut` is no default: it takes the wall clock to 88.5 MHz but HDMI LAB_1 down to 69.6. nextpnr's own options (`--tmg-ripup`, router1, the criticality exponent, the timing weight) do not help the wall clock; `--placer sa` runs on Gowin since OSS CAD Suite 2026-12-17 ([nextpnr#1989](https://github.com/YosysHQ/nextpnr/issues/1989)).
 
 To come: eduSOC itself (the same file list, pins and timing as [`top_build.GowinEDA`](../top_build.GowinEDA/README.md)) and a `make` target next to `hw_all`.
 

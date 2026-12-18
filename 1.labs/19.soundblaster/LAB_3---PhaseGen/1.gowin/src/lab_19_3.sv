@@ -56,14 +56,14 @@ module lab_19_3
   //--------------------------------------
   // The player and the OPL3
   //--------------------------------------
-  logic                                cs_n;
-  logic                                wr_n;
-  logic [                         1:0] address;
-  logic [                         7:0] din;
-  logic                                opl_valid;
+  logic                               cs_n;
+  logic                               wr_n;
+  logic        [                 1:0] address;
+  logic        [                 7:0] din;
+  logic                               opl_valid;
   logic signed [DAC_OUTPUT_WIDTH-1:0] opl_l;
   logic signed [DAC_OUTPUT_WIDTH-1:0] opl_r;
-  logic [                         3:0] opl_led;
+  logic        [                 3:0] opl_led;
 
   vgm_player #(
       .LOOP (LOOP)

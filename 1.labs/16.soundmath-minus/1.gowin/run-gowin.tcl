@@ -13,12 +13,16 @@
 # with the Gowin Programmer or openFPGALoader); reports:
 # impl/pnr/lab_16.rpt.txt (resources), lab_16_tr_content.html (timing). The
 # IDE does the same: open lab_16.gprj, Run All.
+#
+# The bonus (timing closure): run-gowin-bonus.tcl sets top to lab_16_bonus
+# and runs this script: lab_16_bonus.gprj, impl/pnr/lab_16_bonus.*
 #==========================================================================
 
-open_project lab_16.gprj
+if {![info exists top]} { set top lab_16 }
+open_project $top.gprj
 
-set_option -top_module            lab_16
-set_option -output_base_name      lab_16
+set_option -top_module            $top
+set_option -output_base_name      $top
 set_option -verilog_std           sysv2017
 set_option -print_all_synthesis_warning 1
 set_option -timing_driven         1
@@ -38,7 +42,7 @@ run all
 # Setup or Hold: clock, type, TNS, failing endpoints. Every row must have
 # 0, and the system clock (clk_108: fpga_pll's u_pll*/CLKOUT, timing.sdc)
 # must be among them
-set rpt [file join impl pnr lab_16_tr_content.html]
+set rpt [file join impl pnr ${top}_tr_content.html]
 if {![file exists $rpt]} {
    puts "TIMING CHECK FAILED: no timing report $rpt"
    exit 3
@@ -92,4 +96,4 @@ if {$f >= 0} {
       }
    }
 }
-puts "run-gowin.tcl: lab_16 built, timing met"
+puts "run-gowin.tcl: $top built, timing met"

@@ -25,28 +25,28 @@ module opl3_regs
   import opl3_pkg::*;
   import opl3_regs_pkg::*;
 (
-    input  logic                                 clk,      //i
-    input  logic                                 srst_n,   //i
+    input  logic                                   clk,      //i
+    input  logic                                   srst_n,   //i
 
-    input  opl3_reg_wr_t                         reg_wr,   //i from the host bus
-    output glb_regs_t                            glb,      //o the chip-wide registers
-    output logic                                 irq_rst,  //o 04 bit 7: one clock
-    output ch_out_t      [BANKS-1:0][CHANNELS-1:0] ch_out, //o C0..C8, both banks
-    output logic         [         3:0]           kon_led  //o B0..B3 bit 5: key-on
+    input  opl3_reg_wr_t                           reg_wr,   //i from the host bus
+    output glb_regs_t                              glb,      //o the chip-wide registers
+    output logic                                   irq_rst,  //o 04 bit 7: one clock
+    output ch_out_t      [BANKS-1:0][CHANNELS-1:0] ch_out,   //o C0..C8, both banks
+    output logic         [      3:0]               kon_led   //o B0..B3 bit 5: key-on
 );
 
-  reg_e        reg_n;  // {bank, register}
-  reg_data_t   d;      // the data, in each register's view
-  logic [3:0]  ch;     // a channel's register: its offset from A0, B0 or C0
-  logic        is_kon_led;
-  logic        is_ch_out;
-  ch_out_t     ch_new;  // what a C0..C8 write keeps
+  reg_e            reg_n;  // {bank, register}
+  reg_data_t       d;  // the data, in each register's view
+  logic      [3:0] ch;  // a channel's register: its offset from A0, B0 or C0
+  logic            is_kon_led;
+  logic            is_ch_out;
+  ch_out_t         ch_new;  // what a C0..C8 write keeps
 
-  assign reg_n      = reg_e'({reg_wr.bank_num, reg_wr.address});
-  assign d          = reg_data_t'(reg_wr.data);
-  assign ch         = reg_wr.address[3:0];
+  assign reg_n = reg_e'({reg_wr.bank_num, reg_wr.address});
+  assign d = reg_data_t'(reg_wr.data);
+  assign ch = reg_wr.address[3:0];
   assign is_kon_led = (reg_wr.bank_num == 1'b0) & (reg_wr.address[7:2] == REG_KON[7:2]);
-  assign is_ch_out  = (reg_wr.address >= REG_CH_OUT) & (reg_wr.address < REG_CH_OUT + 8'(CHANNELS));
+  assign is_ch_out = (reg_wr.address >= REG_CH_OUT) & (reg_wr.address < REG_CH_OUT + 8'(CHANNELS));
 
   // OPL2 mode: A and B only, whatever bits 7..4 say
   assign ch_new = (glb.newm == 1'b1) ?
@@ -79,11 +79,11 @@ module opl3_regs
               glb.timer.st1 <= d.tctrl.st1;
             end
           end
-          REG_NTS:  glb.nts  <= d.nts.nts;
-          REG_BD:   glb.bd   <= d.bd;
-          REG_CONN: glb.conn <= d.conn.conn;
-          REG_NEW:  glb.newm <= d.newm.newm;
-          default:  ;
+          REG_NTS:    glb.nts <= d.nts.nts;
+          REG_BD:     glb.bd <= d.bd;
+          REG_CONN:   glb.conn <= d.conn.conn;
+          REG_NEW:    glb.newm <= d.newm.newm;
+          default:    ;
         endcase
         // B0..B3 of bank 0: the LEDs show channels 0 to 3's key-on
         if (is_kon_led == 1'b1) begin

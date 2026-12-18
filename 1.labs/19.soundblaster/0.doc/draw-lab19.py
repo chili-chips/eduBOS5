@@ -381,10 +381,100 @@ def tables():
     d.save(OUT)
 
 
+def envelope():
+    """Part 5: the envelope (ADSR), KSL, KSR, tremolo, and the attenuation sum."""
+    d = Drawing("lab19-envelope", 1500, 1000)
+    d.banner("lab_19_5: the envelope, KSL, KSR, tremolo",
+             "opl3_env: one block for upstream's envelope_generator, calc_envelope_shift, "
+             "ksl_add_rom and tremolo")
+
+    # ADSR: loudness over time, one note
+    gx, gy, gw, gh = 40, 130, 640, 310
+    d.box(gx, gy, gw, gh, "", box_style(GRY, 12, "shadow=0;"))
+    d.text(gx + 10, gy + 5, gw - 20, 26, "<b>One note</b>: loudness over time "
+           "(the level is its attenuation: 0 loud, 511 silent)", 14)
+    bx, by, bw, bh = gx + 30, gy + 50, gw - 60, gh - 120
+    d.line([(bx, by + bh), (bx + bw, by + bh)], "endArrow=classic;html=1;strokeWidth=1;"
+           "strokeColor=#666666;")
+    d.line([(bx, by + bh), (bx, by - 10)], "endArrow=classic;html=1;strokeWidth=1;"
+           "strokeColor=#666666;")
+    pts = []
+    for k in range(13):  # the attack: a curve, fast at first
+        u = k / 12
+        pts.append((bx + u * 110, by + bh * (1 - u) ** 3))
+    sus = by + bh * 0.35
+    pts += [(bx + 230, sus), (bx + 400, sus), (bx + 560, by + bh)]
+    d.line(pts, f"endArrow=none;html=1;rounded=0;strokeWidth=3;strokeColor={PURPLE};")
+    for x, w, t in [(bx, 110, "attack"), (bx + 110, 120, "decay"), (bx + 230, 170, "sustain"),
+                    (bx + 400, 160, "release")]:
+        d.text(x, by + bh + 4, w, 24, f"<b>{t}</b>", 13, "center")
+    d.text(bx + 240, sus - 34, 150, 26, "SL: 3 dB a step", 12, "center")
+    d.text(bx - 5, by + bh + 28, 300, 24, "▲ key on", 12)
+    d.text(bx + 390, by + bh + 28, 200, 24, "▲ key off", 12)
+
+    # the four phases
+    fx, fy = 720, 130
+    d.box(fx, fy, 200, 90, "<b>ATTACK</b><br>AR; a part of the<br>distance to 0", box_style(YEL, 13))
+    d.box(fx + 260, fy, 200, 90, "<b>DECAY</b><br>DR; up 1, 2 or 4", box_style(YEL, 13))
+    d.box(fx + 520, fy, 220, 90, "<b>SUSTAIN</b><br>holds with EGT,<br>else RR", box_style(YEL, 13))
+    d.box(fx + 260, fy + 200, 200, 90, "<b>RELEASE</b><br>RR, down to silent", box_style(YEL, 13))
+    d.line([(fx + 200, fy + 45), (fx + 260, fy + 45)], wire_style(), "level 0")
+    d.line([(fx + 460, fy + 45), (fx + 520, fy + 45)], wire_style(), "level = SL")
+    d.line([(fx + 630, fy + 90), (fx + 630, fy + 245), (fx + 460, fy + 245)], wire_style(),
+           "key off")
+    d.line([(fx + 360, fy + 90), (fx + 360, fy + 200)], wire_style(), "key off")
+    d.line([(fx + 260, fy + 245), (fx + 100, fy + 245), (fx + 100, fy + 90)], wire_style(),
+           "key on: the phase restarts")
+    d.text(fx, fy + 305, 740, 26, "AR 15: the attack jumps to 0. 0x1f8 and up: silent, 511", 13)
+
+    # the rate
+    d.box(40, 470, 640, 150, "<b>The rate</b>, 0..63, one per phase<br><br>"
+          "rate = AR, DR or RR × 4 + ks<br>ks = {block, F-number bit 9 (NTS: 8)}: "
+          "all with KSR, else / 4<br>rate's top 4 bits: how often it steps; low 2: in between<br>"
+          "eg_timer, every other sample: its lowest set bit sets the pace",
+          box_style(YEL, 13))
+
+    d.box(720, 470, 740, 150, "<b>Fixed here</b>, upstream and Carlos's alike:<br>"
+          "1. the fast rates' table (Nuked's eg_incstep) read backwards<br>"
+          "2. the tremolo a sample early; a new DAM at once, not at the sample's end<br>"
+          "The envelope alone, 40 000 samples: 350 428 of 1 440 000 wrong; now 0",
+          box_style(ORA, 13, "align=left;spacingLeft=10;"))
+
+    # the sum
+    sy = 690
+    d.text(40, sy - 40, 1400, 30, "<b>The attenuation</b> opl3_wave gets: a sum of four, "
+           "0.1875 dB a step", 15)
+    parts = [("level", "the envelope,<br>0..511"), ("TL × 4", "total level,<br>0.75 dB a step"),
+             ("KSL", "higher notes quieter:<br>table + block × 8 − 64,<br>× 0, ½, 1, 2"),
+             ("tremolo", "AM on: 0..26,<br>DAM: 4.8 or 1 dB")]
+    for i, (t, s) in enumerate(parts):
+        x = 40 + i * 280
+        d.box(x, sy, 220, 110, f"<b>{t}</b><br>{s}", box_style(YEL, 13))
+        if i:
+            d.text(x - 55, sy + 30, 50, 50, "<b>+</b>", 28, "center")
+    d.text(1150 - 55, sy + 30, 50, 50, "<b>=</b>", 28, "center")
+    d.box(1150, sy, 310, 110, "<b>env_p3</b>, 11 bits<br>to opl3_wave: att = word + env × 8",
+          box_style(GRN, 13))
+
+    # the pipeline, the tremolo
+    d.box(40, 840, 640, 130, "<b>p0</b> read phase and level (64 × 11, LUT RAM); the rate; "
+          "KSL's table<br><b>p1</b> how far to step; level + TL, KSL + tremolo<br>"
+          "<b>p2</b> the new level written back; the key-on to the phase<br>"
+          "<b>p3</b> env out", box_style(YEL, 13, "align=left;spacingLeft=10;"))
+    tx, ty = 720, 850
+    d.text(tx, ty - 10, 740, 26, "<b>The tremolo</b>: 210 steps, one every 64 samples, 3.7 Hz", 14)
+    d.line([(tx + 20, ty + 110), (tx + 360, ty + 30), (tx + 700, ty + 110)],
+           f"endArrow=none;html=1;rounded=0;strokeWidth=3;strokeColor={PURPLE};")
+    d.text(tx + 20, ty + 112, 700, 24, "it moves once a sample, after the last operator, "
+           "with DAM as it is then (as Nuked)", 12)
+    d.save(OUT)
+
+
 if __name__ == "__main__":
     port()
     host()
     phase()
     tables()
+    envelope()
     print(f"draw-lab19.py: {OUT}/lab19-port.drawio, lab19-host.drawio, lab19-phase.drawio, "
-          "lab19-tables.drawio")
+          "lab19-tables.drawio, lab19-envelope.drawio")

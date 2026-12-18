@@ -6,7 +6,7 @@
 /*******************************************************************************
 #   +html+<pre>
 #
-#   FILENAME: phase_generator.sv
+#   FILENAME: phase_generator.ORIG.sv
 #   AUTHOR: Greg Taylor     CREATION DATE: 13 Oct 2014
 #
 #   DESCRIPTION:

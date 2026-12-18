@@ -47,7 +47,7 @@ Upstream spread the phase over three files. `opl3_phase` does it all, in our sty
 <tr><td><sub><code>phase_generator.sv</code>: a 64 × 20 RAM, an adder, a 20-bit register before the write</sub></td><td><sub><code>opl3_phase</code>, p2: 64 × 19 bits of LUT RAM, written straight from the adder</sub></td></tr>
 </table>
 
-The registers it reads come in as one struct, `pitch_t`; the operator as `op_id_t`. Both live in [`opl3_regs_pkg.sv`](../0.common/opl3/opl3_regs_pkg.sv). The rest of upstream's `phase_generator` (rhythm, modulation, waveform, tables) stays for steps 4 and 6. Its copy and `operator.sv` change a few lines, marked in their headers.
+The registers it reads come in as one struct, `pitch_t`; the operator as `op_id_t`. Both live in [`opl3_regs_pkg.sv`](../0.common/opl3/opl3_regs_pkg.sv). The rest of upstream's `phase_generator` (rhythm, modulation, waveform, tables) stays for steps 4 and 6. Its copy, `phase_generator.ORIG.sv`, and `operator.ORIG.sv` change a few lines, marked in their headers.
 
 **The pace stays upstream's for now:** the sweep starts an operator every 2 clocks. At 105 MHz a slot has 58 clocks, and one adder could do all of this in turn. That needs a sweep that spreads over the whole sample, so it waits for step 6. Until then, register writes land between two sweeps, as Nuked-OPL3 expects them.
 
@@ -85,8 +85,8 @@ One step behind looks just like one sample late. Part 1 measured the lag between
 <tr><td><sub>outputs</sub></td><td><sub>12 445</sub></td><td><sub>9 517</sub></td><td><sub>✅ C and D, added in by upstream (step 7); against A + C: 568</sub></td></tr>
 <tr><td><sub>rhythm</sub></td><td><sub>31 740</sub></td><td><sub>30 712</sub></td><td><sub>✅ the noise drums (step 6)</sub></td></tr>
 <tr><td><sub>opl2</sub></td><td><sub>6 825</sub></td><td><sub>6 763</sub></td><td><sub>✅ the right side, the mix (step 7)</sub></td></tr>
-<tr><td><sub>sevdalinka</sub></td><td><sub>139 414</sub></td><td><sub>7 320</sub></td><td><sub>✅ 59 % of the song differed; now 3 %</sub></td></tr>
-<tr><td><sub><b>all</b></sub></td><td><sub><b>195 297</b></sub></td><td><sub><b>54 680</b></sub></td><td><sub>init: 0 in both</sub></td></tr>
+<tr><td><sub>sevdalinka</sub></td><td><sub>139 414</sub></td><td><sub>7 319</sub></td><td><sub>✅ 59 % of the song differed; now 3 %</sub></td></tr>
+<tr><td><sub><b>all</b></sub></td><td><sub><b>195 297</b></sub></td><td><sub><b>54 679</b></sub></td><td><sub>init: 0 in both</sub></td></tr>
 </table>
 
 Every count went down; none went up. [`baseline.txt`](2.sim/baseline.txt) holds the new ones.
@@ -121,6 +121,12 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.39.0, Gowin EDA 1.9.12.04, OSS CA
 
 **Status:** simulated; board test pending.
 
+**`.ORIG.` files still in use** ([what they are](../README.md#the-steps)): `phase_generator.ORIG.sv`, `operator.ORIG.sv` (both in `1.gowin/src/`), `control_operators.ORIG.sv`, `channels.ORIG.sv`.
+
+## Listen
+
+Three WAVs of the whole test tune, stereo, 49 716 Hz: [the RTL](https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_3-rtl.wav), [Nuked-OPL3](https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_3-nuked.wav), and [the difference × 256](https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_3-diff.wav), silent where the two are bit-exact. The difference drops by three quarters: after a key-on the phase no longer runs a step behind Nuked's. You can't hear that shift; the difference can. What is left: ticks at envelope steps, the drums, the mix. On the board: `openFPGALoader -b tangnano20k 1.gowin/impl/pnr/lab_19_3.fs`.
+
 ## Try it yourself
 
 1. Play A' with MULT 0, then 1, then 2. Which octaves do you hear? Why does MULT 0 sound an octave below MULT 1?
@@ -148,7 +154,7 @@ openFPGALoader -b tangnano20k impl/pnr/lab_19_3.fs
 bash 3.apicula/run-apicula.sh                         # -> 3.apicula/build/lab_19_3.fs
 ```
 
-**Licenses:** [`opl3_phase.sv`](../0.common/opl3/opl3_phase.sv) and the changed copies of `operator.sv` and `phase_generator.sv` derive from opl3_fpga: LGPL-3.0-or-later. The board's top, benches and scripts: BSD-3-Clause.
+**Licenses:** [`opl3_phase.sv`](../0.common/opl3/opl3_phase.sv) and the `.ORIG.` copies `operator.ORIG.sv` and `phase_generator.ORIG.sv` derive from opl3_fpga: LGPL-3.0-or-later. The board's top, benches and scripts: BSD-3-Clause.
 
 [Next: Soundblaster lab 4: the log-sine and exponent tables >](../LAB_4---LogSineExp/README.md)<!-- nav -->
 

@@ -8,8 +8,8 @@
 # 9.5 s of sound), JanusHDL for the first notes:
 #   1. the test music is up to date (make_vgm.py --check)
 #   2. lint of the chip, lab_19_2 (Verilator -Wall): our files; upstream's
-#      as it is, and its two lightly changed copies (channels.sv,
-#      control_operators.sv), are not linted
+#      as it is, and its two lightly changed copies
+#      (*.ORIG.sv), are not linted
 #   3. tb_opl3_host: the host bus, registers, timers and time base, against
 #      the datasheet (Nuked-OPL3 has no timers)
 #   4. tb_lab_19_2: every sample against Nuked-OPL3, section by section,
@@ -67,7 +67,7 @@ UPSTREAM=("$UP/top_level/pkg/opl3_pkg.sv" "$UP/clks/src/reset_sync.sv"
   "$UP/operator/src/calc_envelope_shift.sv" "$UP/operator/src/envelope_generator.sv"
   "$UP/operator/src/operator.sv" "$UP/channels/src/dac_prep.sv")
 # upstream's, lightly changed: they take their registers from opl3_regs
-CHANGED=("$OPL/control_operators.sv" "$OPL/channels.sv")
+CHANGED=("$OPL/control_operators.ORIG.sv" "$OPL/channels.ORIG.sv")
 # part 2's blocks, the chip's top, and the board around it
 OURS=("$OPL/opl3_regs_pkg.sv" "$OPL/opl3_strobes.sv" "$OPL/opl3_host_if.sv"
   "$OPL/opl3_regs.sv" "$OPL/opl3_timers.sv" "$LAB/1.gowin/src/opl3.sv"

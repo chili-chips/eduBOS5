@@ -24,22 +24,22 @@ module opl3_host_if
   import opl3_pkg::*;
   import opl3_regs_pkg::*;
 (
-    input  logic         clk,      //i
-    input  logic         srst_n,   //i
+    input  logic               clk,      //i
+    input  logic               srst_n,   //i
 
     // the YMF262's bus
-    input  logic         cs_n,     //i
-    input  logic         wr_n,     //i
-    input  host_addr_t   address,  //i A1, A0
-    input  logic [  7:0] din,      //i
-    output logic [  7:0] dout,     //o
+    input  logic               cs_n,     //i
+    input  logic               wr_n,     //i
+    input  host_addr_t         address,  //i A1, A0
+    input  logic         [7:0] din,      //i
+    output logic         [7:0] dout,     //o
 
-    input  status_t      status,   //i from the timers
-    output opl3_reg_wr_t reg_wr    //o to the register file
+    input  status_t            status,   //i from the timers
+    output opl3_reg_wr_t       reg_wr    //o to the register file
 );
 
-  logic wr;     // a write cycle
-  logic wr_q;   // the same, a clock ago
+  logic wr;  // a write cycle
+  logic wr_q;  // the same, a clock ago
   logic wr_go;  // a cycle's first clock
 
   assign wr    = ~cs_n & ~wr_n;

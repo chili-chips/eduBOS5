@@ -6,7 +6,7 @@
 /*******************************************************************************
 #   +html+<pre>
 #
-#   FILENAME: operator.sv
+#   FILENAME: operator.ORIG.sv
 #   AUTHOR: Greg Taylor     CREATION DATE: 13 Oct 2014
 #
 #   DESCRIPTION:
@@ -16,8 +16,13 @@
 #       Initial version
 #   2026          eduBOS5 lab 19, part 3 (Chili.CHIPS)
 #       opl3_phase takes the place of calc_phase_inc and of the phase
-#       accumulators in phase_generator. The feedback RAM is our own, in
-#       LUT RAM (was mem_multi_bank)
+#       accumulators in phase_generator
+#   2026          eduBOS5 lab 19, part 4 (Chili.CHIPS)
+#       reset into phase_generator, for opl3_wave. The feedback RAM is our
+#       own, in LUT RAM (was mem_multi_bank)
+#   2026          eduBOS5 lab 19, part 5 (Chili.CHIPS)
+#       opl3_env takes the place of envelope_generator, with its shift,
+#       KSL table and tremolo
 #
 #   Copyright (C) 2014 Greg Taylor <gtaylor@sonic.net>
 #
@@ -171,34 +176,34 @@ module operator
         .phase_p2
     );
 
-    envelope_generator envelope_generator (
+    // the envelope, KSL, KSR, tremolo: part 5
+    env_regs_t env_regs;
+    note_t note;
+
+    always_comb begin
+        env_regs = '{am: am, egt: egt, ksr: ksr, ksl: ksl, tl: tl, ar: ar, dr: dr, sl: sl, rr: rr};
+        note = '{fnum: fnum, block: block};
+    end
+
+    opl3_env u_env (
         .clk,
-        .reset,
-        .sample_clk_en,
-        .bank_num,
-        .op_num,
-        .ar,
-        .dr,
-        .sl,
-        .rr,
-        .tl,
-        .ksr,
-        .ksl,
-        .egt,
-        .am,
-        .dam,
+        .srst_n(~reset),
+        .op_en(sample_clk_en),
+        .op(op_id_t'({bank_num, op_num})),
+        .regs(env_regs),
+        .note,
+        .kon(key_on_p0),
         .nts,
-        .fnum,
-        .block,
-        .key_on_p0,
-        .env_p3,
-        .pg_reset_p2
+        .dam,
+        .pg_reset_p2,
+        .env_p3
     );
 
     // An operator that implements feedback does not take any modulation
     // input (it is always operator 1 in any channel scheme)
     phase_generator phase_generator (
         .clk,
+        .reset,
         .sample_clk_en,
         .is_new,
         .bank_num,
@@ -216,8 +221,8 @@ module operator
         feedback_p6[1] = feedback_p[6][0];
     end
 
-    // The feedback RAM: 64 x 26 bits, {bank, op}. Small (under 4096 bits and
-    // 256 words): LUT RAM in both tools. Gowin alone would take a block RAM
+    // The feedback RAM: 64 x 26 bits, {bank, op}. Up to 64 words deep: LUT
+    // RAM in both tools. Gowin alone would take a block RAM
     (* ram_style = "distributed" *)
     logic [OP_OUT_WIDTH*2-1:0] feedback_ram [2**(BANK_NUM_WIDTH+OP_NUM_WIDTH)] /* synthesis syn_ramstyle = "distributed_ram" */;
 

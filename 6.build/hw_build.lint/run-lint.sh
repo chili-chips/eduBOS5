@@ -268,6 +268,18 @@ mkdir -p "$W/1.labs/15.soundbeeps/1.gowin" &&
 mkdir -p "$W/1.labs/16.soundmath-minus/1.gowin" &&
   cp -r "$REPO/1.labs/16.soundmath-minus/1.gowin/src" "$W/1.labs/16.soundmath-minus/1.gowin/" ||
   { echo "run-lint.sh: cannot copy lab 16 (soundmath-minus)" >&2; exit 2; }
+# lab 19, OPL3: upstream opl3_fpga, our blocks and tables (0.common), and
+# parts 2 to 5: their Gowin projects (the file lists), RTL and constraints
+O=1.labs/19.soundblaster
+mkdir -p "$W/$O/0.common/opl3" &&
+  cp -r "$REPO/$O/opl3_fpga" "$W/$O/" &&
+  cp "$REPO/$O"/0.common/*.sv "$REPO/$O"/0.common/*.vh "$W/$O/0.common/" &&
+  cp "$REPO/$O"/0.common/opl3/*.sv "$W/$O/0.common/opl3/" &&
+  for d in "$REPO/$O"/LAB_[2-5]---*/; do
+    mkdir -p "$W/$O/$(basename "$d")/1.gowin" &&
+      cp -r "$d/1.gowin/src" "$d/1.gowin/constraints" "$d"/1.gowin/*.gprj \
+        "$W/$O/$(basename "$d")/1.gowin/" || exit 2
+  done || { echo "run-lint.sh: cannot copy lab 19 (OPL3)" >&2; exit 2; }
 # the CPU123 labs: each lab's RTL (labs 1 to 9 and 13 to 15; labs 10 to 12
 # own), and the RTL they share (0.common)
 mkdir -p "$W/1.labs/06.CPU123/0.common" &&
@@ -454,7 +466,7 @@ for f in files:
 # (no tool checks it: Verible's case-missing-default skips unique, Verilator
 # and slang only flag values no item covers); unique0 has none
 # (CASE_RTL: our own RTL, also the files no top reads)
-third_party = re.compile(r"csr_build/|fpgacapZero/")
+third_party = re.compile(r"csr_build/|fpgacapZero/|opl3_fpga/")  # opl3_fpga: upstream kept as-is
 tok = re.compile(r'\b(?:(unique0|unique|priority)\s+)?(case[zx]?|endcase|default)\b|([{}])')
 blank = re.compile(r'"(?:\\.|[^"\\\n])*"|//[^\n]*|/\*.*?\*/', re.S)
 for f in dict.fromkeys(files + os.environ.get('CASE_RTL', '').split()):
@@ -859,6 +871,8 @@ for ph in $PHASES; do
     *) FAIL=1 ;;
   esac
 done
+# info, not a finding: the lightly changed third-party copies still in scope
+printf '  %-14s %s\n' ".ORIG. files" "$(tr ' ' '\n' <<< "$ALL" | grep -c '\.ORIG\.') in scope, waived by name until replaced"
 [ $SKIPPED = 1 ] && [ $ALLOW_SKIP = 0 ] && echo "  (a skipped phase fails the run; LINT_ALLOW_SKIP=1 accepts it for a partial local check, never under CI)"
 [ $SKIPPED = 1 ] && [ $ALLOW_SKIP = 1 ] && echo "  PARTIAL: skipped phase(s) accepted by LINT_ALLOW_SKIP=1; this is not a full lint"
 [ $FAIL = 1 ] || LINT_PASSED=1

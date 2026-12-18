@@ -1,4 +1,4 @@
-[< Prev: Soundblaster lab 3: the phase generator, vibrato](../LAB_3---PhaseGen/README.md) · [Back to **Soundblaster**](../README.md) · [Next: 20. Videosprites >](../../20.videosprites/README.md)<!-- nav -->
+[< Prev: Soundblaster lab 3: the phase generator, vibrato](../LAB_3---PhaseGen/README.md) · [Back to **Soundblaster**](../README.md) · [Next: Soundblaster lab 5: the envelope >](../LAB_5---Envelope/README.md)<!-- nav -->
 
 # Soundblaster lab 4: the log-sine and exponent tables
 
@@ -74,8 +74,8 @@ Ours has 13 % fewer Gowin LUTs, a quarter fewer flops and half the block RAMs. I
 <tr><th><sub>Memory</sub></th><th><sub>Words × bits</sub></th><th><sub>Before: Gowin, Yosys</sub></th><th><sub>Now, both</sub></th></tr>
 <tr><td><sub>the music ROM (<code>vgm_player.sv</code>)</sub></td><td><sub>1024 × 18</sub></td><td><sub>block RAM, block RAM</sub></td><td><sub>block RAM</sub></td></tr>
 <tr><td><sub>the tables (<code>opl3_wave.sv</code>)</sub></td><td><sub>1024 × 12</sub></td><td><sub>block RAM, block RAM</sub></td><td><sub>block RAM</sub></td></tr>
-<tr><td><sub>the operator registers (<code>control_operators.sv</code>)</sub></td><td><sub>64 × 32</sub></td><td><sub>block RAM, block RAM</sub></td><td><sub>LUT RAM</sub></td></tr>
-<tr><td><sub>the feedback (<code>operator.sv</code>)</sub></td><td><sub>64 × 26</sub></td><td><sub>block RAM, block RAM</sub></td><td><sub>LUT RAM</sub></td></tr>
+<tr><td><sub>the operator registers (<code>control_operators.ORIG.sv</code>)</sub></td><td><sub>64 × 32</sub></td><td><sub>block RAM, block RAM</sub></td><td><sub>LUT RAM</sub></td></tr>
+<tr><td><sub>the feedback (<code>operator.ORIG.sv</code>)</sub></td><td><sub>64 × 26</sub></td><td><sub>block RAM, block RAM</sub></td><td><sub>LUT RAM</sub></td></tr>
 <tr><td><sub>the phase accumulators (<code>opl3_phase.sv</code>)</sub></td><td><sub>64 × 19</sub></td><td><sub>block RAM, LUT RAM</sub></td><td><sub>LUT RAM</sub></td></tr>
 <tr><td><sub>nine more: channel registers, envelopes, the I2S FIFO</sub></td><td><sub>8 to 64 words</sub></td><td><sub>LUT RAM, LUT RAM</sub></td><td><sub>LUT RAM</sub></td></tr>
 </table>
@@ -96,11 +96,11 @@ The tables were right before; this step keeps them right. Every section's count 
 <tr><td><sub>vib-trem</sub></td><td><sub>97</sub></td><td><sub>97</sub></td><td><sub>✅ tremolo steps (step 5)</sub></td></tr>
 <tr><td><sub>outputs</sub></td><td><sub>9 517</sub></td><td><sub>9 517</sub></td><td><sub>✅ C and D added in (step 7)</sub></td></tr>
 <tr><td><sub>rhythm</sub></td><td><sub>30 712</sub></td><td><sub>30 712</sub></td><td><sub>✅ the noise drums (step 6)</sub></td></tr>
-<tr><td><sub>opl2, sevdalinka</sub></td><td><sub>6 763, 7 320</sub></td><td><sub>6 763, 7 320</sub></td><td><sub>✅ the mix (step 7); the classes above, summed</sub></td></tr>
-<tr><td><sub><b>all</b></sub></td><td><sub><b>54 680</b></sub></td><td><sub><b>54 680</b></sub></td><td><sub></sub></td></tr>
+<tr><td><sub>opl2, sevdalinka</sub></td><td><sub>6 763, 7 319</sub></td><td><sub>6 763, 7 319</sub></td><td><sub>✅ the mix (step 7); the classes above, summed</sub></td></tr>
+<tr><td><sub><b>all</b></sub></td><td><sub><b>54 679</b></sub></td><td><sub><b>54 679</b></sub></td><td><sub></sub></td></tr>
 </table>
 
-**What this rules out:** `tb_opl3_wave` feeds the block every input there is: 8 waveforms × 1024 phases × 2048 envelopes. Each output is checked against Nuked-OPL3's own `envelope_sin[ws](phase, envelope)`, its tables and its math, through DPI-C. All 16 777 216 match. So none of the 54 680 differences above comes from the tables or the waveforms. They are the envelope, the drums and the mix: steps 5 to 7.
+**What this rules out:** `tb_opl3_wave` feeds the block every input there is: 8 waveforms × 1024 phases × 2048 envelopes. Each output is checked against Nuked-OPL3's own `envelope_sin[ws](phase, envelope)`, its tables and its math, through DPI-C. All 16 777 216 match. So none of the 54 679 differences above comes from the tables or the waveforms. They are the envelope, the drums and the mix: steps 5 to 7.
 
 **A stray sample after the reset:** the chip bench found one more thing. Upstream's operator sweep (`control_operators.sv`) had no reset. In simulation the flops power up at random. A sweep that started before the reset ran on through it. Its extra sample came 741 clocks before the next, not 704, and the I2S FIFO ran dry once: a click. The sweep now stops in a reset. The bench, too, listens only after the reset: before it, `done` was power-up noise and ended the test at 1 µs.
 
@@ -131,6 +131,12 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.39.0, Gowin EDA 1.9.12.04, OSS CA
 
 **Status:** simulated; board test pending.
 
+**`.ORIG.` files still in use** ([what they are](../README.md#the-steps)): `phase_generator.ORIG.sv`, `operator.ORIG.sv` (in `1.gowin/src/`), `control_operators.ORIG.sv`, `channels.ORIG.sv`.
+
+## Listen
+
+Three WAVs of the whole test tune, stereo, 49 716 Hz: [the RTL](https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_4-rtl.wav), [Nuked-OPL3](https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_4-nuked.wav), and [the difference × 256](https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_4-diff.wav), silent where the two are bit-exact. The same samples as part 3, by design: the tables were right before. On the board: `openFPGALoader -b tangnano20k 1.gowin/impl/pnr/lab_19_4.fs`.
+
 ## Try it yourself
 
 1. Waveform 6 reads the log-saw's word 0, which holds 0. What would it play if that word held 2048?
@@ -159,9 +165,9 @@ openFPGALoader -b tangnano20k impl/pnr/lab_19_4.fs
 bash 3.apicula/run-apicula.sh                         # -> 3.apicula/build/lab_19_4.fs
 ```
 
-**Licenses:** [`opl3_wave.sv`](../0.common/opl3/opl3_wave.sv) and the changed copies of `operator.sv`, `phase_generator.sv` and `control_operators.sv` derive from opl3_fpga: LGPL-3.0-or-later. The tables' generator, the board's top, benches and scripts: BSD-3-Clause.
+**Licenses:** [`opl3_wave.sv`](../0.common/opl3/opl3_wave.sv) and the `.ORIG.` copies derive from opl3_fpga: LGPL-3.0-or-later. The tables' generator, the board's top, benches and scripts: BSD-3-Clause.
 
-[Next: 20. Videosprites >](../../20.videosprites/README.md)<!-- nav -->
+[Next: Soundblaster lab 5: the envelope >](../LAB_5---Envelope/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

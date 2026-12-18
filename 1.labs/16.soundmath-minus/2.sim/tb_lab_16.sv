@@ -41,7 +41,8 @@ module tb_lab_16
     parameter int TICK_CLKS    = 20,   // button samples (the board: 540 000)
     parameter int NOTES        = 0,    // 0: the whole script; n: the first n notes
     parameter bit TRACE        = 1'b0,
-    parameter bit WAVES        = 1'b0
+    parameter bit WAVES        = 1'b0,
+    parameter bit ENV_PIPE     = 1'b0   // 1: the bonus, the envelope pipelined
 );
 
   //--------------------------------------
@@ -65,7 +66,8 @@ module tb_lab_16
 
   lab_16 #(
       .UNIT_SAMPLES (UNIT_SAMPLES),
-      .TICK_CLKS    (TICK_CLKS)
+      .TICK_CLKS    (TICK_CLKS),
+      .ENV_PIPE     (ENV_PIPE)
   ) dut (
       .clk_27   (clk_27),
       .btn_s1   (btn_s1),

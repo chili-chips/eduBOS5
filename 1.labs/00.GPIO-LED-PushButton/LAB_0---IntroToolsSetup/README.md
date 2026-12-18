@@ -25,12 +25,12 @@ Six LEDs blink on your board. Between your text file and those LEDs sit a simula
 | WSL (option) | openFPGALoader + [usbipd-win](https://github.com/dorssel/usbipd-win) | load the board from WSL | `sudo apt install openfpgaloader`; usbipd-win on Windows |
 | Windows | [Tera Term](https://teratermproject.github.io/index-en.html) | the serial console, from the UART labs on | see [Console](../../../6.build/README.md#console) |
 
-JanusHDL, in WSL: download `janushdl-0.39.0-linux-x86_64.tar.gz` from [que.no/janushdl/download.html](https://que.no/janushdl/download.html) and check it against the SHA-256 printed there, then:
+JanusHDL, in WSL: download `janushdl-0.40.0-linux-x86_64.tar.gz` from [que.no/janushdl/download.html](https://que.no/janushdl/download.html) and check it against the SHA-256 printed there, then:
 
 ```sh
-mkdir -p ~/opt && tar -xzf janushdl-0.39.0-linux-x86_64.tar.gz -C ~/opt
-echo 'export PATH=$HOME/opt/janushdl-0.39.0-linux-x86_64/bin:$PATH' >> ~/.bashrc
-. ~/.bashrc && jhdl --version     # jhdl 0.39.0
+mkdir -p ~/opt && tar -xzf janushdl-0.40.0-linux-x86_64.tar.gz -C ~/opt
+echo 'export PATH=$HOME/opt/janushdl-0.40.0-linux-x86_64/bin:$PATH' >> ~/.bashrc
+. ~/.bashrc && jhdl --version     # jhdl 0.40.0
 ```
 
 Then, in WSL:

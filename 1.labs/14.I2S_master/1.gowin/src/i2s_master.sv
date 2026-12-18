@@ -58,13 +58,16 @@ module i2s_master
 
   //--------------------------------------
   // The sample FIFO: a RAM, two pointers and a count. A LUT RAM, read
-  // without a clock: mem[rd_ptr] is the oldest sample
+  // without a clock: mem[rd_ptr] is the oldest sample. A plain vector, not
+  // sample_t: Gowin makes flops of a struct array. Up to 64 words deep: LUT
+  // RAM in both tools; Gowin alone would take a block RAM
   //--------------------------------------
-  sample_t          mem                        [2**AW];
-  logic    [AW-1:0] wr_ptr;
-  logic    [AW-1:0] rd_ptr;
-  logic             put;  // a sample goes in
-  logic             take;  // a frame takes one
+  (* ram_style = "distributed" *)
+  logic [$bits(sample_t)-1:0] mem[2**AW]  /* synthesis syn_ramstyle = "distributed_ram" */;
+  logic [AW-1:0] wr_ptr;
+  logic [AW-1:0] rd_ptr;
+  logic put;  // a sample goes in
+  logic take;  // a frame takes one
 
   assign full = level[AW];  // level == 2**AW
   assign put  = wr & ~full;
@@ -134,7 +137,7 @@ module i2s_master
 
   assign next  = slot + 5'd1;
   assign take  = fall & (next == 5'd1) & (level != '0);
-  assign frame = (level != '0) ? mem[rd_ptr] : '0;
+  assign frame = (level != '0) ? sample_t'(mem[rd_ptr]) : '0;
 
   always_ff @(negedge srst_n or posedge clk) begin : _frame
     if (srst_n == 1'b0) begin

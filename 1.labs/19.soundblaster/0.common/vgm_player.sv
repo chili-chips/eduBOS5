@@ -36,8 +36,8 @@ module vgm_player #(
     // the YMF262's host bus
     output logic        cs_n,
     output logic        wr_n,
-    output logic [ 1:0] address,
-    output logic [ 7:0] din,
+    output logic [1:0]  address,
+    output logic [7:0]  din,
 
     output logic        mark,     // one clock: a section starts
     output logic [15:0] section,
@@ -49,7 +49,7 @@ module vgm_player #(
   //--------------------------------------
   // The ROM: read with a clock
   //--------------------------------------
-  logic [  17:0] rom [2**AW];
+  logic [  17:0] rom  [2**AW];
   logic [AW-1:0] pc;
   logic [  17:0] word;
 

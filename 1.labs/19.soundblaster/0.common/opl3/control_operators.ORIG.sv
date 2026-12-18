@@ -6,7 +6,7 @@
 /*******************************************************************************
 #   +html+<pre>
 #
-#   FILENAME: control_operators.sv
+#   FILENAME: control_operators.ORIG.sv
 #   AUTHOR: Greg Taylor     CREATION DATE: 17 Nov 2014
 #
 #   DESCRIPTION:
@@ -166,7 +166,7 @@ module control_operators
         end
     end
 
-    // 64 x 32 bits: small (under 4096 bits and 256 words), so LUT RAM in
+    // 64 x 32 bits: up to 64 words deep, so LUT RAM in
     // both tools. Upstream's mem_byte_write asks for a block RAM
     localparam OP_REG_DEPTH = 2**(BANK_NUM_WIDTH + $clog2('h16));
     (* ram_style = "distributed" *)

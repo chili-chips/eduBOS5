@@ -34,7 +34,7 @@ module opl3_strobes
 
   logic [CW-1:0] cnt;  // clocks into the sample
   logic [SW-1:0] sub;  // clocks into the slot
-  logic          wrap;      // the sample's last clock
+  logic          wrap;  // the sample's last clock
   logic          slot_end;  // a slot's last clock
 
   assign wrap     = (cnt == CW'(SAMPLE_CLKS - 1));

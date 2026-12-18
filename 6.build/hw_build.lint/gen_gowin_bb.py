@@ -9,7 +9,7 @@ Verilator and LintCrux.
 read_slang elaborates the whole hierarchy up front, so every primitive must be
 declared -- with its parameters, or every parameter the RTL sets is rejected.
 Blackboxes loaded into Yosys with read_verilog -lib carry no parameters into
-slang (povik/sv-elab#367 would change that). So the declarations are taken
+slang (povik/sv-elab#367 was closed unmerged). So the declarations are taken
 from Yosys's own Gowin library (cells_sim.v, then cells_xtra_<family>.v) and
 reduced to header, ports and parameters: no behaviour, no specify blocks.
 A primitive the Yosys library lacks (GW_JTAG) comes from NOT_IN_YOSYS below.
@@ -19,8 +19,7 @@ usage: python3 gen_gowin_bb.py <yosys datdir>/gowin <family> <out.sv> PRIMITIVE 
 """
 
 # FIXME: a tool workaround, as gen_xilinx_bb.py in wireguard-fpga and openPCIE
-# (openPCIE #7); drop it once read_slang can take cells_sim.v or sv-elab#367
-# is merged.
+# (openPCIE #7); drop it once read_slang can take cells_sim.v.
 
 import re
 import sys

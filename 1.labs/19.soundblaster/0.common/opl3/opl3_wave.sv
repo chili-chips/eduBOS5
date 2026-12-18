@@ -51,8 +51,8 @@ module opl3_wave
 );
 
   localparam int ROM_N   = 1024;
-  localparam int SHIFT_W = 4;   // the exponent's shift: 0..11
-  localparam int QUIET   = 12;  // a shift of 12 or more: 0
+  localparam int SHIFT_W = 4;     // the exponent's shift: 0..11
+  localparam int QUIET   = 12;    // a shift of 12 or more: 0
 
   // The ROM's three tables
   typedef logic [$clog2(ROM_N)-1:0] rom_addr_t;
@@ -65,20 +65,20 @@ module opl3_wave
   // p3: where the phase reads
   //--------------------------------------
   typedef struct packed {
-    logic mute;  // this part of the turn is silent
-    logic neg;   // this part is negative
+    logic mute;  // [1]   this part of the turn is silent
+    logic neg;   // [0]   this part is negative
   } shape_t;
 
-  shape_t     shape;
-  rom_addr_t  wave_addr;
-  logic [7:0] quarter;  // the phase within its quarter wave
-  logic [7:0] twice;    // the same, at twice the pitch (WS_ALT, WS_CAMEL)
-  logic [8:0] saw;      // the phase within its half wave (WS_LOGSAW)
+  shape_t          shape;
+  rom_addr_t       wave_addr;
+  logic      [7:0] quarter;  // the phase within its quarter wave
+  logic      [7:0] twice;  // the same, at twice the pitch (WS_ALT, WS_CAMEL)
+  logic      [8:0] saw;  // the phase within its half wave (WS_LOGSAW)
 
   // the 2nd and 4th quarter run backwards
-  assign quarter = (phase_p3[8] == 1'b1) ? ~phase_p3[7:0] : phase_p3[7:0];
+  assign quarter = (phase_p3[8] == 1'b1) ? ~phase_p3[7:0]         : phase_p3[7:0];
   assign twice   = (phase_p3[7] == 1'b1) ? {~phase_p3[6:0], 1'b0} : {phase_p3[6:0], 1'b0};
-  assign saw     = (phase_p3[9] == 1'b1) ? ~phase_p3[8:0] : phase_p3[8:0];
+  assign saw     = (phase_p3[9] == 1'b1) ? ~phase_p3[8:0]         : phase_p3[8:0];
 
   always_comb begin : _p3
     shape     = '0;
@@ -167,7 +167,7 @@ module opl3_wave
   logic               quiet_p5;
   logic               neg_p5;
   logic [SHIFT_W-1:0] shift_p5;
-  logic [ ROM_W-1:0]  mag;  // the exponent x 2, shifted: 0..4084
+  logic [  ROM_W-1:0] mag;  // the exponent x 2, shifted: 0..4084
 
   always_ff @(posedge clk) begin : _p5
     quiet_p5 <= shape_p4.mute | (att[ATT_W-1:8] >= (ATT_W - 8)'(QUIET));

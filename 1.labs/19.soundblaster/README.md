@@ -27,17 +27,50 @@ Eight steps, each a page. Step 1 ports opl3_fpga as it is and measures it agains
 
 **Two rules for our RTL, from step 2 on.** A flop gets its start value from its reset, never from an initial value. A memory up to 64 words deep goes to LUT RAM, however wide; a deeper one to block RAM, in both Gowin and Yosys. Part 4 shows [the memories](LAB_4---LogSineExp/README.md).
 
+**`.ORIG.` in a file name** marks upstream's file, lightly changed (`channels.ORIG.sv`); "as is" counts upstream's files used unchanged. The lint waives `.ORIG.` files by name. Each part replaces some with blocks of ours; the goal is no `.ORIG.` left by the last part.
+
 <table>
-<tr><th><sub>Lab</sub></th><th><sub>Topic</sub></th><th><sub>What you learn</sub></th></tr>
-<tr><td><sub><a href="LAB_1---PortAsIs/README.md">1</a></sub></td><td><sub>the port, as it is</sub></td><td><sub>someone else's core on our board; one clock for the chip's own rate; a golden model; the baseline: every difference, with a first explanation</sub></td></tr>
-<tr><td><sub><a href="LAB_2---HostRegsTimers/README.md">2</a></sub></td><td><sub>the host bus, registers, timers</sub></td><td><sub>the YMF262's two-step writes; two register banks; the timers and their IRQ</sub></td></tr>
-<tr><td><sub><a href="LAB_3---PhaseGen/README.md">3</a></sub></td><td><sub>the phase generator, vibrato</sub></td><td><sub>F-number, block and multiplier; a phase that adds a step, 36 times a sample</sub></td></tr>
-<tr><td><sub><a href="LAB_4---LogSineExp/README.md">4</a></sub></td><td><sub>the log-sine and exponent tables</sub></td><td><sub>gain without a multiplier: add in the log domain, then one table; one ROM, shared in time</sub></td></tr>
-<tr><td><sub>5 (planned)</sub></td><td><sub>the envelope, KSL, KSR, tremolo</sub></td><td><sub>ADSR in decibels; rates that grow with the note</sub></td></tr>
-<tr><td><sub>6 (planned)</sub></td><td><sub>the operator, FM, feedback, 4-op, rhythm</sub></td><td><sub>the operator's pipeline; the connections; five drums from three channels</sub></td></tr>
-<tr><td><sub>7 (planned)</sub></td><td><sub>the channels, the mix, 49.716 kHz</sub></td><td><sub>four outputs, two sides, one clamp</sub></td></tr>
-<tr><td><sub>8 (planned)</sub></td><td><sub>eduSOC</sub></td><td><sub>the CPU writes the registers; a VGM player from the microSD card; the sampled channel</sub></td></tr>
+<tr><th><sub>Lab</sub></th><th><sub>Topic</sub></th><th><sub>What you learn</sub></th><th><sub>.ORIG. left</sub></th></tr>
+<tr><td><sub><a href="LAB_1---PortAsIs/README.md">1</a></sub></td><td><sub>the port, as it is</sub></td><td><sub>someone else's core on our board; one clock for the chip's own rate; a golden model; the baseline: every difference, with a first explanation</sub></td><td><sub>none: all 31 files upstream, as is</sub></td></tr>
+<tr><td><sub><a href="LAB_2---HostRegsTimers/README.md">2</a></sub></td><td><sub>the host bus, registers, timers</sub></td><td><sub>the YMF262's two-step writes; two register banks; the timers and their IRQ</sub></td><td><sub>2 (+ 20 as is)</sub></td></tr>
+<tr><td><sub><a href="LAB_3---PhaseGen/README.md">3</a></sub></td><td><sub>the phase generator, vibrato</sub></td><td><sub>F-number, block and multiplier; a phase that adds a step, 36 times a sample</sub></td><td><sub>4 (+ 16 as is)</sub></td></tr>
+<tr><td><sub><a href="LAB_4---LogSineExp/README.md">4</a></sub></td><td><sub>the log-sine and exponent tables</sub></td><td><sub>gain without a multiplier: add in the log domain, then one table; one ROM, shared in time</sub></td><td><sub>4 (+ 14 as is)</sub></td></tr>
+<tr><td><sub><a href="LAB_5---Envelope/README.md">5</a></sub></td><td><sub>the envelope, KSL, KSR, tremolo</sub></td><td><sub>ADSR in decibels; rates that grow with the note</sub></td><td><sub>4 (+ 10 as is)</sub></td></tr>
+<tr><td><sub>6 (planned)</sub></td><td><sub>the operator, FM, feedback, 4-op, rhythm</sub></td><td><sub>the operator's pipeline; the connections; five drums from three channels</sub></td><td><sub>2</sub></td></tr>
+<tr><td><sub>7 (planned)</sub></td><td><sub>the channels, the mix, 49.716 kHz</sub></td><td><sub>four outputs, two sides, one clamp</sub></td><td><sub>0</sub></td></tr>
+<tr><td><sub>8 (planned)</sub></td><td><sub>eduSOC</sub></td><td><sub>the CPU writes the registers; a VGM player from the microSD card; the sampled channel</sub></td><td><sub>0</sub></td></tr>
 </table>
+
+## Listen: part by part
+
+Each part's bench writes the RTL's sound and Nuked-OPL3's for the same test tune (`TRACE=1`). Three WAVs a part, stereo, 49 716 Hz: the RTL, Nuked, and the difference × 256. The difference is silent where the two are bit-exact. Download them from the release [lab19-listen-2026-12-17](https://github.com/chili-chips/eduBOS5/releases/tag/lab19-listen-2026-12-17).
+
+<table>
+<tr><th><sub>Part</sub></th><th><sub>What changed</sub></th><th><sub>Differ from Nuked</sub></th><th><sub>Audible?</sub></th><th><sub>Listen</sub></th></tr>
+<tr><td><sub>1</sub></td><td><sub>the port, as it is</sub></td><td><sub>197 909</sub></td><td><sub>the baseline</sub></td><td><sub><a href="https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_1-rtl.wav">RTL</a>, <a href="https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_1-nuked.wav">Nuked</a>, <a href="https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_1-diff.wav">diff</a></sub></td></tr>
+<tr><td><sub>1 → 2</sub></td><td><sub>host bus, registers, timers; OPL2 volume</sub></td><td><sub>195 297</sub></td><td><sub>✅ the OPL2 section 6 dB quieter, as the chip</sub></td><td><sub><a href="https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_2-rtl.wav">RTL</a>, <a href="https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_2-nuked.wav">Nuked</a>, <a href="https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_2-diff.wav">diff</a></sub></td></tr>
+<tr><td><sub>2 → 3</sub></td><td><sub>the phase generator</sub></td><td><sub>54 679</sub></td><td><sub>barely: every note's phase a step late</sub></td><td><sub><a href="https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_3-rtl.wav">RTL</a>, <a href="https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_3-nuked.wav">Nuked</a>, <a href="https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_3-diff.wav">diff</a></sub></td></tr>
+<tr><td><sub>3 → 4</sub></td><td><sub>the tables</sub></td><td><sub>54 679</sub></td><td><sub>❌ none, by design: the same samples</sub></td><td><sub><a href="https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_4-rtl.wav">RTL</a>, <a href="https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_4-nuked.wav">Nuked</a>, <a href="https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_4-diff.wav">diff</a></sub></td></tr>
+<tr><td><sub>4 → 5</sub></td><td><sub>the envelope</sub></td><td><sub>53 470</sub></td><td><sub>❌ a step a sample apart: the diff hears it, you don't</sub></td><td><sub><a href="https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_5-rtl.wav">RTL</a>, <a href="https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_5-nuked.wav">Nuked</a>, <a href="https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_5-diff.wav">diff</a></sub></td></tr>
+<tr><td><sub>5 → 6 (planned)</sub></td><td><sub>the operator, rhythm</sub></td><td><sub></sub></td><td><sub>✅ the drums</sub></td><td><sub></sub></td></tr>
+<tr><td><sub>6 → 7 (planned)</sub></td><td><sub>the channels, the mix</sub></td><td><sub></sub></td><td><sub>✅ the mix, C and D</sub></td><td><sub></sub></td></tr>
+</table>
+
+On the board: `openFPGALoader -b tangnano20k LAB_<n>---*/1.gowin/impl/pnr/lab_19_<n>.fs`, one part after another.
+
+## Tips: measuring fixes you can't hear
+
+Most fixes here change a sample by one step, or a sample's timing by one. The ear misses them; these catch them:
+
+1. **Count the mismatches.** `bash 2.sim/run-sim.sh` prints each section's count against Nuked-OPL3; `baseline.txt` holds them. A fix lowers a number; anything else fails the bench.
+2. **Listen to the difference.** `python3 ../0.common/make_listen.py 2.sim/output/lab19_<n>.csv <n> out/` (after `TRACE=1`) writes the RTL − Nuked × 256. A one-step error becomes a loud tick.
+3. **Go to the first mismatch.** The bench prints its sample and side. `WAVES=1 VSAMPLES=<a bit past it>` writes `tb_lab_19_<n>.fst`; open it in [WaveCrux](https://wavecrux.app) at that time (sample × 20.11 µs).
+4. **Trace one operator.** A unit bench checks one block against Nuked's own variables through DPI-C: `tb_opl3_env` every operator's level every sample, `tb_opl3_wave` every input. Its first error names the sample and the slot.
+5. **Look at the spectrum.** WaveCrux's Audio Waveform widget, or `numpy.fft.rfft` of the difference: SNR = 20 log10(rms(Nuked) / rms(diff)) in dB. A real fix raises it; exact is infinite.
+6. **Check the level.** Peak and clipping per section (`max |d|` in the bench's table; `clipped` in its last lines). The OPL2 +6 dB of part 1 shows as a doubled peak.
+7. **Find the clicks.** The largest sample-to-sample step at each key-on: `max(abs(numpy.diff(x)))` around it. A note that starts wrong shows here first.
+8. **Time the envelope.** Attack and decay in samples: the first sample under level 0x100 and back over it, for the RTL and for Nuked. `tb_opl3_env` compares every level every sample, so a step a sample late fails it at once.
+9. **On the board.** A logic analyzer on the I2S pins 54, 55, 56: fCAPZ (lab 5) or an external one. Decode I2S, save the samples, and compare them with the simulation's WAV.
 
 ## Verification and the golden model
 

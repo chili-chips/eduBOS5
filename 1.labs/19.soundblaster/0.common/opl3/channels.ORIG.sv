@@ -6,7 +6,7 @@
 /*******************************************************************************
 #   +html+<pre>
 #
-#   FILENAME: channels.sv
+#   FILENAME: channels.ORIG.sv
 #   AUTHOR: Greg Taylor     CREATION DATE: 7 Nov 2014
 #
 #   DESCRIPTION:

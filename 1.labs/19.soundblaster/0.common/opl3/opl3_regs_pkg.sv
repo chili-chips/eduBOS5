@@ -26,12 +26,12 @@ package opl3_regs_pkg;
   // Sizes
   //--------------------------------------
   localparam int BANKS      = 2;
-  localparam int CHANNELS   = 9;   // 2-op channels a bank
-  localparam int OPERATORS  = 18;  // operators a bank
+  localparam int CHANNELS   = 9;                  // 2-op channels a bank
+  localparam int OPERATORS  = 18;                 // operators a bank
   localparam int SLOTS      = BANKS * OPERATORS;  // operator slots a sample
   localparam int TIMER_W    = 8;
-  localparam int T1_SAMPLES = 4;   // timer 1 steps every 4 samples: 80.5 us
-  localparam int T2_SAMPLES = 16;  // timer 2: every 16 samples, 321.8 us
+  localparam int T1_SAMPLES = 4;                  // timer 1 steps every 4 samples: 80.5 us
+  localparam int T2_SAMPLES = 16;                 // timer 2: every 16 samples, 321.8 us
 
   // An operator slot: 0..35, then SLOTS while idle
   typedef logic [5:0] slot_t;
@@ -41,16 +41,16 @@ package opl3_regs_pkg;
   // The host bus: A1 picks the bank, A0 the cycle
   //--------------------------------------
   typedef struct packed {
-    logic bank;     // A1
-    logic is_data;  // A0: the data (1) or the register's number (0)
+    logic bank;     // [1]   A1
+    logic is_data;  // [0]   A0: the data (1) or the register's number (0)
   } host_addr_t;
 
   // The status register, read at address 0
   typedef struct packed {
-    logic       irq;     // bit 7: either flag
-    logic       ft1;     // bit 6: timer 1 overflowed
-    logic       ft2;     // bit 5: timer 2
-    logic [4:0] unused;
+    logic       irq;     // [7]   bit 7: either flag
+    logic       ft1;     // [6]   bit 6: timer 1 overflowed
+    logic       ft2;     // [5]   bit 5: timer 2
+    logic [4:0] unused;  // [4:0]
   } status_t;
 
   //--------------------------------------
@@ -67,81 +67,81 @@ package opl3_regs_pkg;
   } reg_e;
 
   // The first register of a channel's group, in either bank
-  localparam logic [7:0] REG_KON     = 8'hb0;  // B0..B8
-  localparam logic [7:0] REG_CH_OUT  = 8'hc0;  // C0..C8
+  localparam logic [7:0] REG_KON    = 8'hb0;  // B0..B8
+  localparam logic [7:0] REG_CH_OUT = 8'hc0;  // C0..C8
 
   //--------------------------------------
   // A register's data, field by field
   //--------------------------------------
   // 04: an IRQ reset, or the masks and the starts
   typedef struct packed {
-    logic       irq_rst;  // bit 7: clear both flags, take no other bit
-    logic       mt1;      // bit 6: mask timer 1's flag
-    logic       mt2;      // bit 5
-    logic [2:0] unused;
-    logic       st2;      // bit 1: start timer 2
-    logic       st1;      // bit 0
+    logic       irq_rst;  // [7]   bit 7: clear both flags, take no other bit
+    logic       mt1;      // [6]   bit 6: mask timer 1's flag
+    logic       mt2;      // [5]   bit 5
+    logic [2:0] unused;   // [4:2]
+    logic       st2;      // [1]   bit 1: start timer 2
+    logic       st1;      // [0]   bit 0
   } tctrl_reg_t;
 
   // 08
   typedef struct packed {
-    logic       csm;  // bit 7: the speech mode, not used
-    logic       nts;  // bit 6: keyboard split
-    logic [5:0] unused;
+    logic       csm;     // [7]   bit 7: the speech mode, not used
+    logic       nts;     // [6]   bit 6: keyboard split
+    logic [5:0] unused;  // [5:0]
   } nts_reg_t;
 
   // BD: depths, rhythm, drums
   typedef struct packed {
-    logic dam;  // bit 7: tremolo depth, 4.8 dB (1) or 1 dB
-    logic dvb;  // bit 6: vibrato depth, 14 cents (1) or 7
-    logic ryt;  // bit 5: rhythm mode
-    logic bd;   // bit 4: bass drum key-on
-    logic sd;   // bit 3: snare drum
-    logic tom;  // bit 2: tom-tom
-    logic tc;   // bit 1: top cymbal
-    logic hh;   // bit 0: hi-hat
+    logic dam;  // [7]   bit 7: tremolo depth, 4.8 dB (1) or 1 dB
+    logic dvb;  // [6]   bit 6: vibrato depth, 14 cents (1) or 7
+    logic ryt;  // [5]   bit 5: rhythm mode
+    logic bd;   // [4]   bit 4: bass drum key-on
+    logic sd;   // [3]   bit 3: snare drum
+    logic tom;  // [2]   bit 2: tom-tom
+    logic tc;   // [1]   bit 1: top cymbal
+    logic hh;   // [0]   bit 0: hi-hat
   } rhythm_regs_t;
 
   // B0..B8: key-on, block, F-number's top bits
   typedef struct packed {
-    logic [1:0] unused;
-    logic       kon;      // bit 5
-    logic [2:0] block;    // bits 4..2: the octave
-    logic [1:0] fnum_hi;  // bits 1..0: F-number bits 9..8
+    logic [1:0] unused;   // [7:6]
+    logic       kon;      // [5]   bit 5
+    logic [2:0] block;    // [4:2] bits 4..2: the octave
+    logic [1:0] fnum_hi;  // [1:0] bits 1..0: F-number bits 9..8
   } kon_reg_t;
 
   // C0..C8: outputs, feedback, connection
   typedef struct packed {
-    logic       chd;  // bit 7: to output D
-    logic       chc;  // bit 6: to C
-    logic       chb;  // bit 5: to B, the right
-    logic       cha;  // bit 4: to A, the left
-    logic [2:0] fb;   // bits 3..1: feedback, in control_operators until part 6
-    logic       cnt;  // bit 0: FM (0) or added (1)
+    logic       chd;  // [7]   bit 7: to output D
+    logic       chc;  // [6]   bit 6: to C
+    logic       chb;  // [5]   bit 5: to B, the right
+    logic       cha;  // [4]   bit 4: to A, the left
+    logic [2:0] fb;   // [3:1] bits 3..1: feedback, in control_operators until part 6
+    logic       cnt;  // [0]   bit 0: FM (0) or added (1)
   } ch_out_reg_t;
 
   // 104
   typedef struct packed {
-    logic [1:0] unused;
-    logic [5:0] conn;  // 4-op pairs: 3 in bank 0, 3 in bank 1
+    logic [1:0] unused;  // [7:6]
+    logic [5:0] conn;    // [5:0] 4-op pairs: 3 in bank 0, 3 in bank 1
   } conn_reg_t;
 
   // 105
   typedef struct packed {
-    logic [6:0] unused;
-    logic       newm;  // bit 0: OPL3 mode (1) or OPL2
+    logic [6:0] unused;  // [7:1]
+    logic       newm;    // [0]   bit 0: OPL3 mode (1) or OPL2
   } new_reg_t;
 
   // One byte of data, in each register's view
   typedef union packed {
-    logic [7:0]   raw;     // 02, 03: the timer presets
-    tctrl_reg_t   tctrl;   // 04
-    nts_reg_t     nts;     // 08
-    kon_reg_t     kon;     // B0..B8
-    rhythm_regs_t bd;      // BD
-    ch_out_reg_t  ch_out;  // C0..C8
-    conn_reg_t    conn;    // 104
-    new_reg_t     newm;    // 105
+    logic [7:0]   raw;     // [7:0] 02, 03: the timer presets
+    tctrl_reg_t   tctrl;   // [7:0] 04
+    nts_reg_t     nts;     // [7:0] 08
+    kon_reg_t     kon;     // [7:0] B0..B8
+    rhythm_regs_t bd;      // [7:0] BD
+    ch_out_reg_t  ch_out;  // [7:0] C0..C8
+    conn_reg_t    conn;    // [7:0] 104
+    new_reg_t     newm;    // [7:0] 105
   } reg_data_t;
 
   //--------------------------------------
@@ -149,30 +149,30 @@ package opl3_regs_pkg;
   //--------------------------------------
   // 02, 03, 04 of bank 0: the timers
   typedef struct packed {
-    logic [TIMER_W-1:0] t1;   // 02: timer 1 counts up from here
-    logic [TIMER_W-1:0] t2;   // 03: timer 2
-    logic               mt1;  // 04 bit 6: mask timer 1's flag
-    logic               mt2;  // 04 bit 5
-    logic               st2;  // 04 bit 1: start timer 2
-    logic               st1;  // 04 bit 0
+    logic [TIMER_W-1:0] t1;   // [19:12] 02: timer 1 counts up from here
+    logic [TIMER_W-1:0] t2;   // [11:4] 03: timer 2
+    logic               mt1;  // [3]    04 bit 6: mask timer 1's flag
+    logic               mt2;  // [2]    04 bit 5
+    logic               st2;  // [1]    04 bit 1: start timer 2
+    logic               st1;  // [0]    04 bit 0
   } timer_regs_t;
 
   // Every chip-wide register in one struct
   typedef struct packed {
-    timer_regs_t  timer;
-    logic         nts;   // 08 bit 6: keyboard split
-    rhythm_regs_t bd;
-    logic [5:0]   conn;  // 104 bits 5..0: 4-op pairs, 3 in bank 0, 3 in bank 1
-    logic         newm;  // 105 bit 0: OPL3 mode (1) or OPL2
+    timer_regs_t  timer;  // [35:16]
+    logic         nts;    // [15]   08 bit 6: keyboard split
+    rhythm_regs_t bd;     // [14:7]
+    logic [5:0]   conn;   // [6:1]  104 bits 5..0: 4-op pairs, 3 in bank 0, 3 in bank 1
+    logic         newm;   // [0]    105 bit 0: OPL3 mode (1) or OPL2
   } glb_regs_t;
 
   // C0..C8 as the mix reads them: the outputs and CNT
   typedef struct packed {
-    logic chd;  // to output D
-    logic chc;  // to C
-    logic chb;  // to B, the right
-    logic cha;  // to A, the left
-    logic cnt;  // FM (0) or added (1)
+    logic chd;  // [4]   to output D
+    logic chc;  // [3]   to C
+    logic chb;  // [2]   to B, the right
+    logic cha;  // [1]   to A, the left
+    logic cnt;  // [0]   FM (0) or added (1)
   } ch_out_t;
 
   // The outputs after a reset, and in OPL2 mode: A and B only
@@ -181,27 +181,27 @@ package opl3_regs_pkg;
   //--------------------------------------
   // Part 3: the phase generator
   //--------------------------------------
-  localparam int FNUM_W  = 10;
+  localparam int FNUM_W = 10;
   localparam int PHASE_W = 10;  // the phase an operator reads: 1024 steps a turn
-  localparam int ACC_W   = 19;  // the accumulator: the phase over 9 bits of fraction
+  localparam int ACC_W = 19;  // the accumulator: the phase over 9 bits of fraction
 
   typedef logic [PHASE_W-1:0] phase_t;
-  typedef logic [  ACC_W-1:0] phase_acc_t;
+  typedef logic [ACC_W-1:0] phase_acc_t;
 
   // An operator: its bank, and its number in the bank
   typedef struct packed {
-    logic       bank;
-    logic [4:0] num;  // 0..17
+    logic       bank;  // [5]
+    logic [4:0] num;   // [4:0] 0..17
   } op_id_t;
 
   localparam op_id_t OP_LAST = '{bank: 1'b1, num: 5'(OPERATORS - 1)};
 
   // An operator's pitch registers, as the phase generator reads them
   typedef struct packed {
-    logic [FNUM_W-1:0] fnum;   // A0..A8, and B0..B8 bits 1..0
-    logic [       2:0] block;  // B0..B8 bits 4..2: the octave
-    logic [       3:0] mult;   // 20..35 bits 3..0: the multiple
-    logic              vib;    // 20..35 bit 6: vibrato on
+    logic [FNUM_W-1:0] fnum;   // [17:8] A0..A8, and B0..B8 bits 1..0
+    logic [2:0]        block;  // [7:5]  B0..B8 bits 4..2: the octave
+    logic [3:0]        mult;   // [4:1]  20..35 bits 3..0: the multiple
+    logic              vib;    // [0]    20..35 bit 6: vibrato on
   } pitch_t;
 
   //--------------------------------------
@@ -212,9 +212,9 @@ package opl3_regs_pkg;
   localparam int ATT_W  = 15;  // an attenuation: 1/256 of an octave a step
   localparam int WAVE_W = 13;  // an operator's output, signed
 
-  typedef logic        [ ENV_W-1:0] env_t;
-  typedef logic        [ ROM_W-1:0] rom_word_t;
-  typedef logic        [ ATT_W-1:0] att_t;
+  typedef logic [ENV_W-1:0] env_t;
+  typedef logic [ROM_W-1:0] rom_word_t;
+  typedef logic [ATT_W-1:0] att_t;
   typedef logic signed [WAVE_W-1:0] wave_t;
 
   // E0..F5 bits 2..0: the waveform. 4 to 7 need the OPL3 mode
@@ -228,5 +228,45 @@ package opl3_regs_pkg;
     WS_SQUARE = 3'd6,  // a square
     WS_LOGSAW = 3'd7   // a ramp in the log domain
   } wave_e;
+
+  //--------------------------------------
+  // Part 5: the envelope, KSL, KSR, tremolo
+  //--------------------------------------
+  localparam int LEVEL_W = 9;  // the envelope's own level: 0 loud .. 511 silent
+
+  typedef logic [LEVEL_W-1:0] level_t;
+
+  // An operator's envelope registers, 20..95
+  typedef struct packed {
+    logic       am;   // [26]   20..35 bit 7: tremolo on
+    logic       egt;  // [25]   bit 5: hold at the sustain level while the key is on
+    logic       ksr;  // [24]   bit 4: key scale rate, faster for high notes
+    logic [1:0] ksl;  // [23:22] 40..55 bits 7..6: key scale level, quieter for high notes
+    logic [5:0] tl;   // [21:16] bits 5..0: total level, 0.75 dB a step
+    logic [3:0] ar;   // [15:12] 60..75 bits 7..4: attack rate
+    logic [3:0] dr;   // [11:8] bits 3..0: decay rate
+    logic [3:0] sl;   // [7:4]  80..95 bits 7..4: sustain level, 3 dB a step
+    logic [3:0] rr;   // [3:0]  bits 3..0: release rate
+  } env_regs_t;
+
+  // The channel's note, as the envelope reads it
+  typedef struct packed {
+    logic [FNUM_W-1:0] fnum;   // [12:3]
+    logic [2:0]        block;  // [2:0]
+  } note_t;
+
+  // The four phases of an envelope, numbered as Nuked-OPL3's eg_gen
+  typedef enum logic [1:0] {
+    EG_ATTACK  = 2'd0,
+    EG_DECAY   = 2'd1,
+    EG_SUSTAIN = 2'd2,
+    EG_RELEASE = 2'd3
+  } eg_gen_e;
+
+  // What the envelope keeps per operator
+  typedef struct packed {
+    eg_gen_e gen;    // [10:9]
+    level_t  level;  // [8:0]
+  } eg_slot_t;
 
 endpackage : opl3_regs_pkg

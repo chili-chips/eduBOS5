@@ -46,12 +46,6 @@ SRC=$(files file.verilog); CST=$(files file.cst | head -1); SDC=$(files file.sdc
 [ -n "$CST" ] || { echo "run-apicula.sh: no .cst in $GPRJ"; exit 2; }
 mkdir -p "$OUT"
 
-# the pins: a pair "x_p[n]" P,N on a bus bit leaves its N side unconstrained
-# in nextpnr (YosysHQ/nextpnr#1988): split it into a P and an N line
-sed -E 's/^([[:space:]]*IO_LOC[[:space:]]+"([^"]*)_p(\[[0-9]+\])")[[:space:]]+([0-9]+),([0-9]+);/\1 \4;\nIO_LOC "\2_n\3" \5;/' \
-  "$CST" > "$OUT/pins.cst"
-CST="$OUT/pins.cst"
-
 # the clocks: create_clock lines of the .sdc, without -waveform
 CLK="$OUT/clocks.sdc"; : > "$CLK"
 [ -n "$SDC" ] && grep -E '^[[:space:]]*create_clock' "$SDC" |

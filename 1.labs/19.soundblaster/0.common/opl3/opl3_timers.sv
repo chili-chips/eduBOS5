@@ -39,27 +39,35 @@ module opl3_timers
 
   // One timer's state
   typedef struct packed {
-    logic               run;   // its start bit, a clock ago
-    logic [  PRE_W-1:0] pre;   // samples into the step
-    logic [TIMER_W-1:0] cnt;
-    logic               flag;
+    logic               run;   // [13]   its start bit, a clock ago
+    logic [PRE_W-1:0]   pre;   // [12:9] samples into the step
+    logic [TIMER_W-1:0] cnt;   // [8:1]
+    logic               flag;  // [0]
   } timer_t;
 
   // One timer's settings
   typedef struct packed {
-    logic               start;
-    logic               mask;
-    logic [TIMER_W-1:0] preset;
-    logic [  PRE_W-1:0] last;  // a step's last sample
+    logic               start;   // [13]
+    logic               mask;    // [12]
+    logic [TIMER_W-1:0] preset;  // [11:4]
+    logic [PRE_W-1:0]   last;    // [3:0]  a step's last sample
   } timer_cfg_t;
 
-  timer_t     [1:0] t;    // [0] timer 1, [1] timer 2
+  timer_t     [1:0] t;  // [0] timer 1, [1] timer 2
   timer_cfg_t [1:0] cfg;
 
-  assign cfg[0] = '{start: regs.st1, mask: regs.mt1, preset: regs.t1,
-                    last: PRE_W'(T1_SAMPLES - 1)};
-  assign cfg[1] = '{start: regs.st2, mask: regs.mt2, preset: regs.t2,
-                    last: PRE_W'(T2_SAMPLES - 1)};
+  assign cfg[0] = '{
+          start: regs.st1,
+          mask: regs.mt1,
+          preset: regs.t1,
+          last: PRE_W'(T1_SAMPLES - 1)
+      };
+  assign cfg[1] = '{
+          start: regs.st2,
+          mask: regs.mt2,
+          preset: regs.t2,
+          last: PRE_W'(T2_SAMPLES - 1)
+      };
 
   always_ff @(negedge srst_n or posedge clk) begin : _timers
     if (srst_n == 1'b0) begin

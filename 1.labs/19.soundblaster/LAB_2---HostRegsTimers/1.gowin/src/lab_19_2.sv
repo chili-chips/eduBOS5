@@ -5,9 +5,9 @@
 //==========================================================================
 // Description:
 //   Lab 19, part 2: the OPL3 with our own host bus, register file and
-//   timers (0.common/opl3), on the Tang Nano 20K. A player in the CPU's place plays lab 19's test music into the OPL3;
-//   its stereo, summed to mono, goes over lab 14's I2S master to the
-//   MAX98357A amplifier.
+//   timers (0.common/opl3), on the Tang Nano 20K. A player in the CPU's
+//   place plays lab 19's test music into the OPL3; its stereo, summed to
+//   mono, goes over lab 14's I2S master to the MAX98357A amplifier.
 //
 //     27 MHz -> opl3_pll -> clk (35 MHz), srst_n
 //     vgm_player -> host bus -> opl3 -> L + R, clipped -> FIFO -> i2s_master
@@ -55,14 +55,14 @@ module lab_19_2
   //--------------------------------------
   // The player and the OPL3
   //--------------------------------------
-  logic                                cs_n;
-  logic                                wr_n;
-  logic [                         1:0] address;
-  logic [                         7:0] din;
-  logic                                opl_valid;
+  logic                               cs_n;
+  logic                               wr_n;
+  logic        [                 1:0] address;
+  logic        [                 7:0] din;
+  logic                               opl_valid;
   logic signed [DAC_OUTPUT_WIDTH-1:0] opl_l;
   logic signed [DAC_OUTPUT_WIDTH-1:0] opl_r;
-  logic [                         3:0] opl_led;
+  logic        [                 3:0] opl_led;
 
   vgm_player #(
       .LOOP (LOOP)

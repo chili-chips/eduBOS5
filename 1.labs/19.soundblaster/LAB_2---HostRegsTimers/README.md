@@ -118,6 +118,12 @@ The timers cost nothing in this build: nothing reads the status yet, so synthesi
 
 **Status:** simulated; board test pending.
 
+**`.ORIG.` files still in use** ([what they are](../README.md#the-steps)): `control_operators.ORIG.sv`, `channels.ORIG.sv`.
+
+## Listen
+
+Three WAVs of the whole test tune, stereo, 49 716 Hz: [the RTL](https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_2-rtl.wav), [Nuked-OPL3](https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_2-nuked.wav), and [the difference × 256](https://github.com/chili-chips/eduBOS5/releases/download/lab19-listen-2026-12-17/lab19_2-diff.wav), silent where the two are bit-exact. The OPL2 section at 4.6 s now plays at Nuked's level. The rest of the difference is as in part 1. On the board: `openFPGALoader -b tangnano20k 1.gowin/impl/pnr/lab_19_2.fs`.
+
 ## Try it yourself
 
 1. Write 04 = 21 after preset ff: timer 1 runs, timer 2 is masked. How long until `irq_n` falls? Add it to `tb_opl3_host`.
@@ -144,7 +150,7 @@ openFPGALoader -b tangnano20k impl/pnr/lab_19_2.fs
 bash 3.apicula/run-apicula.sh                         # -> 3.apicula/build/lab_19_2.fs
 ```
 
-**Licenses:** the blocks in [`0.common/opl3/`](../0.common/opl3) and the chip's top [`1.gowin/src/opl3.sv`](1.gowin/src/opl3.sv) derive from opl3_fpga: LGPL-3.0-or-later. `channels.sv` and `control_operators.sv` there are upstream's with a few lines changed, each marked in its header. The board's top, benches and scripts: BSD-3-Clause.
+**Licenses:** the blocks in [`0.common/opl3/`](../0.common/opl3) and the chip's top [`1.gowin/src/opl3.sv`](1.gowin/src/opl3.sv) derive from opl3_fpga: LGPL-3.0-or-later. `channels.ORIG.sv` and `control_operators.ORIG.sv` there are upstream's with a few lines changed, each marked in its header. The board's top, benches and scripts: BSD-3-Clause.
 
 [Next: Soundblaster lab 3: the phase generator, vibrato >](../LAB_3---PhaseGen/README.md)<!-- nav -->
 
