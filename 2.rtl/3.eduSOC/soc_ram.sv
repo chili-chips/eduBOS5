@@ -13,17 +13,20 @@
 //   byte-write form of a 32-bit RAM does not map to Gowin block RAM in every
 //   design. Each port writes, or else reads (the GW2A dual port has no
 //   read-before-write); its read data are not looked at after a write.
-//   The two ports on one word in one clock: a read returns old or new data.
 //
 //   A plain always per port, not always_ff: both write mem, and IEEE 1800
-//   (9.2.2.4) allows only one always_ff to write a variable. It is the
-//   form of the vendor RAM templates.
+//   (9.2.2.4) allows only one always_ff to write a variable. It is Gowin's
+//   dual-port template, normal mode (SUG949 p.54-56).
 //
-//   BEWARE: Yosys (synth_gowin, so Apicula) does not map this RAM to block
-//   RAM. With two write ports it finds no candidate and builds each lane
-//   from flops: 32 Kbit of DFFs in all. Gowin EDA maps each lane to one
-//   DPB. Kept as is, two true ports, until Yosys maps it:
-//   https://github.com/YosysHQ/yosys/issues/6687
+//   BEWARE: one port reading a word while the other writes it, in the same
+//   clock, is not allowed in Gowin block RAM (UG285 p.6): the read data are
+//   undefined. SystemVerilog says the read returns the old data, and Yosys
+//   keeps that meaning: no block RAM of Gowin, ECP5 or GateMate promises it,
+//   so without help synth_gowin (Apicula) builds DMEM from 32 Kbit of flops
+//   (yosys#6687).
+//   (* no_rw_check *) tells Yosys the collision result does not matter, as
+//   in the hardware: each lane is then one DPX9B. One always block for both
+//   ports does not help. Gowin EDA and simulators ignore the attribute.
 //==========================================================================
 
 module soc_ram
@@ -64,6 +67,8 @@ module soc_ram
   assign fabric.rdy = write_b | rdy_rd_b;
 
   for (genvar i = 0; i < SOC_BYTES; i++) begin : g_lane
+    // BEWARE (header): without no_rw_check, Yosys builds it from flops
+    (* no_rw_check *)
     logic [7:0] mem    [NUM_WORDS];
     logic [7:0] rdat_a;
     logic [7:0] rdat_b;

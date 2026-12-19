@@ -133,7 +133,7 @@ The OPL3 is about 2300 of the 3444; the card (DSP, mixer, 8237, the port decode 
 
 **108 MHz for a 58 MHz chip.** The OPL3 steps every 4th clock, so its paths get 4 clocks (37 ns) in [`timing.sdc`](1.gowin/constraints/timing.sdc). `run-gowin.tcl` checks that Gowin took them all with 4 clocks. Gowin's `get_regs` takes a `*` across hierarchy levels only at the start of a pattern: `*u_fm/u_opl3/*` matches the chip's flops, `u_sb/u_fm/u_opl3/*/*/*` none (an error, TA2003).
 
-**Apicula** cannot build it yet: eduSOC's 4 KB DMEM (two write ports) goes to flops, not block RAM: 118 524 LUT4 and 40 222 DFF, five times the chip. eduSOC has no Apicula build of its own yet ([top_build.Apicula](../../../6.build/top_build.Apicula/README.md)). Part 7's OPL3 reaches 42.1 MHz there.
+**Apicula:** eduSOC's 4 KB DMEM maps to block RAM there only with `(* no_rw_check *)` ([soc_ram.sv](../../../2.rtl/3.eduSOC/soc_ram.sv), [yosys#6687](https://github.com/YosysHQ/yosys/issues/6687)). eduSOC has no Apicula build of its own yet ([top_build.Apicula](../../../6.build/top_build.Apicula/README.md)). Part 7's OPL3 reaches 42.1 MHz there.
 
 ## Results
 
