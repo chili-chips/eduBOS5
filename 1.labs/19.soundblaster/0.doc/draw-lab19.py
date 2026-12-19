@@ -774,6 +774,85 @@ def dsp():
     d.save(OUT)
 
 
+def tetris():
+    """Part 9: TetriSaraj on the card: the superloop, the music path, the effects path, the mix."""
+    d = Drawing("lab19-tetris", 1500, 1020)
+    d.banner("Part 9: TetriSaraj with a Sound Blaster",
+             "lab 8's game, bare metal: FM music a note at a time, recorded effects by DMA, "
+             "the CT1345 mixes them")
+
+    # the superloop
+    y = 120
+    d.text(40, y, 1420, 30, "<b>The superloop</b> (tetris_sb.c): nothing waits; "
+           "sound_feed() only writes when a note is due", 18)
+    steps = (("frame_poll", "draw, then the<br>game's step", YEL), ("console_poll", "keys", BLU),
+             ("buttons_poll", "S1, S2", BLU), ("pad_poll", "the DS2", BLU),
+             ("sound_feed", "a note due?<br>an effect over?", GRN))
+    for i, (name, sub, c) in enumerate(steps):
+        x = 40 + i * 290
+        d.box(x, y + 40, 240, 80, f"<b>{name}()</b><br>{sub}", box_style(c, 16))
+        if i:
+            d.line([(x - 50, y + 80), (x, y + 80)], wire_style())
+    d.line([(1400, y + 120), (1400, y + 145), (160, y + 145), (160, y + 120)],
+           wire_style(PURPLE, 3), "and round again")
+
+    # the music
+    my = 320
+    d.text(40, my, 900, 30, "<b>Music</b>: lab 8's song, FM, a note at a time", 18,
+           color="#B85450")
+    d.box(40, my + 40, 250, 120, "<b>scores.h</b><br>the song's notes,<br>from its .mid file"
+          "<br>(lab 8's table)", box_style(BLU, 15))
+    d.box(340, my + 40, 300, 120, "<b>music_poll()</b><br>a note's time come: A0, B0,<br>"
+          "the key on; 5 ms before<br>its end: the key off", box_style(YEL, 15))
+    d.box(690, my + 40, 300, 120, "<b>OPL3</b> (sb_fm), channels 0, 1<br>a GENMIDI.OP2 "
+          "instrument:<br>accordion, clarinet, violin", box_style(YEL, 15))
+    d.line([(290, my + 100), (340, my + 100)], wire_style())
+    d.line([(640, my + 100), (690, my + 100)], wire_style(), "4 to 6<br>writes")
+
+    # the effects
+    ey = 520
+    d.text(40, ey, 900, 30, "<b>Effects</b>: recordings from the microSD card, by DMA", 18,
+           color="#B85450")
+    events = (("a game starts", "START"), ("a piece lands", "LOCK"), ("a column clears", "LINE"),
+              ("a new level", "LEVEL"), ("a life is lost", "OVER"))
+    for i, (ev, f) in enumerate(events):
+        d.box(40, ey + 40 + i * 52, 250, 44, f"{ev}: <b>{f}.RAW</b>",
+              box_style(ORA, 15, "align=left;spacingLeft=10;"))
+    d.box(340, ey + 40, 300, 252, "<b>sound_play()</b><br><br>the 8237 masked: the effect "
+          "playing stops<br>DSP 14: a block of n bytes<br>the 8237: its page, address, "
+          "count<br>unmasked: the bytes flow<br>FM down (mixer 26)", box_style(YEL, 15))
+    d.line([(290, ey + 166), (340, ey + 166)], wire_style())
+    d.box(690, ey + 40, 300, 110, "<b>SDRAM</b>, a 64 KB page each<br>8-bit, 22 050 Hz,<br>"
+          "loaded at the start", box_style(DARK, 15, "fontColor=#FFFFFF;"))
+    d.box(690, ey + 182, 300, 110, "<b>DSP</b> (sb_dsp)<br>a byte every 45 µs;<br>IRQ 5 at "
+          "the end: FM up", box_style(YEL, 15))
+    d.line([(640, ey + 95), (690, ey + 95)], wire_style(), "program")
+    d.line([(840, ey + 150), (840, ey + 182)], wire_style(), "DMA")
+
+    # the mix and out
+    xx = 1060
+    d.box(xx, my + 40, 400, 380, "<b>CT1345 mixer</b><br><br>FM: −4 dB<br>"
+          "<span style=\"color:#B85450\"><b>−11 dB while an effect plays</b></span><br>"
+          "(the music ducks under it)<br><br>voice (the effects): 0 dB<br>master: 0 dB"
+          "<br><br>clipped to ±32 767", box_style(GRN, 17))
+    d.line([(990, my + 100), (xx, my + 100)], wire_style(), "A, B")
+    d.line([(990, ey + 237), (1030, ey + 237), (1030, my + 360), (xx, my + 360)],
+           wire_style(), "PCM")
+    d.box(xx, my + 450, 400, 80, "<b>I2S</b>, 49 632 Hz → MAX98357A<br>→ the speaker",
+          box_style(LAV, 17))
+    d.line([(xx + 200, my + 420), (xx + 200, my + 450)], wire_style())
+
+    # the cost
+    cy = 880
+    d.box(40, cy, 1420, 130, "<b>The CPU's part.</b> Lab 8 computes every sample: 359 clocks, "
+          "24 107 times a second, <b>8 % of the CPU</b>. Here the card makes them all: "
+          "the CPU writes a few registers when a note starts or ends, a few ports when an "
+          "effect starts. <b>No sample is the CPU's</b>; an OPL3 write waits at most 6.1 µs "
+          "for the chip's window, all the waits together <b>0.26 % of the CPU</b>",
+          box_style(ORA, 17, "align=left;spacingLeft=12;"))
+    d.save(OUT)
+
+
 if __name__ == "__main__":
     port()
     host()
@@ -784,6 +863,7 @@ if __name__ == "__main__":
     mix()
     soc()
     dsp()
+    tetris()
     print(f"draw-lab19.py: {OUT}/lab19-port.drawio, lab19-host.drawio, lab19-phase.drawio, "
           "lab19-tables.drawio, lab19-envelope.drawio, lab19-operator.drawio, lab19-mix.drawio, "
-          "lab19-soc.drawio, lab19-dsp.drawio")
+          "lab19-soc.drawio, lab19-dsp.drawio, lab19-tetris.drawio")

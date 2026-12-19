@@ -36,21 +36,8 @@
 #include "audio.h"
 #include "edusoc.h"
 #include "fat.h"
+#include "sb.h"
 #include "sd.h"
-
-//--------------------------------------------------------
-// The PC's I/O ports, the card at 220
-//--------------------------------------------------------
-#define IO(p) (*(volatile uint32_t *)(uintptr_t)(0x50000000u + ((uint32_t)(p) << 2)))
-#define SB    0x220u
-
-static inline void outb(uint32_t p, uint32_t v) {
-  IO(p) = v & 0xffu;
-}
-
-static inline uint32_t inb(uint32_t p) {
-  return IO(p) & 0xffu;
-}
 
 // the marks for the bench
 enum {
@@ -83,76 +70,6 @@ static uint32_t now_us(void) {
   t_us += t_rem / CLK_MHZ;
   t_rem %= CLK_MHZ;
   return t_us;
-}
-
-//--------------------------------------------------------
-// The card: OPL3, mixer, DSP, DMA
-//--------------------------------------------------------
-// an OPL3 register: 0x000-0x0ff bank 0, 0x100-0x1ff bank 1. The card holds
-// the CPU until the chip has it: no delay loops
-static void opl(uint32_t reg, uint32_t v) {
-  uint32_t p = SB + ((reg & 0x100u) ? 2u : 0u);
-  outb(p, reg);
-  outb(p + 1u, v);
-}
-
-static void mix_w(uint32_t i, uint32_t v) {
-  outb(SB + 4u, i);
-  outb(SB + 5u, v);
-}
-
-static uint32_t mix_r(uint32_t i) {
-  outb(SB + 4u, i);
-  return inb(SB + 5u);
-}
-
-static void dsp_w(uint32_t v) {
-  while (inb(SB + 0xcu) & 0x80u) {
-  }
-  outb(SB + 0xcu, v);
-}
-
-static uint32_t dsp_r(void) {
-  while (!(inb(SB + 0xeu) & 0x80u)) {
-  }
-  return inb(SB + 0xau);
-}
-
-// 1, 3 us, 0, then aa within 100 us
-static int dsp_reset(void) {
-  outb(SB + 6u, 1);
-  delay_us(3);
-  outb(SB + 6u, 0);
-  for (int i = 0; i < 100; i++) {
-    if (inb(SB + 0xeu) & 0x80u) {
-      return inb(SB + 0xau) == 0xaau ? 0 : -1;
-    }
-    delay_us(1);
-  }
-  return -1;
-}
-
-// DMA channel 1: memory to the card, single mode, from addr (24 bits),
-// len bytes; auto: auto-init
-static void dma1(uint32_t addr, uint32_t len, int autoinit) {
-  outb(0x0a, 0x05);                         // mask channel 1
-  outb(0x0c, 0x00);                         // the flip-flop: low byte next
-  outb(0x0b, 0x49u | (autoinit ? 0x10u : 0u));  // single, read, channel 1
-  outb(0x02, addr);
-  outb(0x02, addr >> 8);
-  outb(0x83, addr >> 16);                   // the page
-  outb(0x03, len - 1u);
-  outb(0x03, (len - 1u) >> 8);
-  outb(0x0a, 0x01);                         // unmask
-}
-
-// IRQ 5: the 8259's IRR bit 5 (port 20); answered by a read of 22E
-static int sb_irq(void) {
-  if (inb(0x20) & 0x20u) {
-    (void)inb(SB + 0xeu);
-    return 1;
-  }
-  return 0;
 }
 
 //--------------------------------------------------------

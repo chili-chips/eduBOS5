@@ -1,4 +1,4 @@
-[< Prev: Soundblaster lab 8: eduSOC, a Sound Blaster Pro 2](../19.soundblaster/LAB_8---eduSOC/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: 21. TetriSaraj, the full game >](../21.TetriSaraj-Full/README.md)<!-- nav -->
+[< Prev: Soundblaster lab 9: TetriSaraj with a Sound Blaster](../19.soundblaster/LAB_9---TetriSaraj/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: 21. TetriSaraj, the full game >](../21.TetriSaraj-Full/README.md)<!-- nav -->
 
 # Videosprites (planned)
 

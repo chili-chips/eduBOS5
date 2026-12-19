@@ -3,13 +3,14 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 //==========================================================================
-// TetriSaraj's game, for the two programs that run it: tetris.c, on bare
-// metal (1.labs/08.TetriSaraj-Bare), and tetris_rtos.c, on FreeRTOS
-// (1.labs/09.TetriSaraj-RTOS). The pieces enter from the left or the right
-// side, at random, and "fall" sideways to the wall in the middle. Its game
-// logic (rotation, the fit test) follows javidx9's Code-It-Yourself Tetris
-// (OneLoneCoder, github.com/OneLoneCoder/Javidx9); this is new code. A full
-// column (a "line") clears.
+// TetriSaraj's game, for the programs that run it: tetris.c, on bare
+// metal (1.labs/08.TetriSaraj-Bare); tetris_rtos.c, on FreeRTOS
+// (1.labs/09.TetriSaraj-RTOS); tetris_sb.c, with lab 19's Sound Blaster
+// (1.labs/19.soundblaster/LAB_9---TetriSaraj). The pieces enter from the
+// left or the right side, at random, and "fall" sideways to the wall in
+// the middle. Its game logic (rotation, the fit test) follows javidx9's
+// Code-It-Yourself Tetris (OneLoneCoder, github.com/OneLoneCoder/Javidx9);
+// this is new code. A full column (a "line") clears.
 //
 // The field: 40 x 24 blocks; row 0 and row 23 are walls, so are columns
 // 19 and 20. A block is a few cells of the text screen (video.h), its own
@@ -184,8 +185,9 @@ static uint8_t  full[FW];  // the columns that clear
 static uint32_t rng = 1;
 static uint32_t rep_t;     // the gamepad's next repeat of a held direction
 
-#define FIXED_SEED 0x2026edb5u
-#define LIVES      3
+#define FIXED_SEED   0x2026edb5u
+#define LIVES        3
+#define LEVEL_PIECES 50  // a new level, a faster fall, every 50 pieces
 
 // xorshift32, as TetriSaraj: never 0 once it is not 0
 static uint32_t rand32(void) {
@@ -195,63 +197,21 @@ static uint32_t rand32(void) {
   return rng;
 }
 
-// frames a step takes: 45 (0.75 s) at first, 3 fewer each 50 pieces, down to 27
+// frames a step takes: 45 (0.75 s) at first, 3 fewer each level, down to 27
 static int fall_frames(void) {
-  uint32_t level = game.pieces / 50;
+  uint32_t level = game.pieces / LEVEL_PIECES;
   return 45 - 3 * (int)(level < 6 ? level : 6);
 }
 
 //--------------------------------------------------------
-// the sound: two voices of the synth (synth.h), mixed: the effects, and
-// the music under them. An effect is a short score from a MIDI file
-// (4.sw/music/fx-*.mid, in scores.h)
+// the sound: the header the program names in TETRIS_SOUND, before it
+// includes this one. Default: the synth on eduSOC's I2S (tetris_sound.h).
+// The Sound Blaster of lab 19: tetris_sb.h
 //--------------------------------------------------------
-#include "tetris_music.h"
-
-#define FX_VOLUME 3000  // the effects: a square wave, no decay
-
-static voice_t fx;       // the effects' voice
-static int     mus_off;  // the m key: the music muted
-
-// An effect to start. The game asks; sound_feed() starts it, so only the
-// sound's code writes the voices. On FreeRTOS that is the sound task: the
-// game task must not reset a voice in the middle of its next note. A request
-// between the two reads below starts its effect twice, a few clocks apart.
-static const score_t *volatile fx_score;
-static volatile uint32_t       fx_asked, fx_started;
-
-static void sound_play(const score_t *s) {
-  if (synth_rate) {
-    fx_score = s;
-    fx_asked++;
-  }
-}
-
-// samples into the FIFO while it has room: the effect's voice plus the
-// music's while the game plays (paused, the music waits where it is)
-static void sound_feed(void) {
-  uint32_t asked = fx_asked;
-  if (asked != fx_started) {
-    fx_started = asked;
-    voice_init(&fx, FX_VOLUME, 0);
-    voice_play(&fx, fx_score, 0);
-  }
-  int music = mus.seq.score && !mus_off && synth_rate &&
-              (game.state == S_PLAY || game.state == S_FLASH);
-  for (;;) {
-    if (!voice_busy(&fx) && !music) {
-      return;
-    }
-    if (i2s_full()) {
-      return;
-    }
-    int32_t s = voice_sample(&fx);
-    if (music) {
-      s = mix(s, music_sample());
-    }
-    i2s_out((int16_t)s);
-  }
-}
+#ifndef TETRIS_SOUND
+#define TETRIS_SOUND "tetris_sound.h"
+#endif
+#include TETRIS_SOUND
 
 //--------------------------------------------------------
 // the screen: a block is bw x bh cells
@@ -582,9 +542,9 @@ static void seed_pick(void) {
 // the song, picked by the seed before any piece is drawn from it: the
 // pieces stay the same (and the fixed seed's song too)
 static void song_pick(void) {
-  music_start(songs[rng % SONGS]);
+  song_start(rng % SONGS);
   uart_puts("tetris: music: ");
-  uart_puts(mus.seq.score->name);
+  uart_puts(song_name());
   uart_puts(mus_off ? " (off, m: on)\n" : "\n");
 }
 
@@ -604,7 +564,7 @@ static void game_start(void) {
   field_reset();
   piece.next = (int)(rand32() % 7);
   game.state = S_PLAY;
-  sound_play(&fx_start);
+  sound_play(FX_START);
   spawn();
 }
 
@@ -612,7 +572,7 @@ static void game_start(void) {
 static void game_over(void) {
   game.lives--;
   game.status_dirty = 1;
-  sound_play(&fx_over);
+  sound_play(FX_OVER);
   uart_puts("game over: lives ");
   uart_putdec((uint32_t)game.lives);
   uart_puts(", score ");
@@ -672,7 +632,7 @@ static void columns_flash(int n) {
   uart_puts(": score ");
   uart_putdec(game.score);
   uart_puts("\n");
-  sound_play(&fx_line);
+  sound_play(FX_LINE);
   game.state      = S_FLASH;
   game.wait_count = 6;  // 0.1 s
 }
@@ -685,7 +645,7 @@ static void lock(void) {
   int n             = columns_mark();
   game.status_dirty = 1;
   if (n == 0) {
-    sound_play(&fx_lock);
+    sound_play(game.pieces % LEVEL_PIECES ? FX_LOCK : FX_LEVEL);  // a new level: its sound
     spawn();
   }
   else {
@@ -1015,8 +975,7 @@ static void hello_log(void) {
 
 static void tetris_init(void) {
   screen_layout();
-  synth_rate = audio_rate();
-  audio_enable(1);
+  sound_init();
   gamepad_analog();
   glyphs_init();
   video_clear(BLACK);

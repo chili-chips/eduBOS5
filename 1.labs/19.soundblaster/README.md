@@ -19,11 +19,11 @@ It brings the sound labs before it together:
 - **sampled sound:** recordings streamed from the [SDRAM](../12.SDRAM) or the [microSD card](../13.solid-storage) through a FIFO. This was the Sound Blaster's "DSP" channel;
 - **mixer:** the FM's two stereo halves summed (the MAX98357A is mono), plus the samples, clipped as in [16.soundmath-minus](../16.soundmath-minus); out over I2S.
 
-**Software:** a MIDI player from the microSD card, on a free patch bank; a player for VGM files, register writes with their timing. Sampled effects. Later: sound for [08.TetriSaraj-Bare](../08.TetriSaraj-Bare).
+**Software:** a MIDI player from the microSD card, on a free patch bank; a player for VGM files, register writes with their timing. Sampled effects. And [TetriSaraj with a Sound Blaster](LAB_9---TetriSaraj/README.md): the game of [lab 8](../08.TetriSaraj-Bare), its music on the OPL3, its effects through the DSP.
 
 ## The steps
 
-Eight steps, each a page. Step 1 ports opl3_fpga as it is and measures it against the real chip. Steps 2 to 7 rebuild it block by block, in the house style, each checked against the same model. Step 8 puts it on eduSOC.
+Nine steps, each a page. Step 1 ports opl3_fpga as it is and measures it against the real chip. Steps 2 to 7 rebuild it block by block, in the house style, each checked against the same model. Step 8 puts it on eduSOC. Step 9 plays TetriSaraj on it.
 
 **Two rules for our RTL, from step 2 on.** A flop gets its start value from its reset, never from an initial value. A memory up to 64 words deep goes to LUT RAM, however wide; a deeper one to block RAM, in both Gowin and Yosys. Part 4 shows [the memories](LAB_4---LogSineExp/README.md).
 
@@ -39,6 +39,7 @@ Eight steps, each a page. Step 1 ports opl3_fpga as it is and measures it agains
 <tr><td><sub><a href="LAB_6---Operator/README.md">6</a></sub></td><td><sub>the operator, FM, feedback, 4-op, rhythm</sub></td><td><sub>the operator's pipeline; the connections; five drums from three channels</sub></td><td><sub>2 (+ 8 as is)</sub></td></tr>
 <tr><td><sub><a href="LAB_7---Mix/README.md">7</a></sub></td><td><sub>the channels, the mix, 49.716 kHz</sub></td><td><sub>registers by slot; four outputs, each clamped; the chip reads each side at its own slot</sub></td><td><sub>none (+ 1 as is)</sub></td></tr>
 <tr><td><sub><a href="LAB_8---eduSOC/README.md">8</a></sub></td><td><sub>eduSOC: a Sound Blaster Pro 2</sub></td><td><sub>the PC's ports on a RISC-V; the DSP, its DMA and rate; a mixer: scaling, clipping; a MIDI player from the microSD card, a VGM player</sub></td><td><sub>none (+ 1 as is)</sub></td></tr>
+<tr><td><sub><a href="LAB_9---TetriSaraj/README.md">9</a></sub></td><td><sub>TetriSaraj with a Sound Blaster</sub></td><td><sub>a game's sound as DOS games did it: FM music a note at a time, recorded effects by DMA, a mixer that ducks the music; no samples for the CPU</sub></td><td><sub>none (+ 1 as is)</sub></td></tr>
 <tr><td><sub><a href="#bonus-the-exact-clock">bonus</a> (planned)</sub></td><td><sub>the exact clock</sub></td><td><sub>the board's MS5351M at the chip's own clock: exactly 49 716 Hz; a fractional PLL; a clock-domain crossing</sub></td><td><sub>0</sub></td></tr>
 </table>
 
@@ -56,6 +57,7 @@ Each part's bench writes the RTL's sound and Nuked-OPL3's for the same test tune
 <tr><td><sub>5 → 6</sub></td><td><sub>the operator, rhythm</sub></td><td><sub>48 513</sub></td><td><sub>✅ the drums: the left side exact; the right waits for the mix</sub></td><td><sub><a href="LAB_6---Operator/README.md#listen">RTL, Nuked, diff</a></sub></td></tr>
 <tr><td><sub>6 → 7</sub></td><td><sub>the channels, the mix</sub></td><td><sub>0</sub></td><td><sub>✅ the right side of the drums, the outputs section: bit-exact</sub></td><td><sub><a href="LAB_7---Mix/README.md#listen">RTL, Nuked, diff</a></sub></td></tr>
 <tr><td><sub>7 → 8</sub></td><td><sub>on eduSOC: a MIDI song, a VGM file, an effect</sub></td><td><sub>0</sub></td><td><sub>✅ the firmware drives the chip: still bit-exact</sub></td><td><sub><a href="LAB_8---eduSOC/README.md#listen">RTL, Nuked, diff, I2S</a></sub></td></tr>
+<tr><td><sub>8 → 9</sub></td><td><sub>TetriSaraj: FM music, effects by DMA</sub></td><td><sub>0</sub></td><td><sub>✅ the game's sound, the music ducked under each effect</sub></td><td><sub><a href="LAB_9---TetriSaraj/README.md#listen">I2S</a></sub></td></tr>
 </table>
 
 On the board: `openFPGALoader -b tangnano20k LAB_<n>---*/1.gowin/impl/pnr/lab_19_<n>.fs`, one part after another.

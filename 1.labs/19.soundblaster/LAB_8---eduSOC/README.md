@@ -1,4 +1,4 @@
-[< Prev: Soundblaster lab 7: the channels, the mix, 49.716 kHz](../LAB_7---Mix/README.md) · [Back to **Soundblaster**](../README.md) · [Next: 20. Videosprites >](../../20.videosprites/README.md)<!-- nav -->
+[< Prev: Soundblaster lab 7: the channels, the mix, 49.716 kHz](../LAB_7---Mix/README.md) · [Back to **Soundblaster**](../README.md) · [Next: Soundblaster lab 9: TetriSaraj with a Sound Blaster >](../LAB_9---TetriSaraj/README.md)<!-- nav -->
 
 # Soundblaster lab 8: eduSOC, a Sound Blaster Pro 2
 
@@ -60,7 +60,7 @@ The real DSP 3.02 also plays Creative ADPCM (74 to 7F, 16, 17): 4-, 2.6- and 2-b
 
 **Stereo** is mixer register 0E, bit 1: the bytes go left, right, left, at twice the rate. A write to 0E sends the next byte left.
 
-**The FIFO** holds 4 bytes. At the fastest legal rate, TC 233 (44.1 kHz mono), a byte is due every 23 µs. The DMA goes first on the SDRAM, so a read waits at most about 0.44 µs (48 clocks: a CPU access and a refresh ahead of it; `tb_lab_19_8` sees 19 at most). One byte would do; 4 ride out a 69 µs stall. If the FIFO still runs dry, the DAC holds its last byte, as a real card does, and `sb_dsp` sets a sticky `underrun` flag until the DSP's reset. No LED is free (LED2 to LED5 carry the gamepad), so both benches check the flag instead.
+**The FIFO** holds 4 bytes. At the fastest legal rate, TC 233 (44.1 kHz mono), a byte is due every 23 µs. The DMA goes first on the SDRAM, so a read waits at most about 0.44 µs (48 clocks: a CPU access and a refresh ahead of it; `tb_lab_19_8` sees 17 at most). One byte would do; 4 ride out a 69 µs stall. If the FIFO still runs dry, the DAC holds its last byte, as a real card does, and `sb_dsp` sets a sticky `underrun` flag until the DSP's reset. No LED is free (LED2 to LED5 carry the gamepad), so both benches check the flag instead.
 
 ## The mix: rate, scaling, clipping
 
@@ -90,11 +90,11 @@ Three sources meet in `sb_mixer`: the OPL3's A and B, the DSP's DAC, and eduSOC'
 
 <table>
 <tr><th><sub>Check</sub></th><th><sub>Against</sub></th><th><sub>Result</sub></th></tr>
-<tr><td><sub>every OPL3 sample, all four outputs</sub></td><td><sub>Nuked-OPL3, fed every write on the chip's bus</sub></td><td><sub>✅ 48 616 samples, every section 0 differ</sub></td></tr>
-<tr><td><sub>the CPU's OPL3 writes, the song</sub></td><td><sub><code>sb_player_ref.py</code>: the same writes, in order, each on time</sub></td><td><sub>✅ 812 writes, at most 610 µs late</sub></td></tr>
-<tr><td><sub>the CPU's OPL3 writes, the VGM</sub></td><td><sub>the same</sub></td><td><sub>✅ 31 writes, at most 148 µs late</sub></td></tr>
+<tr><td><sub>every OPL3 sample, all four outputs</sub></td><td><sub>Nuked-OPL3, fed every write on the chip's bus</sub></td><td><sub>✅ 48 615 samples, every section 0 differ</sub></td></tr>
+<tr><td><sub>the CPU's OPL3 writes, the song</sub></td><td><sub><code>sb_player_ref.py</code>: the same writes, in order, each on time</sub></td><td><sub>✅ 812 writes, at most 618 µs late</sub></td></tr>
+<tr><td><sub>the CPU's OPL3 writes, the VGM</sub></td><td><sub>the same</sub></td><td><sub>✅ 31 writes, at most 149 µs late</sub></td></tr>
 <tr><td><sub>the PCM</sub></td><td><sub><code>FX.RAW</code>: each DMA byte; the DAC a byte every 45 µs exactly; two IRQs</sub></td><td><sub>✅ 2000 bytes, 2000 to the DAC</sub></td></tr>
-<tr><td><sub>every I2S frame; the pins</sub></td><td><sub>the bench's own CT1345 mix; the words, at the amplifier</sub></td><td><sub>✅ 48 617 frames, 48 327 at the pins</sub></td></tr>
+<tr><td><sub>every I2S frame; the pins</sub></td><td><sub>the bench's own CT1345 mix; the words, at the amplifier</sub></td><td><sub>✅ 48 617 frames, 48 326 at the pins</sub></td></tr>
 </table>
 
 A write is late when the CPU is busy: a store waits for the chip's window, and the player is one loop for the song and the effect. MIDI's own resolution is much coarser: a tick at this tempo is over 1 ms.
@@ -197,7 +197,7 @@ Copy `4.sdcard/GENMIDI.OP2` and your `.MID`, `.VGM` and `FX.RAW` (8-bit unsigned
 
 **References:** Creative Labs, [Sound Blaster Series Hardware Programming Guide](https://pdos.csail.mit.edu/6.1810/2004/readings/hardware/SoundBlaster.pdf) (the ports, the DSP commands, the CT1345); [DOSBox-X `sblaster.cpp`](https://github.com/joncampbell123/dosbox-x/blob/master/src/hardware/sblaster.cpp) (the read-backs, F2); [Freedoom](https://github.com/freedoom/freedoom) (the GENMIDI bank); [VGM 1.71](https://vgmrips.net/wiki/VGM_Specification).
 
-[Next: 20. Videosprites >](../../20.videosprites/README.md)<!-- nav -->
+[Next: Soundblaster lab 9: TetriSaraj with a Sound Blaster >](../LAB_9---TetriSaraj/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document
