@@ -21,6 +21,19 @@ Bare-metal C on eduBOS5: no OS, no interrupts, a superloop. RV32IM with Zicntr, 
 - **Traps:** eduSOC builds eduBOS5 with `PLUS_RTOS`: the machine CSRs, `ecall`, `mret`, the timer and UART interrupts ([`irq`](examples/irq.c), [6.build](../6.build/README.md#interrupts-plus_rtos)); FreeRTOS on them ([`freertos`](examples/freertos.c)). `ebreak` halts it.
 - **Write firmware for both** the chip and the [native simulation](../5.sim/README.md#native-c): memories by index (`SDRAM[i]`), never through a pointer of your own; end a program with `idle_forever()`, not an empty `for (;;)`.
 
+## The global pointer (gp)
+
+A global variable takes two instructions to reach: `lui` builds the upper bits of its address, then `lw`, `sw` or `addi` adds the rest. Register `gp` (x3) can do the first one for all of them. It points to the middle of DMEM (`__global_pointer$` = 0x1000_0800, [`link.lds`](link.lds)), and a 12-bit offset reaches ±2 KB from there: all of the 4 KB DMEM. The linker then rewrites each global's two instructions into one, relative to `gp` ("gp relaxation").
+
+| | Off (eduBOS5 now: `--no-relax-gp`, [`6.build/Makefile`](../6.build/Makefile)) | On (the GCC default; Elreg uses it) |
+|---|---|---|
+| A global | `lui` + `lw`: 8 bytes, 2 clocks | `lw a0, -1200(gp)`: 4 bytes, 1 clock |
+| `tetris` / `tetris_rtos` | 9680 / 15312 bytes of IMEM | about 420 / 1050 bytes less |
+| [`boot.s`](boot.s) | sets `gp` last, before `main` | must set `gp` **first**, with `.option norelax`: else the linker turns the `.bss` loop's own `la` into a `gp` access before `gp` holds anything |
+| Rule | | nothing may change `gp`: not a trap handler, not the RTOS |
+
+💡 In a disassembly, `(gp)` means "a global in DMEM": the address is `0x1000_0800` + the offset. More: [the global pointer](https://www.five-embeddev.com/quickref/global_pointer.html).
+
 ## Examples
 
 `make load APP=<name>` (in `6.build`) loads one into a running board. Each runs on a driver of `drivers/`:

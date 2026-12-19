@@ -171,7 +171,7 @@ Each stack is sized from two counts, the larger one rounded up to 8 words:
 
 <img src="0.doc/lab9-memory.png" alt="DMEM 4 KB: kernel 484, the well 960, game data 352, three tasks 1356, interrupts' stack 320, spare 624. IMEM 16 KB: kernel 4774, the game 10538, spare 1072" width="100%">
 
-IMEM has 1072 bytes spare; `configASSERT` out would give 296 more.
+IMEM has 1072 bytes spare; `configASSERT` out would give 296 more, and [gp relaxation](../../4.sw/README.md#the-global-pointer-gp) about 1050: one instruction, not two, for each global in DMEM.
 
 ## Simulate it
 

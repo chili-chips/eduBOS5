@@ -238,12 +238,12 @@ module sb_dsp #(
               dma   <= start(blk, 1'b0, 1'b1);
               fresh <= 1'b1;
             end
-            8'hD0:        dma.paused <= 1'b1;
-            8'hD4:        dma.paused <= 1'b0;
-            8'hD1:        speaker <= 1'b1;
-            8'hD3:        speaker <= 1'b0;
-            8'hDA:        dma.leave <= 1'b1;
-            8'hF2:        irq <= 1'b1;
+            8'hD0:                      dma.paused <= 1'b1;
+            8'hD4:                      dma.paused <= 1'b0;
+            8'hD1:                      speaker <= 1'b1;
+            8'hD3:                      speaker <= 1'b0;
+            8'hDA:                      dma.leave <= 1'b1;
+            8'hF2:                      irq <= 1'b1;
             default: begin  // D8, E1, E8, 20: an answer (below); the rest dropped
             end
           endcase

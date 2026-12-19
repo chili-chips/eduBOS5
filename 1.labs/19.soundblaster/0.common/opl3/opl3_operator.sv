@@ -88,17 +88,17 @@ module opl3_operator
       input logic [4:0] num,
       input logic       cnt,
       input logic       cnt2,
-      input logic       pair4,
-      input logic       drums
+      input logic       is_pair4,
+      input logic       is_drum
   );
-    if ((drums == 1'b1) && ((num == OP_HH) || (num == OP_TOM) || (num == OP_SD) ||
+    if ((is_drum == 1'b1) && ((num == OP_HH) || (num == OP_TOM) || (num == OP_SD) ||
                             (num == OP_TC))) begin
       return MOD_NONE;
     end
-    if ((pair4 == 1'b1) && (num < 5'd9)) begin  // operator 3
+    if ((is_pair4 == 1'b1) && (num < 5'd9)) begin  // operator 3
       return ((~cnt & cnt2) == 1'b1) ? MOD_NONE : MOD_PREV;
     end
-    if (pair4 == 1'b1) begin  // operator 4
+    if (is_pair4 == 1'b1) begin  // operator 4
       return ((cnt & cnt2) == 1'b1) ? MOD_NONE : MOD_PREV;
     end
     if (is_first(num) == 1'b1) begin
