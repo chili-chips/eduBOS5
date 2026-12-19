@@ -99,7 +99,7 @@ int main(void) {
 - **Sound without waiting.** `audio_put()` would wait for room in the FIFO; `sound_feed()` puts samples only while there is room and goes on. A click when a piece lands, a rising arpeggio for a column, a falling one for a lost life, a melody under them ([The sound](#the-sound)).
 - **The console** prints each piece (`piece 3: S L y18`: its shape, its side, its row) and each clear (`lines 1: score 55`).
 
-Sizes: 9.5 KB of the 16 KB IMEM (9680 bytes); 1.2 KB of the 4 KB DMEM (the field and what is shown: 960 bytes), and 1 KB of stack. The game is [`tetris_game.h`](../../4.sw/examples/tetris_game.h); [`tetris.c`](../../4.sw/examples/tetris.c) is the superloop around it.
+Sizes: 9.2 KB of the 16 KB IMEM (9456 bytes); 1.2 KB of the 4 KB DMEM (the field and what is shown: 960 bytes), and 1 KB of stack. The game is [`tetris_game.h`](../../4.sw/examples/tetris_game.h); [`tetris.c`](../../4.sw/examples/tetris.c) is the superloop around it.
 
 The game's steps have names. A piece enters (`spawn()`: `piece_enter()`, `piece_log()`), an action moves it (`act()`: `start_or_pause()`, `move()`), it locks (`lock()`: `columns_mark()`, `columns_flash()`), and the full columns go (`collapse()`).
 

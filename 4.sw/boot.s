@@ -4,10 +4,10 @@
 
 #==========================================================================
 # Start-up code of the eduSOC firmware: a minimal C run time.
-#   1. copy the initial values of .data from IMEM (after the code and the
+#   1. set sp (the top of DMEM) and gp
+#   2. copy the initial values of .data from IMEM (after the code and the
 #      constants: link.lds) to DMEM
-#   2. clear .bss
-#   3. set sp (the top of DMEM) and gp, call main; if it returns, wait
+#   3. clear .bss, call main; if it returns, wait
 # eduBOS5 starts at address 0 with every register 0, so this file must be
 # first in IMEM (link.lds puts .text.boot first).
 #==========================================================================
@@ -16,6 +16,15 @@
 .global  _start
 
 _start:
+  # sp and gp first, not relaxed. The linker turns a later la of an
+  # address near __global_pointer$ (_bss_start) into an addi from gp,
+  # so gp must hold its value by then.
+  .option push
+  .option norelax
+  la    sp, _stack_top
+  la    gp, __global_pointer$
+  .option pop
+
   # .data: from its load address in IMEM to DMEM
   la    a0, _idata_start
   la    a1, _data_start
@@ -37,11 +46,6 @@ _start:
   addi  a0, a0, 4
   blt   a0, a1, 3b
 4:
-  .option push
-  .option norelax
-  la    sp, _stack_top
-  la    gp, __global_pointer$
-  .option pop
   call  main
 5:
   j     5b

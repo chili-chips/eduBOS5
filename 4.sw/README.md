@@ -23,16 +23,22 @@ Bare-metal C on eduBOS5: no OS, no interrupts, a superloop. RV32IM with Zicntr, 
 
 ## The global pointer (gp)
 
-A global variable takes two instructions to reach: `lui` builds the upper bits of its address, then `lw`, `sw` or `addi` adds the rest. Register `gp` (x3) can do the first one for all of them. It points to the middle of DMEM (`__global_pointer$` = 0x1000_0800, [`link.lds`](link.lds)), and a 12-bit offset reaches ±2 KB from there: all of the 4 KB DMEM. The linker then rewrites each global's two instructions into one, relative to `gp` ("gp relaxation").
+A global variable takes two instructions to reach: `lui` (or `auipc`) builds the upper bits of its address, then `lw`, `sw` or `addi` adds the rest. Register `gp` (x3) can do the first one for all of them. It points 2 KB into the small data (`__global_pointer$`, [`link.lds`](link.lds): 0x1000_0800 for nearly every program), and a 12-bit offset reaches ±2 KB from there: all of the 4 KB DMEM. The linker rewrites each global's two instructions into one, relative to `gp` ("gp relaxation"). It is on for all firmware, bare and FreeRTOS (the GCC default; Elreg uses it too).
 
-| | Off (eduBOS5 now: `--no-relax-gp`, [`6.build/Makefile`](../6.build/Makefile)) | On (the GCC default; Elreg uses it) |
+| | Without | With (eduBOS5) |
 |---|---|---|
 | A global | `lui` + `lw`: 8 bytes, 2 clocks | `lw a0, -1200(gp)`: 4 bytes, 1 clock |
-| `tetris` / `tetris_rtos` | 9680 / 15312 bytes of IMEM | about 420 / 1050 bytes less |
-| [`boot.s`](boot.s) | sets `gp` last, before `main` | must set `gp` **first**, with `.option norelax`: else the linker turns the `.bss` loop's own `la` into a `gp` access before `gp` holds anything |
-| Rule | | nothing may change `gp`: not a trap handler, not the RTOS |
+| IMEM, bytes: `tetris` / `tetris_rtos` | 9680 / 15312 | 9456 / 14524 |
+| `freertos` / `freertos_full` / `sb_player` | 7108 / 14332 / 11068 | 6828 / 13600 / 10816 |
+
+- **[`boot.s`](boot.s) sets `gp` first**, with `.option norelax`. Else the linker turns the `.bss` loop's own `la` into a `gp` access before `gp` holds anything.
+- **Nothing may change `gp`:** not a trap handler, not the RTOS. The FreeRTOS port leaves it alone.
+
+A DMEM over 4 KB works too: the first 4 KB of small data and `.bss` take one instruction, the rest two, as before.
 
 💡 In a disassembly, `(gp)` means "a global in DMEM": the address is `0x1000_0800` + the offset. More: [the global pointer](https://www.five-embeddev.com/quickref/global_pointer.html).
+
+💡 Like the 6502's zero page: a short form reaches a fixed window of memory in fewer bytes and clocks. But gp's window is 4 KB (±2 KB around `gp`, anywhere in memory), not 256 bytes at address 0.
 
 ## Examples
 

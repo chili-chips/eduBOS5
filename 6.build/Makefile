@@ -103,7 +103,7 @@ DMEM_BYTES := $(call soc_int,DMEM_BYTES)
 CFLAGS  := -march=rv32im_zicsr_zicntr -mabi=ilp32 -Os -std=gnu11 -Wall -Wextra -Werror \
            -ffreestanding -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
            -ffunction-sections -fdata-sections -I$(SW) -I$(SW)/drivers -I$(CSR_GEN) $(RTOS_INC)
-LDFLAGS  = -nostdlib -nostartfiles -static -Wl,--gc-sections,--no-relax-gp \
+LDFLAGS  = -nostdlib -nostartfiles -static -Wl,--gc-sections \
            -Wl,-T,$(SW_BLD)/main.lds,-Map,$(OUT).map $(RTOS_LD)
 
 .PHONY: all csr_all sw_all app apps music font filelist hw_all gowin_ram load clean

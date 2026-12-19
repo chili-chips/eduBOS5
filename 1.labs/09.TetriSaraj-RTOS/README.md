@@ -78,7 +78,7 @@ The minimal kernel is what lab 9 runs; `RTOS_FULL=1` ([`FreeRTOSConfig.h`](../..
 | | Minimal (`freertos`) | Full (`freertos_full`) |
 |---|---|---|
 | **Gives you** | tasks, delays, task notifications | + queues, mutexes, timers, a heap, a stack check |
-| **IMEM** | 7.1 KB | 14.3 KB |
+| **IMEM** | 6.8 KB | 13.6 KB |
 | **DMEM** | 2.3 KB | 3.6 KB |
 | **A task switch** | 501 clocks (4.6 us) | 607 clocks (5.6 us) |
 | **TetriSaraj fits** | ✅ | ❌ |
@@ -162,16 +162,16 @@ Each stack is sized from two counts, the larger one rounded up to 8 words:
 
 | | IMEM | DMEM |
 |---|---|---|
-| the kernel (`tasks.c`, `list.c`, the port, with the trap handler's alignment), the idle task | 4774 | 484 |
-| the game and the drivers it calls; its data: the well (960), the rest (348) | 10418 | 1308 |
+| the kernel (`tasks.c`, `list.c`, the port, with the trap handler's alignment), the idle task | 4350 | 484 |
+| the game and the drivers it calls; its data: the well (960), the rest (348) | 10058 | 1308 |
 | three tasks: TCBs (3 × 68) and stacks (288 words) | | 1356 |
-| start-up and `.data`'s first values | 120 | 4 |
+| start-up and `.data`'s first values | 116 | 4 |
 | the interrupts' stack | | 320 |
-| **total** | **15312 of 16384** | **3472 of 4096** |
+| **total** | **14524 of 16384** | **3472 of 4096** |
 
-<img src="0.doc/lab9-memory.png" alt="DMEM 4 KB: kernel 484, the well 960, game data 352, three tasks 1356, interrupts' stack 320, spare 624. IMEM 16 KB: kernel 4774, the game 10538, spare 1072" width="100%">
+<img src="0.doc/lab9-memory.png" alt="DMEM 4 KB: kernel 484, the well 960, game data 352, three tasks 1356, interrupts' stack 320, spare 624. IMEM 16 KB: kernel 4350, the game 10174, spare 1860" width="100%">
 
-IMEM has 1072 bytes spare; `configASSERT` out would give 296 more, and [gp relaxation](../../4.sw/README.md#the-global-pointer-gp) about 1050: one instruction, not two, for each global in DMEM.
+IMEM has 1860 bytes spare, 788 of them from [gp relaxation](../../4.sw/README.md#the-global-pointer-gp): one instruction, not two, for each global in DMEM. `configASSERT` out would give about 300 more.
 
 ## Simulate it
 
