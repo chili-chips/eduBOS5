@@ -108,14 +108,18 @@ module tb_cpu123_lab13
     end
   endtask
 
-  // the console: 8N1, UART_CLKS clocks a bit; each character into got
+  // the console: 8N1, UART_CLKS clocks a bit; each character into got.
+  // From the end of the reset on, with the line idle
   initial begin
     logic [7:0] c;
+    wait (dut.srst_n === 1'b0);
     forever begin
+      wait ((dut.srst_n === 1'b1) && (uart_tx === 1'b1));
       @(negedge uart_tx);  // the start bit
       repeat (UART_CLKS / 2) @(posedge dut.clk);
-      if (uart_tx !== 1'b0) begin
+      if (uart_tx !== 1'b0) begin  // a false start: no character
         fail("UART: a start bit shorter than half a bit");
+        continue;
       end
       for (int i = 0; i < 8; i++) begin
         repeat (UART_CLKS) @(posedge dut.clk);

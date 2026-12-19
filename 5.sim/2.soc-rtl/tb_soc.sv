@@ -303,11 +303,20 @@ module tb_soc #(
   byte   rx_q   [$];  // every byte, for the bus master's answers
   int    n_lines = 0;
 
+  // It listens from the end of the reset on, with the line idle: until the
+  // reset, the pin holds a random start value (SEED)
   initial begin
+    wait (dut.srst_n === 1'b0);
     forever begin
       logic [7:0] c;
+      wait ((dut.srst_n === 1'b1) && (uart_tx === 1'b1));
       @(negedge uart_tx);
-      #(BIT * 1.5);
+      #(BIT * 0.5);
+      if (uart_tx !== 1'b0) begin  // a false start: no byte, as a real UART
+        $display("%t FAIL: start bit not 0, dropped", $realtime);
+        continue;
+      end
+      #(BIT);
       for (int i = 0; i < 8; i++) begin
         c[i] = uart_tx;
         #(BIT);

@@ -127,6 +127,7 @@ module tb_lab_12
       @(negedge uart_tx);  // a start bit
       repeat (BIT_CLKS / 2) @(posedge dut.clk);
       check(uart_tx == 1'b0, "UART: the start bit is not 0 in its middle");
+      if (uart_tx !== 1'b0) continue;  // a false start: no byte, as a real UART
       for (int i = 0; i < 8; i++) begin
         repeat (BIT_CLKS) @(posedge dut.clk);
         b[i] = uart_tx;
