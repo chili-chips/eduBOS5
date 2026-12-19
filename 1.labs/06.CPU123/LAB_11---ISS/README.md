@@ -87,7 +87,7 @@ The ISS's options (timing model, `-r` to disassemble as it runs, `-g` for gdb) a
 
 ## Results
 
-WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.38.0, xPack riscv-none-elf-gcc 15.2.0, g++ 15.2, 2026-12-12 (the benches: 2026-12-15):
+WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.40.0, xPack riscv-none-elf-gcc 15.2.0, g++ 15.2:
 
 | Check | Result |
 |---|---|

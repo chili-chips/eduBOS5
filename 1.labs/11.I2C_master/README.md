@@ -175,7 +175,7 @@ bash 3.apicula/run-apicula.sh                       # -> 3.apicula/build/lab_11.
 
 ## Results
 
-WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.38.0, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-09, 2026-12-14 (the benches: 2026-12-15):
+WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.40.0, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-09:
 
 <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> caught: a known bug (planted, or an older version) made the bench fail, as it must.
 
@@ -185,7 +185,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.38.0, Gowin EDA 1.9.12.04, OSS CA
 | `tb_i2c_master`, Verilator and JanusHDL `--strict --xprop merge`: write, read, repeated START, NACK, stretching, another master, at 100 and 400 kHz | ✅ |
 | `tb_i2c_master` with a planted bug (the engine does not wait for SCL high) | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> both speeds fail: SCL high too short, data late, a STOP inside a byte, wrong data |
 | `tb_i2c_master` with a planted bug (a START does not wait for a free bus) | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> both speeds fail: ours pulls a line low on a busy bus; tBUF 0.03 µs |
-| `tb_lab_11`, Verilator (3.5 s) and JanusHDL (102 s): 35 ms of the chip, 3 lines | ✅ |
+| `tb_lab_11`, Verilator (3.5 s) and JanusHDL: 35 ms of the chip, 3 lines | ✅ |
 | eduSOC `edid` program (`5.sim/2.soc-rtl`), Verilator, 100 and 400 kHz | ✅ 0 timing errors |
 | eduBOS5 `run-lint.sh`, all phases incl. CDC (`checkrtl`); `run-format.sh`; LintCrux; `reuse lint` | 0 findings; clean; clean; compliant |
 | Gowin, timing | met: 108 MHz, Fmax 155.4 MHz |

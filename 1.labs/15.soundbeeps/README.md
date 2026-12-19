@@ -154,20 +154,20 @@ bash 3.apicula/run-apicula.sh                       # -> 3.apicula/build/lab_15.
 
 ## Results
 
-WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.39.0, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-09, 2026-12-16:
+WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.40.0, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-09:
 
 | Check | Result |
 |---|---|
 | Verilator lint of the chip | clean |
 | `tb_sine`: Verilator, JanusHDL `--strict --xprop merge` | ✅ 65 536 phases: table largest error 101, RMS 41.05; the table and its line largest 1, RMS 0.47; CORDIC largest 2, RMS 0.64; the rolled and the serial CORDIC equal to the pipelined one for every phase, a start every 17 and 379 clocks, each sine 18 and 380 clocks after its start; `cordic_rotate`, 65 536 angles and lengths: a cos and a sin within 2, RMS 0.61, 23 clocks |
-| `tb_lab_15`, Verilator, the whole script (about a minute) | ✅ 24 300 stereo samples against the scoreboard, 215 clipped (1005 before the pan: −3 dB in the middle); 24 268 frames at the pins, both words, 0 errors; notes of each wave 8, 4, 8, 1, 30, 4; `wav_notes.py`: 11 notes, all within 0.35 cents |
-| `tb_lab_15`, JanusHDL, the first 2 notes (2 min) | ✅ 1800 samples against the scoreboard; 1768 frames at the pins, 0 errors; `wav_notes.py`: the first note −0.17 cents |
-| `tb_lab_15` with the serial CORDIC (`ROTATE` 0), Verilator, the whole script | ✅ 24 300 samples against the model, 24 268 frames at the pins, 0 errors. Before the I2S master waited for its first sample: 2 errors at power-up, the first frame out before the first sample |
+| `tb_lab_15`, Verilator, the whole script (about a minute) | ✅ 24 300 stereo samples against the scoreboard, 215 clipped (with the pan's −3 dB in the middle; 1005 without it); 24 268 frames at the pins, both words, 0 errors; notes of each wave 8, 4, 8, 1, 30, 4; `wav_notes.py`: 11 notes, all within 0.35 cents |
+| `tb_lab_15`, JanusHDL, the first 2 notes | ✅ 1800 samples against the scoreboard; 1768 frames at the pins, 0 errors; `wav_notes.py`: the first note −0.17 cents |
+| `tb_lab_15` with the serial CORDIC (`ROTATE` 0), Verilator, the whole script | ✅ 24 300 samples against the model, 24 268 frames at the pins, 0 errors |
 | eduSOC bench (Verilator): `beeps`, `synth_clocks` | ✅ the first note 329.56 Hz; `wav_notes.py` 5 notes within 0.17 cents; the clocks in the table above |
 | eduBOS5 `run-lint.sh`, all phases; `run-format.sh`; LintCrux; `reuse lint` | 0 findings; clean; clean; compliant |
-| Gowin, timing | met: 108 MHz, Fmax 114.6 MHz. `cordic_rotate`'s first build: 108.2. Its slow paths, one at a time: a pass count p with `i = p − 5` in front of the barrel shifter (now a step count i and a one-hot gain pass), the cosine's negation after the rounding's adder (now `~x` into it), a mux after the shifter (now an OR: y is 0 in the gain's passes). The steps' chips (`ROTATE` 0): lab 1's, no CORDIC, 127.2; lab 2's, pipelined, 134.7; lab 4's, rolled, 123.6. The serial CORDIC: 124.1 (an earlier build) |
-| Gowin, resources | 1941 logic (1573 LUT, 272 ALU, 16 SSRAM), 1343 registers (11 in the I/O blocks), 1 block RAM (the sine table), 4 multipliers 18×18 (2 DSP blocks), 1 PLL. The steps' chips (`ROTATE` 0): lab 1's 1450 logic (187 ALU), 1679 registers; lab 2's 2531 logic (1044 ALU), 2568 registers; lab 4's 1871 logic (251 ALU), 1769 registers. The serial CORDIC: 1618 logic (198 ALU), 1767 registers (an earlier build) |
-| Apicula, timing; resources | met at seed 4 (the script's): Fmax 114.1 MHz. Other seeds miss it at times: in a build a step before, seeds 1, 2 and 4 met it, seeds 3, 5, 6 and 7 did not (97.0 to 107.8; seed 3's worst path starts at the reset, timed as data: [nextpnr#1864](https://github.com/YosysHQ/nextpnr/issues/1864)). 2533 LUT4, 634 ALU, 1522 DFF, 16 RAM16, 1 block RAM, 4 multipliers. The steps' chips: lab 1's met, 117.9 MHz (seed 1), 1765 LUT4; lab 4's met, 117.9 MHz (seed 1), 2194 LUT4; lab 2's missed at seeds 1 to 5 (105.6 to 107.6), each worst path from the reset ([nextpnr#1864](https://github.com/YosysHQ/nextpnr/issues/1864)), 4456 LUT4 |
+| Gowin, timing | met: 108 MHz, Fmax 114.6 MHz; `cordic_rotate`'s slow paths and their fixes: [part 4](LAB_4---CordicFolded/README.md). The steps' chips (`ROTATE` 0): lab 1's, no CORDIC, 127.2; lab 2's, pipelined, 134.7; lab 4's, rolled, 123.6 |
+| Gowin, resources | 1941 logic (1573 LUT, 272 ALU, 16 SSRAM), 1343 registers (11 in the I/O blocks), 1 block RAM (the sine table), 4 multipliers 18×18 (2 DSP blocks), 1 PLL. The steps' chips (`ROTATE` 0): lab 1's 1450 logic (187 ALU), 1679 registers; lab 2's 2531 logic (1044 ALU), 2568 registers; lab 4's 1871 logic (251 ALU), 1769 registers |
+| Apicula, timing; resources | met at seed 4 (the script's): Fmax 114.1 MHz. Other seeds can miss it: in a near build, seeds 3, 5, 6 and 7 did (97.0 to 107.8 MHz; seed 3's worst path starts at the reset, timed as data: [nextpnr#1864](https://github.com/YosysHQ/nextpnr/issues/1864)). 2533 LUT4, 634 ALU, 1522 DFF, 16 RAM16, 1 block RAM, 4 multipliers. The steps' chips: lab 1's met, 117.9 MHz (seed 1), 1765 LUT4; lab 4's met, 117.9 MHz (seed 1), 2194 LUT4; lab 2's missed at seeds 1 to 5 (105.6 to 107.6), each worst path from the reset ([nextpnr#1864](https://github.com/YosysHQ/nextpnr/issues/1864)), 4456 LUT4 |
 | eduSOC with the synth (table only), Gowin (HDMI) | met: 108 MHz; 7883 LUT (943 ALU), 4440 registers, 24 block RAMs, 3 DSP blocks. With the pipelined CORDIC: 8809 LUT; met in one build, missed by 0.27 ns after a small change |
 
 Planted bugs, one at a time, each must fail:

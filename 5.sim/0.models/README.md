@@ -94,7 +94,7 @@ Behavioural models at the pins. The bench reads their counters and queues by hie
 
 ## Simulators
 
-| Model | Verilator 5.055 | JanusHDL 0.38 (`--strict`) | Icarus 14 (`-g2012`) |
+| Model | Verilator 5.055 | JanusHDL (`--strict`) | Icarus 14 (`-g2012`) |
 |---|---|---|---|
 | `video_png`, `i2s_wav` | runs (DPI-C) | runs (DPI-C, `--sv-lib`) | no: no DPI-C |
 | `tmds_rx` | runs | runs | after `sv2v` (still `-g2012`) |
@@ -102,8 +102,8 @@ Behavioural models at the pins. The bench reads their counters and queues by hie
 | `sdram_model`, `edid_model`, `ds2_model` | runs | runs | builds |
 | `ws2812_rx`, `i2s_rx` | runs | runs | builds (not after `sv2v`) |
 | `spi_flash_model`, `gowin_prims` | runs | runs | no |
-| `bl616_hspi_model` | runs | builds: the bench's `hspi` stops first ([5.sim](../README.md#the-edusoc-bench)) | no |
-| `sd_card_model` | runs | runs (`.len()` of a string parameter only through a variable) | no |
+| `bl616_hspi_model` | runs | builds | no |
+| `sd_card_model` | runs | runs | no |
 
 **runs**: a bench here runs it. **builds**: it elaborates alone, no bench here runs it. Verilator needs `--timing` (`--binary` has it): the models wait on delays and events.
 

@@ -130,7 +130,7 @@ assign x_sub = scaling ? xs_sub : up;
 
 Why `$signed` on the mask: in SystemVerilog an expression is signed only if every operand is. `{W{sh[0]}} & (xw >>> 1)` mixes an unsigned mask with signed x, so the whole of it is unsigned, and then `>>>` shifts in 0s, not the sign. Every negative length came out wrong. `tb_sine` caught it: 28 674 errors of 65 536, each one it printed at a < 0.
 
-These three came from timing, one slow path at a time (Gowin, 108 MHz): a pass count with `i = p − 5` in front of the shifter, 108.2 MHz; then the negation after the rounding; then the mux. Now 114.6 MHz. Each fix takes logic off the path, not a clock off the job.
+These three are timing fixes, one slow path each (Gowin, 108 MHz). With a pass count, `i = p − 5`, in front of the shifter, a negation after the rounding and a mux after the shifter: 108.2 MHz. With the one-hot `sh`, `~xw` and the OR: 114.6 MHz. Each fix takes logic off the path, not a clock off the job.
 
 **3. AM with no multiplier.** Start at (a, 0), and the vector ends at (a cos, a sin): the sine at loudness a. With a = the envelope, the CORDIC voice comes out already shaped, and `S_VCA` passes it through. AM is a multiplication; here it rides along inside the rotation, at no cost in clocks or adders.
 

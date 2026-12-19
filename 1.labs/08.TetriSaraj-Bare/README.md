@@ -232,23 +232,20 @@ The LCD, the small second screen, at its pins: the title, and the field after th
 
 ## Results
 
-WSL2 Ubuntu 26.04, JanusHDL 0.38.0, Verilator 5.055, Gowin EDA 1.9.12.04, 2026-12-08 (with the music), 2026-12-13 (the lab bench) and 2026-12-15 (JanusHDL 0.38.0):
+WSL2 Ubuntu 26.04, JanusHDL 0.40.0, Verilator 5.055, Gowin EDA 1.9.12.04:
 
 <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> caught: a known bug (planted, or an older version) made the bench fail, as it must.
 
 | Check | Result |
 |---|---|
-| `2.sim/run-sim.sh`, JanusHDL `--strict --xprop merge`: the start on the LCD, up to the title (2026-12-15) | ✅ 92 min beside 11 other runs (27 min alone on 0.36.0) |
-| `SIMS=verilator 2.sim/run-sim.sh`: HDMI up to piece 1, the LCD the whole game, every check above (2026-12-13) | ✅ 84 min |
-| the same, after the well became 4-bit blocks and the game moved to `tetris_game.h` (lab 9, 2026-12-14) | ✅ 74 min; `CPU=native`, LCD and HDMI ✅ |
-| the same, after `tetris_game.h` was split into named steps (512 B less) and the sound code alone starts the effects (2026-12-18), against a run of the code before | ✅ 71 min: the same console, checks, field dumps and frames; the sound the same, one sample later |
-| a planted bug: SARAJ in the title drawn in another colour, the short script on both simulators (2026-12-13; JanusHDL 0.38.0 again 2026-12-15) | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> "the title on the screen" |
+| `2.sim/run-sim.sh`, JanusHDL `--strict --xprop merge`: the start on the LCD, up to the title | ✅ |
+| `SIMS=verilator 2.sim/run-sim.sh`: HDMI up to piece 1, the LCD the whole game, every check above | ✅ 71 min |
+| a planted bug: SARAJ in the title drawn in another colour, the short script on both simulators | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> "the title on the screen" |
 | `make soc-tetris`, LCD: the whole game above, 0.49 s of the board's time | ✅ |
 | `make soc-tetris`, HDMI: the title, piece 1 and its fall | ✅ |
 | the same with `CPU=native` (VProc), LCD and HDMI | ✅ |
-| Gowin, HDMI and LCD, with `tetris` as IMEM's image (2026-12-07, before the music) | timing met; LUT, FF, BSRAM and Fmax the same as with `main.c` ([`6.build`](../../6.build/README.md#bitstream)): the firmware changes only IMEM's contents |
-| `make songs` at 24107 Hz against the 48214 Hz renders before the MIDI files (onsets, lengths, pitch by zero crossings) | the same notes and lengths: within 0.8 ms, pitch within 4.4 cents (equal temperament now, whole Hz before) |
-| `make soc-clocks`: the table above (2026-12-08) | ✅ |
+| Gowin, HDMI and LCD, with `tetris` as IMEM's image | timing met; LUT, FF, BSRAM and Fmax the same as with `main.c` ([`6.build`](../../6.build/README.md#bitstream)): the firmware changes only IMEM's contents |
+| `make soc-clocks`: the table above | ✅ |
 | `run-lint.sh`, `run-format.sh --check`, `reuse lint` | clean |
 
 Not yet played on the board.

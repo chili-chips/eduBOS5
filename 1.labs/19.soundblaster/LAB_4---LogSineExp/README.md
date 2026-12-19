@@ -80,7 +80,7 @@ Ours has 13 % fewer Gowin LUTs, a quarter fewer flops and half the block RAMs. I
 <tr><td><sub>nine more: channel registers, envelopes, the I2S FIFO</sub></td><td><sub>8 to 64 words</sub></td><td><sub>LUT RAM, LUT RAM</sub></td><td><sub>LUT RAM</sub></td></tr>
 </table>
 
-The cost: 80 more RAM16 on Gowin (121; Apicula: 122 of 648 sites), and Fmax 57.7 → 53.6 MHz, still well above 35. Two block RAMs of 46 stay in use. The RTL asks for LUT RAM in both tools' words: `(* ram_style = "distributed" *)` for Yosys and `/* synthesis syn_ramstyle = "distributed_ram" */` for Gowin. Without the comment, Gowin takes a block RAM even for a read without a clock.
+The cost: 80 more RAM16 on Gowin (121; Apicula: 122 of 648 sites), and Fmax 53.6 MHz (57.7 with those block RAMs), still well above 35. Two block RAMs of 46 stay in use. The RTL asks for LUT RAM in both tools' words: `(* ram_style = "distributed" *)` for Yosys and `/* synthesis syn_ramstyle = "distributed_ram" */` for Gowin. Without the comment, Gowin takes a block RAM even for a read without a clock.
 
 **Measure it fairly:** the input chain shifts only on an enable pin. A plain shift chain flattered Carlos's block: Gowin found its input flops were just the chain's next stage and merged them, 23 flops "free".
 
@@ -116,14 +116,13 @@ The tables were right before; this step keeps them right. Every section's count 
 
 ## Results
 
-WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.39.0, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-09, 2026-12-17:
+WSL2 Ubuntu 26.04, Verilator 5.055, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-09:
 
 <table>
 <tr><th><sub>Check</sub></th><th><sub>Result</sub></th></tr>
 <tr><td><sub>Verilator lint (<code>-Wall</code>): our blocks and the chip's top; upstream's, and its four changed files, not linted</sub></td><td><sub>clean</sub></td></tr>
 <tr><td><sub><code>tb_opl3_wave</code>, Verilator</sub></td><td><sub>✅ every input: 16 777 216, 0 errors</sub></td></tr>
 <tr><td><sub><code>tb_lab_19_4</code>, Verilator, all 9.5 s</sub></td><td><sub>✅ 472 530 samples, 603 register writes; every section as <code>baseline.txt</code>; 472 528 frames at the pins, 0 errors; <code>lab19_4.wav</code></sub></td></tr>
-<tr><td><sub><code>tb_opl3_wave</code> and <code>tb_lab_19_4</code>, JanusHDL <code>--strict --xprop merge</code>: 65 536 random inputs; the first 1100 samples</sub></td><td><sub>✅ 65 536, 0 errors; as the baseline so far, 1098 frames at the pins, 0 errors. No JanusHDL failure</sub></td></tr>
 <tr><td><sub>Gowin, timing</sub></td><td><sub>met: 35 MHz, Fmax 53.6 MHz (part 3: 55.9). The critical path is upstream's sweep; part 7 replaces it</sub></td></tr>
 <tr><td><sub>Gowin, resources</sub></td><td><sub>2446 LUT, 314 of them ALU, 121 RAM16 (part 3: 2480, 313, 121); 955 registers (965), no latches; 2 block RAMs (3), as Apicula; half a DSP block, MULT18X18</sub></td></tr>
 <tr><td><sub>Apicula, timing; resources</sub></td><td><sub>met: 35 MHz, Fmax 40.7 MHz (part 3: 39.7, seed 1). 3787 LUT4 (3658), 632 ALU (642), 1654 DFF (1664), 122 RAM16SDP4 (122), 2 block RAMs (3), 1 multiplier 18×18</sub></td></tr>

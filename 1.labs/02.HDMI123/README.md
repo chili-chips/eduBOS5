@@ -81,7 +81,7 @@ The pictures of the screen in these READMEs come from the simulation too. With `
 
 ## Results
 
-WSL2 Ubuntu 26.04, Verilator 5.055, Gowin EDA 1.9.12.04, 2026-12-05:
+WSL2 Ubuntu 26.04, Verilator 5.055, Gowin EDA 1.9.12.04:
 
 | Check | Result |
 |---|---|

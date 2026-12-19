@@ -29,7 +29,7 @@ The simulation passed, the bitstream is in, and the board does nothing. Now what
 | EIO | in: `halted`, LED0, LED1, S1, S2. Out: `halt` (stops the CPU), S1, S2 (virtual buttons) |
 | JTAG | the FPGA's own TAP (`GW_JTAG`), user chain ER1 (IR `0x42`). The EIO sits at register `0x8000` of the same chain |
 | clocks | the samples on `clk` (108 MHz); fCAPZ's JTAG side on `clk_dbg`, 108 / 4 = 27 MHz |
-| cost | Gowin 1.9.12.04 (2026-12-06, the table in [6.build](../../6.build/README.md#bitstream)): +1345 to +1556 LUT, +1238 FF, +7 BSRAM (30 of 46); timing met at 108 MHz |
+| cost | Gowin 1.9.12.04 (the table in [6.build](../../6.build/README.md#bitstream)): +1345 to +1556 LUT, +1238 FF, +7 BSRAM (30 of 46); timing met at 108 MHz |
 
 ### The probes
 
@@ -137,16 +137,16 @@ S1 rose 371 samples (3.4 µs) before LED1. Where did the time go? The firmware s
 
 ## Results
 
-WSL2 Ubuntu 26.04, JanusHDL 0.38.0 (2026-12-15), Verilator 5.055, 2026-12-12. Simulated; the board is still to do.
+WSL2 Ubuntu 26.04, JanusHDL 0.40.0, Verilator 5.055, Gowin EDA 1.9.12.04. Simulated; the board is still to do.
 
 <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> caught: a known bug (planted, or an older version) made the bench fail, as it must.
 
 | Check | Result |
 |---|---|
-| `run-sim.sh`, JanusHDL `--strict --xprop merge`: the short script | ✅ 103 s |
+| `run-sim.sh`, JanusHDL `--strict --xprop merge`: the short script | ✅ |
 | `SIMS=verilator run-sim.sh`: the full script, every check above | ✅ 69 s |
 | a planted bug: the EIO's `halted` input wired to LED0 | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> on both: "EIO reads halted" |
-| Gowin, `FCAPZ=1`, HDMI and LCD (2026-12-06) | timing met at 108 MHz ([6.build](../../6.build/README.md#bitstream)) |
+| Gowin, `FCAPZ=1`, HDMI and LCD | timing met at 108 MHz ([6.build](../../6.build/README.md#bitstream)) |
 | on the board | not yet ([To check first](#to-check-first-on-the-board)) |
 
 ## Try it yourself

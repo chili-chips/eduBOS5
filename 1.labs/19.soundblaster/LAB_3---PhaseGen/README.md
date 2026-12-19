@@ -78,14 +78,14 @@ One step behind looks just like one sample late. Part 1 measured the lag between
 <tr><th><sub>Section</sub></th><th><sub>Part 2: differ</sub></th><th><sub>Part 3: differ</sub></th><th><sub>Why</sub></th></tr>
 <tr><td><sub>waveforms</sub></td><td><sub>748</sub></td><td><sub>146</sub></td><td><sub>✅ left: an envelope step, one sample apart (step 5)</sub></td></tr>
 <tr><td><sub>fm-pair</sub></td><td><sub>74</sub></td><td><sub>13</sub></td><td><sub>✅</sub></td></tr>
-<tr><td><sub>feedback</sub></td><td><sub>2 805</sub></td><td><sub>0</sub></td><td><sub>✅ strong feedback was chaos from a one-step start; now exact</sub></td></tr>
+<tr><td><sub>feedback</sub></td><td><sub>2 805</sub></td><td><sub>0</sub></td><td><sub>✅ exact; part 2's one-step start made strong feedback chaos</sub></td></tr>
 <tr><td><sub>ksl-ksr</sub></td><td><sub>140</sub></td><td><sub>77</sub></td><td><sub>✅ |d| ≤ 1</sub></td></tr>
 <tr><td><sub>vib-trem</sub></td><td><sub>769</sub></td><td><sub>97</sub></td><td><sub>✅ tremolo steps (step 5)</sub></td></tr>
 <tr><td><sub>4op</sub></td><td><sub>337</sub></td><td><sub>35</sub></td><td><sub>✅</sub></td></tr>
 <tr><td><sub>outputs</sub></td><td><sub>12 445</sub></td><td><sub>9 517</sub></td><td><sub>✅ C and D, added in by upstream (step 7); against A + C: 568</sub></td></tr>
 <tr><td><sub>rhythm</sub></td><td><sub>31 740</sub></td><td><sub>30 712</sub></td><td><sub>✅ the noise drums (step 6)</sub></td></tr>
 <tr><td><sub>opl2</sub></td><td><sub>6 825</sub></td><td><sub>6 763</sub></td><td><sub>✅ the right side, the mix (step 7)</sub></td></tr>
-<tr><td><sub>sevdalinka</sub></td><td><sub>139 414</sub></td><td><sub>7 319</sub></td><td><sub>✅ 59 % of the song differed; now 3 %</sub></td></tr>
+<tr><td><sub>sevdalinka</sub></td><td><sub>139 414</sub></td><td><sub>7 319</sub></td><td><sub>✅ part 2: 59 % of the song; part 3: 3 %</sub></td></tr>
 <tr><td><sub><b>all</b></sub></td><td><sub><b>195 297</b></sub></td><td><sub><b>54 679</b></sub></td><td><sub>init: 0 in both</sub></td></tr>
 </table>
 
@@ -106,16 +106,15 @@ Every count went down; none went up. [`baseline.txt`](2.sim/baseline.txt) holds 
 
 ## Results
 
-WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.39.0, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-09, 2026-12-17:
+WSL2 Ubuntu 26.04, Verilator 5.055, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-09:
 
 <table>
 <tr><th><sub>Check</sub></th><th><sub>Result</sub></th></tr>
 <tr><td><sub>Verilator lint (<code>-Wall</code>): our blocks and the chip's top; upstream's, and its four changed files, not linted</sub></td><td><sub>clean</sub></td></tr>
 <tr><td><sub><code>tb_opl3_phase</code>, Verilator</sub></td><td><sub>✅ 20 000 samples, 720 000 phases, 0 errors</sub></td></tr>
 <tr><td><sub><code>tb_lab_19_3</code>, Verilator, all 9.5 s</sub></td><td><sub>✅ 472 530 samples, 603 register writes; every section as <code>baseline.txt</code>; 472 528 frames at the pins, 0 errors; <code>lab19_3.wav</code></sub></td></tr>
-<tr><td><sub><code>tb_lab_19_3</code>, JanusHDL <code>--strict --xprop merge</code>, the first 1100 samples</sub></td><td><sub>✅ as the baseline so far; 1098 frames at the pins, 0 errors</sub></td></tr>
 <tr><td><sub>Gowin, timing</sub></td><td><sub>met: 35 MHz, Fmax 55.9 MHz (part 2: 58.6)</sub></td></tr>
-<tr><td><sub>Gowin, resources</sub></td><td><sub>2480 LUT, 313 of them ALU, 121 RAM16 (part 2: 2049, 316, 73); 965 registers (929), no latches; 3 block RAMs, as Apicula; half a DSP block, MULT18X18 (part 2: one, MULTALU36X18) (since part 4: no initial values, no latches, small memories in LUT RAM). The whole chip's LUTs move by a few dozen from one small change to the next: the block alone, above, is the fair measure</sub></td></tr>
+<tr><td><sub>Gowin, resources</sub></td><td><sub>2480 LUT, 313 of them ALU, 121 RAM16 (part 2: 2049, 316, 73); 965 registers (929), no latches; 3 block RAMs, as Apicula; half a DSP block, MULT18X18 (part 2: one, MULTALU36X18) (with part 4's shared fixes: no initial values, no latches, small memories in LUT RAM). The whole chip's LUTs move by a few dozen from one small change to the next: the block alone, above, is the fair measure</sub></td></tr>
 <tr><td><sub>Apicula, timing; resources</sub></td><td><sub>met: 35 MHz, Fmax 39.7 MHz (part 2: 41.7, seed 1). 3658 LUT4 (3281), 642 ALU (644), 1664 DFF (1551), 122 RAM16SDP4 (94), 3 block RAMs, 1 multiplier 18×18</sub></td></tr>
 </table>
 
@@ -137,7 +136,7 @@ The difference × 256, silent where the two are bit-exact:
 
 https://github.com/user-attachments/assets/d162554b-7b23-4835-bf36-f6c607f5c814
 
-The difference drops by three quarters: after a key-on the phase no longer runs a step behind Nuked's. You can't hear that shift; the difference can. What is left: ticks at envelope steps, the drums, the mix. On the board: `openFPGALoader -b tangnano20k 1.gowin/impl/pnr/lab_19_3.fs`.
+A quarter of part 2's difference is left: after a key-on the phase starts with Nuked's, not a step behind. You can't hear that shift; the difference can. What is left: ticks at envelope steps, the drums, the mix. On the board: `openFPGALoader -b tangnano20k 1.gowin/impl/pnr/lab_19_3.fs`.
 
 ## Try it yourself
 

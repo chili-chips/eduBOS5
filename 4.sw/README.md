@@ -34,7 +34,7 @@ A global variable takes two instructions to reach: `lui` (or `auipc`) builds the
 - **[`boot.s`](boot.s) sets `gp` first**, with `.option norelax`. Else the linker turns the `.bss` loop's own `la` into a `gp` access before `gp` holds anything.
 - **Nothing may change `gp`:** not a trap handler, not the RTOS. The FreeRTOS port leaves it alone.
 
-A DMEM over 4 KB works too: the first 4 KB of small data and `.bss` take one instruction, the rest two, as before.
+A DMEM over 4 KB works too: the first 4 KB of small data and `.bss` take one instruction, the rest two.
 
 💡 In a disassembly, `(gp)` means "a global in DMEM": the address is `0x1000_0800` + the offset. More: [the global pointer](https://www.five-embeddev.com/quickref/global_pointer.html).
 

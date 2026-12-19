@@ -95,7 +95,7 @@ The whole Fibonacci run takes about 4 minutes at one step every 0.31 s; then LED
 
 ## Results
 
-WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.38.0, Gowin EDA 1.9.12.04, 2026-12-12 (the benches: 2026-12-15):
+WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.40.0, Gowin EDA 1.9.12.04:
 
 | Check | Result |
 |---|---|

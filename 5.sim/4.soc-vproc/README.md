@@ -38,7 +38,7 @@ Write firmware for both: registers through `CSR()`, memories by index (`SDRAM[i]
 
 ## Numbers
 
-All 13 runs of `run-soc.sh` pass with each CPU (2026-12-06, Verilator 5.055, three benches side by side on a busy 16-core PC; wall time of the runs, without the builds):
+All 13 runs of `run-soc.sh` pass with each CPU (Verilator 5.055, three benches side by side on a busy 16-core PC; wall time of the runs, without the builds):
 
 | CPU | Runs passing | Wall time |
 |---|---|---|

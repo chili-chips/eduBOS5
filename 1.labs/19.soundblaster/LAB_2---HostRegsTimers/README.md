@@ -80,7 +80,7 @@ The same music, the same bench as step 1. Writes still land between two sample s
 
 <table>
 <tr><th><sub>Section</sub></th><th><sub>Part 1: differ</sub></th><th><sub>Part 2: differ</sub></th><th><sub>Why</sub></th></tr>
-<tr><td><sub>opl2</sub></td><td><sub>9 437 of 9 446, every one 2.00 ×</sub></td><td><sub>6 825</sub></td><td><sub>✅ the 6 dB is gone. Left: one sample at an envelope step, 2 % (step 5). Right: the RTL's right equals its left, but from the outputs section on, Nuked's own B is no longer its A a sample earlier (6 763 of these samples), while the rhythm section's drums ring out. The 2× hid this. To explain with the mix, step 7</sub></td></tr>
+<tr><td><sub>opl2</sub></td><td><sub>9 437 of 9 446, every one 2.00 ×</sub></td><td><sub>6 825</sub></td><td><sub>✅ the level matches: no 6 dB. Left: one sample at an envelope step, 2 % (step 5). Right: the RTL's right equals its left, but from the outputs section on, Nuked's own B is no longer its A a sample earlier (6 763 of these samples), while the rhythm section's drums ring out. The 2× hid this. To explain with the mix, step 7</sub></td></tr>
 <tr><td><sub>the other ten</sub></td><td><sub>188 472</sub></td><td><sub>188 472</sub></td><td><sub>the same counts and first differences: none of them lives in these blocks</sub></td></tr>
 <tr><td><sub><b>all</b></sub></td><td><sub><b>197 909</b></sub></td><td><sub><b>195 297</b></sub></td><td><sub></sub></td></tr>
 </table>
@@ -99,18 +99,17 @@ The class "a write, a sample apart" stays: it comes from where a key-on lands in
 
 ## Results
 
-WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.39.0, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-09, 2026-12-17:
+WSL2 Ubuntu 26.04, Verilator 5.055, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-09:
 
 <table>
 <tr><th><sub>Check</sub></th><th><sub>Result</sub></th></tr>
 <tr><td><sub>Verilator lint (<code>-Wall</code>): our blocks and the chip's top; upstream's, and its two changed files, not linted</sub></td><td><sub>clean</sub></td></tr>
 <tr><td><sub><code>tb_opl3_host</code>, Verilator</sub></td><td><sub>✅ 164 checks: the time base at 704 and 2112 clocks, both timers, IRQ reset, mask, C0 in both modes, reads</sub></td></tr>
 <tr><td><sub><code>tb_lab_19_2</code>, Verilator, all 9.5 s</sub></td><td><sub>✅ 472 530 samples, 603 register writes; every section as <code>baseline.txt</code>; 472 528 frames at the pins, 0 errors; <code>lab19_2.wav</code></sub></td></tr>
-<tr><td><sub><code>tb_lab_19_2</code>, JanusHDL <code>--strict --xprop merge</code>, the first 1100 samples</sub></td><td><sub>✅ as the baseline so far; 1098 frames at the pins, 0 errors. No <code>RTL=</code> copy needed: <code>leds.sv</code>, with its <code>++i</code>, is gone; JanusHDL's warnings are all in upstream's files</sub></td></tr>
 <tr><td><sub><code>reuse lint</code></sub></td><td><sub>compliant. eduBOS5's <code>run-lint.sh</code> and <code>run-format.sh</code> do not cover lab 19 yet</sub></td></tr>
-<tr><td><sub>Gowin, timing</sub></td><td><sub>met: 35 MHz, Fmax 58.6 MHz (part 1: 61.1). At 105 MHz: ❌ 72.6 MHz (66.7), upstream's paths (measured before part 4)</sub></td></tr>
+<tr><td><sub>Gowin, timing</sub></td><td><sub>met: 35 MHz, Fmax 58.6 MHz (part 1: 61.1)</sub></td></tr>
 <tr><td><sub>Gowin, our blocks at 105 MHz</sub></td><td><sub>✅ <code>opl3_regs</code> 130 MHz, <code>opl3_host_if</code> 247 MHz, <code>opl3_strobes</code> 400 MHz, <code>opl3_timers</code> 288 MHz (worst paths, from <code>report_timing</code>)</sub></td></tr>
-<tr><td><sub>Gowin, resources</sub></td><td><sub>2049 LUT, 316 of them ALU, 73 RAM16 (part 1: 1931, 333, 57); 929 registers (931), no latches; 5 block RAMs, 1 DSP block (since part 4: no initial values, no latches, small memories in LUT RAM)</sub></td></tr>
+<tr><td><sub>Gowin, resources</sub></td><td><sub>2049 LUT, 316 of them ALU, 73 RAM16 (part 1: 1931, 333, 57); 929 registers (931), no latches; 5 block RAMs, 1 DSP block (with part 4's shared fixes: no initial values, no latches, small memories in LUT RAM)</sub></td></tr>
 <tr><td><sub>Apicula, timing; resources</sub></td><td><sub>met: 35 MHz, Fmax 41.7 MHz (part 1: 38.3, seed 1). 3281 LUT4 (3185), 644 ALU (616), 1551 DFF (1411), 94 RAM16SDP4 (82), 4 block RAMs, 1 multiplier 18×18. Gowin has one block RAM more: upstream's phase accumulators, still in this part</sub></td></tr>
 </table>
 

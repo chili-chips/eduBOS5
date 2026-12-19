@@ -12,7 +12,7 @@ Two proofs. The first proves the 3-stage core's multicycle paths really have 2 c
 | riscv-formal, `LEGAL=1`, bound 16 | ✅ 44 of 44 | ✅ 44 of 44 | ✅ 44 of 44 | ✅ 52 of 52 |
 | riscv-formal, the 8 M `insn` checks, `MUL=1 DEPTH=44` | ✅ 8 of 8 | ✅ 8 of 8 | | |
 
-Checked 2026-12-05, WSL2 Ubuntu 26.04, OSS CAD Suite 2026-12-09. CI runs the multicycle proof (and the 2-stage that must fail it) and riscv-formal per configuration: [`formal.yml`](../.github/workflows/formal.yml).
+WSL2 Ubuntu 26.04, OSS CAD Suite 2026-12-17. CI runs the multicycle proof (and the 2-stage that must fail it) and riscv-formal per configuration: [`formal.yml`](../.github/workflows/formal.yml).
 
 ## Files
 
@@ -51,7 +51,7 @@ RISCV_FORMAL=<riscv-formal clone> MUL=1 LEGAL=1 bash 3.formal/run-riscv-formal.s
 
 Every check of the repository, formal and the rest.
 
-WSL2 Ubuntu 26.04, 2026-12-05 (eduSOC: 2026-12-06):
+WSL2 Ubuntu 26.04, and CI:
 
 | Check | |
 |---|---|

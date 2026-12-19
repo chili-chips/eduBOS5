@@ -109,7 +109,7 @@ openFPGALoader -b tangnano20k impl/pnr/cpu123_lab5.fs   # or the Gowin Programme
 
 ## Results
 
-WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.38.0, Gowin EDA 1.9.12.04, 2026-12-11 (the benches: 2026-12-15):
+WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.40.0, Gowin EDA 1.9.12.04:
 
 <img src="../../../0.doc/images/caught.svg" height="16" alt="caught"> caught: a known bug (planted, or an older version) made the bench fail, as it must.
 

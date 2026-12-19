@@ -141,7 +141,7 @@ bash 3.apicula/run-apicula.sh                       # -> 3.apicula/build/lab_16.
 
 ## Results
 
-WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.38.0, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-09, 2026-12-16:
+WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.40.0, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-09:
 
 | Check | Result |
 |---|---|
@@ -149,7 +149,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.38.0, Gowin EDA 1.9.12.04, OSS CA
 | `tb_noise`: Verilator (the whole period), JanusHDL `--strict --xprop merge` (100 000 steps) | ✅ 100 000 steps as x<sup>23</sup> + x<sup>18</sup> + 1 says; the seed back after 8 388 607 steps |
 | `tb_filter`: Verilator, JanusHDL | ✅ every sample against the model, 0 errors (175 744; with TRACE=1 2 141 824); every gain equal to the analytic one within 0.01 dB; Q 8: 8.00 ×; damping 0 asked: Q 16, the click's ringing down to 1 after 11 000 samples; a full square at Q 16: saturated 293 times |
 | `tb_lab_16`, Verilator, the whole script (85 s) | ✅ 36 300 samples against the scoreboard, 191 clipped; notes of each sound 34, 12, 12, 12, 48; 12 671 samples ring-modulated, 136 hard syncs, 18 000 noise steps; 36 268 frames at the pins, 0 errors; `wav_notes.py`: 11 notes within 30 cents (the first +23.16, the last +0.84) |
-| `tb_lab_16`, JanusHDL, the first 2 notes (6 min) | ✅ 1800 samples against the scoreboard; 1768 frames at the pins, 0 errors; the first note +23.16 cents |
+| `tb_lab_16`, JanusHDL, the first 2 notes | ✅ 1800 samples against the scoreboard; 1768 frames at the pins, 0 errors; the first note +23.16 cents |
 | eduSOC bench (Verilator): `sid`, `synth_clocks`, `beeps` | ✅ `sid`: the first note 329.21 Hz, `wav_notes.py` 7 notes within 1.97 cents; the clocks in the table above; `beeps` as in lab 15 (5 notes within 0.17 cents) |
 | eduBOS5 `run-lint.sh`, all phases; `run-format.sh`; LintCrux; `reuse lint` | 0 findings; clean; clean; compliant |
 | Gowin, timing | met: 108 MHz, Fmax 108.3 MHz (115.3 with the I2S FIFO in registers) |

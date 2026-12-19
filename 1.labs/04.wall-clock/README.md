@@ -256,7 +256,7 @@ Gowin EDA cannot set a parameter of the top, so for part 2 the script builds a c
 
 ## Results
 
-WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.38.0, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-09, 2026-12-14 (the benches: 2026-12-15):
+WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.40.0, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-09:
 
 | Check | Part 1 | Part 2 |
 |---|---|---|

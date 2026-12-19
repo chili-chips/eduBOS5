@@ -97,13 +97,12 @@ The differences, in classes, with a first explanation:
 
 ## Results
 
-WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.39.0, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-09, 2026-12-17:
+WSL2 Ubuntu 26.04, Verilator 5.055, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-09:
 
 <table>
 <tr><th><sub>Check</sub></th><th><sub>Result</sub></th></tr>
 <tr><td><sub>Verilator lint of the chip (our files; opl3_fpga as it is, not linted)</sub></td><td><sub>clean</sub></td></tr>
 <tr><td><sub><code>tb_lab_19_1</code>, Verilator, all 9.5 s</sub></td><td><sub>✅ 472 530 samples, 603 register writes; every section as the baseline; 472 528 frames at the pins, 0 errors; 115 clipped in the mono sum; <code>lab19_1.wav</code></sub></td></tr>
-<tr><td><sub><code>tb_lab_19_1</code>, JanusHDL <code>--strict --xprop merge</code>, the first 1100 samples</sub></td><td><sub>✅ init exact, the first note's 24 differences as Verilator's; 1098 frames at the pins, 0 errors. JanusHDL 0.39 stopped on <code>++i</code> in a <code>for</code> header (<code>leds.sv</code>); 0.40 runs it as is</sub></td></tr>
 <tr><td><sub>eduBOS5 <code>run-lint.sh</code>, <code>run-format.sh --check</code>, <code>reuse lint</code></sub></td><td><sub>0 findings (lab 19 is not in their scope yet); clean; compliant</sub></td></tr>
 <tr><td><sub>Gowin, timing</sub></td><td><sub>met: 35 MHz, Fmax 61.1 MHz. At 105 MHz: ❌ Fmax 66.7 MHz, 18 logic levels</sub></td></tr>
 <tr><td><sub>Gowin, resources</sub></td><td><sub>1931 LUT (333 of them ALU, 57 RAM16), 931 registers (14 of them latches, see below; 9 in the I/O blocks), 6 block RAMs, 1 DSP block, 1 PLL</sub></td></tr>

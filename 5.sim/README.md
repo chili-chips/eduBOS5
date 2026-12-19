@@ -41,14 +41,14 @@ Four benches of the core ([`1.core`](1.core)), each over both pipelines and the 
 
 | Bench | What | JanusHDL (primary) | Verilator (backup) | Icarus (for learning) |
 |---|---|---|---|---|
-| `run-halt.sh` | random RV32IM programs, the core halted at random, against a core that never is | yes, 10 programs a configuration; no SVA: no `$past` at run time (0.38) | yes, 400 programs, with SVA | no: no queue of structs (Icarus), no queues (sv2v) |
+| `run-halt.sh` | random RV32IM programs, the core halted at random, against a core that never is | yes, 10 programs a configuration, without the SVA | yes, 400 programs, with SVA | no: no queue of structs (Icarus), no queues (sv2v) |
 | `run-muldiv.sh` | the 8 M instructions on corner and random operands, fixed clock counts | yes, 200 random vectors | yes, 20000 | yes, after sv2v; also the DSP48E1 model, given Vivado |
 | `run-power-up.sh` | the core before reset acts, 2-state and 4-state | yes | yes | yes, after sv2v |
 | `run-rtos.sh` | `EN_PLUS_RTOS=1`: every Zicsr form, `ecall`, `mret`, `wfi`, and a loop under random timer and external interrupts, whose sums must match | yes | yes | yes, after sv2v |
 
 ## The eduSOC bench
 
-The eduSOC bench ([`2.soc-rtl`](2.soc-rtl/README.md), Verilator by default; JanusHDL runs it too, with `SIMS=janushdl`, but takes an hour or more a program; JanusHDL 0.38 stops `hspi` at run time: it cannot yet pass an assignment pattern, `'{8'h61, ...}`, to a task's dynamic array argument): the whole SoC runs its firmware and each example program against device models (EDID monitor, SPI flash, microSD card, WS2812, I2S amplifier, DS2 pad, BL616); the bench checks what reaches each device and the console. It shows what the board would: the HDMI screen as PNG files, decoded at the TMDS pins, and the speaker as a `.wav` file ([See the screen, hear the speaker](2.soc-rtl/README.md#see-the-screen-hear-the-speaker)). The RTC has a block bench of its own ([`3.blocks`](3.blocks), all three simulators); lab 1 runs it, with its waves ([`1.labs/01.poor-student-RTC/2.sim`](../1.labs/01.poor-student-RTC/2.sim)).
+The eduSOC bench ([`2.soc-rtl`](2.soc-rtl/README.md), Verilator by default; JanusHDL runs it too, with `SIMS=janushdl`, but takes an hour or more a program): the whole SoC runs its firmware and each example program against device models (EDID monitor, SPI flash, microSD card, WS2812, I2S amplifier, DS2 pad, BL616); the bench checks what reaches each device and the console. It shows what the board would: the HDMI screen as PNG files, decoded at the TMDS pins, and the speaker as a `.wav` file ([See the screen, hear the speaker](2.soc-rtl/README.md#see-the-screen-hear-the-speaker)). The RTC has a block bench of its own ([`3.blocks`](3.blocks), all three simulators); lab 1 runs it, with its waves ([`1.labs/01.poor-student-RTC/2.sim`](../1.labs/01.poor-student-RTC/2.sim)).
 
 Your own design can use the same models (screen, speaker, devices) and VProc: [Use the models in your own project](0.models/README.md).
 

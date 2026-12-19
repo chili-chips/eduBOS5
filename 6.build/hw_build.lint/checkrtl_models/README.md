@@ -28,7 +28,7 @@ Black boxes on purpose: `rPLL` (it makes clocks; the plugin's `-clock-generators
 
 ## With and without
 
-2026-12-07, findings before waivers:
+Findings before waivers:
 
 | | Without | With |
 |---|---|---|
