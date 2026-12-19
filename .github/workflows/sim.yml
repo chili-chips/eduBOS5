@@ -11,7 +11,7 @@
 # its response against the analytic one, the LFSR's period), CPU123
 # labs 1 to 16, TetriSaraj (lab 8: a scripted game on eduSOC); labs 4 to 8
 # also check their program against their assembly, labs 9 and 12 to 16 build their C,
-# labs 10, 11 and 13 to 15 the riscv-tests, with Ubuntu's RISC-V GCC; lab
+# labs 10, 11 and 13 to 15 the riscv-tests, with xPack's RISC-V GCC; lab
 # 11 builds the ISS, lab 12 VProc, with the runner's g++ and gcc; every lab
 # joins as it gets a self-checking bench), each in two jobs: JanusHDL (the
 # primary; power-up and muldiv also in Icarus, after sv2v, for learning)
@@ -26,8 +26,9 @@
 # printed in the log (rerun one locally with SEED=<n>), the lab benches with
 # a fixed one. Tools: JanusHDL JANUSHDL_VERSION from que.no, its SHA-256
 # checked; Verilator built from master at VERILATOR_REV (cached), as in
-# lint.yml (the lab scripts' lint needs it in both jobs); Icarus from the
-# OSS CAD Suite; sv2v at SV2V_VERSION.
+# lint.yml (the lab scripts' lint needs it in both jobs); Icarus built from
+# master at IVERILOG_REV (cached); sv2v at SV2V_VERSION; xPack RISC-V GCC at
+# RISCV_GCC_VERSION, its SHA-256 checked.
 
 name: sim
 
@@ -42,7 +43,10 @@ env:
   VERILATOR_REV: v5.054-659-g929d7281   # git describe; built from its hash
   VERILATOR_SHA: 929d7281
   OSS_CAD_SUITE_VERSION: '2026-12-17'
+  IVERILOG_REV: c8785cc6f              # master, 2026-12-18; built from its hash
   SV2V_VERSION: v0.0.13
+  RISCV_GCC_VERSION: 15.2.0-1          # xPack riscv-none-elf-gcc
+  RISCV_GCC_SHA256: aaaa8060c914851a3e5ee1ba82cc3d6f80972f90638a05c6e823a37557a33758
 
 jobs:
   bench:
@@ -60,7 +64,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install OSS CAD Suite (Icarus Verilog)
+      - name: Install OSS CAD Suite
         uses: YosysHQ/setup-oss-cad-suite@v4
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -86,6 +90,27 @@ jobs:
           make -j"$(nproc)"
           make install
 
+      - name: Cache Icarus Verilog
+        id: iverilog-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/iverilog
+          key: iverilog-${{ runner.os }}-${{ env.IVERILOG_REV }}
+
+      - name: Build Icarus Verilog ${{ env.IVERILOG_REV }}
+        if: steps.iverilog-cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q autoconf gperf flex bison
+          git clone -q --filter=blob:none https://github.com/steveicarus/iverilog.git "$RUNNER_TEMP/iverilog-src"
+          cd "$RUNNER_TEMP/iverilog-src"
+          git checkout -q "$IVERILOG_REV"
+          sh autoconf.sh
+          ./configure --prefix="$HOME/iverilog"
+          make version
+          make -j"$(nproc)"
+          make install
+
       - name: Install JanusHDL ${{ env.JANUSHDL_VERSION }}
         run: |
           f=janushdl-${JANUSHDL_VERSION}-linux-x86_64.tar.gz
@@ -107,17 +132,25 @@ jobs:
           unzip -q -j -o "$RUNNER_TEMP/sv2v.zip" sv2v-Linux/sv2v -d "$HOME/sv2v"
           chmod +x "$HOME/sv2v/sv2v"
 
-      - name: Verilator first on PATH, sv2v
+      - name: Verilator and Icarus first on PATH, sv2v
         run: |
           echo "$HOME/sv2v" >> "$GITHUB_PATH"
+          echo "$HOME/iverilog/bin" >> "$GITHUB_PATH"
           echo "$HOME/verilator/bin" >> "$GITHUB_PATH"
 
-      - name: RISC-V GCC (CPU123 labs 4 to 16)
+      - name: RISC-V GCC ${{ env.RISCV_GCC_VERSION }} (CPU123 labs 4 to 16)
         if: matrix.bench == 'lab-cpu123'
         run: |
-          sudo apt-get update -q
-          sudo apt-get install -y -q gcc-riscv64-unknown-elf
-          echo "CROSS=riscv64-unknown-elf-" >> "$GITHUB_ENV"
+          f=xpack-riscv-none-elf-gcc-${RISCV_GCC_VERSION}-linux-x64.tar.gz
+          for try in 1 2 3; do
+            curl -sSfL --retry 3 --retry-all-errors -o "$RUNNER_TEMP/$f" \
+              "https://github.com/xpack-dev-tools/riscv-none-elf-gcc-xpack/releases/download/v${RISCV_GCC_VERSION}/$f" &&
+              echo "$RISCV_GCC_SHA256  $RUNNER_TEMP/$f" | sha256sum -c - && break
+            [ "$try" = 3 ] && exit 1
+            sleep 10
+          done
+          tar -xzf "$RUNNER_TEMP/$f" -C "$HOME"
+          echo "$HOME/xpack-riscv-none-elf-gcc-${RISCV_GCC_VERSION}/bin" >> "$GITHUB_PATH"
 
       - name: Tool versions
         run: |
@@ -126,6 +159,7 @@ jobs:
           jhdl --version
           jhdl --version | grep -q -- "$JANUSHDL_VERSION"
           iverilog -V 2>&1 | head -1
+          iverilog -V 2>&1 | head -1 | grep -q -- "$IVERILOG_REV"
           sv2v --version
 
       - name: run-${{ matrix.bench }}, ${{ matrix.sim }}
