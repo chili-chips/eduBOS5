@@ -11,7 +11,8 @@
 //                        game's step; and each action, at once. Wakes on
 //                        an action or a new frame. The highest: the drawing
 //                        must end in the vertical blank
-//   input  (priority 2)  the console, the buttons, the gamepad: each action
+//   input  (priority 2)  the console, the rocker, the gamepad, the volume
+//                        buttons: each action
 //                        to the game. Wakes on a byte from the UART (its
 //                        interrupt) or on the next tick (1 ms)
 //   sound  (priority 1)  samples into the I2S FIFO while it has room; and
@@ -156,7 +157,7 @@ static void tasks_create(void) {
 
 int main(void) {
   rtos_start();   // the trap handler; the stack's fill pattern
-  tetris_init();  // the screen, the sound, the gamepad, the title
+  tetris_init();  // the screen, the sound, the title
   tasks_create();
   vTaskStartScheduler();
   idle_forever();

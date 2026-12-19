@@ -8,7 +8,7 @@ Lab 8's game, now with a real '90s sound card. The songs play as FM on the OPL3,
   <img alt="Part 9: the superloop of tetris_sb.c (frame_poll, console_poll, buttons_poll, pad_poll, sound_feed). Music: lab 8's song from scores.h, music_poll keys each note on the OPL3's channels 0 and 1 with a GENMIDI instrument (accordion, clarinet, violin). Effects: five game events (a game starts, a piece lands, a column clears, a new level, a life is lost) each start a .RAW file; sound_play masks the 8237, gives the DSP command 14, programs the 8237 and unmasks it; the bytes come from the SDRAM by DMA, a byte every 45 µs. The CT1345 mixer: FM at -4 dB, -11 dB while an effect plays, voice and master 0 dB; I2S at 49 632 Hz to the MAX98357A. The CPU's part: lab 8 computes every sample, 8 % of the CPU; here no sample is the CPU's, and its waits on the card are 0.26 % of it" width="100%" src="../0.doc/lab19-tetris.png">
 </div>
 
-**What you'll build:** no new hardware. Part 8's bitstream already holds eduSOC (video, gamepad, buttons, console) and the card. A new program puts the two together.
+**What you'll build:** no new hardware. Part 8's bitstream already holds eduSOC (video, the gamepad port, buttons, console) and the card. A new program puts the two together.
 
 **Where it lives:** this is how DOS games did their sound. Doom's DMX library, for one, played its music on the OPL from the same GENMIDI bank we use, and its effects as 8-bit samples through the DSP.
 
@@ -27,7 +27,7 @@ Lab 8's game, now with a real '90s sound card. The songs play as FM on the OPL3,
    make load APP=tetris_sb
    ```
 
-The controls are lab 8's ([Connect it](../../08.TetriSaraj-Bare/README.md#connect-it)): the DS2 gamepad, the console, S1 and S2. `m` mutes the music. No card, or a file missing: that sound stays silent, the game plays on.
+The controls are lab 8's ([Connect it](../../08.TetriSaraj-Bare/README.md#connect-it)): the 5-way rocker or the DS2 gamepad (after `g`), the console. `m` mutes the music. S1 and S2 step the CT1345's master volume, about 4 dB a step; it starts at full. No card, or a file missing: that sound stays silent, the game plays on.
 
 ## The sound
 
@@ -107,7 +107,7 @@ The card's driver is [`drivers/sb.h`](../../../4.sw/drivers/sb.h), shared with p
 ## Simulate it
 
 ```sh
-bash 2.sim/run-sim.sh                 # Verilator: the game, 5.3 s of the board's time (37 min)
+bash 2.sim/run-sim.sh                 # Verilator: the game, 5.3 s of the board's time (32 min)
 SIMS=janushdl bash 2.sim/run-sim.sh   # JanusHDL: the start only: the title, the game's start, its first note
 TRACE=1 bash 2.sim/run-sim.sh         # also lab19_9.csv: every sample of the chip and of Nuked
 ```
@@ -124,7 +124,7 @@ TRACE=1 bash 2.sim/run-sim.sh         # also lab19_9.csv: every sample of the ch
 
 The game at the I2S pins, stereo, 49 632 Hz: the start, 15 pieces, a column, then drops to a new level and a lost life. The music ducks under each effect. The OPL3 is bit-exact with Nuked, so no difference to hear.
 
-<!-- MP4: lab19_9-game.mp4 -->
+https://github.com/user-attachments/assets/05702e03-55a5-40ce-acfa-1a9142503226
 
 ## Try it yourself
 

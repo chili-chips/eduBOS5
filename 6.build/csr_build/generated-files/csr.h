@@ -932,11 +932,16 @@ typedef struct __attribute__ ((__packed__)) {
 #define CSR__GAMEPAD__CTRL__CS_bp 8
 #define CSR__GAMEPAD__CTRL__CS_bw 1
 #define CSR__GAMEPAD__CTRL__CS_reset 0x0
+#define CSR__GAMEPAD__CTRL__DS2_bm 0x200
+#define CSR__GAMEPAD__CTRL__DS2_bp 9
+#define CSR__GAMEPAD__CTRL__DS2_bw 1
+#define CSR__GAMEPAD__CTRL__DS2_reset 0x0
 typedef union {
     struct __attribute__ ((__packed__)) {
         uint32_t div :8;
         uint32_t cs :1;
-        uint32_t :23;
+        uint32_t ds2 :1;
+        uint32_t :22;
     } f;
     uint32_t w;
 } csr__gamepad__ctrl_t;
@@ -985,12 +990,56 @@ typedef union {
     uint32_t w;
 } csr__gamepad__rx_t;
 
+// reg - csr::gamepad::rocker
+#define CSR__GAMEPAD__ROCKER__UP_bm 0x1
+#define CSR__GAMEPAD__ROCKER__UP_bp 0
+#define CSR__GAMEPAD__ROCKER__UP_bw 1
+#define CSR__GAMEPAD__ROCKER__UP_reset 0x0
+#define CSR__GAMEPAD__ROCKER__DOWN_bm 0x2
+#define CSR__GAMEPAD__ROCKER__DOWN_bp 1
+#define CSR__GAMEPAD__ROCKER__DOWN_bw 1
+#define CSR__GAMEPAD__ROCKER__DOWN_reset 0x0
+#define CSR__GAMEPAD__ROCKER__LEFT_bm 0x4
+#define CSR__GAMEPAD__ROCKER__LEFT_bp 2
+#define CSR__GAMEPAD__ROCKER__LEFT_bw 1
+#define CSR__GAMEPAD__ROCKER__LEFT_reset 0x0
+#define CSR__GAMEPAD__ROCKER__RIGHT_bm 0x8
+#define CSR__GAMEPAD__ROCKER__RIGHT_bp 3
+#define CSR__GAMEPAD__ROCKER__RIGHT_bw 1
+#define CSR__GAMEPAD__ROCKER__RIGHT_reset 0x0
+#define CSR__GAMEPAD__ROCKER__MID_bm 0x10
+#define CSR__GAMEPAD__ROCKER__MID_bp 4
+#define CSR__GAMEPAD__ROCKER__MID_bw 1
+#define CSR__GAMEPAD__ROCKER__MID_reset 0x0
+#define CSR__GAMEPAD__ROCKER__SET_bm 0x20
+#define CSR__GAMEPAD__ROCKER__SET_bp 5
+#define CSR__GAMEPAD__ROCKER__SET_bw 1
+#define CSR__GAMEPAD__ROCKER__SET_reset 0x0
+#define CSR__GAMEPAD__ROCKER__RST_bm 0x40
+#define CSR__GAMEPAD__ROCKER__RST_bp 6
+#define CSR__GAMEPAD__ROCKER__RST_bw 1
+#define CSR__GAMEPAD__ROCKER__RST_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t up :1;
+        uint32_t down :1;
+        uint32_t left :1;
+        uint32_t right :1;
+        uint32_t mid :1;
+        uint32_t set :1;
+        uint32_t rst :1;
+        uint32_t :25;
+    } f;
+    uint32_t w;
+} csr__gamepad__rocker_t;
+
 // regfile - csr::gamepad
 typedef struct __attribute__ ((__packed__)) {
     csr__gamepad__ctrl_t ctrl;
     csr__gamepad__tx_t tx;
     csr__gamepad__tx_trigger_write_d2a2fe0e_t tx_trigger;
     csr__gamepad__rx_t rx;
+    csr__gamepad__rocker_t rocker;
 } csr__gamepad_t;
 
 // reg - csr::hspi::tx
@@ -1422,7 +1471,7 @@ typedef struct __attribute__ ((__packed__)) {
     csr__i2s_t i2s;
     uint8_t RESERVED_814_8ff[0xec];
     csr__gamepad_t gamepad;
-    uint8_t RESERVED_910_9ff[0xf0];
+    uint8_t RESERVED_914_9ff[0xec];
     csr__hspi_t hspi;
     uint8_t RESERVED_a10_aff[0xf0];
     csr__video_t video;

@@ -21,7 +21,7 @@
 //   0x600 sd       microSD: SPI mode, or the 4-bit SD bus (sd_card)
 //   0x700 ws2812   the RGB LED
 //   0x800 i2s      audio: the MAX98357A amplifier
-//   0x900 gamepad  a DS2 gamepad
+//   0x900 gamepad  a DS2 gamepad, or the 5-way rocker module on its pins
 //   0xA00 hspi     the link to the BL616
 //   0xB00 video    HDMI or the RGB LCD (the frame buffer itself is on its
 //                  own bus page, 0x3000_0000)
@@ -470,13 +470,14 @@ addrmap csr {
    //-----------------------------------------------------------------------
    regfile gamepad {
       name = "csr.gamepad";
-      desc = "DS2 gamepad port: SPI mode 3, LSB first, one byte each way per transfer; the firmware drives CS (ATT) and speaks the DS2 protocol";
+      desc = "The gamepad port: a DS2 gamepad (SPI mode 3, LSB first, one byte each way per transfer; the firmware drives CS (ATT) and speaks the DS2 protocol) or the 5-way rocker module, which shares pins 17-19";
 
       reg {
          name = "csr.gamepad.ctrl";
-         desc = "Clock and chip select";
+         desc = "Clock, chip select, who has the pins";
          field { desc = "CLK = clock / (2 x (div + 1)): 215 gives 250 kHz"; sw = rw; hw = r; } div[7:0] = 215;
          field { desc = "1: ATT (CS) low"; sw = rw; hw = r; } cs[8:8] = 0;
+         field { desc = "1: the DS2 gamepad, CLK, ATT, CMD driven. 0: all four pins are inputs, for the rocker; never drive a rocker's keys"; sw = rw; hw = r; } ds2[9:9] = 0;
       } ctrl;
 
       reg {
@@ -497,6 +498,18 @@ addrmap csr {
          field { desc = "1: a transfer is on"; sw = r; hw = w; } busy[31:31] = 0;
          field { sw = r; hw = w; } data[7:0] = 0;
       } rx;
+
+      reg {
+         name = "csr.gamepad.rocker";
+         desc = "The 5-way rocker module's keys, debounced: 1 while pressed. mid, set, rst read 0 while ctrl.ds2 is 1";
+         field { desc = "UP, pin 73"; sw = r; hw = w; } up[0:0] = 0;
+         field { desc = "DWN, pin 74"; sw = r; hw = w; } down[1:1] = 0;
+         field { desc = "LET, pin 72"; sw = r; hw = w; } left[2:2] = 0;
+         field { desc = "RHT, pin 71"; sw = r; hw = w; } right[3:3] = 0;
+         field { desc = "MID (the rocker pressed), pin 17"; sw = r; hw = w; } mid[4:4] = 0;
+         field { desc = "SET, pin 18"; sw = r; hw = w; } set[5:5] = 0;
+         field { desc = "RST, pin 19"; sw = r; hw = w; } rst[6:6] = 0;
+      } rocker;
 
       tx_trigger.write->next = tx.data->swmod;
    } gamepad @ 0x900;

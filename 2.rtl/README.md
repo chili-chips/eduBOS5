@@ -24,7 +24,8 @@ The lint, format and LEQ scripts are in [`6.build/hw_build.lint`](../6.build/hw_
 | `rtc` | seconds and nanoseconds |
 | `soc_sdram` | the 8 MB SDRAM in the package, 54 MHz: `sdram_ctrl`, one word an access, 74 ns ([lab 12](../1.labs/12.SDRAM/README.md)) |
 | `i2c_master` | I2C on the HDMI DDC lines (EDID), 100 or 400 kHz by parameter (`I2C_KHZ`), timing from the spec ([`i2c_pkg`](1.lib/i2c/i2c_pkg.sv)), clock stretching; [`i2c_engine`](1.lib/i2c/i2c_engine.sv) (START, a byte, ACK, STOP; also [lab 11](../1.labs/11.I2C_master/README.md)) behind the CSR |
-| `spi_master` | generic SPI master, a byte each way; CPOL, CPHA, LSB first by parameter. Two of them: the SPI flash (mode 0, MSPI pins as user I/O), the DS2 gamepad (mode 3, LSB first, pins 17-20) |
+| `spi_master` | generic SPI master, a byte each way; CPOL, CPHA, LSB first by parameter. Two of them: the SPI flash (mode 0, MSPI pins as user I/O), the DS2 gamepad (mode 3, LSB first, in `gamepad_port`) |
+| `gamepad_port` | the DS2 gamepad or the 5-way rocker module, one at a time (`csr.gamepad.ctrl.ds2`): pins 17-20 are the DS2's or the rocker's MID, SET, RST; its directions on 73, 74, 72, 71. Reset: every pin an input, so a plugged-in rocker is never driven. The 7 keys synchronized and debounced on their own tick |
 | `sd_card` | microSD: SPI mode (`SD_BUS = 0`, default; [`sd_spi`](1.lib/sd/sd_spi.sv), alone also in [lab 13](../1.labs/13.solid-storage/README.md)) or the native SD bus (`SD_BUS = 1`; [`sd_bus`](1.lib/sd/sd_bus.sv)): CMD with CRC7, 1 or 4 data lines with CRC16, a 512-byte block buffer; read only |
 | `ws2812` | the RGB LED (pin 79): a colour FIFO, 0.35/0.8 us bits, the 300 us latch |
 | `i2s_audio` | the MAX98357A amplifier: 256-sample FIFO (block RAM), 16-bit stereo at 24107 Hz (`BCLK_HALF`), PA_EN |

@@ -39,6 +39,7 @@ int main(void) {
   gamepad_t pad, last = {0, 0, 0, 0, 0, 0};
 
   uart_puts("\ngamepad: DS2 on pins 17-20\n");
+  gamepad_drive(1);  // the pins to the DS2
   gamepad_analog();
   for (;;) {
     if (gamepad_poll(&pad)) {

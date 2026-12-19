@@ -44,7 +44,7 @@ At `0x2000_0000`, a page of `0x100` bytes per peripheral:
 | `0x600` | sd | SPI mode: `ctrl` (div, cs), `tx`, `rx`. SD bus: `ctrl` (div, width4), `arg`, `cmd` (index, resp, crc, data), `resp0`-`resp3`, `status` (sd_bus, dat0, busy, timeouts, CRC errors, data_ready), `data` (the block, a word a read) |
 | `0x700` | ws2812 | `rgb` (red, green, blue; a write sends a colour), `status` (busy, full) |
 | `0x800` | i2s | `data` (left, right; a write queues a sample), `status` (count, full, underrun), `ctrl.enable`, `rate.hz` |
-| `0x900` | gamepad | `ctrl` (div, cs), `tx`, `rx`: SPI mode 3, LSB first |
+| `0x900` | gamepad | `ctrl` (div, cs, ds2), `tx`, `rx`: the DS2, SPI mode 3, LSB first; `rocker`: the 5-way rocker's 7 keys, debounced. `ds2` = 0 (reset): pins 17-20 are inputs, the rocker's |
 | `0xA00` | hspi | `tx`, `rx` (valid, data), `status` (tx_full, tx_empty, rx_oflow, tx_uflow, active) |
 | `0xB00` | video | `info` (cols, rows, hdmi), `ctrl` (enable, backlight), `frame.count`, `status.hpd` |
 | `0xC00` | mtimer | `mtime_lo`, `mtime_hi` (microseconds, read only), `mtimecmp_lo`, `mtimecmp_hi` (reset all ones): the RISC-V machine timer ([below](#interrupts-plus_rtos)) |
@@ -91,8 +91,8 @@ GW_SH=<Gowin>/IDE/bin/gw_sh.exe make hw_all VIDEO_OUT=LCD   # the RGB LCD
 
 | Build | clk_108 Fmax (108 needed) | Pixel clock Fmax | LUT | FF | BSRAM (of 46) | DSP |
 |---|---|---|---|---|---|---|
-| HDMI 1280x720 | 109.5 MHz | 169.9 MHz (74.25 needed) | 5954 (29%) | 2626 | 23 | 1 MULT36X36 |
-| LCD 800x480 | 112.9 MHz | 169.4 MHz (33.75 needed) | 5803 (28%) | 2606 | 23 | 1 MULT36X36 |
+| HDMI 1280x720 | 109.8 MHz | 167.3 MHz (74.25 needed) | 7697 (37%) | 4966 | 24 | 1 MULT36X36, 2 MULT18X18 |
+| LCD 800x480 | 115.2 MHz | 162.3 MHz (33.75 needed) | 7583 (37%) | 4943 | 24 | 1 MULT36X36, 2 MULT18X18 |
 | HDMI, `FCAPZ=1` | 116.2 MHz | 158.8 MHz | 7510 (37%) | 3864 | 30 | 1 MULT36X36 |
 | LCD, `FCAPZ=1` | 111.1 MHz | 180.3 MHz | 7148 (35%) | 3844 | 30 | 1 MULT36X36 |
 

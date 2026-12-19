@@ -41,6 +41,11 @@ typedef struct {
 #define GAMEPAD_CROSS    (1u << 14)
 #define GAMEPAD_SQUARE   (1u << 15)
 
+// 1: the DS2 gets pins 17-20 (CLK, ATT, CMD driven); 0, the reset: they
+// are inputs, for the 5-way rocker module (csr.gamepad.rocker). Never 1
+// with a rocker plugged in: a pressed key would short a driven pin
+void gamepad_drive(int on);
+
 // put the pad in analog mode, and lock it there (the sticks report)
 void gamepad_analog(void);
 

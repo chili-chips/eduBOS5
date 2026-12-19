@@ -120,7 +120,7 @@ Sizes: `freertos.c` built with one option on. Clocks: measured by [`freertos_ful
 | Task | Priority | Job | Wakes on |
 |---|---|---|---|
 | game | 3 | at a new frame: draw what changed, then the game's step; each action, at once | an action, or a new frame |
-| input | 2 | the console, the buttons, the gamepad: each action to the game | a byte (the UART's interrupt), or the next tick (1 ms) |
+| input | 2 | the console, the rocker or the gamepad, the volume buttons: each action to the game | a byte (the UART's interrupt), or the next tick (1 ms) |
 | sound | 1 | samples into the I2S FIFO while it has room; a new frame to the game | runs whenever the other two wait |
 
 - **The game draws too.** Four tasks were the plan: game, video, input, sound. Game and video are one: the drawing reads the field the game writes, and lab 8's order (draw in the blanking, then step) needs no lock when one task does both.

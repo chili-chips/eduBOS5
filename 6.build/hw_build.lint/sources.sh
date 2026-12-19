@@ -457,7 +457,7 @@ edusoc_rtl() {
        "$l/ws2812.sv $l/i2s_audio.sv $(synth_rtl "$1") $l/synth/synth_audio.sv" \
        "$l/hspi.sv $l/video/video.sv" \
        "$s/clk_rst_gen.sv $s/imem.sv $s/soc_cpu.sv $s/soc_ram.sv $s/soc_fabric.sv" \
-       "$s/soc_csr.sv $s/gpio.sv $s/mtimer.sv $s/eduSOC_top.sv"
+       "$s/soc_csr.sv $s/gpio.sv $s/gamepad_port.sv $s/mtimer.sv $s/eduSOC_top.sv"
 }
 
 # fCAPZ (fpgacapZero), the ELA with its EIO on one Gowin JTAG chain

@@ -46,8 +46,8 @@ int main(void) {
       outb(0x80, POST_FRAME);
     }
     console_poll();       // each key an action
-    buttons_poll();       // S1, S2: an action when released
-    pad_poll();           // the DS2, every 4 ms, not near the blanking
+    buttons_poll();       // S1, S2: the volume
+    pad_poll();           // the rocker; the DS2 every 4 ms, not near the blanking
     sound_feed();         // the notes due, the effect's end
   }
 }

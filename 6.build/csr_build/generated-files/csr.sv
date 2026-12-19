@@ -147,6 +147,7 @@ module csr (
             logic tx;
             logic tx_trigger;
             logic rx;
+            logic rocker;
         } gamepad;
         struct packed {
             logic tx;
@@ -244,6 +245,7 @@ module csr (
         decoded_reg_strb.gamepad.tx = cpuif_req_masked & (cpuif_addr == 12'h904);
         decoded_reg_strb.gamepad.tx_trigger = cpuif_req_masked & (cpuif_addr == 12'h908);
         decoded_reg_strb.gamepad.rx = cpuif_req_masked & (cpuif_addr == 12'h90c) & !cpuif_req_is_wr;
+        decoded_reg_strb.gamepad.rocker = cpuif_req_masked & (cpuif_addr == 12'h910) & !cpuif_req_is_wr;
         decoded_reg_strb.hspi.tx = cpuif_req_masked & (cpuif_addr == 12'ha00);
         decoded_reg_strb.hspi.tx_trigger = cpuif_req_masked & (cpuif_addr == 12'ha04);
         decoded_reg_strb.hspi.rx = cpuif_req_masked & (cpuif_addr == 12'ha08) & !cpuif_req_is_wr;
@@ -528,6 +530,10 @@ module csr (
                     logic next;
                     logic load_next;
                 } cs;
+                struct packed {
+                    logic next;
+                    logic load_next;
+                } ds2;
             } ctrl;
             struct packed {
                 struct packed {
@@ -880,6 +886,9 @@ module csr (
                 struct packed {
                     logic value;
                 } cs;
+                struct packed {
+                    logic value;
+                } ds2;
             } ctrl;
             struct packed {
                 struct packed {
@@ -2052,6 +2061,29 @@ module csr (
         end
     end
     assign hwif_out.gamepad.ctrl.cs.value = field_storage.gamepad.ctrl.cs.value;
+    // Field: csr.gamepad.ctrl.ds2
+    always_comb begin
+        automatic logic [0:0] next_c;
+        automatic logic load_next_c;
+        next_c = field_storage.gamepad.ctrl.ds2.value;
+        load_next_c = '0;
+        if(decoded_reg_strb.gamepad.ctrl && decoded_req_is_wr) begin // SW write
+            next_c = (field_storage.gamepad.ctrl.ds2.value & ~decoded_wr_biten[9:9]) | (decoded_wr_data[9:9] & decoded_wr_biten[9:9]);
+            load_next_c = '1;
+        end
+        field_combo.gamepad.ctrl.ds2.next = next_c;
+        field_combo.gamepad.ctrl.ds2.load_next = load_next_c;
+    end
+    always_ff @(posedge clk or negedge arst_n) begin
+        if(~arst_n) begin
+            field_storage.gamepad.ctrl.ds2.value <= 1'h0;
+        end else begin
+            if(field_combo.gamepad.ctrl.ds2.load_next) begin
+                field_storage.gamepad.ctrl.ds2.value <= field_combo.gamepad.ctrl.ds2.next;
+            end
+        end
+    end
+    assign hwif_out.gamepad.ctrl.ds2.value = field_storage.gamepad.ctrl.ds2.value;
     // Field: csr.gamepad.tx.data
     always_comb begin
         automatic logic [7:0] next_c;
@@ -2882,6 +2914,7 @@ module csr (
         if(ad_low(rd_mux_addr) == ad_low(12'h900)) begin
             readback_data_var[ad_hi(12'h900)][7:0] = field_storage.gamepad.ctrl.div.value;
             readback_data_var[ad_hi(12'h900)][8] = field_storage.gamepad.ctrl.cs.value;
+            readback_data_var[ad_hi(12'h900)][9] = field_storage.gamepad.ctrl.ds2.value;
         end
         if(ad_low(rd_mux_addr) == ad_low(12'h904)) begin
             readback_data_var[ad_hi(12'h904)][7:0] = field_storage.gamepad.tx.data.value;
@@ -2892,6 +2925,15 @@ module csr (
         if(ad_low(rd_mux_addr) == ad_low(12'h90c)) begin
             readback_data_var[ad_hi(12'h90c)][7:0] = hwif_in.gamepad.rx.data.next;
             readback_data_var[ad_hi(12'h90c)][31] = hwif_in.gamepad.rx.busy.next;
+        end
+        if(ad_low(rd_mux_addr) == ad_low(12'h910)) begin
+            readback_data_var[ad_hi(12'h910)][0] = hwif_in.gamepad.rocker.up.next;
+            readback_data_var[ad_hi(12'h910)][1] = hwif_in.gamepad.rocker.down.next;
+            readback_data_var[ad_hi(12'h910)][2] = hwif_in.gamepad.rocker.left.next;
+            readback_data_var[ad_hi(12'h910)][3] = hwif_in.gamepad.rocker.right.next;
+            readback_data_var[ad_hi(12'h910)][4] = hwif_in.gamepad.rocker.mid.next;
+            readback_data_var[ad_hi(12'h910)][5] = hwif_in.gamepad.rocker.set.next;
+            readback_data_var[ad_hi(12'h910)][6] = hwif_in.gamepad.rocker.rst.next;
         end
         if(ad_low(rd_mux_addr) == ad_low(12'ha00)) begin
             readback_data_var[ad_hi(12'ha00)][7:0] = field_storage.hspi.tx.data.value;

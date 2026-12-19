@@ -59,6 +59,10 @@ static const char *const fx_file[FX_N] = {"START.RAW", "LOCK.RAW", "LINE.RAW", "
 #define MIX_FM     0xddu  // -4 dB
 #define MIX_DUCK   0x99u  // -11 dB: FM while an effect plays
 
+// The volume: the CT1345's master, 8 levels of about 4 dB: volume 1 is its
+// least (-46 dB, near silence; 0 the same), VOL_MAX 0 dB, the start
+#define VOL_START VOL_MAX
+
 #define KEY_GAP_US 5000u  // a note's key off this long before its end
 
 // the POST code (port 80) at each frame's end, for the bench
@@ -251,6 +255,12 @@ static void fx_poll(void) {
 }
 
 static void sound_feed(void) {
+  static int vol_set = VOL_START;
+  if (volume != vol_set) {
+    vol_set      = volume;
+    uint32_t lvl = (uint32_t)(volume > 0 ? volume - 1 : 0);  // 0 to 7
+    mix_w(0x22, (lvl << 5) | (lvl << 1));
+  }
   music_poll(clock_us());
   fx_poll();
 }
@@ -259,6 +269,7 @@ static void sound_feed(void) {
 // the start: the card, its mixer, the files
 //--------------------------------------------------------
 static void sound_init(void) {
+  volume   = VOL_START;
   clk_last = cycles();
   if (dsp_reset()) {
     uart_puts("tetris: no Sound Blaster at 220: no sound\n");

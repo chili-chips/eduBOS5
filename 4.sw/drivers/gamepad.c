@@ -37,6 +37,11 @@ static void pad_frame(const uint8_t *out, uint8_t *in, int n) {
   pad_att(0);
 }
 
+void gamepad_drive(int on) {
+  uint32_t c = CSR(csr.gamepad.ctrl) & ~CSR__GAMEPAD__CTRL__DS2_bm;
+  CSR(csr.gamepad.ctrl) = c | (on ? CSR__GAMEPAD__CTRL__DS2_bm : 0);
+}
+
 void gamepad_analog(void) {
   static const uint8_t enter[5] = {0x01, 0x43, 0x00, 0x01, 0x00};  // config mode on
   static const uint8_t analog[9] = {0x01, 0x44, 0x00, 0x01, 0x03, 0x00, 0x00, 0x00, 0x00};

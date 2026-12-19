@@ -146,7 +146,7 @@ Both channels carry the same sample; the amplifier plays the left one.
 | 3 | ±8192 | 0.10 W | 0.20 W |
 | full scale | ±32767 | 1.6 W | 3.2 W (the amp's limit) |
 
-💡 **A 0.5 W, 8 Ω speaker is safe at every S2 step: 0.1 W at most.** Your own code: keep a square wave within ±16384, 0.4 W into 8 Ω. Lab 8's game peaks at ±4200: 27 mW.
+💡 **A 0.5 W, 8 Ω speaker is safe at every S2 step: 0.1 W at most.** Your own code: keep a square wave within ±16384, 0.4 W into 8 Ω. Lab 8's game peaks at ±4200 (27 mW) at its start volume, ±12944 at full: 250 mW into 8 Ω, 500 mW into 4 Ω.
 
 How we got the numbers: the board feeds the amp 5 V from USB and ties GAIN_SLOT to 5 V, a gain of 6 dB ([schematic v3923](https://dl.sipeed.com/fileList/TANG/Nano_20K/2_Schematic/v3923/Tang_Nano_20K_3923_Schematics.pdf), AUDIO sheet). The DAC's full scale is 2.1 dBV; with 6 dB, a full-scale sine is 2.54 V rms, 3.6 V peak ([MAX98357A data sheet](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX98357A-MAX98357B.pdf), gain table). A square wave's power is peak² / R. At 5 V the amp gives at most 1.8 W into 8 Ω, 3.2 W into 4 Ω (10 % THD), and it survives a shorted output.
 

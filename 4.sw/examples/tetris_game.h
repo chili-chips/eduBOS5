@@ -23,14 +23,20 @@
 // pollers' actions go.
 //
 // Controls:
-//   gamepad   D-pad up/down: move; toward the wall: one step; CROSS or
-//             CIRCLE: rotate; SQUARE or TRIANGLE: drop; START: start, pause
+//   rocker    the 5-way rocker module: up/down: move; left/right: toward
+//             the wall; MID (pressed in): rotate; SET: drop; RST: start,
+//             pause. Its pins from the reset on
+//   gamepad   the DS2, once g gives it the pins: as the rocker, with
+//             CROSS or CIRCLE: rotate; SQUARE or TRIANGLE: drop; START
 //   console   w s (or the arrows): move; a d: toward the wall; r or x:
 //             rotate; space: drop; Enter or p: start, pause; 0: the next
 //             game with the fixed seed (the same pieces every time);
-//             m: the music off or on
-//   buttons   S1: up, S2: down, both together: rotate; the action comes when
-//             they are released. Any of them starts a game
+//             m: the music off or on; g: the gamepad on or off
+//   buttons   S1: the volume down, S2: up
+//
+// The rocker and the DS2 share pins 17-20 (csr.gamepad.ctrl.ds2): one at a
+// time. They start with the rocker, all inputs: a plugged-in rocker is
+// never driven. g hands them to the gamepad, if one answers.
 //==========================================================================
 
 #ifndef TETRIS_GAME_H
@@ -183,7 +189,19 @@ static struct {
 
 static uint8_t  full[FW];  // the columns that clear
 static uint32_t rng = 1;
-static uint32_t rep_t;     // the gamepad's next repeat of a held direction
+
+// the rocker's keys and the gamepad's buttons, as GAMEPAD_* bits
+typedef struct {
+  uint32_t last;   // down at the last look
+  uint32_t rep_t;  // the next repeat of a held direction
+} keys_t;
+
+static keys_t rocker_keys, pad_keys;
+
+// the volume, 0 (off) to VOL_MAX: S1 down, S2 up. The sound header sets
+// the start (sound_init) and applies it (sound_feed)
+#define VOL_MAX 8
+static volatile int volume;
 
 #define FIXED_SEED   0x2026edb5u
 #define LIVES        3
@@ -372,7 +390,7 @@ static uint32_t put_status(uint32_t c) {
 static void draw_status(void) {
   uint32_t c = screen.col0, end = screen.col0 + FW * screen.bw;
   if (game.state == S_TITLE) {
-    c = put_text(c, " TetriSaraj on eduSOC: press START, Enter or S1", YELLOW);
+    c = put_text(c, " TetriSaraj on eduSOC: press RST or Enter (g: the gamepad)", YELLOW);
   }
   else {
     c = put_status(c);
@@ -384,8 +402,8 @@ static void draw_status(void) {
 
 static void draw_help(void) {
   static const char *const help[3] = {
-      "Pad: D-pad move, X/O rotate, []/^ drop, START.  Buttons: S1 up, S2 down, both rotate",
-      "Console: w s a d or arrows, r rotate, space drop, Enter start/pause, 0 fixed seed, m music",
+      "Rocker: up/down move, left/right to the wall, MID rotate, SET drop, RST start. S1 S2: volume",
+      "Console: w s a d or arrows, r rotate, space drop, Enter start, g gamepad, 0 fixed seed, m music",
       "Pieces come from both sides and fall to the middle wall. Fill a column to clear it."};
   if (screen.help_row == 0) {
     return;
@@ -500,7 +518,8 @@ static void piece_enter(void) {
   piece.y    = 2 + (int)(rand32() % 18);
   piece.rot  = 3;
   piece.x    = piece.side ? FW - 4 : 0;
-  rep_t             = cycles() + 200u * 1000u * CLK_MHZ;  // a held direction waits again
+  rocker_keys.rep_t = cycles() + 200u * 1000u * CLK_MHZ;  // a held direction waits again
+  pad_keys.rep_t    = rocker_keys.rep_t;
   game.fall_count   = 0;
   game.status_dirty = 1;
 }
@@ -792,7 +811,10 @@ static int key_action(int c) {
   return A_NONE;
 }
 
-// one byte from the console
+static void pad_switch(void);
+
+// one byte from the console; g switches the gamepad port here, where the
+// gamepad is polled
 static void console_key(int c) {
   int a = A_NONE, cr_lf = (last == '\r' && c == '\n');
   last  = c;
@@ -814,46 +836,50 @@ static void console_key(int c) {
   else if (c == 27) {
     esc = 1;
   }
+  else if (c == 'g') {
+    pad_switch();
+  }
   else {
     a = key_action(c);
   }
   input(a);
 }
 
-// the buttons: S1 up, S2 down, both rotate, when they are released; out
-// of play, a release starts the game (or ends a pause)
-static uint32_t btn_seen;
+// the buttons: the volume, S1 down, S2 up, as they go down
+static uint32_t btn_last;
 
 static void buttons_poll(void) {
-  uint32_t b = CSR(csr.gpio.btn) & (CSR__GPIO__BTN__S1_bm | CSR__GPIO__BTN__S2_bm);
-  if (b) {
-    btn_seen |= b;
+  uint32_t b    = CSR(csr.gpio.btn) & (CSR__GPIO__BTN__S1_bm | CSR__GPIO__BTN__S2_bm);
+  uint32_t down = b & ~btn_last;
+  btn_last      = b;
+  if (down == 0) {
     return;
   }
-  if (btn_seen) {
-    if (game.state != S_PLAY) {
-      input(A_START);  // start, or go on after a pause
-    }
-    else {
-      input(btn_seen == CSR__GPIO__BTN__S1_bm   ? A_UP
-          : btn_seen == CSR__GPIO__BTN__S2_bm ? A_DOWN
-                                              : A_ROT);
-    }
-    btn_seen = 0;
+  if ((down & CSR__GPIO__BTN__S1_bm) && volume > 0) {
+    volume--;
   }
+  if ((down & CSR__GPIO__BTN__S2_bm) && volume < VOL_MAX) {
+    volume++;
+  }
+  uart_puts("tetris: volume ");
+  uart_putdec((uint32_t)volume);
+  uart_puts(" of 8\n");
 }
 
-// the gamepad: an action when a button goes down; a held direction
-// repeats after 200 ms, every 60 ms
-#define PAD_POLL_MS     4   // a poll every 4 ms ...
+// The gamepad port: the rocker's keys and the DS2's buttons give the same
+// actions, as they go down; a held direction repeats after 200 ms, every
+// 60 ms. The rocker is read every pass, the DS2 (once it has the pins)
+// every 4 ms
+#define PAD_POLL_MS     4   // a DS2 poll every 4 ms ...
 #define PAD_QUIET_MS    13  // ... in the first 13 ms of a frame: none near the blanking
 #define REPEAT_MS       200
 #define REPEAT_EVERY_MS 60
 #define DIRS            (GAMEPAD_UP | GAMEPAD_DOWN | GAMEPAD_LEFT | GAMEPAD_RIGHT)
 
-static uint32_t          pad_last, pad_t;  // its buttons, its last poll
-static volatile uint32_t frame;            // the frame drawn last (csr.video.frame)
-static volatile uint32_t frame_t0;         // when it began: the gamepad's quiet time
+static int               pad_on;  // 1: the DS2 has pins 17-20
+static uint32_t          pad_t;   // the DS2's last poll
+static volatile uint32_t frame;     // the frame drawn last (csr.video.frame)
+static volatile uint32_t frame_t0;  // when it began: the gamepad's quiet time
 
 static int pad_action(uint32_t b) {
   static const struct {
@@ -874,35 +900,79 @@ static int pad_action(uint32_t b) {
   return A_NONE;
 }
 
-static void pad_poll(void) {
-  gamepad_t p;
-  uint32_t  now = cycles();
-  if (now - pad_t < PAD_POLL_MS * 1000u * CLK_MHZ ||
-      now - frame_t0 > PAD_QUIET_MS * 1000u * CLK_MHZ) {
-    return;
-  }
-  pad_t = now;
-  if (gamepad_poll(&p)) {
-    return;  // no answer: the buttons as they were, so a held one does not act again
-  }
-  // the buttons, and the left stick as the D-pad
-  uint32_t b = p.buttons;
-  b |= (p.lx < 0x40) ? GAMEPAD_LEFT : (p.lx > 0xc0) ? GAMEPAD_RIGHT : 0;
-  b |= (p.ly < 0x40) ? GAMEPAD_UP : (p.ly > 0xc0) ? GAMEPAD_DOWN : 0;
-  uint32_t down = b & ~pad_last;
+// the buttons now (GAMEPAD_* bits): an action for each new one, and the
+// repeat of a held direction
+static void keys_act(keys_t *k, uint32_t b, uint32_t now) {
+  uint32_t down = b & ~k->last;
   for (uint32_t bit = 1; bit < 0x10000u; bit <<= 1) {
     if (down & bit) {
       input(pad_action(bit));
     }
   }
   if (down & DIRS) {
-    rep_t = now + REPEAT_MS * 1000u * CLK_MHZ;
+    k->rep_t = now + REPEAT_MS * 1000u * CLK_MHZ;
   }
-  else if ((b & DIRS) && (int32_t)(now - rep_t) >= 0) {
+  else if ((b & DIRS) && (int32_t)(now - k->rep_t) >= 0) {
     input(pad_action(b & DIRS));
-    rep_t = now + REPEAT_EVERY_MS * 1000u * CLK_MHZ;
+    k->rep_t = now + REPEAT_EVERY_MS * 1000u * CLK_MHZ;
   }
-  pad_last = b;
+  k->last = b;
+}
+
+// the rocker's keys as the DS2's buttons: up, down, left, right, MID, SET, RST
+static void rocker_poll(void) {
+  static const uint16_t as_pad[7] = {GAMEPAD_UP,    GAMEPAD_DOWN,   GAMEPAD_LEFT, GAMEPAD_RIGHT,
+                                     GAMEPAD_CROSS, GAMEPAD_SQUARE, GAMEPAD_START};
+  uint32_t              r = CSR(csr.gamepad.rocker), b = 0;
+  for (int i = 0; i < 7; i++) {
+    if (r & (1u << i)) {
+      b |= as_pad[i];
+    }
+  }
+  keys_act(&rocker_keys, b, cycles());
+}
+
+// the DS2's buttons, and its left stick as the D-pad; 0 if it did not answer
+static int pad_read(uint32_t *b) {
+  gamepad_t p;
+  if (gamepad_poll(&p)) {
+    return 0;
+  }
+  *b = p.buttons;
+  *b |= (p.lx < 0x40) ? GAMEPAD_LEFT : (p.lx > 0xc0) ? GAMEPAD_RIGHT : 0;
+  *b |= (p.ly < 0x40) ? GAMEPAD_UP : (p.ly > 0xc0) ? GAMEPAD_DOWN : 0;
+  return 1;
+}
+
+// g: pins 17-20 to the DS2, or back to the rocker. Only on the user's word:
+// driven, they would short a rocker's pressed key. A DS2 that does not
+// answer at once gives them back
+static void pad_switch(void) {
+  pad_on = !pad_on;
+  gamepad_drive(pad_on);
+  if (pad_on) {
+    gamepad_analog();
+    if (!pad_read(&pad_keys.last)) {  // held buttons act only when pressed again
+      pad_on = 0;
+      gamepad_drive(0);
+      uart_puts("tetris: no gamepad answers: the pins stay with the rocker\n");
+      return;
+    }
+  }
+  uart_puts(pad_on ? "tetris: gamepad on, pins 17-20\n" : "tetris: gamepad off: the rocker\n");
+}
+
+static void pad_poll(void) {
+  uint32_t now = cycles(), b;
+  rocker_poll();
+  if (!pad_on || now - pad_t < PAD_POLL_MS * 1000u * CLK_MHZ ||
+      now - frame_t0 > PAD_QUIET_MS * 1000u * CLK_MHZ) {
+    return;
+  }
+  pad_t = now;
+  if (pad_read(&b)) {  // no answer: the buttons as they were, none acts again
+    keys_act(&pad_keys, b, now);
+  }
 }
 
 //--------------------------------------------------------
@@ -970,13 +1040,12 @@ static void hello_log(void) {
   uart_putdec(video_rows());
   uart_puts(screen.hdmi ? " cells, HDMI, blocks of 4x2 cells\n"
                         : " cells, LCD, blocks of 2x1 cells\n");
-  uart_puts("tetris: press START, Enter or S1\n");
+  uart_puts("tetris: press RST (the rocker) or Enter; g: the DS2 gamepad\n");
 }
 
 static void tetris_init(void) {
   screen_layout();
   sound_init();
-  gamepad_analog();
   glyphs_init();
   video_clear(BLACK);
   well_fill(shown, B_UNKNOWN);

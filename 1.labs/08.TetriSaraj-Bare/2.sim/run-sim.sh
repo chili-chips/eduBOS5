@@ -9,18 +9,20 @@
 # from the frame buffer. HDMI (1280x720, the main screen): the title, piece 1
 # and its fall, the status line. The LCD (800x480, several times faster to
 # simulate): the whole game:
-#   - the short game (JanusHDL; the LCD only): its layout, the title in blocks
+#   - the short game (JanusHDL; the LCD only): its layout, the title in
+#     blocks; a rocker key held at power-up is never driven
 #   - the full game (Verilator; JanusHDL with FULL=1): the console's lines:
-#     the game, its seed (2026edb5), its song, each piece's shape, side and
-#     row; piece 1 (gamepad): moved, then 5 steps toward the wall: 5
-#     columns; the status line: SCORE 000000, LINES 000, three hearts
-#     (lives), NEXT; piece 2 on the
-#     buttons, the rest on the console; 14 pieces stacked and piece 15: 60
+#     the game (started with the rocker's RST), its seed (2026edb5), its
+#     song, each piece's shape, side and row; piece 1 (gamepad, after g):
+#     moved, then 5 steps toward the wall: 5 columns; the status line: SCORE
+#     000000, LINES 000, three hearts (lives), NEXT; g again: the rocker;
+#     piece 4 on the rocker, the rest on the console; 14 pieces stacked and piece 15: 60
 #     blocks, the middle wall whole; piece 15 fills column 18: it flashes
 #     (22 white blocks), "lines 1: score 55" (15 pieces + 40), 38 blocks
 #     left, moved to the wall, row 1 exact; the status line: SCORE 000055,
 #     LINES 001, three hearts; no life lost; the sound of the clear at the
-#     amplifier, the music mixed under it
+#     amplifier, the music mixed under it; S2: the volume a step up, the
+#     next click louder; RST pauses
 # JanusHDL runs the short game (to the title, TETRIS_SHORT): the full one,
 # about 0.5 s of the board's time, would take it many hours (eduBOS5 issue
 # #10). The whole game on HDMI would take Verilator hours too.
@@ -93,7 +95,8 @@ for s in janushdl verilator; do
       [ $short = 1 ] || want+=("piece 1 falls 5 steps" "the status line: \" SCORE 000000"
         "14 pieces stacked" "column 18 full, it flashes" "lines 1: score 55"
         "the column cleared" "row 1 after the clear" "the status line: \" SCORE 000055"
-        "no life lost" "the music under it")
+        "no life lost" "the music under it" "tetris: gamepad on, pins 17-20"
+        "tetris: gamepad off: the rocker" "the volume up a step" "RST pauses")
     fi
     ok=1
     [ -f "$log" ] && grep -aq '^PASS' "$log" || ok=0

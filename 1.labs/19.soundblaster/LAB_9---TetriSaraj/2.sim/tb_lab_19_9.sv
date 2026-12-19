@@ -72,7 +72,10 @@ module tb_lab_19_9 #(
   wire  [3:0] sd_dat;
   logic flash_sck, flash_cs_n, flash_mosi, sd_clk, ws2812;
   logic i2s_bclk, i2s_lrck, i2s_din, pa_en;
-  logic pad_clk, pad_att_n, pad_cmd;
+  wire pad_clk, pad_att_n, pad_cmd;  // the gamepad port: nothing on it, pulled up
+  pullup (pad_clk);
+  pullup (pad_att_n);
+  pullup (pad_cmd);
   logic [3:0] vid_p, vid_n;
   logic [1:0] lcd_r_lo;
   logic [4:0] lcd_b;
@@ -129,6 +132,7 @@ module tb_lab_19_9 #(
       .pad_att_n     (pad_att_n),
       .pad_cmd       (pad_cmd),
       .pad_dat       (1'b1),
+      .rocker_n      (4'hf),
       .hspi_sclk     (1'b0),
       .hspi_csn      (1'b1),
       .hspi_dir      (1'b0),

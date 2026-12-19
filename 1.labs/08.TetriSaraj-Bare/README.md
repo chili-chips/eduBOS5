@@ -2,7 +2,7 @@
 
 # TetriSaraj on bare metal
 
-The [openXC7-TetriSaraj](https://github.com/chili-chips/openXC7-TetriSaraj) game on eduSOC: eduBOS5 plays, the video frame buffer shows the field, the gamepad, the buttons or the console steer, the speaker beeps. One C program, no operating system: [`tetris.c`](../../4.sw/examples/tetris.c), the game in [`tetris_game.h`](../../4.sw/examples/tetris_game.h).
+The [openXC7-TetriSaraj](https://github.com/chili-chips/openXC7-TetriSaraj) game on eduSOC: eduBOS5 plays, the video frame buffer shows the field, a 5-way rocker, a gamepad or the console steer, the speaker beeps. One C program, no operating system: [`tetris.c`](../../4.sw/examples/tetris.c), the game in [`tetris_game.h`](../../4.sw/examples/tetris_game.h).
 
 <div align="center">
   <img alt="TetriSaraj: real snapshots of the game, the three hearts for the lives, the title screen TETRISARAJ START, and the field on a monitor with the middle wall and the score in blocks, over the openXC7-TetriSaraj team picture, faded: the team's photos and an arrow from openXC7 to eduBOS5" width="70%" src="0.doc/TetriSaraj.banner.png">
@@ -33,23 +33,44 @@ make load APP=tetris       # into a running eduSOC (HDMI or LCD bitstream), over
 
 ### Connect it
 
-<img src="0.doc/lab8-connect.png" alt="Connect it. The PC, with a terminal on the board's USB serial port at 115200 baud 8N1, by a USB-C cable to the Tang Nano 20K. The DS2 gamepad's cable into the socket of Sipeed's Joystick to DIP adapter, which plugs into the left header's last six pins at the HDMI end: 17 CLK, 20 CMD, 19 DAT, 18 ATT, 3V3, GND. LED2 to LED5 stay dark. Not the right header: eduSOC uses its pins 52 and 53 for the monitor's EDID" width="100%">
+<img src="0.doc/lab8-connect.png" alt="Connect it. The PC, with a terminal on the board's USB serial port at 115200 baud 8N1, by a USB-C cable to the Tang Nano 20K. The 5-way rocker module on eight jumper wires, each in its action's colour: UP to pin 73 and DWN to 74 (left header, top), LET to 72 and RHT to 71 (right header), MID to 17, SET to 18, RST to 19, COM to GND (left header, HDMI end). The speaker's red and black leads on the SPEAKER pads P and N. Notes: no resistors, the FPGA's pull-ups hold the pins at 3.3 V; or the DS2 gamepad on Sipeed's adapter in the rocker's place, then g on the console; at power-up pins 17-20 are inputs" width="100%">
 
 1. **The keyboard:** the USB-C cable from the PC to the board. Open its serial port in a terminal, 115200 baud, 8N1 ([Console](../../6.build/README.md#console), as in [lab 7](../07.UART/README.md)). `make load` runs from WSL and needs that port: close the terminal for it, then open it again.
-2. **The DS2 gamepad:** on Sipeed's joystick adapter, from the Tang Nano 20K's [retro game kit](https://wiki.sipeed.com/hardware/en/tang/tang-nano-20k/example/unbox.html) (its photo shows the adapters on a breadboard). It goes on the left header's last six pins, at the HDMI end: 17 CLK, 20 CMD, 19 DAT, 18 ATT, 3V3, GND ([the pinout](../../0.doc/images/tang-nano-20k.pinout.png); the same pins as [NESTang](https://github.com/nand2mario/nestang/blob/master/src/boards/nano20k.cst)). LED2-LED5 share these pins, so they stay dark. Not the kit's second place, on the right header: eduSOC uses its pins 52 and 53 for the monitor's EDID.
-3. **The buttons:** S1 and S2 are on the board.
+2. **The DS2 gamepad**, in the rocker's place: on Sipeed's joystick adapter, from the Tang Nano 20K's [retro game kit](https://wiki.sipeed.com/hardware/en/tang/tang-nano-20k/example/unbox.html) (its photo shows the adapters on a breadboard). It goes on the left header's last six pins, at the HDMI end: 17 CLK, 20 CMD, 19 DAT, 18 ATT, 3V3, GND ([the pinout](../../0.doc/images/tang-nano-20k.pinout.png); the same pins as [NESTang](https://github.com/nand2mario/nestang/blob/master/src/boards/nano20k.cst)). Then type `g` on the console: the game gives it the pins. LED2-LED5 share them and stay dark. Not the kit's second place, on the right header: eduSOC uses its pins 52 and 53 for the monitor's EDID.
+3. **The buttons:** S1 and S2 are on the board: the volume, down and up.
+4. **The speaker:** an 8 Ω, 5 W box speaker ([the one we use](https://www.ebay.com/itm/920249701129)), its two wires on the board's speaker pads ([The sound](#the-sound)).
+5. **The 5-way rocker:** a small module with a 5-way switch (four directions, and MID when you press it in) and two buttons, SET and RST ([the one we use](https://www.ebay.com/itm/336889241473)). Eight female-to-female jumper wires from its header to the board's:
+
+| Rocker | UP | DWN | LET | RHT | MID | SET | RST | COM |
+|---|---|---|---|---|---|---|---|---|
+| Board pin | 73 | 74 | 72 | 71 | 17 | 18 | 19 | GND |
+
+73 and 74 are the left header's top pins, at the USB end; 72 and 71 the right header's, under 3V3; 17, 18, 19 and GND the left header's last pins, at the HDMI end (20 stays free). LED2-LED4 light while MID, SET, RST are held.
+
+<div align="center">
+  <img alt="The speaker: a black box speaker, 8 ohm 5 W, with two cones and a red and black lead ending in a small white two-pin plug" width="30%" src="0.doc/speaker-8ohm-5watt.jpg">
+  <img alt="The 5-way rocker module: a green board with a 5-way switch in the middle (its knob pushes four ways and presses in), two small buttons SET and RST, and an 8-pin header labelled COM, UP, DWN, LET, RHT, MID, SET, RST; a spare round cap next to it" width="30%" src="0.doc/rocker-switch-5way.jpg">
+</div>
+
+### Pull-ups, no resistors
+
+The rocker module has no resistors: only the switch, SET, RST and the header. A key shorts its pin to COM, and COM goes to GND. The FPGA's own pull-ups hold every released pin at 3.3 V (`PULL_MODE=UP` in [`eduSOC.cst`](../../6.build/eduSOC.cst)). So the assembly is eight jumper wires, nothing to solder.
+
+Check it before you play: with no key pressed, each signal pin reads about 3.3 V against COM; hold a key and its pin reads 0 V.
 
 | | Move | Toward the wall | Rotate | Drop | Start, pause |
 |---|---|---|---|---|---|
-| DS2 gamepad | D-pad (or left stick) up, down | D-pad left or right | CROSS, CIRCLE | SQUARE, TRIANGLE | START |
+| 5-way rocker | UP, DWN | LET or RHT | MID (press it in) | SET | RST |
+| DS2 gamepad (after `g`) | D-pad (or left stick) up, down | D-pad left or right | CROSS, CIRCLE | SQUARE, TRIANGLE | START |
 | console | `w` `s`, arrows | `a` `d`, arrows | `r`, `x` | space | Enter, `p` |
-| buttons | S1 up, S2 down | (gravity) | S1 + S2 together | | any, out of play |
 
-<img src="0.doc/lab8-controls.png" alt="Three ways to play, the five actions in five colours: Move (blue), Toward the wall (orange), Rotate (purple), Drop (red), Start and pause (green). The DS2 gamepad: D-pad up and down move, left and right toward the wall, circle and cross rotate, square and triangle drop, START. The keyboard: W S and the up and down arrows move, A D and left and right toward the wall, R X rotate, space drops, Enter and P start and pause. The board: S1 up, S2 down, both together rotate, any starts" width="100%">
+<img src="0.doc/lab8-controls.png" alt="Three ways to play, the five actions in five colours: Move (blue), Toward the wall (orange), Rotate (purple), Drop (red), Start and pause (green). The 5-way rocker: UP and DWN move, LET and RHT toward the wall, MID rotates, SET drops, RST starts and pauses. The DS2 gamepad: D-pad up and down move, left and right toward the wall, circle and cross rotate, square and triangle drop, START. The keyboard: W S and the up and down arrows move, A D and left and right toward the wall, R X rotate, space drops, Enter and P start and pause, G the gamepad. The board's buttons: S1 volume down, S2 volume up" width="100%">
 
-**All three work at once, in both bitstreams (HDMI and LCD): no build switch.** The game polls each one every pass; a gamepad left unplugged reads as no button pressed.
+**The rocker or the gamepad, one at a time; the console always.** Both bitstreams (HDMI and LCD) have all three: no build switch. The rocker and the gamepad share pins 17-20, so a register picks one at run time (`csr.gamepad.ctrl.ds2`). It starts with the rocker, every pin an input: a driven pin would short a pressed key to GND, so a plugged-in rocker is never driven. `g` hands the pins to the gamepad, if one answers; `g` again gives them back.
 
-A button acts when it is released, so two buttons give three actions. A held D-pad direction repeats after 200 ms. On the console, `0` makes the next game use the fixed seed: the same pieces every time, good for comparing scores (and for the bench); `m` turns the music off or on.
+A key acts when it goes down. A held direction, on the rocker or the D-pad, repeats after 200 ms. On the console, `0` makes the next game use the fixed seed: the same pieces every time, good for comparing scores (and for the bench); `m` turns the music off or on.
+
+**The volume:** S1 down, S2 up, 8 steps of about 3 dB and off. The game starts at step 5, a peak of 27 mW; step 8 peaks at 500 mW into 4 Ω (250 mW into 8 Ω), and nothing clips.
 
 Score: 1 for each piece, 40 for one column, 80 for two, 160 for three, 320 for four. Every 50 pieces the fall gets faster (0.75 s a step at first, 0.45 s at the most). Three lives: a piece that cannot enter costs one; then *GAME OVER* with the hearts left, and after the last one *THE END*.
 
@@ -80,12 +101,12 @@ Why not the [fake frame buffer](../03.fake-frame-buffer) of lab 3? It would need
 
 ```c
 int main(void) {
-  tetris_init();         // the screen, the sound, the gamepad, the title
+  tetris_init();         // the screen, the sound, the title
   for (;;) {
     frame_poll();        // a new frame? render(), draw_status(), frame_step()
     console_poll();      // each key an action
-    buttons_poll();      // S1, S2: an action when released
-    pad_poll();          // the DS2, every 4 ms, not near the blanking
+    buttons_poll();      // S1, S2: the volume
+    pad_poll();          // the rocker; the DS2 every 4 ms, not near the blanking
     sound_feed();        // samples into the I2S FIFO while it has room
   }
 }
@@ -99,7 +120,7 @@ int main(void) {
 - **Sound without waiting.** `audio_put()` would wait for room in the FIFO; `sound_feed()` puts samples only while there is room and goes on. A click when a piece lands, a rising arpeggio for a column, a falling one for a lost life, a melody under them ([The sound](#the-sound)).
 - **The console** prints each piece (`piece 3: S L y18`: its shape, its side, its row) and each clear (`lines 1: score 55`).
 
-Sizes: 9.2 KB of the 16 KB IMEM (9456 bytes); 1.2 KB of the 4 KB DMEM (the field and what is shown: 960 bytes), and 1 KB of stack. The game is [`tetris_game.h`](../../4.sw/examples/tetris_game.h); [`tetris.c`](../../4.sw/examples/tetris.c) is the superloop around it.
+Sizes: 10.0 KB of the 16 KB IMEM (10252 bytes); 1.2 KB of the 4 KB DMEM (the field and what is shown: 960 bytes), and 1 KB of stack. The game is [`tetris_game.h`](../../4.sw/examples/tetris_game.h); [`tetris.c`](../../4.sw/examples/tetris.c) is the superloop around it.
 
 The game's steps have names. A piece enters (`spawn()`: `piece_enter()`, `piece_log()`), an action moves it (`act()`: `start_or_pause()`, `move()`), it locks (`lock()`: `columns_mark()`, `columns_flash()`), and the full columns go (`collapse()`).
 
@@ -107,7 +128,7 @@ The game's steps have names. A piece enters (`spawn()`: `piece_enter()`, `piece_
 
 Four short effects: two rising beeps at the start, a low click when a piece lands, a rising arpeggio when a column clears, a falling one when a life is lost. Under them, while the game plays, a sevdalinka (a traditional love song of Bosnia and Herzegovina) loops, quieter. Each new game, its seed picks one of three from `songs[]` in [`tetris_music.h`](../../4.sw/examples/tetris_music.h); a pause pauses it.
 
-**The speaker.** The FPGA sends the samples over I2S (BCLK on pin 56, LRCK on 55, DIN on 54) to the MAX98357A amplifier on the board. PA_EN (pin 51) turns the amplifier on. The amplifier drives two speaker pads, SPEAKER_P and SPEAKER_N ("SPK" on the back of the board). The speaker's two wires go to those two pads; neither goes to GND. No wires on the header. Any 4 to 8 Ω speaker of 0.5 W or more: the game peaks at 27 mW into 8 Ω ([power per level: lab 14](../14.I2S_master/README.md#connect-it)). Photos of a wired board will follow ([#7](https://github.com/chili-chips/eduBOS5/issues/7)).
+**The speaker.** The FPGA sends the samples over I2S (BCLK on pin 56, LRCK on 55, DIN on 54) to the MAX98357A amplifier on the board. PA_EN (pin 51) turns the amplifier on. The amplifier drives two speaker pads, SPEAKER_P and SPEAKER_N ("SPK" on the back of the board). The speaker's two wires go to those two pads; neither goes to GND. No wires on the header. Ours is an 8 Ω, 5 W box speaker ([eBay](https://www.ebay.com/itm/920249701129)); any 4 to 8 Ω speaker of 0.5 W or more works: the game peaks at 500 mW into 4 Ω (250 mW into 8 Ω) at full volume ([power per level: lab 14](../14.I2S_master/README.md#connect-it)). Photos of a wired board will follow ([#7](https://github.com/chili-chips/eduBOS5/issues/7)).
 
 <div align="center">
   <img alt="The Tang Nano 20K, top view, USB-C up: the sound pins marked. i2s_bclk on pin 56, i2s_din on 54, pa_en on 51, i2s_lrck on 55; the speaker pads SPEAKER_P and SPEAKER_N next to the right header. Below: the FPGA drives the MAX98357A amplifier on the board, which drives the two speaker pads" width="100%" src="tang-nano-20k.speaker.png">
@@ -186,7 +207,7 @@ Hear them without the board: `make songs` in `5.sim` renders one loop of each to
 | the pieces in a fixed order, `count % 7` | xorshift for the piece, as for the side and the row | less predictable; the next piece is shown |
 | faster every 50 steps of the fall | faster every 50 pieces | a steadier climb |
 | one move per tick | moves at once; a drop; repeat after a delay | quicker to play |
-| the Basys3's 5 buttons | the gamepad, the console, S1 and S2 | eduSOC's inputs |
+| the Basys3's 5 buttons | a 5-way rocker, the gamepad, the console; S1, S2 the volume | eduSOC's inputs; the rocker is the 5 buttons on wires |
 | no sound | I2S beeps and a melody | eduSOC has a speaker |
 
 ## Simulate it
@@ -201,14 +222,16 @@ APPS=tetris CPU=native bash 2.soc-rtl/run-soc.sh  # the firmware on VProc; CPU=i
 
 **Two builds, two scripts.** Every pixel is simulated, and a 720p frame has 2.4 times the pixels of an 800x480 one. So the HDMI build, the main screen, plays the start: the title, then piece 1 until it falls, and the status line. The LCD build plays the whole game, about 0.5 s of the board's time: Verilator runs both in 84 min. The game is the same C code on both: only the block size and the screen layout differ. JanusHDL, the 4-state simulator, is far slower ([#10](https://github.com/chili-chips/eduBOS5/issues/10)): it runs the start only (`TETRIS_SHORT`), on the LCD build: its layout and the title, in 27 min. `FULL=1` gives it the whole game too (many hours). CI runs both.
 
-The bench (`check_tetris` in [`tb_soc.sv`](../../5.sim/2.soc-rtl/tb_soc.sv)) plays a short game with the fixed seed. The moves for its first 15 pieces were planned so that piece 15 fills column 18. On HDMI it plays piece 1 on the console. On the LCD it starts the game and plays piece 1 on the gamepad, piece 2 on the buttons, the rest on the console. It reads the screen from the frame buffer and checks:
+The bench (`check_tetris` in [`tb_soc.sv`](../../5.sim/2.soc-rtl/tb_soc.sv)) plays a short game with the fixed seed. The moves for its first 15 pieces were planned so that piece 15 fills column 18. On HDMI it plays piece 1 on the console. On the LCD it starts the game with the rocker's RST, plays piece 1 on the gamepad (after `g`) and piece 4 on the rocker, the rest on the console. It reads the screen from the frame buffer and checks:
 
 - the title in blocks;
 - each piece's shape, side and row on the console;
 - piece 1 falls: 5 steps toward the wall move it 5 columns; the status line: score 0, three hearts, the next piece;
 - the pieces stack: 14 landed and piece 15, 60 blocks on the screen, the middle wall whole;
 - piece 15 fills column 18 (counted from the left edge): it flashes white; `lines 1: score 55`; 38 blocks left (42 with piece 16), moved to the wall; the status line: score 55, one line, still three hearts;
-- the sound of the clear at the amplifier, the music mixed under it.
+- the sound of the clear at the amplifier, the music mixed under it;
+- S2: the volume a step up, the next click peaks over 4200; RST pauses;
+- the rocker's pins: a key held at power-up, or in play, reads 0 V: the FPGA never drives it.
 
 On HDMI, decoded at the TMDS pins: the title, and piece 1 after its 5 steps, blocks of 32 x 32 pixels.
 

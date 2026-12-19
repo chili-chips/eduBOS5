@@ -132,17 +132,29 @@ IO_PORT "i2s_bclk" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
 IO_LOC  "pa_en" 51;
 IO_PORT "pa_en" IO_TYPE=LVCMOS33 PULL_MODE=DOWN DRIVE=8;
 
-// DS2 gamepad, on the pins of LED2-LED5 (Sipeed's retro kit adapter, the
-// NESTang pin order: CLK 17, ATT 18, DAT 19, CMD 20). DAT is open drain on
-// the pad: pulled up here
+// The gamepad port (gamepad_port.sv): the DS2 gamepad on Sipeed's retro kit
+// adapter, or the 5-way rocker module; one at a time (csr.gamepad.ctrl.ds2,
+// 0 at the reset: all inputs). Pins 17-20 also carry LED2-LED5, which light
+// while a pin is low. DS2: CLK 17, ATT 18, DAT 19, CMD 20 (the NESTang
+// order); DAT is open drain on the pad. The rocker: MID 17, SET 18, RST 19,
+// UP 73, DWN 74, LET 72, RHT 71; a key shorts its pin to COM, on GND. The
+// pull-ups hold every released pin high: the module has no resistors
 IO_LOC  "pad_clk" 17;
-IO_PORT "pad_clk" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_PORT "pad_clk" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
 IO_LOC  "pad_att_n" 18;
-IO_PORT "pad_att_n" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_PORT "pad_att_n" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
 IO_LOC  "pad_dat" 19;
 IO_PORT "pad_dat" IO_TYPE=LVCMOS33 PULL_MODE=UP;
 IO_LOC  "pad_cmd" 20;
-IO_PORT "pad_cmd" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_PORT "pad_cmd" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+IO_LOC  "rocker_n[0]" 73;
+IO_PORT "rocker_n[0]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC  "rocker_n[1]" 74;
+IO_PORT "rocker_n[1]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC  "rocker_n[2]" 72;
+IO_PORT "rocker_n[2]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC  "rocker_n[3]" 71;
+IO_PORT "rocker_n[3]" IO_TYPE=LVCMOS33 PULL_MODE=UP;
 
 // the BL616 link (hspi): the BL616 drives SCLK, CSN, DIR (its GPIO2, a boot
 // strap: never driven here); DAT both ways

@@ -335,7 +335,46 @@ package csr_pkg;
     } csr__gamepad__rx__in_t;
 
     typedef struct packed {
+        logic next;
+    } csr__gamepad__rocker__up__in_t;
+
+    typedef struct packed {
+        logic next;
+    } csr__gamepad__rocker__down__in_t;
+
+    typedef struct packed {
+        logic next;
+    } csr__gamepad__rocker__left__in_t;
+
+    typedef struct packed {
+        logic next;
+    } csr__gamepad__rocker__right__in_t;
+
+    typedef struct packed {
+        logic next;
+    } csr__gamepad__rocker__mid__in_t;
+
+    typedef struct packed {
+        logic next;
+    } csr__gamepad__rocker__set__in_t;
+
+    typedef struct packed {
+        logic next;
+    } csr__gamepad__rocker__rst__in_t;
+
+    typedef struct packed {
+        csr__gamepad__rocker__up__in_t up;
+        csr__gamepad__rocker__down__in_t down;
+        csr__gamepad__rocker__left__in_t left;
+        csr__gamepad__rocker__right__in_t right;
+        csr__gamepad__rocker__mid__in_t mid;
+        csr__gamepad__rocker__set__in_t set;
+        csr__gamepad__rocker__rst__in_t rst;
+    } csr__gamepad__rocker__in_t;
+
+    typedef struct packed {
         csr__gamepad__rx__in_t rx;
+        csr__gamepad__rocker__in_t rocker;
     } csr__gamepad__in_t;
 
     typedef struct packed {
@@ -873,8 +912,13 @@ package csr_pkg;
     } csr__gamepad__ctrl__cs__out_t;
 
     typedef struct packed {
+        logic value;
+    } csr__gamepad__ctrl__ds2__out_t;
+
+    typedef struct packed {
         csr__gamepad__ctrl__div__out_t div;
         csr__gamepad__ctrl__cs__out_t cs;
+        csr__gamepad__ctrl__ds2__out_t ds2;
     } csr__gamepad__ctrl__out_t;
 
     typedef struct packed {

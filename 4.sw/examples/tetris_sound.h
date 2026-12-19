@@ -16,6 +16,7 @@
 //   song_name()       its name
 //   sound_feed()      in the superloop (or the sound task)
 //   mus_off           the m key: the music muted
+//   volume            S1, S2: 0 off, 1 to VOL_MAX; sound_feed() applies it
 // Included by tetris_game.h, after the game's state.
 //==========================================================================
 
@@ -25,6 +26,17 @@
 #include "tetris_music.h"
 
 #define FX_VOLUME 3000  // the effects: a square wave, no decay
+
+// The volume scales both voices' levels (the VCA's), so it costs nothing a
+// sample. Level 5, the start, is 1: effects +-3000, music +-1200, at most
+// +-4200 (27 mW into 8 ohm). Each step is about 3 dB (x 1.456); level 8
+// peaks at +-12944: 250 mW into 8 ohm, 500 mW into 4. Never clips.
+#define VOL_START 5
+static const uint16_t vol_gain[VOL_MAX + 1] = {0, 57, 83, 121, 176, 256, 373, 542, 789};
+
+static inline int32_t vol_level(int32_t level) {
+  return (level * vol_gain[volume]) >> 8;
+}
 
 // the effects; a new level has no sound of its own here
 #define FX_START (&fx_start)
@@ -37,6 +49,7 @@ static voice_t fx;       // the effects' voice
 static int     mus_off;  // the m key: the music muted
 
 static inline void sound_init(void) {
+  volume     = VOL_START;
   synth_rate = audio_rate();
   audio_enable(1);
 }
@@ -58,6 +71,7 @@ static void sound_play(const score_t *s) {
 // song i of songs[], looped from its start
 static inline void song_start(uint32_t i) {
   music_start(songs[i]);
+  mus.env.peak = vol_level(MUSIC_VOLUME);
 }
 
 static inline const char *song_name(void) {
@@ -67,10 +81,15 @@ static inline const char *song_name(void) {
 // samples into the FIFO while it has room: the effect's voice plus the
 // music's while the game plays (paused, the music waits where it is)
 static void sound_feed(void) {
+  static int vol_set = VOL_START;
+  if (volume != vol_set) {  // the music's next note at the new level
+    vol_set      = volume;
+    mus.env.peak = vol_level(MUSIC_VOLUME);
+  }
   uint32_t asked = fx_asked;
   if (asked != fx_started) {
     fx_started = asked;
-    voice_init(&fx, FX_VOLUME, 0);
+    voice_init(&fx, vol_level(FX_VOLUME), 0);
     voice_play(&fx, fx_score, 0);
   }
   int music = mus.seq.score && !mus_off && synth_rate &&

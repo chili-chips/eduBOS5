@@ -73,7 +73,8 @@ module tb_soc #(
   wire  [3:0] sd_dat;
   logic flash_sck, flash_cs_n, flash_mosi, flash_miso, sd_clk, ws2812;
   logic i2s_bclk, i2s_lrck, i2s_din, pa_en;
-  logic pad_clk, pad_att_n, pad_cmd, pad_dat;
+  wire  pad_clk, pad_att_n, pad_cmd, pad_dat;  // the gamepad port: the DS2 or the rocker
+  wire  [3:0] rocker_n;  // the rocker's RHT, LET, DWN, UP
   logic hspi_sclk, hspi_csn, hspi_dir;
   logic [3:0] vid_p, vid_n;
   logic [1:0] lcd_r_lo;
@@ -96,6 +97,15 @@ module tb_soc #(
   pullup (hspi_dat);
   pullup (lcd_hs);
   pullup (lcd_vs);
+  // the FPGA's own pull-ups on the gamepad port (PULL_MODE=UP in eduSOC.cst)
+  pullup (pad_clk);
+  pullup (pad_att_n);
+  pullup (pad_cmd);
+  pullup (pad_dat);
+  pullup (rocker_n[0]);
+  pullup (rocker_n[1]);
+  pullup (rocker_n[2]);
+  pullup (rocker_n[3]);
 
   always #18.518ns clk_27 = ~clk_27;
 
@@ -167,6 +177,7 @@ module tb_soc #(
       .pad_att_n     (pad_att_n),
       .pad_cmd       (pad_cmd),
       .pad_dat       (pad_dat),
+      .rocker_n      (rocker_n),
       .hspi_sclk     (hspi_sclk),
       .hspi_csn      (hspi_csn),
       .hspi_dir      (hspi_dir),
@@ -258,12 +269,53 @@ module tb_soc #(
     );
   end : g_wav
 
+  // the DS2 gamepad: DAT is open drain on the pad
+  logic ds2_dat;
+
   ds2_model u_pad (
       .clk   (pad_clk),
       .att_n (pad_att_n),
       .cmd   (pad_cmd),
-      .dat   (pad_dat)
+      .dat   (ds2_dat)
   );
+
+  assign pad_dat = ds2_dat ? 1'bz : 1'b0;
+
+  // The 5-way rocker module, on the same pins: a pressed key shorts its pin
+  // to COM, on GND. Bits: up, down, left, right, mid, set, rst
+  logic [6:0] rk = '0;
+
+  for (genvar i = 0; i < 4; i++) begin : g_rk_dir
+    assign rocker_n[i] = rk[i] ? 1'b0 : 1'bz;
+  end : g_rk_dir
+
+  assign pad_clk   = rk[4] ? 1'b0 : 1'bz;
+  assign pad_att_n = rk[5] ? 1'b0 : 1'bz;
+  assign pad_dat   = rk[6] ? 1'b0 : 1'bz;
+
+  // A pressed key's pin must read 0. A 1 or an X: the FPGA drives it, a
+  // short on the board. Checked from the reset on, for every program
+  int rk_fights = 0;
+
+  always @(posedge clk_27) begin
+    #1ns;
+    if (pins_on && (({pad_dat, pad_att_n, pad_clk, rocker_n} & rk) !== 7'd0)) begin
+      if (rk_fights == 0) begin
+        $display("%t FAIL: the gamepad port drives a pressed rocker key: keys %b, pins %b",
+                 $realtime, rk, {pad_dat, pad_att_n, pad_clk, rocker_n});
+      end
+      rk_fights++;
+    end
+  end
+
+  // at power-up a rocker may be plugged in, its keys held: MID and SET
+  // for 10 us from the reset, too short to count as a press
+  initial begin
+    wait (pins_on);
+    rk[5:4] = 2'b11;
+    #10us;
+    rk[5:4] = 2'b00;
+  end
 
   bl616_hspi_model u_bl616 (
       .sclk (hspi_sclk),
@@ -1193,10 +1245,11 @@ module tb_soc #(
   // tetris, tetris_rtos: a short game with the fixed seed (4.sw/examples/tetris_game.h)
   //--------------------------------------------------------
   // The pieces the fixed seed gives, and the moves for each, planned so that
-  // piece 15 fills column 18: r rotate, w up, s down, then the drop. Piece 1
-  // is played on the gamepad and piece 2 on the buttons, the rest on the
-  // console. HDMI, several times slower to simulate, plays piece 1 on the
-  // console and stops after it falls. The checks read the screen from the
+  // piece 15 fills column 18: r rotate, w up, s down, then the drop. The
+  // game starts on the rocker (RST); piece 1 is played on the gamepad (g
+  // gives it the pins, g again takes them back), piece 4 on the rocker, the
+  // rest on the console. HDMI, several times slower to simulate, plays
+  // piece 1 on the console and stops after it falls. The checks read the screen from the
   // frame buffer: a block is known by its fill colour, the background of its
   // top left cell.
   localparam int T_N = 15;
@@ -1375,7 +1428,7 @@ module tb_soc #(
     #5ms;
   endtask
 
-  // the board's buttons: the action comes when they are released
+  // the board's buttons: S1 the volume down, S2 up
   task automatic t_btn(input logic [1:0] b);
     btn = b;
     #1ms;
@@ -1383,14 +1436,25 @@ module tb_soc #(
     #1ms;
   endtask
 
+  // a rocker key (rk's bit), pressed then released: 2 ms each, more than
+  // tetris_rtos's 1 ms input tick
+  localparam int K_UP = 0, K_DOWN = 1, K_LEFT = 2, K_RIGHT = 3, K_MID = 4, K_SET = 5, K_RST = 6;
+
+  task automatic t_rk(input int k);
+    rk[k] = 1'b1;
+    #2ms;
+    rk[k] = 1'b0;
+    #2ms;
+  endtask
+
   task automatic check_tetris();
     string cfg = (VIDEO_OUT != 0) ? "160x45 cells, HDMI, blocks of 4x2 cells" :
                                     "100x30 cells, LCD, blocks of 2x1 cells";
     bit    lcd = (VIDEO_OUT == 0);
-    int    xr, amp0, loud, mixed, over, n;
+    int    xr, amp0, loud, mixed, over, n, peak;
     string s;
 
-    wait_for("tetris: press START", 30);
+    wait_for("tetris: press RST", 30);
     check_says({"tetris: TetriSaraj, ", cfg});
     t_frames(2);
     // the title: TETRI in blue, SARAJ in orange, START in green
@@ -1401,13 +1465,12 @@ module tb_soc #(
       return;  // the start only: the title (JanusHDL, lab 8)
     end
 
-    // a game with the fixed seed, started on the gamepad (on the console with HDMI)
+    // a game with the fixed seed, started on the rocker: its pins from the
+    // reset on (on the console with HDMI)
     t_keys("0");
     wait_for("fixed seed", 5);
     if (lcd) begin
-      u_pad.buttons = ~16'h0008;  // START, until the game starts
-      wait_for("tetris: game 1,", 60);
-      u_pad.buttons = '1;
+      t_rk(K_RST);
     end
     else begin
       send(8'h0d);  // Enter
@@ -1418,6 +1481,11 @@ module tb_soc #(
 
     // piece 1, from the right: moved, then 5 steps toward the wall, then the drop
     check_says({"piece 1: ", T_SPAWN[0]});
+    if (lcd) begin
+      t_keys("g");  // the pins to the gamepad
+      wait_for("tetris: gamepad", 10);
+      check_says("tetris: gamepad on, pins 17-20");
+    end
     t_frames(2);
     t_field_log("entry1");
     for (int i = 0; i < T_MOVES[0].len(); i++) begin
@@ -1450,20 +1518,18 @@ module tb_soc #(
     end
     t_pad(16'h8000);  // SQUARE: the drop
 
-    // piece 2 on the buttons: S1 is up (the console drops it)
+    // the pins back to the rocker; piece 4 on it, the rest on the console
     wait_for({"piece 2: ", T_SPAWN[1]}, 30);
-    check_says({"piece 2: ", T_SPAWN[1]});
-    t_frames(2);
-    t_field_log("entry2");
-    for (int i = 0; i < T_MOVES[1].len(); i++) begin
-      t_btn(T_MOVES[1][i] == "w" ? 2'b01 : T_MOVES[1][i] == "s" ? 2'b10 : 2'b11);
-    end
-    t_keys(" ");
-
-    // the rest on the console
-    for (int k = 2; k < T_N; k++) begin
+    t_keys("g");
+    wait_for("tetris: gamepad off", 10);
+    check_says("tetris: gamepad off: the rocker");
+    for (int k = 1; k < T_N; k++) begin
       wait_for($sformatf("piece %0d: %s", k + 1, T_SPAWN[k]), 30);
       check_says($sformatf("piece %0d: %s", k + 1, T_SPAWN[k]));
+      if (k == 1) begin
+        t_frames(2);
+        t_field_log("entry2");
+      end
       if (k == T_N - 1) begin
         // the pieces stack: 14 of them and piece 15, 4 blocks each, none cleared
         t_frames(2);
@@ -1473,7 +1539,17 @@ module tb_soc #(
         t_field_log("stacked");
         amp0 = u_amp.left.size();
       end
-      t_keys({T_MOVES[k], " "});
+      if (k == 3) begin
+        // MID rotates, DWN moves, RHT a step toward the wall, SET drops
+        for (int i = 0; i < T_MOVES[k].len(); i++) begin
+          t_rk(T_MOVES[k][i] == "r" ? K_MID : T_MOVES[k][i] == "w" ? K_UP : K_DOWN);
+        end
+        t_rk(K_RIGHT);
+        t_rk(K_SET);
+      end
+      else begin
+        t_keys({T_MOVES[k], " "});
+      end
     end
 
     // piece 15 fills column 18: it flashes, then clears; 15 pieces + 2 x 20
@@ -1525,6 +1601,29 @@ module tb_soc #(
     check(loud > 3000, $sformatf("tetris: %0d samples of sound since piece 15", loud));
     check(mixed > loud / 2 && over == 0,
           $sformatf("tetris: the music under it: %0d of them mixed, %0d over 4200", mixed, over));
+
+    // S2: the volume a step up, x 1.456. Piece 16 dropped, its click at
+    // +-4371, the music at most +-1748: over 4200, never over 6119
+    t_btn(2'b10);
+    wait_for("tetris: volume 6 of 8", 5);
+    check_says("tetris: volume 6 of 8");
+    amp0 = u_amp.left.size();
+    t_keys(" ");
+    wait_for("piece 17:", 30);
+    #20ms;
+    peak = 0;
+    for (int i = amp0; i < u_amp.left.size(); i++) begin
+      n    = (u_amp.left[i] < 0) ? -u_amp.left[i] : u_amp.left[i];
+      peak = (n > peak) ? n : peak;
+    end
+    check(peak > 4200 && peak <= 6119,
+          $sformatf("tetris: the volume up a step: the click's peak %0d (4371 to 6119)", peak));
+
+    // RST on the rocker pauses the game
+    t_rk(K_RST);
+    t_frames(2);
+    s = t_status(T_STATUS_N + 8);
+    check(s.substr(T_STATUS_N, T_STATUS_N + 7) == "  PAUSED", {"tetris: RST pauses: \"", s, "\""});
     if (PNG_FRAMES > 0) begin
       check(png_frames >= 2, $sformatf("tetris: %0d frame(s) to PNG files", png_frames));
     end
@@ -1830,6 +1929,9 @@ module tb_soc #(
       "fcapz":   check_fcapz();
       default:   check(0, {"no checks for APP=", app});
     endcase
+    if (rk_fights > 0) begin
+      check(0, $sformatf("the gamepad port drove a pressed rocker key, %0d clocks", rk_fights));
+    end
     $display("%s: tb_soc APP=%s, %0d check(s) failed", fails == 0 ? "PASS" : "FAIL", app, fails);
     $finish;
   end

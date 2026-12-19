@@ -17,7 +17,8 @@
 //     gpio         LED0, LED1; buttons S1, S2, debounced
 //     rtc          seconds and nanoseconds
 //     i2c_master   I2C on the HDMI DDC lines: the monitor's EDID
-//     spi_master   the SPI flash (u_spi), the DS2 gamepad (u_gamepad)
+//     spi_master   the SPI flash (u_spi)
+//     gamepad_port the DS2 gamepad, or the 5-way rocker module on its pins
 //     sd_card      microSD: SPI mode or the native 4-bit SD bus (SD_BUS)
 //     ws2812       the RGB LED
 //     i2s_audio    the MAX98357A amplifier and its speaker
@@ -45,13 +46,13 @@ module eduSOC_top
   import soc_pkg::*;
   import csr_pkg::*;
 #(
-    parameter int KEY_SAMPLE_US     = 5000,             // gpio: between two button samples
-    parameter int UART_TIMEOUT_LOG2 = 21,               // uart: the bus-master timeout, 2**N us
-    parameter int I2C_KHZ           = 100,              // i2c_master: 100 or 400 kHz
-    parameter bit SD_BUS            = 1'b0,             // sd_card: 0 SPI mode, 1 the SD bus
-    parameter int VIDEO_OUT         = VIDEO_OUT_BUILD,  // VIDEO_HDMI or VIDEO_LCD
-    parameter bit FCAPZ             = FCAPZ_BUILD,      // 1: fCAPZ, the on-chip debug
-    parameter bit PLUS_RTOS         = PLUS_RTOS_BUILD   // 1: traps, interrupts, mtimer (FreeRTOS)
+    parameter int KEY_SAMPLE_US = 5000,  // gpio, gamepad_port: between two key samples
+    parameter int UART_TIMEOUT_LOG2 = 21,  // uart: the bus-master timeout, 2**N us
+    parameter int I2C_KHZ = 100,  // i2c_master: 100 or 400 kHz
+    parameter bit SD_BUS = 1'b0,  // sd_card: 0 SPI mode, 1 the SD bus
+    parameter int VIDEO_OUT = VIDEO_OUT_BUILD,  // VIDEO_HDMI or VIDEO_LCD
+    parameter bit FCAPZ = FCAPZ_BUILD,  // 1: fCAPZ, the on-chip debug
+    parameter bit PLUS_RTOS = PLUS_RTOS_BUILD  // 1: traps, interrupts, mtimer (FreeRTOS)
 ) (
     input  logic        clk_27,         // 27 MHz oscillator
 
@@ -85,10 +86,11 @@ module eduSOC_top
     output logic        i2s_din,
     output logic        pa_en,
 
-    output logic        pad_clk,        // DS2 gamepad (on LED2-LED5's pins)
-    output logic        pad_att_n,
-    output logic        pad_cmd,
+    inout  wire         pad_clk,        // DS2 gamepad, or the rocker's MID, SET, RST
+    inout  wire         pad_att_n,      // (on LED2-LED5's pins): gamepad_port
+    inout  wire         pad_cmd,
     input  logic        pad_dat,
+    input  logic [3:0]  rocker_n,       // the rocker's RHT, LET, DWN, UP: low pressed
 
     input  logic        hspi_sclk,      // the BL616 link
     input  logic        hspi_csn,
@@ -375,24 +377,20 @@ module eduSOC_top
       .sample   (synth_sample)
   );
 
-  // the DS2 gamepad: SPI mode 3, LSB first
-  spi_master #(
-      .CPOL      (1'b1),
-      .CPHA      (1'b1),
-      .LSB_FIRST (1'b1)
+  // the DS2 gamepad, or the 5-way rocker module on its pins
+  gamepad_port #(
+      .SAMPLE_US (KEY_SAMPLE_US)
   ) u_gamepad (
-      .arst_n  (srst_n),
-      .clk     (clk),
-      .div     (from_csr.gamepad.ctrl.div.value),
-      .cs      (from_csr.gamepad.ctrl.cs.value),
-      .start   (from_csr.gamepad.tx_trigger.write.value),
-      .tx_data (from_csr.gamepad.tx.data.value),
-      .rx_data (to_csr.gamepad.rx.data.next),
-      .busy    (to_csr.gamepad.rx.busy.next),
-      .sck     (pad_clk),
-      .mosi    (pad_cmd),
-      .cs_n    (pad_att_n),
-      .miso    (pad_dat)
+      .arst_n    (srst_n),
+      .clk       (clk),
+      .tick_1us  (tick_1us),
+      .from_csr  (from_csr),
+      .to_csr    (to_csr.gamepad),
+      .pad_clk   (pad_clk),
+      .pad_att_n (pad_att_n),
+      .pad_cmd   (pad_cmd),
+      .pad_dat   (pad_dat),
+      .rocker_n  (rocker_n)
   );
 
   hspi u_hspi (

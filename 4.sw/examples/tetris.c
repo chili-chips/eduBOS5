@@ -9,7 +9,8 @@
 // A superloop, no interrupts:
 //   - a new frame (csr.video.frame): draw the blocks that changed, while
 //     the screen is in its vertical blank; then the frame's game step
-//   - the inputs: the console, the buttons, the DS2 gamepad; each action
+//   - the inputs: the console, the rocker or the DS2 gamepad, the volume
+//     buttons; each action
 //     at once
 //   - the sound: samples into the I2S FIFO while it has room: the effects,
 //     and a traditional melody under them, picked by each game's seed
@@ -37,13 +38,13 @@ static void console_poll(void) {
 }
 
 int main(void) {
-  tetris_init();         // the screen, the sound, the gamepad, the title
+  tetris_init();         // the screen, the sound, the title
   frame_t0 = cycles();   // the gamepad may poll before the first frame
   for (;;) {
     frame_poll();        // a new frame: draw, then the game's step
     console_poll();      // each key an action
-    buttons_poll();      // S1, S2: an action when released
-    pad_poll();          // the DS2, every 4 ms, not near the blanking
+    buttons_poll();      // S1, S2: the volume
+    pad_poll();          // the rocker; the DS2 every 4 ms, not near the blanking
     sound_feed();        // samples into the I2S FIFO while it has room
   }
 }
