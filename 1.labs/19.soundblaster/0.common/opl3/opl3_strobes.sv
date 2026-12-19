@@ -27,6 +27,7 @@ module opl3_strobes
 ) (
     input  logic  clk,        //i
     input  logic  srst_n,     //i
+    input  logic  ce,         //i clock enable
     output logic  sample_en,  //o one clock a sample
     output logic  slot_en,    //o one clock as a slot starts
     output slot_t slot        //o the slot, SLOT_IDLE when idle
@@ -51,7 +52,7 @@ module opl3_strobes
       sample_en <= 1'b0;
       slot_en   <= 1'b0;
     end
-    else begin
+    else if (ce == 1'b1) begin
       sample_en <= wrap;
       slot_en   <= 1'b0;
       if (wrap == 1'b1) begin  // a new sample: slot 0

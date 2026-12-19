@@ -1,4 +1,4 @@
-[< Prev: Soundblaster lab 6: the operator, FM, feedback, 4-op, rhythm](../LAB_6---Operator/README.md) · [Back to **Soundblaster**](../README.md) · [Next: 20. Videosprites >](../../20.videosprites/README.md)<!-- nav -->
+[< Prev: Soundblaster lab 6: the operator, FM, feedback, 4-op, rhythm](../LAB_6---Operator/README.md) · [Back to **Soundblaster**](../README.md) · [Next: Soundblaster lab 8: eduSOC, a Sound Blaster Pro 2 >](../LAB_8---eduSOC/README.md)<!-- nav -->
 
 # Soundblaster lab 7: the channels, the mix, 49.716 kHz
 
@@ -102,15 +102,15 @@ Gowin EDA and Apicula, the whole chip on the Tang Nano 20K:
 
 <table>
 <tr><th><sub>Tool</sub></th><th><sub>Upstream (part 1)</sub></th><th><sub>Part 6</sub></th><th><sub>Part 7</sub></th></tr>
-<tr><td><sub>Gowin: logic (LUT, ALU)</sub></td><td><sub>1931 (333 ALU)</sub></td><td><sub>2241 (1294, 299)</sub></td><td><sub>2325 (1368, 237)</sub></td></tr>
-<tr><td><sub>Gowin: RAM16, registers</sub></td><td><sub>57, 931</sub></td><td><sub>108, 735</sub></td><td><sub>120, 666</sub></td></tr>
-<tr><td><sub>Gowin: block RAMs; Fmax at 35 MHz</sub></td><td><sub>6; 61.1 MHz</sub></td><td><sub>2; 61.2 MHz</sub></td><td><sub>2; 48.4 MHz ✅</sub></td></tr>
-<tr><td><sub>Apicula: LUT4, ALU</sub></td><td><sub>3185, 616</sub></td><td><sub>3382, 638</sub></td><td><sub>2930, 654</sub></td></tr>
-<tr><td><sub>Apicula: DFF, RAM16SDP4</sub></td><td><sub>1411, 82</sub></td><td><sub>1406, 106</sub></td><td><sub>1347, 110</sub></td></tr>
-<tr><td><sub>Apicula: block RAMs; Fmax at 35 MHz</sub></td><td><sub>5; 38.3 MHz</sub></td><td><sub>2; 42.2 MHz</sub></td><td><sub>2; 43.5 MHz ✅</sub></td></tr>
+<tr><td><sub>Gowin: logic (LUT, ALU)</sub></td><td><sub>1931 (333 ALU)</sub></td><td><sub>2241 (1294, 299)</sub></td><td><sub>2305 (1348, 237)</sub></td></tr>
+<tr><td><sub>Gowin: RAM16, registers</sub></td><td><sub>57, 931</sub></td><td><sub>108, 735</sub></td><td><sub>120, 675</sub></td></tr>
+<tr><td><sub>Gowin: block RAMs; Fmax at 35 MHz</sub></td><td><sub>6; 61.1 MHz</sub></td><td><sub>2; 61.2 MHz</sub></td><td><sub>2; 58.6 MHz ✅</sub></td></tr>
+<tr><td><sub>Apicula: LUT4, ALU</sub></td><td><sub>3185, 616</sub></td><td><sub>3382, 638</sub></td><td><sub>2889, 642</sub></td></tr>
+<tr><td><sub>Apicula: DFF, RAM16SDP4</sub></td><td><sub>1411, 82</sub></td><td><sub>1406, 106</sub></td><td><sub>1354, 110</sub></td></tr>
+<tr><td><sub>Apicula: block RAMs; Fmax at 35 MHz</sub></td><td><sub>5; 38.3 MHz</sub></td><td><sub>2; 42.2 MHz</sub></td><td><sub>2; 42.1 MHz ✅</sub></td></tr>
 </table>
 
-Against part 6: Apicula 452 LUT4 and 59 flops fewer; Gowin 69 registers fewer, 84 logic more, half of it the 12 more RAM16 (the RAMs of every register, by slot). Two upstream files go (`control_operators`, `channels`), with the state machine, its delay lines and the multi-bank RAM blocks. The critical path is ours now, both tools: in Gowin, the slot counter through the operator's name, its channel and the 4-op pair to the note's RAM and the phase's first stage, 48.4 MHz. Room to spare at 35 MHz; a register after `slot_op()` would win it back.
+Against part 6: Apicula 493 LUT4 and 52 flops fewer; Gowin 60 registers fewer, 64 logic more, most of it the 12 more RAM16 (the RAMs of every register, by slot). Two upstream files go (`control_operators`, `channels`), with the state machine, its delay lines and the multi-bank RAM blocks. The critical path is ours now, both tools. In Gowin it ran from the slot counter through the operator's name, its channel and the 4-op pair to the note's RAM and the phase's first stage: 48.4 MHz. A register after `slot_op()` cut it in two: the name is ready a clock early, and the sweep starts a clock later. 58.6 MHz now, the same samples.
 
 ## Results
 
@@ -124,8 +124,8 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.40.0, Gowin EDA 1.9.12.04, OSS CA
 <tr><td><sub><code>tb_opl3_chip</code>, Verilator</sub></td><td><sub>✅ 100 000 samples, 399 998 output checks and 3 600 000 operator checks, 0 errors; rhythm mode in half, a 4-op pair in nearly all, OPL2 mode in half</sub></td></tr>
 <tr><td><sub><code>tb_lab_19_7</code>, Verilator, all 9.5 s</sub></td><td><sub>✅ 472 530 samples, 603 register writes; every section 0 differ, as <code>baseline.txt</code>; 472 528 frames at the pins, 0 errors; <code>lab19_7.wav</code></sub></td></tr>
 <tr><td><sub><code>tb_opl3_chip</code> and <code>tb_lab_19_7</code>, JanusHDL <code>--strict --xprop merge</code>: 500 samples; the first 1100 samples</sub></td><td><sub>❌ <code>tb_opl3_chip</code>: JanusHDL reads an element of a packed array of a signed type as unsigned (65534 for -2; IEEE 1800 7.4.1: signed), a JanusHDL bug; ✅ <code>tb_lab_19_7</code>: 1098 frames at the pins, 0 errors, as <code>baseline.txt</code></sub></td></tr>
-<tr><td><sub>Gowin, timing</sub></td><td><sub>met: 35 MHz, Fmax 48.4 MHz (part 6: 61.2); 2325 logic, 120 RAM16, 666 registers, no latches; 2 block RAMs; half a DSP block</sub></td></tr>
-<tr><td><sub>Apicula, timing</sub></td><td><sub>met: 35 MHz, Fmax 43.5 MHz (part 6: 42.2)</sub></td></tr>
+<tr><td><sub>Gowin, timing</sub></td><td><sub>met: 35 MHz, Fmax 58.6 MHz (part 6: 61.2); 2305 logic, 120 RAM16, 675 registers, no latches; 2 block RAMs; half a DSP block</sub></td></tr>
+<tr><td><sub>Apicula, timing</sub></td><td><sub>met: 35 MHz, Fmax 42.1 MHz (part 6: 42.2)</sub></td></tr>
 </table>
 
 **Status:** simulated; board test pending.
@@ -176,7 +176,7 @@ bash 3.apicula/run-apicula.sh                         # -> 3.apicula/build/lab_1
 
 **Licenses:** [`opl3_op_regs.sv`](../0.common/opl3/opl3_op_regs.sv), [`opl3_mix.sv`](../0.common/opl3/opl3_mix.sv) and the chip's top derive from opl3_fpga: LGPL-3.0-or-later. The board's top, benches and scripts: BSD-3-Clause.
 
-[Next: 20. Videosprites >](../../20.videosprites/README.md)<!-- nav -->
+[Next: Soundblaster lab 8: eduSOC, a Sound Blaster Pro 2 >](../LAB_8---eduSOC/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

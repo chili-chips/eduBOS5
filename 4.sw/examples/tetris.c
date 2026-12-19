@@ -37,20 +37,14 @@ static void console_poll(void) {
 }
 
 int main(void) {
-  tetris_init();
-
-  uint32_t frame = CSR(csr.video.frame), frame_t0 = cycles();
+  tetris_init();         // the screen, the sound, the gamepad, the title
+  frame_t0 = cycles();   // the gamepad may poll before the first frame
   for (;;) {
-    uint32_t f = CSR(csr.video.frame);
-    if (f != frame) {  // the vertical blank has begun: draw first, then play
-      frame    = f;
-      frame_t0 = cycles();
-      frame_new();
-    }
-    console_poll();
-    buttons_poll();
-    pad_poll(frame_t0);
-    sound_feed();
+    frame_poll();        // a new frame: draw, then the game's step
+    console_poll();      // each key an action
+    buttons_poll();      // S1, S2: an action when released
+    pad_poll();          // the DS2, every 4 ms, not near the blanking
+    sound_feed();        // samples into the I2S FIFO while it has room
   }
 }
 

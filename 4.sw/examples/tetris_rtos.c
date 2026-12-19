@@ -35,10 +35,13 @@
 #include "video.h"
 #include "tetris_game.h"
 
-// the stacks, in words: what each used in the bench (the whole game, to
-// the first column cleared: game 88, input 68, sound 44), and 24 words
-// more, rounded up to 8
-#define GAME_WORDS  112u
+// The stacks, in words. Each is the larger of two counts, rounded up to 8:
+//   worst case: the deepest call path (gcc -fcallgraph-info=su), plus the
+//     31 words an interrupt saves on the task's stack. Game 84 + 31, input
+//     40 + 31, sound 12 + 31 words
+//   measured: the high-water mark in the bench, plus 24 words
+// The game's worst path is a game over: lock, spawn, draw_word.
+#define GAME_WORDS  120u
 #define INPUT_WORDS 96u
 #define SOUND_WORDS 72u
 
@@ -53,8 +56,6 @@ static TaskHandle_t game_task, input_task, sound_task;
 
 static volatile uint8_t  rx_ring[RX_N], act_ring[ACT_N];
 static volatile uint32_t rx_wr, rx_rd, act_wr, act_rd;
-static volatile uint32_t frame_t0;  // when the frame began: the gamepad's quiet time
-static volatile uint32_t frame;     // the frame the game drew last
 
 // the UART's interrupt: every byte into the ring, which clears the request;
 // then wake input
@@ -78,21 +79,39 @@ static void input(int a) {
   }
 }
 
+// each byte the interrupt has put in the ring
+static void console_drain(void) {
+  while (rx_rd != rx_wr) {
+    console_key(rx_ring[rx_rd % RX_N]);
+    rx_rd++;
+  }
+}
+
 static void input_loop(void *arg) {
   (void)arg;
   for (;;) {
     ulTaskNotifyTake(pdTRUE, 1);  // a byte, or the next tick
-    while (rx_rd != rx_wr) {
-      console_key(rx_ring[rx_rd % RX_N]);
-      rx_rd++;
-    }
+    console_drain();
     buttons_poll();
-    pad_poll(frame_t0);
+    pad_poll();
   }
 }
 
-// the stacks used, once a column has cleared (most of the game has run)
+// each action the input task has put in the ring
+static void actions_run(void) {
+  while (act_rd != act_wr) {
+    act(act_ring[act_rd % ACT_N]);
+    act_rd++;
+  }
+}
+
+// the stacks used, each time a column has cleared (most of the game has run)
 static void stacks_report(void) {
+  static uint32_t lines_seen;
+  if (game.lines == lines_seen) {
+    return;
+  }
+  lines_seen = game.lines;
   uart_puts("tetris_rtos: stacks used, in words: game ");
   uart_putdec(GAME_WORDS - uxTaskGetStackHighWaterMark(game_task));
   uart_puts(", input ");
@@ -108,23 +127,11 @@ static void stacks_report(void) {
 
 static void game_loop(void *arg) {
   (void)arg;
-  uint32_t lines_seen = 0;
   for (;;) {
     ulTaskNotifyTake(pdTRUE, portMAX_DELAY);  // an action, or a new frame
-    while (act_rd != act_wr) {
-      act(act_ring[act_rd % ACT_N]);
-      act_rd++;
-    }
-    uint32_t f = CSR(csr.video.frame);
-    if (f != frame) {
-      frame    = f;
-      frame_t0 = cycles();
-      frame_new();
-    }
-    if (lines != lines_seen) {
-      lines_seen = lines;
-      stacks_report();
-    }
+    actions_run();
+    frame_poll();  // a new frame: draw, then the game's step
+    stacks_report();
   }
 }
 
@@ -138,15 +145,19 @@ static void sound_loop(void *arg) {
   }
 }
 
-int main(void) {
-  rtos_start();
-  tetris_init();
-  frame      = CSR(csr.video.frame);
+// the three tasks, their stacks and control blocks static
+static void tasks_create(void) {
   game_task  = xTaskCreateStatic(game_loop, "game", GAME_WORDS, NULL, 3, game_stack, &game_tcb);
   input_task = xTaskCreateStatic(input_loop, "input", INPUT_WORDS, NULL, 2, input_stack,
                                  &input_tcb);
   sound_task = xTaskCreateStatic(sound_loop, "sound", SOUND_WORDS, NULL, 1, sound_stack,
                                  &sound_tcb);
+}
+
+int main(void) {
+  rtos_start();   // the trap handler; the stack's fill pattern
+  tetris_init();  // the screen, the sound, the gamepad, the title
+  tasks_create();
   vTaskStartScheduler();
   idle_forever();
 }

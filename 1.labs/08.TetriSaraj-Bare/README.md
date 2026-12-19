@@ -79,18 +79,19 @@ Why not the [fake frame buffer](../03.fake-frame-buffer) of lab 3? It would need
 </div>
 
 ```c
-for (;;) {
-  if (frame changed) {   // csr.video.frame: the vertical blank has begun
-    render();            // the blocks that changed, while nothing is shown
-    draw_status();       // when the score, the lives or the next piece changed
-    frame_step();        // the game's clock: the fall, the flash, the pause screens
+int main(void) {
+  tetris_init();         // the screen, the sound, the gamepad, the title
+  for (;;) {
+    frame_poll();        // a new frame? render(), draw_status(), frame_step()
+    console_poll();      // each key an action
+    buttons_poll();      // S1, S2: an action when released
+    pad_poll();          // the DS2, every 4 ms, not near the blanking
+    sound_feed();        // samples into the I2S FIFO while it has room
   }
-  console_poll();        // each key an action
-  buttons_poll();        // S1, S2: an action when released
-  pad_poll();            // the DS2, every 4 ms, not near the blanking
-  sound_feed();          // samples into the I2S FIFO while it has room
 }
 ```
+
+`frame_poll()` acts only when `csr.video.frame` has changed: the vertical blank has begun. It draws the blocks that changed (`render()`), the status line if the score, the lives or the next piece changed (`draw_status()`), then runs the game's clock (`frame_step()`: the fall, the flash, the pause screens).
 
 - **Draw in the blanking.** `shown[][]` keeps what the screen shows; `render()` writes only the blocks that differ from `field[][]`. Both hold 4 bits a block, two blocks a byte (`get()`, `put()` in [`tetris_game.h`](../../4.sw/examples/tetris_game.h)): lab 9 needed the room. A moving piece is a few blocks, so its update fits in the blanking (0.67 ms on HDMI, 1.4 ms on the LCD). A whole new screen (the title, *GAME OVER*, a clear on a full side) takes longer: one frame shows it half drawn. So does a console line (1.7 ms at 115200 baud) printed just before the blanking. The piece is put into the field to draw, then taken out again.
 - **Timing by frames.** 60 frames a second: the fall counts frames, the full columns flash for 6 frames, *GAME OVER* stays 120.
@@ -98,13 +99,15 @@ for (;;) {
 - **Sound without waiting.** `audio_put()` would wait for room in the FIFO; `sound_feed()` puts samples only while there is room and goes on. A click when a piece lands, a rising arpeggio for a column, a falling one for a lost life, a melody under them ([The sound](#the-sound)).
 - **The console** prints each piece (`piece 3: S L y18`: its shape, its side, its row) and each clear (`lines 1: score 55`).
 
-Sizes: 10 KB of the 16 KB IMEM (10192 bytes); 1.2 KB of the 4 KB DMEM (the field and what is shown: 960 bytes), and 1 KB of stack. The game is [`tetris_game.h`](../../4.sw/examples/tetris_game.h); [`tetris.c`](../../4.sw/examples/tetris.c) is the superloop around it.
+Sizes: 9.5 KB of the 16 KB IMEM (9680 bytes); 1.2 KB of the 4 KB DMEM (the field and what is shown: 960 bytes), and 1 KB of stack. The game is [`tetris_game.h`](../../4.sw/examples/tetris_game.h); [`tetris.c`](../../4.sw/examples/tetris.c) is the superloop around it.
+
+The game's steps have names. A piece enters (`spawn()`: `piece_enter()`, `piece_log()`), an action moves it (`act()`: `start_or_pause()`, `move()`), it locks (`lock()`: `columns_mark()`, `columns_flash()`), and the full columns go (`collapse()`).
 
 ## The sound
 
 Four short effects: two rising beeps at the start, a low click when a piece lands, a rising arpeggio when a column clears, a falling one when a life is lost. Under them, while the game plays, a sevdalinka (a traditional love song of Bosnia and Herzegovina) loops, quieter. Each new game, its seed picks one of three from `songs[]` in [`tetris_music.h`](../../4.sw/examples/tetris_music.h); a pause pauses it.
 
-**The speaker.** The FPGA sends the samples over I2S (BCLK on pin 56, LRCK on 55, DIN on 54) to the MAX98357A amplifier on the board. PA_EN (pin 51) turns the amplifier on. The amplifier drives two speaker pads, SPEAKER_P and SPEAKER_N ("SPK" on the back of the board). The speaker's two wires go to those two pads; neither goes to GND. No wires on the header. Photos of a wired board will follow ([#7](https://github.com/chili-chips/eduBOS5/issues/7)).
+**The speaker.** The FPGA sends the samples over I2S (BCLK on pin 56, LRCK on 55, DIN on 54) to the MAX98357A amplifier on the board. PA_EN (pin 51) turns the amplifier on. The amplifier drives two speaker pads, SPEAKER_P and SPEAKER_N ("SPK" on the back of the board). The speaker's two wires go to those two pads; neither goes to GND. No wires on the header. Any 4 to 8 Ω speaker of 0.5 W or more: the game peaks at 27 mW into 8 Ω ([power per level: lab 14](../14.I2S_master/README.md#connect-it)). Photos of a wired board will follow ([#7](https://github.com/chili-chips/eduBOS5/issues/7)).
 
 <div align="center">
   <img alt="The Tang Nano 20K, top view, USB-C up: the sound pins marked. i2s_bclk on pin 56, i2s_din on 54, pa_en on 51, i2s_lrck on 55; the speaker pads SPEAKER_P and SPEAKER_N next to the right header. Below: the FPGA drives the MAX98357A amplifier on the board, which drives the two speaker pads" width="100%" src="tang-nano-20k.speaker.png">
@@ -238,6 +241,7 @@ WSL2 Ubuntu 26.04, JanusHDL 0.38.0, Verilator 5.055, Gowin EDA 1.9.12.04, 2026-1
 | `2.sim/run-sim.sh`, JanusHDL `--strict --xprop merge`: the start on the LCD, up to the title (2026-12-15) | ✅ 92 min beside 11 other runs (27 min alone on 0.36.0) |
 | `SIMS=verilator 2.sim/run-sim.sh`: HDMI up to piece 1, the LCD the whole game, every check above (2026-12-13) | ✅ 84 min |
 | the same, after the well became 4-bit blocks and the game moved to `tetris_game.h` (lab 9, 2026-12-14) | ✅ 74 min; `CPU=native`, LCD and HDMI ✅ |
+| the same, after `tetris_game.h` was split into named steps (512 B less) and the sound code alone starts the effects (2026-12-18), against a run of the code before | ✅ 71 min: the same console, checks, field dumps and frames; the sound the same, one sample later |
 | a planted bug: SARAJ in the title drawn in another colour, the short script on both simulators (2026-12-13; JanusHDL 0.38.0 again 2026-12-15) | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> "the title on the screen" |
 | `make soc-tetris`, LCD: the whole game above, 0.49 s of the board's time | ✅ |
 | `make soc-tetris`, HDMI: the title, piece 1 and its fall | ✅ |

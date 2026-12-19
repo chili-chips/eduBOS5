@@ -131,6 +131,7 @@ module phase_generator
     opl3_wave u_wave (
         .clk,
         .srst_n(~reset),
+        .ce(1'b1),
         .op_en_p3(sample_clk_en_p[3]),
         .phase_p3(final_phase_p3),
         .ws_p3(wave_e'(ws_post_opl_p[3])),

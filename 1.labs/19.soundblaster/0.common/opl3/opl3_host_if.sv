@@ -26,6 +26,7 @@ module opl3_host_if
 (
     input  logic               clk,      //i
     input  logic               srst_n,   //i
+    input  logic               ce,       //i clock enable
 
     // the YMF262's bus
     input  logic               cs_n,     //i
@@ -50,7 +51,7 @@ module opl3_host_if
       wr_q   <= 1'b0;
       reg_wr <= '0;
     end
-    else begin
+    else if (ce == 1'b1) begin
       wr_q         <= wr;
       reg_wr.valid <= 1'b0;
       if (wr_go == 1'b1) begin

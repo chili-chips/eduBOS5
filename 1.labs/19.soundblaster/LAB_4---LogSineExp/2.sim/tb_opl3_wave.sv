@@ -45,6 +45,7 @@ module tb_opl3_wave
   opl3_wave u_wave (
       .clk      (clk),
       .srst_n   (srst_n),
+      .ce       (1'b1),
       .op_en_p3 (op_en_p3),
       .phase_p3 (phase_p3),
       .ws_p3    (ws_p3),

@@ -19,7 +19,7 @@
         <File path="../../0.common/opl3/opl3_host_if.sv" type="file.verilog" enable="1"/>
         <File path="../../0.common/opl3/opl3_regs.sv" type="file.verilog" enable="1"/>
         <File path="../../0.common/opl3/opl3_timers.sv" type="file.verilog" enable="1"/>
-        <File path="src/opl3.sv" type="file.verilog" enable="1"/>
+        <File path="../../0.common/opl3/opl3.sv" type="file.verilog" enable="1"/>
         <File path="../../../14.I2S_master/1.gowin/src/lab_14_pkg.sv" type="file.verilog" enable="1"/>
         <File path="../../../14.I2S_master/1.gowin/src/i2s_master.sv" type="file.verilog" enable="1"/>
         <File path="../../0.common/vgm_player.sv" type="file.verilog" enable="1"/>

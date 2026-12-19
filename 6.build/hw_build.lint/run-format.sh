@@ -187,7 +187,7 @@ import os, re, sys
 mode, files = sys.argv[1], sys.argv[2:]
 check = mode == '--check'
 BASE = {'logic': 1, 'bit': 1, 'int': 32, 'integer': 32, 'byte': 8, 'shortint': 16, 'longint': 64}
-MEMBER = re.compile(r'^\s*((?:\w+::)?\w+)\s*((?:\[[^\]]*\]\s*)*)(\w+)\s*;', re.M)
+MEMBER = re.compile(r'^\s*((?:\w+::)?\w+)\s*(?:(?:un)?signed\b\s*)?((?:\[[^\]]*\]\s*)*)(\w+)\s*;', re.M)
 STRUCT = re.compile(r'typedef\s+(struct|union)\s+packed\s*\{(.*?)\}\s*\w+\s*;', re.S)
 
 def ev(e, c):

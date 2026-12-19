@@ -43,6 +43,7 @@ module opl3_wave
 (
     input  logic   clk,       //i
     input  logic   srst_n,    //i
+    input  logic   ce,        //i clock enable
     input  logic   op_en_p3,  //i an operator's p3
     input  phase_t phase_p3,  //i its phase, with the modulation
     input  wave_e  ws_p3,     //i its waveform
@@ -131,14 +132,16 @@ module opl3_wave
     if (srst_n == 1'b0) begin
       op_en_p4 <= 1'b0;
     end
-    else begin
+    else if (ce == 1'b1) begin
       op_en_p4 <= op_en_p3;
     end
   end : _p4_en
 
   always_ff @(posedge clk) begin : _p4
-    shape_p4 <= shape;
-    env_p4   <= env_p3;
+    if (ce == 1'b1) begin
+      shape_p4 <= shape;
+      env_p4   <= env_p3;
+    end
   end : _p4
 
   // Nuked adds 0x1000 for a mute, and clamps at 0x1fff. Both end in a
@@ -158,7 +161,9 @@ module opl3_wave
   assign rom_addr = (op_en_p4 == 1'b1) ? AT_EXP + rom_addr_t'(att[7:0]) : wave_addr;
 
   always_ff @(posedge clk) begin : _rom
-    rom_q <= rom[rom_addr];
+    if (ce == 1'b1) begin
+      rom_q <= rom[rom_addr];
+    end
   end : _rom
 
   //--------------------------------------
@@ -170,16 +175,20 @@ module opl3_wave
   logic [  ROM_W-1:0] mag;  // the exponent x 2, shifted: 0..4084
 
   always_ff @(posedge clk) begin : _p5
-    quiet_p5 <= shape_p4.mute | (att[ATT_W-1:8] >= (ATT_W - 8)'(QUIET));
-    neg_p5   <= shape_p4.neg;
-    shift_p5 <= att[8+:SHIFT_W];
+    if (ce == 1'b1) begin
+      quiet_p5 <= shape_p4.mute | (att[ATT_W-1:8] >= (ATT_W - 8)'(QUIET));
+      neg_p5   <= shape_p4.neg;
+      shift_p5 <= att[8+:SHIFT_W];
+    end
   end : _p5
 
   assign mag = (quiet_p5 == 1'b1) ? '0 : ROM_W'({rom_q, 1'b0} >> shift_p5);
 
   // the negative half: all bits inverted, so -1 at the quietest, as Nuked
   always_ff @(posedge clk) begin : _p6
-    out_p6 <= wave_t'({1'b0, mag}) ^ {WAVE_W{neg_p5}};
+    if (ce == 1'b1) begin
+      out_p6 <= wave_t'({1'b0, mag}) ^ {WAVE_W{neg_p5}};
+    end
   end : _p6
 
 endmodule : opl3_wave

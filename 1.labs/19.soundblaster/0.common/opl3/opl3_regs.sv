@@ -27,6 +27,7 @@ module opl3_regs
 (
     input  logic                                   clk,      //i
     input  logic                                   srst_n,   //i
+    input  logic                                   ce,       //i clock enable
 
     input  opl3_reg_wr_t                           reg_wr,   //i from the host bus
     output glb_regs_t                              glb,      //o the chip-wide registers
@@ -62,7 +63,7 @@ module opl3_regs
       irq_rst <= 1'b0;
       kon_led <= '0;
     end
-    else begin
+    else if (ce == 1'b1) begin
       irq_rst <= 1'b0;
       if (reg_wr.valid == 1'b1) begin
         unique case (reg_n)
@@ -100,7 +101,7 @@ module opl3_regs
     if (srst_n == 1'b0) begin
       ch_out <= {(BANKS * CHANNELS) {CH_OUT_OPL2}};
     end
-    else begin
+    else if (ce == 1'b1) begin
       if ((reg_wr.valid == 1'b1) && (is_ch_out == 1'b1)) begin
         ch_out[reg_wr.bank_num][ch] <= ch_new;
       end

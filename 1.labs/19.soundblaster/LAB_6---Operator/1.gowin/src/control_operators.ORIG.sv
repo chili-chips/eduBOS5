@@ -428,6 +428,7 @@ module control_operators
     opl3_operator u_operator (
         .clk,
         .srst_n(~reset),
+        .ce(1'b1),
         .op_en(op_sample_clk_en),
         .op(op_id_t'({bank_num, op_num})),
         .regs(op_regs),

@@ -43,6 +43,7 @@ module tb_opl3_phase
   opl3_phase u_phase (
       .clk         (clk),
       .srst_n      (srst_n),
+      .ce          (1'b1),
       .op_en       (op_en),
       .op          (op),
       .pitch       (pitch),

@@ -177,6 +177,14 @@ precedence = "override"
 SPDX-FileCopyrightText = ["2014-2026 Greg Taylor <gtaylor@sonic.net>", "2008 Robson Cozendey", "2012 Steffen Ohrendorf", "2010-2013 carbon14 and opl3", "2026 Chili.CHIPS"]
 SPDX-License-Identifier = "LGPL-3.0-or-later"
 
+# Freedoom's GENMIDI lump, lab 19 part 8's OPL patch bank: built with
+# its lumps/genmidi/mkgenmidi at commit cf61a52 (2026-12-07), as it is
+[[annotations]]
+path = "1.labs/19.soundblaster/LAB_8---eduSOC/4.sdcard/GENMIDI.OP2"
+precedence = "override"
+SPDX-FileCopyrightText = "2001-2024 Contributors to the Freedoom project"
+SPDX-License-Identifier = "BSD-3-Clause"
+
 # Nuked-OPL3 (Nuke.YKT), lab 19's golden model in the bench only: opl3.c
 # and opl3.h as upstream, commit 267ec68 (2026-12-12), LGPL-2.1-or-later
 [[annotations]]

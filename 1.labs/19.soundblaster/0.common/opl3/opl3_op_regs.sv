@@ -44,6 +44,7 @@ module opl3_op_regs
 (
     input  logic                                   clk,     //i
     input  logic                                   srst_n,  //i
+    input  logic                                   ce,      //i clock enable
 
     input  opl3_reg_wr_t                           reg_wr,  //i from the host bus
     input  logic                                   newm,    //i 105 bit 0: OPL3 mode
@@ -70,7 +71,7 @@ module opl3_op_regs
       clearing <= 1'b1;
       clr_addr <= '0;
     end
-    else if (clearing == 1'b1) begin
+    else if ((ce == 1'b1) && (clearing == 1'b1)) begin
       clr_addr <= clr_addr + 1'b1;
       clearing <= (clr_addr != AW'(N - 1));
     end
@@ -132,30 +133,32 @@ module opl3_op_regs
   logic  [2:0] fb_ram [N]  /* synthesis syn_ramstyle = "distributed_ram" */;
 
   always_ff @(posedge clk) begin : _write
-    if (wr_op(8'h20) == 1'b1) begin
-      r20_ram[op_wr_addr] <= wr_data;
-    end
-    if (wr_op(8'h40) == 1'b1) begin
-      r40_ram[op_wr_addr] <= wr_data;
-    end
-    if (wr_op(8'h60) == 1'b1) begin
-      r60_ram[op_wr_addr] <= wr_data;
-    end
-    if (wr_op(8'h80) == 1'b1) begin
-      r80_ram[op_wr_addr] <= wr_data;
-    end
-    // OPL2 mode keeps waveforms 0..3: masked at the write, as on the chip
-    if (wr_op(8'he0) == 1'b1) begin
-      ws_ram[op_wr_addr] <= wave_e'({wr_data[2] & newm, wr_data[1:0]});
-    end
-    if (wr_ch(8'ha0) == 1'b1) begin
-      a0_ram[ch_wr_addr] <= wr_data;
-    end
-    if (wr_ch(8'hb0) == 1'b1) begin  // BD is offset 13: no channel's
-      b0_ram[ch_wr_addr] <= wr_data[4:0];
-    end
-    if (wr_ch(8'hc0) == 1'b1) begin
-      fb_ram[ch_wr_addr] <= wr_data[3:1];  // C0..C8 bits 3..1
+    if (ce == 1'b1) begin
+      if (wr_op(8'h20) == 1'b1) begin
+        r20_ram[op_wr_addr] <= wr_data;
+      end
+      if (wr_op(8'h40) == 1'b1) begin
+        r40_ram[op_wr_addr] <= wr_data;
+      end
+      if (wr_op(8'h60) == 1'b1) begin
+        r60_ram[op_wr_addr] <= wr_data;
+      end
+      if (wr_op(8'h80) == 1'b1) begin
+        r80_ram[op_wr_addr] <= wr_data;
+      end
+      // OPL2 mode keeps waveforms 0..3: masked at the write, as on the chip
+      if (wr_op(8'he0) == 1'b1) begin
+        ws_ram[op_wr_addr] <= wave_e'({wr_data[2] & newm, wr_data[1:0]});
+      end
+      if (wr_ch(8'ha0) == 1'b1) begin
+        a0_ram[ch_wr_addr] <= wr_data;
+      end
+      if (wr_ch(8'hb0) == 1'b1) begin  // BD is offset 13: no channel's
+        b0_ram[ch_wr_addr] <= wr_data[4:0];
+      end
+      if (wr_ch(8'hc0) == 1'b1) begin
+        fb_ram[ch_wr_addr] <= wr_data[3:1];  // C0..C8 bits 3..1
+      end
     end
   end : _write
 
@@ -166,16 +169,18 @@ module opl3_op_regs
   logic [      2:0]               wr_pair;  // 104's bit for the channel written
   logic                           wr_first;  // a pair's first channel
   logic                           wr_second;  // its second
+  logic                           wr_key;  // a B0..B8 write
 
   assign wr_pair   = (reg_wr.bank_num == 1'b1) ? 3'd3 + 3'(ch_off % 4'd3) : 3'(ch_off % 4'd3);
   assign wr_first  = (ch_off < 4'd3) & conn[wr_pair];
   assign wr_second = (ch_off >= 4'd3) & (ch_off < 4'd6) & conn[wr_pair];
+  assign wr_key    = reg_wr.valid & (reg_wr.address >= 8'hb0) & (reg_wr.address <= 8'hb8);
 
   always_ff @(negedge srst_n or posedge clk) begin : _keys
     if (srst_n == 1'b0) begin
       key <= '0;
     end
-    else if ((reg_wr.valid == 1'b1) && (reg_wr.address >= 8'hb0) && (reg_wr.address <= 8'hb8)) begin
+    else if ((ce == 1'b1) && (wr_key == 1'b1)) begin
       if (wr_second == 1'b0) begin
         key[reg_wr.bank_num][ch_off] <= reg_wr.data[5];
       end
@@ -197,14 +202,14 @@ module opl3_op_regs
     if (srst_n == 1'b0) begin
       ch_nts <= '0;
     end
-    else if (wr_conn == 1'b1) begin
+    else if ((ce == 1'b1) && (wr_conn == 1'b1)) begin
       for (int b = 0; b < BANKS; b++) begin
         for (int c = 3; c < 6; c++) begin
           ch_nts[b][c] <= nts;
         end
       end
     end
-    else if (wr_note == 1'b1) begin
+    else if ((ce == 1'b1) && (wr_note == 1'b1)) begin
       if (wr_second == 1'b0) begin
         ch_nts[reg_wr.bank_num][ch_off] <= nts;
       end

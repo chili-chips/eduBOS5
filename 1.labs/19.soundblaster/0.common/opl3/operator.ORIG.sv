@@ -168,6 +168,7 @@ module operator
     opl3_phase u_phase (
         .clk,
         .srst_n(~reset),
+        .ce(1'b1),
         .op_en(sample_clk_en),
         .op(op_id_t'({bank_num, op_num})),
         .pitch(pitch_t'({fnum, block, mult, vib})),
@@ -188,6 +189,7 @@ module operator
     opl3_env u_env (
         .clk,
         .srst_n(~reset),
+        .ce(1'b1),
         .op_en(sample_clk_en),
         .op(op_id_t'({bank_num, op_num})),
         .regs(env_regs),

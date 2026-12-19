@@ -97,8 +97,10 @@ verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/\.\./6\.build/csr_build/generated-files
 
 # verible: eduSOC_top's SDRAM ports keep the names Gowin requires for the
 # SDRAM inside the GW2AR-18 package (O_sdram_*, IO_sdram_dq; they have no
-# IO_LOC): their upper-case prefix breaks our signal-name rule
+# IO_LOC): their upper-case prefix breaks our signal-name rule; so do lab
+# 19 part 8's, a copy of eduSOC_top's ports
 verible ^2\.rtl/3\.eduSOC/eduSOC_top\.sv:[0-9]+:[0-9-]+: Signal name does not match .* \[signal-name-style\]$
+verible ^2\.rtl/\.\./1\.labs/19\.soundblaster/LAB_8---eduSOC/1\.gowin/src/lab_19_8\.sv:[0-9]+:[0-9-]+: Signal name does not match .* \[signal-name-style\]$
 
 # iob: eduSOC_top with FCAPZ=1: jtag_* are the FPGA's dedicated JTAG pins;
 # GW_JTAG, the chip's TAP, takes them; no fabric flop or IOBUF can

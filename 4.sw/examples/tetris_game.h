@@ -16,10 +16,10 @@
 // glyphs drawn at the start: 4 x 2 cells (32 x 32 pixels) on HDMI, 2 x 1
 // cells (16 x 16) on the LCD. The top row of the screen is the status line.
 //
-// Here: the field, the pieces, the screen, the sound, the game's step a
-// frame (frame_step), the actions (act), and the inputs' pollers. The
-// program calls them: in a superloop (tetris.c) or from tasks
-// (tetris_rtos.c), and defines input(), where the pollers' actions go.
+// Here: the field, the pieces, the sound, the screen, the game, the
+// inputs, and a frame (frame_poll). The program calls them: in a superloop
+// (tetris.c) or from tasks (tetris_rtos.c). It defines input(), where the
+// pollers' actions go.
 //
 // Controls:
 //   gamepad   D-pad up/down: move; toward the wall: one step; CROSS or
@@ -86,6 +86,22 @@ static void well_fill(well_t w, uint8_t id) {
   }
 }
 
+// empty, inside the walls: the top and bottom rows, the middle columns
+static void field_reset(void) {
+  well_fill(field, B_EMPTY);
+  for (int x = 0; x < FW; x++) {
+    put(field, x, 0, B_WALL);
+    put(field, x, FH - 1, B_WALL);
+  }
+  for (int y = TOP; y <= BOTTOM; y++) {
+    put(field, WALL_L, y, B_WALL);
+    put(field, WALL_R, y, B_WALL);
+  }
+}
+
+//--------------------------------------------------------
+// the pieces
+//--------------------------------------------------------
 // the 7 pieces, a 4 x 4 box each, bit i the cell (x, y) with i = 4y + x
 static const uint16_t piece_bits[7] = {
     0x000f,  // I: 1111 / 0000 / 0000 / 0000 (each row: x = 0 on the left)
@@ -98,17 +114,55 @@ static const uint16_t piece_bits[7] = {
 };
 static const char piece_name[7] = {'I', 'T', 'O', 'Z', 'S', 'L', 'J'};
 
-// the cell (x, y) of piece t turned r times by 90 degrees: the index into
-// the piece as drawn above (TetriSaraj's Rotate)
+// the cell (x, y) of piece t turned r times by 90 degrees (TetriSaraj's
+// Rotate): bit start + x * dx + y * dy of the piece as drawn above
+static const int8_t turns[4][3] = {
+    {0, 1, 4},     // 0 turns: start, dx, dy
+    {12, -4, 1},   // 1
+    {15, -1, -4},  // 2
+    {3, 4, -1},    // 3
+};
+
 static int piece_cell(int t, int r, int x, int y) {
-  int i;
-  switch (r & 3) {
-    case 0: i = y * 4 + x; break;
-    case 1: i = 12 + y - x * 4; break;
-    case 2: i = 15 - y * 4 - x; break;
-    default: i = 3 - y + x * 4; break;
+  const int8_t *k = turns[r & 3];
+  return (piece_bits[t] >> (k[0] + x * k[1] + y * k[2])) & 1;
+}
+
+// the piece in play, and the next one
+static struct {
+  int type, rot;  // 0..6 (piece_bits), turns
+  int x, y;       // its box's top left block
+  int side;       // 1: from the right
+  int next;       // the next piece's type
+} piece;
+
+// each block of the piece, turned r times, at (x0, y0): with id >= 0,
+// put there; returns the blocks that are taken or off the field
+static int piece_blocks(int r, int x0, int y0, int id) {
+  int taken = 0;
+  for (int i = 0; i < 16; i++) {
+    int x = x0 + (i & 3), y = y0 + (i >> 2);
+    if (!piece_cell(piece.type, r, i & 3, i >> 2)) {
+      continue;
+    }
+    if (id >= 0) {
+      put(field, x, y, (uint8_t)id);
+    }
+    else if (x < 0 || x >= FW || y < 0 || y >= FH || get(field, x, y) != B_EMPTY) {
+      taken++;
+    }
   }
-  return (piece_bits[t] >> i) & 1;
+  return taken;
+}
+
+// does the piece fit, turned r times, at (x, y)?
+static int fits(int r, int x, int y) {
+  return piece_blocks(r, x, y, -1) == 0;
+}
+
+// the piece in the field: id, or 0 to take it out again
+static void stamp(int id) {
+  piece_blocks(piece.rot, piece.x, piece.y, id);
 }
 
 //--------------------------------------------------------
@@ -116,17 +170,19 @@ static int piece_cell(int t, int r, int x, int y) {
 //--------------------------------------------------------
 enum { S_TITLE, S_PLAY, S_PAUSE, S_FLASH, S_OVER, S_END };
 
-static int      state;
-static int      cur, rot, px, py, side;  // the piece: type, turns, place; side 1: from the right
-static int      next;                    // the next piece's type
-static uint32_t score, lines, pieces, games;
-static int      lives;
-static int      fall_count, wait_count;  // frames since the last step; of a pause screen
-static uint8_t  full[FW];                // the columns that clear
+static struct {
+  int      state;
+  uint32_t score, lines, pieces, games;
+  int      lives;
+  int      fall_count;  // frames since the last step
+  int      wait_count;  // frames left of a pause screen
+  int      seed_fixed;  // the next game with FIXED_SEED
+  int      status_dirty;
+} game;
+
+static uint8_t  full[FW];  // the columns that clear
 static uint32_t rng = 1;
-static uint32_t pad_last, pad_t, rep_t;  // the gamepad: its buttons, last poll, next repeat
-static int      seed_fixed;
-static int      status_dirty = 1;
+static uint32_t rep_t;     // the gamepad's next repeat of a held direction
 
 #define FIXED_SEED 0x2026edb5u
 #define LIVES      3
@@ -141,7 +197,7 @@ static uint32_t rand32(void) {
 
 // frames a step takes: 45 (0.75 s) at first, 3 fewer each 50 pieces, down to 27
 static int fall_frames(void) {
-  uint32_t level = pieces / 50;
+  uint32_t level = game.pieces / 50;
   return 45 - 3 * (int)(level < 6 ? level : 6);
 }
 
@@ -157,17 +213,31 @@ static int fall_frames(void) {
 static voice_t fx;       // the effects' voice
 static int     mus_off;  // the m key: the music muted
 
+// An effect to start. The game asks; sound_feed() starts it, so only the
+// sound's code writes the voices. On FreeRTOS that is the sound task: the
+// game task must not reset a voice in the middle of its next note. A request
+// between the two reads below starts its effect twice, a few clocks apart.
+static const score_t *volatile fx_score;
+static volatile uint32_t       fx_asked, fx_started;
+
 static void sound_play(const score_t *s) {
   if (synth_rate) {
-    voice_init(&fx, FX_VOLUME, 0);
-    voice_play(&fx, s, 0);
+    fx_score = s;
+    fx_asked++;
   }
 }
 
 // samples into the FIFO while it has room: the effect's voice plus the
 // music's while the game plays (paused, the music waits where it is)
 static void sound_feed(void) {
-  int music = mus.seq.score && !mus_off && synth_rate && (state == S_PLAY || state == S_FLASH);
+  uint32_t asked = fx_asked;
+  if (asked != fx_started) {
+    fx_started = asked;
+    voice_init(&fx, FX_VOLUME, 0);
+    voice_play(&fx, fx_score, 0);
+  }
+  int music = mus.seq.score && !mus_off && synth_rate &&
+              (game.state == S_PLAY || game.state == S_FLASH);
   for (;;) {
     if (!voice_busy(&fx) && !music) {
       return;
@@ -184,13 +254,16 @@ static void sound_feed(void) {
 }
 
 //--------------------------------------------------------
-// the screen: a block is BW x BH cells
+// the screen: a block is bw x bh cells
 //--------------------------------------------------------
-static uint32_t cols;           // cells a row
-static uint32_t bw, bh;         // a block, in cells
-static uint32_t col0, row0;     // the field's top left cell
-static uint32_t ytop, ybot;     // the field rows shown
-static uint32_t help_row;       // LCD: the controls under the field; 0: none
+static struct {
+  uint32_t hdmi;        // 1: HDMI, 0: the LCD
+  uint32_t cols;        // cells a row
+  uint32_t bw, bh;      // a block, in cells
+  uint32_t col0, row0;  // the field's top left cell
+  uint32_t ytop, ybot;  // the field rows shown
+  uint32_t help_row;    // LCD: the controls under the field; 0: none
+} screen;
 
 // our glyphs, among the free ones (0x80-0xff)
 #define G_T    0x80  // the top 2 pixel rows: a block's top edge
@@ -208,6 +281,20 @@ static const uint8_t block_fill[16] = {
 static const uint8_t block_edge[16] = {
     DARK_GREY, GREEN,     BLUE, RED,  BROWN, BLUE, MAGENTA, RED,
     CYAN,      DARK_GREY, CYAN, CYAN, CYAN,  CYAN, CYAN,    LIGHT_GREY};
+
+// the block size and the field's place: HDMI or the LCD
+static void screen_layout(void) {
+  screen.hdmi = (CSR(csr.video.info) & CSR__VIDEO__INFO__HDMI_bm) != 0;
+  screen.cols = video_cols();
+  if (screen.hdmi) {  // 160 x 45 cells: blocks of 4 x 2, rows 1..22 of the field
+    screen.bw = 4, screen.bh = 2, screen.col0 = 0, screen.row0 = 1;
+    screen.ytop = TOP, screen.ybot = BOTTOM, screen.help_row = 0;
+  }
+  else {  // 100 x 30 cells: blocks of 2 x 1, all 24 rows, the controls below
+    screen.bw = 2, screen.bh = 1, screen.col0 = 10, screen.row0 = 2;
+    screen.ytop = 0, screen.ybot = FH - 1, screen.help_row = 27;
+  }
+}
 
 static void glyphs_init(void) {
   uint8_t g[4][16], m[16];
@@ -232,57 +319,42 @@ static inline uint32_t cell(uint8_t g, uint8_t fg, uint8_t bg) {
   return ((uint32_t)bg << 12) | ((uint32_t)fg << 8) | g;
 }
 
+// a cell's glyph: [a piece or wall][the top row][the right column]
+static const uint8_t glyph[2][2][2] = {
+    {{0, 0}, {0, G_DOT}},     // empty: a dot, top right
+    {{0, G_R}, {G_T, G_TR}},  // taken: the top and right edges
+};
+
 // one block of the field on the screen
 static void draw_block(uint32_t x, uint32_t y, uint8_t id) {
-  uint32_t i  = (row0 + (y - ytop) * bh) * cols + col0 + x * bw;
+  uint32_t i  = (screen.row0 + (y - screen.ytop) * screen.bh) * screen.cols + screen.col0 +
+                x * screen.bw;
   uint8_t  bg = block_fill[id & 15], fg = block_edge[id & 15];
-  for (uint32_t cy = 0; cy < bh; cy++, i += cols) {
-    for (uint32_t cx = 0; cx < bw; cx++) {
-      uint8_t g    = 0;
-      int     last = (cx == bw - 1);
-      if (id == B_EMPTY) {
-        g = (last && cy == 0) ? G_DOT : 0;
-      }
-      else if (cy == 0) {
-        g = last ? G_TR : G_T;
-      }
-      else if (last) {
-        g = G_R;
-      }
+  for (uint32_t cy = 0; cy < screen.bh; cy++, i += screen.cols) {
+    for (uint32_t cx = 0; cx < screen.bw; cx++) {
+      uint8_t g     = glyph[id != B_EMPTY][cy == 0][cx == screen.bw - 1];
       VCELL[i + cx] = cell(g, fg, bg);
     }
   }
 }
 
-// the piece in the field: id, or 0 to take it out again
-static void stamp(uint8_t id) {
-  for (int y = 0; y < 4; y++) {
-    for (int x = 0; x < 4; x++) {
-      if (piece_cell(cur, rot, x, y)) {
-        put(field, px + x, py + y, id);
-      }
-    }
-  }
-}
-
-// every block that changed, in the blanking. A byte holds two blocks: if
-// it is the same as shown, so are both
+// every block that changed, in the blanking. A byte holds two blocks:
+// the bits that differ from shown tell which to draw
 static void render(void) {
-  int on = (state == S_PLAY || state == S_PAUSE);
+  int on = (game.state == S_PLAY || game.state == S_PAUSE);
   if (on) {
-    stamp((uint8_t)(cur + 1));
+    stamp(piece.type + 1);
   }
-  for (uint32_t y = ytop; y <= ybot; y++) {
-    for (uint32_t x = 0; x < FW; x += 2) {
-      if (field[y][x / 2] != shown[y][x / 2]) {
-        for (uint32_t k = x; k < x + 2; k++) {
-          uint8_t id = get(field, (int)k, (int)y);
-          if (id != get(shown, (int)k, (int)y)) {
-            draw_block(k, y, id);
-          }
-        }
-        shown[y][x / 2] = field[y][x / 2];
+  for (uint32_t y = screen.ytop; y <= screen.ybot; y++) {
+    for (uint32_t i = 0; i < FW / 2; i++) {
+      uint8_t f = field[y][i], d = f ^ shown[y][i];
+      if (d & 0x0f) {
+        draw_block(2 * i, y, f & 15);
       }
+      if (d & 0xf0) {
+        draw_block(2 * i + 1, y, f >> 4);
+      }
+      shown[y][i] = f;
     }
   }
   if (on) {
@@ -308,36 +380,42 @@ static uint32_t put_num(uint32_t c, uint32_t v, int digits, uint8_t fg) {
   return put_text(c, b, fg);
 }
 
-// the status line: the score, the lines, the lives, the next piece
+// the status line in play: the score, the lines, the lives, the next piece
+static uint32_t put_status(uint32_t c) {
+  c = put_text(c, " SCORE ", LIGHT_GREY);
+  c = put_num(c, game.score, 6, WHITE);
+  c = put_text(c, "  LINES ", LIGHT_GREY);
+  c = put_num(c, game.lines, 3, WHITE);
+  c = put_text(c, "  LIVES ", LIGHT_GREY);
+  for (int i = 0; i < LIVES; i++) {
+    VCELL[c++] = cell(VIDEO_HEART, i < game.lives ? LIGHT_RED : DARK_GREY, BLACK);
+  }
+  c = put_text(c, "  NEXT ", LIGHT_GREY);
+  // the next piece as it will enter (turned 3 times), small: a column a cell
+  for (int x = 0; x < 4; x++) {
+    int m = 0;
+    for (int y = 0; y < 4; y++) {
+      m |= piece_cell(piece.next, 3, x, y) << y;
+    }
+    VCELL[c++] = cell((uint8_t)(G_MINI + m), block_fill[piece.next + 1], BLACK);
+  }
+  if (game.state == S_PAUSE) {
+    c = put_text(c, "  PAUSED", YELLOW);
+  }
+  else if (game.state == S_END) {
+    c = put_text(c, "  START: again", YELLOW);
+  }
+  return c;
+}
+
+// the status line: the title's line, or the game's, to the field's width
 static void draw_status(void) {
-  uint32_t c = col0, end = col0 + FW * bw;
-  if (state == S_TITLE) {
+  uint32_t c = screen.col0, end = screen.col0 + FW * screen.bw;
+  if (game.state == S_TITLE) {
     c = put_text(c, " TetriSaraj on eduSOC: press START, Enter or S1", YELLOW);
   }
   else {
-    c = put_text(c, " SCORE ", LIGHT_GREY);
-    c = put_num(c, score, 6, WHITE);
-    c = put_text(c, "  LINES ", LIGHT_GREY);
-    c = put_num(c, lines, 3, WHITE);
-    c = put_text(c, "  LIVES ", LIGHT_GREY);
-    for (int i = 0; i < LIVES; i++) {
-      VCELL[c++] = cell(VIDEO_HEART, i < lives ? LIGHT_RED : DARK_GREY, BLACK);
-    }
-    c = put_text(c, "  NEXT ", LIGHT_GREY);
-    // the next piece as it will enter (turned 3 times), small: a column a cell
-    for (int x = 0; x < 4; x++) {
-      int m = 0;
-      for (int y = 0; y < 4; y++) {
-        m |= piece_cell(next, 3, x, y) << y;
-      }
-      VCELL[c++] = cell((uint8_t)(G_MINI + m), block_fill[next + 1], BLACK);
-    }
-    if (state == S_PAUSE) {
-      c = put_text(c, "  PAUSED", YELLOW);
-    }
-    else if (state == S_END) {
-      c = put_text(c, "  START: again", YELLOW);
-    }
+    c = put_status(c);
   }
   while (c < end) {
     VCELL[c++] = cell(' ', WHITE, BLACK);
@@ -349,37 +427,46 @@ static void draw_help(void) {
       "Pad: D-pad move, X/O rotate, []/^ drop, START.  Buttons: S1 up, S2 down, both rotate",
       "Console: w s a d or arrows, r rotate, space drop, Enter start/pause, 0 fixed seed, m music",
       "Pieces come from both sides and fall to the middle wall. Fill a column to clear it."};
-  if (help_row == 0) {
+  if (screen.help_row == 0) {
     return;
   }
   for (uint32_t r = 0; r < 3; r++) {
-    put_text((help_row + r) * cols + 2, help[r], r == 2 ? LIGHT_CYAN : DARK_GREY);
+    put_text((screen.help_row + r) * screen.cols + 2, help[r], r == 2 ? LIGHT_CYAN : DARK_GREY);
   }
 }
 
 //--------------------------------------------------------
 // pictures in blocks: TetriSaraj's title, game over and end screens
 //--------------------------------------------------------
-// a 3 x 5 letter: 15 bits, the top row in bits 14-12
+// the letters, 3 x 5 blocks each: 15 bits, the top row in bits 14-12
+static const struct {
+  char     ch;
+  uint16_t bits;
+} font[] = {
+    {'A', 0x2bed},  // 010 101 111 101 101
+    {'D', 0x6b6e},  // 110 101 101 101 110
+    {'E', 0x79a7},  // 111 100 110 100 111
+    {'G', 0x396b},  // 011 100 101 101 011
+    {'H', 0x5bed},  // 101 101 111 101 101
+    {'I', 0x7497},  // 111 010 010 010 111
+    {'J', 0x126a},  // 001 001 001 101 010
+    {'M', 0x5fed},  // 101 111 111 101 101
+    {'N', 0x6b6d},  // 110 101 101 101 101
+    {'O', 0x2b6a},  // 010 101 101 101 010
+    {'R', 0x6bad},  // 110 101 110 101 101
+    {'S', 0x388e},  // 011 100 010 001 110
+    {'T', 0x7492},  // 111 010 010 010 010
+    {'V', 0x5b6a},  // 101 101 101 101 010
+    {'!', 0x2482},  // 010 010 010 000 010
+};
+
 static uint16_t letter(char ch) {
-  switch (ch) {
-    case 'A': return 0x2bed;  // 010 101 111 101 101
-    case 'D': return 0x6b6e;  // 110 101 101 101 110
-    case 'E': return 0x79a7;  // 111 100 110 100 111
-    case 'G': return 0x396b;  // 011 100 101 101 011
-    case 'H': return 0x5bed;  // 101 101 111 101 101
-    case 'I': return 0x7497;  // 111 010 010 010 111
-    case 'J': return 0x126a;  // 001 001 001 101 010
-    case 'M': return 0x5fed;  // 101 111 111 101 101
-    case 'N': return 0x6b6d;  // 110 101 101 101 101
-    case 'O': return 0x2b6a;  // 010 101 101 101 010
-    case 'R': return 0x6bad;  // 110 101 110 101 101
-    case 'S': return 0x388e;  // 011 100 010 001 110
-    case 'T': return 0x7492;  // 111 010 010 010 010
-    case 'V': return 0x5b6a;  // 101 101 101 101 010
-    case '!': return 0x2482;  // 010 010 010 000 010
-    default: return 0;
+  for (unsigned i = 0; i < sizeof(font) / sizeof(font[0]); i++) {
+    if (font[i].ch == ch) {
+      return font[i].bits;
+    }
   }
+  return 0;
 }
 
 // a word from block (x, y), a colour a letter from colours (cycled)
@@ -415,13 +502,9 @@ static void draw_heart(int x0, int y0, uint8_t colour) {
   }
 }
 
-static void fill_field(uint8_t id) {
-  well_fill(field, id);
-}
-
 static void draw_title(void) {
   static const uint8_t blue[1] = {2}, orange[1] = {7}, green[1] = {1};
-  fill_field(B_EMPTY);
+  well_fill(field, B_EMPTY);
   draw_word(0, 4, "TETRI", blue, 1);
   draw_word(20, 4, "SARAJ", orange, 1);
   draw_word(10, 13, "START", green, 1);
@@ -429,17 +512,17 @@ static void draw_title(void) {
 
 static void draw_over(void) {
   static const uint8_t c[4] = {3, 1, 2, 4};
-  fill_field(B_WALL);
+  well_fill(field, B_WALL);
   draw_word(2, 2, "GAME", c, 4);
   draw_word(22, 2, "OVER", c, 4);
   for (int i = 0; i < LIVES; i++) {
-    draw_heart(2 + 12 * i, 11, i < lives ? 3 : B_WALL);
+    draw_heart(2 + 12 * i, 11, i < game.lives ? 3 : B_WALL);
   }
 }
 
 static void draw_end(void) {
   static const uint8_t red[1] = {3};
-  fill_field(B_EMPTY);
+  well_fill(field, B_EMPTY);
   draw_word(4, 8, "THE", red, 1);
   draw_word(20, 8, "END!", red, 1);
 }
@@ -447,61 +530,44 @@ static void draw_end(void) {
 //--------------------------------------------------------
 // the game
 //--------------------------------------------------------
-// empty, inside the walls: the top and bottom rows, the middle columns
-static void field_reset(void) {
-  well_fill(field, B_EMPTY);
-  for (int x = 0; x < FW; x++) {
-    put(field, x, 0, B_WALL);
-    put(field, x, FH - 1, B_WALL);
-  }
-  for (int y = TOP; y <= BOTTOM; y++) {
-    put(field, WALL_L, y, B_WALL);
-    put(field, WALL_R, y, B_WALL);
-  }
-}
-
-// does piece t, turned r times, fit at (x, y)? Off the field: no
-static int fits(int t, int r, int x, int y) {
-  for (int j = 0; j < 4; j++) {
-    for (int i = 0; i < 4; i++) {
-      if (piece_cell(t, r, i, j)) {
-        int fx = x + i, fy = y + j;
-        if (fx < 0 || fx >= FW || fy < 0 || fy >= FH || get(field, fx, fy) != B_EMPTY) {
-          return 0;
-        }
-      }
-    }
-  }
-  return 1;
-}
-
 static void game_over(void);
 
-// the next piece enters: its side and row at random
-static void spawn(void) {
-  cur  = next;
-  next = (int)(rand32() % 7);
-  side = (int)(rand32() & 1);
-  py   = 2 + (int)(rand32() % 18);
-  rot  = 3;
-  px   = side ? FW - 4 : 0;
-  rep_t        = cycles() + 200u * 1000u * CLK_MHZ;  // a held direction waits again
-  fall_count   = 0;
-  status_dirty = 1;
+// the next piece in: its side and row at random; a new next piece
+static void piece_enter(void) {
+  piece.type = piece.next;
+  piece.next = (int)(rand32() % 7);
+  piece.side = (int)(rand32() & 1);
+  piece.y    = 2 + (int)(rand32() % 18);
+  piece.rot  = 3;
+  piece.x    = piece.side ? FW - 4 : 0;
+  rep_t             = cycles() + 200u * 1000u * CLK_MHZ;  // a held direction waits again
+  game.fall_count   = 0;
+  game.status_dirty = 1;
+}
+
+// the console's line for it: "piece 3: S L y18"
+static void piece_log(void) {
   uart_puts("piece ");
-  uart_putdec(pieces + 1);
+  uart_putdec(game.pieces + 1);
   uart_puts(": ");
-  uart_putc(piece_name[cur]);
-  uart_puts(side ? " R y" : " L y");
-  uart_putdec((uint32_t)py);
+  uart_putc(piece_name[piece.type]);
+  uart_puts(piece.side ? " R y" : " L y");
+  uart_putdec((uint32_t)piece.y);
   uart_puts("\n");
-  if (!fits(cur, rot, px, py)) {
+}
+
+// the next piece enters; if it has no room, the game is over
+static void spawn(void) {
+  piece_enter();
+  piece_log();
+  if (!fits(piece.rot, piece.x, piece.y)) {
     game_over();
   }
 }
 
-static void game_start(void) {
-  if (seed_fixed) {
+// the game's seed: the fixed one (the 0 key), or the cycle counter's mix
+static void seed_pick(void) {
+  if (game.seed_fixed) {
     rng = FIXED_SEED;
   }
   else {
@@ -510,48 +576,66 @@ static void game_start(void) {
       rng = FIXED_SEED;
     }
   }
-  games++;
-  uart_puts("tetris: game ");
-  uart_putdec(games);
-  uart_puts(", seed ");
-  uart_puthex(rng);
-  uart_puts("\n");
-  // the song: picked by the seed, before any piece is drawn from it, so
-  // the pieces stay the same (and the fixed seed's song too)
+  game.seed_fixed = 0;
+}
+
+// the song, picked by the seed before any piece is drawn from it: the
+// pieces stay the same (and the fixed seed's song too)
+static void song_pick(void) {
   music_start(songs[rng % SONGS]);
   uart_puts("tetris: music: ");
   uart_puts(mus.seq.score->name);
   uart_puts(mus_off ? " (off, m: on)\n" : "\n");
-  seed_fixed = 0;
-  score      = 0;
-  lines      = 0;
-  pieces     = 0;
-  lives      = LIVES;
+}
+
+static void game_start(void) {
+  seed_pick();
+  game.games++;
+  uart_puts("tetris: game ");
+  uart_putdec(game.games);
+  uart_puts(", seed ");
+  uart_puthex(rng);
+  uart_puts("\n");
+  song_pick();
+  game.score  = 0;
+  game.lines  = 0;
+  game.pieces = 0;
+  game.lives  = LIVES;
   field_reset();
-  next  = (int)(rand32() % 7);
-  state = S_PLAY;
+  piece.next = (int)(rand32() % 7);
+  game.state = S_PLAY;
   sound_play(&fx_start);
   spawn();
 }
 
+// a life lost: GAME OVER for 2 s, or THE END with none left
 static void game_over(void) {
-  lives--;
-  status_dirty = 1;
+  game.lives--;
+  game.status_dirty = 1;
   sound_play(&fx_over);
   uart_puts("game over: lives ");
-  uart_putdec((uint32_t)lives);
+  uart_putdec((uint32_t)game.lives);
   uart_puts(", score ");
-  uart_putdec(score);
+  uart_putdec(game.score);
   uart_puts("\n");
-  if (lives > 0) {
-    state      = S_OVER;
-    wait_count = 120;  // 2 s
+  if (game.lives > 0) {
+    game.state      = S_OVER;
+    game.wait_count = 120;  // 2 s
     draw_over();
   }
   else {
-    state = S_END;
+    game.state = S_END;
     draw_end();
   }
+}
+
+// the piece's side of the field: columns side_x0()..side_x1()
+static int side_x0(void) {
+  return piece.side ? WALL_R + 1 : 0;
+}
+
+static int side_x1(void) {
+  return piece.side ? FW - 1 : WALL_L - 1;
 }
 
 // a full column of the field: rows TOP..BOTTOM all taken
@@ -564,44 +648,56 @@ static int column_full(int x) {
   return 1;
 }
 
-// the piece stays where it is; full columns flash, then clear
-static void lock(void) {
-  int x0 = side ? WALL_R + 1 : 0, x1 = side ? FW - 1 : WALL_L - 1, n = 0;
-  stamp((uint8_t)(cur + 1));
-  pieces++;
-  score++;
-  for (int x = x0; x <= x1; x++) {
+// the full columns of the piece's side marked in full[]; returns how many
+static int columns_mark(void) {
+  int n = 0;
+  for (int x = side_x0(); x <= side_x1(); x++) {
     full[x] = (uint8_t)column_full(x);
     n += full[x];
   }
-  status_dirty = 1;
-  if (n == 0) {
-    sound_play(&fx_lock);
-    spawn();
-    return;
-  }
-  for (int x = x0; x <= x1; x++) {
+  return n;
+}
+
+// n full columns: they flash, the score goes up
+static void columns_flash(int n) {
+  for (int x = side_x0(); x <= side_x1(); x++) {
     for (int y = TOP; full[x] && y <= BOTTOM; y++) {
       put(field, x, y, B_FLASH);
     }
   }
-  lines += (uint32_t)n;
-  score += (1u << n) * 20u;
+  game.lines += (uint32_t)n;
+  game.score += (1u << n) * 20u;
   uart_puts("lines ");
   uart_putdec((uint32_t)n);
   uart_puts(": score ");
-  uart_putdec(score);
+  uart_putdec(game.score);
   uart_puts("\n");
   sound_play(&fx_line);
-  state      = S_FLASH;
-  wait_count = 6;  // 0.1 s
+  game.state      = S_FLASH;
+  game.wait_count = 6;  // 0.1 s
+}
+
+// the piece stays where it is; full columns flash, then clear
+static void lock(void) {
+  stamp(piece.type + 1);
+  game.pieces++;
+  game.score++;
+  int n             = columns_mark();
+  game.status_dirty = 1;
+  if (n == 0) {
+    sound_play(&fx_lock);
+    spawn();
+  }
+  else {
+    columns_flash(n);
+  }
 }
 
 // the full columns go; the rest of that side moves one column to the wall
 // for each, the outer columns become empty
 static void collapse(void) {
-  int x0 = side ? WALL_R + 1 : 0, x1 = side ? FW - 1 : WALL_L - 1;
-  int dir = side ? 1 : -1, dst = side ? x0 : x1;
+  int x0 = side_x0(), x1 = side_x1();
+  int dir = piece.side ? 1 : -1, dst = piece.side ? x0 : x1;
   for (int src = dst; src >= x0 && src <= x1; src += dir) {
     if (!full[src]) {
       for (int y = TOP; y <= BOTTOM; y++) {
@@ -620,15 +716,37 @@ static void collapse(void) {
 
 // toward the wall: +1 from the left, -1 from the right
 static int fall_dir(void) {
-  return side ? -1 : 1;
+  return piece.side ? -1 : 1;
 }
 
+// one step toward the wall; at the wall, the piece locks
 static void fall(void) {
-  if (fits(cur, rot, px + fall_dir(), py)) {
-    px += fall_dir();
+  if (fits(piece.rot, piece.x + fall_dir(), piece.y)) {
+    piece.x += fall_dir();
   }
   else {
     lock();
+  }
+}
+
+// straight to the wall, and lock
+static void drop(void) {
+  while (fits(piece.rot, piece.x + fall_dir(), piece.y)) {
+    piece.x += fall_dir();
+  }
+  lock();
+}
+
+// up (-1) or down (+1), if there is room
+static void shift(int d) {
+  if (fits(piece.rot, piece.x, piece.y + d)) {
+    piece.y += d;
+  }
+}
+
+static void rotate(void) {
+  if (fits(piece.rot + 1, piece.x, piece.y)) {
+    piece.rot = (piece.rot + 1) & 3;
   }
 }
 
@@ -641,64 +759,78 @@ enum { A_NONE, A_UP, A_DOWN, A_LEFT, A_RIGHT, A_ROT, A_DROP, A_START, A_SEED, A_
 
 static void input(int a);
 
-static void act(int a) {
-  if (a == A_SEED) {
-    seed_fixed = 1;
-    uart_puts("tetris: the next game with the fixed seed\n");
-    return;
+// START: a new game from the title or the end; a pause on or off in play
+static void start_or_pause(void) {
+  if (game.state == S_TITLE || game.state == S_END) {
+    game_start();
   }
-  if (a == A_MUSIC) {
-    mus_off = !mus_off;
-    uart_puts(mus_off ? "tetris: music off\n" : "tetris: music on\n");
-    return;
+  else if (game.state == S_PLAY || game.state == S_PAUSE) {
+    game.state        = (game.state == S_PLAY) ? S_PAUSE : S_PLAY;
+    game.status_dirty = 1;
   }
-  if (a == A_START) {
-    if (state == S_TITLE || state == S_END) {
-      game_start();
-    }
-    else if (state == S_PLAY || state == S_PAUSE) {
-      state        = (state == S_PLAY) ? S_PAUSE : S_PLAY;
-      status_dirty = 1;
-    }
-    return;
-  }
-  if (state != S_PLAY) {
-    return;
-  }
+}
+
+// a move of the piece; toward the wall only, as in TetriSaraj
+static void move(int a) {
   switch (a) {
-    case A_UP:
-    case A_DOWN: {
-      int d = (a == A_UP) ? -1 : 1;
-      if (fits(cur, rot, px, py + d)) {
-        py += d;
-      }
-      break;
-    }
+    case A_UP: shift(-1); break;
+    case A_DOWN: shift(1); break;
     case A_LEFT:
-    case A_RIGHT:
-      // only toward the wall, as in TetriSaraj
-      if ((a == A_RIGHT) == (side == 0)) {
+      if (piece.side) {
         fall();
       }
       break;
-    case A_ROT:
-      if (fits(cur, rot + 1, px, py)) {
-        rot = (rot + 1) & 3;
+    case A_RIGHT:
+      if (!piece.side) {
+        fall();
       }
       break;
-    case A_DROP:
-      while (fits(cur, rot, px + fall_dir(), py)) {
-        px += fall_dir();
-      }
-      lock();
-      break;
+    case A_ROT: rotate(); break;
+    case A_DROP: drop(); break;
     default: break;
   }
 }
 
+// an action: the seed, the music and START in any state; a move in play
+static void act(int a) {
+  switch (a) {
+    case A_SEED:
+      game.seed_fixed = 1;
+      uart_puts("tetris: the next game with the fixed seed\n");
+      break;
+    case A_MUSIC:
+      mus_off = !mus_off;
+      uart_puts(mus_off ? "tetris: music off\n" : "tetris: music on\n");
+      break;
+    case A_START: start_or_pause(); break;
+    default:
+      if (game.state == S_PLAY) {
+        move(a);
+      }
+      break;
+  }
+}
+
 // the console: a key, or an arrow (ESC [ A..D, or ESC O A..D)
+static const struct {
+  char    key;
+  uint8_t a;
+} keys[] = {{'w', A_UP},     {'s', A_DOWN},    {'a', A_LEFT},   {'d', A_RIGHT},
+            {'r', A_ROT},    {'x', A_ROT},     {' ', A_DROP},   {'\r', A_START},
+            {'\n', A_START}, {'p', A_START},   {'0', A_SEED},   {'m', A_MUSIC}};
+static const uint8_t arrows[4] = {A_UP, A_DOWN, A_RIGHT, A_LEFT};  // A, B, C, D
+
 static int esc;   // 0, 1 after ESC, 2 after ESC [ or ESC O
 static int last;  // the key before: a CR LF is one Enter
+
+static int key_action(int c) {
+  for (unsigned i = 0; i < sizeof(keys) / sizeof(keys[0]); i++) {
+    if (keys[i].key == c) {
+      return keys[i].a;
+    }
+  }
+  return A_NONE;
+}
 
 // one byte from the console
 static void console_key(int c) {
@@ -715,29 +847,15 @@ static void console_key(int c) {
   }
   if (esc == 2) {
     esc = 0;
-    a   = (c == 'A')   ? A_UP
-          : (c == 'B') ? A_DOWN
-          : (c == 'C') ? A_RIGHT
-          : (c == 'D') ? A_LEFT
-                       : A_NONE;
+    if (c >= 'A' && c <= 'D') {
+      a = arrows[c - 'A'];
+    }
+  }
+  else if (c == 27) {
+    esc = 1;
   }
   else {
-    switch (c) {
-      case 27: esc = 1; break;
-      case 'w': a = A_UP; break;
-      case 's': a = A_DOWN; break;
-      case 'a': a = A_LEFT; break;
-      case 'd': a = A_RIGHT; break;
-      case 'r':
-      case 'x': a = A_ROT; break;
-      case ' ': a = A_DROP; break;
-      case '\r':
-      case '\n':
-      case 'p': a = A_START; break;
-      case '0': a = A_SEED; break;
-      case 'm': a = A_MUSIC; break;
-      default: break;
-    }
+    a = key_action(c);
   }
   input(a);
 }
@@ -753,7 +871,7 @@ static void buttons_poll(void) {
     return;
   }
   if (btn_seen) {
-    if (state != S_PLAY) {
+    if (game.state != S_PLAY) {
       input(A_START);  // start, or go on after a pause
     }
     else {
@@ -773,11 +891,14 @@ static void buttons_poll(void) {
 #define REPEAT_EVERY_MS 60
 #define DIRS            (GAMEPAD_UP | GAMEPAD_DOWN | GAMEPAD_LEFT | GAMEPAD_RIGHT)
 
+static uint32_t          pad_last, pad_t;  // its buttons, its last poll
+static volatile uint32_t frame;            // the frame drawn last (csr.video.frame)
+static volatile uint32_t frame_t0;         // when it began: the gamepad's quiet time
 
 static int pad_action(uint32_t b) {
   static const struct {
-    uint32_t bits;
-    int      a;
+    uint16_t bits;
+    uint8_t  a;
   } map[] = {{GAMEPAD_UP, A_UP},
              {GAMEPAD_DOWN, A_DOWN},
              {GAMEPAD_LEFT, A_LEFT},
@@ -793,7 +914,7 @@ static int pad_action(uint32_t b) {
   return A_NONE;
 }
 
-static void pad_poll(uint32_t frame_t0) {
+static void pad_poll(void) {
   gamepad_t p;
   uint32_t  now = cycles();
   if (now - pad_t < PAD_POLL_MS * 1000u * CLK_MHZ ||
@@ -827,45 +948,73 @@ static void pad_poll(uint32_t frame_t0) {
 //--------------------------------------------------------
 // a frame: the game's clock
 //--------------------------------------------------------
+// a pause screen's frames counted down; 1 when they are over
+static int wait_over(void) {
+  return --game.wait_count == 0;
+}
+
+// play goes on with the next piece
+static void play_on(void) {
+  game.state = S_PLAY;
+  spawn();
+}
+
 static void frame_step(void) {
-  switch (state) {
-    case S_PLAY:
-      if (++fall_count >= fall_frames()) {
-        fall_count = 0;
+  switch (game.state) {
+    case S_PLAY:  // a step toward the wall when its frames are up
+      if (++game.fall_count >= fall_frames()) {
+        game.fall_count = 0;
         fall();
       }
       break;
-    case S_FLASH:
-      if (--wait_count == 0) {
+    case S_FLASH:  // the full columns have flashed: they go
+      if (wait_over()) {
         collapse();
-        state = S_PLAY;
-        spawn();
+        play_on();
       }
       break;
-    case S_OVER:
-      if (--wait_count == 0) {
+    case S_OVER:  // GAME OVER has been shown: the next life
+      if (wait_over()) {
         field_reset();
-        state = S_PLAY;
-        spawn();
+        play_on();
       }
       break;
     default: break;
   }
 }
 
+// a new frame (csr.video.frame): the vertical blank has begun. Draw first,
+// then play
+static void frame_poll(void) {
+  uint32_t f = CSR(csr.video.frame);
+  if (f == frame) {
+    return;
+  }
+  frame    = f;
+  frame_t0 = cycles();
+  render();
+  if (game.status_dirty) {
+    game.status_dirty = 0;
+    draw_status();
+  }
+  frame_step();
+}
+
 //--------------------------------------------------------
 // the start: the screen's layout, the devices, the title
 //--------------------------------------------------------
-static void tetris_init(void) {
-  int hdmi = (CSR(csr.video.info) & CSR__VIDEO__INFO__HDMI_bm) != 0;
+static void hello_log(void) {
+  uart_puts("\ntetris: TetriSaraj, ");
+  uart_putdec(screen.cols);
+  uart_putc('x');
+  uart_putdec(video_rows());
+  uart_puts(screen.hdmi ? " cells, HDMI, blocks of 4x2 cells\n"
+                        : " cells, LCD, blocks of 2x1 cells\n");
+  uart_puts("tetris: press START, Enter or S1\n");
+}
 
-  cols = video_cols();
-  if (hdmi) {  // 160 x 45 cells: blocks of 4 x 2, rows 1..22 of the field
-    bw = 4, bh = 2, col0 = 0, row0 = 1, ytop = TOP, ybot = BOTTOM, help_row = 0;
-  }
-  else {  // 100 x 30 cells: blocks of 2 x 1, all 24 rows, the controls below
-    bw = 2, bh = 1, col0 = 10, row0 = 2, ytop = 0, ybot = FH - 1, help_row = 27;
-  }
+static void tetris_init(void) {
+  screen_layout();
   synth_rate = audio_rate();
   audio_enable(1);
   gamepad_analog();
@@ -873,26 +1022,11 @@ static void tetris_init(void) {
   video_clear(BLACK);
   well_fill(shown, B_UNKNOWN);
   draw_help();
-  state = S_TITLE;
+  game.state        = S_TITLE;
+  game.status_dirty = 1;
   draw_title();
-
-  uart_puts("\ntetris: TetriSaraj, ");
-  uart_putdec(cols);
-  uart_putc('x');
-  uart_putdec(video_rows());
-  uart_puts(hdmi ? " cells, HDMI, blocks of 4x2 cells\n" : " cells, LCD, blocks of 2x1 cells\n");
-  uart_puts("tetris: press START, Enter or S1\n");
-}
-
-// a new frame (csr.video.frame): the vertical blank has begun. Draw first,
-// then play
-static void frame_new(void) {
-  render();
-  if (status_dirty) {
-    status_dirty = 0;
-    draw_status();
-  }
-  frame_step();
+  hello_log();
+  frame = CSR(csr.video.frame);
 }
 
 #endif  // TETRIS_GAME_H

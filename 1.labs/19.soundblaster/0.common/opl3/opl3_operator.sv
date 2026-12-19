@@ -46,6 +46,7 @@ module opl3_operator
 (
     input  logic               clk,     //i
     input  logic               srst_n,  //i
+    input  logic               ce,      //i clock enable
     input  logic               op_en,   //i an operator's first clock: p0
     input  op_id_t             op,      //i which one, at p0
     input  op_regs_t           regs,    //i its registers, at p0
@@ -122,7 +123,7 @@ module opl3_operator
       st    <= '0;
       en_p3 <= 1'b0;
     end
-    else begin
+    else if (ce == 1'b1) begin
       st[1] <= '{en: op_en, op: op};
       st[2] <= st[1];
       en_p3 <= st[2].en;
@@ -165,6 +166,7 @@ module opl3_operator
   opl3_phase u_phase (
       .clk         (clk),
       .srst_n      (srst_n),
+      .ce          (ce),
       .op_en       (op_en),
       .op          (op),
       .pitch       (regs.pitch),
@@ -176,6 +178,7 @@ module opl3_operator
   opl3_env u_env (
       .clk         (clk),
       .srst_n      (srst_n),
+      .ce          (ce),
       .op_en       (op_en),
       .op          (op),
       .regs        (regs.env),
@@ -213,19 +216,21 @@ module opl3_operator
       odd  <= 1'b0;
       seen <= '0;
     end
-    else if ((op_en == 1'b1) && (op == OP_LAST)) begin  // after its write
+    else if ((ce == 1'b1) && (op_en == 1'b1) && (op == OP_LAST)) begin  // after its write
       odd       <= ~odd;
       seen[odd] <= 1'b1;
     end
   end : _parity
 
   always_ff @(posedge clk) begin : _fb_write
-    if ((op_en == 1'b1) && (is_first(op.num) == 1'b0)) begin
-      if (odd == 1'b1) begin
-        fb_ram1[fb_addr] <= out_p6;
-      end
-      else begin
-        fb_ram0[fb_addr] <= out_p6;
+    if (ce == 1'b1) begin
+      if ((op_en == 1'b1) && (is_first(op.num) == 1'b0)) begin
+        if (odd == 1'b1) begin
+          fb_ram1[fb_addr] <= out_p6;
+        end
+        else begin
+          fb_ram0[fb_addr] <= out_p6;
+        end
       end
     end
   end : _fb_write
@@ -254,7 +259,7 @@ module opl3_operator
       ws_p1     <= WS_SINE;
       prev_p1   <= '0;
     end
-    else begin
+    else if (ce == 1'b1) begin
       fb_sum_p1 <= SUM_W'(fb_a) + SUM_W'(fb_b);
       fb_p1     <= regs.ch.fb;
       src_p1    <= mod_src(op.num, regs.ch.cnt, regs.ch.cnt2, pair4, drums);
@@ -285,7 +290,7 @@ module opl3_operator
       ws_p2  <= WS_SINE;
       mod_p2 <= '0;
     end
-    else begin
+    else if (ce == 1'b1) begin
       ws_p2  <= ws_p1;
       mod_p2 <= mod;
     end
@@ -294,6 +299,7 @@ module opl3_operator
   opl3_rhythm u_rhythm (
       .clk      (clk),
       .srst_n   (srst_n),
+      .ce       (ce),
       .en_p2    (st[2].en),
       .op_p2    (st[2].op),
       .ryt      (bd.ryt),
@@ -312,7 +318,7 @@ module opl3_operator
       phase_p3 <= '0;
       ws_p3    <= WS_SINE;
     end
-    else begin
+    else if (ce == 1'b1) begin
       phase_p3 <= drum_p2 + mod_p2;  // a whole turn wraps: 10 bits
       ws_p3    <= ws_p2;
     end
@@ -321,6 +327,7 @@ module opl3_operator
   opl3_wave u_wave (
       .clk      (clk),
       .srst_n   (srst_n),
+      .ce       (ce),
       .op_en_p3 (en_p3),
       .phase_p3 (phase_p3),
       .ws_p3    (ws_p3),

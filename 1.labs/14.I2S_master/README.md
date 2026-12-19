@@ -135,7 +135,7 @@ Both channels carry the same sample; the amplifier plays the left one.
 |---|---|
 | **Impedance** | 4 to 8 Ω; never below 4 Ω |
 | **Power rating** | at least what the amp gives at your loudest level (below) |
-| **Connector** | J4: two pads, P and N; solder the wires or a 2-pin header |
+| **Connector** | J4: two bare pads, P and N (no connector fitted); solder the wires or a 2-pin header |
 | **Not** | a wire to GND; headphones (up to 3.6 V on the pads: far too loud) |
 
 | S2 step | Swing | Into 8 Ω | Into 4 Ω |

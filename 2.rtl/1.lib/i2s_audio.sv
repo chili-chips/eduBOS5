@@ -23,8 +23,10 @@
 //   status.underrun is set (until a read of status). Disabled: silence,
 //   the FIFO keeps its samples.
 //   The synthesizer (synth_audio, csr.synth): tick asks it for a sample at
-//   each frame's start; the one it made for this frame, synth, is added to
-//   both channels, clipped to +-32767.
+//   each frame's start; the one it made for this frame is added, synth_l to
+//   the left channel and synth_r to the right (eduSOC: the same sample to
+//   both; lab 19, part 8: the Sound Blaster's stereo mix), clipped to
+//   +-32767.
 //==========================================================================
 
 module i2s_audio
@@ -45,7 +47,8 @@ module i2s_audio
     output logic                 pa_en,
 
     output logic                 tick,      // a frame starts: the synth's next sample
-    input  logic signed   [15:0] synth      // the synth's sample for this frame
+    input  logic signed   [15:0] synth_l,   // the synth's sample for this frame: left
+    input  logic signed   [15:0] synth_r    // and right
 );
 
   localparam int RATE_HZ = CLK_MHZ * 1_000_000 / (2 * BCLK_HALF * 32);
@@ -112,7 +115,7 @@ module i2s_audio
   endfunction
 
   assign word = {
-    add_clip(have ? rd_data[31:16] : '0, synth), add_clip(have ? rd_data[15:0] : '0, synth)
+    add_clip(have ? rd_data[31:16] : '0, synth_l), add_clip(have ? rd_data[15:0] : '0, synth_r)
   };
 
   always_ff @(negedge arst_n or posedge clk) begin : _i2s

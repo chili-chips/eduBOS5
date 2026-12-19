@@ -5,7 +5,8 @@
 #
 # Lab 19: hear a part against the golden model. Python 3, stdlib only.
 #
-#   usage: make_listen.py <csv> <part> <out_dir> [--lag L R] [--gain G] [--commit C]
+#   usage: make_listen.py <csv> <part> <out_dir> [--lag L R] [--gain G] [--rate HZ]
+#                         [--commit C]
 #
 # <csv>: a chip bench's trace, TRACE=1 (2.sim/output/lab19_<n>.csv: every
 # sample of the RTL and of Nuked-OPL3). It writes three stereo WAVs at the
@@ -16,6 +17,7 @@
 #                        silent where the two are bit-exact
 # --lag L R: Nuked's sample k + L is the RTL's left k, k + R its right,
 # as the bench compares them (default 1 0; parts 1 and 2: 0 -1).
+# --rate HZ: the chip's rate in the WAVs (default 49 716; part 8: 49 632).
 
 import argparse
 import csv
@@ -30,11 +32,11 @@ def clip(v):
     return max(-32768, min(32767, v))
 
 
-def write_wav(path, left, right):
+def write_wav(path, left, right, rate=RATE):
     with wave.open(path, "wb") as w:
         w.setnchannels(2)
         w.setsampwidth(2)
-        w.setframerate(RATE)
+        w.setframerate(rate)
         w.writeframes(b"".join(struct.pack("<hh", a, b) for a, b in zip(left, right)))
 
 
@@ -45,6 +47,7 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--lag", type=int, nargs=2, default=[1, 0])
     ap.add_argument("--gain", type=int, default=256)
+    ap.add_argument("--rate", type=int, default=RATE)
     ap.add_argument("--commit", default="?")
     a = ap.parse_args()
 
@@ -55,11 +58,12 @@ def main():
             rtl[1].append(int(row["rtl_r"]))
             ref[0].append(int(row["a"]))
             ref[1].append(int(row["b"]))
-    n = len(rtl[0])
-
-    # Nuked moved by the lag, as the bench lines it up
-    nuk = tuple([ref[ch][k + a.lag[ch]] if 0 <= k + a.lag[ch] < n else 0 for k in range(n)]
-                for ch in (0, 1))
+    # Nuked moved by the lag, as the bench lines it up; the samples the lag
+    # moves past either end have no partner and are left out
+    ks = [k for k in range(len(rtl[0])) if all(0 <= k + lag < len(rtl[0]) for lag in a.lag)]
+    nuk = tuple([ref[ch][k + a.lag[ch]] for k in ks] for ch in (0, 1))
+    rtl = tuple([rtl[ch][k] for k in ks] for ch in (0, 1))
+    n = len(ks)
     diff = tuple([clip((x - y) * a.gain) for x, y in zip(rtl[ch], nuk[ch])] for ch in (0, 1))
     differ = sum(rtl[0][k] != nuk[0][k] or rtl[1][k] != nuk[1][k] for k in range(n))
 
@@ -71,12 +75,12 @@ def main():
     }
     for kind, data in (("rtl", rtl), ("nuked", nuk), ("diff", diff)):
         name = f"lab19_{a.part}-{kind}.wav"
-        write_wav(os.path.join(a.out, name), *data)
+        write_wav(os.path.join(a.out, name), *data, a.rate)
         with open(os.path.join(a.out, name + ".txt"), "w") as t:
             t.write(f"{name}: lab 19, part {a.part}; eduBOS5 commit {a.commit}\n"
                     f"{what[kind]}\n"
                     f"bench: tb_lab_19_{a.part} (Verilator, TRACE=1), the whole test tune\n"
-                    f"{n} samples, stereo, 16 bits, {RATE} Hz; {differ} samples differ\n")
+                    f"{n} samples, stereo, 16 bits, {a.rate} Hz; {differ} samples differ\n")
     print(f"make_listen.py: part {a.part}: {n} samples, {differ} differ -> {a.out}")
 
 

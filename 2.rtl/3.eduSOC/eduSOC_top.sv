@@ -361,7 +361,8 @@ module eduSOC_top
       .din      (i2s_din),
       .pa_en    (pa_en),
       .tick     (synth_tick),
-      .synth    (synth_sample)
+      .synth_l  (synth_sample),
+      .synth_r  (synth_sample)
   );
 
   // the synthesizer (labs 15, 16): its sample into each I2S frame

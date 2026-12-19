@@ -7,8 +7,8 @@ Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\opl3_fpga\t
 Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_regs_pkg.sv'
 Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_phase.sv'
 Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_wave.sv'
-Analyzing included file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3-tables.INIT.vh'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_wave.sv":155)
-Back to file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_wave.sv'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_wave.sv":155)
+Analyzing included file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3-tables.INIT.vh'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_wave.sv":158)
+Back to file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_wave.sv'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_wave.sv":158)
 Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_env.sv'
 Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_rhythm.sv'
 Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_operator.sv'
@@ -18,7 +18,7 @@ Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\op
 Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_host_if.sv'
 Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_regs.sv'
 Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_timers.sv'
-Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_7---Mix\1.gowin\src\opl3.sv'
+Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3.sv'
 Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\14.I2S_master\1.gowin\src\lab_14_pkg.sv'
 Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\14.I2S_master\1.gowin\src\i2s_master.sv'
 Analyzing Verilog file 'Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\vgm_player.sv'
@@ -29,32 +29,32 @@ Compiling module 'lab_19_7'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_7-
 Compiling module 'opl3_pll'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3_pll.sv":23)
 Compiling module 'vgm_player'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\vgm_player.sv":28)
 Extracting RAM for identifier 'rom'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\vgm_player.sv":52)
-Compiling module 'opl3'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_7---Mix\1.gowin\src\opl3.sv":23)
+Compiling module 'opl3'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3.sv":28)
 Compiling module 'opl3_strobes(SLOT_CLKS=2)'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_strobes.sv":22)
 Compiling module 'opl3_host_if'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_host_if.sv":23)
 Compiling module 'opl3_regs'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_regs.sv":24)
 Compiling module 'opl3_timers'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_timers.sv":26)
 Compiling module 'opl3_op_regs'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_op_regs.sv":41)
-Extracting RAM for identifier 'r20_ram'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_op_regs.sv":118)
-Extracting RAM for identifier 'r40_ram'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_op_regs.sv":120)
-Extracting RAM for identifier 'r60_ram'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_op_regs.sv":122)
-Extracting RAM for identifier 'r80_ram'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_op_regs.sv":124)
-Extracting RAM for identifier 'ws_ram'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_op_regs.sv":126)
-Extracting RAM for identifier 'a0_ram'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_op_regs.sv":128)
-Extracting RAM for identifier 'b0_ram'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_op_regs.sv":130)
-Extracting RAM for identifier 'fb_ram'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_op_regs.sv":132)
+Extracting RAM for identifier 'r20_ram'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_op_regs.sv":119)
+Extracting RAM for identifier 'r40_ram'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_op_regs.sv":121)
+Extracting RAM for identifier 'r60_ram'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_op_regs.sv":123)
+Extracting RAM for identifier 'r80_ram'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_op_regs.sv":125)
+Extracting RAM for identifier 'ws_ram'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_op_regs.sv":127)
+Extracting RAM for identifier 'a0_ram'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_op_regs.sv":129)
+Extracting RAM for identifier 'b0_ram'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_op_regs.sv":131)
+Extracting RAM for identifier 'fb_ram'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_op_regs.sv":133)
 Compiling module 'opl3_operator'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_operator.sv":44)
-Extracting RAM for identifier 'fb_ram0'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_operator.sv":200)
-Extracting RAM for identifier 'fb_ram1'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_operator.sv":202)
+Extracting RAM for identifier 'fb_ram0'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_operator.sv":203)
+Extracting RAM for identifier 'fb_ram1'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_operator.sv":205)
 Compiling module 'opl3_phase'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_phase.sv":32)
-Extracting RAM for identifier 'acc_ram'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_phase.sv":146)
+Extracting RAM for identifier 'acc_ram'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_phase.sv":149)
 Compiling module 'opl3_env'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_env.sv":38)
-Extracting RAM for identifier 'eg_ram'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_env.sv":185)
+Extracting RAM for identifier 'eg_ram'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_env.sv":186)
 Compiling module 'opl3_rhythm'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_rhythm.sv":32)
 Compiling module 'opl3_wave'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_wave.sv":41)
-Extracting RAM for identifier 'rom'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_wave.sv":151)
+Extracting RAM for identifier 'rom'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_wave.sv":154)
 Compiling module 'opl3_mix'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_mix.sv":35)
-Extracting RAM for identifier 'last_ram'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_mix.sv":136)
+Extracting RAM for identifier 'last_ram'("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3_mix.sv":142)
 Compiling module 'i2s_master(BCLK_HALF=11,AW=3)'("Z:\0.Git-Repo\eduBOS5\1.labs\14.I2S_master\1.gowin\src\i2s_master.sv":34)
 Extracting RAM for identifier 'mem'("Z:\0.Git-Repo\eduBOS5\1.labs\14.I2S_master\1.gowin\src\i2s_master.sv":66)
 NOTE  (EX0101) : Current top module is "lab_19_7"
@@ -74,7 +74,7 @@ Running technical mapping ...
 [75%] Tech-Mapping Phase 2 completed
 [80%] Tech-Mapping Phase 3 completed
 [90%] Tech-Mapping Phase 4 completed
-WARN  (NL0002) : The module "opl3_timers" instantiated to "u_timers" is swept in optimizing("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_7---Mix\1.gowin\src\opl3.sv":102)
+WARN  (NL0002) : The module "opl3_timers" instantiated to "u_timers" is swept in optimizing("Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\0.common\opl3\opl3.sv":112)
 [95%] Generate netlist file "Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_7---Mix\1.gowin\impl\gwsynthesis\lab_19_7.vg" completed
 [100%] Generate report file "Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_7---Mix\1.gowin\impl\gwsynthesis\lab_19_7_syn.rpt.html" completed
 GowinSynthesis finish
@@ -107,7 +107,7 @@ Generate file "Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_7---Mix\1.gowin\
 Generate file "Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_7---Mix\1.gowin\impl\pnr\lab_19_7.rpt.txt" completed
 Generate file "Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_7---Mix\1.gowin\impl\pnr\lab_19_7.tr.html" completed
 Generate file "Z:\0.Git-Repo\eduBOS5\1.labs\19.soundblaster\LAB_7---Mix\1.gowin\impl\pnr\lab_19_7.tr" completed
-Fri Dec 18 10:52:29 2026
+Fri Dec 18 12:09:44 2026
 
-Timing: clk_35, clock 35.000(MHz), Fmax 48.433(MHz)
+Timing: clk_35, clock 35.000(MHz), Fmax 58.562(MHz)
 run-gowin.tcl: lab_19_7 built, timing met

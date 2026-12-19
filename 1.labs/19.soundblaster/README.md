@@ -19,7 +19,7 @@ It brings the sound labs before it together:
 - **sampled sound:** recordings streamed from the [SDRAM](../12.SDRAM) or the [microSD card](../13.solid-storage) through a FIFO. This was the Sound Blaster's "DSP" channel;
 - **mixer:** the FM's two stereo halves summed (the MAX98357A is mono), plus the samples, clipped as in [16.soundmath-minus](../16.soundmath-minus); out over I2S.
 
-**Software:** a player for VGM files from the microSD card. A VGM file is register writes with their timing. Sampled effects. Sound for [08.TetriSaraj-Bare](../08.TetriSaraj-Bare).
+**Software:** a MIDI player from the microSD card, on a free patch bank; a player for VGM files, register writes with their timing. Sampled effects. Later: sound for [08.TetriSaraj-Bare](../08.TetriSaraj-Bare).
 
 ## The steps
 
@@ -38,12 +38,13 @@ Eight steps, each a page. Step 1 ports opl3_fpga as it is and measures it agains
 <tr><td><sub><a href="LAB_5---Envelope/README.md">5</a></sub></td><td><sub>the envelope, KSL, KSR, tremolo</sub></td><td><sub>ADSR in decibels; rates that grow with the note</sub></td><td><sub>4 (+ 10 as is)</sub></td></tr>
 <tr><td><sub><a href="LAB_6---Operator/README.md">6</a></sub></td><td><sub>the operator, FM, feedback, 4-op, rhythm</sub></td><td><sub>the operator's pipeline; the connections; five drums from three channels</sub></td><td><sub>2 (+ 8 as is)</sub></td></tr>
 <tr><td><sub><a href="LAB_7---Mix/README.md">7</a></sub></td><td><sub>the channels, the mix, 49.716 kHz</sub></td><td><sub>registers by slot; four outputs, each clamped; the chip reads each side at its own slot</sub></td><td><sub>none (+ 1 as is)</sub></td></tr>
-<tr><td><sub>8 (planned)</sub></td><td><sub>eduSOC</sub></td><td><sub>the CPU writes the registers; a VGM player from the microSD card; the sampled channel</sub></td><td><sub>0</sub></td></tr>
+<tr><td><sub><a href="LAB_8---eduSOC/README.md">8</a></sub></td><td><sub>eduSOC: a Sound Blaster Pro 2</sub></td><td><sub>the PC's ports on a RISC-V; the DSP, its DMA and rate; a mixer: scaling, clipping; a MIDI player from the microSD card, a VGM player</sub></td><td><sub>none (+ 1 as is)</sub></td></tr>
+<tr><td><sub><a href="#bonus-the-exact-clock">bonus</a> (planned)</sub></td><td><sub>the exact clock</sub></td><td><sub>the board's MS5351M at the chip's own clock: exactly 49 716 Hz; a fractional PLL; a clock-domain crossing</sub></td><td><sub>0</sub></td></tr>
 </table>
 
 ## Listen: part by part
 
-Each part's bench writes the RTL's sound and Nuked-OPL3's for the same test tune (`TRACE=1`). Three videos a part, stereo, 49 716 Hz: the RTL, Nuked, and the difference × 256. The difference is silent where the two are bit-exact. Each part's page plays them, in its Listen section.
+Each part's bench writes the RTL's sound and Nuked-OPL3's for the same test tune (`TRACE=1`); part 8's for the firmware's songs. Three videos a part, stereo, 49 716 Hz: the RTL, Nuked, and the difference × 256. The difference is silent where the two are bit-exact. Each part's page plays them, in its Listen section.
 
 <table>
 <tr><th><sub>Part</sub></th><th><sub>What changed</sub></th><th><sub>Differ from Nuked</sub></th><th><sub>Audible?</sub></th><th><sub>Listen</sub></th></tr>
@@ -54,6 +55,7 @@ Each part's bench writes the RTL's sound and Nuked-OPL3's for the same test tune
 <tr><td><sub>4 → 5</sub></td><td><sub>the envelope</sub></td><td><sub>53 470</sub></td><td><sub>❌ a step a sample apart: the diff hears it, you don't</sub></td><td><sub><a href="LAB_5---Envelope/README.md#listen">RTL, Nuked, diff</a></sub></td></tr>
 <tr><td><sub>5 → 6</sub></td><td><sub>the operator, rhythm</sub></td><td><sub>48 513</sub></td><td><sub>✅ the drums: the left side exact; the right waits for the mix</sub></td><td><sub><a href="LAB_6---Operator/README.md#listen">RTL, Nuked, diff</a></sub></td></tr>
 <tr><td><sub>6 → 7</sub></td><td><sub>the channels, the mix</sub></td><td><sub>0</sub></td><td><sub>✅ the right side of the drums, the outputs section: bit-exact</sub></td><td><sub><a href="LAB_7---Mix/README.md#listen">RTL, Nuked, diff</a></sub></td></tr>
+<tr><td><sub>7 → 8</sub></td><td><sub>on eduSOC: a MIDI song, a VGM file, an effect</sub></td><td><sub>0</sub></td><td><sub>✅ the firmware drives the chip: still bit-exact</sub></td><td><sub><a href="LAB_8---eduSOC/README.md#listen">RTL, Nuked, diff, I2S</a></sub></td></tr>
 </table>
 
 On the board: `openFPGALoader -b tangnano20k LAB_<n>---*/1.gowin/impl/pnr/lab_19_<n>.fs`, one part after another.
@@ -71,6 +73,60 @@ Most fixes here change a sample by one step, or a sample's timing by one. The ea
 7. **Find the clicks.** The largest sample-to-sample step at each key-on: `max(abs(numpy.diff(x)))` around it. A note that starts wrong shows here first.
 8. **Time the envelope.** Attack and decay in samples: the first sample under level 0x100 and back over it, for the RTL and for Nuked. `tb_opl3_env` compares every level every sample, so a step a sample late fails it at once.
 9. **On the board.** A logic analyzer on the I2S pins 54, 55, 56: fCAPZ (lab 5) or an external one. Decode I2S, save the samples, and compare them with the simulation's WAV.
+
+## The VGM file
+
+**Not MIDI.** MIDI sends musical events: note on, note off, which instrument, how loud. Each synthesizer turns them into its own sound, so one MIDI file sounds different on every card. VGM ("Video Game Music") is a log of the writes to one sound chip's registers, with the waits between them. Played back into the same chip, it gives the original sound, sample for sample.
+
+The file (spec: [VGM 1.71](https://vgmrips.net/wiki/VGM_Specification)):
+- **header**, 256 bytes: the magic `Vgm `, the version, the total length in samples, the loop point, the clock of each chip used (YMF262 at offset 0x5C: 14 318 180 Hz), and where the data starts;
+- **data:** one command byte, then its operands:
+
+| Command | Meaning |
+|---|---|
+| `5E aa dd` | YMF262, port 0 (registers 0x000-0x0FF): write `dd` to `aa` |
+| `5F aa dd` | YMF262, port 1 (registers 0x100-0x1FF) |
+| `5A aa dd` | YM3812 (OPL2) |
+| `61 nn nn` | wait `nnnn` samples (16 bits, little-endian) |
+| `62`, `63` | wait 735 or 882 samples: one frame at 60 or 50 Hz |
+| `7n` | wait n + 1 samples |
+| `66` | end of data (loop if a loop point is set) |
+
+- **GD3 tag**, at the end: title, game, system and author, in UTF-16.
+
+All waits count samples at 44.1 kHz, whatever the chip's own rate: the player keeps the time, the chip keeps its 49.716 kHz. `.vgz` is the same file gzipped; we store `.vgm` unpacked on the card.
+
+**The DSP channel is not in VGM.** VGM has no command for the Sound Blaster's DSP. It carries PCM only for chips with a DAC register (the YM2612 in the Sega Mega Drive: data blocks `67` and `8n`, DAC streams `90`-`95`). Rips of DOS games log the OPL writes only, so a game's speech and effects are not in them. Here the sampled channel plays its own recordings: raw PCM files on the microSD card, started by the firmware, for example on a TetriSaraj event.
+
+## Done before?
+
+The whole card, FM and DSP, has been done in an FPGA before, inside a full PC: [ao486](https://github.com/alfikpl/ao486), a 486 PC for the DE2-115, lists "Sound Blaster 2.0 with DSP and OPL2". Its [MiSTer port](https://github.com/RobertPeip/ao486_MiSTer) offers Sound Blaster Pro and 16 with OPL3, [adapted](https://misterfpga.org/viewtopic.php?p=85835) from gtaylormb's opl3_fpga, the design our part 1 ports. The other open cores are the FM half only: [opl3_fpga](https://github.com/gtaylormb/opl3_fpga), [opl3-tang20k](https://github.com/carlosbravoa/opl3-tang20k), [JTOPL](https://github.com/jotego/jtopl) (OPL, OPL2), [OPL3_20](https://opencores.org/projects/opl3_20). Card projects such as [es688_isa8](https://github.com/hkzlab/es688_isa8) use real chips, not FPGA logic.
+
+What this lab adds:
+- the card on its own, on a small board, with our own RISC-V SoC instead of a PC around it;
+- bit-exact against Nuked-OPL3 at every step: part 7 differs in 0 samples, in every section;
+- 13 upstream bugs found (opl3_fpga #56 to #67), each with a test that catches it;
+- built in 8 steps, each explained, measured and drawn; open tools end to end (Apicula next to Gowin).
+
+**References:** [VGM specification](https://vgmrips.net/wiki/VGM_Specification), [vgmrips.net](https://vgmrips.net) (VGM files); [Nuked-OPL3](https://github.com/nukeykt/Nuked-OPL3); [ao486](https://github.com/alfikpl/ao486), [ao486_MiSTer](https://github.com/RobertPeip/ao486_MiSTer), [MiSTer forum: OPL3 in ao486](https://misterfpga.org/viewtopic.php?p=85835); [opl3_fpga](https://github.com/gtaylormb/opl3_fpga); [opl3-tang20k](https://github.com/carlosbravoa/opl3-tang20k); [JTOPL](https://github.com/jotego/jtopl); [OPL3_20](https://opencores.org/projects/opl3_20); [es688_isa8](https://github.com/hkzlab/es688_isa8); [Sound Blaster on Wikipedia](https://en.wikipedia.org/wiki/Sound_Blaster).
+
+## Bonus: the exact clock
+
+**Status: planned.**
+
+The YMF262 ran from a 14.31818 MHz crystal: 288 clocks a sample, 49 716 Hz. Part 8 counts eduSOC's 108 MHz down instead: 2176 clocks, 49 632 Hz. That is 0.17 % slow, every note 3 cents flat. The board can do better. Next to the FPGA sits an MS5351M, a clock generator with fractional dividers ([schematic](https://dl.sipeed.com/fileList/TANG/Nano_20K/2_Schematic/v3923/Tang_Nano_20K_3923_Schematics.pdf)). Set it to the chip's own clock, and the OPL3 runs at exactly 49 716 Hz.
+
+<table>
+<tr><th><sub></sub></th><th><sub>Plan</sub></th></tr>
+<tr><td><sub>🔌 <b>The pin</b></sub></td><td><sub>MS5351M CLK0 → FPGA pin 10, a global clock pin (GCLKT_6). CLK1 goes to pin 11; CLK2 to pin 13, shared with the BL616's SPI clock (eduSOC's <code>hspi_sclk</code>), so not that one</sub></td></tr>
+<tr><td><sub>⚙️ <b>The setting</b></sub></td><td><sub>the BL616 sets it over I2C. Its USB serial terminal (115 200 baud; Ctrl+X, Ctrl+C, Enter): <code>pll_clk</code> shows the outputs, <code>pll_clk O0=&lt;f&gt;M -s</code> sets CLK0 and saves it (<a href="https://wiki.sipeed.com/hardware/en/tang/tang-nano-20k/example/unbox.html#pll_clk">Sipeed</a>; the wiki shows whole MHz only: check that a fraction is taken). Its data sheet shows no memory of its own, so the BL616 sets it at each power-up (to check on the board)</sub></td></tr>
+<tr><td><sub>🎯 <b>The clock</b></sub></td><td><sub>28.63636 MHz, twice the chip's. Exact from the 25 MHz crystal: VCO 25 × (35 + 28/55) = 887.727 MHz, ÷ 31. Range 2.5 kHz to 200 MHz, period jitter 60 ps typical, 180 ps max (<a href="https://www.qrp-labs.com/images/synth/ms5351m.pdf">data sheet</a>; dividers a + b/c as the Si5351, <a href="https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/application-notes/AN619.pdf">AN619</a>)</sub></td></tr>
+<tr><td><sub>🎵 <b>The audio domain</b></sub></td><td><sub>the OPL3 steps every 2nd clock: 288 steps a sample, as the chip (its 36 slots take 72). I2S: BCLK_HALF 9, 32 BCLK = 576 clocks = one sample; BCLK 1.591 MHz. Why not 14.31818 MHz itself: 288 / 32 = 9 clocks a BCLK, no even halves</sub></td></tr>
+<tr><td><sub>🔀 <b>The crossing</b></sub></td><td><sub>register writes from 108 MHz through a small async FIFO (gray pointers, LUT RAM); the DSP channel's samples through a second one; status and IRQ back through 2-flop synchronizers; a reset synchronizer per domain; a "clock present" bit, for a board with CLK0 off</sub></td></tr>
+<tr><td><sub>📐 <b>The SDC</b></sub></td><td><sub><code>create_clock -name clk_opl -period 34.921 [get_ports {clk_opl}]</code>, and <code>clk_opl</code> in a group of its own in <code>set_clock_groups -asynchronous</code>, as eduSOC's HDMI clocks</sub></td></tr>
+</table>
+
+💡 **What you learn:** a clock generator on the board, outside the FPGA; a fractional PLL, a + b/c; two clock domains and a safe crossing between them.
 
 ## Verification and the golden model
 

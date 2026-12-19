@@ -26,6 +26,9 @@
 //  FAT32 = 1: no MBR, a FAT32 volume at block 0 (1 sector a cluster)
 // Root: a volume label, a long-name entry, HELLO.TXT, DATA.BIN (DATA_SIZE
 // bytes, byte i = i x 7, its clusters out of order), DOCS (a directory).
+// FILES: more files, from a list, one a line: "NAME.EXT <hex file> <bytes>"
+// (the hex file: a byte a line, $readmemh), each in clusters of its own
+// from cluster 16 on, after the others in the root. Up to MAX_FILE bytes.
 //
 // Two counters for the bench, both must stay 0:
 //   bad_cmds  commands with a bad CRC or frame, out of order, or before the
@@ -44,7 +47,9 @@ module sd_card_model #(
     parameter int NCR_SPI   = 1,     // SPI mode: bytes before R1, 1 to 8
     parameter int NAC_SPI   = 4,     // SPI mode: bytes of ff before the data token
     parameter int NCR_BUS   = 2,     // SD bus: clocks before a response, 2 to 64
-    parameter int NAC_BUS   = 8      // SD bus: clocks before a block
+    parameter int NAC_BUS   = 8,     // SD bus: clocks before a block
+    parameter string FILES  = "",    // more files: a list (above)
+    parameter int MAX_FILE  = 262144
 ) (
     input logic       clk,
     inout wire        cmd,
@@ -224,6 +229,9 @@ module sd_card_model #(
       dir_entry(r + 160, "DOCS       ", 8'h10, docs_clus, 0);
     end
 
+    if (FILES != "") begin
+      add_files();
+    end
     put_str(clus_addr(hello_clus), HELLO);
     sum_data = 0;
     for (int i = 0; i < DATA_SIZE; i++) begin
@@ -231,6 +239,46 @@ module sd_card_model #(
       sum_data += (i * 7) % 256;  // the bytes, unsigned
     end
   end
+
+  // FILES: each file's bytes into clusters of its own, a chain in the
+  // FAT, an entry in the root after the others
+  logic [7:0] file_buf[MAX_FILE];
+
+  task automatic add_files();
+    int    fd, size, clus, n, r, dot;
+    string name, hex, n83;
+    fd = $fopen(FILES, "r");
+    if (fd == 0) begin
+      $fatal(1, "sd_card_model: cannot read %s", FILES);
+    end
+    clus = 16;
+    r    = FAT32 ? clus_addr(2) : root_lba * 512;
+    n    = 0;
+    while ($fscanf(fd, "%s %s %d", name, hex, size) == 3) begin
+      if (size > MAX_FILE) begin
+        $fatal(1, "sd_card_model: %s: %0d bytes, more than MAX_FILE", name, size);
+      end
+      $readmemh(hex, file_buf, 0, size - 1);
+      dot = name.len();
+      for (int i = 0; i < name.len(); i++) begin
+        if (name[i] == "." && dot == name.len()) dot = i;
+      end
+      n83 = "           ";  // 8.3: the name and its extension, padded
+      for (int i = 0; i < dot && i < 8; i++) n83[i] = name[i];
+      for (int i = dot + 1; i < name.len() && i < dot + 4; i++) n83[8+i-dot-1] = name[i];
+      dir_entry(r + 192 + 32 * n, n83, 8'h20, clus, size);
+      for (int i = 0; i < size; i++) begin
+        put8(clus_addr(clus + i / (spc * 512)) + i % (spc * 512), file_buf[i]);
+      end
+      for (int i = 0; i < (size + spc * 512 - 1) / (spc * 512); i++) begin
+        set_fat(clus + i, (i == (size - 1) / (spc * 512)) ? (FAT32 ? 'h0fffffff : 'hffff)
+                                                          : clus + i + 1);
+      end
+      clus += (size + spc * 512 - 1) / (spc * 512);
+      n++;
+    end
+    $fclose(fd);
+  endtask
 
   function automatic logic [7:0] rd(int a);
     return disk.exists(a) ? disk[a] : 8'h00;

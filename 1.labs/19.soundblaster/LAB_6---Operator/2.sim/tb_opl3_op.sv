@@ -58,6 +58,7 @@ module tb_opl3_op
   opl3_operator u_op (
       .clk    (clk),
       .srst_n (srst_n),
+      .ce     (1'b1),
       .op_en  (op_en),
       .op     (op),
       .regs   (regs),

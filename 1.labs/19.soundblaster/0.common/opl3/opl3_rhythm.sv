@@ -34,6 +34,7 @@ module opl3_rhythm
 (
     input  logic   clk,       //i
     input  logic   srst_n,    //i
+    input  logic   ce,        //i clock enable
     input  logic   en_p2,     //i an operator's p2
     input  op_id_t op_p2,     //i which one
     input  logic   ryt,       //i BD bit 5: rhythm mode
@@ -52,7 +53,7 @@ module opl3_rhythm
     if (srst_n == 1'b0) begin
       noise <= NOISE_W'(1);
     end
-    else if (en_p2 == 1'b1) begin
+    else if ((ce == 1'b1) && (en_p2 == 1'b1)) begin
       noise <= {noise[14] ^ noise[0], noise[NOISE_W-1:1]};
     end
   end : _noise
@@ -91,7 +92,7 @@ module opl3_rhythm
       hh_kept <= '0;
       tc_kept <= '0;
     end
-    else begin
+    else if (ce == 1'b1) begin
       if (at_hh == 1'b1) begin
         hh_kept <= hh;
       end

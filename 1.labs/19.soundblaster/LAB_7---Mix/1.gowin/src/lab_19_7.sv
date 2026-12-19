@@ -84,6 +84,7 @@ module lab_19_7
   opl3 u_opl3 (
       .clk          (clk),
       .ic_n         (srst_n),
+      .ce           (1'b1),
       .cs_n         (cs_n),
       .wr_n         (wr_n),
       .address      (address),

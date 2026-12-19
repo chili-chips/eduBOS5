@@ -55,6 +55,7 @@ int                      lag[2] = {0, 0};  // left (A, C), right (B, D)
 std::string              base_file, out_file;
 bool                     csv = false;
 bool                     four = false;  // the RTL gave C and D too
+int                      total_bad = 0;  // ref_close: the samples that differ, all sections
 
 int16_t clip(int v) { return v > 32767 ? 32767 : (v < -32768 ? -32768 : v); }
 
@@ -176,6 +177,7 @@ int ref_close(int complete) {
     }
     w.bad += bad;
     w.bad4 += bad4;
+    total_bad += bad;
     if (f) {
       const int16_t* v = all[k].n;
       fprintf(f, "%d,%d,%d,%d,%d,%d,%d,%d", k, all[k].section, all[k].l, all[k].r, v[0], v[1],
@@ -255,6 +257,10 @@ int ref_close(int complete) {
   }
   return differ;
 }
+
+// After ref_close: the samples that differ in all sections (part 8: its
+// runs have no baseline, every sample must match)
+int ref_total_bad() { return total_bad; }
 
 // One operator output, as Nuked makes it: waveform ws, phase (10 bits),
 // envelope (an attenuation). For a bench of the tables alone (lab 19, part 4)

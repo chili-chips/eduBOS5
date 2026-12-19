@@ -269,7 +269,8 @@ mkdir -p "$W/1.labs/16.soundmath-minus/1.gowin" &&
   cp -r "$REPO/1.labs/16.soundmath-minus/1.gowin/src" "$W/1.labs/16.soundmath-minus/1.gowin/" ||
   { echo "run-lint.sh: cannot copy lab 16 (soundmath-minus)" >&2; exit 2; }
 # lab 19, OPL3: upstream opl3_fpga, our blocks and tables (0.common), and
-# parts 2 to 7: their Gowin projects (the file lists), RTL and constraints
+# parts 2 to 7: their Gowin projects (the file lists), RTL and constraints;
+# part 8 (eduSOC): its RTL and constraints
 O=1.labs/19.soundblaster
 mkdir -p "$W/$O/0.common/opl3" &&
   cp -r "$REPO/$O/opl3_fpga" "$W/$O/" &&
@@ -279,6 +280,10 @@ mkdir -p "$W/$O/0.common/opl3" &&
     mkdir -p "$W/$O/$(basename "$d")/1.gowin" &&
       cp -r "$d/1.gowin/src" "$d/1.gowin/constraints" "$d"/1.gowin/*.gprj \
         "$W/$O/$(basename "$d")/1.gowin/" || exit 2
+  done &&
+  for d in "$REPO/$O"/LAB_8---*/; do
+    mkdir -p "$W/$O/$(basename "$d")/1.gowin" &&
+      cp -r "$d/1.gowin/src" "$d/1.gowin/constraints" "$W/$O/$(basename "$d")/1.gowin/" || exit 2
   done || { echo "run-lint.sh: cannot copy lab 19 (OPL3)" >&2; exit 2; }
 # the CPU123 labs: each lab's RTL (labs 1 to 9 and 13 to 15; labs 10 to 12
 # own), and the RTL they share (0.common)

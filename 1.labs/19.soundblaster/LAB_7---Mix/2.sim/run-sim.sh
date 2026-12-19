@@ -61,7 +61,7 @@ UPSTREAM=("$UP/top_level/pkg/opl3_pkg.sv")
 CHIP=("$OPL/opl3_regs_pkg.sv" "$OPL/opl3_phase.sv" "$OPL/opl3_wave.sv" "$OPL/opl3_env.sv"
   "$OPL/opl3_rhythm.sv" "$OPL/opl3_operator.sv" "$OPL/opl3_op_regs.sv" "$OPL/opl3_mix.sv"
   "$OPL/opl3_strobes.sv" "$OPL/opl3_host_if.sv" "$OPL/opl3_regs.sv" "$OPL/opl3_timers.sv"
-  "$LAB/1.gowin/src/opl3.sv")
+  "$OPL/opl3.sv")
 # the board around it
 BOARD=("$I2S/1.gowin/src/lab_14_pkg.sv" "$I2S/1.gowin/src/i2s_master.sv"
   "$COM/opl3_pll.sv" "$COM/vgm_player.sv" "$LAB/1.gowin/src/lab_19_7.sv")

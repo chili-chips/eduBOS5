@@ -34,6 +34,7 @@ module opl3_phase
 (
     input  logic   clk,          //i
     input  logic   srst_n,       //i
+    input  logic   ce,           //i clock enable
     input  logic   op_en,        //i an operator's first clock: p0
     input  op_id_t op,           //i which one, at p0
     input  pitch_t pitch,        //i its registers, at p0
@@ -72,7 +73,7 @@ module opl3_phase
     if (srst_n == 1'b0) begin
       samples <= '0;
     end
-    else if ((op_en == 1'b1) && (op == OP_LAST)) begin
+    else if ((ce == 1'b1) && (op_en == 1'b1) && (op == OP_LAST)) begin
       samples <= samples + 1'b1;
     end
   end : _vib_count
@@ -121,7 +122,7 @@ module opl3_phase
     if (srst_n == 1'b0) begin
       st <= '0;
     end
-    else begin
+    else if (ce == 1'b1) begin
       st[1] <= '{en: op_en, op: op};
       st[2] <= st[1];
     end
@@ -130,10 +131,12 @@ module opl3_phase
   assign base_p1 = BASE_W'(SH_W'(f_p1) << block_p1 >> 1);
 
   always_ff @(posedge clk) begin : _step
-    f_p1     <= f;
-    block_p1 <= pitch.block;
-    mult_p1  <= mult_x2(pitch.mult);
-    step_p2  <= ACC_W'((PROD_W'(base_p1) * mult_p1) >> 1);
+    if (ce == 1'b1) begin
+      f_p1     <= f;
+      block_p1 <= pitch.block;
+      mult_p1  <= mult_x2(pitch.mult);
+      step_p2  <= ACC_W'((PROD_W'(base_p1) * mult_p1) >> 1);
+    end
   end : _step
 
   //--------------------------------------
@@ -160,21 +163,25 @@ module opl3_phase
     if (srst_n == 1'b0) begin
       fresh <= 1'b1;
     end
-    else if ((st[1].en == 1'b1) && (st[1].op == OP_LAST)) begin
+    else if ((ce == 1'b1) && (st[1].en == 1'b1) && (st[1].op == OP_LAST)) begin
       fresh <= 1'b0;
     end
   end : _fresh
 
   always_ff @(posedge clk) begin : _acc_write
-    if (st[2].en == 1'b1) begin
-      acc_ram[st[2].op] <= acc_new;
+    if (ce == 1'b1) begin
+      if (st[2].en == 1'b1) begin
+        acc_ram[st[2].op] <= acc_new;
+      end
     end
   end : _acc_write
 
   assign acc_rd = acc_ram[st[1].op];
 
   always_ff @(posedge clk) begin : _acc_read
-    acc_p2 <= (fresh == 1'b1) ? '0 : acc_rd;
+    if (ce == 1'b1) begin
+      acc_p2 <= (fresh == 1'b1) ? '0 : acc_rd;
+    end
   end : _acc_read
 
 endmodule : opl3_phase

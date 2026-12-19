@@ -63,6 +63,7 @@ module opl3
   ) u_strobes (
       .clk       (clk),
       .srst_n    (ic_n),
+      .ce        (1'b1),
       .sample_en (sample_en),
       .slot_en   (  /*LINT:OK*/),  // the operator slots: from part 3 on
       .slot      (  /*LINT:OK*/)
@@ -80,6 +81,7 @@ module opl3
   opl3_host_if u_host (
       .clk     (clk),
       .srst_n  (ic_n),
+      .ce      (1'b1),
       .cs_n    (cs_n),
       .wr_n    (wr_n),
       .address (address),
@@ -92,6 +94,7 @@ module opl3
   opl3_regs u_regs (
       .clk     (clk),
       .srst_n  (ic_n),
+      .ce      (1'b1),
       .reg_wr  (reg_wr),
       .glb     (glb),
       .irq_rst (irq_rst),
@@ -102,6 +105,7 @@ module opl3
   opl3_timers u_timers (
       .clk       (clk),
       .srst_n    (ic_n),
+      .ce        (1'b1),
       .sample_en (sample_en),
       .regs      (glb.timer),
       .irq_rst   (irq_rst),

@@ -55,6 +55,7 @@ module tb_opl3_chip
   ) dut (
       .clk          (clk),
       .ic_n         (ic_n),
+      .ce           (1'b1),
       .cs_n         (cs_n),
       .wr_n         (wr_n),
       .address      (address),

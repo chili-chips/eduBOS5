@@ -640,6 +640,140 @@ def mix():
     d.save(OUT)
 
 
+def soc():
+    """Part 8: eduSOC with a Sound Blaster Pro 2: the ports, the card's blocks, the paths."""
+    d = Drawing("lab19-soc", 1500, 880)
+    d.banner("lab_19_8: eduSOC with a Sound Blaster Pro 2",
+             "the CPU at the PC's I/O ports; the OPL3 of part 7, a DSP, a mixer, an 8237; "
+             "one I2S frame a sample: 49 632 Hz")
+
+    # the CPU side
+    y = 130
+    d.box(40, y, 200, 110, "<b>eduBOS5</b><br>sb_player.c<br>MIDI, VGM, effects", box_style(YEL, 14))
+    d.box(300, y, 200, 110, "<b>io_split</b><br>page 5: the I/O ports<br>port p at "
+          "0x5000_0000 + 4p", box_style(YEL, 13))
+    d.line([(240, y + 55), (300, y + 55)], wire_style(), "bus")
+    d.box(300, y + 160, 200, 70, "<b>soc_fabric</b><br>DMEM, CSR, video, SDRAM", box_style(BLU, 13))
+    d.line([(400, y + 110), (400, y + 160)], wire_style(), "pages 1..4")
+    d.box(40, y + 290, 200, 80, "<b>microSD</b><br>TEST.MID, TEST.VGM,<br>FX.RAW, GENMIDI.OP2",
+          box_style(DARK, 13, "fontColor=#FFFFFF;"))
+    d.box(300, y + 290, 200, 80, "<b>sdram_arb</b><br>the DMA first", box_style(YEL, 13))
+    d.line([(400, y + 230), (400, y + 290)], wire_style())
+    d.line([(240, y + 330), (270, y + 330), (270, y + 195), (300, y + 195)],
+           wire_style("#666666", 2, True), "files")
+    d.box(300, y + 420, 200, 60, "<b>SDRAM</b>: the files,<br>the patches, the effect",
+          box_style(DARK, 13, "fontColor=#FFFFFF;"))
+    d.line([(400, y + 370), (400, y + 420)], wire_style())
+
+    # the card
+    cx, cw = 560, 900
+    d.box(cx, y - 10, cw, 460, "", box_style(GRY, 14, "dashed=1;verticalAlign=top;"))
+    d.text(cx + 15, y - 5, cw - 30, 30, "<b>sb_card</b>: the ports decoded; a store waits "
+           "while the OPL3 is busy (IOCHRDY)", 15)
+    d.line([(500, y + 55), (cx, y + 55)], wire_style())
+    bx = cx + 20
+    d.box(bx, y + 35, 280, 120, "<b>sb_fm</b>: 220..223, 228, 229, 388..38B<br>the OPL3 of "
+          "part 7, a step every 4th clock;<br>a data write held until<br>the chip is between "
+          "sweeps", box_style(YEL, 13))
+    d.box(bx, y + 175, 280, 120, "<b>sb_dsp</b>: 226, 22A, 22C, 22E<br>DSP 3.02: reset, E1, "
+          "40, 48,<br>14, 1C, 90, 91, D0..DA;<br>a 4-byte FIFO, the DAC", box_style(YEL, 13))
+    d.box(bx, y + 345, 280, 90, "<b>isa_dma</b>: 02, 03, 08..0F, 83<br>the 8237's channel 1:"
+          "<br>address, count, auto-init", box_style(YEL, 13))
+    d.line([(bx + 140, y + 345), (bx + 140, y + 295)], wire_style(), "DACK, byte")
+    d.line([(500, y + 330), (530, y + 330), (530, y + 390), (bx, y + 390)], wire_style(),
+           "reads")
+    mx = bx + 340
+    d.box(mx, y + 35, 260, 260, "<b>sb_mixer</b>: 224, 225<br>the CT1345:<br>master, voice, "
+          "FM<br>3 bits a side, -46..0 dB;<br>0E bit 1: stereo<br><br>(FM g<sub>fm</sub> + PCM "
+          "g<sub>v</sub>) / 256<br>+ PC speaker,<br>× g<sub>m</sub> / 256,<br>clipped to ±32 767",
+          box_style(YEL, 13))
+    d.line([(bx + 280, y + 95), (mx, y + 95)], wire_style(), "A, B")
+    d.line([(bx + 280, y + 235), (mx, y + 235)], wire_style(), "PCM L, R")
+    d.box(mx, y + 345, 260, 90, "<b>port 20</b>: IRQ 5 (the 8259's IRR)<br><b>port 80</b>: "
+          "the POST code,<br>the firmware's marks", box_style(YEL, 13))
+    d.line([(bx + 280, y + 270), (mx - 20, y + 270), (mx - 20, y + 390), (mx, y + 390)],
+           wire_style(), "IRQ")
+    ox = mx + 300
+    d.box(ox, y + 35, 200, 110, "<b>i2s_audio</b><br>BCLK_HALF 34:<br>a frame every 2176 "
+          "clocks", box_style(LAV, 13))
+    d.line([(mx + 260, y + 90), (ox, y + 90)], wire_style(), "L, R")
+    d.box(ox, y + 185, 200, 90, "<b>MAX98357A</b><br>49 632 Hz", box_style(DARK, 13,
+          "fontColor=#FFFFFF;"))
+    d.line([(ox + 100, y + 145), (ox + 100, y + 185)], wire_style())
+    d.box(ox, y + 345, 200, 90, "<b>synth_audio</b><br>eduSOC's beeps:<br>the PC speaker",
+          box_style(BLU, 13))
+    d.line([(ox, y + 390), (mx + 280, y + 390), (mx + 280, y + 200), (mx + 260, y + 200)],
+           wire_style())
+
+    # the bench
+    d.box(40, 620, 1420, 110, "", box_style(GRY, 14, "dashed=1;verticalAlign=top;"))
+    d.text(55, 625, 1390, 30, "<b>tb_lab_19_8</b>: the whole SoC and its firmware, in "
+           "Verilator", 16)
+    d.text(55, 655, 1390, 65, "the OPL3's bus into Nuked-OPL3: every sample, all four "
+           "outputs, exact · the CPU's OPL3 writes against sb_player_ref.py's, in order and on "
+           "time · each DMA byte is FX.RAW's, each DAC byte 256 − TC µs apart · each I2S frame "
+           "the bench's own CT1345 mix, and the pins carry it", 14)
+    d.box(40, 760, 1420, 90, "<b>Why the window.</b> The chip takes a register write between "
+          "two samples in Nuked-OPL3, the golden model. The card holds a data write until the "
+          "sweep is over: a store waits at most 7 µs, the bus held as an ISA card holds "
+          "IOCHRDY. A status bit would not do: the AdLib test wants bits 4..0 of the status "
+          "at 0", box_style(ORA, 13, "align=left;spacingLeft=10;"))
+    d.save(OUT)
+
+
+def dsp():
+    """Part 8: the sampled channel: the 8237, the DSP's FIFO and DAC, the rate, auto-init."""
+    d = Drawing("lab19-dsp", 1500, 760)
+    d.banner("lab_19_8: the sampled channel",
+             "the SDRAM to the DAC: the 8237 brings bytes, the DSP plays one every "
+             "256 − TC µs; an IRQ at each block's end")
+
+    y = 140
+    d.box(40, y, 220, 110, "<b>SDRAM</b><br>FX.RAW: 8-bit,<br>unsigned, 22 050 Hz",
+          box_style(DARK, 13, "fontColor=#FFFFFF;"))
+    d.box(320, y, 260, 110, "<b>isa_dma</b> (8237, ch 1)<br>address, count + 1 bytes;<br>"
+          "auto-init: again", box_style(YEL, 13))
+    d.box(640, y, 220, 110, "<b>FIFO</b><br>4 bytes<br>DRQ while not full", box_style(YEL, 13))
+    d.box(920, y, 240, 110, "<b>the DAC</b><br>a byte every 256 − TC µs;<br>stereo: L, R, L, "
+          "R", box_style(YEL, 13))
+    d.box(1220, y, 240, 110, "<b>the mix</b><br>(byte − 128) × 256<br>when the speaker "
+          "is on (D1)", box_style(GRN, 13))
+    d.line([(260, y + 55), (320, y + 55)], wire_style(), "read")
+    d.line([(580, y + 55), (640, y + 55)], wire_style(), "DACK")
+    d.line([(860, y + 55), (920, y + 55)], wire_style(), "pop")
+    d.line([(1160, y + 55), (1220, y + 55)], wire_style())
+
+    # the rate
+    ry = 300
+    d.text(40, ry, 1420, 30, "<b>The rate</b>: the time constant, command 40", 16)
+    d.box(40, ry + 35, 700, 90, "TC = 256 − 1 000 000 / (channels × rate)<br>22 050 Hz mono: "
+          "TC = 211, a byte every 45 µs (22 222 Hz)<br>stereo, 11 025 Hz a side: TC = 211 too, 45 µs a byte, "
+          "L then R", box_style(YEL, 14, "align=left;spacingLeft=10;"))
+    d.box(760, ry + 35, 700, 90, "the DAC's rate is not the I2S rate: each frame (49 632 Hz) "
+          "takes the DAC's byte as it is then, a sample-and-hold. "
+          "A byte stays for 2.2 frames at 22 kHz", box_style(LAV, 14, "align=left;spacingLeft=10;"))
+
+    # auto-init timeline
+    ty = 470
+    d.text(40, ty, 1420, 30, "<b>Auto-init</b> (1C): the 8237 counts 2 blocks and starts "
+           "over; the DSP raises IRQ 5 after each block (48)", 16)
+    bw = 320
+    for i, (lbl, c) in enumerate((("block 1", GRN), ("block 2", BLU), ("block 1 again", GRN),
+                                  ("block 2: DA, the last", BLU))):
+        d.box(40 + i * (bw + 30), ty + 40, bw, 50, f"<b>{lbl}</b>", box_style(c, 13))
+        x = 40 + i * (bw + 30) + bw + 15
+        d.line([(x, ty + 30), (x, ty + 110)], f"endArrow=none;html=1;strokeWidth=3;"
+               f"strokeColor={PURPLE};")
+        d.text(x - 60, ty + 110, 120, 24, "<b>IRQ 5</b>", 13, "center", PURPLE)
+    d.box(40, ty + 150, 1420, 90, "At each IRQ the firmware reads 22E, the answer. "
+          "A long sound refills the half just played (double buffering); <b>DA</b> makes the "
+          "block playing the last. sb_player.c plays FX.RAW as two blocks: DA at the first "
+          "IRQ, the speaker off (D3) at the second. Single-cycle (14): one block, one IRQ. "
+          "High-speed (90, 91): no commands until its end, or a reset",
+          box_style(ORA, 13, "align=left;spacingLeft=10;"))
+    d.save(OUT)
+
+
 if __name__ == "__main__":
     port()
     host()
@@ -648,5 +782,8 @@ if __name__ == "__main__":
     envelope()
     operator()
     mix()
+    soc()
+    dsp()
     print(f"draw-lab19.py: {OUT}/lab19-port.drawio, lab19-host.drawio, lab19-phase.drawio, "
-          "lab19-tables.drawio, lab19-envelope.drawio, lab19-operator.drawio, lab19-mix.drawio")
+          "lab19-tables.drawio, lab19-envelope.drawio, lab19-operator.drawio, lab19-mix.drawio, "
+          "lab19-soc.drawio, lab19-dsp.drawio")

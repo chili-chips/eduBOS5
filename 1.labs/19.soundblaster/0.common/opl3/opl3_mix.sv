@@ -37,6 +37,7 @@ module opl3_mix
 (
     input  logic                                clk,     //i
     input  logic                                srst_n,  //i
+    input  logic                                ce,      //i clock enable
 
     input  logic                                op_en,   //i an operator's p0
     input  op_id_t                              op,      //i which one
@@ -75,7 +76,7 @@ module opl3_mix
     if (srst_n == 1'b0) begin
       st <= '0;
     end
-    else begin
+    else if (ce == 1'b1) begin
       st <= {st[DELAY-1:1], stage_t'({op_en, op})};
     end
   end : _stages
@@ -151,8 +152,10 @@ module opl3_mix
   assign last      = (primed == 1'b1) ? last_ram[late_addr] : '0;
 
   always_ff @(posedge clk) begin : _last
-    if ((en6 & late_bd) == 1'b1) begin
-      last_ram[late_addr] <= out_p6;
+    if (ce == 1'b1) begin
+      if ((en6 & late_bd) == 1'b1) begin
+        last_ram[late_addr] <= out_p6;
+      end
     end
   end : _last
 
@@ -198,7 +201,7 @@ module opl3_mix
       valid  <= 1'b0;
       primed <= 1'b0;
     end
-    else begin
+    else if (ce == 1'b1) begin
       valid <= done;
       if (en6 == 1'b1) begin
         for (int i = 0; i < OUTS; i++) begin

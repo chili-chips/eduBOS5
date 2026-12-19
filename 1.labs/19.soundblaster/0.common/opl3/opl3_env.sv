@@ -40,6 +40,7 @@ module opl3_env
 (
     input  logic      clk,          //i
     input  logic      srst_n,       //i
+    input  logic      ce,           //i clock enable
     input  logic      op_en,        //i an operator's first clock: p0
     input  op_id_t    op,           //i which one, at p0
     input  env_regs_t regs,         //i its envelope registers, at p0
@@ -120,7 +121,7 @@ module opl3_env
     if (srst_n == 1'b0) begin
       st <= '0;
     end
-    else begin
+    else if (ce == 1'b1) begin
       st[1] <= '{en: op_en, op: op};
       st[2] <= st[1];
     end
@@ -154,7 +155,7 @@ module opl3_env
       trem     <= '0;
       fresh    <= 1'b1;
     end
-    else if (sample_end == 1'b1) begin
+    else if ((ce == 1'b1) && (sample_end == 1'b1)) begin
       if (eg_state == 1'b1) begin
         eg_add   <= lowest_one(eg_timer);
         eg_lo    <= eg_timer[1:0];
@@ -167,7 +168,7 @@ module opl3_env
       end
       fresh <= 1'b0;
     end
-    else if (trem_load == 1'b1) begin  // DAM: 4.8 dB (>> 2) or 1 dB (>> 4)
+    else if ((ce == 1'b1) && (trem_load == 1'b1)) begin  // DAM: 4.8 dB (>> 2) or 1 dB (>> 4)
       trem <= (dam == 1'b1) ? 5'(trem_tri >> 2) : 5'(trem_tri >> 4);
     end
   end : _timers
@@ -239,16 +240,18 @@ module opl3_env
   logic           am_p1;
 
   always_ff @(posedge clk) begin : _p1
-    rate_p1     <= rate;
-    nonzero_p1  <= (reg_rate != '0);
-    cur_p1      <= cur;
-    restart_p1  <= restart;
-    kon_p1      <= kon;
-    sl_p1       <= regs.sl;
-    ksl_base_p1 <= ksl_base;
-    ksl_p1      <= regs.ksl;
-    tl_p1       <= regs.tl;
-    am_p1       <= regs.am;
+    if (ce == 1'b1) begin
+      rate_p1     <= rate;
+      nonzero_p1  <= (reg_rate != '0);
+      cur_p1      <= cur;
+      restart_p1  <= restart;
+      kon_p1      <= kon;
+      sl_p1       <= regs.sl;
+      ksl_base_p1 <= ksl_base;
+      ksl_p1      <= regs.ksl;
+      tl_p1       <= regs.tl;
+      am_p1       <= regs.am;
+    end
   end : _p1
 
   logic [3:0] rate_hi;  // how often: 0 never .. 15 every sample, 8 steps
@@ -316,14 +319,16 @@ module opl3_env
   logic     [7:0] att_b_p2;
 
   always_ff @(posedge clk) begin : _p2
-    shift_p2   <= shift;
-    rate15_p2  <= (rate_hi == 4'hf);
-    cur_p2     <= cur_p1;
-    restart_p2 <= restart_p1;
-    kon_p2     <= kon_p1;
-    sl_hit_p2  <= (cur_p1.level[LEVEL_W-1-:5] == sl);
-    att_a_p2   <= att_a;
-    att_b_p2   <= att_b;
+    if (ce == 1'b1) begin
+      shift_p2   <= shift;
+      rate15_p2  <= (rate_hi == 4'hf);
+      cur_p2     <= cur_p1;
+      restart_p2 <= restart_p1;
+      kon_p2     <= kon_p1;
+      sl_hit_p2  <= (cur_p1.level[LEVEL_W-1-:5] == sl);
+      att_a_p2   <= att_a;
+      att_b_p2   <= att_b;
+    end
   end : _p2
 
   logic                    off;  // nearly silent: 0x1f8 and up
@@ -379,8 +384,10 @@ module opl3_env
   end : _p2_level
 
   always_ff @(posedge clk) begin : _ram_write
-    if (st[2].en == 1'b1) begin
-      eg_ram[st[2].op] <= nxt;
+    if (ce == 1'b1) begin
+      if (st[2].en == 1'b1) begin
+        eg_ram[st[2].op] <= nxt;
+      end
     end
   end : _ram_write
 
@@ -390,7 +397,9 @@ module opl3_env
   // p3: the attenuation
   //--------------------------------------
   always_ff @(posedge clk) begin : _p3
-    env_p3 <= env_t'(att_a_p2) + env_t'(att_b_p2);
+    if (ce == 1'b1) begin
+      env_p3 <= env_t'(att_a_p2) + env_t'(att_b_p2);
+    end
   end : _p3
 
 endmodule : opl3_env

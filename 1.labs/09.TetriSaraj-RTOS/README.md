@@ -145,30 +145,33 @@ The first count did not fit: lab 8's data, the kernel, four tasks and the interr
 
 The clocks: measured with `cycles()` in the bench (Verilator), 960 accesses each, the loop's own time taken off. Both kinds are measured as a call, `get()` and `put()` as the game has them (not inlined: smaller code).
 
-The measure is the high-water mark: each stack is filled with a pattern at the start, and the bench reads how much was used (`uxTaskGetStackHighWaterMark()`, `irq_stack_used()` in [`edusoc_rtos.h`](../../4.sw/freertos/edusoc_rtos.h)). In the whole scripted game (to the first column cleared), in words:
+Each stack is sized from two counts, the larger one rounded up to 8 words:
 
-| Stack | Used | Size: used + 24, rounded up to 8 |
-|---|---|---|
-| game | 88 | 112 |
-| input | 68 | 96 |
-| sound | 44 | 72 |
-| idle | 34 | 48 (`configMINIMAL_STACK_SIZE`) |
-| the interrupts' (main's: `tetris_init()` before the scheduler starts) | 49 | 80 |
+- **Measured:** the high-water mark, plus 24 words. Each stack is filled with a pattern at the start, and the bench reads how much was used (`uxTaskGetStackHighWaterMark()`, `irq_stack_used()` in [`edusoc_rtos.h`](../../4.sw/freertos/edusoc_rtos.h)), in the whole scripted game (to the first column cleared).
+- **Worst case:** the deepest call path (`gcc -fcallgraph-info=su`), plus the 31 words an interrupt pushes on the task's stack. The bench never loses a life, so it never runs the game's deepest path: a game over (`lock()`, `spawn()`, `draw_word()`).
+
+| Stack, in words | Measured | Worst case | Size |
+|---|---|---|---|
+| game | 88 | 84 + 31 = 115 | 120 |
+| input | 60 | 40 + 31 = 71 | 96 |
+| sound | 44 | 12 + 31 = 43 | 72 |
+| idle | 35 | | 48 (`configMINIMAL_STACK_SIZE`) |
+| the interrupts' (main's: `tetris_init()` before the scheduler starts) | 49 | | 80 |
 
 `tetris_rtos`, from the link map (bytes):
 
 | | IMEM | DMEM |
 |---|---|---|
-| the kernel (`tasks.c`, `list.c`, the port, with the trap handler's alignment), the idle task | 4790 | 484 |
-| the game and the drivers it calls; its data: the well (960), the rest (328) | 11014 | 1288 |
-| three tasks: TCBs (3 × 68) and stacks (280 words) | | 1324 |
-| start-up and `.data`'s first values | 124 | 4 |
+| the kernel (`tasks.c`, `list.c`, the port, with the trap handler's alignment), the idle task | 4774 | 484 |
+| the game and the drivers it calls; its data: the well (960), the rest (348) | 10418 | 1308 |
+| three tasks: TCBs (3 × 68) and stacks (288 words) | | 1356 |
+| start-up and `.data`'s first values | 120 | 4 |
 | the interrupts' stack | | 320 |
-| **total** | **15928 of 16384** | **3420 of 4096** |
+| **total** | **15312 of 16384** | **3472 of 4096** |
 
-<img src="0.doc/lab9-memory.png" alt="DMEM 4 KB: kernel 484, the well 960, game data 332, three tasks 1324, interrupts' stack 320, spare 676. IMEM 16 KB: kernel 4790, the game 11138, spare 456" width="100%">
+<img src="0.doc/lab9-memory.png" alt="DMEM 4 KB: kernel 484, the well 960, game data 352, three tasks 1356, interrupts' stack 320, spare 624. IMEM 16 KB: kernel 4774, the game 10538, spare 1072" width="100%">
 
-IMEM is now the tight one: 456 bytes spare. A next feature would need `configASSERT` out (−296), or the game's code made smaller.
+IMEM has 1072 bytes spare; `configASSERT` out would give 296 more.
 
 ## Simulate it
 
@@ -193,6 +196,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.38.0, 2026-12-14 (JanusHDL: 2026-
 | `freertos`, JanusHDL 0.38.0 `--strict --xprop merge`: the same | ✅ 121 min beside 11 other runs (42 min alone on 0.36.0) |
 | `freertos_full`, Verilator: each option's cost measured, each under 65536 clocks | ✅ 7 min |
 | `tetris_rtos`, Verilator, lab 8's checks unchanged: HDMI to piece 1; the LCD the whole game (16 pieces, the column cleared, score 55, the sound) | ✅ 83 min |
+| `tetris_rtos` after the game's named steps, the game stack 120 words and the effects started by the sound task (2026-12-18), against a run of the code before | ✅ 75 min: the same console, checks, field dumps and frames; the stacks as above; the sound now the same as lab 8's, sample for sample (before: the start beep began without the music, the game task having reset the voice under the sound task) |
 | `tetris_rtos`, JanusHDL 0.38.0, lab 8's short game (to the title) | ✅ 40 min beside other runs (alone: 28 min on 0.37.0; 29 min on 0.36.0, with the first stack sizes) |
 | lab 8's `tetris` after the 4-bit well: Verilator, the whole game; `CPU=native`, LCD and HDMI | ✅ |
 | a planted bug: LED0 every 3 ticks, not 2 (`freertos.c`), Verilator | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> "LED0 changed 6 times, every 2 ms (once after 3000 us)" |

@@ -28,6 +28,7 @@ module opl3_timers
 (
     input  logic        clk,        //i
     input  logic        srst_n,     //i
+    input  logic        ce,         //i clock enable
     input  logic        sample_en,  //i one clock a sample
     input  timer_regs_t regs,       //i 02, 03, 04
     input  logic        irq_rst,    //i clear the flags
@@ -73,7 +74,7 @@ module opl3_timers
     if (srst_n == 1'b0) begin
       t <= '0;
     end
-    else begin
+    else if (ce == 1'b1) begin
       for (int i = 0; i < 2; i++) begin
         t[i].run <= cfg[i].start;
         if ((cfg[i].start == 1'b1) && (t[i].run == 1'b0)) begin
@@ -112,7 +113,7 @@ module opl3_timers
     if (srst_n == 1'b0) begin
       irq_n <= 1'b1;
     end
-    else begin
+    else if (ce == 1'b1) begin
       irq_n <= ~irq;
     end
   end : _irq

@@ -62,6 +62,7 @@ module tb_opl3_env
   opl3_env u_env (
       .clk         (clk),
       .srst_n      (srst_n),
+      .ce          (1'b1),
       .op_en       (op_en),
       .op          (op),
       .regs        (regs),
