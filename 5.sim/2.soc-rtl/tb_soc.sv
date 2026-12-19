@@ -1483,7 +1483,7 @@ module tb_soc #(
     check_says({"piece 1: ", T_SPAWN[0]});
     if (lcd) begin
       t_keys("g");  // the pins to the gamepad
-      wait_for("tetris: gamepad", 10);
+      wait_for("tetris: gamepad on, pins 17-20", 10);
       check_says("tetris: gamepad on, pins 17-20");
     end
     t_frames(2);
@@ -1521,7 +1521,7 @@ module tb_soc #(
     // the pins back to the rocker; piece 4 on it, the rest on the console
     wait_for({"piece 2: ", T_SPAWN[1]}, 30);
     t_keys("g");
-    wait_for("tetris: gamepad off", 10);
+    wait_for("tetris: gamepad off: the rocker", 10);
     check_says("tetris: gamepad off: the rocker");
     for (int k = 1; k < T_N; k++) begin
       wait_for($sformatf("piece %0d: %s", k + 1, T_SPAWN[k]), 30);
