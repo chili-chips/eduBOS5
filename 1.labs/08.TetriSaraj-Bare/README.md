@@ -52,6 +52,36 @@ make load APP=tetris       # into a running eduSOC (HDMI or LCD bitstream), over
   <img alt="The 5-way rocker module: a green board with a 5-way switch in the middle (its knob pushes four ways and presses in), two small buttons SET and RST, and an 8-pin header labelled COM, UP, DWN, LET, RHT, MID, SET, RST; a spare round cap next to it" width="30%" src="0.doc/rocker-switch-5way.jpg">
 </div>
 
+### The LCD panel, and a larger one (planned)
+
+The LCD bitstream (`VIDEO_OUT=LCD`) drives a 5" 800 x 480 panel on the board's 40-pin connector. The plan: a larger panel that still costs little, with touch.
+
+**The connector** ([schematic](https://dl.sipeed.com/fileList/TANG/Nano_20K/2_Schematic/v3923/Tang_Nano_20K_3923_Schematics.pdf), page 4) has no formal standard, but a name for each part:
+
+| | What it is |
+|---|---|
+| signals | **MIPI DPI** (Display Pixel Interface), also called "parallel RGB" or "TTL RGB": a pixel clock, HSYNC, VSYNC, DE and the colour bits. The board wires RGB565: R3-R7, G2-G7, B3-B7; the low bits go to GND |
+| pinout | the **"40-pin RGB TFT" pinout** of Innolux panels (AT043TN24 4.3", AT050TN43 5", AT070TN90/92/94 7"), copied by many makers: 1-2 backlight, 3-4 power, 5-28 R, G, B, 30 CLK, 31 DISP (tied to 3V3), 32-34 HSYNC, VSYNC, DE, 37-40 resistive touch |
+| connector | 40 pins, 0.5 mm pitch FPC (ZIF) |
+| backlight | a small boost converter on the board, from 5 V: sized for 4.3" and 5" panels. Check a 7" panel's backlight current |
+
+**What it shares:**
+- R5-R7 and G2-G6 are the HDMI lanes' FPGA pins: HDMI or the LCD, one per bitstream.
+- The touch pins 37-40 go to FPGA pins 17-20: the rocker's MID, SET, RST, the gamepad and LED2-LED5. They are plain digital pins with no ADC, so resistive touch gives no position without a touch-controller chip.
+
+**Touch:** a capacitive panel instead, with its controller on its own small cable: I2C plus INT and RESET. The common one is the **GT911** (Goodix): a part number, not a standard; address 0x5D or 0x14, up to 5 touch points. FocalTech's FT5x06 and FT6x36 work the same way with another register map. On eduSOC: [lab 11](../11.I2C_master)'s I2C master, and four pins still to be chosen.
+
+**Larger panels:**
+
+| Panel | On this board | Catch |
+|---|---|---|
+| 7" 1024 x 600, 40-pin RGB | yes, if its pinout matches the one above | most 1024 x 600 panels have 50 pins; pixel clock about 51 MHz |
+| 7" 800 x 480, 40-pin RGB (AT070TN92 type) | yes | same pixels as today, larger; the backlight current |
+| 1280 x 800 and up | no | LVDS or MIPI DSI, not this connector |
+| HDMI monitor | yes, 1280 x 720 (the HDMI bitstream) | its touch is USB to a host; the board has none |
+
+Search terms that find matching panels: "40-pin RGB TFT 0.5 mm AT070TN92 compatible", "GT911". Before buying, check the panel's pin table against the one above.
+
 ### Pull-ups, no resistors
 
 The rocker module has no resistors: only the switch, SET, RST and the header. A key shorts its pin to COM, and COM goes to GND. The FPGA's own pull-ups hold every released pin at 3.3 V (`PULL_MODE=UP` in [`eduSOC.cst`](../../6.build/eduSOC.cst)). So the assembly is eight jumper wires, nothing to solder.
