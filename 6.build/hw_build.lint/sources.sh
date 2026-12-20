@@ -42,7 +42,9 @@
 #               top module lab_19_<n>; each its .gprj file list; part 1,
 #               upstream as-is, is not linted: LAB_1 teaches its issues); part 8
 #               (LAB_8---eduSOC, sb_lab8, top module lab_19_8: eduSOC with a
-#               Sound Blaster Pro 2, part 7's OPL3 in it); the CPU123
+#               Sound Blaster Pro 2, part 7's OPL3 in it); the videosprites
+#               lab, parts 1 and 2 (1.labs/20.videosprites/LAB_<n>---*, sprite_lab20_<n>:
+#               lab 3's frame buffer, the sprite engine; top module top); the CPU123
 #               labs 1 to 9 and 13 to 15 (1.labs/06.CPU123/LAB_<nn>---*, top
 #               module cpu123_lab<n>; labs 1 to 6 each with its own ROM, labs
 #               7 to 9 and 13 to 15 with their own core, memory and program,
@@ -68,7 +70,8 @@
 #               flash_lab13_1 and sd_lab13_2; the I2S lab as i2s_lab14; the
 #               soundbeeps lab as synth_lab15; the soundmath-minus lab as
 #               synth_lab16, its bonus as synth_lab16b; the OPL3 lab as opl3_lab2 to
-#               opl3_lab7, part 8 as sb_lab8; the CPU123 labs
+#               opl3_lab7, part 8 as sb_lab8; the videosprites lab, parts 1 and 2,
+#               as sprite_lab20_1 and sprite_lab20_2; the CPU123 labs
 #               by their top module
 #   top_rtl <2.rtl> <top>   the files of a top, in compile order; eduSOC_top
 #               also takes the PeakRDL CSR (6.build/csr_build/generated-files);
@@ -88,7 +91,7 @@
 #               names: top, ROM, edubos5_pkg)
 #   top_cst <repo> <top>    the pin constraints of a lab top, as its Gowin
 #               project has them, for LintCrux's constraints engine: the HDMI
-#               labs, lab 3 and the wall clock the HDMI core's
+#               labs, labs 3 and 20 and the wall clock the HDMI core's
 #               hdmi_tang_nano_20k.cst; the others their own pinout.cst
 #   XILINX_PRIMS, GOWIN_PRIMS  the vendor primitives the RTL instantiates,
 #               black boxes for every tool (gen_xilinx_bb.py,
@@ -100,7 +103,7 @@
 #               build gets them, for the checkrtl phase (rule sdc): eduSOC_top
 #               eduSOC.sdc and its video output's (6.build/Makefile filelist;
 #               VIDEO_OUT=0 the LCD), with FCAPZ=1 also eduSOC.fcapz.sdc; the
-#               HDMI labs and lab 3 the HDMI core's hdmi.sdc (their .gprj);
+#               HDMI labs and labs 3 and 20 the HDMI core's hdmi.sdc (their .gprj);
 #               lab_3 (GPIO) its own timing.sdc; clock_lab4 its own timing.sdc
 #               (two PLLs); lab_7 (UART), lab_10 (SPI), lab_11 (I2C), lab_12
 #               (SDRAM), lab_13_1 and lab_13_2 (solid storage), lab_14 (I2S),
@@ -138,12 +141,13 @@ LINT_TOPS=${LINT_TOPS:-"edubos5
   synth_lab16:lab_16 synth_lab16b:lab_16_bonus
   opl3_lab2:lab_19_2 opl3_lab3:lab_19_3 opl3_lab4:lab_19_4 opl3_lab5:lab_19_5
   opl3_lab6:lab_19_6 opl3_lab7:lab_19_7 sb_lab8:lab_19_8
+  sprite_lab20_1:top sprite_lab20_2:top
   cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4 cpu123_lab5
   cpu123_lab6 cpu123_lab7 cpu123_lab8 cpu123_lab9 cpu123_lab13
   cpu123_lab14 cpu123_lab15"}
 HDMI_LABS="hdmi_lab0:top hdmi_lab1:top hdmi_lab2:top hdmi_lab3:top
   hdmi_lab4:top hdmi_lab5:top hdmi_lab6:top hdmi_lab7:top"
-CHIP_TOPS="eduSOC_top edusoc_fcapz:eduSOC_top@FCAPZ=1 $HDMI_LABS ffb_lab3:top gpio_lab0:lab_0
+CHIP_TOPS="eduSOC_top edusoc_fcapz:eduSOC_top@FCAPZ=1 $HDMI_LABS ffb_lab3:top sprite_lab20_1:top sprite_lab20_2:top gpio_lab0:lab_0
   gpio_lab1:lab_1 gpio_lab2:lab_2 gpio_lab3:lab_3 clock_lab4:top uart_lab7:lab_7 spi_lab10:lab_10 i2c_lab11:lab_11 sdram_lab12:lab_12 flash_lab13_1:lab_13_1 sd_lab13_2:lab_13_2 i2s_lab14:lab_14 synth_lab15:lab_15 synth_lab16:lab_16 synth_lab16b:lab_16_bonus opl3_lab2:lab_19_2 opl3_lab3:lab_19_3 opl3_lab4:lab_19_4 opl3_lab5:lab_19_5 opl3_lab6:lab_19_6 opl3_lab7:lab_19_7 sb_lab8:lab_19_8 cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4
   cpu123_lab5 cpu123_lab6 cpu123_lab7 cpu123_lab8 cpu123_lab9 cpu123_lab13 cpu123_lab14
   cpu123_lab15"
@@ -157,7 +161,7 @@ XILINX_PRIMS="DSP48E1"
 GOWIN_PRIMS="rPLL CLKDIV IOBUF OBUF ODDR OSER10 ELVDS_OBUF TLVDS_OBUF GW_JTAG"
 GOWIN_FAMILY=gw2a
 LINTCRUX_GOWIN_PRIMS=""
-LINTCRUX_LAB_TOPS="$HDMI_LABS ffb_lab3:top gpio_lab0:lab_0 gpio_lab1:lab_1 gpio_lab2:lab_2
+LINTCRUX_LAB_TOPS="$HDMI_LABS ffb_lab3:top sprite_lab20_1:top sprite_lab20_2:top gpio_lab0:lab_0 gpio_lab1:lab_1 gpio_lab2:lab_2
   gpio_lab3:lab_3 clock_lab4:top uart_lab7:lab_7 spi_lab10:lab_10 i2c_lab11:lab_11 sdram_lab12:lab_12 flash_lab13_1:lab_13_1 sd_lab13_2:lab_13_2 i2s_lab14:lab_14 synth_lab15:lab_15 synth_lab16:lab_16 synth_lab16b:lab_16_bonus cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4
   cpu123_lab5 cpu123_lab6 cpu123_lab7 cpu123_lab8 cpu123_lab9 cpu123_lab13 cpu123_lab14
   cpu123_lab15"
@@ -445,6 +449,25 @@ sb_lab_rtl() {
        "$(edusoc_rtl "$1" | sed 's| [^ ]*/eduSOC_top\.sv||')" "$(csr_rtl "$1")" \
        "$(opl3_chip_rtl "$1" | tr '\n' ' ')" "$(sb_lab_own_rtl "$1")"
 }
+# lab 20, part <n> (1 one sprite, 2 a line buffer and 32 sprites): the HDMI
+# core, lab 3's frame buffer and its line FSM, the sprite engine, its writer
+# (bounce_fsm, swarm_fsm), part 2's line_buffer and the lab's top
+sprite_lab_own_rtl() {
+  local s f w=""
+  s=$(ls -d "$1"/../1.labs/20.videosprites/LAB_"$2"---*)/1.gowin/src
+  for f in line_buffer bounce_fsm swarm_fsm; do
+    if [ -f "$s/$f.sv" ]; then w="$w $s/$f.sv"; fi
+  done
+  echo "$s/spr_pkg.sv$w $s/sprite_engine.sv $s/top.sv"
+}
+sprite_lab_rtl() {
+  local c f g
+  c=$(hdmi_core "$1")
+  f=$(ffb_core "$1")
+  g=$1/../1.labs/03.fake-frame-buffer/1.gowin/src
+  echo "$(hdmi_pkg_rtl "$1") $(hdmi_core_rtl "$1") $c/hdmi_backend.sv" \
+       "$f/ffb_pkg.sv $f/fake_frame_buffer.sv $g/line_fsm.sv $(sprite_lab_own_rtl "$1" "$2")"
+}
 edusoc_rtl() {
   local l=$1/1.lib s=$1/3.eduSOC
   echo "$l/sdram/sdram_pkg.sv $s/soc_if.sv $l/sdram/sdram_if.sv" \
@@ -527,6 +550,7 @@ top_rtl() {
     synth_lab16b) synth16b_lab_rtl "$1" ;;
     opl3_lab[2-7]) opl3_lab_rtl "$1" "${2#opl3_lab}" ;;
     sb_lab8) sb_lab_rtl "$1" ;;
+    sprite_lab20_[12]) sprite_lab_rtl "$1" "${2#sprite_lab20_}" ;;
     cpu123_lab1)
       local l1
       l1=$(cpu123_lab "$1" 1)/1.gowin/src
@@ -566,6 +590,7 @@ own_rtl() {
     synth16_lab_own_rtl "$1"
     opl3_lab_own_rtl "$1"
     sb_lab_own_rtl "$1"
+    for n in 1 2; do sprite_lab_own_rtl "$1" $n; done
     echo "$1/../1.labs/06.CPU123/0.common/cpu123_uart_tx.sv"
     echo "$(cpu123_lab "$1" 1)/1.gowin/src/ROM.sv $(cpu123_lab "$1" 1)/1.gowin/src/cpu123_lab1.sv"
     for n in 2 3 4 5 6 7 8 9 13 14 15; do cpu123_lab_own_rtl "$1" $n; done

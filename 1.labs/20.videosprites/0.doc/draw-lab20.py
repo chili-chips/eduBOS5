@@ -1,0 +1,417 @@
+#!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Chili.CHIPS
+#
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# The drawings of lab 20, as draw.io files (lab20-*.drawio). Python 3,
+# stdlib only.
+#
+#   python3 0.doc/draw-lab20.py [out_dir]
+#
+# out_dir: default 0.doc. Then export each to PNG with draw.io
+# (draw.io -x -f png -s 1.5 -b 10 -o x.png x.drawio). Text is HTML: write
+# &lt; for <.
+
+import html
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = sys.argv[1] if len(sys.argv) > 1 else HERE
+
+FONT = "fontFamily=Helvetica;"
+YEL = ("#FFF2CC", "#D6B656")  # new in this part
+BLU = ("#DAE8FC", "#6C8EBF")  # from the labs before
+GRN = ("#D5E8D4", "#82B366")  # outputs
+ORA = ("#FAD7AC", "#D79B00")  # clocks, buttons, the blanking
+GRY = ("#F5F5F5", "#666666")  # notes
+PURPLE = "#9033D6"
+
+# the ball's palette (bounce_fsm.sv)
+BALL = [("0", None, "transparent"), ("1", "#111133", "outline"), ("2", "#EE1111", "red"),
+        ("3", "#FFFFFF", "white"), ("4", "#991111", "red, rim"), ("5", "#AAAABB", "white, rim"),
+        ("6", "#FFFFCC", "shine")]
+
+
+def box_style(c, fs=16, extra=""):
+    return (f"rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor={c[0]};strokeColor={c[1]};"
+            f"strokeWidth=2;shadow=1;fontSize={fs};{FONT}{extra}")
+
+
+def text_style(fs=16, align="left", color="#000000"):
+    return (f"text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;{FONT}"
+            f"fontSize={fs};align={align};verticalAlign=middle;fontColor={color};")
+
+
+def wire_style(color="#000000", width=2, dashed=False):
+    d = "dashed=1;" if dashed else ""
+    return (f"endArrow=classic;endFill=1;html=1;rounded=0;strokeWidth={width};"
+            f"strokeColor={color};{d}fontSize=14;{FONT}labelBackgroundColor=#FFFFFF;")
+
+
+def ball_style(fill="#EE1111"):
+    return (f"ellipse;whiteSpace=wrap;html=1;fillColor={fill};strokeColor=#111133;"
+            f"strokeWidth=3;shadow=1;")
+
+
+class Drawing:
+    def __init__(self, name, w, h):
+        self.name, self.w, self.h = name, w, h
+        self.cells = []
+        self.n = 1
+
+    def _id(self):
+        self.n += 1
+        return f"c{self.n}"
+
+    def box(self, x, y, w, h, text, style):
+        i = self._id()
+        self.cells.append(
+            f'<mxCell id="{i}" value="{html.escape(text, quote=True)}" style="{style}" '
+            f'vertex="1" parent="1"><mxGeometry x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" '
+            f'height="{h:.1f}" as="geometry" /></mxCell>')
+
+    def text(self, x, y, w, h, text, fs=16, align="left", color="#000000"):
+        self.box(x, y, w, h, text, text_style(fs, align, color))
+
+    def line(self, pts, style, text=""):
+        i = self._id()
+        mid = "".join(f'<mxPoint x="{x:.1f}" y="{y:.1f}" />' for x, y in pts[1:-1])
+        arr = f'<Array as="points">{mid}</Array>' if mid else ""
+        self.cells.append(
+            f'<mxCell id="{i}" value="{html.escape(text, quote=True)}" style="{style}" '
+            f'edge="1" parent="1"><mxGeometry relative="1" as="geometry">'
+            f'<mxPoint x="{pts[0][0]:.1f}" y="{pts[0][1]:.1f}" as="sourcePoint" />'
+            f'<mxPoint x="{pts[-1][0]:.1f}" y="{pts[-1][1]:.1f}" as="targetPoint" />'
+            f'{arr}</mxGeometry></mxCell>')
+
+    def banner(self, title, sub):
+        self.box(20, 20, self.w - 40, 70,
+                 f"<b>{title}</b><br><span style=\"font-size:16px\">{sub}</span>",
+                 "whiteSpace=wrap;html=1;rounded=1;arcSize=12;fillColor=#9033D6;"
+                 f"strokeColor=none;fontColor=#FFFFFF;{FONT}fontSize=24;")
+
+    def save(self, out):
+        body = "\n".join(self.cells)
+        xml = (f'<mxfile host="drawio" type="device"><diagram name="{self.name}" id="{self.name}">'
+               f'<mxGraphModel dx="{self.w}" dy="{self.h}" grid="0" gridSize="10" guides="1" '
+               f'tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" '
+               f'pageWidth="{self.w}" pageHeight="{self.h}" background="#ffffff" math="0" '
+               f'shadow="0"><root><mxCell id="0" /><mxCell id="1" parent="0" />\n{body}\n'
+               f'</root></mxGraphModel></diagram></mxfile>\n')
+        with open(os.path.join(out, f"{self.name}.drawio"), "w") as f:
+            f.write(xml)
+
+
+def palette_row(d, x, y, title):
+    """The ball's colours as swatches: index, colour, name."""
+    d.text(x, y, 700, 30, f"<b>{title}</b>", 15)
+    for k, (i, c, name) in enumerate(BALL):
+        bx = x + k * 105
+        if c is None:  # transparent: a checkerboard of grey squares
+            d.box(bx, y + 35, 50, 40, "", "fillColor=#FFFFFF;"
+                  "strokeColor=#666666;strokeWidth=2;dashed=1;")
+            d.box(bx, y + 35, 25, 20, "", "fillColor=#CCCCCC;strokeColor=none;")
+            d.box(bx + 25, y + 55, 25, 20, "", "fillColor=#CCCCCC;strokeColor=none;")
+        else:
+            d.box(bx, y + 35, 50, 40, "", f"fillColor={c};strokeColor=#333333;strokeWidth=2;")
+        d.text(bx - 20, y + 78, 95, 40, f"<b>{i}</b><br>{name}", 12, "center")
+
+
+def blocks():
+    """Part 1: the blocks, the buses, the buttons."""
+    d = Drawing("lab20-1-blocks", 1500, 760)
+    d.banner("lab_20_1: one sprite over the tiles",
+             "no CPU; one pixel clock, 60.48 MHz; the sprite engine sits between the frame "
+             "buffer and the HDMI back end")
+
+    # the video path
+    d.box(60, 200, 300, 150, "<b>fake_frame_buffer</b><br>lab 3<br>40 × 30 tiles of 32 × 24<br>"
+          "map + character set", box_style(BLU, 15))
+    d.box(480, 180, 360, 190, "<b>sprite_engine</b><br>registers X, Y, CTRL<br>"
+          "palette: 16 × RGB444<br>image: 64 × 64 × 4 bit<br>the sprite over the tile",
+          box_style(YEL, 15))
+    d.box(960, 200, 240, 150, "<b>hdmi_backend</b><br>lab 2<br>scans x, y<br>TMDS out",
+          box_style(BLU, 15))
+    d.box(1290, 215, 170, 120, "<b>HDMI monitor</b><br>1280 × 720", box_style(GRN, 15))
+    d.line([(1080, 200), (1080, 140), (210, 140), (210, 200)], wire_style(), "x, y")
+    d.line([(660, 140), (660, 180)], wire_style())
+    d.line([(360, 275), (480, 275)], wire_style(), "tile pixel")
+    d.line([(840, 275), (960, 275)], wire_style(), "pix")
+    d.line([(1200, 275), (1290, 275)], wire_style(), "HDMI")
+
+    # the writers
+    d.box(60, 470, 300, 140, "<b>line_fsm</b><br>lab 3<br>paints the tiles,<br>"
+          "moves a line of them", box_style(BLU, 15))
+    d.box(480, 470, 360, 140, "<b>bounce_fsm</b><br>paints the ball once;<br>"
+          "each frame 3 bus writes:<br>X, Y, CTRL", box_style(YEL, 15))
+    d.line([(210, 470), (210, 350)], wire_style(), "bus")
+    d.line([(660, 470), (660, 370)], wire_style(), "bus: req, we, addr, wdata")
+    d.line([(100, 350), (100, 470)], wire_style(ORA[1], 2, True), "vblank")
+    d.line([(360, 330), (420, 330), (420, 540), (480, 540)], wire_style(ORA[1], 2, True),
+           "vblank")
+    d.text(430, 380, 40, 30, "", 12)
+
+    # buttons and LEDs
+    d.box(960, 470, 240, 140, "<b>S1</b> held: the ball is off<br><b>S2</b> held: pause",
+          box_style(ORA, 15))
+    d.line([(960, 540), (840, 540)], wire_style(), "hide, pause")
+    d.text(960, 620, 500, 50, "LED0: moving left · LED1: moving up · LED4: off · "
+           "LED5: paused", 14)
+
+    d.text(60, 680, 1400, 50, "<b>yellow</b>: new in this part · <b>blue</b>: from labs 2 and "
+           "3 · <b>orange dashed</b>: vblank, 1 while no line is drawn: the writers' time", 15)
+    d.save(OUT)
+
+
+def pixel():
+    """Part 1: one pixel through the sprite engine, three clocks."""
+    d = Drawing("lab20-1-pixel", 1500, 860)
+    d.banner("One pixel, three clocks",
+             "the sprite engine looks 2 pixels ahead, as the frame buffer does: its pixel is "
+             "ready when hdmi_backend asks")
+    for k, (x, t) in enumerate([(40, "clock 0: where?"), (520, "clock 1: which colour index?"),
+                                (1000, "clock 2: which colour?")]):
+        d.box(x, 110, 460, 40, f"<b>{t}</b>", box_style(ORA, 16, "align=center;"))
+
+    # clock 0
+    d.box(60, 180, 420, 90, "<b>2 pixels ahead</b><br>xa = x + 2, ya = y<br>"
+          "(past the end of a line: the next line)", box_style(YEL, 15))
+    d.box(60, 310, 420, 150, "<b>on the sprite?</b><br>dx = xa − X, dy = ya − Y<br>"
+          "dx &lt; 64 and dy &lt; 64,<br>CTRL.on, on the screen", box_style(YEL, 15))
+    d.line([(270, 270), (270, 310)], wire_style())
+    d.box(60, 490, 420, 120, "X = 150, Y = 40, pixel 170, 50:<br>dx = 20, dy = 10: <b>on</b><br>"
+          "pixel 140: dx = 140 − 150 = −10 = 4086 in 12 bits: <b>off</b>. "
+          "One compare does both sides", box_style(GRY, 14))
+
+    # clock 1
+    d.box(540, 310, 420, 150, "<b>image RAM</b><br>64 × 64 × 4 bit: a block RAM<br>"
+          "address {dy, dx} = 10 × 64 + 20", box_style(YEL, 15))
+    d.line([(480, 385), (540, 385)], wire_style(), "address")
+    d.box(540, 490, 420, 120, "a pixel is a <b>colour index</b>, 4 bits, not a colour: "
+          "4096 × 4 = 16 Kbit, where RGB444 would take 48", box_style(GRY, 14))
+
+    # clock 2
+    d.box(1020, 180, 420, 100, "<b>palette</b><br>16 × RGB444: LUT RAM<br>index → colour",
+          box_style(YEL, 15))
+    d.line([(960, 385), (990, 385), (990, 230), (1020, 230)], wire_style(), "index")
+    d.box(1020, 320, 420, 130, "<b>sprite or tile?</b><br>on the sprite and index ≠ 0: "
+          "the palette's colour<br>else: the tile's pixel", box_style(YEL, 15))
+    d.line([(1230, 280), (1230, 320)], wire_style())
+    d.box(1020, 490, 200, 80, "<b>tile pixel</b><br>lab 3, also 2 clocks", box_style(BLU, 14))
+    d.line([(1120, 490), (1120, 450)], wire_style())
+    d.box(1260, 490, 180, 80, "<b>pix</b><br>to hdmi_backend", box_style(GRN, 15))
+    d.line([(1350, 450), (1350, 490)], wire_style())
+
+    palette_row(d, 60, 660, "The ball's palette: index 0 lets the tile show through")
+    d.save(OUT)
+
+
+def frame():
+    """Part 1: draw in the picture, move in the blanking; the bounce."""
+    d = Drawing("lab20-1-frame", 1500, 760)
+    d.banner("Draw in the picture, move in the blanking",
+             "a frame: 741 lines of 1360 pixels; the last 21 lines and 80 pixels of each line "
+             "show nothing")
+
+    # the screen, half size
+    d.box(60, 130, 640, 360, "", "rounded=0;fillColor=#DAE8FC;strokeColor=#6C8EBF;strokeWidth=2;")
+    d.text(70, 135, 400, 30, "<b>visible: 1280 × 720</b>: the video reads, no writes", 15)
+    d.box(700, 130, 40, 360, "", f"rounded=0;fillColor={ORA[0]};strokeColor={ORA[1]};")
+    d.text(700, 270, 40, 80, "H<br>blank", 12, "center")
+    d.box(60, 490, 680, 60, "<b>V blanking, 21 lines</b> (drawn 4× taller): vblank = 1. "
+          "bounce_fsm writes X, Y, CTRL: 3 clocks of 28 560",
+          f"rounded=0;whiteSpace=wrap;html=1;fillColor={ORA[0]};strokeColor={ORA[1]};"
+          f"fontSize=14;{FONT}")
+
+    # the ball's path: down and right, a turn at the right edge, then down and left
+    pts = [(420, 210), (520, 270), (620, 330), (668, 360), (590, 410), (500, 450)]
+    cs = [(x + 16, y + 16) for x, y in pts]
+    for a, b in zip(cs, cs[1:]):
+        d.line([a, b], wire_style("#666666", 2, True))
+    for k, (x, y) in enumerate(pts):
+        d.box(x, y, 32, 32, "", ball_style("#EE1111" if k == 3 else "#F08080"))
+    d.text(470, 372, 190, 26, "X = 1216: turn", 14, "right")
+
+    # the rules
+    d.box(800, 130, 640, 190, "<b>The bounce</b>, each frame, in the blanking, per axis:<br>"
+          "moving right and X = 1216 (1280 − 64): turn, X − 1<br>"
+          "moving left and X = 0: turn, X + 1<br>else: X ± 1<br>"
+          "Y the same, 0 to 656 (720 − 64)", box_style(YEL, 15, "align=left;spacingLeft=12;"))
+    d.box(800, 350, 640, 140, "<b>Why in the blanking?</b> A write while the picture is drawn "
+          "shows at once: the ball's top half moved, its bottom not yet, a <b>tear</b>. In the "
+          "blanking, each frame shows one whole position.",
+          box_style(GRY, 15, "align=left;spacingLeft=12;"))
+    d.box(800, 520, 640, 90, "1 pixel a frame × 60 frames = 60 pixels a second: "
+          "across the screen in 20 s", box_style(GRN, 15))
+    d.save(OUT)
+
+
+# part 2: the main colour of each palette (swarm_fsm.sv, index 2)
+PAL2 = ["#EE1111", "#2222EE", "#11CC33", "#9933DD"]
+
+
+def chip(d, x, y, n, on=True, w=44, h=40):
+    """A sprite as a small numbered square, in its palette's colour."""
+    if on:
+        d.box(x, y, w, h, f"<b>{n}</b>", f"rounded=1;arcSize=20;whiteSpace=wrap;html=1;"
+              f"fillColor={PAL2[n // 4 % 4]};strokeColor=#111133;strokeWidth=2;"
+              f"fontColor=#FFFFFF;fontSize=14;{FONT}")
+    else:
+        d.box(x, y, w, h, f"{n}", "rounded=1;arcSize=20;whiteSpace=wrap;html=1;"
+              f"fillColor=#F5F5F5;strokeColor=#999999;strokeWidth=2;dashed=1;"
+              f"fontColor=#999999;fontSize=14;{FONT}")
+
+
+def blocks2():
+    """Part 2: the blocks; inside the sprite engine, fetch and line buffers."""
+    d = Drawing("lab20-2-blocks", 1500, 880)
+    d.banner("lab_20_2: 32 sprites through a line buffer",
+             "no CPU; one pixel clock, 60.48 MHz; up to 16 sprites on each line")
+
+    # the engine and what is in it
+    d.box(320, 130, 800, 520, "", box_style(YEL, 16, "verticalAlign=top;"))
+    d.text(340, 135, 400, 30, "<b>sprite_engine</b>", 18)
+    d.box(350, 180, 230, 90, "<b>registers × 32</b><br>X, Y, CTRL<br>LUT RAM",
+          box_style(GRY, 14))
+    d.box(350, 300, 230, 90, "<b>images</b><br>4 × 64 × 64 × 4 bit<br>block RAM",
+          box_style(GRY, 14))
+    d.box(620, 180, 220, 210, "<b>fetch</b>, during each line,<br>for the next one:<br><br>"
+          "1. <b>scan</b> the 32 sprites:<br>the first 16 go into<br>a slot list<br>"
+          "2. <b>draw</b> the slots,<br>last to first", box_style(YEL, 14))
+    d.box(880, 180, 220, 210, "", box_style(YEL, 14, "verticalAlign=top;"))
+    d.text(890, 183, 200, 26, "<b>line buffers</b>, block RAM", 14, "center")
+    d.box(895, 212, 190, 52, "<b>A</b>: shown", box_style(GRN, 14))
+    d.box(895, 270, 190, 52, "<b>B</b>: the next line, drawn", box_style(YEL, 14))
+    d.box(895, 328, 190, 52, "<b>C</b>: cleared", box_style(GRY, 14))
+    d.box(880, 430, 220, 80, "<b>palettes</b><br>4 × 16 × RGB444, LUT RAM", box_style(GRY, 14))
+    d.box(880, 550, 220, 80, "<b>sprite or tile?</b><br>index 0: the tile", box_style(YEL, 14))
+    d.line([(580, 225), (620, 225)], wire_style())
+    d.line([(580, 345), (620, 345)], wire_style())
+    d.line([(840, 296), (895, 296)], wire_style())
+    d.line([(990, 390), (990, 430)], wire_style(), "index")
+    d.line([(990, 510), (990, 550)], wire_style(), "colour")
+    d.box(620, 430, 220, 80, "<b>STATUS.overflow</b><br>a line had more than 16:<br>"
+          "1 until written 1", box_style(GRY, 13))
+    d.line([(730, 390), (730, 430)], wire_style())
+
+    # the video path around it
+    d.box(40, 330, 230, 130, "<b>fake_frame_buffer</b><br>lab 3<br>the tiles", box_style(BLU, 15))
+    d.box(1170, 540, 150, 90, "<b>hdmi_backend</b><br>lab 2", box_style(BLU, 15))
+    d.box(1360, 540, 110, 90, "<b>HDMI</b><br>1280 × 720", box_style(GRN, 15))
+    d.line([(1245, 540), (1245, 110), (155, 110), (155, 330)], wire_style(), "x, y")
+    d.line([(720, 110), (720, 130)], wire_style())
+    d.line([(270, 430), (300, 430), (300, 590), (880, 590)], wire_style(), "tile pixel")
+    d.line([(1100, 590), (1170, 590)], wire_style(), "pix")
+    d.line([(1320, 585), (1360, 585)], wire_style())
+
+    # the writers
+    d.box(40, 700, 230, 90, "<b>line_fsm</b>, lab 3<br>paints, moves the tiles",
+          box_style(BLU, 14))
+    d.box(480, 700, 360, 90, "<b>swarm_fsm</b><br>paints 4 images, 4 palettes; lines up<br>"
+          "the 32; each frame: X, Y, CTRL × 32", box_style(YEL, 14))
+    d.line([(225, 700), (225, 460)], wire_style(), "bus")
+    d.line([(760, 700), (760, 650)], wire_style(), "bus")
+    d.line([(560, 650), (560, 700)], wire_style(ORA[1], 2, True), "vblank")
+    d.line([(85, 460), (85, 700)], wire_style(ORA[1], 2, True), "vblank")
+    d.box(900, 700, 260, 90, "<b>S1</b> held: line up again,<br>clear the flag<br>"
+          "<b>S2</b> held: pause", box_style(ORA, 14))
+    d.line([(900, 745), (840, 745)], wire_style())
+    d.text(1180, 700, 300, 90, "<b>LED0</b>: overflow<br><b>LED4</b>: S1 · <b>LED5</b>: S2", 14)
+    d.text(40, 815, 1420, 40, "<b>yellow</b>: new in this part · <b>blue</b>: from labs 2 "
+           "and 3 · <b>orange dashed</b>: vblank, 1 while the writers may write", 15)
+    d.save(OUT)
+
+
+def linebuf2():
+    """Part 2: three line buffers taking turns, and the clock budget of a line."""
+    d = Drawing("lab20-2-linebuf", 1500, 830)
+    d.banner("Three line buffers: one shown, one drawn, one cleared",
+             "each line they move on a job; a line has 1360 clocks, the fetch needs at most "
+             "1074")
+    roles = [("shown", GRN, "the video reads it"), ("drawn", YEL, "the fetch writes the "
+             "next line"), ("cleared", GRY, "0 written, an entry a clock")]
+    for c, ln in enumerate(["line L", "line L + 1", "line L + 2"]):
+        d.box(280 + c * 390, 120, 360, 40, f"<b>while the screen shows {ln}</b>",
+              box_style(ORA, 15, "align=center;"))
+    for r, b in enumerate("ABC"):
+        y = 180 + r * 80
+        d.text(70, y, 190, 65, f"<b>buffer {b}</b>", 18, "center")
+        for c in range(3):
+            name, colr, what = roles[(r - c) % 3]
+            d.box(280 + c * 390, y, 360, 65, f"<b>{name}</b>: {what}", box_style(colr, 14))
+    d.text(70, 420, 1360, 40, "At the end of a line: <b>drawn → shown</b>, "
+           "<b>cleared → drawn</b>, <b>shown → cleared</b>. A buffer is read or written in a "
+           "line, never both: each is a simple block RAM", 15, "center")
+
+    # the budget, 1 px a clock
+    x0, y0 = 70, 530
+    d.text(x0, y0 - 40, 900, 30, "<b>One line, 1360 clocks, to scale</b>", 16)
+    d.box(x0, y0, 1280, 50, "video: 1280 visible pixels", box_style(BLU, 14))
+    d.box(x0 + 1280, y0, 80, 50, "blank", box_style(ORA, 12))
+    y1 = y0 + 80
+    d.box(x0, y1, 32, 50, "", box_style(ORA, 12))
+    d.text(x0 - 30, y1 + 55, 120, 40, "scan: 32", 13, "center")
+    for s in range(16):
+        d.box(x0 + 32 + s * 65, y1, 65, 50, f"{15 - s}", box_style(YEL, 12))
+    d.box(x0 + 32 + 16 * 65, y1, 1360 - 32 - 16 * 65, 50, "spare: 286", box_style(GRY, 13))
+    d.text(x0 + 32, y1 + 55, 1040, 40, "draw: 16 slots × 65 clocks (1 to load, 64 pixels), "
+           "the last slot first", 13, "center")
+    d.box(70, 730, 1360, 70, "16 sprites × 65 = 1040 clocks: why the limit is 16. "
+          "Bigger sprites or more of them need more clocks: 2 pixels a clock, or a wider "
+          "line buffer", box_style(GRY, 15))
+    d.save(OUT)
+
+
+def priority2():
+    """Part 2: the painter's way, and the per-line limit."""
+    d = Drawing("lab20-2-priority", 1500, 760)
+    d.banner("Who is in front, and how many fit on a line",
+             "lower number in front; 16 sprites a line; the 17th sets the overflow flag")
+
+    # left: three steps of the painter
+    d.text(40, 110, 680, 30, "<b>The painter's way</b>: draw the back first", 17)
+    steps = [("1. draw sprite 2", [2]), ("2. sprite 1 over it", [2, 1]),
+             ("3. sprite 0 last: on top", [2, 1, 0])]
+    pos = {2: (20, 80), 1: (70, 30), 0: (110, 100)}
+    col = {2: "#11CC33", 1: "#2222EE", 0: "#EE1111"}
+    for k, (t, ns) in enumerate(steps):
+        bx = 40 + k * 230
+        d.box(bx, 150, 210, 230, "", "rounded=0;fillColor=#DAE8FC;strokeColor=#6C8EBF;")
+        d.text(bx, 385, 210, 30, t, 14, "center")
+        for n in ns:
+            px, py = pos[n]
+            d.box(bx + px, 150 + py, 80, 80, f"<b>{n}</b>",
+                  f"rounded=0;whiteSpace=wrap;html=1;fillColor={col[n]};strokeColor=#111133;"
+                  f"strokeWidth=2;fontColor=#FFFFFF;fontSize=18;{FONT}")
+    d.box(40, 430, 670, 110, "<b>A transparent pixel is not written</b>: what is behind "
+          "it stays. Sprite 0's ring has a hole: sprite 1 shows through it, and where neither "
+          "has a pixel, the tile does", box_style(GRY, 15, "align=left;spacingLeft=12;"))
+    d.box(40, 560, 670, 80, "The slots are drawn 15 to 0: the lowest number lands last, "
+          "on top", box_style(YEL, 15, "align=left;spacingLeft=12;"))
+
+    # right: the limit
+    d.text(770, 110, 700, 30, "<b>The per-line limit</b>: 20 sprites cross this line", 17)
+    for n in range(20):
+        r, c = divmod(n, 10)
+        chip(d, 780 + c * 66, 160 + r * 60, n, n < 16)
+    d.text(800, 280, 640, 50, "the scan takes them by number: <b>0 to 15</b> get the 16 "
+           "slots; 16 to 19 are not drawn on this line", 15)
+    d.box(780, 350, 660, 90, "<b>overflow = 1</b>, and it stays 1 (sticky): software "
+          "sees that a line was too full, even frames later. Write 1 to clear it",
+          box_style(ORA, 15, "align=left;spacingLeft=12;"))
+    d.box(780, 460, 660, 180, "<b>On the board</b>: the 32 start side by side on one row. "
+          "Only sprites 0 to 15 show: the right half of the row is missing, LED0 lights. "
+          "They fly apart at their own speeds, and the missing ones come back. "
+          "The NES had 8 a line, and games flickered to show more",
+          box_style(GRN, 15, "align=left;spacingLeft=12;"))
+    d.save(OUT)
+
+
+if __name__ == "__main__":
+    blocks()
+    pixel()
+    frame()
+    blocks2()
+    linebuf2()
+    priority2()

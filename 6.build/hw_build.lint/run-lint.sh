@@ -219,6 +219,11 @@ mkdir -p "$W/1.labs/03.fake-frame-buffer/1.gowin" &&
   cp -r "$REPO/1.labs/03.fake-frame-buffer/0.ffb-core" "$W/1.labs/03.fake-frame-buffer/" &&
   cp -r "$REPO/1.labs/03.fake-frame-buffer/1.gowin/src" "$W/1.labs/03.fake-frame-buffer/1.gowin/" ||
   { echo "run-lint.sh: cannot copy lab 3 (fake frame buffer)" >&2; exit 2; }
+# lab 20, videosprites: the parts' tops and blocks (they use lab 3's, above)
+for d in "$REPO"/1.labs/20.videosprites/LAB_[12]---*/; do
+  mkdir -p "$W/1.labs/20.videosprites/$(basename "$d")/1.gowin" &&
+    cp -r "$d/1.gowin/src" "$W/1.labs/20.videosprites/$(basename "$d")/1.gowin/" || exit 2
+done || { echo "run-lint.sh: cannot copy lab 20 (videosprites)" >&2; exit 2; }
 # the GPIO labs: the blinkers (0 to 2), LED patterns and buttons (3): their
 # tops and blocks
 for G in "$REPO"/1.labs/00.GPIO-LED-PushButton/LAB_[0-3]---*/; do

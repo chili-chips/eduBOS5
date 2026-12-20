@@ -1,6 +1,6 @@
-[< Prev: Soundblaster lab 9: TetriSaraj with a Sound Blaster](../19.soundblaster/LAB_9---TetriSaraj/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: 21. TetriSaraj, the full game >](../21.TetriSaraj-Full/README.md)<!-- nav -->
+[< Prev: Soundblaster lab 9: TetriSaraj with a Sound Blaster](../19.soundblaster/LAB_9---TetriSaraj/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: Videosprites lab 1: one sprite >](LAB_1---OneSprite/README.md)<!-- nav -->
 
-# Videosprites (planned)
+# Videosprites
 
 Mario, Pac-Man's ghosts, the fighter in Galaga: none of them were drawn by the CPU. A piece of video hardware pasted them over the background, 60 times a second. Build that hardware.
 
@@ -40,12 +40,28 @@ The C64's video chip, the **VIC-II** (MOS 6567/6569, 1982), made sprites famous 
 
 **Software:** smooth motion: move a sprite one pixel per frame, in the blanking; animation by switching its image; then more sprites than the hardware has, by multiplexing, as C64 games did.
 
+## The steps
+
+Six steps, each a page, each one build you can run on the board and in simulation. Steps 1 to 3 grow the engine with no CPU: a small state machine writes its registers, as a program will. Step 4 puts it on eduSOC, and from there the CPU drives.
+
+**One rule for the memories:** up to 64 words deep, LUT RAM; deeper, block RAM; the same in Gowin and in Yosys.
+
+<table>
+<tr><th><sub>Lab</sub></th><th><sub>Topic</sub></th><th><sub>What you learn</sub></th></tr>
+<tr><td><sub><a href="LAB_1---OneSprite/README.md">1</a></sub></td><td><sub>one sprite</sub></td><td><sub>position registers, a colour index and its palette, a transparent colour; three clocks a pixel, two ahead; move it in the blanking. A hardware writer bounces a ball</sub></td></tr>
+<tr><td><sub><a href="LAB_2---LineBuffer/README.md">2</a></sub></td><td><sub>a line buffer, 32 sprites</sub></td><td><sub>while one line shows, find the sprites on the next and draw them into a line buffer: three buffers, shown, drawn, cleared; 1360 clocks a line as the budget; priority by number, the painter's way; the per-line limit and its sticky overflow flag. A hardware writer lines up 32 sprites and scatters them</sub></td></tr>
+<tr><td><sub>3 (planned)</sub></td><td><sub>stretch, mirror, animation</sub></td><td><sub>x1, x2, x4 each way and both mirrors, all in the address; an image number per sprite: animation is one register write; a sprite over or under the tiles</sub></td></tr>
+<tr><td><sub>4 (planned)</sub></td><td><sub>eduSOC: collisions, the raster interrupt</sub></td><td><sub>the engine beside eduSOC's frame buffer, its registers in the CSR map (SystemRDL); collision flags, sprite-sprite with the pair, sprite-tile; an interrupt at a chosen line. The bounce in C, two sprites that flash when they touch</sub></td></tr>
+<tr><td><sub>5 (planned)</sub></td><td><sub>multiplexing</sub></td><td><sub>more sprites than the hardware: reuse them lower down from the raster interrupt, as C64 games did; a full line shown in turns: flicker, as on the NES</sub></td></tr>
+<tr><td><sub>6 (planned)</sub></td><td><sub>bold: a Copper and a blitter</sub></td><td><sub>the Amiga way: a list of register writes, each at its line, reuses the sprites with no CPU; a blitter "bob" copied into the frame buffer next to a hardware sprite: what each costs</sub></td></tr>
+</table>
+
 ## Try it yourself
 
-1. A sprite that bounces off the screen edges, one pixel per frame.
-2. Two sprites that flash when they collide, from the collision flags.
-3. More sprites on a line than the hardware allows: the extras vanish. Show them in turns, frame by frame, as old consoles did, and they flicker instead.
-4. Bold, the Amiga way: a small Copper (a list of register writes, each run when the beam reaches its line) that reuses the sprites down the screen without the CPU; and a blitter "bob" (a sprite copied into the frame buffer) next to a hardware sprite: what each costs.
+1. A sprite that bounces off the screen edges, one pixel per frame: in hardware in [part 1](LAB_1---OneSprite/README.md), 32 of them in [part 2](LAB_2---LineBuffer/README.md), in C in part 4.
+2. Two sprites that flash when they collide, from the collision flags (part 4).
+3. More sprites on a line than the hardware allows: the extras vanish ([part 2](LAB_2---LineBuffer/README.md)). Show them in turns, frame by frame, as old consoles did, and they flicker instead (part 5).
+4. Bold, the Amiga way: a small Copper (a list of register writes, each run when the beam reaches its line) that reuses the sprites down the screen without the CPU; and a blitter "bob" (a sprite copied into the frame buffer) next to a hardware sprite: what each costs (part 6).
 
 ## Who did it before
 
@@ -96,7 +112,7 @@ Open-source re-implementations, good reading next to this lab: each re-creates i
 - [Sprite (computer graphics)](https://en.wikipedia.org/wiki/Sprite_(computer_graphics)): the history, machine by machine.
 - [Racing the Beam](https://en.wikipedia.org/wiki/Racing_the_Beam): how the Atari 2600 did it with almost no hardware.
 
-[Next: 21. TetriSaraj, the full game >](../21.TetriSaraj-Full/README.md)<!-- nav -->
+[Next: Videosprites lab 1: one sprite >](LAB_1---OneSprite/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

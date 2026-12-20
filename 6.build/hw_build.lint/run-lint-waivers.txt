@@ -67,6 +67,12 @@ reset ^2\.rtl/1\.lib/video/video\.sv:[0-9]+: 'u_video\.glyph_qb'
 # path. It counts only after a read of the FIFO (have); before, 0 takes its place
 reset ^2\.rtl/1\.lib/i2s_audio\.sv:[0-9]+: 'u_i2s\.rd_data'
 
+# reset: lab 20 part 2, the sprite images' read register (a block RAM's
+# output, no reset): a pixel's colour index. Index 0 is transparent, so it
+# gates the line buffer write, but only with draw_go, which is reset: a
+# power-up value is never written
+reset ^1\.labs/20\.videosprites/LAB_2---[A-Za-z]+/1\.gowin/src/sprite_engine\.sv:[0-9]+: 'u_spr\.draw_idx'
+
 # reset: the synthesizer's working registers of the voice now (lab 15): its
 # note (c), its state (cur), its envelope half way (e). Loaded at S_LOAD and
 # S_PREP, read only after, by the steps, which are reset; as eduBOS5's
