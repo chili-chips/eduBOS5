@@ -404,6 +404,8 @@ module eduSOC_top
       .dat      (hspi_dat)
   );
 
+  video_pkg::rgb_t tile;  // no sprites: the tiles as they are
+
   video #(
       .VIDEO_OUT (VIDEO_OUT)
   ) u_video (
@@ -420,7 +422,13 @@ module eduSOC_top
       .lcd_clk  (lcd_clk),
       .lcd_bl   (lcd_bl),
       .lcd_hs   (lcd_hs),
-      .lcd_vs   (lcd_vs)
+      .lcd_vs   (lcd_vs),
+      .clk_pix  (  /*LINT:OK*/),
+      .rst_pix_n (  /*LINT:OK*/),
+      .pix_x    (  /*LINT:OK*/),
+      .pix_y    (  /*LINT:OK*/),
+      .tile     (tile),
+      .pix      (tile)
   );
 
   //--------------------------------------------------------

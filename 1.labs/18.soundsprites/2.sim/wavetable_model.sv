@@ -12,6 +12,8 @@
 //   - a sample: s(k) + (s(k+1) - s(k)) x frac / 1024, rounded; times the
 //     gain / 65536; the sum clipped to +-32767
 //   - then k += (frac + step) / 1024, frac = (frac + step) mod 1024
+//   - a change: the step and the gain, the place kept; a silent voice
+//     plays on while its key is down
 //   - the key up: the gain falls by rel_step a sample; at 0 the voice
 //     stops. A recording with no loop stops when s(k+1) is its last
 //     sample and the step would go past
@@ -52,13 +54,26 @@ package wavetable_model;
     mgain[v] = int'({n.level, n.level});
   endfunction
 
+  // a new step and level, the place kept
+  function automatic void m_change(input int v, input wt_note_t n);
+    mn[v].step = n.step;
+    mgain[v]   = int'({n.level, n.level});
+  endfunction
+
   function automatic void m_stop(input int v);
     mkey[v] = 1'b0;
   endfunction
 
-  // a sample of the ROM, by its address
+  // part 3's recordings, not the ROM's: from sample address m_base on
+  int m_ram[];
+  int m_base;
+
+  // a sample, by its address
   function automatic int rom_sample(input int a);
     logic [31:0] w;
+    if (m_ram.size() != 0) begin
+      return (a >= m_base && a < m_base + m_ram.size()) ? m_ram[a-m_base] : 0;
+    end
     w = SOUND_ROM[a / 2];
     return (a % 2 == 1) ? int'($signed(w[31:16])) : int'($signed(w[15:0]));
   endfunction
@@ -106,7 +121,7 @@ package wavetable_model;
         g = (g > int'(mn[v].rel_step)) ? g - int'(mn[v].rel_step) : 0;
       end
       mgain[v] = g;
-      if (last || g == 0) begin
+      if (last || (!mkey[v] && g == 0)) begin
         mon[v] = 1'b0;
       end
     end

@@ -1,4 +1,4 @@
-[< Prev: Soundblaster lab 8: eduSOC, a Sound Blaster Pro 2](../LAB_8---eduSOC/README.md) · [Back to **Soundblaster**](../README.md) · [Next: 20. Videosprites >](../../20.videosprites/README.md)<!-- nav -->
+[< Prev: Soundblaster lab 8: eduSOC, a Sound Blaster Pro 2](../LAB_8---eduSOC/README.md) · [Back to **Soundblaster**](../README.md) · [Next: Soundblaster lab 10: the exact clock >](../LAB_10---ExactClock/README.md)<!-- nav -->
 
 # Soundblaster lab 9: TetriSaraj with a Sound Blaster
 
@@ -55,7 +55,7 @@ The controls are lab 8's ([Connect it](../../08.TetriSaraj-Bare/README.md#connec
 
 `sound_play()` starts one: it masks the 8237 (the effect playing stops), gives the DSP command 14 (a block, single-cycle), sets the 8237's page, address and count, and unmasks it. A new effect cuts the old one short. At the block's end, IRQ 5.
 
-**Why not in memory?** Together the effects are 58 KB. IMEM holds 16 KB, the game and its sound take 14.3 KB of it; and the DMA reads only the SDRAM. So the card holds them, as a DOS game's disk did.
+**Why not in memory?** Together the effects are 58 KB. IMEM holds 16 KB, the game and its sound take 15.1 KB of it; and the DMA reads only the SDRAM. So the card holds them, as a DOS game's disk did.
 
 **The mixer** sets the levels once, then ducks: FM down while an effect plays, back up at its IRQ.
 
@@ -92,15 +92,15 @@ The bitstream is part 8's: the firmware changes only IMEM's contents. Gowin EDA 
 
 | Gowin | Part 9 (`tetris_sb` in IMEM) |
 |---|---|
-| logic (LUT, ALU) | 12 728 (10 231, 1513): 62 % |
-| RAM16, registers | 164, 6229 |
-| block RAMs, DSP blocks | 25, 5 |
-| Fmax | 114.3 MHz at 108 ✅; the OPL3's 200 multicycle paths all at 4 clocks |
+| logic (LUT, ALU) | 14 636 (11 452, 1708): 71 % |
+| RAM16, registers | 246, 7097 |
+| block RAMs, DSP blocks | 26, 7 |
+| Fmax | 116.2 MHz at 108 ✅; the OPL3's 200 multicycle paths all at 4 clocks |
 
 | Firmware | IMEM (of 16 384 bytes) | DMEM (of 4096) |
 |---|---|---|
-| `tetris` (lab 8) | 9456 | 1.2 KB + 1 KB stack |
-| `tetris_sb` | 14 308 | 1.8 KB + 1 KB stack |
+| `tetris` (lab 8) | 10 252 | 1.2 KB + 1 KB stack |
+| `tetris_sb` | 15 100 | 1.8 KB + 1 KB stack |
 
 The card's driver is [`drivers/sb.h`](../../../4.sw/drivers/sb.h), shared with part 8's player. The sound is a header the game picks: [`tetris_sound.h`](../../../4.sw/examples/tetris_sound.h) (lab 8's synth, the default) or `tetris_sb.h`. Labs 8 and 9 build to the same bytes as before.
 
@@ -136,7 +136,7 @@ https://github.com/user-attachments/assets/05702e03-55a5-40ce-acfa-1a9142503226
 
 **Licenses:** the firmware, the bench and the scripts: BSD-3-Clause. The effects: made by `make_fx.py`, ours. `GENMIDI.OP2`: Freedoom, BSD-3-Clause. The OPL3: LGPL-3.0-or-later (part 8).
 
-[Next: 20. Videosprites >](../../20.videosprites/README.md)<!-- nav -->
+[Next: Soundblaster lab 10: the exact clock >](../LAB_10---ExactClock/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

@@ -721,6 +721,85 @@ def soc():
     d.save(OUT)
 
 
+def clock():
+    """Part 10: the OPL3 on the chip's own clock: two clock domains, what crosses."""
+    d = Drawing("lab19-clock", 1500, 860)
+    d.banner("lab_19_10: the OPL3 at the YMF262's own rate",
+             "two clocks with no relation: 108 MHz for the PC and the card, 28.63636 MHz for "
+             "the OPL3 and the I2S")
+
+    # the clock chip
+    y = 115
+    d.box(560, y, 380, 80, "<b>MS5351M</b>, the board's clock chip<br>25 MHz × (35 + 28/55) "
+          "÷ 31 = 28.63636 MHz", box_style(DARK, 14, "fontColor=#FFFFFF;"))
+    d.line([(940, y + 40), (1230, y + 40), (1230, 225)], wire_style("#D79B00", 3),
+           "CLK0, pin 10: clk_opl")
+
+    # the two domains
+    top, h = 225, 440
+    d.box(30, top, 560, h, "", box_style(YEL, 14, "dashed=1;opacity=35;arcSize=4;"))
+    d.text(50, top + 5, 520, 30, "<b>clk: 108 MHz</b> (the PC, the card)", 17)
+    d.box(910, top, 560, h, "", box_style(ORA, 14, "dashed=1;opacity=35;arcSize=4;"))
+    d.text(930, top + 5, 520, 30, "<b>clk_opl: 28.63636 MHz</b> (the chip, the sound)", 17)
+    d.text(600, top + 5, 300, 30, "<b>the crossing</b>", 17, "center", PURPLE)
+
+    # left: the card
+    d.box(50, 275, 190, 90, "<b>eduBOS5</b><br>sb_player.c", box_style(YEL, 14))
+    d.box(320, 275, 250, 90, "<b>sb_card</b>, the ports<br>a write is posted: no wait<br>a "
+          "status read waits for them", box_style(YEL, 13))
+    d.line([(240, 320), (320, 320)], wire_style(), "ports")
+    d.box(320, 460, 250, 100, "<b>sb_mixer</b><br>FM + effect + beeps,<br>once for each OPL3 "
+          "sample", box_style(YEL, 13))
+    d.box(50, 460, 190, 100, "<b>sb_dsp, isa_dma</b><br>the effects;<br><b>synth_audio</b>, "
+          "the beeps", box_style(YEL, 13))
+    d.line([(240, 510), (320, 510)], wire_style())
+
+    # right: the sound
+    d.box(930, 275, 330, 130, "<b>OPL3</b> (sb_fm, part 8's)<br>a step every 2nd clock, 288 a "
+          "sample:<br>14.31818 MHz / 288<br><b>= 49 715.9 Hz</b>", box_style(BLU, 14))
+    d.box(930, 540, 330, 90, "<b>i2s_exact</b><br>18 clocks a BCLK, 576 a frame:<br>one frame, "
+          "one sample", box_style(LAV, 14))
+    d.box(1310, 540, 140, 90, "<b>MAX98357A</b><br>speaker", box_style(DARK, 13,
+          "fontColor=#FFFFFF;"))
+    d.line([(1260, 585), (1310, 585)], wire_style())
+
+    # the crossings
+    def fifo(yy, text, right):
+        d.box(640, yy, 220, 50, text, box_style(GRN, 13))
+        ya = yy + 25
+        if right:
+            d.line([(570, ya), (640, ya)], wire_style(PURPLE, 3))
+            d.line([(860, ya), (930, ya)], wire_style(PURPLE, 3))
+        else:
+            d.line([(930, ya), (860, ya)], wire_style(PURPLE, 3))
+            d.line([(640, ya), (570, ya)], wire_style(PURPLE, 3))
+
+    fifo(270, "<b>async FIFO</b>, 16 deep<br>register writes", True)
+    d.box(640, 330, 220, 42, "<b>2 flops each</b>: timer flags", box_style(GRN, 13))
+    d.line([(930, 351), (860, 351)], wire_style(PURPLE, 3))
+    d.line([(640, 351), (570, 351)], wire_style(PURPLE, 3))
+    d.box(640, 460, 220, 50, "<b>async FIFO</b>, 4 deep<br>samples A, B: <b>the tick</b>",
+          box_style(GRN, 13))
+    d.line([(1000, 405), (1000, 485), (860, 485)], wire_style(PURPLE, 3))
+    d.line([(640, 485), (570, 485)], wire_style(PURPLE, 3))
+    d.box(640, 560, 220, 50, "<b>async FIFO</b>, 4 deep<br>the mix, L and R", box_style(GRN, 13))
+    d.line([(445, 560), (445, 585), (640, 585)], wire_style(PURPLE, 3))
+    d.line([(860, 585), (930, 585)], wire_style(PURPLE, 3))
+
+    d.box(50, 590, 340, 60, "<b>opl_clk_mon</b>: counts clk_opl for 16 ms.<br>Missing or wrong: "
+          "the sound stays in reset", box_style(YEL, 13))
+
+    d.box(30, 690, 1440, 150, "<b>Why gray pointers.</b> A FIFO's pointer crosses to the other "
+          "clock, which may sample it while it changes. In binary, 7 → 8 changes four bits at "
+          "once (0111 → 1000), and the other side may catch any mix of them. In gray code one "
+          "bit changes a step (0100 → 1100): it sees the old value or the new one, and both are "
+          "safe.<br><br><b>Who sets the pace.</b> Not a counter at 108 MHz: the OPL3's sample. "
+          "Its arrival starts the mix, and the mix comes back before the I2S needs it. No rate "
+          "drifts against another, so no FIFO ever fills up or runs dry",
+          box_style(GRY, 14, "align=left;spacingLeft=12;spacingRight=12;arcSize=4;"))
+    d.save(OUT)
+
+
 def dsp():
     """Part 8: the sampled channel: the 8237, the DSP's FIFO and DAC, the rate, auto-init."""
     d = Drawing("lab19-dsp", 1500, 760)
@@ -864,6 +943,8 @@ if __name__ == "__main__":
     soc()
     dsp()
     tetris()
+    clock()
     print(f"draw-lab19.py: {OUT}/lab19-port.drawio, lab19-host.drawio, lab19-phase.drawio, "
           "lab19-tables.drawio, lab19-envelope.drawio, lab19-operator.drawio, lab19-mix.drawio, "
-          "lab19-soc.drawio, lab19-dsp.drawio, lab19-tetris.drawio")
+          "lab19-soc.drawio, lab19-dsp.drawio, lab19-tetris.drawio, "
+          "lab19-clock.drawio")

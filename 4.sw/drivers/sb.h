@@ -12,6 +12,7 @@
 //           the IRQ's answer
 //   DMA     the 8237's channel 1: 02, 03, 0A, 0B, 0C, 83
 //   IRQ 5   bit 5 of port 20, the 8259's IRR
+//   clock   84, 85, 86: the OPL3's own clock (lab 19, part 10 only)
 // Used by sb_player.c (part 8) and tetris_sb.h (part 9).
 //==========================================================================
 
@@ -32,11 +33,22 @@ static inline uint32_t inb(uint32_t p) {
 }
 
 // an OPL3 register: 0x000-0x0ff bank 0, 0x100-0x1ff bank 1. The card holds
-// the CPU until the chip has it: no delay loops
+// the CPU until the chip has it (part 10: until its FIFO has room): no
+// delay loops
 static inline void opl(uint32_t reg, uint32_t v) {
   uint32_t p = SB + ((reg & 0x100u) ? 2u : 0u);
   outb(p, reg);
   outb(p + 1u, v);
+}
+
+// Part 10: the OPL3's clock. 1: right, 0: missing or wrong (no sound). On
+// part 8's card, which needs none, the port reads ff: also not 0
+static inline uint32_t opl_clock_ok(void) {
+  return inb(0x86);
+}
+
+static inline uint32_t opl_clock_khz(void) {
+  return inb(0x84) | (inb(0x85) << 8);
 }
 
 static inline void mix_w(uint32_t i, uint32_t v) {

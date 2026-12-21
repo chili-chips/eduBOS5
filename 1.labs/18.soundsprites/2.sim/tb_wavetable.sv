@@ -20,6 +20,8 @@
 //   6. the budget: all voices at the highest step, 7.999, a note anew on
 //      voice 0 every 40 samples; the clocks a sample, the waits, the
 //      memory's busy time and words, the longest answer
+//   7. change: a slide, a fade to silence and back, on two voices, one of
+//      them a drum: each keeps its place
 // Writes wavetable.txt (the samples) and wavetable-partials.txt (the
 // checks for 5.sim/0.models/wav_partials.py).
 //
@@ -43,6 +45,7 @@ module tb_wavetable
   logic                ce = 1'b0;
   logic                play = 1'b0;
   logic                stop = 1'b0;
+  logic                change = 1'b0;
   logic       [VW-1:0] voice = '0;
   wt_note_t            note = '0;
   logic                tick = 1'b0;
@@ -82,6 +85,7 @@ module tb_wavetable
       .srst_n   (srst_n),
       .play     (play),
       .stop     (stop),
+      .change   (change),
       .voice    (voice),
       .note     (note),
       .tick     (tick),
@@ -204,6 +208,20 @@ module tb_wavetable
     @(posedge clk);
     play <= 1'b0;
     m_play(v, nt);
+  endtask
+
+  task automatic change_note(input int v, input int step, input int level);
+    wt_note_t nt;
+    nt       = '0;
+    nt.step  = wstep_t'(step);
+    nt.level = 8'(level);
+    @(posedge clk);
+    change <= 1'b1;
+    voice  <= VW'(v);
+    note   <= nt;
+    @(posedge clk);
+    change <= 1'b0;
+    m_change(v, nt);
   endtask
 
   task automatic stop_note(input int v);
@@ -346,6 +364,20 @@ module tb_wavetable
     for (int v = 0; v < VOICES; v++) begin
       quiet(v);
     end
+
+    // 7. change: the pitch and the loudness move, the place stays
+    play_note(0, string_note(600, 1'b0));
+    play_note(1, '{sound: DRUM, step: 13'd300, level: 8'd200, rel_step: 16'd48, nearest: 1'b0});
+    for (int k = 0; k < 64; k++) begin
+      samples(25);
+      change_note(0, 600 + 37 * k, (k < 32) ? 248 - 8 * k : 8 * (k - 32));
+      change_note(1, 300 + 5 * k, 200 - 3 * k);
+      check(sounding[0] === 1'b1, "a voice at level 0 stopped, its key down");
+    end
+    stop_note(0);
+    quiet(0);
+    stop_note(1);
+    quiet(1);
     check(u_sdram.errors == 0, $sformatf("the SDRAM model: %0d violations", u_sdram.errors));
 
     $fclose(fd_s);

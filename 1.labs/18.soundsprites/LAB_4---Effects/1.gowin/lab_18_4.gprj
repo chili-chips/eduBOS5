@@ -1,0 +1,29 @@
+<?xml version="1" encoding="UTF-8"?>
+<!DOCTYPE gowin-fpga-project>
+<Project>
+    <Template>FPGA</Template>
+    <Version>5</Version>
+    <Device name="GW2AR-18C" pn="GW2AR-LV18QN88C8/I7">gw2ar18c-000</Device>
+    <FileList>
+        <File path="../../../../2.rtl/1.lib/synth/synth_pkg.sv" type="file.verilog" enable="1"/>
+        <File path="../../../../2.rtl/1.lib/synth/wavetable_pkg.sv" type="file.verilog" enable="1"/>
+        <File path="../../1.gowin/src/sounds_pkg.sv" type="file.verilog" enable="1"/>
+        <File path="../../../14.I2S_master/1.gowin/src/lab_14_pkg.sv" type="file.verilog" enable="1"/>
+        <File path="../../1.gowin/src/lab_18_pkg.sv" type="file.verilog" enable="1"/>
+        <File path="../../../../2.rtl/1.lib/0.vendor/GOWIN/fpga_pll.sv" type="file.verilog" enable="1"/>
+        <File path="../../../../2.rtl/1.lib/debounce.sv" type="file.verilog" enable="1"/>
+        <File path="../../../00.GPIO-LED-PushButton/LAB_3---PatternsAndButtons/1.gowin/src/button_press.sv" type="file.verilog" enable="1"/>
+        <File path="../../../../2.rtl/1.lib/synth/synth_wavetable.sv" type="file.verilog" enable="1"/>
+        <File path="../../../14.I2S_master/1.gowin/src/i2s_master.sv" type="file.verilog" enable="1"/>
+        <File path="../../1.gowin/src/wave_rom.sv" type="file.verilog" enable="1"/>
+        <File path="../../1.gowin/src/wave_player.sv" type="file.verilog" enable="1"/>
+        <File path="src/lab_18_4_pkg.sv" type="file.verilog" enable="1"/>
+        <File path="src/delay_line.sv" type="file.verilog" enable="1"/>
+        <File path="src/fx_echo.sv" type="file.verilog" enable="1"/>
+        <File path="src/fx_chorus.sv" type="file.verilog" enable="1"/>
+        <File path="src/fx_reverb.sv" type="file.verilog" enable="1"/>
+        <File path="src/lab_18_4.sv" type="file.verilog" enable="1"/>
+        <File path="constraints/pinout.cst" type="file.cst" enable="1"/>
+        <File path="constraints/timing.sdc" type="file.sdc" enable="1"/>
+    </FileList>
+</Project>

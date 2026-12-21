@@ -1,4 +1,4 @@
-[< Prev: Soundsprites lab 2: fetch ahead](../18.soundsprites/LAB_2---FetchAhead/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: Soundblaster lab 1: the port, as it is >](LAB_1---PortAsIs/README.md)<!-- nav -->
+[< Prev: Soundsprites lab 5: table tricks](../18.soundsprites/LAB_5---TableTricks/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: Soundblaster lab 1: the port, as it is >](LAB_1---PortAsIs/README.md)<!-- nav -->
 
 # Soundblaster
 
@@ -23,7 +23,7 @@ It brings the sound labs before it together:
 
 ## The steps
 
-Nine steps, each a page. Step 1 ports opl3_fpga as it is and measures it against the real chip. Steps 2 to 7 rebuild it block by block, in the house style, each checked against the same model. Step 8 puts it on eduSOC. Step 9 plays TetriSaraj on it.
+Ten steps, each a page. Step 1 ports opl3_fpga as it is and measures it against the real chip. Steps 2 to 7 rebuild it block by block, in the house style, each checked against the same model. Step 8 puts it on eduSOC. Step 9 plays TetriSaraj on it. Step 10 gives it its own clock.
 
 **Two rules for our RTL, from step 2 on.** A flop gets its start value from its reset, never from an initial value. A memory up to 64 words deep goes to LUT RAM, however wide; a deeper one to block RAM, in both Gowin and Yosys. Part 4 shows [the memories](LAB_4---LogSineExp/README.md).
 
@@ -40,7 +40,7 @@ Nine steps, each a page. Step 1 ports opl3_fpga as it is and measures it against
 <tr><td><sub><a href="LAB_7---Mix/README.md">7</a></sub></td><td><sub>the channels, the mix, 49.716 kHz</sub></td><td><sub>registers by slot; four outputs, each clamped; the chip reads each side at its own slot</sub></td><td><sub>none (+ 1 as is)</sub></td></tr>
 <tr><td><sub><a href="LAB_8---eduSOC/README.md">8</a></sub></td><td><sub>eduSOC: a Sound Blaster Pro 2</sub></td><td><sub>the PC's ports on a RISC-V; the DSP, its DMA and rate; a mixer: scaling, clipping; a MIDI player from the microSD card, a VGM player</sub></td><td><sub>none (+ 1 as is)</sub></td></tr>
 <tr><td><sub><a href="LAB_9---TetriSaraj/README.md">9</a></sub></td><td><sub>TetriSaraj with a Sound Blaster</sub></td><td><sub>a game's sound as DOS games did it: FM music a note at a time, recorded effects by DMA, a mixer that ducks the music; no samples for the CPU</sub></td><td><sub>none (+ 1 as is)</sub></td></tr>
-<tr><td><sub><a href="#bonus-the-exact-clock">bonus</a> (planned)</sub></td><td><sub>the exact clock</sub></td><td><sub>the board's MS5351M at the chip's own clock: exactly 49 716 Hz; a fractional PLL; a clock-domain crossing</sub></td><td><sub>0</sub></td></tr>
+<tr><td><sub><a href="LAB_10---ExactClock/README.md">10</a></sub></td><td><sub>the exact clock</sub></td><td><sub>the board's MS5351M at the chip's own clock: exactly 49 716 Hz; a fractional PLL; a clock-domain crossing</sub></td><td><sub>none (+ 1 as is)</sub></td></tr>
 </table>
 
 ## Listen: part by part
@@ -114,21 +114,9 @@ What this lab adds:
 
 ## Bonus: the exact clock
 
-**Status: planned.**
+The YMF262 ran from a 14.31818 MHz crystal: 288 clocks a sample, 49 716 Hz. Part 8 counts eduSOC's 108 MHz down instead: 49 632 Hz, every note 3 cents flat. [Part 10](LAB_10---ExactClock/README.md) runs the OPL3 from the board's clock chip, an MS5351M, at the exact rate.
 
-The YMF262 ran from a 14.31818 MHz crystal: 288 clocks a sample, 49 716 Hz. Part 8 counts eduSOC's 108 MHz down instead: 2176 clocks, 49 632 Hz. That is 0.17 % slow, every note 3 cents flat. The board can do better. Next to the FPGA sits an MS5351M, a clock generator with fractional dividers ([schematic](https://dl.sipeed.com/fileList/TANG/Nano_20K/2_Schematic/v3923/Tang_Nano_20K_3923_Schematics.pdf)). Set it to the chip's own clock, and the OPL3 runs at exactly 49 716 Hz.
-
-<table>
-<tr><th><sub></sub></th><th><sub>Plan</sub></th></tr>
-<tr><td><sub>🔌 <b>The pin</b></sub></td><td><sub>MS5351M CLK0 → FPGA pin 10, a global clock pin (GCLKT_6). CLK1 goes to pin 11; CLK2 to pin 13, shared with the BL616's SPI clock (eduSOC's <code>hspi_sclk</code>), so not that one</sub></td></tr>
-<tr><td><sub>⚙️ <b>The setting</b></sub></td><td><sub>the BL616 sets it over I2C. Its USB serial terminal (115 200 baud; Ctrl+X, Ctrl+C, Enter): <code>pll_clk</code> shows the outputs, <code>pll_clk O0=&lt;f&gt;M -s</code> sets CLK0 and saves it (<a href="https://wiki.sipeed.com/hardware/en/tang/tang-nano-20k/example/unbox.html#pll_clk">Sipeed</a>; the wiki shows whole MHz only: check that a fraction is taken). Its data sheet shows no memory of its own, so the BL616 sets it at each power-up (to check on the board)</sub></td></tr>
-<tr><td><sub>🎯 <b>The clock</b></sub></td><td><sub>28.63636 MHz, twice the chip's. Exact from the 25 MHz crystal: VCO 25 × (35 + 28/55) = 887.727 MHz, ÷ 31. Range 2.5 kHz to 200 MHz, period jitter 60 ps typical, 180 ps max (<a href="https://www.qrp-labs.com/images/synth/ms5351m.pdf">data sheet</a>; dividers a + b/c as the Si5351, <a href="https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/application-notes/AN619.pdf">AN619</a>)</sub></td></tr>
-<tr><td><sub>🎵 <b>The audio domain</b></sub></td><td><sub>the OPL3 steps every 2nd clock: 288 steps a sample, as the chip (its 36 slots take 72). I2S: BCLK_HALF 9, 32 BCLK = 576 clocks = one sample; BCLK 1.591 MHz. Why not 14.31818 MHz itself: 288 / 32 = 9 clocks a BCLK, no even halves</sub></td></tr>
-<tr><td><sub>🔀 <b>The crossing</b></sub></td><td><sub>register writes from 108 MHz through a small async FIFO (gray pointers, LUT RAM); the DSP channel's samples through a second one; status and IRQ back through 2-flop synchronizers; a reset synchronizer per domain; a "clock present" bit, for a board with CLK0 off</sub></td></tr>
-<tr><td><sub>📐 <b>The SDC</b></sub></td><td><sub><code>create_clock -name clk_opl -period 34.921 [get_ports {clk_opl}]</code>, and <code>clk_opl</code> in a group of its own in <code>set_clock_groups -asynchronous</code>, as eduSOC's HDMI clocks</sub></td></tr>
-</table>
-
-💡 **What you learn:** a clock generator on the board, outside the FPGA; a fractional PLL, a + b/c; two clock domains and a safe crossing between them.
+💡 **What you learn:** a clock generator outside the FPGA, with a fractional PLL; two clock domains, and a safe crossing between them.
 
 ## Verification and the golden model
 

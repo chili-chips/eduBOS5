@@ -625,7 +625,7 @@ module tb_lab_19_9 #(
 
   task automatic play();
     int seen;
-    wait_for("tetris: press START", 2000);
+    wait_for("tetris: press RST", 2000);
     send("0");
     wait_for("fixed seed", 50);
     send(8'h0d);

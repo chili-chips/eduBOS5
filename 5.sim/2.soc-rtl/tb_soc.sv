@@ -1024,6 +1024,12 @@ module tb_soc #(
   //--------------------------------------------------------
   // synth_clocks: each block of the synth, in CPU clocks a sample
   //--------------------------------------------------------
+  // lab 22, part 0: four tunes; that lab's run-sim.sh compares their notes
+  task automatic check_markov();
+    wait_for("markov: done", 200);
+    check_says("markov: done");
+  endtask
+
   task automatic check_synth_clocks();
     string blocks[] = '{
         "seq_next",
@@ -1979,6 +1985,7 @@ module tb_soc #(
       "sid":     check_sid();
       "organ":   check_organ();
       "synth_clocks": check_synth_clocks();
+      "markov":  check_markov();
       "sdcard":  check_sdcard();
       "hspi":    check_hspi();
       "video":   check_video();

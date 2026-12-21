@@ -4,7 +4,8 @@
 # SPDX-License-Identifier: BSD-3-Clause
 #
 # The drawings of lab 18, as draw.io files (lab18-*.drawio): the chip, a
-# voice (part 1) and the fetch ahead (part 2). The waves and numbers come
+# voice (part 1), the fetch ahead (part 2) and the MOD player (part 3, from
+# its own make_tune.py and mod_ref.py). The waves and numbers come
 # from the benches' output (bash 2.sim/run-sim.sh): the
 # wave table's samples and checks (tb_wavetable_*.txt, *-partials.txt),
 # its budget lines (tb_wavetable_*.log); the recordings from sounds_pkg.sv.
@@ -13,12 +14,19 @@
 #
 # sim_out: default 2.sim/output; out_dir: default 0.doc. Then export each
 # to PNG with draw.io (draw.io -x -f png -s 1.25 -b 0 -o x.png x.drawio).
+# More words: only these drawings. mod needs no bench. The last two read
+# their own lab's output:
+#
+#   python3 0.doc/draw-lab18.py LAB_4---Effects/2.sim/output 0.doc effects
+#   python3 0.doc/draw-lab18.py LAB_5---TableTricks/2.sim/output 0.doc tricks
 
 import html
 import math
 import os
 import re
+import subprocess
 import sys
+import tempfile
 
 import numpy as np
 
@@ -421,7 +429,275 @@ def draw_fetch():
     d.save(OUT)
 
 
+
+#--------------------------------------------------------------------------
+# 4. The MOD player: the way of a song, and a song itself
+#--------------------------------------------------------------------------
+def draw_mod():
+    lab = os.path.join(HERE, "..", "LAB_3---ModPlayer")
+    sys.path.insert(0, os.path.join(lab, "2.sim"))
+    sys.dont_write_bytecode = True
+    import make_mod
+    import mod_ref
+    with tempfile.TemporaryDirectory() as t:
+        mod = os.path.join(t, "TUNE.MOD")
+        subprocess.run([sys.executable, "-B", os.path.join(lab, "make_tune.py"), "-o", mod,
+                        os.path.join(HERE, "../../../4.sw/music/banjaluka.mid")], check=True)
+        with open(mod, "rb") as f:
+            song = mod_ref.Song(f.read())
+    orders = mod_ref.play(song, 24107)
+
+    d = Drawing("lab18-mod", 1700, 1010)
+    d.banner("lab 18, part 3: a MOD player",
+             "the song says when; the CPU gives orders 40 times a second; the hardware plays "
+             "the recordings")
+    # the way of a song
+    d.box(20, 130, 170, 110, "<b>microSD card</b><br>BANJALUK.MOD<br>8 KB", box_style(DARK, 15,
+                                                                      "fontColor=#FFFFFF;"))
+    d.box(270, 115, 420, 140, "", box_style(BLU, 15))
+    d.text(285, 118, 390, 26, "<b>SDRAM</b>, 8 MB", 15)
+    d.box(290, 150, 180, 90, "<b>the file</b>, as it is<br>notes and 8-bit recordings",
+          box_style(GRY, 14))
+    d.box(490, 150, 180, 90, "<b>the recordings</b><br>once more, in 16 bits", box_style(GRY, 14))
+    d.line([(470, 195), (490, 195)], wire_style(arrow=True))
+    d.box(800, 115, 330, 140, "<b>synth_wavetable</b>: 8 voices<br>a step, a loop, a level each<br>"
+          "MOD uses 4; one sample every 4480 clocks", box_style(YEL, 15))
+    d.line([(690, 185), (800, 185)], wire_style("#6C8EBF", 3, arrow=True), "samples")
+    d.box(1220, 130, 190, 110, "<b>i2s_master</b><br>24 107 Hz", box_style(LAV, 15))
+    d.line([(1130, 185), (1220, 185)], wire_style(arrow=True), "sum")
+    d.box(1500, 130, 180, 110, "<b>MAX98357A</b><br>and the speaker", box_style(DARK, 15,
+                                                                      "fontColor=#FFFFFF;"))
+    d.line([(1410, 185), (1500, 185)], wire_style(arrow=True))
+    d.line([(190, 185), (270, 185)], wire_style(arrow=True))
+    d.box(270, 310, 860, 90, "<b>the CPU: mod_player.c</b><br>loads the song once. Then, each tick: "
+          "a new row, or a slide, a tremble, a fade; the orders for what changed",
+          box_style(GRN, 16))
+    d.line([(380, 310), (380, 240)], wire_style("#82B366", 2, arrow=True), "reads the notes")
+    d.line([(900, 310), (900, 255)], wire_style("#D79B00", 3, arrow=True), "")
+    d.text(735, 270, 160, 26, "play, change, stop", 14, "right", "#B8860B")
+    d.line([(1050, 255), (1050, 310)], wire_style("#666666", 2, arrow=True, dashed=True), "")
+    d.text(1058, 270, 200, 26, "ticks: the time in samples", 14, color="#666666")
+
+    # the song's table: the first rows
+    colors = [YEL, BLU, ORA, GRN]
+    names = ["1: the tune", "2: the bass", "3: the drum", "4: the echo"]
+    x0, y0, cw, rh, rows = 80, 480, 150, 28, 16
+    d.text(20, 415, 700, 30, "<b>The song is a table.</b> A row is a sixteenth: 150 ms", 17)
+    for c in range(4):
+        d.box(x0 + c * cw, y0 - 32, cw - 6, 28, f"<b>{names[c]}</b>",
+              f"rounded=0;whiteSpace=wrap;html=1;fillColor={colors[c][1]};strokeColor=none;"
+              f"fontColor=#FFFFFF;fontSize=14;{FONT}")
+    for r in range(rows):
+        beat = r % 4 == 0
+        d.text(20, y0 + r * rh, 50, rh - 2, f"<b>{r:02d}</b>" if beat else f"{r:02d}", 14, "right")
+        for c, (smp, per, fx, arg) in enumerate(song.cells(0, r)):
+            note = "· · ·"
+            if per:
+                i = make_mod.PERIODS.index(per)
+                note = f"<b>{make_mod.NOTES[i % 12]}{i // 12 + 1}</b> {smp:02d}"
+            if fx or arg:
+                note += f" <font color='#B85450'>{fx:X}{arg:02X}</font>"
+            fill = colors[c][0] if per else "#FFFFFF" if not beat else "#F2F2F2"
+            d.box(x0 + c * cw, y0 + r * rh, cw - 6, rh - 3, note,
+                  f"rounded=0;whiteSpace=wrap;html=1;fillColor={fill};strokeColor=#DDDDDD;"
+                  "fontFamily=Courier New;fontSize=14;")
+    d.text(20, y0 + rows * rh + 4, 680, 44, "note, recording, <font color='#B85450'>effect</font>: "
+           "F64 = 100 beats a minute, C.. = loudness, 452 = vibrato", 14, color="#555555")
+
+    # the same song as the voices play it
+    px, py, pw, ph = 760, 480, 900, 448
+    d.text(px, 415, 900, 30, "<b>What the voices play:</b> all 22.8 s, pitch up, time to the right "
+           "(the drum at the bottom)", 17)
+    d.box(px, py, pw, ph, "", "rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;"
+          "strokeColor=#999999;strokeWidth=1;")
+    end = orders[-1][0]
+    strings = [o[3] for o in orders if o[1] == 0 and o[2] != 2]
+    lo, hi = math.log2(min(strings)) - 0.15, math.log2(max(strings)) + 0.1
+
+    def ypos(step):
+        return py + ph - 50 - (math.log2(step) - lo) / (hi - lo) * (ph - 70)
+
+    d.line([(px, py + ph - 38), (px + pw, py + ph - 38)], wire_style("#CCCCCC", 1))
+    for v in (3, 1, 0, 2):
+        ev = [o for o in orders if o[2] == v]
+        k = 0
+        while k < len(ev):
+            if ev[k][1] != 0:
+                k += 1
+                continue
+            stop = k + 1
+            while stop < len(ev) and ev[stop][1] == 2 and ev[stop][4] > 0:
+                stop += 1
+            a, b = ev[k][0], ev[min(stop, len(ev) - 1)][0]
+            xa, xb = px + pw * a / end, px + pw * b / end
+            if v == 2:
+                loud = ev[k][4] > 40
+                d.box(xa, py + ph - (32 if loud else 22), 5, 26 if loud else 16, "",
+                      f"rounded=0;html=1;fillColor={colors[2][1]};strokeColor=none;")
+            else:
+                h = {0: 13, 1: 13, 3: 6}[v]
+                d.box(xa, ypos(ev[k][3]) - h / 2, max(3, xb - xa - 2), h, "",
+                      f"rounded=1;arcSize=30;html=1;fillColor={colors[v][1]};strokeColor=none;")
+            k = stop
+    d.text(px, py + ph + 4, 900, 44, "The echo is the tune again, on a voice of its own, "
+           "3 rows late and softer: only more rows in the table", 14, color="#555555")
+    d.save(OUT)
+
+
+#--------------------------------------------------------------------------
+# 5. The effects: a click through each, from tb_effects' samples
+#--------------------------------------------------------------------------
+def draw_effects():
+    x, echo, chorus, reverb = np.loadtxt(os.path.join(SIM, "effects.txt"), max_rows=44000).T
+    d = Drawing("lab18-effects", 1700, 1060)
+    d.banner("lab 18, part 4: effects from memory",
+             "every effect is the sound's own past, read back from a delay line")
+    d.text(20, 105, 420, 30, "<b>The delay line is a circle</b>", 17)
+    cx, cy, rad = 200, 320, 130
+    for k in range(24):
+        a = 2 * math.pi * k / 24 - math.pi / 2
+        px, py = cx + rad * math.cos(a), cy + rad * math.sin(a)
+        c = GRN if k == 0 else ORA if k == 17 else BLU
+        d.box(px - 15, py - 15, 30, 30, "", box_style(c, 12))
+    d.text(cx - 75, cy - 40, 150, 80, "the samples<br>stay; the start<br>moves back,<br>"
+           "one a sample", 14, "center")
+    d.text(cx - 60, cy - rad - 62, 120, 40, "<b>newest</b><br>tap 0", 14, "center", "#5A8F3D")
+    a = 2 * math.pi * 17 / 24 - math.pi / 2
+    d.text(cx + rad * math.cos(a) + 20, cy + rad * math.sin(a) - 14, 70, 26, "<b>tap d</b>", 14,
+           "left", "#B8860B")
+    d.text(20, 500, 380, 90, "<b>tap d</b> is the sample d ago. Nothing is ever copied: "
+           "one write and a few reads a sample.", 14)
+    rows = (("echo", "8192", "300 ms", "8"), ("chorus", "1024", "24 ms", "1"),
+            ("reverb", "4096", "six delays, 158 ms", "4"))
+    t = ("<table border='1' cellpadding='6' style='border-collapse:collapse'><tr><th>effect</th>"
+         "<th>samples</th><th>used</th><th>block RAMs</th></tr>")
+    for row in rows:
+        t += "<tr>" + "".join(f"<td>{c}</td>" for c in row) + "</tr>"
+    d.text(20, 620, 390, 200, t + "</table>", 14)
+    d.text(20, 840, 380, 120, "The chip has 46 block RAMs of 2 KB. For seconds of echo, the same "
+           "circle fits in the SDRAM: 8 MB is 174 s.", 14)
+
+    def chain(y, name, color, formula, blocks, note):
+        d.box(430, y, 1250, 290, "", box_style(GRY, 13))
+        d.text(450, y + 8, 560, 30, f"<b>{name}</b> &nbsp; {formula}", 17)
+        w = 480 / len(blocks)
+        for k, (t, c) in enumerate(blocks):
+            d.box(450 + k * w, y + 60, w - 26, 100, t, box_style(c, 14))
+            if k:
+                d.line([(450 + k * w - 26, y + 110), (450 + k * w, y + 110)],
+                       wire_style(arrow=True))
+        d.text(450, y + 175, 480, 100, note, 14, color="#444444")
+        return 970, y + 45
+
+    def stems(x0, y0, sig, span, step, color, lo, hi, marks):
+        w, h = 680, 200
+        d.box(x0, y0, w, h, "", "rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#999999;")
+        yz = y0 + h * hi / (hi - lo)
+        d.line([(x0, yz), (x0 + w, yz)], wire_style("#BBBBBB", 1))
+        for k in range(0, span, step):
+            part = sig[k:k + step]
+            v = part[np.argmax(abs(part))]
+            if v:
+                xx = x0 + 6 + (w - 12) * k / span
+                v = max(lo, min(hi, v))
+                d.line([(xx, yz), (xx, yz - v / (hi - lo) * h)], wire_style(color, 2))
+        for ms in marks:
+            xx = x0 + 6 + (w - 12) * ms * RATE / 1000 / span
+            d.text(xx - 40, y0 + h + 2, 80, 22, f"{ms} ms", 13, "center", "#555555")
+
+    a = chain(110, "Echo", GRN, "y = x + y[−300 ms] / 2",
+              [("<b>+</b>", YEL), ("<b>delay line</b><br>7232 samples", BLU),
+               ("<b>÷ 2</b><br>and back to the +", YEL)],
+              "The output goes back in, so each echo has its own echo. A half is a shift: "
+              "no multiplier. It rounds towards 0, or a −1 would echo for ever.")
+    stems(*a, echo, 40000, 60, "#5A8F3D", -4000, 33000, (0, 300, 600, 900, 1200, 1500))
+    a = chain(420, "Chorus", ORA, "y = (x + x[−d]) / 2, &nbsp; d swings from 16 to 24 ms",
+              [("<b>delay line</b><br>1024 samples", BLU),
+               ("<b>a line</b><br>between two samples", YEL), ("<b>+ x</b><br>half and half", YEL)],
+              "The delay moves, so the copy is a little sharp, then a little flat: 14 cents at "
+              "most, over 2 s. Two players, not one. Right: the delay.")
+    n = np.arange(0, int(4 * RATE), 200)
+    ph = (n * 89081 / 2**32) % 1
+    ms = (384 + 192 * np.where(ph < .5, 2 * ph, 2 - 2 * ph)) / RATE * 1000
+    d.box(a[0], a[1], 680, 200, "", "rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#999999;")
+    pts = [(a[0] + 680 * k / len(n), a[1] + 180 - (m - 14) / 12 * 170) for k, m in enumerate(ms)]
+    d.line(pts, wire_style("#D79B00", 4))
+    for m in (16, 24):
+        yy = a[1] + 180 - (m - 14) / 12 * 170
+        d.line([(a[0], yy), (a[0] + 680, yy)], wire_style("#CCCCCC", 1, dashed=True))
+        d.text(a[0] + 6, yy + (2 if m == 16 else -24), 80, 22, f"{m} ms", 13, color="#555555")
+    for k in range(5):
+        d.text(a[0] + 170 * k - (0 if k == 0 else 60 if k == 4 else 30), a[1] + 202, 60, 22, f"{k} s",
+               13, "left" if k == 0 else "right" if k == 4 else "center", "#555555")
+    a = chain(730, "Reverb", LAV, "a room: six delays (Schroeder, 1962)",
+              [("<b>4 combs</b>, side by side<br>30, 37, 41, 44 ms<br>each fed back", BLU),
+               ("<b>2 all-passes</b><br>in a row<br>5.0 and 1.7 ms", BLU),
+               ("<b>+ x / 2</b>", YEL)],
+              "The combs repeat the sound at four different times; the all-passes multiply the "
+              "echoes. All six share one memory of 4096 samples and one multiplier. "
+              "The tail falls 60 dB in 1 s.")
+    stems(*a, reverb, 14000, 22, "#9673A6", -1600, 2600, (0, 100, 200, 300, 400, 500))
+    d.save(OUT)
+
+
+#--------------------------------------------------------------------------
+# 6. The table tricks: four spectra, from tb_tricks' samples
+#--------------------------------------------------------------------------
+def draw_tricks():
+    v = np.loadtxt(os.path.join(SIM, "tricks.txt"), dtype=np.int64).T
+    d = Drawing("lab18-tricks", 1700, 1010)
+    d.banner("lab 18, part 5: tricks for tables",
+             "one tone, 1502 Hz, from four sines. The tall line is the tone; all the rest is error")
+    cards = (("The table", "256 entries, 15 bits (13 as sin − x)", "101", 1, RED,
+              "the error repeats with the tone: extra tones"),
+             ("Phase dither", "the same table, noise on the phase", "300", 3, ORA,
+              "the same error, now random: a hiss, no tones"),
+             ("Coarse and fine", "two tables of 256: as one of 4096", "8", 4, BLU,
+              "16 times the steps for 1.5 times the memory"),
+             ("A Taylor step", "the table and one multiply", "1", 5, GRN,
+              "the slope of a sine is its cosine: in the same table"))
+    for k, (name, how, emax, col, c, why) in enumerate(cards):
+        x0, y0 = 20 + 835 * (k % 2), 110 + 445 * (k // 2)
+        s = v[col].astype(float)
+        p = abs(np.fft.rfft(s)) ** 2
+        kk = int(p.argmax())
+        p[0] = 0
+        db = 10 * np.log10(p / p[kk] + 1e-16)
+        q = p.copy()
+        q[kk] = 0
+        sfdr, sinad = -db[np.arange(len(db)) != kk].max(), 10 * math.log10(p[kk] / q.sum())
+        d.box(x0, y0, 825, 430, "", box_style(GRY, 13))
+        d.text(x0 + 20, y0 + 8, 560, 28, f"<b>{name}</b>: {how}", 17)
+        d.text(x0 + 20, y0 + 36, 560, 24, why, 14, color="#555555")
+        d.box(x0 + 600, y0 + 12, 205, 52, f"largest extra tone<br><b>−{sfdr:.1f} dB</b>",
+              box_style(c, 15))
+        px, py, pw, ph = x0 + 70, y0 + 80, 735, 290
+        d.box(px, py, pw, ph, "", "rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#999999;")
+        for g in range(0, 161, 40):
+            yy = py + ph * g / 160
+            d.line([(px, yy), (px + pw, yy)], wire_style("#DDDDDD", 1))
+            d.text(px - 62, yy - 11, 56, 22, f"−{g} dB" if g else "0", 13, "right", "#555555")
+        # the highest line of each of 368 slices
+        n = 368
+        edge = np.linspace(1, len(db), n + 1).astype(int)
+        for i in range(n):
+            t = db[edge[i]:edge[i + 1]].max()
+            if t > -160:
+                xx = px + pw * (i + 0.5) / n
+                tone = edge[i] <= kk < edge[i + 1]
+                d.line([(xx, py + ph), (xx, py + ph * -t / 160)],
+                       wire_style("#000000" if tone else c[1], 3 if tone else 1.5))
+        for hz in (0, 3000, 6000, 9000, 12000):
+            d.text(px + pw * hz / (RATE / 2) - 40, py + ph + 4, 80, 22, f"{hz // 1000} kHz", 13, "center",
+                   "#555555")
+        d.text(x0 + 70, y0 + 398, 735, 26, f"all the error together: {sinad:.1f} dB below the tone; "
+               f"one sample at most {emax} off, of 32 767", 14)
+    d.save(OUT)
+
+
+DRAWINGS = {"blocks": draw_blocks, "voice": draw_voice, "fetch": draw_fetch, "mod": draw_mod,
+            "effects": draw_effects, "tricks": draw_tricks}
+
 if __name__ == "__main__":
-    draw_blocks()
-    draw_voice()
-    draw_fetch()
+    for name in sys.argv[3:] or ("blocks", "voice", "fetch", "mod"):
+        DRAWINGS[name]()

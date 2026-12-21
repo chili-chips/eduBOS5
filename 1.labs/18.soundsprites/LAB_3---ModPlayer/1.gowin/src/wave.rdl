@@ -1,0 +1,86 @@
+// SPDX-FileCopyrightText: 2026 Chili.CHIPS
+//
+// SPDX-License-Identifier: BSD-3-Clause
+
+//==========================================================================
+// Lab 18, part 3: the wave table's registers, in SystemRDL, as eduSOC's
+// own (6.build/csr_build/csr.rdl). They sit on the lab's own bus page, at
+// 0x5000_0000. bash make-csr.sh turns this file into generated/:
+// wave_csr.sv, wave_csr_pkg.sv and the firmware's wave_csr.h.
+//
+// A note: write the recording's four addresses, tone and fade, then
+// order. Wait until status.busy is 0 before the next change.
+//==========================================================================
+
+addrmap wave_csr {
+   name = "wave_csr";
+   desc = "Lab 18, part 3: the wave table's registers";
+
+   littleendian;
+   default accesswidth = 32;
+   default regwidth    = 32;
+   default alignment   = 4;
+   addressing = compact;
+
+   reg {
+      desc = "The recording's first sample: its address in the SDRAM, in samples of 16 bits";
+      field { sw = rw; hw = r; } addr[21:0] = 0;
+   } first;
+
+   reg {
+      desc = "The loop: from this sample";
+      field { sw = rw; hw = r; } addr[21:0] = 0;
+   } loop_start;
+
+   reg {
+      desc = "The loop: to just before this one";
+      field { sw = rw; hw = r; } addr[21:0] = 0;
+   } loop_end;
+
+   reg {
+      desc = "One past the recording's last sample";
+      field { sw = rw; hw = r; } addr[21:0] = 0;
+   } last;
+
+   reg {
+      desc = "How the note sounds";
+      field { desc = "Samples a sample, x 1024: 1024 plays it as recorded"; sw = rw; hw = r; } step[12:0] = 1024;
+      field { desc = "The loudness: 0 to 255 (1.0)"; sw = rw; hw = r; } loudness[23:16] = 0;
+      field { desc = "1: loop"; sw = rw; hw = r; } loop[24:24] = 0;
+      field { desc = "1: no line between two samples, as the Amiga"; sw = rw; hw = r; } nearest[25:25] = 0;
+   } tone;
+
+   reg {
+      desc = "After a stop: the gain's fall a sample, of 65535. A voice takes it at its play";
+      field { sw = rw; hw = r; } fall[15:0] = 512;
+   } fade;
+
+   reg {
+      desc = "Write it to give a voice an order, with the registers above";
+      field { sw = rw; hw = r; swmod = true; } voice[2:0] = 0;
+      field { desc = "0 play: the note from its start. 1 stop: the key up. 2 change: step and level only, the place kept"; sw = rw; hw = r; } what[9:8] = 0;
+   } order;
+
+   reg {
+      desc = "Internal: the write of order, a clock later. Do not use";
+      field { } write = 0;
+   } order_trigger;
+
+   reg {
+      desc = "The voices";
+      field { desc = "A bit a voice: 1 while it sounds"; sw = r; hw = w; } sounding[7:0] = 0;
+      field { desc = "1: the order waits for the sample being made"; sw = r; hw = w; } busy[8:8] = 0;
+   } status;
+
+   reg {
+      desc = "Samples since reset: the song's clock";
+      field { sw = r; hw = w; } samples[31:0] = 0;
+   } ticks;
+
+   order_trigger.write->next = order.voice->swmod;
+};
+
+// -----------------------------------------------------------------------------
+// Project:     eduBOS5 labs
+// Description: lab 18: soundsprites
+// -----------------------------------------------------------------------------

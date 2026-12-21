@@ -6,7 +6,8 @@
 // TetriSaraj's game, for the programs that run it: tetris.c, on bare
 // metal (1.labs/08.TetriSaraj-Bare); tetris_rtos.c, on FreeRTOS
 // (1.labs/09.TetriSaraj-RTOS); tetris_sb.c, with lab 19's Sound Blaster
-// (1.labs/19.soundblaster/LAB_9---TetriSaraj). The pieces enter from the
+// (1.labs/19.soundblaster/LAB_9---TetriSaraj); tetris_full.c, with sprites
+// too (1.labs/21.TetriSaraj-Full). The pieces enter from the
 // left or the right side, at random, and "fall" sideways to the wall in
 // the middle. Its game logic (rotation, the fit test) follows javidx9's
 // Code-It-Yourself Tetris (OneLoneCoder, github.com/OneLoneCoder/Javidx9);
@@ -232,6 +233,29 @@ static int fall_frames(void) {
 #include TETRIS_SOUND
 
 //--------------------------------------------------------
+// the look: a program with sprites names its header in TETRIS_LOOK
+// (tetris_full.c). Default: the piece in the cells, no effects
+//--------------------------------------------------------
+#ifdef TETRIS_LOOK
+#define PIECE_IN_CELLS 0
+static void look_init(void);    // at the start
+static void look_frame(void);   // each frame, before the cells
+static void look_burst(int n);  // n columns clear: full[]
+static void look_end(void);     // the last life is lost
+#else
+#define PIECE_IN_CELLS 1
+static inline void look_init(void) {
+}
+static inline void look_frame(void) {
+}
+static inline void look_burst(int n) {
+  (void)n;
+}
+static inline void look_end(void) {
+}
+#endif
+
+//--------------------------------------------------------
 // the screen: a block is bw x bh cells
 //--------------------------------------------------------
 static struct {
@@ -319,7 +343,7 @@ static void draw_block(uint32_t x, uint32_t y, uint8_t id) {
 // every block that changed, in the blanking. A byte holds two blocks:
 // the bits that differ from shown tell which to draw
 static void render(void) {
-  int on = (game.state == S_PLAY || game.state == S_PAUSE);
+  int on = PIECE_IN_CELLS && (game.state == S_PLAY || game.state == S_PAUSE);
   if (on) {
     stamp(piece.type + 1);
   }
@@ -605,6 +629,7 @@ static void game_over(void) {
   else {
     game.state = S_END;
     draw_end();
+    look_end();
   }
 }
 
@@ -652,6 +677,7 @@ static void columns_flash(int n) {
   uart_putdec(game.score);
   uart_puts("\n");
   sound_play(FX_LINE);
+  look_burst(n);
   game.state      = S_FLASH;
   game.wait_count = 6;  // 0.1 s
 }
@@ -1022,6 +1048,7 @@ static void frame_poll(void) {
   }
   frame    = f;
   frame_t0 = cycles();
+  look_frame();
   render();
   if (game.status_dirty) {
     game.status_dirty = 0;
@@ -1029,6 +1056,10 @@ static void frame_poll(void) {
   }
   frame_step();
 }
+
+#ifdef TETRIS_LOOK
+#include TETRIS_LOOK
+#endif
 
 //--------------------------------------------------------
 // the start: the screen's layout, the devices, the title
@@ -1053,6 +1084,7 @@ static void tetris_init(void) {
   game.state        = S_TITLE;
   game.status_dirty = 1;
   draw_title();
+  look_init();
   hello_log();
   frame = CSR(csr.video.frame);
 }

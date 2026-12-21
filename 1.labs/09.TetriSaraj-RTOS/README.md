@@ -163,15 +163,15 @@ Each stack is sized from two counts, the larger one rounded up to 8 words:
 | | IMEM | DMEM |
 |---|---|---|
 | the kernel (`tasks.c`, `list.c`, the port, with the trap handler's alignment), the idle task | 4350 | 484 |
-| the game and the drivers it calls; its data: the well (960), the rest (348) | 10058 | 1308 |
+| the game and the drivers it calls; its data: the well (960), the rest (348) | 10842 | 1308 |
 | three tasks: TCBs (3 × 68) and stacks (288 words) | | 1356 |
 | start-up and `.data`'s first values | 116 | 4 |
 | the interrupts' stack | | 320 |
-| **total** | **14524 of 16384** | **3472 of 4096** |
+| **total** | **15308 of 16384** | **3472 of 4096** |
 
-<img src="0.doc/lab9-memory.png" alt="DMEM 4 KB: kernel 484, the well 960, game data 352, three tasks 1356, interrupts' stack 320, spare 624. IMEM 16 KB: kernel 4350, the game 10174, spare 1860" width="100%">
+<img src="0.doc/lab9-memory.png" alt="DMEM 4 KB: kernel 484, the well 960, game data 352, three tasks 1356, interrupts' stack 320, spare 624. IMEM 16 KB: kernel 4350, the game 10958, spare 1076" width="100%">
 
-IMEM has 1860 bytes spare, 788 of them from [gp relaxation](../../4.sw/README.md#the-global-pointer-gp): one instruction, not two, for each global in DMEM. `configASSERT` out would give about 300 more.
+IMEM has 1076 bytes spare, 792 of them from [gp relaxation](../../4.sw/README.md#the-global-pointer-gp): one instruction, not two, for each global in DMEM. `configASSERT` out would give about 300 more.
 
 ## Simulate it
 

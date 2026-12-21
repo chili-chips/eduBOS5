@@ -66,12 +66,14 @@ reset ^2\.rtl/1\.lib/video/video\.sv:[0-9]+: 'u_video\.glyph_qb'
 # no reset): the synth's sample is added to it and the sum clipped, a data
 # path. It counts only after a read of the FIFO (have); before, 0 takes its place
 reset ^2\.rtl/1\.lib/i2s_audio\.sv:[0-9]+: 'u_i2s\.rd_data'
+# the same FIFO in lab 19 part 10's copy, on the OPL3's clock
+reset ^1\.labs/19\.soundblaster/LAB_10---ExactClock/1\.gowin/src/i2s_exact\.sv:[0-9]+: 'u_i2s\.rd_data'
 
 # reset: lab 20 part 2, the sprite images' read register (a block RAM's
 # output, no reset): a pixel's colour index. Index 0 is transparent, so it
 # gates the line buffer write, but only with draw_go, which is reset: a
 # power-up value is never written
-reset ^1\.labs/20\.videosprites/LAB_2---[A-Za-z]+/1\.gowin/src/sprite_engine\.sv:[0-9]+: 'u_spr\.draw_idx'
+reset ^1\.labs/20\.videosprites/LAB_2---[A-Za-z]+/1\.gowin/src/sprite_engine\.sv:[0-9]+: 'u_spr(ites)?\.draw_idx'
 
 # reset: the synthesizer's working registers of the voice now (lab 15): its
 # note (c), its state (cur), its envelope half way (e). Loaded at S_LOAD and
@@ -106,6 +108,15 @@ verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/[^ ]+\.sv:[0-9:]+ Bits of signal are no
 # the retimed readback (--rt-read-fanin, --rt-read-response): the address
 # halves of its two stages and the error it carries (soc_if has no error)
 verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/\.\./6\.build/csr_build/generated-files/csr\.sv:[0-9:]+ .*'(addr|readback_err_rt|readback_addr_rt)'(\[[0-9:]+\])?$
+# lab 18, part 4: the voices' address covers the SDRAM; the ROM has 2048
+# words. Part 5: noise carries from the phase's low 22 bits, then they go
+verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/\.\./1\.labs/18\.soundsprites/LAB_4---Effects/1\.gowin/src/lab_18_4\.sv:[0-9:]+ .*'mem_addr'\[20:11\]$
+verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/\.\./1\.labs/18\.soundsprites/LAB_5---TableTricks/1\.gowin/src/sine_dither\.sv:[0-9:]+ .*'moved'\[21:0\]$
+# lab 18, part 3: its own PeakRDL registers, the same generated leftovers
+verilator ^%Warning-UNUSEDPARAM: 2\.rtl/\.\./1\.labs/18\.soundsprites/LAB_3---ModPlayer/1\.gowin/src/generated/wave_csr_pkg\.sv:[0-9:]+ .*'WAVE_CSR_(DATA_WIDTH|SIZE)'$
+verilator ^%Warning-UNUSEDPARAM: 2\.rtl/\.\./1\.labs/21\.TetriSaraj-Full/1\.gowin/src/generated/song_csr_pkg\.sv:[0-9:]+ .*'SONG_CSR_(DATA_WIDTH|SIZE)'$
+verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/\.\./1\.labs/18\.soundsprites/LAB_3---ModPlayer/1\.gowin/src/generated/wave_csr\.sv:[0-9:]+ .*'(decoded_err|is_valid_addr|is_valid_rw|decoded_reg_strb|decoded_wr_data|decoded_wr_biten)'(\[[0-9:]+\])?$
+verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/\.\./1\.labs/21\.TetriSaraj-Full/1\.gowin/src/generated/song_csr\.sv:[0-9:]+ .*'(decoded_err|is_valid_addr|is_valid_rw|decoded_reg_strb|decoded_wr_data|decoded_wr_biten)'(\[[0-9:]+\])?$
 
 # verible: eduSOC_top's SDRAM ports keep the names Gowin requires for the
 # SDRAM inside the GW2AR-18 package (O_sdram_*, IO_sdram_dq; they have no
@@ -113,6 +124,9 @@ verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/\.\./6\.build/csr_build/generated-files
 # 19 part 8's, a copy of eduSOC_top's ports
 verible ^2\.rtl/3\.eduSOC/eduSOC_top\.sv:[0-9]+:[0-9-]+: Signal name does not match .* \[signal-name-style\]$
 verible ^2\.rtl/\.\./1\.labs/19\.soundblaster/LAB_8---eduSOC/1\.gowin/src/lab_19_8\.sv:[0-9]+:[0-9-]+: Signal name does not match .* \[signal-name-style\]$
+verible ^2\.rtl/\.\./1\.labs/19\.soundblaster/LAB_10---ExactClock/1\.gowin/src/lab_19_10\.sv:[0-9]+:[0-9-]+: Signal name does not match .* \[signal-name-style\]$
+verible ^2\.rtl/\.\./1\.labs/18\.soundsprites/LAB_3---ModPlayer/1\.gowin/src/lab_18_3\.sv:[0-9]+:[0-9-]+: Signal name does not match .* \[signal-name-style\]$
+verible ^2\.rtl/\.\./1\.labs/21\.TetriSaraj-Full/1\.gowin/src/lab_21\.sv:[0-9]+:[0-9-]+: Signal name does not match .* \[signal-name-style\]$
 
 # iob: eduSOC_top with FCAPZ=1: jtag_* are the FPGA's dedicated JTAG pins;
 # GW_JTAG, the chip's TAP, takes them; no fabric flop or IOBUF can
@@ -134,15 +148,21 @@ slang ^2\.rtl/3\.eduSOC/eduSOC_top\.sv:[0-9]+:[0-9]+: warning: output net port '
 # pixel for a frame. The RAM is the crossing; the plugin knows no dual-clock
 # RAM and reports its read register (and the colour it picks: rgb3) as a
 # capture with no synchronizer. clk_pix is clk_ser divided (CLKDIV) for HDMI
-checkrtl ^2\.rtl/1\.lib/video/video\.sv:[0-9]+: 'u_video\.g_cell_ram\[([01])\]\.qb \[7:0\]' cdc/single_flop: register in clock [^ ]+ \([^)]+\) captures memory u_video\.g_cell_ram\[\1\]\.mem, from clock clk_108 \(bus_cpu\.clk\), with no synchronizer: its output is used by logic$
-checkrtl ^2\.rtl/1\.lib/video/video\.sv:[0-9]+: 'u_video\.glyph_qb \[7:0\]' cdc/single_flop: register in clock [^ ]+ \([^)]+\) captures memory u_video\.glyph_mem, from clock clk_108 \(bus_cpu\.clk\), with no synchronizer: its output is used by logic$
-checkrtl ^2\.rtl/1\.lib/video/video\.sv:[0-9]+: 'u_video\.rgb3 \[23:0\]' cdcbus/recombined: register combines 8 bits of memory u_video\.g_cell_ram\[1\]\.mem that were synchronized one by one from clock clk_108 \(bus_cpu\.clk\) into clock [^ ]+ \([^)]+\): unless the bus changes one bit at a time \(Gray code\), it can be seen with old and new bits mixed$
+checkrtl ^2\.rtl/1\.lib/video/video\.sv:[0-9]+: 'u_video\.g_cell_ram\[([01])\]\.qb \[7:0\]' cdc/single_flop: register in clock [^ ]+ \([^)]+\) captures memory u_video\.g_cell_ram\[\1\]\.mem, from clock clk_108 \(bus_(cpu|card)\.clk\), with no synchronizer: its output is used by logic$
+checkrtl ^2\.rtl/1\.lib/video/video\.sv:[0-9]+: 'u_video\.glyph_qb \[7:0\]' cdc/single_flop: register in clock [^ ]+ \([^)]+\) captures memory u_video\.glyph_mem, from clock clk_108 \(bus_(cpu|card)\.clk\), with no synchronizer: its output is used by logic$
+checkrtl ^2\.rtl/1\.lib/video/video\.sv:[0-9]+: 'u_video\.rgb3 \[23:0\]' cdcbus/recombined: register combines 8 bits of memory u_video\.g_cell_ram\[1\]\.mem that were synchronized one by one from clock clk_108 \(bus_(cpu|card)\.clk\) into clock [^ ]+ \([^)]+\): unless the bus changes one bit at a time \(Gray code\), it can be seen with old and new bits mixed$
 # rule sdc, the same crossing: the clock group of the constraints (clk_27,
 # clk_108 apart from clk_ser, clk_pix) leaves these RAM reads untimed (16
 # bits: the 2 cell RAMs' qb), and no timing could make them right: the
 # torn read above is accepted. The count is pinned: a new crossing under the
 # clock group shows up
-checkrtl ^2\.rtl/1\.lib/video/video\.sv:[0-9]+: 'u_video\.g_cell_ram\[0\]\.qb \[0\]' sdc/unsynchronized_cut: set_clock_groups -asynchronous \(checkrtl\.[A-Za-z0-9_]+\.sdc:[0-9]+\) leaves 16 signals from clock clk_108 into clock clk_(ser|pix) untimed,
+checkrtl ^2\.rtl/1\.lib/video/video\.sv:[0-9]+: 'u_video\.g_cell_ram\[0\]\.qb \[0\]' sdc/unsynchronized_cut: set_clock_groups -asynchronous \(checkrtl\.[A-Za-z0-9_]+\.sdc:[0-9]+\) leaves (8|16) signals from clock clk_108 into clock clk_(ser|pix) untimed,
+# checkrtl, lab 19 part 10: the FIFOs' gray pointers. False positives: their
+# skew is bounded, by set_max_delay 9.259 in the lab's timing.sdc. checkrtl
+# takes the set_false_path -hold next to it for a cut of the whole path;
+# Gowin's report has both set_max_delay active, and met
+checkrtl ^1\.labs/19\.soundblaster/LAB_10---ExactClock/1\.gowin/src/async_fifo\.sv:[0-9]+: 'u_(i2s|sb\.u_fm)\.u_(wr_|sample_)?fifo\.(wr|rd)_gray \[0\]' sdc/unbounded_skew: .* and set_false_path \(
+
 # checkrtl rule xctrl, kind unreset_self (false positives, as on
 # wireguard-fpga, reported to the checkrtl author): a data register with no
 # reset whose own value reaches the condition of its load, but the X cannot
@@ -244,6 +264,10 @@ reset ^2\.rtl/1\.lib/fpgacapZero/fcapz_ela\.v:[0-9]+: '[^']*\.capture_gen_rst_d'
 # fpgacapZero#107
 init ^2\.rtl/1\.lib/fpgacapZero/fcapz_ela\.v:[0-9]+: '(startup_pend_sync1|startup_pend_sync2|jtag_startup_arm|jtag_trig_ext|armed|done|triggered|startup_arm_pending|capture_gen|capture_gen_rst_d)' signal has
 init ^2\.rtl/1\.lib/fpgacapZero/reset_sync\.v:[0-9]+: 'sync_ff' signal has
+
+# lab 20's sprite engine with 24 sprites a line (lab 21): the slot's number is
+# then as wide as their count, so its cast does nothing. With 16 it is needed
+slang ^1\.labs/20\.videosprites/LAB_2---LineBuffer/1\.gowin/src/sprite_engine\.sv:[0-9]+:[0-9]+: warning: useless cast from 'logic\[4:0\]' to the same type
 
 # Lab 19 (OPL3, 1.labs/19.soundblaster), parts 2 to 7.
 # Upstream opl3_fpga (93f8bcb): upstream kept as-is (LAB_1 teaches its

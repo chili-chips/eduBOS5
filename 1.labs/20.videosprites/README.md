@@ -1,4 +1,4 @@
-[< Prev: Soundblaster lab 9: TetriSaraj with a Sound Blaster](../19.soundblaster/LAB_9---TetriSaraj/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: Videosprites lab 1: one sprite >](LAB_1---OneSprite/README.md)<!-- nav -->
+[< Prev: Soundblaster lab 10: the exact clock](../19.soundblaster/LAB_10---ExactClock/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: Videosprites lab 1: one sprite >](LAB_1---OneSprite/README.md)<!-- nav -->
 
 # Videosprites
 

@@ -1,19 +1,132 @@
 [< Prev: Videosprites lab 2: a line buffer, 32 sprites](../20.videosprites/LAB_2---LineBuffer/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: 22. Soundmind: music by machine learning >](../22.soundmind/README.md)<!-- nav -->
 
-# TetriSaraj, the full game (planned)
+# TetriSaraj, the full game
 
-Everything together: [TetriSaraj](../08.TetriSaraj-Bare) with the look and sound of a real console game.
+Everything together: [TetriSaraj](../08.TetriSaraj-Bare) with the look and sound of a real console game. The piece glides, its ghost shows where it will land, cleared columns burst into sparks, the Sound Blaster plays, and the best scores survive the power switch.
 
-| Part | From lab |
+<div align="center">
+  <img alt="A game of TetriSaraj on the HDMI screen: the board of coloured blocks, the falling piece, its outlined ghost at the landing place, the score." src="0.doc/lab21-play.png" width="100%">
+  <br><sub><i>One frame of the simulated chip, pixel by pixel as it goes to the screen</i></sub>
+</div>
+
+**What you'll build:** the game console of all the labs before it. One new block plays the music by itself: the sequencer.
+
+**Where it lives:** a Mega Drive or an SNES was built this way: tiles and sprites in one chip, sound in another, and a slow CPU that only gives orders.
+
+**The real-life concept:** system integration. Many blocks, one bus, one memory, two clocks, and one program that keeps picture and sound in step.
+
+| Part of the game | From lab |
 |---|---|
-| the board, the walls, the score | tiles: [03.fake-frame-buffer](../03.fake-frame-buffer) |
-| the falling piece that glides pixel by pixel, effects when rows clear | [20.videosprites](../20.videosprites) |
-| music and sound effects, FM-synthesized | [19.soundblaster](../19.soundblaster) |
-| the sequencer in hardware: it reads the MIDI score from memory and starts each note; the CPU only picks the song | new here: lab 8's `seq_next()`, the last block of its [software synth](../08.TetriSaraj-Bare/README.md#the-sound-in-clocks) |
-| high scores in the flash, music files on the card | [13.solid-storage](../13.solid-storage) |
-| the game program: superloop or tasks | [08.TetriSaraj-Bare](../08.TetriSaraj-Bare), [09.TetriSaraj-RTOS](../09.TetriSaraj-RTOS) |
+| the board, the walls, the text | tiles: [3](../03.fake-frame-buffer/README.md) |
+| the gliding piece, its ghost, the sparks | sprites: [20](../20.videosprites/README.md) |
+| the music and the effects | the Sound Blaster: [19, part 8](../19.soundblaster/LAB_8---eduSOC/README.md) |
+| the songs and effects on the card | [13](../13.solid-storage/README.md) |
+| the game itself | [8](../08.TetriSaraj-Bare/README.md) |
 
-**The real-life concept:** system integration: many blocks, one clock budget, one memory map, one program that keeps picture and sound in step.
+## How it fits
+
+<div align="center">
+  <img alt="Lab 21's chip. The CPU (tetris_full.c) reads the keys, moves the piece, keeps the score, 60 times a second, and stores the 5 best scores in the SPI flash. page_split sends its orders by address: changed cells to the tiles, sprite positions through spr_bridge to the sprite engine, one address a song to song_seq, effects through opl_share to the Sound Blaster. song_seq reads events from the SDRAM. Below: a write of the sequencer between the CPU's number and data; without opl_share the CPU's data lands in the wrong register, with it the number is written again." src="0.doc/lab21-chip.png" width="100%">
+</div>
+
+| Block | What it does |
+|---|---|
+| [`page_split`](1.gowin/src/page_split.sv) | the CPU's bus by address: `5` the card, `6` the sprites, `7` the sequencer, the rest eduSOC |
+| [`song_seq`](1.gowin/src/song_seq.sv) | plays a song from the SDRAM |
+| [`opl_share`](1.gowin/src/opl_share.sv) | the CPU and the sequencer on one OPL3 |
+| [`spr_bridge`](1.gowin/src/spr_bridge.sv) | from the CPU's 108 MHz to the pixel clock |
+| [`lab_21`](1.gowin/src/lab_21.sv) | the chip |
+
+## The music plays itself
+
+In lab 19 the CPU keyed every note. Here it writes one address, once a game. The sequencer reads a list of events, one 32-bit word each:
+
+| Bits | 31:20 | 19:18 | 16:8 | 7:0 |
+|---|---|---|---|---|
+| | ms after the event before | what: a register, a key on, a key off, the end | the register, or the channel | the data, or the note |
+
+The first events load the instrument, the rest are notes. [`mid2seq.py`](4.sdcard/mid2seq.py) makes the list from any `.mid` file. A song is 400 to 800 bytes.
+
+**Late, but never later.** An event's time is a sum: the time of the one before, plus its wait. So an event that had to queue does not push back those after it.
+
+**A pause** lifts every key and stops the song's clock. Else the last note would hum until you come back.
+
+**Two writers on one chip.** An OPL3 write is two: the register's number, then its data. The chip remembers one number. If the sequencer writes between the CPU's two halves, the CPU's data lands in the wrong register (the drawing's last rows). `opl_share` puts the CPU's number back after each write of the sequencer.
+
+💡 Any two writers of an index and data pair have this problem: in software, a main loop and an interrupt handler on one I2C or RTC chip. There, a lock does it.
+
+## The picture
+
+**The piece is in both worlds.** While it falls it is four sprites, free to stand between two cells. When it lands, its blocks go into the tiles, in the same place and colours, and the sprites leave: you can't see the change.
+
+| Sprites | What |
+|---|---|
+| 0 to 23 | sparks, from the columns that clear |
+| 24 to 27 | the piece; it glides to its next step |
+| 28 to 31 | the ghost: where the piece will land. It lights up with the notes: the CPU reads the sequencer's keys |
+
+The game writes the sprites in the vertical blank, so a frame never shows half of a move.
+
+## The best scores
+
+They live in the SPI flash, next to the bitstream. Flash wears out where it is erased often, so a new record never goes over the old one: it takes the next of 256 places in two sectors, round and round.
+
+- One erase for every 128 records.
+- A sector is erased only when the newest record is in the other one. If the power goes at any moment, you lose at most the new score.
+- Each record has a number (the highest is the newest) and a check sum (half-written ones don't count).
+
+The code: [`hiscore.h`](../../4.sw/drivers/hiscore.h).
+
+## Build and run
+
+1. The bitstream, in WSL, then on Windows:
+   ```sh
+   bash 1.gowin/run-gowin.sh prep
+   gw_sh.exe run-gowin.tcl        # in 1.gowin
+   ```
+   Load `1.gowin/build/lab_21/impl/pnr/lab_21.fs`. The game is already in it.
+2. The microSD card, FAT32: six songs, five effects.
+   ```sh
+   python3 4.sdcard/make_card.py <card>
+   ```
+3. Connect HDMI and the speaker, press RST (the rocker) or Enter.
+
+The controls are lab 8's ([Connect it](../08.TetriSaraj-Bare/README.md#connect-it)). HDMI only: the sprites need its line. No card: the game plays on, silent.
+
+**Your song:** `python3 4.sdcard/mid2seq.py` turns a `.mid` into a `.SEQ`. Name it `SONG6.SEQ` or `SONG7.SEQ`; the game finds it.
+
+## Simulate it
+
+```sh
+bash 2.sim/run-sim.sh                 # Verilator: the sequencer, then a whole game (@VT@)
+SIMS=janushdl bash 2.sim/run-sim.sh   # JanusHDL: the sequencer, and the game to its first note
+```
+
+`tb_lab_21` plays on the console until all three lives are lost. Nothing in the chip is shortened: HDMI, SDRAM, card, flash.
+
+@RESULTS@
+
+@BUGS@
+
+## Size
+
+Gowin EDA 1.9.12, Tang Nano 20K:
+
+@SIZE@
+
+The game takes 16 260 of IMEM's 16 384 bytes.
+
+**Status:** simulated and built; board test pending.
+
+## Try it yourself
+
+1. Change the piece's glide: `tetris_full_look.h`. What if it takes longer than a step?
+2. Put your own song on the card. More than 9 voices need the OPL3's second bank: which bits of an event name it?
+3. Take `BACK` out of `opl_share` and run the sequencer's bench. How many of the CPU's writes go wrong?
+4. Let a new high score play its own song: one address, one line of C.
+5. **Bold:** run it as FreeRTOS tasks, as [lab 9](../09.TetriSaraj-RTOS/README.md) does. IMEM is full: what will you leave out?
+
+**Licenses:** ours, BSD-3-Clause; the OPL3: LGPL-3.0-or-later ([lab 19, part 8](../19.soundblaster/LAB_8---eduSOC/README.md)); the instruments: Freedoom, BSD-3-Clause.
 
 [Next: 22. Soundmind: music by machine learning >](../22.soundmind/README.md)<!-- nav -->
 

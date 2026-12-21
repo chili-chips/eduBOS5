@@ -30,7 +30,8 @@ module sb_fm
   import opl3_regs_pkg::*;
 #(
     parameter int SAMPLE_CLKS = 544,  // steps a sample
-    parameter int WINDOW      = 380   // steps after valid: a data write may start
+    parameter int WINDOW      = 380,  // steps after valid: a data write may start
+    parameter int CE_DIV      = 4     // clocks a step: 4 at 108 MHz (part 10: 2)
 ) (
     input  logic               arst_n,   //i
     input  logic               clk,      //i
@@ -40,16 +41,18 @@ module sb_fm
     output logic               busy,     //o the write is not in the chip yet
     output logic        [ 7:0] status,   //o the YMF262's status
     output logic signed [15:0] a,        //o the left output
-    output logic signed [15:0] b         //o the right output
+    output logic signed [15:0] b,        //o the right output
+    output logic               fresh     //o one clock: a, b are new (part 10)
 );
 
   localparam int SW = $clog2(SAMPLE_CLKS);
+  localparam int DW = $clog2(CE_DIV);
 
   //--------------------------------------
-  // The clock enable: every 4th clock
+  // The clock enable: every CE_DIV-th clock
   //--------------------------------------
-  logic [1:0] div;
-  logic       ce;
+  logic [DW-1:0] div;
+  logic          ce;
 
   always_ff @(negedge arst_n or posedge clk) begin : _ce
     if (arst_n == 1'b0) begin
@@ -57,8 +60,8 @@ module sb_fm
       ce  <= 1'b0;
     end
     else begin
-      div <= div + 2'd1;
-      ce  <= (div == 2'd2);
+      div <= div + DW'(1);
+      ce  <= (div == DW'(CE_DIV - 2));
     end
   end : _ce
 
@@ -189,12 +192,16 @@ module sb_fm
   //--------------------------------------
   always_ff @(negedge arst_n or posedge clk) begin : _out
     if (arst_n == 1'b0) begin
-      a <= '0;
-      b <= '0;
+      a     <= '0;
+      b     <= '0;
+      fresh <= 1'b0;
     end
-    else if ((opl_valid == 1'b1) && (ce == 1'b1)) begin
-      a <= $signed(opl_a);
-      b <= $signed(opl_b);
+    else begin
+      fresh <= opl_valid & ce;
+      if ((opl_valid == 1'b1) && (ce == 1'b1)) begin
+        a <= $signed(opl_a);
+        b <= $signed(opl_b);
+      end
     end
   end : _out
 

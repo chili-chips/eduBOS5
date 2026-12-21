@@ -30,7 +30,7 @@ Any other port reads ff, as an empty ISA bus. The guide leaves some read-backs o
 
 ## The OPL3 on a bus
 
-The chip of part 7 runs on eduSOC's 108 MHz with a clock enable: a step every 4th clock, 27 MHz. A sample is 544 steps, 2176 clocks: one I2S frame at `BCLK_HALF` 34. **The rate is 49 632 Hz**, 0.17 % under the YMF262's 49 716. The firmware reads it (`csr.i2s.rate`) and works its F-numbers out from it, so the MIDI notes are in tune. A VGM file's F-numbers are for 49 716 Hz: 3 cents flat here. The [bonus](../README.md#bonus-the-exact-clock) fixes that with the board's own clock chip.
+The chip of part 7 runs on eduSOC's 108 MHz with a clock enable: a step every 4th clock, 27 MHz. A sample is 544 steps, 2176 clocks: one I2S frame at `BCLK_HALF` 34. **The rate is 49 632 Hz**, 0.17 % under the YMF262's 49 716. The firmware reads it (`csr.i2s.rate`) and works its F-numbers out from it, so the MIDI notes are in tune. A VGM file's F-numbers are for 49 716 Hz: 3 cents flat here. [Part 10](../LAB_10---ExactClock/README.md) fixes that with the board's own clock chip.
 
 **A write waits for its window.** Nuked-OPL3 takes a register write between two samples. So `sb_fm` passes a register number at once, but holds a data write until the chip is done with its sweep. Meanwhile the card keeps the bus waiting, as an ISA card pulls IOCHRDY: the CPU's store takes up to 7 µs. A busy bit in the status would not do: the AdLib detection test wants status bits 4..0 at 0.
 
@@ -123,13 +123,13 @@ Gowin EDA, the whole chip on the Tang Nano 20K, against part 7 (the OPL3 alone, 
 
 <table>
 <tr><th><sub>Gowin</sub></th><th><sub>Part 7</sub></th><th><sub>eduSOC</sub></th><th><sub>Part 8</sub></th><th><sub>Part 8 − eduSOC</sub></th></tr>
-<tr><td><sub>logic (LUT, ALU)</sub></td><td><sub>2305 (1348, 237)</sub></td><td><sub>9284 (7733, 1239)</sub></td><td><sub>12 728 (10 231, 1513)</sub></td><td><sub>+3444 (+2498, +274)</sub></td></tr>
-<tr><td><sub>RAM16, registers</sub></td><td><sub>120, 675</sub></td><td><sub>52, 5064</sub></td><td><sub>164, 6229</sub></td><td><sub>+112, +1165</sub></td></tr>
-<tr><td><sub>block RAMs, DSP blocks</sub></td><td><sub>2, 0</sub></td><td><sub>24, 4</sub></td><td><sub>25, 5</sub></td><td><sub>+1, +1</sub></td></tr>
-<tr><td><sub>Fmax</sub></td><td><sub>58.6 MHz at 35</sub></td><td><sub>113.7 MHz at 108</sub></td><td><sub>114.3 MHz at 108 ✅</sub></td><td><sub></sub></td></tr>
+<tr><td><sub>logic (LUT, ALU)</sub></td><td><sub>2305 (1348, 237)</sub></td><td><sub>11 155 (8918, 1433)</sub></td><td><sub>14 636 (11 452, 1708)</sub></td><td><sub>+3481 (+2534, +275)</sub></td></tr>
+<tr><td><sub>RAM16, registers</sub></td><td><sub>120, 675</sub></td><td><sub>134, 5932</sub></td><td><sub>246, 7097</sub></td><td><sub>+112, +1165</sub></td></tr>
+<tr><td><sub>block RAMs, DSP blocks</sub></td><td><sub>2, 0</sub></td><td><sub>25, 6</sub></td><td><sub>26, 7</sub></td><td><sub>+1, +1</sub></td></tr>
+<tr><td><sub>Fmax</sub></td><td><sub>58.6 MHz at 35</sub></td><td><sub>110.0 MHz at 108</sub></td><td><sub>116.2 MHz at 108 ✅</sub></td><td><sub></sub></td></tr>
 </table>
 
-The OPL3 is about 2300 of the 3444; the card (DSP, mixer, 8237, the port decode and the SDRAM arbiter) about 1150, and the mixer's multiplier the new DSP block. Part 8 uses 62 % of the chip's logic.
+The OPL3 is about 2300 of the 3481; the card (DSP, mixer, 8237, the port decode and the SDRAM arbiter) about 1150, and the mixer's multiplier the new DSP block. Part 8 uses 71 % of the chip's logic.
 
 **108 MHz for a 58 MHz chip.** The OPL3 steps every 4th clock, so its paths get 4 clocks (37 ns) in [`timing.sdc`](1.gowin/constraints/timing.sdc). `run-gowin.tcl` checks that Gowin took them all with 4 clocks. Gowin's `get_regs` takes a `*` across hierarchy levels only at the start of a pattern: `*u_fm/u_opl3/*` matches the chip's flops, `u_sb/u_fm/u_opl3/*/*/*` none (an error, TA2003).
 
@@ -142,7 +142,7 @@ The OPL3 is about 2300 of the 3444; the card (DSP, mixer, 8237, the port decode 
 <tr><td><sub><code>tb_sb_card</code>: 150 checks</sub></td><td><sub>✅</sub></td><td><sub>✅</sub></td></tr>
 <tr><td><sub><code>tb_lab_19_8</code>: the SoC, 0.98 s (Verilator), to 15 ms into the song (JanusHDL)</sub></td><td><sub>✅ 0.98 s in 295 s</sub></td><td><sub>✅ 51 ms in 59 min</sub></td></tr>
 <tr><td><sub>Nuked-OPL3, all sections</sub></td><td><sub>✅ 0 samples differ</sub></td><td><sub>✅ 0 of 2525 differ</sub></td></tr>
-<tr><td><sub>lint (<code>run-lint.sh</code>, the lab's top); Gowin: timing at 108 MHz</sub></td><td colspan="2"><sub>✅ 0 findings; ✅ met, 114.3 MHz</sub></td></tr>
+<tr><td><sub>lint (<code>run-lint.sh</code>, the lab's top); Gowin: timing at 108 MHz</sub></td><td colspan="2"><sub>✅ 0 findings; ✅ met, 116.2 MHz</sub></td></tr>
 </table>
 
 **Status:** simulated; board test pending.

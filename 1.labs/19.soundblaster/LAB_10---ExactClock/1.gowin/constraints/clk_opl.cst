@@ -1,0 +1,11 @@
+// SPDX-FileCopyrightText: 2026 Chili.CHIPS
+//
+// SPDX-License-Identifier: BSD-3-Clause
+
+//==========================================================================
+// Lab 19, part 10: the audio clock's pin, on top of eduSOC's
+// (6.build/eduSOC.cst). The MS5351M's CLK0, on a global clock pin (GCLKT_6)
+//==========================================================================
+
+IO_LOC  "clk_opl" 10;
+IO_PORT "clk_opl" IO_TYPE=LVCMOS33 PULL_MODE=DOWN;

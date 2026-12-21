@@ -586,6 +586,20 @@ static void add_song(const fat_entry_t *e) {
   }
 }
 
+// Lab 19, part 10: the OPL3's own clock, from the board's MS5351M (sb.h).
+// The BL616 sets it at power-up, maybe after us: wait a second for it. Part
+// 8's card has no such port, and reads ff
+static void clock_check(void) {
+  for (int i = 0; i < 100 && opl_clock_ok() == 0; i++) {
+    delay_us(10000);
+  }
+  if (opl_clock_ok() == 0) {
+    uart_puts("no sound: pin 10 has ");
+    uart_putdec(opl_clock_khz());
+    uart_puts(" kHz, not 28636\n");
+  }
+}
+
 static void fail(const char *what) {
   uart_puts("sb_player: ");
   uart_puts(what);
@@ -599,6 +613,7 @@ int main(void) {
 
   uart_puts("\nsb_player: Sound Blaster Pro 2 at 220\n");
   t_last = cycles();
+  clock_check();
   if (dsp_reset()) {
     fail("no DSP at 220");
   }

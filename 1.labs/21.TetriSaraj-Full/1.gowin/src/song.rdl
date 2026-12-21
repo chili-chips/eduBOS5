@@ -1,0 +1,41 @@
+// SPDX-FileCopyrightText: 2026 Chili.CHIPS
+//
+// SPDX-License-Identifier: BSD-3-Clause
+
+//==========================================================================
+// Lab 21: the song sequencer's registers, in SystemRDL, as eduSOC's own
+// (6.build/csr_build/csr.rdl). They sit on the lab's own bus page, at
+// 0x7000_0000. bash make-csr.sh turns this file into generated/:
+// song_csr.sv, song_csr_pkg.sv and the firmware's song_csr.h.
+//==========================================================================
+
+addrmap song_csr {
+   name = "song_csr";
+   desc = "Lab 21: the song sequencer's registers";
+
+   littleendian;
+   default accesswidth = 32;
+   default regwidth    = 32;
+   default alignment   = 4;
+   addressing = compact;
+
+   reg {
+      desc = "The song: its first event, a byte address in the SDRAM. A write starts it from there";
+      field { sw = rw; hw = r; swmod = true; } addr[22:2] = 0;
+   } song;
+
+   reg {
+      desc = "What the sequencer does";
+      field { desc = "1: play. 0: pause, every key off"; sw = rw; hw = r; } play[0:0] = 0;
+      field { desc = "1: at the end, again from the start"; sw = rw; hw = r; } loop[1:1] = 1;
+   } ctrl;
+
+   reg {
+      desc = "Where it is";
+      default sw = r;
+      default hw = w;
+      field { desc = "The song's time, in ms"; } ms[15:0];
+      field { desc = "The channels whose key is on"; } keys[24:16];
+      field { desc = "1: the song has ended"; } ended[31:31];
+   } status;
+};

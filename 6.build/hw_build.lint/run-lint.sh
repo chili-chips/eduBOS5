@@ -279,7 +279,11 @@ mkdir -p "$W/1.labs/17.soundmath-plus/1.gowin" &&
   { echo "run-lint.sh: cannot copy lab 17 (soundmath-plus)" >&2; exit 2; }
 # lab 18, soundsprites: its top, package, recordings, memories and player
 mkdir -p "$W/1.labs/18.soundsprites/1.gowin" &&
-  cp -r "$REPO/1.labs/18.soundsprites/1.gowin/src" "$W/1.labs/18.soundsprites/1.gowin/" ||
+  cp -r "$REPO/1.labs/18.soundsprites/1.gowin/src" "$W/1.labs/18.soundsprites/1.gowin/" &&
+  for d in "$REPO"/1.labs/18.soundsprites/LAB_[3-5]---*/; do
+    p=$W/1.labs/18.soundsprites/$(basename "$d")/1.gowin
+    mkdir -p "$p" && cp -r "$d/1.gowin/src" "$p/" && { cp "$d"/1.gowin/*.gprj "$p/" 2> /dev/null || true; } || exit 2
+  done ||
   { echo "run-lint.sh: cannot copy lab 18 (soundsprites)" >&2; exit 2; }
 # lab 19, OPL3: upstream opl3_fpga, our blocks and tables (0.common), and
 # parts 2 to 7: their Gowin projects (the file lists), RTL and constraints;
@@ -294,10 +298,14 @@ mkdir -p "$W/$O/0.common/opl3" &&
       cp -r "$d/1.gowin/src" "$d/1.gowin/constraints" "$d"/1.gowin/*.gprj \
         "$W/$O/$(basename "$d")/1.gowin/" || exit 2
   done &&
-  for d in "$REPO/$O"/LAB_8---*/; do
+  for d in "$REPO/$O"/LAB_8---*/ "$REPO/$O"/LAB_10---*/; do
     mkdir -p "$W/$O/$(basename "$d")/1.gowin" &&
       cp -r "$d/1.gowin/src" "$d/1.gowin/constraints" "$W/$O/$(basename "$d")/1.gowin/" || exit 2
   done || { echo "run-lint.sh: cannot copy lab 19 (OPL3)" >&2; exit 2; }
+# lab 21, the full game: its RTL (its registers generated, too)
+mkdir -p "$W/1.labs/21.TetriSaraj-Full/1.gowin" &&
+  cp -r "$REPO/1.labs/21.TetriSaraj-Full/1.gowin/src" "$W/1.labs/21.TetriSaraj-Full/1.gowin/" ||
+  { echo "run-lint.sh: cannot copy lab 21 (the full game)" >&2; exit 2; }
 # the CPU123 labs: each lab's RTL (labs 1 to 9 and 13 to 15; labs 10 to 12
 # own), and the RTL they share (0.common)
 mkdir -p "$W/1.labs/06.CPU123/0.common" &&

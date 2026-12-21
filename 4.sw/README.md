@@ -28,8 +28,8 @@ A global variable takes two instructions to reach: `lui` (or `auipc`) builds the
 | | Without | With (eduBOS5) |
 |---|---|---|
 | A global | `lui` + `lw`: 8 bytes, 2 clocks | `lw a0, -1200(gp)`: 4 bytes, 1 clock |
-| IMEM, bytes: `tetris` / `tetris_rtos` | 9680 / 15312 | 9456 / 14524 |
-| `freertos` / `freertos_full` / `sb_player` | 7108 / 14332 / 11068 | 6828 / 13600 / 10816 |
+| IMEM, bytes: `tetris` / `tetris_rtos` | 10 496 / 16 100 | 10 252 / 15 308 |
+| `freertos` / `freertos_full` | 7108 / 14 332 | 6828 / 13 600 |
 
 - **[`boot.s`](boot.s) sets `gp` first**, with `.option norelax`. Else the linker turns the `.bss` loop's own `la` into a `gp` access before `gp` holds anything.
 - **Nothing may change `gp`:** not a trap handler, not the RTOS. The FreeRTOS port leaves it alone.
@@ -61,6 +61,8 @@ A DMEM over 4 KB works too: the first 4 KB of small data and `.bss` take one ins
 | `video` | `video` | a title, the 16 colours, the tiles, a bouncing ball |
 | `tetris` | `video`, `gamepad`, `audio` | the TetriSaraj game ([lab 8](../1.labs/08.TetriSaraj-Bare/README.md)): a superloop around [`tetris_game.h`](examples/tetris_game.h), the game |
 | `tetris_rtos` | FreeRTOS, `video`, `gamepad`, `audio` | the same game as three tasks: game, input, sound ([lab 9](../1.labs/09.TetriSaraj-RTOS/README.md)) |
+| `tetris_sb` | `video`, `gamepad`, `sb`, `sd`, `fat` | the same game with a Sound Blaster; needs that lab's bitstream ([lab 19, part 9](../1.labs/19.soundblaster/LAB_9---TetriSaraj/README.md)) |
+| `tetris_full` | also `sprites`, `song`, `hiscore`, `flash` | the full game: sprites, the hardware sequencer, high scores; needs its bitstream ([lab 21](../1.labs/21.TetriSaraj-Full/README.md)) |
 
 The BL616 link (`hspi`): the FPGA side is done and simulated against a model of the BL616 as master. The BL616's stock firmware (the board's USB debugger and UART) does not drive these lines; the link needs BL616 firmware of its own (Bouffalo SDK, SPI master on GPIO0-3: CSN, SCLK, DIR, DAT), not in this repo. GPIO2 (DIR) is the BL616's boot strap: the FPGA never drives it.
 

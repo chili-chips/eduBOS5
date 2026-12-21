@@ -31,8 +31,10 @@
 //   A note: play sets the voice's recording, step, level, and starts it
 //   at the recording's first sample. stop lifts the key: the gain falls
 //   by release a sample, to 0, and the voice goes quiet. A recording
-//   with no loop ends at its last sample. play and stop only between
-//   samples, while idle.
+//   with no loop ends at its last sample. change gives a playing voice a
+//   new step and level and keeps its place: a slide, a vibrato, a fade. A
+//   voice at level 0 plays on, silent, while its key is down. play, stop
+//   and change only between samples, while idle.
 //
 //   A voice takes 8 clocks: 8 voices, 64 of a sample's 4480.
 //==========================================================================
@@ -49,6 +51,7 @@ module synth_wavetable
     // the player: a note on a voice, between samples
     input  logic                             play,      // start the note
     input  logic                             stop,      // the key up: the release
+    input  logic                             change,    // the note's step and level, its place kept
     input  logic        [$clog2(VOICES)-1:0] voice,
     input  wt_note_t                         note,
 
@@ -113,6 +116,9 @@ module synth_wavetable
   always_ff @(posedge clk) begin : _cfg
     if (play == 1'b1) begin
       cfg[voice] <= note;
+    end
+    else if (change == 1'b1) begin
+      cfg[voice].step <= note.step;
     end
   end : _cfg
 
@@ -412,7 +418,7 @@ module synth_wavetable
           rd[v]   <= rd[v] + ptr_t'(n);
           frac[v] <= adv[FRAC_W-1:0];
           gain[v] <= g_next;
-          if ((last == 1'b1) || (g_next == '0)) begin
+          if ((last == 1'b1) || ((c_key == 1'b0) && (g_next == '0))) begin
             on[v] <= 1'b0;
           end
           state <= (v == voice_t'(VOICES - 1)) ? S_OUT : S_PREP;
@@ -440,6 +446,9 @@ module synth_wavetable
         gain[voice] <= {note.level, note.level};
         key[voice]  <= 1'b1;
         on[voice]   <= 1'b1;
+      end
+      if (change == 1'b1) begin
+        gain[voice] <= {note.level, note.level};
       end
       if (stop == 1'b1) begin
         key[voice] <= 1'b0;

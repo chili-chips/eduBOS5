@@ -200,7 +200,8 @@ module sb_card
       .busy    (fm_busy),
       .status  (fm_stat),
       .a       (fm_l),
-      .b       (fm_r)
+      .b       (fm_r),
+      .fresh   (  /*LINT:OK*/)  // the I2S frame paces this card
   );
 
   sb_mixer u_mixer (

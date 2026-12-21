@@ -1,4 +1,4 @@
-[< Prev: Soundsprites lab 1: a voice](../LAB_1---Voice/README.md) · [Back to **Soundsprites**](../README.md) · [Next: 19. Soundblaster >](../../19.soundblaster/README.md)<!-- nav -->
+[< Prev: Soundsprites lab 1: a voice](../LAB_1---Voice/README.md) · [Back to **Soundsprites**](../README.md) · [Next: Soundsprites lab 3: a MOD player >](../LAB_3---ModPlayer/README.md)<!-- nav -->
 
 # Soundsprites lab 2: fetch ahead
 
@@ -55,7 +55,7 @@ To fit more, cut the clocks a word. Reading 2 or 4 words in a burst, one row ope
 
 This step uses lab 18's chip: [build and run it](../README.md#run-it).
 
-[Next: 19. Soundblaster >](../../19.soundblaster/README.md)<!-- nav -->
+[Next: Soundsprites lab 3: a MOD player >](../LAB_3---ModPlayer/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

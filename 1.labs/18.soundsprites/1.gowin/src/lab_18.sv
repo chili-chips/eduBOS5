@@ -190,6 +190,7 @@ module lab_18
       .srst_n   (srst_n),
       .play     (play),
       .stop     (stop),
+      .change   (1'b0),           // the tune's notes keep their pitch
       .voice    (voice),
       .note     (note),
       .tick     (tick),

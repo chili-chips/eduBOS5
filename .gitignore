@@ -21,6 +21,9 @@ impl/
 6.build/top_build.GowinEDA/hw_build/
 # lab 19, part 8: run-gowin.sh and run-gowin.tcl build here
 1.labs/19.soundblaster/LAB_8---eduSOC/1.gowin/build/
+1.labs/19.soundblaster/LAB_10---ExactClock/1.gowin/build/
+1.labs/18.soundsprites/LAB_3---ModPlayer/1.gowin/build/
+1.labs/21.TetriSaraj-Full/1.gowin/build/
 
 # Verilator and other simulator output
 obj_dir/

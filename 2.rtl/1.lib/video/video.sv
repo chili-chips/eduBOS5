@@ -37,6 +37,10 @@
 //   the cell (RAM read), its glyph row (RAM read), the pixel's colour. The
 //   syncs and the data enable go along with it.
 //
+//   Sprites (lab 21) go over the tiles outside this block: the pixel clock,
+//   the position and its tile colour go out, and the colour to show comes
+//   back in the same clock. Without sprites: pix = tile.
+//
 //   HDMI reuses the core of the HDMI labs (1.labs/02.HDMI123/0.hdmi-core):
 //   hdmi_pkg (the mode MODE_1280X720_CEA, the types), fpga_hdmi_pll,
 //   hdmi_tmds_enc, fpga_oser10, fpga_olvds. The LCD has its own PLL
@@ -76,7 +80,15 @@ module video
     output logic                  lcd_clk,
     output logic                  lcd_bl,    // the backlight's enable
     inout  wire                   lcd_hs,    // HDMI: CEC, an input
-    inout  wire                   lcd_vs     // HDMI: hot plug detect, an input
+    inout  wire                   lcd_vs,    // HDMI: hot plug detect, an input
+
+    // sprites, on clk_pix
+    output logic                  clk_pix,
+    output logic                  rst_pix_n,
+    output logic           [10:0] pix_x,     // the pixel, blanking too
+    output logic           [ 9:0] pix_y,
+    output rgb_t                  tile,      // its tile's colour
+    input  rgb_t                  pix        // the colour to show
 );
 
   localparam bit HDMI = (VIDEO_OUT == VIDEO_HDMI);
@@ -104,11 +116,6 @@ module video
 
   typedef logic [10:0] hcnt_t;
   typedef logic [9:0] vcnt_t;
-
-  //--------------------------------------------------------
-  // clocks, the pixel domain's reset
-  //--------------------------------------------------------
-  logic clk_pix, rst_pix_n;
 
   //--------------------------------------------------------
   // the frame buffer, port A: the fabric, on clk
@@ -252,12 +259,15 @@ module video
   logic [3:0] line1;  // the glyph row
   logic [2:0] px1, px2;  // the pixel in the glyph row
   logic [3:0] fg2, bg2;
+  hcnt_t x1;
+  vcnt_t y1;
   rgb_t rgb3;
   logic de3, hs3, vs3;
   rgb_t colour;
 
   assign glyph_b = {cell_qb.glyph, line1};
   assign colour  = PALETTE[glyph_qb[3'd7-px2] ? fg2 : bg2];
+  assign tile    = colour;
 
   always_ff @(negedge rst_pix_n or posedge clk_pix) begin : _pipe
     if (rst_pix_n == 1'b0) begin
@@ -267,6 +277,10 @@ module video
       vs1   <= 1'b0;
       line1 <= '0;
       px1   <= '0;
+      x1    <= '0;
+      y1    <= '0;
+      pix_x <= '0;
+      pix_y <= '0;
       act2  <= 1'b0;
       hs2   <= 1'b0;
       vs2   <= 1'b0;
@@ -286,15 +300,19 @@ module video
       vs1   <= vs0;
       line1 <= vcnt[3:0];
       px1   <= hcnt[2:0];
+      x1    <= hcnt;
+      y1    <= vcnt;
       // stage 2: the glyph row comes from its RAM
       act2  <= act1;
       hs2   <= hs1;
       vs2   <= vs1;
       px2   <= px1;
+      pix_x <= x1;
+      pix_y <= y1;
       fg2   <= cell_qb.fg;
       bg2   <= cell_qb.bg;
       // stage 3: the pixel's colour
-      rgb3  <= (act2 & en_s[1]) ? colour : '0;
+      rgb3  <= (act2 & en_s[1]) ? pix : '0;
       de3   <= act2;
       hs3   <= hs2;
       vs3   <= vs2;

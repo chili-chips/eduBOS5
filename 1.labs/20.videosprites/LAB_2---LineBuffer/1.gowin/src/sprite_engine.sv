@@ -122,13 +122,11 @@ module sprite_engine
 
   logic bus_rd;
   logic img_wr;
-  logic pal_wr;
   logic reg_wr;
   logic status_wr;
 
   assign bus_rd    = req & ~we;
   assign img_wr    = req & we & (part == PART_IMG);
-  assign pal_wr    = req & we & (part == PART_PAL);
   assign reg_wr    = req & we & (part == PART_REG);
   assign status_wr = req & we & (part == PART_STATUS);
 
@@ -188,16 +186,15 @@ module sprite_engine
     end
   end
 
-  // palettes: the bus writes; the bus and the video read
+  // palettes: the bus writes, else reads; the video reads
   always_ff @(posedge clk) begin
-    if (pal_wr == 1'b1) begin
-      pal_mem[addr[5:0]] <= wdata;
-    end
-  end
-
-  always_ff @(posedge clk) begin
-    if ((bus_rd == 1'b1) && (part == PART_PAL)) begin
-      pal_a_rdata <= pal_mem[addr[5:0]];
+    if ((req == 1'b1) && (part == PART_PAL)) begin
+      if (we == 1'b1) begin
+        pal_mem[addr[5:0]] <= wdata;
+      end
+      else begin
+        pal_a_rdata <= pal_mem[addr[5:0]];
+      end
     end
   end
 
