@@ -83,7 +83,7 @@ text = f"""// SPDX-FileCopyrightText: 2026 Chili.CHIPS
 // Description:
 //   Lab 18's recordings, written by sounds.py: made from numbers, ours.
 //   A literal array, not a function in an initial loop: read_slang fills
-//   such a ROM with the case default (apicula#719).
+//   such a ROM with the case default (yosys#6700).
 //   4096 samples, 16 bits, two to a word: the even sample in the low half.
 //     the string  0 to 3071: the attack, then a loop of 16 periods of 55
 //                 samples (2192 to 3071): 438.31 Hz as recorded
