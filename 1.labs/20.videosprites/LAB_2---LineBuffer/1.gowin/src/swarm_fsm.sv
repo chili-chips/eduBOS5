@@ -210,27 +210,27 @@ module swarm_fsm
 
   // v pixels along an axis; at an edge, stop there and turn back
   function automatic axis_t bounce(axis_t a, pos_t max, pos_t v);
-    axis_t n;
-    n = a;
+    axis_t nx;
+    nx = a;
     if (a.back == 1'b0) begin
       if (a.p >= max - v) begin
-        n.p    = max;
-        n.back = 1'b1;
+        nx.p    = max;
+        nx.back = 1'b1;
       end
       else begin
-        n.p = a.p + v;
+        nx.p = a.p + v;
       end
     end
     else begin
       if (a.p <= v) begin
-        n.p    = '0;
-        n.back = 1'b0;
+        nx.p    = '0;
+        nx.back = 1'b0;
       end
       else begin
-        n.p = a.p - v;
+        nx.p = a.p - v;
       end
     end
-    return n;
+    return nx;
   endfunction : bounce
 
   // each sprite its own speed, 1 to 4 pixels a frame, from 2 bits of its number
