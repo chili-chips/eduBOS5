@@ -277,6 +277,10 @@ mkdir -p "$W/1.labs/16.soundmath-minus/1.gowin" &&
 mkdir -p "$W/1.labs/17.soundmath-plus/1.gowin" &&
   cp -r "$REPO/1.labs/17.soundmath-plus/1.gowin/src" "$W/1.labs/17.soundmath-plus/1.gowin/" ||
   { echo "run-lint.sh: cannot copy lab 17 (soundmath-plus)" >&2; exit 2; }
+# lab 18, soundsprites: its top, package, recordings, memories and player
+mkdir -p "$W/1.labs/18.soundsprites/1.gowin" &&
+  cp -r "$REPO/1.labs/18.soundsprites/1.gowin/src" "$W/1.labs/18.soundsprites/1.gowin/" ||
+  { echo "run-lint.sh: cannot copy lab 18 (soundsprites)" >&2; exit 2; }
 # lab 19, OPL3: upstream opl3_fpga, our blocks and tables (0.common), and
 # parts 2 to 7: their Gowin projects (the file lists), RTL and constraints;
 # part 8 (eduSOC): its RTL and constraints

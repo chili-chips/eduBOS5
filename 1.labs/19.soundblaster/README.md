@@ -1,4 +1,4 @@
-[< Prev: 18. Soundsprites: wave tables](../18.soundsprites/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: Soundblaster lab 1: the port, as it is >](LAB_1---PortAsIs/README.md)<!-- nav -->
+[< Prev: Soundsprites lab 2: fetch ahead](../18.soundsprites/LAB_2---FetchAhead/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: Soundblaster lab 1: the port, as it is >](LAB_1---PortAsIs/README.md)<!-- nav -->
 
 # Soundblaster
 
