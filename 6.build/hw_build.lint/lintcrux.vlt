@@ -32,6 +32,11 @@ lint_off -rule UNUSEDPARAM -file "*/2.rtl/1.lib/synth/synth_pkg.sv" -match "*'NO
 lint_off -rule UNUSEDPARAM -file "*/2.rtl/1.lib/synth/synth_pkg.sv" -match "*'CORDIC_X0'*"
 lint_off -rule UNUSEDPARAM -file "*/2.rtl/1.lib/synth/synth_pkg.sv" -match "*'CORDIC_LAT'*"
 
+// Lab 18, part 4: the voices' address covers the SDRAM; the ROM has 2048
+// words. Part 5: noise carries from the phase's low 22 bits, then they go
+lint_off -rule UNUSEDSIGNAL -file "*/1.labs/18.soundsprites/LAB_4---Effects/1.gowin/src/lab_18_4.sv" -match "*'mem_addr'*"
+lint_off -rule UNUSEDSIGNAL -file "*/1.labs/18.soundsprites/LAB_5---TableTricks/1.gowin/src/sine_dither.sv" -match "*'moved'*"
+
 // .PIN (/*LINT:OK*/) on an unused output: run-lint.sh's tags phase checks
 // that each empty pin is an output and carries the tag
 lint_off -rule PINCONNECTEMPTY
