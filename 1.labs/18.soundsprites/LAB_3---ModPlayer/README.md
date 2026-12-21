@@ -89,7 +89,7 @@ The program and the bench's reference are two separate players of the same forma
 ## Results
 
 <table>
-<tr><th><sub>Check</sub></th><th><sub>Verilator 5.055</sub></th><th><sub>JanusHDL 0.40.0</sub></th></tr>
+<tr><th><sub>Check</sub></th><th><sub>Verilator 5.055</sub></th><th><sub>JanusHDL 0.41.0</sub></th></tr>
 <tr><td><sub><code>tb_lab_18_3</code>: the chip and its program</sub></td><td><sub>✅ 59 orders, each on its sample; 14 388 samples as the model's</sub></td><td><sub>✅ the first 15 ms: 4 orders, 850 samples</sub></td></tr>
 <tr><td><sub>our tunes against <a href="https://lib.openmpt.org/libopenmpt/">libopenmpt</a>, a player of others</sub></td><td colspan="2"><sub>✅ same notes, same times</sub></td></tr>
 <tr><td><sub>a sample ready, at most, of 4480 clocks</sub></td><td colspan="2"><sub>41 clocks; the FIFOs never ran short</sub></td></tr>

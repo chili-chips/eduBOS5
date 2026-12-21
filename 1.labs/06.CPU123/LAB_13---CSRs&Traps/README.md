@@ -133,7 +133,7 @@ They run with our own `riscv_test.h` in [`2.sim/riscv-tests`](2.sim/riscv-tests)
 
 ## Results
 
-WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.40.0, xPack riscv-none-elf-gcc 15.2.0, Gowin EDA 1.9.12.04:
+WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, xPack riscv-none-elf-gcc 15.2.0, Gowin EDA 1.9.12.04:
 
 | Check | Result |
 |---|---|

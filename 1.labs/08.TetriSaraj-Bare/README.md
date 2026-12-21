@@ -288,7 +288,7 @@ The LCD, the small second screen, at its pins: the title, and the field after th
 
 ## Results
 
-WSL2 Ubuntu 26.04, JanusHDL 0.40.0, Verilator 5.055, Gowin EDA 1.9.12.04:
+WSL2 Ubuntu 26.04, JanusHDL 0.41.0, Verilator 5.055, Gowin EDA 1.9.12.04:
 
 <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> caught: a known bug (planted, or an older version) made the bench fail, as it must.
 

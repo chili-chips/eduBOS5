@@ -138,7 +138,7 @@ The OPL3 is about 2300 of the 3481; the card (DSP, mixer, 8237, the port decode 
 ## Results
 
 <table>
-<tr><th><sub>Check</sub></th><th><sub>Verilator 5.055</sub></th><th><sub>JanusHDL 0.40.0</sub></th></tr>
+<tr><th><sub>Check</sub></th><th><sub>Verilator 5.055</sub></th><th><sub>JanusHDL 0.41.0</sub></th></tr>
 <tr><td><sub><code>tb_sb_card</code>: 150 checks</sub></td><td><sub>✅</sub></td><td><sub>✅</sub></td></tr>
 <tr><td><sub><code>tb_lab_19_8</code>: the SoC, 0.98 s (Verilator), to 15 ms into the song (JanusHDL)</sub></td><td><sub>✅ 0.98 s in 295 s</sub></td><td><sub>✅ 51 ms in 59 min</sub></td></tr>
 <tr><td><sub>Nuked-OPL3, all sections</sub></td><td><sub>✅ 0 samples differ</sub></td><td><sub>✅ 0 of 2525 differ</sub></td></tr>

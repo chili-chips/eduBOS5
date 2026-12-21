@@ -179,7 +179,7 @@ Then type in [Tera Term](../../6.build/README.md#console), 115200 baud 8N1, on t
 
 ## Results
 
-WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.40.0, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-09:
+WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-09:
 
 | Check | Result |
 |---|---|

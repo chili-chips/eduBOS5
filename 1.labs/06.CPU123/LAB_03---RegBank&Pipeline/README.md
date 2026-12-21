@@ -103,7 +103,7 @@ openFPGALoader -b tangnano20k impl/pnr/cpu123_lab3.fs   # or the Gowin Programme
 
 ## Results
 
-WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.40.0, Gowin EDA 1.9.12.04:
+WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04:
 
 | Check | Result |
 |---|---|

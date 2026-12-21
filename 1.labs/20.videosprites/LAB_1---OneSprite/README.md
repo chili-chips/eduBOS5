@@ -66,7 +66,7 @@ Two runs: the ball starts near the bottom left corner, then near the top right, 
 
 ## Results
 
-WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.40.0, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-17:
+WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-17:
 
 <table>
 <tr><th><sub>Check</sub></th><th><sub>Result</sub></th></tr>
@@ -93,7 +93,7 @@ The slowest path in Gowin is not the sprite: it is the ball painter's squares (`
 
 ## Build and run
 
-Simulation (WSL or Linux; [JanusHDL](https://que.no/janushdl) 0.40, [Verilator](https://verilator.org) 5):
+Simulation (WSL or Linux; [JanusHDL](https://que.no/janushdl) 0.41, [Verilator](https://verilator.org) 5):
 
 ```sh
 bash 2.sim/run-sim.sh                    # JanusHDL: lint, pin bench, both runs (6 min)

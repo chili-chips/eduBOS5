@@ -92,7 +92,7 @@ How it works: [`5.sim/4.soc-vproc`](../../../5.sim/4.soc-vproc/README.md). With 
 
 ## Results
 
-WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.40.0, gcc 15.2:
+WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, gcc 15.2:
 
 | Check | Result |
 |---|---|

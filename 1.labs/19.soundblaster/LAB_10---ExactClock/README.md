@@ -71,7 +71,7 @@ The program can ask, on three new ports:
 `tb_sb_card_10` checks the card alone: part 8's checks, a burst of 40 writes with no pause, the clock stopped, wrong (27 MHz), and right again. 196 checks. Verilator runs it five times, each with the two clocks shifted by another 1.9 ns, since real ones never line up twice.
 
 <table>
-<tr><th><sub>Check</sub></th><th><sub>Verilator 5.055</sub></th><th><sub>JanusHDL 0.40.0</sub></th></tr>
+<tr><th><sub>Check</sub></th><th><sub>Verilator 5.055</sub></th><th><sub>JanusHDL 0.41.0</sub></th></tr>
 <tr><td><sub><code>tb_sb_card_10</code></sub></td><td><sub>✅ 5 clock phases</sub></td><td><sub>✅</sub></td></tr>
 <tr><td><sub><code>tb_lab_19_10</code></sub></td><td><sub>✅ 0.98 s in 255 s</sub></td><td><sub>✅ 50 ms in 63 min</sub></td></tr>
 <tr><td><sub>lint (<code>run-lint.sh</code>, the lab's top); Gowin: timing</sub></td><td colspan="2"><sub>✅ 0 findings; ✅ met: clk 108.9 MHz (108), clk_opl 64.9 MHz (28.6), the crossings 9.26 ns</sub></td></tr>

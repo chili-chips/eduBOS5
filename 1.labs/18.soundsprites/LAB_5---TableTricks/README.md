@@ -63,7 +63,7 @@ The cosine is the same table, a quarter of a turn on: a second read, one clock a
 ## Results
 
 <table>
-<tr><th><sub>Check</sub></th><th><sub>Verilator 5.055</sub></th><th><sub>JanusHDL 0.40.0</sub></th></tr>
+<tr><th><sub>Check</sub></th><th><sub>Verilator 5.055</sub></th><th><sub>JanusHDL 0.41.0</sub></th></tr>
 <tr><td><sub><code>tb_tricks</code>: every value</sub></td><td><sub>✅ 1 048 576 of each sine</sub></td><td><sub>✅ 16 384 of each sine</sub></td></tr>
 <tr><td><sub><code>tb_lab_18_5</code>: the chip</sub></td><td><sub>✅ 24 012 samples; errors 101, 297, 8, 2</sub></td><td><sub>@JK@</sub></td></tr>
 <tr><td><sub>lint; Gowin: timing at 108 MHz</sub></td><td colspan="2"><sub>✅ 0 findings; ✅ met, 143.8 MHz</sub></td></tr>

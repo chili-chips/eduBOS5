@@ -65,7 +65,7 @@ A room sends back thousands of echoes. [`fx_reverb`](1.gowin/src/fx_reverb.sv) m
 ## Results
 
 <table>
-<tr><th><sub>Check</sub></th><th><sub>Verilator 5.055</sub></th><th><sub>JanusHDL 0.40.0</sub></th></tr>
+<tr><th><sub>Check</sub></th><th><sub>Verilator 5.055</sub></th><th><sub>JanusHDL 0.41.0</sub></th></tr>
 <tr><td><sub><code>tb_effects</code>: every sample against the model</sub></td><td><sub>✅ 225 300 of each effect</sub></td><td><sub>@JE@</sub></td></tr>
 <tr><td><sub>the echo; the chorus; the room</sub></td><td colspan="2"><sub>✅ 300 ms, ½ each time; +13.7 to −13.8 cents; 60 dB in 1.00 s</sub></td></tr>
 <tr><td><sub><code>tb_lab_18_4</code>: the chip</sub></td><td><sub>✅ 30 399 samples</sub></td><td><sub>@JC@</sub></td></tr>

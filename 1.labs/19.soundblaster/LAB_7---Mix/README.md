@@ -114,7 +114,7 @@ Against part 6: Apicula 493 LUT4 and 52 flops fewer; Gowin 60 registers fewer, 6
 
 ## Results
 
-WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.40.0, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-17:
+WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-17:
 
 <table>
 <tr><th><sub>Check</sub></th><th><sub>Result</sub></th></tr>

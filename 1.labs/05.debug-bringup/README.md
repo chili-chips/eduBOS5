@@ -137,7 +137,7 @@ S1 rose 371 samples (3.4 µs) before LED1. Where did the time go? The firmware s
 
 ## Results
 
-WSL2 Ubuntu 26.04, JanusHDL 0.40.0, Verilator 5.055, Gowin EDA 1.9.12.04. Simulated; the board is still to do.
+WSL2 Ubuntu 26.04, JanusHDL 0.41.0, Verilator 5.055, Gowin EDA 1.9.12.04. Simulated; the board is still to do.
 
 <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> caught: a known bug (planted, or an older version) made the bench fail, as it must.
 

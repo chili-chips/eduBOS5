@@ -105,7 +105,7 @@ Pins: 27 MHz on 4, S1 on 88, S2 on 87 (high while pressed), LED0..LED5 on 15 to 
 
 ## Results
 
-WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.40.0, Gowin EDA 1.9.12.04:
+WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04:
 
 | Check | Result |
 |---|---|
