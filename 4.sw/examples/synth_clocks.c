@@ -24,6 +24,10 @@
 // sample of it; hw_filter, the hardware's: a register write, when the
 // cutoff moves.
 //
+// Lab 17's partials: additive_step, nine sines (a drawbar organ's note)
+// in software, a sample of them; hw_partial, the hardware's: a partial set,
+// once a sound; then the hardware adds 32 every sample.
+//
 // make load APP=synth_clocks (in 6.build); the table on the console.
 //==========================================================================
 
@@ -36,6 +40,7 @@
 
 static voice_t          fx;    // the effects' voice, as in tetris_game.h
 static svf_t            svf = {0, 0, 17046, 181};  // fc 1000 Hz, Q 0.7
+static partial_t        organ[9];  // nine drawbars at 8: A4's nine pitches
 static volatile int32_t sink;  // the results, so that no call is left out
 
 typedef int32_t (*block_fn)(uint32_t);
@@ -99,6 +104,16 @@ static BLOCK int32_t t_svf(uint32_t i) {
 }
 static BLOCK int32_t t_hw_filter(uint32_t i) {
   hw_filter(17046u + i, 181u, HW_LOW);
+  return 0;
+}
+
+// lab 17: nine partials, a sample in software; a partial set, in hardware
+static BLOCK int32_t t_additive(uint32_t i) {
+  (void)i;
+  return additive_step(organ, 9);
+}
+static BLOCK int32_t t_hw_partial(uint32_t i) {
+  hw_partial(i & 31u, 0, 1024u + i, 0, 0, HW_SINE);  // gain 0: silent
   return 0;
 }
 
@@ -167,6 +182,11 @@ int main(void) {
   voice_init(&fx, 3000, 0);
   voice_play(&fx, &fx_line, 0);
   seq_next(&mus);  // the first note: from here on, samples within it
+  static const uint16_t bar[9] = {512, 1536, 1024, 2048, 3072, 4096, 5120, 6144, 8192};
+  for (uint32_t k = 0; k < 9; k++) {  // A4: 440 Hz x 2^32 / the rate, x the ratio
+    organ[k].step = ((440u << 20) / synth_rate << 12) / 1024u * bar[k];
+    organ[k].gain = 24;
+  }
 
   line("seq_next", tenths(t_seq), budget);
   line("osc_step", tenths(t_osc), budget);
@@ -182,6 +202,8 @@ int main(void) {
   line("a new note, hardware", tenths(t_hw_note), budget);
   line("svf_step", tenths(t_svf), budget);
   line("hw_filter", tenths(t_hw_filter), budget);
+  line("additive_step", tenths(t_additive), budget);
+  line("hw_partial", tenths(t_hw_partial), budget);
   uart_puts("synth_clocks: done\n");
   idle_forever();
 }

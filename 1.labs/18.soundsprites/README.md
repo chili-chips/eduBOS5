@@ -1,4 +1,4 @@
-[< Prev: 17. Sound math, plus: additive synthesis](../17.soundmath-plus/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: 19. Soundblaster >](../19.soundblaster/README.md)<!-- nav -->
+[< Prev: Sound math, plus lab 4: eduSOC, the CPU as the player](../17.soundmath-plus/LAB_4---eduSOC/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: 19. Soundblaster >](../19.soundblaster/README.md)<!-- nav -->
 
 # Soundsprites: wave tables (planned)
 

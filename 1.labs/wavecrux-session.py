@@ -13,7 +13,7 @@ to the session file; open the session in WaveCrux (File > Open).
 usage: python3 1.labs/wavecrux-session.py VIEW FST SESSION
 
 VIEW is one of the views below (rtc, gpio3, hdmi, hdmi-game, ffb, ffb-fsm, clock, uart,
-fcapz).
+fcapz, synth17).
 WaveCrux's decoders come with it: the uart view decodes both serial lines
 (UART decoder, 115200 8N1).
 A row whose signal is not in the FST is left out (the HDMI game labs grow
@@ -124,6 +124,15 @@ VIEWS = {
         ('addr', HEX, STEP2), ('wdat', HEX, STEP2), ('dmem_vld', BIN, STEP2),
         ('led0', BIN, PIN_OUT), ('led1', BIN, PIN_OUT), ('pc', HEX, STEP1),
         ('uart_vld', BIN, STEP3), ('cpu_rst_n', BIN, STEP3), ('nsec_hi', HEX, COUNT)]),
+    # lab 17: a sample of the first note, partial by partial: the step, the
+    # sine, the envelope, x gain, the sum; then done and the sample
+    'synth17': ('tb_lab_17.dut', [
+        ('clk', BIN, CLK), ('play', BIN, STATE), ('tick', BIN, STATE),
+        ('u_synth.st', DEC, STATE), ('u_synth.p', DEC, COUNT),
+        ('u_synth.pstep', DEC, STEP1), ('u_synth.mute', BIN, STEP1),
+        ('u_synth.sine', DEC, STEP2), ('u_synth.env', DEC, STEP2),
+        ('u_synth.vca', DEC, STEP2), ('u_synth.amp', DEC, STEP3),
+        ('u_synth.sum', DEC, STEP3), ('done', BIN, STEP3), ('sample', DEC, PIN_OUT)]),
 }
 
 
@@ -217,6 +226,11 @@ def window(view, fst, refs, scope, sec):
     if view == 'uart':
         r, = edges(fst, refs, '0', [(s('uart_rx'), 'start bit (uart_rx)')], after=2 * us)
         return r - 4 * us, r + 190 * us
+    if view == 'synth17':
+        # the first tick after the first note: a sample's 32 partials, 2.1 us
+        _, t = edges(fst, refs, '1', [(s('play'), 'first note (play)'),
+                                      (s('tick'), 'a sample (tick)')])
+        return t - 0.05 * us, t + 2.3 * us
     sys.exit('wavecrux-session.py: unknown view %s' % view)
 
 

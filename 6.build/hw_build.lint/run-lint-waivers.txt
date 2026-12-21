@@ -83,6 +83,12 @@ reset ^1\.labs/20\.videosprites/LAB_2---[A-Za-z]+/1\.gowin/src/sprite_engine\.sv
 # each reset flop (its CLEAR to Q, about 3.8 ns in lab 16's critical paths)
 reset ^2\.rtl/1\.lib/synth/synth_voices\.sv:[0-9]+: '([a-z0-9_]+\.)*(c|cur|e|phase_next)' has no reset
 
+# reset: synth_additive's datapath, the same kind (lab 17): c and cur, the
+# partial's settings and state as read at S_LOAD; e, its envelope half way
+# (S_RATIO); mute (S_STEP); each written before the steps after read it,
+# every partial, and the steps are reset
+reset ^2\.rtl/1\.lib/synth/synth_additive\.sv:[0-9]+: '([a-z0-9_]+\.)*(c|cur|e|mute)' has no reset
+
 # reset: cordic_rotate's counters sh and i, its scaling, x, y and flip (lab
 # 15): the start loads them all, and they are read only while run or last is
 # 1, both reset. A reset on them would be timed as data (nextpnr#1864)

@@ -37,7 +37,9 @@
 #               lab_15: the synth of 2.rtl/1.lib/synth, lab 14's I2S); the
 #               soundmath-minus lab (1.labs/16.soundmath-minus, synth_lab16,
 #               top module lab_16: the same, with the filter; its timing-closure
-#               bonus, synth_lab16b, top module lab_16_bonus); the OPL3 lab,
+#               bonus, synth_lab16b, top module lab_16_bonus); the
+#               soundmath-plus lab (1.labs/17.soundmath-plus, synth_lab17, top
+#               module lab_17: the additive engine, lab 14's I2S); the OPL3 lab,
 #               parts 2 to 7 (1.labs/19.soundblaster/LAB_<n>---*, opl3_lab<n>,
 #               top module lab_19_<n>; each its .gprj file list; part 1,
 #               upstream as-is, is not linted: LAB_1 teaches its issues); part 8
@@ -69,7 +71,8 @@
 #               lab as i2c_lab11, the SDRAM lab as sdram_lab12, the solid storage labs as
 #               flash_lab13_1 and sd_lab13_2; the I2S lab as i2s_lab14; the
 #               soundbeeps lab as synth_lab15; the soundmath-minus lab as
-#               synth_lab16, its bonus as synth_lab16b; the OPL3 lab as opl3_lab2 to
+#               synth_lab16, its bonus as synth_lab16b; the soundmath-plus lab as
+#               synth_lab17; the OPL3 lab as opl3_lab2 to
 #               opl3_lab7, part 8 as sb_lab8; the videosprites lab, parts 1 and 2,
 #               as sprite_lab20_1 and sprite_lab20_2; the CPU123 labs
 #               by their top module
@@ -107,7 +110,8 @@
 #               lab_3 (GPIO) its own timing.sdc; clock_lab4 its own timing.sdc
 #               (two PLLs); lab_7 (UART), lab_10 (SPI), lab_11 (I2C), lab_12
 #               (SDRAM), lab_13_1 and lab_13_2 (solid storage), lab_14 (I2S),
-#               lab_15 (soundbeeps), lab_16 (soundmath-minus) their own
+#               lab_15 (soundbeeps), lab_16 (soundmath-minus), lab_17
+#               (soundmath-plus) their own
 #               timing.sdc; lab_19_8 eduSOC's (HDMI) and its own; the CPU123 labs (cpu123_lab<n>) each its own
 #               timing.sdc
 #               eduBOS5 alone none
@@ -139,6 +143,7 @@ LINT_TOPS=${LINT_TOPS:-"edubos5
   i2s_lab14:lab_14
   synth_lab15:lab_15
   synth_lab16:lab_16 synth_lab16b:lab_16_bonus
+  synth_lab17:lab_17
   opl3_lab2:lab_19_2 opl3_lab3:lab_19_3 opl3_lab4:lab_19_4 opl3_lab5:lab_19_5
   opl3_lab6:lab_19_6 opl3_lab7:lab_19_7 sb_lab8:lab_19_8
   sprite_lab20_1:top sprite_lab20_2:top
@@ -148,10 +153,10 @@ LINT_TOPS=${LINT_TOPS:-"edubos5
 HDMI_LABS="hdmi_lab0:top hdmi_lab1:top hdmi_lab2:top hdmi_lab3:top
   hdmi_lab4:top hdmi_lab5:top hdmi_lab6:top hdmi_lab7:top"
 CHIP_TOPS="eduSOC_top edusoc_fcapz:eduSOC_top@FCAPZ=1 $HDMI_LABS ffb_lab3:top sprite_lab20_1:top sprite_lab20_2:top gpio_lab0:lab_0
-  gpio_lab1:lab_1 gpio_lab2:lab_2 gpio_lab3:lab_3 clock_lab4:top uart_lab7:lab_7 spi_lab10:lab_10 i2c_lab11:lab_11 sdram_lab12:lab_12 flash_lab13_1:lab_13_1 sd_lab13_2:lab_13_2 i2s_lab14:lab_14 synth_lab15:lab_15 synth_lab16:lab_16 synth_lab16b:lab_16_bonus opl3_lab2:lab_19_2 opl3_lab3:lab_19_3 opl3_lab4:lab_19_4 opl3_lab5:lab_19_5 opl3_lab6:lab_19_6 opl3_lab7:lab_19_7 sb_lab8:lab_19_8 cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4
+  gpio_lab1:lab_1 gpio_lab2:lab_2 gpio_lab3:lab_3 clock_lab4:top uart_lab7:lab_7 spi_lab10:lab_10 i2c_lab11:lab_11 sdram_lab12:lab_12 flash_lab13_1:lab_13_1 sd_lab13_2:lab_13_2 i2s_lab14:lab_14 synth_lab15:lab_15 synth_lab16:lab_16 synth_lab16b:lab_16_bonus synth_lab17:lab_17 opl3_lab2:lab_19_2 opl3_lab3:lab_19_3 opl3_lab4:lab_19_4 opl3_lab5:lab_19_5 opl3_lab6:lab_19_6 opl3_lab7:lab_19_7 sb_lab8:lab_19_8 cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4
   cpu123_lab5 cpu123_lab6 cpu123_lab7 cpu123_lab8 cpu123_lab9 cpu123_lab13 cpu123_lab14
   cpu123_lab15"
-GOWIN_TOPS="eduSOC_top top lab_0 lab_1 lab_2 lab_3 lab_7 lab_10 lab_11 lab_12 lab_13_1 lab_13_2 lab_14 lab_15 lab_16 lab_16_bonus lab_19_2 lab_19_3 lab_19_4 lab_19_5 lab_19_6 lab_19_7 lab_19_8 cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4
+GOWIN_TOPS="eduSOC_top top lab_0 lab_1 lab_2 lab_3 lab_7 lab_10 lab_11 lab_12 lab_13_1 lab_13_2 lab_14 lab_15 lab_16 lab_16_bonus lab_17 lab_19_2 lab_19_3 lab_19_4 lab_19_5 lab_19_6 lab_19_7 lab_19_8 cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4
   cpu123_lab5 cpu123_lab6 cpu123_lab7 cpu123_lab8 cpu123_lab9 cpu123_lab13 cpu123_lab14
   cpu123_lab15"
 INC_DIRS="6.build/sw_build 2.rtl/1.lib/fpgacapZero 1.labs/04.wall-clock/1.gowin/src
@@ -162,7 +167,7 @@ GOWIN_PRIMS="rPLL CLKDIV IOBUF OBUF ODDR OSER10 ELVDS_OBUF TLVDS_OBUF GW_JTAG"
 GOWIN_FAMILY=gw2a
 LINTCRUX_GOWIN_PRIMS=""
 LINTCRUX_LAB_TOPS="$HDMI_LABS ffb_lab3:top sprite_lab20_1:top sprite_lab20_2:top gpio_lab0:lab_0 gpio_lab1:lab_1 gpio_lab2:lab_2
-  gpio_lab3:lab_3 clock_lab4:top uart_lab7:lab_7 spi_lab10:lab_10 i2c_lab11:lab_11 sdram_lab12:lab_12 flash_lab13_1:lab_13_1 sd_lab13_2:lab_13_2 i2s_lab14:lab_14 synth_lab15:lab_15 synth_lab16:lab_16 synth_lab16b:lab_16_bonus cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4
+  gpio_lab3:lab_3 clock_lab4:top uart_lab7:lab_7 spi_lab10:lab_10 i2c_lab11:lab_11 sdram_lab12:lab_12 flash_lab13_1:lab_13_1 sd_lab13_2:lab_13_2 i2s_lab14:lab_14 synth_lab15:lab_15 synth_lab16:lab_16 synth_lab16b:lab_16_bonus synth_lab17:lab_17 cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4
   cpu123_lab5 cpu123_lab6 cpu123_lab7 cpu123_lab8 cpu123_lab9 cpu123_lab13 cpu123_lab14
   cpu123_lab15"
 RAM_FAMILIES="xilinx gowin gatemate"
@@ -367,7 +372,7 @@ i2s_lab_rtl() {
 synth_lab() { echo "$1/../1.labs/15.soundbeeps"; }
 synth_rtl() {
   local y=$1/1.lib/synth
-  echo "$y/synth_pkg.sv $y/sine_rom.sv $y/cordic_sine.sv $y/cordic_sine_rolled.sv $y/cordic_sine_serial.sv $y/cordic_rotate.sv $y/synth_filter.sv $y/synth_voices.sv"
+  echo "$y/synth_pkg.sv $y/sine_rom.sv $y/cordic_sine.sv $y/cordic_sine_rolled.sv $y/cordic_sine_serial.sv $y/cordic_rotate.sv $y/synth_filter.sv $y/synth_voices.sv $y/synth_additive.sv"
 }
 synth_lab_own_rtl() {
   local s
@@ -403,6 +408,23 @@ synth16_lab_rtl() {
 # lab 16's bonus: lab 16 with the envelope pipelined (ENV_PIPE)
 synth16b_lab_rtl() {
   echo "$(synth16_lab_rtl "$1") $(synth16_lab "$1")/1.gowin/src/lab_16_bonus.sv"
+}
+# lab 17, soundmath-plus: the additive engine (synth_rtl), lab 14's I2S; its
+# player; the PLL, the debouncer, GPIO lab 3's buttons
+synth17_lab() { echo "$1/../1.labs/17.soundmath-plus"; }
+synth17_lab_own_rtl() {
+  local s
+  s=$(synth17_lab "$1")/1.gowin/src
+  echo "$s/lab_17_pkg.sv $s/drawbar_player.sv $s/lab_17.sv"
+}
+synth17_lab_rtl() {
+  local s i
+  s=$(synth17_lab "$1")/1.gowin/src
+  i=$(i2s_lab "$1")/1.gowin/src
+  echo "$(synth_rtl "$1") $i/lab_14_pkg.sv $s/lab_17_pkg.sv" \
+       "$1/1.lib/0.vendor/GOWIN/fpga_pll.sv $1/1.lib/debounce.sv" \
+       "$(gpio_lab "$1")/1.gowin/src/button_press.sv" \
+       "$i/i2s_master.sv $s/drawbar_player.sv $s/lab_17.sv"
 }
 # lab 19, OPL3, part <n>: its folder; its files, as its Gowin project lists
 # them (upstream opl3_fpga, our blocks, lab 14's I2S master); ours alone
@@ -548,6 +570,7 @@ top_rtl() {
     synth_lab15) synth_lab_rtl "$1" ;;
     synth_lab16) synth16_lab_rtl "$1" ;;
     synth_lab16b) synth16b_lab_rtl "$1" ;;
+    synth_lab17) synth17_lab_rtl "$1" ;;
     opl3_lab[2-7]) opl3_lab_rtl "$1" "${2#opl3_lab}" ;;
     sb_lab8) sb_lab_rtl "$1" ;;
     sprite_lab20_[12]) sprite_lab_rtl "$1" "${2#sprite_lab20_}" ;;
@@ -588,6 +611,7 @@ own_rtl() {
     i2s_lab_own_rtl "$1"
     synth_lab_own_rtl "$1"
     synth16_lab_own_rtl "$1"
+    synth17_lab_own_rtl "$1"
     opl3_lab_own_rtl "$1"
     sb_lab_own_rtl "$1"
     for n in 1 2; do sprite_lab_own_rtl "$1" $n; done
@@ -624,6 +648,7 @@ top_sdc() {
     lab_15) echo "$(synth_lab "$1/2.rtl")/1.gowin/constraints/timing.sdc" ;;
     lab_16) echo "$(synth16_lab "$1/2.rtl")/1.gowin/constraints/timing.sdc" ;;
     lab_16_bonus) echo "$(synth16_lab "$1/2.rtl")/1.gowin/constraints/timing_bonus.sdc" ;;
+    lab_17) echo "$(synth17_lab "$1/2.rtl")/1.gowin/constraints/timing.sdc" ;;
     lab_19_[2-7]) echo "$(opl3_lab "$1/2.rtl" "${m##*lab_19_}")/1.gowin/constraints/timing.sdc" ;;
     lab_19_8)
       echo "$b/eduSOC.sdc $b/eduSOC.video_hdmi.sdc"
@@ -650,6 +675,7 @@ top_cst() {
     lab_14) echo "$(i2s_lab "$1/2.rtl")/1.gowin/constraints/pinout.cst" ;;
     lab_15) echo "$(synth_lab "$1/2.rtl")/1.gowin/constraints/pinout.cst" ;;
     lab_16 | lab_16_bonus) echo "$(synth16_lab "$1/2.rtl")/1.gowin/constraints/pinout.cst" ;;
+    lab_17) echo "$(synth17_lab "$1/2.rtl")/1.gowin/constraints/pinout.cst" ;;
     lab_19_[2-7]) echo "$(opl3_lab "$1/2.rtl" "${m##*lab_19_}")/1.gowin/constraints/pinout.cst" ;;
     lab_19_8) echo "$1/6.build/eduSOC.cst" ;;
     cpu123_lab[1-9] | cpu123_lab1[3-5])

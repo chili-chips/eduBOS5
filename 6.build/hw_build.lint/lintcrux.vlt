@@ -26,6 +26,12 @@ lint_off -rule UNUSEDPARAM -file "*/2.rtl/3.eduSOC/soc_pkg.sv"
 lint_off -rule UNUSEDPARAM -file "*/1.labs/14.I2S_master/1.gowin/src/lab_14_pkg.sv" -match "*'I2S_HALF'*"
 lint_off -rule UNUSEDPARAM -file "*/1.labs/14.I2S_master/1.gowin/src/lab_14_pkg.sv" -match "*'VOL_START'*"
 
+// The synth's package, read by lab 17 for the envelope, the sine and the
+// partials: the noise and the CORDIC (labs 15, 16) are unused there
+lint_off -rule UNUSEDPARAM -file "*/2.rtl/1.lib/synth/synth_pkg.sv" -match "*'NOISE_SEED'*"
+lint_off -rule UNUSEDPARAM -file "*/2.rtl/1.lib/synth/synth_pkg.sv" -match "*'CORDIC_X0'*"
+lint_off -rule UNUSEDPARAM -file "*/2.rtl/1.lib/synth/synth_pkg.sv" -match "*'CORDIC_LAT'*"
+
 // .PIN (/*LINT:OK*/) on an unused output: run-lint.sh's tags phase checks
 // that each empty pin is an output and carries the tag
 lint_off -rule PINCONNECTEMPTY

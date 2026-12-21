@@ -1365,12 +1365,17 @@ typedef union {
 #define CSR__SYNTH__PLAY__STOP_bp 8
 #define CSR__SYNTH__PLAY__STOP_bw 1
 #define CSR__SYNTH__PLAY__STOP_reset 0x0
+#define CSR__SYNTH__PLAY__ADD_bm 0x200
+#define CSR__SYNTH__PLAY__ADD_bp 9
+#define CSR__SYNTH__PLAY__ADD_bw 1
+#define CSR__SYNTH__PLAY__ADD_reset 0x0
 typedef union {
     struct __attribute__ ((__packed__)) {
         uint32_t voice :2;
         uint32_t :6;
         uint32_t stop :1;
-        uint32_t :23;
+        uint32_t add :1;
+        uint32_t :22;
     } f;
     uint32_t w;
 } csr__synth__play_t;
@@ -1393,10 +1398,15 @@ typedef union {
 #define CSR__SYNTH__STATUS__BUSY_bp 0
 #define CSR__SYNTH__STATUS__BUSY_bw 4
 #define CSR__SYNTH__STATUS__BUSY_reset 0x0
+#define CSR__SYNTH__STATUS__ADD_BUSY_bm 0xf0
+#define CSR__SYNTH__STATUS__ADD_BUSY_bp 4
+#define CSR__SYNTH__STATUS__ADD_BUSY_bw 4
+#define CSR__SYNTH__STATUS__ADD_BUSY_reset 0x0
 typedef union {
     struct __attribute__ ((__packed__)) {
         uint32_t busy :4;
-        uint32_t :28;
+        uint32_t add_busy :4;
+        uint32_t :24;
     } f;
     uint32_t w;
 } csr__synth__status_t;
@@ -1436,6 +1446,73 @@ typedef union {
     uint32_t w;
 } csr__synth__filter_t;
 
+// reg - csr::synth::ratio
+#define CSR__SYNTH__RATIO__RATIO_bm 0xffff
+#define CSR__SYNTH__RATIO__RATIO_bp 0
+#define CSR__SYNTH__RATIO__RATIO_bw 16
+#define CSR__SYNTH__RATIO__RATIO_reset 0x400
+#define CSR__SYNTH__RATIO__DETUNE_bm 0xffff0000
+#define CSR__SYNTH__RATIO__DETUNE_bp 16
+#define CSR__SYNTH__RATIO__DETUNE_bw 16
+#define CSR__SYNTH__RATIO__DETUNE_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t ratio :16;
+        uint32_t detune :16;
+    } f;
+    uint32_t w;
+} csr__synth__ratio_t;
+
+// reg - csr::synth::tone
+#define CSR__SYNTH__TONE__GAIN_bm 0xff
+#define CSR__SYNTH__TONE__GAIN_bp 0
+#define CSR__SYNTH__TONE__GAIN_bw 8
+#define CSR__SYNTH__TONE__GAIN_reset 0x0
+#define CSR__SYNTH__TONE__VOICE_bm 0x300
+#define CSR__SYNTH__TONE__VOICE_bp 8
+#define CSR__SYNTH__TONE__VOICE_bw 2
+#define CSR__SYNTH__TONE__VOICE_reset 0x0
+#define CSR__SYNTH__TONE__WAVE_bm 0x7000
+#define CSR__SYNTH__TONE__WAVE_bp 12
+#define CSR__SYNTH__TONE__WAVE_bw 3
+#define CSR__SYNTH__TONE__WAVE_reset 0x4
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t gain :8;
+        uint32_t voice :2;
+        uint32_t :2;
+        uint32_t wave :3;
+        uint32_t :17;
+    } f;
+    uint32_t w;
+} csr__synth__tone_t;
+
+// reg - csr::synth::partial
+#define CSR__SYNTH__PARTIAL__NUM_bm 0x1f
+#define CSR__SYNTH__PARTIAL__NUM_bp 0
+#define CSR__SYNTH__PARTIAL__NUM_bw 5
+#define CSR__SYNTH__PARTIAL__NUM_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t num :5;
+        uint32_t :27;
+    } f;
+    uint32_t w;
+} csr__synth__partial_t;
+
+// reg - csr::synth::partial_trigger_write_2451b051
+#define CSR__SYNTH__PARTIAL_TRIGGER_WRITE_2451B051__WRITE_bm 0x1
+#define CSR__SYNTH__PARTIAL_TRIGGER_WRITE_2451B051__WRITE_bp 0
+#define CSR__SYNTH__PARTIAL_TRIGGER_WRITE_2451B051__WRITE_bw 1
+#define CSR__SYNTH__PARTIAL_TRIGGER_WRITE_2451B051__WRITE_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t write :1;
+        uint32_t :31;
+    } f;
+    uint32_t w;
+} csr__synth__partial_trigger_write_2451b051_t;
+
 // regfile - csr::synth
 typedef struct __attribute__ ((__packed__)) {
     csr__synth__step_t step;
@@ -1448,6 +1525,10 @@ typedef struct __attribute__ ((__packed__)) {
     csr__synth__status_t status;
     csr__synth__ticks_t ticks;
     csr__synth__filter_t filter;
+    csr__synth__ratio_t ratio;
+    csr__synth__tone_t tone;
+    csr__synth__partial_t partial;
+    csr__synth__partial_trigger_write_2451b051_t partial_trigger;
 } csr__synth_t;
 
 // addrmap - csr
@@ -1503,7 +1584,7 @@ typedef struct __attribute__ ((__packed__)) {
     eduSOC__dmem_t dmem;
     uint8_t RESERVED_10001000_1fffffff[0xffff000];
     csr_t csr;
-    uint8_t RESERVED_20000d28_2fffffff[0xffff2d8];
+    uint8_t RESERVED_20000d38_2fffffff[0xffff2c8];
     eduSOC__vcell_t vcell;
     uint8_t RESERVED_30008000_3000ffff[0x8000];
     eduSOC__vglyph_t vglyph;

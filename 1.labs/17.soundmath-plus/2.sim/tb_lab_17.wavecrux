@@ -1,0 +1,180 @@
+{
+  "version": 4,
+  "sourceFilePath": "output/tb_lab_17.fst",
+  "signals": [
+    {
+      "kind": "signal",
+      "id": "synth17-0",
+      "ref": "14",
+      "path": "tb_lab_17.dut.clk",
+      "name": "clk",
+      "color": 4283215696,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "synth17-1",
+      "ref": "57",
+      "path": "tb_lab_17.dut.play",
+      "name": "play",
+      "color": 4294922834,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "synth17-2",
+      "ref": "60",
+      "path": "tb_lab_17.dut.tick",
+      "name": "tick",
+      "color": 4294922834,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "synth17-3",
+      "ref": "142",
+      "path": "tb_lab_17.dut.u_synth.st",
+      "name": "u_synth.st",
+      "color": 4294922834,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "synth17-4",
+      "ref": "143",
+      "path": "tb_lab_17.dut.u_synth.p",
+      "name": "u_synth.p",
+      "color": 4289773253,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "synth17-5",
+      "ref": "171",
+      "path": "tb_lab_17.dut.u_synth.pstep",
+      "name": "u_synth.pstep",
+      "color": 4294961979,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "synth17-6",
+      "ref": "172",
+      "path": "tb_lab_17.dut.u_synth.mute",
+      "name": "u_synth.mute",
+      "color": 4294961979,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "synth17-7",
+      "ref": "175",
+      "path": "tb_lab_17.dut.u_synth.sine",
+      "name": "u_synth.sine",
+      "color": 4292886779,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "synth17-8",
+      "ref": "173",
+      "path": "tb_lab_17.dut.u_synth.env",
+      "name": "u_synth.env",
+      "color": 4292886779,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "synth17-9",
+      "ref": "177",
+      "path": "tb_lab_17.dut.u_synth.vca",
+      "name": "u_synth.vca",
+      "color": 4292886779,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "synth17-10",
+      "ref": "178",
+      "path": "tb_lab_17.dut.u_synth.amp",
+      "name": "u_synth.amp",
+      "color": 4280731354,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "synth17-11",
+      "ref": "179",
+      "path": "tb_lab_17.dut.u_synth.sum",
+      "name": "u_synth.sum",
+      "color": 4280731354,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "synth17-12",
+      "ref": "62",
+      "path": "tb_lab_17.dut.done",
+      "name": "done",
+      "color": 4280731354,
+      "format": "binary",
+      "height": 30.0
+    },
+    {
+      "kind": "signal",
+      "id": "synth17-13",
+      "ref": "63",
+      "path": "tb_lab_17.dut.sample",
+      "name": "sample",
+      "color": 4294938880,
+      "format": "unsignedDecimal",
+      "height": 30.0
+    }
+  ],
+  "cursor": {
+    "primary": null,
+    "secondary": null
+  },
+  "markers": {},
+  "view": {
+    "ticksPerPixel": 1807.0,
+    "panOffsetTicks": 1288070.0,
+    "scrollOffset": 0.0
+  },
+  "panels": {
+    "signalTree": false,
+    "valueColumn": true,
+    "transactionView": false,
+    "stageView": false,
+    "statisticsStrip": false,
+    "cocotbLogPanel": false,
+    "rtlSource": false,
+    "bottomDockTab": "transactions",
+    "rightDockTab": "values",
+    "sizes": {
+      "left": 220.0,
+      "right": 150.0,
+      "bottom": 300.0
+    }
+  },
+  "signalTreeState": {
+    "expanded": [],
+    "selected": [],
+    "scroll": 0.0
+  },
+  "translateFilters": {},
+  "activeTheme": "wavecrux-dark",
+  "decoders": []
+}

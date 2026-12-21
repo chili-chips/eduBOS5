@@ -8,6 +8,9 @@
 // (audio.h; audio_enable(1) turns the amplifier on). Lab 16 adds noise,
 // one voice steering the next (ring modulation, hard sync) and a filter
 // for the voices routed to it (hw_filter).
+// Lab 17 adds 32 partials: sines that follow 4 notes of their own (the
+// additive voices), each its own pitch, loudness and envelope
+// (hw_partial; their notes: hw_play with HW_ADD).
 //
 // A note: set its sound once (hw_sound), then for each note its pitch and
 // length (hw_play): three register writes. The voice plays the note to its
@@ -93,6 +96,41 @@ static inline uint32_t hw_cutoff(uint32_t rate, uint32_t hz) {
   uint32_t x  = hz * 205887u / rate;
   uint32_t x3 = (((x * x) >> 16) * x) >> 16;
   return 2u * x - x3 / 3u;
+}
+
+//--------------------------------------------------------
+// the partials (lab 17): additive synthesis
+//--------------------------------------------------------
+#define HW_PARTIALS 32
+#define HW_ADD      CSR__SYNTH__PLAY__ADD_bm  // or'ed into hw_play's voice: an additive voice
+
+// the envelope of the partials set next (attack, decay, release a
+// sample; sustain 0 to 255): as hw_sound's
+static inline void hw_envelope(uint32_t attack, uint32_t decay, uint32_t sustain,
+                               uint32_t release) {
+  CSR(csr.synth.rise) = (attack << CSR__SYNTH__RISE__ATTACK_bp) |
+                        (decay << CSR__SYNTH__RISE__DECAY_bp);
+  CSR(csr.synth.fall) = (release << CSR__SYNTH__FALL__RELEASE_STEP_bp) |
+                        (sustain << CSR__SYNTH__FALL__SUSTAIN_bp);
+}
+
+// partial p (0 to 31) follows additive voice `voice`: ratio x 1024 of its
+// note (1024: the note, 2048 an octave up), detune x 256 added to the step
+// (1 Hz is 696), gain 0 to 255, wave HW_SINE (or lab 15's HW_SQUARE,
+// HW_SAW); with the envelope hw_envelope set last. Gain 0: silent
+static inline void hw_partial(uint32_t p, uint32_t voice, uint32_t ratio, int32_t detune,
+                              uint32_t gain, uint32_t wave) {
+  CSR(csr.synth.ratio) = (ratio << CSR__SYNTH__RATIO__RATIO_bp) |
+                         (((uint32_t)detune & 0xFFFFu) << CSR__SYNTH__RATIO__DETUNE_bp);
+  CSR(csr.synth.tone) = (gain << CSR__SYNTH__TONE__GAIN_bp) |
+                        (voice << CSR__SYNTH__TONE__VOICE_bp) |
+                        (wave << CSR__SYNTH__TONE__WAVE_bp);
+  CSR(csr.synth.partial) = p;
+}
+
+// a bit an additive voice: 1 while its key is down
+static inline uint32_t hw_add_busy(void) {
+  return (CSR(csr.synth.status) & CSR__SYNTH__STATUS__ADD_BUSY_bm) >> CSR__SYNTH__STATUS__ADD_BUSY_bp;
 }
 
 //--------------------------------------------------------

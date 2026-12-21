@@ -5,7 +5,7 @@ package csr_pkg;
 
     localparam CSR_DATA_WIDTH = 32;
     localparam CSR_MIN_ADDR_WIDTH = 12;
-    localparam CSR_SIZE = 'hd28;
+    localparam CSR_SIZE = 'hd38;
 
     typedef struct packed {
         logic [7:0] next;
@@ -489,7 +489,12 @@ package csr_pkg;
     } csr__synth__status__busy__in_t;
 
     typedef struct packed {
+        logic [3:0] next;
+    } csr__synth__status__add_busy__in_t;
+
+    typedef struct packed {
         csr__synth__status__busy__in_t busy;
+        csr__synth__status__add_busy__in_t add_busy;
     } csr__synth__status__in_t;
 
     typedef struct packed {
@@ -1107,8 +1112,13 @@ package csr_pkg;
     } csr__synth__play__stop__out_t;
 
     typedef struct packed {
+        logic value;
+    } csr__synth__play__add__out_t;
+
+    typedef struct packed {
         csr__synth__play__voice__out_t voice;
         csr__synth__play__stop__out_t stop;
+        csr__synth__play__add__out_t add;
     } csr__synth__play__out_t;
 
     typedef struct packed {
@@ -1138,6 +1148,54 @@ package csr_pkg;
     } csr__synth__filter__out_t;
 
     typedef struct packed {
+        logic [15:0] value;
+    } csr__synth__ratio__ratio__out_t;
+
+    typedef struct packed {
+        logic [15:0] value;
+    } csr__synth__ratio__detune__out_t;
+
+    typedef struct packed {
+        csr__synth__ratio__ratio__out_t ratio;
+        csr__synth__ratio__detune__out_t detune;
+    } csr__synth__ratio__out_t;
+
+    typedef struct packed {
+        logic [7:0] value;
+    } csr__synth__tone__gain__out_t;
+
+    typedef struct packed {
+        logic [1:0] value;
+    } csr__synth__tone__voice__out_t;
+
+    typedef struct packed {
+        logic [2:0] value;
+    } csr__synth__tone__wave__out_t;
+
+    typedef struct packed {
+        csr__synth__tone__gain__out_t gain;
+        csr__synth__tone__voice__out_t voice;
+        csr__synth__tone__wave__out_t wave;
+    } csr__synth__tone__out_t;
+
+    typedef struct packed {
+        logic [4:0] value;
+        logic swmod;
+    } csr__synth__partial__num__out_t;
+
+    typedef struct packed {
+        csr__synth__partial__num__out_t num;
+    } csr__synth__partial__out_t;
+
+    typedef struct packed {
+        logic value;
+    } csr__synth__partial_trigger_write_2451b051__write_next_d2af6ef2__out_t;
+
+    typedef struct packed {
+        csr__synth__partial_trigger_write_2451b051__write_next_d2af6ef2__out_t write;
+    } csr__synth__partial_trigger_write_2451b051__out_t;
+
+    typedef struct packed {
         csr__synth__step__out_t step;
         csr__synth__shape__out_t shape;
         csr__synth__rise__out_t rise;
@@ -1146,6 +1204,10 @@ package csr_pkg;
         csr__synth__play__out_t play;
         csr__synth__play_trigger_write_6f1a0194__out_t play_trigger;
         csr__synth__filter__out_t filter;
+        csr__synth__ratio__out_t ratio;
+        csr__synth__tone__out_t tone;
+        csr__synth__partial__out_t partial;
+        csr__synth__partial_trigger_write_2451b051__out_t partial_trigger;
     } csr__synth__out_t;
 
     typedef struct packed {

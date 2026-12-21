@@ -26,8 +26,8 @@
 //   0xB00 video    HDMI or the RGB LCD (the frame buffer itself is on its
 //                  own bus page, 0x3000_0000)
 //   0xC00 mtimer   the RISC-V machine timer, mtime and mtimecmp (PLUS_RTOS)
-//   0xD00 synth    the synthesizer: 4 voices and a filter into the I2S
-//                  samples
+//   0xD00 synth    the synthesizer: 4 voices and a filter, 32 partials, into
+//                  the I2S samples
 //
 // A register that starts something (a byte to send, a command) has a
 // trigger register after it, "<reg>_trigger": its write, a clock later,
@@ -617,7 +617,7 @@ addrmap csr {
    //-----------------------------------------------------------------------
    regfile synth {
       name = "csr.synth";
-      desc = "The synthesizer (labs 15 and 16, synth_voices.sv, synth_filter.sv): 4 voices, each an oscillator, a waveform and an ADSR envelope, one filter for the voices routed to it, added to the I2S samples. Write a note's registers, then play: the voice takes them all and plays the note to its end";
+      desc = "The synthesizer (labs 15 to 17, synth_voices.sv, synth_filter.sv, synth_additive.sv): 4 voices, each an oscillator, a waveform and an ADSR envelope, one filter for the voices routed to it; and 32 partials, sines that follow 4 notes of their own (additive synthesis); all added to the I2S samples. Write a note's registers, then play: the voice takes them all and plays the note to its end";
 
       reg {
          name = "csr.synth.step";
@@ -661,6 +661,7 @@ addrmap csr {
          desc = "Write it to start a note on a voice, with the registers above; stop = 1: the voice's key goes up instead (its release)";
          field { sw = rw; hw = r; swmod = true; } voice[1:0] = 0;
          field { sw = rw; hw = r; } stop[8:8] = 0;
+         field { desc = "Lab 17: the note goes to the additive voice instead: its partials follow it (step and length; the sound is the partials')"; sw = rw; hw = r; } add[9:9] = 0;
       } play;
 
       reg {
@@ -673,6 +674,7 @@ addrmap csr {
          name = "csr.synth.status";
          desc = "The voices";
          field { desc = "A bit a voice: 1 while it sounds"; sw = r; hw = w; } busy[3:0] = 0;
+         field { desc = "Lab 17: a bit an additive voice: 1 while its key is down"; sw = r; hw = w; } add_busy[7:4] = 0;
       } status;
 
       reg {
@@ -689,7 +691,35 @@ addrmap csr {
          field { desc = "A bit an output: 0 high-pass, 1 band-pass, 2 low-pass, 3 one-pole low-pass"; sw = rw; hw = r; } mode[27:24] = 4;
       } filter;
 
+      reg {
+         name = "csr.synth.ratio";
+         desc = "Lab 17, a partial's pitch: the note's step x ratio / 1024, plus detune x 256";
+         field { desc = "x 1024: 1024 the note, 2048 an octave up"; sw = rw; hw = r; } ratio[15:0] = 1024;
+         field { desc = "Signed, x 256 added to the step: 1 Hz is 696 at 24 107 Hz. Two partials a little apart beat"; sw = rw; hw = r; } detune[31:16] = 0;
+      } ratio;
+
+      reg {
+         name = "csr.synth.tone";
+         desc = "Lab 17, a partial's loudness, note and waveform";
+         field { desc = "Its loudness: 0 (silent) to 255 (1.0)"; sw = rw; hw = r; } gain[7:0] = 0;
+         field { desc = "The additive voice it follows (play with add)"; sw = rw; hw = r; } voice[9:8] = 0;
+         field { desc = "4 a sine; 0 square, 1 saw: lab 15's, to compare"; sw = rw; hw = r; } wave[14:12] = 4;
+      } tone;
+
+      reg {
+         name = "csr.synth.partial";
+         desc = "Lab 17: write it to set a partial: ratio, tone, and its envelope from rise and fall. A partial never set stays silent";
+         field { sw = rw; hw = r; swmod = true; } num[4:0] = 0;
+      } partial;
+
+      reg {
+         name = "csr.synth.partial_trigger";
+         desc = "Internal: the write of partial, a clock later. Do not use";
+         field { } write = 0;
+      } partial_trigger;
+
       play_trigger.write->next = play.voice->swmod;
+      partial_trigger.write->next = partial.num->swmod;
    } synth @ 0xD00;
 };
 

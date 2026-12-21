@@ -5,8 +5,9 @@
 //==========================================================================
 // Description:
 //   The synthesizer's numbers and types (lab 15, soundbeeps; lab 16,
-//   soundmath-minus): what a voice is told, what it keeps, the constants of
-//   the CORDIC, the noise and the filter.
+//   soundmath-minus; lab 17, soundmath-plus): what a voice is told, what it
+//   keeps, the constants of the CORDIC, the noise and the filter; the
+//   partials of additive synthesis.
 //
 //   A voice: a phase accumulator (the pitch), a waveform from the phase,
 //   an ADSR envelope, and its loudness. The controller (the CPU, or a tune
@@ -322,6 +323,63 @@ package synth_pkg;
       s = 16'(v);
     end
     return s;
+  endfunction
+
+  //--------------------------------------
+  // Additive synthesis (lab 17): a sound built from partials, sines each
+  // at its own pitch and loudness. A partial follows a note, a voice:
+  //   its step = the note's step x ratio / 1024, plus detune x 256
+  // Each partial has its own envelope, so the high ones can die first.
+  // One datapath computes them one after the other (synth_additive)
+  //--------------------------------------
+  localparam int PARTIALS = 32;  // 7 clocks each: 224 of a sample's 4480
+  typedef logic [$clog2(PARTIALS)-1:0] part_t;  // a partial's number
+
+  // a partial's envelope: lab 15's ADSR, without the length (the note's)
+  typedef struct packed {
+    logic [15:0] attack_step;    // [55:40]
+    logic [15:0] decay_step;     // [39:24]
+    logic [7:0]  sustain_level;  // [23:16]
+    logic [15:0] release_step;   // [15:0]
+  } part_env_t;
+
+  // what the controller writes for a partial
+  typedef struct packed {
+    logic [VW-1:0]      voice;   // [100:99] the note it follows
+    wave_t              wave;    // [98:96] WAVE_SINE; lab 15's square or saw, to compare
+    logic [15:0]        ratio;   // [95:80] its pitch: the note's x ratio / 1024
+    logic signed [15:0] detune;  // [79:64] x 256 added to the step: 1 Hz is 696
+    logic [7:0]         gain;    // [63:56] its loudness: 0 to 255 (1.0)
+    part_env_t          env;     // [55:0]
+  } partial_cfg_t;
+
+  // what a partial keeps from sample to sample
+  typedef struct packed {
+    logic [31:0]      phase;  // [56:25]
+    logic [ENV_W-1:0] level;  // [24:3] the envelope now
+    env_stage_t       stage;  // [2:0]
+  } partial_state_t;
+
+  // a partial's envelope as lab 15's: the note counts the length
+  function automatic env_cfg_t part_env(input part_env_t e);
+    env_cfg_t c;
+    c.attack_step   = e.attack_step;
+    c.decay_step    = e.decay_step;
+    c.sustain_level = e.sustain_level;
+    c.release_step  = e.release_step;
+    c.length        = '0;
+    return c;
+  endfunction
+
+  // a partial's state as a voice's, for env_prep and env_pick: no key of
+  // its own (its note has it), no noise
+  function automatic voice_state_t part_state(input partial_state_t s);
+    voice_state_t v;
+    v       = '0;
+    v.phase = s.phase;
+    v.level = s.level;
+    v.stage = s.stage;
+    return v;
   endfunction
 
   //--------------------------------------

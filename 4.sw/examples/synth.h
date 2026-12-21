@@ -22,6 +22,7 @@
 //   i2s_out      the sample into the I2S FIFO (drivers/audio.h)
 //   svf_step     a filter, not used by the game: lab 16's state-variable
 //                filter, to measure what it would cost the CPU
+//   additive_step  lab 17's partials: sines added, also to measure
 //
 // A voice is seq + osc + env: the music and the effects are two voices.
 // Used by tetris_game.h and synth_clocks.c, and on the PC by
@@ -208,6 +209,42 @@ static inline int32_t svf_step(svf_t *s, int32_t x) {
   int32_t high = svf_sat((int64_t)xs - s->low - (((int64_t)s->band * s->q) >> 7));
   s->band      = svf_sat(s->band + (((int64_t)high * s->f) >> 16));
   return s->low >> 4;
+}
+
+//--------------------------------------------------------
+// lab 17's partials, in software: additive_step, a sample of n sines,
+// each its own phase, step and gain, added. The sine from a quarter
+// table, mirrored, as sine_rom.sv does (64 steps here, 256 there)
+//--------------------------------------------------------
+typedef struct {
+  uint32_t phase;  // a turn is 2^32
+  uint32_t step;   // the pitch
+  int32_t  gain;   // 0 to 255
+} partial_t;
+
+// round(32767 sin(2 pi (i + 0.5) / 256))
+static const int16_t sine_q[64] = {
+    402,   1206,  2009,  2811,  3612,  4410,  5205,  5998,  6786,  7571,  8351,  9126,  9896,
+    10659, 11417, 12167, 12910, 13645, 14372, 15090, 15800, 16499, 17189, 17869, 18537, 19195,
+    19841, 20475, 21096, 21705, 22301, 22884, 23452, 24007, 24547, 25072, 25582, 26077, 26556,
+    27019, 27466, 27896, 28310, 28706, 29085, 29447, 29791, 30117, 30424, 30714, 30985, 31237,
+    31470, 31685, 31880, 32057, 32213, 32351, 32469, 32567, 32646, 32705, 32745, 32765};
+
+static inline int32_t sine_of(uint32_t phase) {
+  uint32_t q = phase >> 30;           // the quarter
+  uint32_t i = (phase >> 24) & 63u;   // the step in it
+  int32_t  s = sine_q[(q & 1u) ? 63u - i : i];
+  return (q & 2u) ? -s : s;
+}
+
+// n partials, a sample on: their sum
+static inline int32_t additive_step(partial_t *p, uint32_t n) {
+  int32_t sum = 0;
+  for (uint32_t k = 0; k < n; k++) {
+    sum += (sine_of(p[k].phase) * p[k].gain) >> 8;
+    p[k].phase += p[k].step;
+  }
+  return sum;
 }
 
 //--------------------------------------------------------

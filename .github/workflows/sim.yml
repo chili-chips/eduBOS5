@@ -8,7 +8,9 @@
 # fCAPZ in eduSOC, the bench at the JTAG pins), the UART, SPI, I2C, SDRAM,
 # storage, I2S (lab 14: a .wav from the pins, with the runner's g++), the
 # synth (lab 15: its .wav's notes checked in cents), the filter (lab 16:
-# its response against the analytic one, the LFSR's period), the sprites
+# its response against the analytic one, the LFSR's period), the partials
+# (lab 17: each harmonic's level in the .wav's spectrum, the bell's
+# decays, every sample against a model), the sprites
 # (lab 20, parts 1 and 2: every pixel against a model), CPU123
 # labs 1 to 16, TetriSaraj (lab 8: a scripted game on eduSOC); labs 4 to 8
 # also check their program against their assembly, labs 9 and 12 to 16 build their C,
@@ -18,7 +20,8 @@
 # primary; power-up and muldiv also in Icarus, after sv2v, for learning)
 # and Verilator (the backup). Both must pass. Labs 5 and 8 run a short
 # script in JanusHDL (lab 5: the TAP, the cores, one capture; lab 8: the
-# start, up to the title; labs 15 and 16: the tune's first 2 notes) and
+# start, up to the title; labs 15 and 16: the tune's first 2 notes; lab 17:
+# its first) and
 # the full one in Verilator: the full ones
 # would take JanusHDL hours (eduBOS5 #10). The eduSOC bench
 # (5.sim/2.soc-rtl: the SoC runs its base firmware and every peripheral
@@ -57,7 +60,7 @@ jobs:
       matrix:
         bench: [power-up, muldiv, halt, rtos, soc, mtimer, lab-gpio, lab-rtc, lab-hdmi, lab-ffb,
                 lab-clock, lab-fcapz, lab-uart, lab-spi, lab-i2c, lab-sdram, lab-storage, lab-i2s,
-                lab-synth, lab-filter, lab-sprites, lab-cpu123, lab-tetris]
+                lab-synth, lab-filter, lab-additive, lab-sprites, lab-cpu123, lab-tetris]
         sim: [janushdl, verilator]
         exclude:
           - bench: soc       # hours in JanusHDL: Verilator only (run-soc.sh)
@@ -196,6 +199,7 @@ jobs:
             lab-i2s)   bash 1.labs/14.I2S_master/2.sim/run-sim.sh ;;
             lab-synth) bash 1.labs/15.soundbeeps/2.sim/run-sim.sh ;;
             lab-filter) bash 1.labs/16.soundmath-minus/2.sim/run-sim.sh ;;
+            lab-additive) bash 1.labs/17.soundmath-plus/2.sim/run-sim.sh ;;
             lab-sprites)
               for s in 1.labs/20.videosprites/LAB_[1-9]---*/2.sim/run-sim.sh; do
                 bash "$s" || exit 1

@@ -964,6 +964,64 @@ module tb_soc #(
   endtask
 
   //--------------------------------------------------------
+  // organ: lab 17's partials, drawbars 88 8000 000 on E4: the 16', 5 1/3'
+  // and 8' sines at gain 24, the other six absent. Their levels: one
+  // bin of a Fourier transform each (a Hann window, 4096 samples of the
+  // first note, 1000 in)
+  //--------------------------------------------------------
+  function automatic real level_at(input int first, input int n, input real hz);
+    real re, im, w, sw;
+    re = 0.0;
+    im = 0.0;
+    sw = 0.0;
+    for (int i = 0; i < n; i++) begin
+      w = 0.5 - 0.5 * $cos(2.0 * 3.14159265358979 * i / (n - 1));
+      re += w * u_amp.left[first+i] * $cos(2.0 * 3.14159265358979 * hz * i / 24107.142857);
+      im += w * u_amp.left[first+i] * $sin(2.0 * 3.14159265358979 * hz * i / 24107.142857);
+      sw += w;
+    end
+    return 2.0 * $sqrt(re * re + im * im) / sw;
+  endfunction
+
+  task automatic check_organ();
+    real bar_ratio[9] = '{0.5, 1.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 8.0};
+    real want = 32767.0 * 65535.0 / 65536.0 * 24.0 / 256.0;  // gain 24 of 255
+    real e4 = 329.6276, a;
+    int  first;
+    wait_for("organ: drawbars 88 8000 000 at 24107 Hz", 20);
+    check_says("organ: drawbars 88 8000 000 at 24107 Hz");
+    fork
+      wait (u_amp.left.size() >= 6000);
+      #400ms;
+    join_any
+    disable fork;
+    first = 0;
+    while (first < u_amp.left.size() && u_amp.left[first] == 0) begin
+      first++;
+    end
+    first += 1000;
+    check(first + 4096 <= u_amp.left.size(), "organ: 5096 samples of its first note");
+    if (first + 4096 > u_amp.left.size()) begin
+      return;
+    end
+    foreach (bar_ratio[b]) begin
+      a = level_at(first, 4096, e4 * bar_ratio[b]);
+      if (b < 3) begin
+        check(a > want * 0.97 && a < want * 1.03,
+              $sformatf("organ: drawbar %0d (%0.1f Hz) %0.1f, want %0.1f", b + 1,
+                        e4 * bar_ratio[b], a, want));
+      end
+      else begin
+        check(a < want * 0.01, $sformatf("organ: drawbar %0d (%0.1f Hz) %0.1f, want none",
+                                         b + 1, e4 * bar_ratio[b], a));
+      end
+    end
+    if (MELODY_MS > 0) begin
+      #(MELODY_MS * 1ms);
+    end
+  endtask
+
+  //--------------------------------------------------------
   // synth_clocks: each block of the synth, in CPU clocks a sample
   //--------------------------------------------------------
   task automatic check_synth_clocks();
@@ -981,7 +1039,9 @@ module tb_soc #(
         "hw_play",
         "a new note, hardware",
         "svf_step",
-        "hw_filter"
+        "hw_filter",
+        "additive_step",
+        "hw_partial"
     };
     wait_for("synth_clocks: done", 100);
     check_says("synth_clocks: 24107 Hz at 108 MHz: 4480 clocks a sample");
@@ -1917,6 +1977,7 @@ module tb_soc #(
       "melody":  check_melody();
       "beeps":   check_beeps();
       "sid":     check_sid();
+      "organ":   check_organ();
       "synth_clocks": check_synth_clocks();
       "sdcard":  check_sdcard();
       "hspi":    check_hspi();
