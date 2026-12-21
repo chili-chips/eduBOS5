@@ -32,10 +32,13 @@ module sine_taylor (
   logic signed [17:0] d;
   logic signed [33:0] prod;
 
+  logic [ 9:0] rom_phase;
+  assign       rom_phase = phase[19:10] + {1'b0, step[0], 8'd0};
+
   sine_rom u_rom (
       .clk    (clk),
       .srst_n (srst_n),
-      .phase  (phase[19:10] + {1'b0, step[0], 8'd0}),  // then a quarter on
+      .phase  (rom_phase),  // then a quarter on
       .sine   (q)
   );
 

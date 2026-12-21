@@ -49,10 +49,10 @@ module song_seq
   } kind_t;
 
   typedef struct packed {  // an event but its wait
-    kind_t       kind;   // [19:18]
-    logic        spare;  // [17]
-    logic [8:0]  num;    // [16:8]  REG: the register; ON, OFF: the channel
-    logic [7:0]  dat;    // [7:0]   REG: the data; ON: the note
+    kind_t      kind;   // [19:18]
+    logic       spare;  // [17]
+    logic [8:0] num;    // [16:8] REG: the register; ON, OFF: the channel
+    logic [7:0] dat;    // [7:0]  REG: the data; ON: the note
   } event_t;
 
   logic arst_n, clk;
@@ -74,22 +74,27 @@ module song_seq
 
   assign bus.rdy = wr_ack | rd_ack;
 
+  logic                               is_wr;
+  logic [SONG_CSR_MIN_ADDR_WIDTH-1:0] cpuif_addr;
+  assign is_wr      = |bus.we;
+  assign cpuif_addr = {bus.addr[SONG_CSR_MIN_ADDR_WIDTH-1:SOC_ADDRL], 2'b00};
+
   song_csr u_csr (
       .clk    (clk),
       .arst_n (arst_n),
 
-      .s_cpuif_req (bus.vld),
-      .s_cpuif_req_is_wr (|bus.we),
-      .s_cpuif_addr ({bus.addr[SONG_CSR_MIN_ADDR_WIDTH-1:SOC_ADDRL], 2'b00}),
-      .s_cpuif_wr_data (bus.wdat),
-      .s_cpuif_wr_biten (wr_biten),
+      .s_cpuif_req          (bus.vld),
+      .s_cpuif_req_is_wr    (is_wr),
+      .s_cpuif_addr         (cpuif_addr),
+      .s_cpuif_wr_data      (bus.wdat),
+      .s_cpuif_wr_biten     (wr_biten),
       .s_cpuif_req_stall_wr (  /*LINT:OK*/),  // never stalls
       .s_cpuif_req_stall_rd (  /*LINT:OK*/),
-      .s_cpuif_rd_ack (rd_ack),
-      .s_cpuif_rd_err (  /*LINT:OK*/),  // soc_if has no error path
-      .s_cpuif_rd_data (bus.rdat),
-      .s_cpuif_wr_ack (wr_ack),
-      .s_cpuif_wr_err (  /*LINT:OK*/),
+      .s_cpuif_rd_ack       (rd_ack),
+      .s_cpuif_rd_err       (  /*LINT:OK*/),  // soc_if has no error path
+      .s_cpuif_rd_data      (bus.rdat),
+      .s_cpuif_wr_ack       (wr_ack),
+      .s_cpuif_wr_err       (  /*LINT:OK*/),
 
       .hwif_in  (to_csr),
       .hwif_out (from_csr)
@@ -135,23 +140,23 @@ module song_seq
   // are, for the pitch: they go one block down
   //--------------------------------------
   typedef struct packed {
-    logic       twice;
-    logic [9:0] fnum;
+    logic       twice;  // [10]
+    logic [9:0] fnum;   // [9:0]
   } pitch_t;
 
   localparam pitch_t PITCH[12] = '{
-      '{1'b1, 10'd691},   // C
+      '{1'b1, 10'd691},  // C
       '{1'b1, 10'd732},
-      '{1'b1, 10'd776},   // D
+      '{1'b1, 10'd776},  // D
       '{1'b1, 10'd822},
-      '{1'b1, 10'd871},   // E
-      '{1'b1, 10'd922},   // F
+      '{1'b1, 10'd871},  // E
+      '{1'b1, 10'd922},  // F
       '{1'b1, 10'd977},
-      '{1'b0, 10'd518},   // G
+      '{1'b0, 10'd518},  // G
       '{1'b0, 10'd548},
-      '{1'b0, 10'd581},   // A
+      '{1'b0, 10'd581},  // A
       '{1'b0, 10'd616},
-      '{1'b0, 10'd652}    // B
+      '{1'b0, 10'd652}  // B
   };
 
   //--------------------------------------
@@ -167,23 +172,23 @@ module song_seq
     RAW   = 3'd6   // REG
   } state_t;
 
-  state_t                      state;
-  logic   [              22:2] pos;  // the next event
-  event_t                      ev;
-  logic                        have;  // ev waits for its time
-  ms_t                         due;
-  chan_t                       chan;
-  logic   [               7:0] semi;
-  logic   [               3:0] octave;
-  logic   [               4:0] pitch_hi;  // block, F-number 9:8
-  logic   [               7:0] pitch_lo;
-  logic                        key;
-  logic   [               4:0] held    [CHANNELS];  // each channel's pitch_hi: a key off keeps it
-  logic   [CHANNELS-1:0]       keys;
-  chan_t                       first_key;  // the lowest channel with its key on
-  logic                        is_due;
+  state_t state;
+  logic [22:2] pos;  // the next event
+  event_t ev;
+  logic have;  // ev waits for its time
+  ms_t due;
+  chan_t chan;
+  logic [7:0] semi;
+  logic [3:0] octave;
+  logic [4:0] pitch_hi;  // block, F-number 9:8
+  logic [7:0] pitch_lo;
+  logic key;
+  logic [4:0] held[CHANNELS];  // each channel's pitch_hi: a key off keeps it
+  logic [CHANNELS-1:0] keys;
+  chan_t first_key;  // the lowest channel with its key on
+  logic is_due;
 
-  assign clear = (state == REST) & restart & (keys == '0);
+  assign clear  = (state == REST) & restart & (keys == '0);
   assign is_due = ($signed(now - due) >= 0);
 
   always_comb begin
@@ -197,10 +202,10 @@ module song_seq
 
   // the note's block and F-number: block = octave - 1, or - 2 when doubled;
   // below block 0 the F-number halves
-  pitch_t pt;
-  logic [4:0] block_s;  // signed
-  logic [2:0] block;
-  logic [9:0] fnum;
+  pitch_t       pt;
+  logic   [4:0] block_s;  // signed
+  logic   [2:0] block;
+  logic   [9:0] fnum;
 
   assign pt      = PITCH[semi[3:0]];
   assign block_s = {1'b0, octave} - 5'd1 - {4'd0, pt.twice};

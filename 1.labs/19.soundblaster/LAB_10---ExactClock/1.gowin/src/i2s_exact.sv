@@ -144,6 +144,9 @@ module i2s_exact
   logic w_empty, w_full;
   logic [31:0] w;
 
+  logic  w_rd;
+  assign w_rd = ~w_full;
+
   async_fifo #(
       .DW (32),
       .AW (2)
@@ -156,10 +159,15 @@ module i2s_exact
       .drained   (  /*LINT:OK*/),
       .rd_arst_n (opl_arst_n),
       .rd_clk    (clk_opl),
-      .rd        (~w_full),
+      .rd        (w_rd),
       .dout      (w),
       .empty     (w_empty)
   );
+
+  logic    w_wr;
+  sample_t w_sample;
+  assign w_wr     = ~w_empty;
+  assign w_sample = sample_t'(w);
 
   i2s_master #(
       .BCLK_HALF (BCLK_HALF),
@@ -167,8 +175,8 @@ module i2s_exact
   ) u_i2s (
       .clk      (clk_opl),
       .srst_n   (opl_arst_n),
-      .wr       (~w_empty),
-      .wr_data  (sample_t'(w)),
+      .wr       (w_wr),
+      .wr_data  (w_sample),
       .full     (w_full),
       .level    (  /*LINT:OK*/),
       .underrun (  /*LINT:OK*/),  // the bench checks it

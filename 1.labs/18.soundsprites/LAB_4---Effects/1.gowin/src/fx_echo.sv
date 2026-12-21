@@ -25,9 +25,12 @@ module fx_echo
 
   localparam int AW = 13;
 
-  logic    [3:0] step;  // vld, one to four clocks ago
-  sample_t       old;  // y, D samples ago
-  sample_t       half;
+  logic    [   3:0] step;  // vld, one to four clocks ago
+  sample_t          old;  // y, D samples ago
+  sample_t          half;
+
+  logic [AW-1:0] rd_tap;
+  assign         rd_tap = AW'(ECHO_D);
 
   delay_line #(
       .AW (AW)
@@ -39,7 +42,7 @@ module fx_echo
       .we     (step[3]),
       .wr_tap ('0),
       .wdat   (y),
-      .rd_tap (AW'(ECHO_D)),
+      .rd_tap (rd_tap),
       .rdat   (old)
   );
 

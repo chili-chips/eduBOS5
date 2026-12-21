@@ -54,6 +54,11 @@ module fx_reverb
   logic                 ap;  // an all-pass
   logic        [AW-1:0] base;
 
+  logic          line_we;
+  logic [AW-1:0] rd_tap;
+  assign         line_we = state == R_STORE;
+  assign         rd_tap  = base + AW'(REV_D[k]);
+
   delay_line #(
       .AW (AW)
   ) u_line (
@@ -61,10 +66,10 @@ module fx_reverb
       .srst_n (srst_n),
       .ready  (ready),
       .next   (vld),
-      .we     (state == R_STORE),
+      .we     (line_we),
       .wr_tap (base),
       .wdat   (v),
-      .rd_tap (base + AW'(REV_D[k])),
+      .rd_tap (rd_tap),
       .rdat   (q)
   );
 

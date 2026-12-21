@@ -39,16 +39,19 @@ module opl_share
 
   typedef logic [15:0] port_t;
 
-  owner_t owner;
-  port_t  port;  // the CPU's
-  logic   is_number;  // ... an OPL3 register's number
-  port_t  last_port;  // its last one
-  logic [7:0] last_num;
-  logic       last_vld;  // it has written one
+  owner_t       owner;
+  port_t        port;  // the CPU's
+  logic         is_number;  // ... an OPL3 register's number
+  port_t        last_port;  // its last one
+  logic   [7:0] last_num;
+  logic         last_vld;  // it has written one
 
-  assign port      = cpu.addr[17:2];
-  assign is_number = (port == 16'h0220) | (port == 16'h0222) | (port == 16'h0228)
-                   | (port == 16'h0388) | (port == 16'h038A);
+  assign port = cpu.addr[17:2];
+  assign is_number = (port == 16'h0220)
+                   | (port == 16'h0222)
+                   | (port == 16'h0228)
+                   | (port == 16'h0388)
+                   | (port == 16'h038A);
 
   always_ff @(negedge cpu.arst_n or posedge cpu.clk) begin : _owner
     if (cpu.arst_n == 1'b0) begin

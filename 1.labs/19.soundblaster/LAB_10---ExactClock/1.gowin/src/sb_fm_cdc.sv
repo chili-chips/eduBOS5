@@ -130,6 +130,9 @@ module sb_fm_cdc #(
   logic        s_empty;
   logic [31:0] s;
 
+  logic  s_rd;
+  assign s_rd = ~s_empty;
+
   async_fifo #(
       .DW (32),
       .AW (2)
@@ -142,7 +145,7 @@ module sb_fm_cdc #(
       .drained   (  /*LINT:OK*/),
       .rd_arst_n (arst_n),
       .rd_clk    (clk),
-      .rd        (~s_empty),
+      .rd        (s_rd),
       .dout      (s),
       .empty     (s_empty)
   );

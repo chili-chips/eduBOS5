@@ -62,33 +62,33 @@ module video
 #(
     parameter int VIDEO_OUT = VIDEO_HDMI  // VIDEO_HDMI or VIDEO_LCD (soc_pkg)
 ) (
-    input  logic                  clk_27,    // the oscillator, for the video PLL
-    soc_if.SLV                    bus,       // the frame buffer, on clk
+    input  logic                   clk_27,     // the oscillator, for the video PLL
+    soc_if.SLV                     bus,        // the frame buffer, on clk
 
-    input  csr__out_t             from_csr,
-    output csr__video__in_t       to_csr,
+    input  csr__out_t              from_csr,
+    output csr__video__in_t        to_csr,
 
     // pins 33-40: HDMI {red, green, blue, clock} pairs, or LCD (vid_p,
     // vid_n) = ({R6, G2, G4, G6}, {R5, R7, G3, G5})
-    output logic            [3:0] vid_p,
-    output logic            [3:0] vid_n,
+    output logic            [3:0]  vid_p,
+    output logic            [3:0]  vid_n,
     // LCD only
-    output logic            [1:0] lcd_r_lo,  // R4, R3
-    output logic                  lcd_g7,
-    output logic            [4:0] lcd_b,     // B7 to B3
-    output logic                  lcd_de,
-    output logic                  lcd_clk,
-    output logic                  lcd_bl,    // the backlight's enable
-    inout  wire                   lcd_hs,    // HDMI: CEC, an input
-    inout  wire                   lcd_vs,    // HDMI: hot plug detect, an input
+    output logic            [1:0]  lcd_r_lo,   // R4, R3
+    output logic                   lcd_g7,
+    output logic            [4:0]  lcd_b,      // B7 to B3
+    output logic                   lcd_de,
+    output logic                   lcd_clk,
+    output logic                   lcd_bl,     // the backlight's enable
+    inout  wire                    lcd_hs,     // HDMI: CEC, an input
+    inout  wire                    lcd_vs,     // HDMI: hot plug detect, an input
 
     // sprites, on clk_pix
-    output logic                  clk_pix,
-    output logic                  rst_pix_n,
-    output logic           [10:0] pix_x,     // the pixel, blanking too
-    output logic           [ 9:0] pix_y,
-    output rgb_t                  tile,      // its tile's colour
-    input  rgb_t                  pix        // the colour to show
+    output logic                   clk_pix,
+    output logic                   rst_pix_n,
+    output logic            [10:0] pix_x,      // the pixel, blanking too
+    output logic            [ 9:0] pix_y,
+    output rgb_t                   tile,       // its tile's colour
+    input  rgb_t                   pix         // the colour to show
 );
 
   localparam bit HDMI = (VIDEO_OUT == VIDEO_HDMI);
@@ -261,7 +261,7 @@ module video
   logic [3:0] fg2, bg2;
   hcnt_t x1;
   vcnt_t y1;
-  rgb_t rgb3;
+  rgb_t  rgb3;
   logic de3, hs3, vs3;
   rgb_t colour;
 

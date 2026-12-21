@@ -52,22 +52,27 @@ module wave_synth
 
   assign bus.rdy = wr_ack | rd_ack;
 
+  logic                               is_wr;
+  logic [WAVE_CSR_MIN_ADDR_WIDTH-1:0] cpuif_addr;
+  assign is_wr      = |bus.we;
+  assign cpuif_addr = {bus.addr[WAVE_CSR_MIN_ADDR_WIDTH-1:SOC_ADDRL], 2'b00};
+
   wave_csr u_csr (
       .clk    (bus.clk),
       .arst_n (bus.arst_n),
 
-      .s_cpuif_req (bus.vld),
-      .s_cpuif_req_is_wr (|bus.we),
-      .s_cpuif_addr ({bus.addr[WAVE_CSR_MIN_ADDR_WIDTH-1:SOC_ADDRL], 2'b00}),
-      .s_cpuif_wr_data (bus.wdat),
-      .s_cpuif_wr_biten (wr_biten),
+      .s_cpuif_req          (bus.vld),
+      .s_cpuif_req_is_wr    (is_wr),
+      .s_cpuif_addr         (cpuif_addr),
+      .s_cpuif_wr_data      (bus.wdat),
+      .s_cpuif_wr_biten     (wr_biten),
       .s_cpuif_req_stall_wr (  /*LINT:OK*/),  // never stalls
       .s_cpuif_req_stall_rd (  /*LINT:OK*/),
-      .s_cpuif_rd_ack (rd_ack),
-      .s_cpuif_rd_err (  /*LINT:OK*/),  // soc_if has no error path
-      .s_cpuif_rd_data (bus.rdat),
-      .s_cpuif_wr_ack (wr_ack),
-      .s_cpuif_wr_err (  /*LINT:OK*/),
+      .s_cpuif_rd_ack       (rd_ack),
+      .s_cpuif_rd_err       (  /*LINT:OK*/),  // soc_if has no error path
+      .s_cpuif_rd_data      (bus.rdat),
+      .s_cpuif_wr_ack       (wr_ack),
+      .s_cpuif_wr_err       (  /*LINT:OK*/),
 
       .hwif_in  (to_csr),
       .hwif_out (from_csr)
@@ -131,15 +136,22 @@ module wave_synth
   //--------------------------------------
   waddr_t mem_addr;
 
+  logic  do_play;
+  logic  do_stop;
+  logic  do_change;
+  assign do_play   = go & (what == PLAY);
+  assign do_stop   = go & (what == STOP);
+  assign do_change = go & (what == CHANGE);
+
   synth_wavetable #(
       .VOICES  (VOICES),
       .FIFO_AW (4)
   ) u_voices (
       .clk      (bus.clk),
       .srst_n   (bus.arst_n),
-      .play     (go & (what == PLAY)),
-      .stop     (go & (what == STOP)),
-      .change   (go & (what == CHANGE)),
+      .play     (do_play),
+      .stop     (do_stop),
+      .change   (do_change),
       .voice    (from_csr.order.voice.value),
       .note     (note),
       .tick     (tick),

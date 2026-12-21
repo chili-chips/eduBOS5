@@ -19,6 +19,7 @@
 module lab_18_3
   import soc_pkg::*;
   import csr_pkg::*;
+  import video_pkg::*;
 #(
     parameter int KEY_SAMPLE_US = 5000,  // gpio, gamepad_port: between two key samples
     parameter int UART_TIMEOUT_LOG2 = 21,  // uart: the bus-master timeout, 2**N us
@@ -394,31 +395,31 @@ module lab_18_3
       .dat      (hspi_dat)
   );
 
-  video_pkg::rgb_t tile;  // no sprites: the tiles as they are
+  rgb_t tile;  // no sprites: the tiles as they are
 
   video #(
       .VIDEO_OUT (VIDEO_OUT)
   ) u_video (
-      .clk_27   (clk_27),
-      .bus      (bus_video),
-      .from_csr (from_csr),
-      .to_csr   (to_csr.video),
-      .vid_p    (vid_p),
-      .vid_n    (vid_n),
-      .lcd_r_lo (lcd_r_lo),
-      .lcd_g7   (lcd_g7),
-      .lcd_b    (lcd_b),
-      .lcd_de   (lcd_de),
-      .lcd_clk  (lcd_clk),
-      .lcd_bl   (lcd_bl),
-      .lcd_hs   (lcd_hs),
-      .lcd_vs   (lcd_vs),
-      .clk_pix  (  /*LINT:OK*/),
+      .clk_27    (clk_27),
+      .bus       (bus_video),
+      .from_csr  (from_csr),
+      .to_csr    (to_csr.video),
+      .vid_p     (vid_p),
+      .vid_n     (vid_n),
+      .lcd_r_lo  (lcd_r_lo),
+      .lcd_g7    (lcd_g7),
+      .lcd_b     (lcd_b),
+      .lcd_de    (lcd_de),
+      .lcd_clk   (lcd_clk),
+      .lcd_bl    (lcd_bl),
+      .lcd_hs    (lcd_hs),
+      .lcd_vs    (lcd_vs),
+      .clk_pix   (  /*LINT:OK*/),
       .rst_pix_n (  /*LINT:OK*/),
-      .pix_x    (  /*LINT:OK*/),
-      .pix_y    (  /*LINT:OK*/),
-      .tile     (tile),
-      .pix      (tile)
+      .pix_x     (  /*LINT:OK*/),
+      .pix_y     (  /*LINT:OK*/),
+      .tile      (tile),
+      .pix       (tile)
   );
 
 endmodule : lab_18_3

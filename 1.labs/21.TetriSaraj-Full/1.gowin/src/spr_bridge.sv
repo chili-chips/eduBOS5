@@ -35,15 +35,15 @@ module spr_bridge
   //--------------------------------------
   // clk
   //--------------------------------------
-  logic       busy;
-  logic       req_t;
-  logic       ack_t;
-  logic [2:0] ack_s;
-  logic       done;
-  logic       we_c;  // the request, still while req_t crosses
-  spr_addr_t  addr_c;
-  spr_data_t  wdata_c;
-  spr_data_t  answer;  // on clk_pix, still while ack_t crosses
+  logic            busy;
+  logic            req_t;
+  logic            ack_t;
+  logic      [2:0] ack_s;
+  logic            done;
+  logic            we_c;  // the request, still while req_t crosses
+  spr_addr_t       addr_c;
+  spr_data_t       wdata_c;
+  spr_data_t       answer;  // on clk_pix, still while ack_t crosses
 
   assign done = ack_s[2] ^ ack_s[1];
 

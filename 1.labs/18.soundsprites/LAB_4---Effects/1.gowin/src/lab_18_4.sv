@@ -131,13 +131,16 @@ module lab_18_4
   logic        [         31:0] mem_rdat;
   logic                        lines_ok;  // the delay lines hold zeros
 
+  scene_t                      scene;
+  assign scene = chords ? SC_CHORD : SC_TUNE;
+
   wave_player #(
       .UNIT_SAMPLES (UNIT_SAMPLES)
   ) u_player (
       .clk         (clk),
       .srst_n      (srst_n),
       .loaded      (lines_ok),
-      .scene       (chords ? SC_CHORD : SC_TUNE),
+      .scene       (scene),
       .sample_done (done),
       .idle        (idle),
       .ready       (ready),

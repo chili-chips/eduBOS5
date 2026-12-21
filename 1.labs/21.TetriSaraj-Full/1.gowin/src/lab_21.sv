@@ -23,6 +23,7 @@
 module lab_21
   import soc_pkg::*;
   import csr_pkg::*;
+  import video_pkg::*;
   import hdmi_pkg::*;
   import spr_pkg::*;
 #(
@@ -414,7 +415,7 @@ module lab_21
   );
 
   // the music: the sequencer keys the notes, the CPU's writes go between
-  logic       opl_vld, opl_rdy;
+  logic opl_vld, opl_rdy;
   logic [8:0] opl_reg;
   logic [7:0] opl_dat;
 
@@ -475,14 +476,14 @@ module lab_21
   );
 
   // the picture: the tiles, and the sprites over them
-  logic                    clk_pix, rst_pix_n;
-  logic             [10:0] pix_x;
-  logic             [ 9:0] pix_y;
-  video_pkg::rgb_t         tile;
-  pix_t                    pix;
-  logic                    spr_req, spr_we;
-  spr_addr_t               spr_addr;
-  spr_data_t               spr_wdata, spr_rdata;
+  logic clk_pix, rst_pix_n;
+  logic [10:0] pix_x;
+  logic [ 9:0] pix_y;
+  rgb_t        tile;
+  pix_t        pix;
+  logic spr_req, spr_we;
+  spr_addr_t spr_addr;
+  spr_data_t spr_wdata, spr_rdata;
 
   spr_bridge u_spr_bridge (
       .bus       (bus_spr),
@@ -495,15 +496,22 @@ module lab_21
       .rdata     (spr_rdata)
   );
 
+  pos_t spr_x;
+  pos_t spr_y;
+  pix_t tile_pix;
+  assign spr_x    = pos_t'(pix_x);
+  assign spr_y    = pos_t'(pix_y);
+  assign tile_pix = pix_t'(tile);
+
   sprite_engine #(
       .MODE     (MODE_1280X720_CEA),
       .LINE_MAX (SPR_LINE)
   ) u_sprites (
       .clk      (clk_pix),
       .srst_n   (rst_pix_n),
-      .x        (pos_t'(pix_x)),
-      .y        (pos_t'(pix_y)),
-      .tile_pix (pix_t'(tile)),
+      .x        (spr_x),
+      .y        (spr_y),
+      .tile_pix (tile_pix),
       .pix      (pix),
       .vblank   (  /*LINT:OK*/),  // csr.video.frame tells the firmware
       .overflow (  /*LINT:OK*/),  // read in STATUS
@@ -514,29 +522,32 @@ module lab_21
       .rdata    (spr_rdata)
   );
 
+  rgb_t pix_rgb;
+  assign pix_rgb = rgb_t'(pix);
+
   video #(
       .VIDEO_OUT (VIDEO_HDMI)
   ) u_video (
-      .clk_27   (clk_27),
-      .bus      (bus_video),
-      .from_csr (from_csr),
-      .to_csr   (to_csr.video),
-      .vid_p    (vid_p),
-      .vid_n    (vid_n),
-      .lcd_r_lo (lcd_r_lo),
-      .lcd_g7   (lcd_g7),
-      .lcd_b    (lcd_b),
-      .lcd_de   (lcd_de),
-      .lcd_clk  (lcd_clk),
-      .lcd_bl   (lcd_bl),
-      .lcd_hs   (lcd_hs),
-      .lcd_vs   (lcd_vs),
-      .clk_pix  (clk_pix),
+      .clk_27    (clk_27),
+      .bus       (bus_video),
+      .from_csr  (from_csr),
+      .to_csr    (to_csr.video),
+      .vid_p     (vid_p),
+      .vid_n     (vid_n),
+      .lcd_r_lo  (lcd_r_lo),
+      .lcd_g7    (lcd_g7),
+      .lcd_b     (lcd_b),
+      .lcd_de    (lcd_de),
+      .lcd_clk   (lcd_clk),
+      .lcd_bl    (lcd_bl),
+      .lcd_hs    (lcd_hs),
+      .lcd_vs    (lcd_vs),
+      .clk_pix   (clk_pix),
       .rst_pix_n (rst_pix_n),
-      .pix_x    (pix_x),
-      .pix_y    (pix_y),
-      .tile     (tile),
-      .pix      (video_pkg::rgb_t'(pix))
+      .pix_x     (pix_x),
+      .pix_y     (pix_y),
+      .tile      (tile),
+      .pix       (pix_rgb)
   );
 
 endmodule : lab_21
