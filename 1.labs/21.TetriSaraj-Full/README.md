@@ -1,4 +1,4 @@
-[< Prev: Videosprites lab 5: multiplexing and flicker](../20.videosprites/LAB_5---Multiplex/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: 22. Soundmind: music by machine learning >](../22.soundmind/README.md)<!-- nav -->
+[< Prev: Videosprites lab 6: a Copper and a blitter](../20.videosprites/LAB_6---CopperBlitter/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: 22. Soundmind: music by machine learning >](../22.soundmind/README.md)<!-- nav -->
 
 # TetriSaraj, the full game
 

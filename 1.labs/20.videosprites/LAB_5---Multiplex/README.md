@@ -1,4 +1,4 @@
-[< Prev: Videosprites lab 4: sprites on eduSOC](../LAB_4---eduSOC/README.md) · [Back to **Videosprites**](../README.md) · [Next: 21. TetriSaraj, the full game >](../../21.TetriSaraj-Full/README.md)<!-- nav -->
+[< Prev: Videosprites lab 4: sprites on eduSOC](../LAB_4---eduSOC/README.md) · [Back to **Videosprites**](../README.md) · [Next: Videosprites lab 6: a Copper and a blitter >](../LAB_6---CopperBlitter/README.md)<!-- nav -->
 
 # Videosprites lab 5: multiplexing and flicker
 
@@ -80,7 +80,7 @@ On the board: 64 balls in four colours bounce in their bands for a moment, then 
 - [Sprite multiplexing](https://en.wikipedia.org/wiki/Sprite_multiplexing) (Wikipedia): how C64 games got more than 8 sprites.
 - [Sprite overflow and flicker](https://www.nesdev.org/wiki/PPU_sprite_evaluation) (NESdev wiki): the NES's 8 a line, and its overflow flag.
 
-[Next: 21. TetriSaraj, the full game >](../../21.TetriSaraj-Full/README.md)<!-- nav -->
+[Next: Videosprites lab 6: a Copper and a blitter >](../LAB_6---CopperBlitter/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

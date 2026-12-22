@@ -753,6 +753,197 @@ def mux5():
     d.save(OUT)
 
 
+# ---- part 6 ----
+
+
+def blocks6():
+    """Part 6: the Copper and the blitter beside part 4's engine."""
+    d = Drawing("lab20-6-blocks", 1500, 900)
+    d.banner("lab_20_6: a Copper and a blitter",
+             "two helpers that do the CPU's work: the Copper writes the sprites at their line, "
+             "the blitter draws into the text screen")
+
+    d.box(40, 130, 230, 100, "<b>eduBOS5 CPU</b><br>108 MHz", box_style(BLU, 15))
+    d.box(40, 280, 230, 90, "<b>io_split</b><br>page 6: 0x6000_0000", box_style(BLU, 15))
+    d.box(40, 420, 230, 80, "<b>spr_bridge</b><br>→ pixel clock", box_style(BLU, 14))
+    d.line([(155, 230), (155, 280)], wire_style(), "bus")
+    d.line([(155, 370), (155, 420)], wire_style())
+    d.line([(270, 460), (330, 460)], wire_style())
+
+    d.box(330, 130, 820, 480, "", box_style(YEL, 16, "verticalAlign=top;"))
+    d.text(350, 135, 500, 30, "<b>spr_soc</b>, at the pixel clock, 74.25 MHz", 18)
+    d.box(360, 180, 300, 170, "<b>sprite_engine</b><br>part 4's: 32 sprites,<br>"
+          "palettes, collisions", box_style(BLU, 15))
+    d.box(360, 400, 300, 180, "<b>copper</b><br>a list of 256 writes:<br>"
+          "{line, word, value}<br>block RAM; each frame<br>from entry 0, by the beam",
+          box_style(YEL, 15))
+    d.line([(510, 400), (510, 350)], wire_style(ORA[1], 3), "its writes, when the CPU's leave a clock")
+    d.box(720, 180, 400, 220, "<b>spr6_csr</b>, from <b>spr6.rdl</b><br><br>"
+          "part 4's eight<br>COP_CTRL, COP_STAT<br>BLT_GLYPHS: A, A', B, D<br>"
+          "BLT_CTRL: shift, rows, minterm, start<br>BLT_STAT: busy", box_style(GRY, 14))
+    d.box(720, 440, 400, 140, "<b>blitter</b><br>one glyph, 16 rows:<br>"
+          "D = minterm(({A', A} >> shift), B)", box_style(YEL, 15))
+    d.line([(920, 400), (920, 440)], wire_style())
+
+    d.box(40, 660, 560, 180, "<b>video_blit</b>: eduSOC's video, one change<br><br>"
+          "the glyph RAM, 256 glyphs of 8 × 16:<br>"
+          "port A: the CPU, through the fabric<br>"
+          "port B: the screen in the picture, <b>the blitter in the blanking</b>",
+          box_style(BLU, 15))
+    d.line([(920, 580), (920, 750), (600, 750)], wire_style(ORA[1], 3), "port B, when free")
+    d.box(1230, 660, 230, 90, "<b>HDMI</b><br>1280 × 720, 60 Hz", box_style(GRN, 15))
+    d.line([(600, 700), (1230, 700)], wire_style(), "x, y, tile pixel → sprites over it → pix")
+    d.text(40, 850, 1420, 40, "<b>yellow</b>: new in this part · <b>blue</b>: eduSOC and parts "
+           "1-4 · <b>orange</b>: the helpers' own ports. No new bus master: both live on the "
+           "sprites' page", 15)
+    d.save(OUT)
+
+
+def copper6():
+    """Part 6: the Copper's list and the beam."""
+    d = Drawing("lab20-6-copper", 1500, 900)
+    d.banner("The Copper: writes that wait for the beam",
+             "8 sprites become 32 balls, and each band gets its colour, with the CPU asleep")
+
+    # the list
+    d.text(40, 115, 560, 30, "<b>The list</b>: one word an entry", 17)
+    rows = [("0", "X of 0", "40"), ("0", "Y of 0", "20"), ("...", "...", "..."),
+            ("0", "palette 0, 2", "red"), ("180", "X of 0", "70"), ("180", "Y of 0", "212"),
+            ("...", "...", "..."), ("180", "palette 0, 2", "green"), ("...", "...", "..."),
+            ("1023", "the end", "")]
+    d.box(40, 150, 560, 40, "<b>line</b> · <b>word</b> · <b>value</b>",
+          box_style(ORA, 15, "align=center;"))
+    for k, (ln, w, v) in enumerate(rows):
+        y0 = 195 + 38 * k
+        d.box(40, y0, 110, 34, ln, box_style(YEL, 14))
+        d.box(155, y0, 270, 34, w, box_style(YEL, 14))
+        d.box(430, y0, 170, 34, v, box_style(YEL, 14))
+
+    # the screen, 4 bands
+    d.box(700, 150, 560, 400, "", "rounded=0;fillColor=#111122;strokeColor=#666666;")
+    colours = ["#EE4444", "#44CC44", "#4488FF", "#FFCC22"]
+    for b in range(4):
+        y0 = 150 + b * 100
+        d.box(700, y0, 560, 2, "", "rounded=0;fillColor=#666688;strokeColor=none;")
+        d.text(1270, y0 + 30, 200, 40, f"line {180 * b}: band {b}", 14)
+        for c in range(4):
+            d.box(730 + c * 130 + 12 * b, y0 + 20 + ((c + b) % 3) * 14, 46, 46, "",
+                  ball_style(colours[b]))
+            d.text(730 + c * 130 + 12 * b, y0 + 28 + ((c + b) % 3) * 14, 46, 30, f"<b>{c}</b>",
+                   13, "center", "#FFFFFF")
+    d.line([(600, 365), (650, 365), (650, 252), (700, 252)], wire_style(ORA[1], 3))
+    d.text(700, 555, 600, 30, "the numbers: the sprites; the same 8 in every band", 13)
+
+    # a line's timing
+    d.text(40, 610, 1400, 30, "<b>One line, 1650 pixel clocks</b>: the entries for line L run "
+           "in the blanking before it, two clocks each", 16)
+    d.box(40, 650, 1060, 60, "line L − 1: the picture, 1280 clocks", box_style(GRN, 15))
+    d.box(1100, 650, 300, 60, "blanking, 370: <b>the Copper</b>", box_style(ORA, 15))
+    d.box(40, 740, 650, 110, "<b>a palette entry</b> shows from line L on: the screen reads the "
+          "palette at each pixel", box_style(GRY, 15, "align=left;spacingLeft=10;"))
+    d.box(720, 740, 680, 110, "<b>a sprite's X, Y</b> show from line L + 1: the engine draws "
+          "each line one line ahead. The blanking holds about 180 entries",
+          box_style(GRY, 15, "align=left;spacingLeft=10;"))
+    d.save(OUT)
+
+
+def bob6():
+    """Part 6: a bob in the glyphs: shift, rows, two blits, the colour clash."""
+    d = Drawing("lab20-6-bob", 1500, 780)
+    d.banner("A bob: a shape drawn into the text screen",
+             "16 × 16 pixels at any position cover 3 × 2 cells: 6 glyphs to make, each frame")
+
+    # the cells and the smiley
+    smiley = []
+    for y in range(16):
+        row = ""
+        for x in range(16):
+            dx, dy = 2 * x - 15, 2 * y - 15
+            r2 = dx * dx + dy * dy
+            eye = y in (5, 6) and x in (5, 6, 9, 10)
+            mouth = (y == 10 and x in (4, 11)) or (y == 11 and 5 <= x <= 10)
+            row += "s" if (144 <= r2 < 225) or eye or mouth else ("m" if r2 < 225 else ".")
+        smiley.append(row)
+    px, ox, oy = 11, 60, 150  # pixel size, the cells' top left
+    sx, sy = 5, 6  # the bob's offset in the cells: shift 5, 6 rows down
+    for k in range(2):
+        for c in range(3):
+            d.box(ox + c * 8 * px, oy + k * 16 * px, 8 * px, 16 * px, "",
+                  "rounded=0;fillColor=#2233AA;strokeColor=#FFFFFF;strokeWidth=2;")
+    for y in range(16):
+        for x in range(16):
+            ch = smiley[y][x]
+            if ch == ".":
+                continue
+            fill = "#FFEE22" if ch == "s" else "#2233AA"
+            d.box(ox + (sx + x) * px, oy + (sy + y) * px, px, px, "",
+                  f"rounded=0;fillColor={fill};strokeColor=none;")
+    d.text(ox, oy + 32 * px + 8, 3 * 8 * px, 50, "3 × 2 cells, the smiley at shift 5, "
+           "6 rows down", 14, "center")
+    d.line([(ox, oy - 15), (ox + sx * px, oy - 15)], wire_style(ORA[1], 2), "")
+    d.text(ox, oy - 45, 120, 30, "shift 5", 13)
+
+    # the two blits a cell
+    d.box(400, 140, 1060, 230, "<b>Each of the 6 glyphs, two blits</b><br><br>"
+          "1. <b>cut</b>: D = B and not mask (minterm 0x2). The disc's pixels go to the "
+          "background colour<br>"
+          "2. <b>draw</b>: D = D or shape (minterm 0xE). The smiley's lines go to the "
+          "foreground colour<br><br>"
+          "A row of the mask or the shape spans two glyph columns: {A', A} >> shift gives this "
+          "cell's 8 pixels. vofs says which shape row lands on each glyph row.<br><br>"
+          "Then 6 cells point at the 6 new glyphs. Before that, last frame's 6 cells go back.",
+          box_style(YEL, 15, "align=left;spacingLeft=12;verticalAlign=top;"))
+
+    # the minterm truth table
+    d.text(400, 390, 600, 30, "<b>The minterm</b>: a truth table, 4 bits", 16)
+    tbl = [("A", "B", "OR 0xE", "CUT 0x2"), ("0", "0", "0", "0"), ("0", "1", "1", "1"),
+           ("1", "0", "1", "0"), ("1", "1", "1", "0")]
+    for r, row in enumerate(tbl):
+        for c, v in enumerate(row):
+            st = box_style(ORA if r == 0 else GRY, 14, "align=center;")
+            d.box(400 + c * 130, 425 + r * 38, 126, 34, f"<b>{v}</b>" if r == 0 else v, st)
+    d.text(940, 420, 520, 190, "The Amiga's blitter had 3 sources and an 8-bit table: any "
+           "logic of A, B, C in one pass. Ours has 2 and 4 bits: enough to cut and to draw",
+           14)
+
+    # the colour clash
+    d.box(40, 640, 1420, 110, "<b>The colour clash</b>: a cell has 2 colours, its foreground "
+          "and its background. The bob's cells take yellow as their foreground, so the letters "
+          "under the bob turn yellow too: the ZX Spectrum's attribute clash. A hardware sprite "
+          "has 15 colours of its own and sits over the tiles, so nothing under it changes",
+          box_style(GRY, 15, "align=left;spacingLeft=12;"))
+    d.save(OUT)
+
+
+def cost6():
+    """Part 6: what each costs, in CPU clocks a frame and in hardware."""
+    d = Drawing("lab20-6-cost", 1500, 700)
+    d.banner("What each costs",
+             "CPU clocks a frame (108 MHz, 1.8 million a frame), measured on the bench; "
+             "one 16 × 16 smiley moved each frame")
+    bars = [("soft bob, 12 blits in C", 25820, "#E06666"),
+            ("blitter bob, 12 blits in hardware", 4748, "#F6B26B"),
+            ("hardware sprite: X and Y", 41, "#93C47D"),
+            ("the Copper's 32 balls, 4 colours", 0, "#6FA8DC")]
+    scale = 760 / 25820
+    for k, (name, v, col) in enumerate(bars):
+        y0 = 140 + k * 90
+        d.text(40, y0, 390, 60, f"<b>{name}</b>", 16, "right")
+        w = max(v * scale, 4)
+        d.box(450, y0 + 5, w, 50, "", f"rounded=0;fillColor={col};strokeColor=#333333;")
+        d.text(460 + w, y0, 300, 60, f"{v:,}".replace(",", " "), 16)
+    d.box(40, 520, 700, 150, "<b>The CPU</b><br><br>soft bob: every glyph row read and written "
+          "through the fabric, 768 accesses<br>blitter bob: 12 × 2 register writes and a "
+          "wait; the cells<br>sprite: 2 writes<br>Copper: the list once, then nothing",
+          box_style(YEL, 15, "align=left;spacingLeft=12;verticalAlign=top;"))
+    d.box(760, 520, 700, 150, "<b>What it can do</b><br><br>bob: as many as the CPU has time "
+          "for; 2 colours a cell, the clash; only in the cells' grid of glyphs<br>"
+          "sprite: 15 colours, any pixel, over or under; 32, 16 a line<br>"
+          "Copper: any sprite or palette word at any line, 256 entries",
+          box_style(BLU, 15, "align=left;spacingLeft=12;verticalAlign=top;"))
+    d.save(OUT)
+
+
 if __name__ == "__main__":
     blocks()
     pixel()
@@ -766,3 +957,7 @@ if __name__ == "__main__":
     blocks4()
     coll4()
     mux5()
+    blocks6()
+    copper6()
+    bob6()
+    cost6()
