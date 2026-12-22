@@ -332,6 +332,15 @@ checkrtl ^1\.labs/19\.soundblaster/0\.common/opl3/opl3_env\.sv:[0-9]+: '[^']*u_e
 reset ^1\.labs/19\.soundblaster/0\.common/vgm_player\.sv:[0-9]+: 'u_player\.word' has no reset
 checkrtl ^1\.labs/19\.soundblaster/0\.common/vgm_player\.sv:[0-9]+: 'u_player\.word \[[0-9:]+\]' xctrl/unreset_control:
 
+# strobe: the core's mul_ce, div_ce and dmem_strobe are decoded from the
+# instruction in EXECUTE, not flopped. Timing is met; accepted by the
+# maintainer 2026-12-22
+strobe ^2\.rtl/2\.eduBOS5/edubos5\.sv:[0-9]+: '(mul_ce|div_ce|dmem_strobe)' (clock enable|tick or strobe): driven by
+# strobe: fpgacapZero (third-party), the toggle synchronizer's pulse: the XOR
+# of its last two flops, and the OR with the start-up arm flop. One gate
+# after flops, in code we do not change
+strobe ^2\.rtl/1\.lib/fpgacapZero/fcapz_ela\.v:[0-9]+: '(arm_pulse|any_arm_pulse|reset_pulse)' tick or strobe: driven by
+
 # -----------------------------------------------------------------------------
 # Project:     eduBOS5
 # Description: RISC-V CPU for teaching and FPGA SoCs

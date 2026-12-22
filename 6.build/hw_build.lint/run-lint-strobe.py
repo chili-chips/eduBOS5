@@ -14,10 +14,10 @@
 #   opt_dff (the reset phase's)
 #
 # Which signals: by name, the last part of the hierarchical name, split at
-# '_'. One part is tick, strobe(s), stb, ce, cen, clken, or two are clk en:
-# tick, tick_1us, btn_tick, strobe_54, dmem_strobe, mul_ce, clk_en. Counters
-# and counts of ticks are not ticks: a name with cnt, count, counter or
-# ticks in it is skipped (tick_cnt, last_ticks).
+# '_'. One part is tick, strobe(s), stb, pulse(s), ce, cen, clken, or two are
+# clk en: tick, tick_1us, btn_tick, strobe_54, dmem_strobe, clear_pulse,
+# mul_ce, clk_en. Counters and counts of ticks are not ticks: a name with
+# cnt, count, counter or ticks in it is skipped (tick_cnt, last_ticks).
 # Pass: each bit of the net is the Q of a flop, a constant, a top input, or
 # a vendor primitive's output (a black box: its pins are its own). Wires,
 # ports and hierarchy are no logic: flatten merges them. Fail: any logic cell
@@ -36,7 +36,7 @@ import json
 import re
 import sys
 
-TOKENS = {'tick', 'strobe', 'strobes', 'stb', 'ce', 'cen', 'clken'}
+TOKENS = {'tick', 'strobe', 'strobes', 'stb', 'pulse', 'pulses', 'ce', 'cen', 'clken'}
 COUNTS = {'cnt', 'count', 'counter', 'ticks'}
 WIRE = {'$pos', '$buf'}                    # no logic: looked through
 

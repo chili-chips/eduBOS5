@@ -31,9 +31,8 @@
 #              so the flop can sit in the I/O block
 #   strobe     the same netlist as reset, and run-lint-strobe.py: every tick,
 #              strobe and clock enable (by name: tick, *_tick, strobe_*,
-#              *_stb, *_ce, clk_en, ...) is a flop's output, not logic.
-#              Report only: its findings show, but do not fail the run,
-#              until LINT_STROBE_GATE=1
+#              *_stb, *_pulse, *_ce, clk_en, ...) is a flop's output, not
+#              logic
 #   checkrtl   Yosys plugin checkrtl (chipsalliance/uhdm2rtlil) on the netlist
 #              of each top: clock and reset domain crossings, reset
 #              synchronizers, logic on asynchronous resets, clocks used as
@@ -730,8 +729,7 @@ run_iob() {
 
 # Ticks, strobes and clock enables come straight from a flop: a compare in
 # their place adds its fan-out to the path (run-lint-strobe.py). Uses the
-# reset phase's netlist of the top when this run made one. Report only
-# until LINT_STROBE_GATE=1: eduBOS5 still has findings, the RTL owner decides
+# reset phase's netlist of the top when this run made one
 run_strobe() {
   [ $VIEW = sim ] && { na strobe "chip view only"; return; }
   have "$YOSYS" || { skip strobe "$YOSYS not found"; return; }
@@ -751,11 +749,6 @@ run_strobe() {
       { failed strobe "top $t: netlist check failed"; return; }
   done
   found strobe < <(sed -E 's#^(\.\./)+[^ ]*/(2\.rtl)/#\2/#' strobe.out | sort -u)
-  # report only: the findings go to the log, as a passing run removes $W
-  if [ "${LINT_STROBE_GATE:-0}" != 1 ] && [[ ${RESULT[strobe]} == [1-9]* ]]; then
-    sed 's/^/   /' strobe.findings
-    RESULT[strobe]="report only: ${RESULT[strobe]%%, see *} (LINT_STROBE_GATE=1 fails on them)"
-  fi
 }
 
 # CDC, reset and clock checks with the checkrtl plugin, on the netlist of each
@@ -929,7 +922,6 @@ for ph in $PHASES; do
   printf '  %-14s %s\n' "$ph" "${RESULT[$ph]}"
   case ${RESULT[$ph]} in
     "0 finding"*) ;;
-    "report only"*) ;;                                      # strobe, until LINT_STROBE_GATE=1
     "not applicable"*) ;;                                   # the view does not use it
     skipped*) SKIPPED=1; [ $ALLOW_SKIP = 1 ] || FAIL=1 ;;   # a phase not run is not a pass
     *) FAIL=1 ;;
