@@ -49,7 +49,7 @@
 # inputs. An unpaired memory is an error, as a black box.
 # A memory with no name of its own (a case ROM from proc_rom) gets one,
 # leq_mem_<n>, so it can pair: equiv_make pairs public names only, and
-# two unpaired copies of one MEMID crash Yosys (memids_pool assert).
+# two unpaired copies of one MEMID crash Yosys (memids_pool assert, yosys#6709).
 #
 # equiv_induct starts from any state, so logic that is only constant after
 # reset shows up as unproven and needs a look by hand. It proves only that

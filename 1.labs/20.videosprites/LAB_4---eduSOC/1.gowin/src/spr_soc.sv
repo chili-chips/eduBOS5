@@ -109,7 +109,7 @@ module spr_soc
       .s_cpuif_req_is_wr    (we),
       .s_cpuif_addr         (csr_addr),
       .s_cpuif_wr_data      (wdata),
-      .s_cpuif_wr_biten     (32'hFFFF_FFFF),  // a whole word; JanusHDL 0.41 sizes '1 here as 1 bit
+      .s_cpuif_wr_biten     (32'hFFFF_FFFF),  // whole word; JanusHDL sizes '1 as 1 bit (#47)
       .s_cpuif_req_stall_wr (  /*LINT:OK*/),  // never stalls
       .s_cpuif_req_stall_rd (  /*LINT:OK*/),
       .s_cpuif_rd_ack       (  /*LINT:OK*/),  // in the clock of the access
