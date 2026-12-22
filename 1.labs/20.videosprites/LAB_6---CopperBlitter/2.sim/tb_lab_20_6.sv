@@ -13,8 +13,10 @@
 //     pixels against a model of the cell and glyph RAMs: the blitter on
 //     the glyph RAM's second port never disturbs the screen, and the
 //     glyphs it writes are the ones shown. The program blits in the
-//     picture once, in the third of these frames: each blit then waits
-//     for a line's blanking
+//     picture once, in the third of these frames, from line 200: each
+//     blit then waits for a line's blanking. The text rows' last column
+//     is a solid glyph: a blitter on port B a clock early changes its
+//     last pixel
 //   - the program's own test, pass on the UART: the soft bob's glyphs and
 //     the blitter's the same, for 12 frames; the clocks each costs
 // Two frames as PNG files: lab20-6-copper_0001.png, lab20-6-bobs_0001.png.

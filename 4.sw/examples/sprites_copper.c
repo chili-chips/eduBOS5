@@ -41,6 +41,7 @@
 // the glyphs of scene 2
 #define G_SHAPE  0xf0u  // the smiley's lines: left, right half
 #define G_MASK   0xf2u  // its disc: left, right half
+#define G_SOLID  0xf4u  // all 8 pixels on: the text rows' last column
 #define G_SOFT   0xe0u  // the soft bob's 6 glyphs
 #define G_HARD   0xe8u  // the blitter bob's 6
 #define BOB_FG   YELLOW
@@ -271,6 +272,9 @@ static void bob_move(bob_t *b, int x, int y) {
 static void draw_text(void) {
   static const char word[] = "eduBOS5 ";
   video_clear(BLACK);
+  for (uint32_t r = 0; r < 16u; r++) {
+    VGLYPH[G_SOLID * 16u + r] = 0xffu;
+  }
   video_print(2, 1, "lab 20, part 6: bobs and a sprite", WHITE, BLACK);
   video_print(8, 6, "soft bob", WHITE, BLACK);
   video_print(8 + BOB_DX, 6, "blitter bob", WHITE, BLACK);
@@ -279,6 +283,9 @@ static void draw_text(void) {
     for (uint32_t c = 0; c < video_cols(); c++) {
       video_put(c, r, (uint8_t)word[c % 8u], BG_FG, BG_BG);
     }
+    // the last column solid: the screen reads its glyph in the last clock
+    // before the blanking, so a blitter early on port B shows there
+    video_put(video_cols() - 1u, r, (uint8_t)G_SOLID, BG_FG, BG_BG);
   }
 }
 
@@ -294,7 +301,8 @@ static int glyphs_same(void) {
 // there, so each blit waits for a line's blanking; the screen must not
 // change (the bench checks every pixel of that frame). The first blits, in
 // the blanking, start the bench's check; two frames on, the same blits at
-// line 100. Then the soft bob makes the same glyphs, in the blanking.
+// line 200, in the text. Then the soft bob makes the same glyphs, in the
+// blanking.
 static int picture_test(bob_t *soft, bob_t *hard) {
   soft->x = 64;  // where the demo starts
   hard->x = 64 + 8 * BOB_DX;
@@ -303,7 +311,7 @@ static int picture_test(bob_t *soft, bob_t *hard) {
   bob_glyphs(hard);
   wait_frame();
   wait_frame();
-  while ((SPR6_CSR(beam) & SPR6_CSR__BEAM__LINE_bm) != 100u) {
+  while ((SPR6_CSR(beam) & SPR6_CSR__BEAM__LINE_bm) != 200u) {
   }
   bob_glyphs(hard);
   wait_frame();
