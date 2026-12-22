@@ -1,4 +1,4 @@
-[< Prev: Videosprites lab 1: one sprite](../LAB_1---OneSprite/README.md) · [Back to **Videosprites**](../README.md) · [Next: 21. TetriSaraj, the full game >](../../21.TetriSaraj-Full/README.md)<!-- nav -->
+[< Prev: Videosprites lab 1: one sprite](../LAB_1---OneSprite/README.md) · [Back to **Videosprites**](../README.md) · [Next: Videosprites lab 3: stretch, mirror, animation >](../LAB_3---StretchMirror/README.md)<!-- nav -->
 
 # Videosprites lab 2: a line buffer, 32 sprites
 
@@ -138,7 +138,7 @@ On the board: an HDMI monitor that takes 1280 x 720 RB2. The 32 sprites start on
 - [Project F, Hardware Sprites](https://projectf.io/posts/hardware-sprites/): sprites on an FPGA from scratch, step by step, in SystemVerilog.
 - [Painter's algorithm](https://en.wikipedia.org/wiki/Painter%27s_algorithm): draw the back first, the idea behind our priority.
 
-[Next: 21. TetriSaraj, the full game >](../../21.TetriSaraj-Full/README.md)<!-- nav -->
+[Next: Videosprites lab 3: stretch, mirror, animation >](../LAB_3---StretchMirror/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

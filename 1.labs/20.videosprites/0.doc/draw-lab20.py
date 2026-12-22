@@ -408,6 +408,201 @@ def priority2():
     d.save(OUT)
 
 
+# part 3: an 8 x 8 glyph, an "F" with a dot, to show the mirrors
+GLYPH = ["########", "#.......", "#.......", "######..", "#.......", "#.......", "#.....##",
+         "#.....##"]
+
+
+def glyph(d, x, y, cell, hf=False, vf=False, sx=1, sy=1, color="#2222EE"):
+    """The glyph as cells, mirrored, stretched sx, sy."""
+    for r in range(8):
+        for c in range(8):
+            gr = 7 - r if vf else r
+            gc = 7 - c if hf else c
+            on = GLYPH[gr][gc] == "#"
+            d.box(x + c * cell * sx, y + r * cell * sy, cell * sx, cell * sy, "",
+                  f"rounded=0;fillColor={color if on else '#FFFFFF'};strokeColor=#BBBBBB;")
+
+
+def blocks3():
+    """Part 3: the blocks; what is new: ATTR, 8 images, BGKEY, time over."""
+    d = Drawing("lab20-3-blocks", 1500, 880)
+    d.banner("lab_20_3: stretch, mirror, animation, over or under the tiles",
+             "no CPU; one pixel clock, 60.48 MHz; part 2's engine, a register more a sprite")
+
+    d.box(320, 130, 800, 520, "", box_style(YEL, 16, "verticalAlign=top;"))
+    d.text(340, 135, 400, 30, "<b>sprite_engine</b>", 18)
+    d.box(350, 180, 230, 110, "<b>registers × 32</b><br>X, Y<br>CTRL: on, image, palette<br>"
+          "<b>ATTR</b>: mirror, stretch, behind", box_style(GRY, 14))
+    d.box(350, 310, 230, 80, "<b>images</b><br><b>8</b> × 64 × 64 × 4 bit<br>block RAM",
+          box_style(GRY, 14))
+    d.box(620, 180, 220, 210, "<b>fetch</b>, for the next line:<br><br>"
+          "1. <b>scan</b>: keep a sprite while<br>16 sprites and <b>1320 clocks</b> last<br>"
+          "2. <b>draw</b>: 64, 128 or 256<br>clocks a sprite; the image<br>pixel <b>dx ÷ s</b>, "
+          "mirrored", box_style(YEL, 14))
+    d.box(880, 180, 220, 210, "", box_style(YEL, 14, "verticalAlign=top;"))
+    d.text(890, 183, 200, 26, "<b>line buffers</b>, block RAM", 14, "center")
+    d.box(895, 212, 190, 52, "<b>A</b>: shown", box_style(GRN, 14))
+    d.box(895, 270, 190, 52, "<b>B</b>: drawn, + behind", box_style(YEL, 14))
+    d.box(895, 328, 190, 52, "<b>C</b>: cleared", box_style(GRY, 14))
+    d.box(880, 430, 220, 80, "<b>palettes</b><br>4 × 16 × RGB444, LUT RAM", box_style(GRY, 14))
+    d.box(880, 550, 220, 90, "<b>sprite or tile?</b><br>behind: only where the<br>"
+          "tile is <b>BGKEY</b>", box_style(YEL, 14))
+    d.line([(580, 235), (620, 235)], wire_style())
+    d.line([(580, 350), (620, 350)], wire_style())
+    d.line([(840, 296), (895, 296)], wire_style())
+    d.line([(990, 390), (990, 430)], wire_style(), "index")
+    d.line([(990, 510), (990, 550)], wire_style(), "colour")
+    d.box(620, 430, 220, 90, "<b>STATUS</b>, sticky:<br>bit 0 overflow (17 sprites)<br>"
+          "bit 1 <b>time over</b> (clocks)", box_style(GRY, 13))
+    d.box(620, 545, 220, 70, "<b>BGKEY</b><br>the tiles' background", box_style(GRY, 13))
+    d.line([(730, 390), (730, 430)], wire_style())
+    d.line([(840, 580), (880, 580)], wire_style())
+
+    d.box(40, 330, 230, 130, "<b>fake_frame_buffer</b><br>lab 3<br>the tiles", box_style(BLU, 15))
+    d.box(1170, 540, 150, 90, "<b>hdmi_backend</b><br>lab 2", box_style(BLU, 15))
+    d.box(1360, 540, 110, 90, "<b>HDMI</b><br>1280 × 720", box_style(GRN, 15))
+    d.line([(1245, 540), (1245, 110), (155, 110), (155, 330)], wire_style(), "x, y")
+    d.line([(720, 110), (720, 130)], wire_style())
+    d.line([(270, 430), (300, 430), (300, 630), (880, 630)], wire_style(), "tile pixel")
+    d.line([(1100, 590), (1170, 590)], wire_style(), "pix")
+    d.line([(1320, 585), (1360, 585)], wire_style())
+
+    d.box(40, 700, 230, 90, "<b>line_fsm</b>, lab 3<br>paints, moves the tiles",
+          box_style(BLU, 14))
+    d.box(440, 700, 420, 90, "<b>show_fsm</b><br>paints 8 images, 4 palettes; each frame<br>"
+          "X, Y, CTRL, ATTR × 32: 128 writes", box_style(YEL, 14))
+    d.line([(225, 700), (225, 460)], wire_style(), "bus")
+    d.line([(760, 700), (760, 650)], wire_style(), "bus")
+    d.line([(540, 650), (540, 700)], wire_style(ORA[1], 2, True), "vblank")
+    d.line([(85, 460), (85, 700)], wire_style(ORA[1], 2, True), "vblank")
+    d.box(900, 700, 260, 90, "<b>S1</b> held: every sprite<br>behind the tiles<br>"
+          "<b>S2</b> held: pause", box_style(ORA, 14))
+    d.line([(900, 745), (860, 745)], wire_style())
+    d.text(1180, 700, 300, 90, "<b>LED0</b>: overflow<br><b>LED1</b>: time over<br>"
+           "<b>LED4</b>: S1 · <b>LED5</b>: S2", 14)
+    d.text(40, 815, 1420, 40, "<b>yellow</b>: changed in this part · <b>grey</b>: memories and "
+           "registers · <b>blue</b>: from labs 2 and 3 · <b>orange dashed</b>: vblank", 15)
+    d.save(OUT)
+
+
+def address3():
+    """Part 3: stretch and mirror are in the image address; what a stretch costs."""
+    d = Drawing("lab20-3-address", 1500, 900)
+    d.banner("Stretch and mirror: all in the image address",
+             "the engine draws screen pixel dx of a sprite; which image pixel is that?")
+
+    # four mirrors
+    d.text(40, 110, 700, 30, "<b>Mirror</b>: count the image backwards, 63 − px = ~px", 17)
+    for k, (hf, vf, t) in enumerate([(0, 0, "ATTR = 0"), (1, 0, "hflip"), (0, 1, "vflip"),
+                                     (1, 1, "both")]):
+        bx = 50 + k * 175
+        glyph(d, bx, 160, 18, hf, vf)
+        d.text(bx - 10, 310, 164, 30, f"<b>{t}</b>", 15, "center")
+    d.box(40, 350, 700, 80, "One image, four ways: Pac-Man going left is Pac-Man going right, "
+          "mirrored: <b>no new image</b>, one ATTR bit", box_style(GRY, 15,
+                                                                   "align=left;spacingLeft=12;"))
+
+    # stretch
+    d.text(780, 110, 700, 30, "<b>Stretch</b>: px = dx ÷ s, a shift; rows the same", 17)
+    glyph(d, 790, 160, 9, sx=1, sy=1)
+    d.text(770, 312, 112, 26, "x1", 14, "center")
+    glyph(d, 900, 160, 9, sx=2, sy=1)
+    d.text(900, 312, 144, 26, "x2 across", 14, "center")
+    glyph(d, 1080, 160, 9, sx=1, sy=2)
+    d.text(1060, 312, 112, 26, "x2 down", 14, "center")
+    glyph(d, 1190, 160, 9, sx=2, sy=2)
+    d.text(1190, 312, 144, 26, "x2 both", 14, "center")
+    d.box(780, 350, 680, 80, "x4: 256 × 256 on the screen from the same 64 × 64 image. "
+          "Coarser pixels, no more memory", box_style(GRY, 15, "align=left;spacingLeft=12;"))
+
+    # the address
+    d.box(40, 460, 1420, 90, "<b>image address</b> = { image, <b>py</b>, <b>px</b> } · "
+          "px = (dx &gt;&gt; xs), then ~px if hflip · py = (dy &gt;&gt; ys), then ~py if vflip"
+          "<br>Example, x2 across, hflip: dx = 9 → 9 &gt;&gt; 1 = 4 → ~4 = 59",
+          box_style(YEL, 17))
+
+    # the budget, to scale: 0.85 px a clock
+    k, x0, y0 = 0.85, 70, 620
+    d.text(x0, y0 - 45, 1300, 30, "<b>What a stretch costs</b>: the draw writes a screen pixel "
+           "a clock. A sprite costs 1 + 64, 128 or 256 clocks; a line gives 1320", 16)
+    d.box(x0, y0, 32 * k, 46, "", box_style(ORA, 12))
+    d.text(x0 - 30, y0 + 50, 100, 26, "scan: 32", 13, "center")
+    for s5 in range(5):
+        d.box(x0 + (32 + s5 * 257) * k, y0, 257 * k, 46, "x4: 257", box_style(YEL, 13))
+    d.box(x0 + (32 + 5 * 257) * k, y0, (1360 - 32 - 5 * 257) * k, 46, "", box_style(GRY, 12))
+    d.box(x0 + (32 + 5 * 257) * k, y0 + 60, 257 * k, 46, "6th: 257, not drawn",
+          "rounded=1;whiteSpace=wrap;html=1;fillColor=#F8CECC;strokeColor=#B85450;"
+          f"strokeWidth=2;dashed=1;fontSize=13;{FONT}")
+    xb = x0 + (32 + 1320) * k
+    d.line([(xb, y0 - 10), (xb, y0 + 120)], wire_style("#B85450", 3, True))
+    d.text(xb - 150, y0 + 115, 300, 26, "<b>budget</b>: 1320 clocks", 13, "center", "#B85450")
+    d.box(70, 770, 1360, 80, "5 × 257 = 1285 fit, a 6th would end past the line: it is not "
+          "drawn, and <b>time over</b> sets, sticky. The SNES had both limits: 32 sprites and "
+          "34 slivers of 8 pixels a line", box_style(GRY, 15, "align=left;spacingLeft=12;"))
+    d.save(OUT)
+
+
+def behind3():
+    """Part 3: over or under the tiles; the VIC-II's quirk; animation."""
+    d = Drawing("lab20-3-behind", 1500, 820)
+    d.banner("Over or under the tiles, and a new image each step",
+             "ATTR.behind: the sprite shows only where the tile is the background colour, BGKEY")
+
+    def scene(x, y, title):
+        d.box(x, y, 300, 240, "", "rounded=0;fillColor=#111122;strokeColor=#666666;")
+        for gx in range(0, 300, 60):  # the grid
+            d.box(x + gx, y, 2, 240, "", "rounded=0;fillColor=#333344;strokeColor=none;")
+        d.box(x + 120, y + 60, 120, 120, "", "rounded=0;fillColor=#FF8800;strokeColor=#884400;"
+              "strokeWidth=3;")  # a block tile
+        d.text(x, y + 245, 300, 50, title, 14, "center")
+
+    # 1: in front
+    scene(40, 120, "<b>in front</b> (behind = 0): over everything")
+    d.box(70, 150, 140, 140, "", ball_style("#EE1111"))
+    # 2: behind
+    scene(400, 120, "<b>behind</b> = 1: shows on BGKEY only;<br>the block and the grid cut it")
+    d.box(430, 150, 140, 140, "", ball_style("#EE1111"))
+    d.box(520, 180, 120, 120, "", "rounded=0;fillColor=#FF8800;strokeColor=#884400;"
+          "strokeWidth=3;")
+    d.box(460, 120, 2, 240, "", "rounded=0;fillColor=#333344;strokeColor=none;")
+    # 3: the quirk: 1 in front of the tiles, 0 behind them and over 1
+    scene(760, 120, "<b>the VIC-II's quirk</b>: 0 behind, over 1 in front:<br>"
+          "where the block hides 0, 1 is gone too")
+    d.box(850, 140, 170, 160, "", "rounded=0;fillColor=#2222EE;strokeColor=#111133;"
+          "strokeWidth=2;")
+    d.text(985, 145, 30, 30, "<b>1</b>", 16, "center", "#FFFFFF")
+    d.box(790, 210, 140, 140, "", ball_style("#EE1111"))
+    d.text(800, 265, 40, 30, "<b>0</b>", 16, "center", "#FFFFFF")
+    d.box(880, 210, 46, 90, "", "rounded=0;fillColor=#FF8800;strokeColor=none;")
+    d.line([(1040, 330), (920, 270)], wire_style("#FFFFFF", 2))
+    d.text(980, 325, 100, 40, "a hole<br>in 1", 13, "center", "#FFFFFF")
+    d.box(1100, 120, 360, 240, "A line buffer entry holds <b>one</b> sprite's pixel: the front "
+          "one's, with its behind bit. Where it loses to the tile, the sprite below it is "
+          "already gone. The C64 did the same, and games used it on purpose",
+          box_style(GRY, 14, "align=left;spacingLeft=10;"))
+
+    # animation
+    d.text(40, 450, 1400, 30, "<b>Animation</b>: 4 images of Pac-Man; every 4 frames one CTRL "
+           "write picks the next: 4, 5, 6, 7, 6, 5, ...", 17)
+    for k, (img, a) in enumerate([(4, 0.0), (5, 0.039), (6, 0.074), (7, 0.102),
+                                  (6, 0.074), (5, 0.039)]):
+        bx = 60 + k * 170
+        d.box(bx, 500, 120, 120, "", f"shape=mxgraph.basic.pie;startAngle={a:.3f};"
+              f"endAngle={1 - a:.3f};rotation=90;fillColor=#FFEE22;strokeColor=#000011;"
+              "strokeWidth=3;" if a > 0 else ball_style("#FFEE22"))
+        d.text(bx, 625, 120, 30, f"image <b>{img}</b>", 15, "center")
+        if k < 5:
+            d.line([(bx + 125, 560), (bx + 165, 560)], wire_style())
+    d.box(1100, 500, 360, 150, "Going left: the same 4 images with <b>hflip</b>. 4 images "
+          "and a mirror bit give 8 looks; one bus write a step, 15 a second",
+          box_style(YEL, 15, "align=left;spacingLeft=10;"))
+    d.box(40, 690, 1420, 90, "The image is a number in CTRL, so the CPU never copies pixels: "
+          "the engine fetches another image the next line. The VIC-II did it with its sprite "
+          "pointers, 8 bits a sprite", box_style(GRY, 15, "align=left;spacingLeft=12;"))
+    d.save(OUT)
+
+
 if __name__ == "__main__":
     blocks()
     pixel()
@@ -415,3 +610,6 @@ if __name__ == "__main__":
     blocks2()
     linebuf2()
     priority2()
+    blocks3()
+    address3()
+    behind3()

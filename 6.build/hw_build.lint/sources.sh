@@ -49,7 +49,7 @@
 #               Sound Blaster Pro 2, part 7's OPL3 in it); part 10
 #               (LAB_10---ExactClock, sb_lab10, top module lab_19_10: part 8
 #               with the OPL3 and I2S on a clock of their own); the videosprites
-#               lab, parts 1 and 2 (1.labs/20.videosprites/LAB_<n>---*, sprite_lab20_<n>:
+#               lab, parts 1 to 3 (1.labs/20.videosprites/LAB_<n>---*, sprite_lab20_<n>:
 #               lab 3's frame buffer, the sprite engine; top module top); the full
 #               game (1.labs/21.TetriSaraj-Full, game_lab21, top module lab_21:
 #               part 8's card, lab 20's sprites, the song sequencer); the CPU123
@@ -80,7 +80,7 @@
 #               synth_lab16, its bonus as synth_lab16b; the soundmath-plus lab as
 #               synth_lab17; the OPL3 lab as opl3_lab2 to
 #               opl3_lab7, part 8 as sb_lab8, part 10 as sb_lab10; the videosprites lab, parts 1 and 2,
-#               as sprite_lab20_1 and sprite_lab20_2; the CPU123 labs
+#               as sprite_lab20_1 to sprite_lab20_3; the CPU123 labs
 #               by their top module
 #   top_rtl <2.rtl> <top>   the files of a top, in compile order; eduSOC_top
 #               also takes the PeakRDL CSR (6.build/csr_build/generated-files);
@@ -153,14 +153,14 @@ LINT_TOPS=${LINT_TOPS:-"edubos5
   synth_lab18:lab_18
   opl3_lab2:lab_19_2 opl3_lab3:lab_19_3 opl3_lab4:lab_19_4 opl3_lab5:lab_19_5
   opl3_lab6:lab_19_6 opl3_lab7:lab_19_7 sb_lab8:lab_19_8 sb_lab10:lab_19_10 mod_lab18:lab_18_3 fx_lab18:lab_18_4 tricks_lab18:lab_18_5
-  sprite_lab20_1:top sprite_lab20_2:top
+  sprite_lab20_1:top sprite_lab20_2:top sprite_lab20_3:top
   game_lab21:lab_21
   cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4 cpu123_lab5
   cpu123_lab6 cpu123_lab7 cpu123_lab8 cpu123_lab9 cpu123_lab13
   cpu123_lab14 cpu123_lab15"}
 HDMI_LABS="hdmi_lab0:top hdmi_lab1:top hdmi_lab2:top hdmi_lab3:top
   hdmi_lab4:top hdmi_lab5:top hdmi_lab6:top hdmi_lab7:top"
-CHIP_TOPS="eduSOC_top edusoc_fcapz:eduSOC_top@FCAPZ=1 $HDMI_LABS ffb_lab3:top sprite_lab20_1:top sprite_lab20_2:top game_lab21:lab_21 gpio_lab0:lab_0
+CHIP_TOPS="eduSOC_top edusoc_fcapz:eduSOC_top@FCAPZ=1 $HDMI_LABS ffb_lab3:top sprite_lab20_1:top sprite_lab20_2:top sprite_lab20_3:top game_lab21:lab_21 gpio_lab0:lab_0
   gpio_lab1:lab_1 gpio_lab2:lab_2 gpio_lab3:lab_3 clock_lab4:top uart_lab7:lab_7 spi_lab10:lab_10 i2c_lab11:lab_11 sdram_lab12:lab_12 flash_lab13_1:lab_13_1 sd_lab13_2:lab_13_2 i2s_lab14:lab_14 synth_lab15:lab_15 synth_lab16:lab_16 synth_lab16b:lab_16_bonus synth_lab17:lab_17 synth_lab18:lab_18 opl3_lab2:lab_19_2 opl3_lab3:lab_19_3 opl3_lab4:lab_19_4 opl3_lab5:lab_19_5 opl3_lab6:lab_19_6 opl3_lab7:lab_19_7 sb_lab8:lab_19_8 sb_lab10:lab_19_10 mod_lab18:lab_18_3 fx_lab18:lab_18_4 tricks_lab18:lab_18_5 cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4
   cpu123_lab5 cpu123_lab6 cpu123_lab7 cpu123_lab8 cpu123_lab9 cpu123_lab13 cpu123_lab14
   cpu123_lab15"
@@ -174,7 +174,7 @@ XILINX_PRIMS="DSP48E1"
 GOWIN_PRIMS="rPLL CLKDIV IOBUF OBUF ODDR OSER10 ELVDS_OBUF TLVDS_OBUF GW_JTAG"
 GOWIN_FAMILY=gw2a
 LINTCRUX_GOWIN_PRIMS=""
-LINTCRUX_LAB_TOPS="$HDMI_LABS ffb_lab3:top sprite_lab20_1:top sprite_lab20_2:top gpio_lab0:lab_0 gpio_lab1:lab_1 gpio_lab2:lab_2
+LINTCRUX_LAB_TOPS="$HDMI_LABS ffb_lab3:top sprite_lab20_1:top sprite_lab20_2:top sprite_lab20_3:top gpio_lab0:lab_0 gpio_lab1:lab_1 gpio_lab2:lab_2
   gpio_lab3:lab_3 clock_lab4:top uart_lab7:lab_7 spi_lab10:lab_10 i2c_lab11:lab_11 sdram_lab12:lab_12 flash_lab13_1:lab_13_1 sd_lab13_2:lab_13_2 i2s_lab14:lab_14 synth_lab15:lab_15 synth_lab16:lab_16 synth_lab16b:lab_16_bonus synth_lab17:lab_17 synth_lab18:lab_18 fx_lab18:lab_18_4 tricks_lab18:lab_18_5 cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4
   cpu123_lab5 cpu123_lab6 cpu123_lab7 cpu123_lab8 cpu123_lab9 cpu123_lab13 cpu123_lab14
   cpu123_lab15"
@@ -551,13 +551,17 @@ sb10_lab_rtl() {
        "$s/sb_fm.sv $s/sb_mixer.sv $s/sb_dsp.sv $s/isa_dma.sv $s/io_split.sv $s/sdram_arb.sv" \
        "$(sb10_lab_own_rtl "$1")"
 }
-# lab 20, part <n> (1 one sprite, 2 a line buffer and 32 sprites): the HDMI
-# core, lab 3's frame buffer and its line FSM, the sprite engine, its writer
-# (bounce_fsm, swarm_fsm), part 2's line_buffer and the lab's top
+# lab 20, part <n> (1 one sprite, 2 a line buffer and 32 sprites, 3 stretch,
+# mirror, animation): the HDMI core, lab 3's frame buffer and its line FSM,
+# the sprite engine, its writer (bounce_fsm, swarm_fsm, show_fsm), part 2's
+# line_buffer (part 3 shares it) and the lab's top
 sprite_lab_own_rtl() {
   local s f w=""
   s=$(ls -d "$1"/../1.labs/20.videosprites/LAB_"$2"---*)/1.gowin/src
-  for f in line_buffer bounce_fsm swarm_fsm; do
+  if [ "$2" -ge 2 ]; then
+    w=" $(ls -d "$1"/../1.labs/20.videosprites/LAB_2---*)/1.gowin/src/line_buffer.sv"
+  fi
+  for f in bounce_fsm swarm_fsm show_fsm; do
     if [ -f "$s/$f.sv" ]; then w="$w $s/$f.sv"; fi
   done
   echo "$s/spr_pkg.sv$w $s/sprite_engine.sv $s/top.sv"
@@ -677,7 +681,7 @@ top_rtl() {
     mod_lab18) mod_lab_rtl "$1" ;;
     fx_lab18) synth18_part_rtl "$1" 4 ;;
     tricks_lab18) synth18_part_rtl "$1" 5 ;;
-    sprite_lab20_[12]) sprite_lab_rtl "$1" "${2#sprite_lab20_}" ;;
+    sprite_lab20_[1-3]) sprite_lab_rtl "$1" "${2#sprite_lab20_}" ;;
     game_lab21) game_lab_rtl "$1" ;;
     cpu123_lab1)
       local l1
@@ -724,7 +728,7 @@ own_rtl() {
     game_lab_own_rtl "$1"
     mod_lab_own_rtl "$1"
     synth18_part_own_rtl "$1"
-    for n in 1 2; do sprite_lab_own_rtl "$1" $n; done
+    for n in 1 2 3; do sprite_lab_own_rtl "$1" $n; done
     echo "$1/../1.labs/06.CPU123/0.common/cpu123_uart_tx.sv"
     echo "$(cpu123_lab "$1" 1)/1.gowin/src/ROM.sv $(cpu123_lab "$1" 1)/1.gowin/src/cpu123_lab1.sv"
     for n in 2 3 4 5 6 7 8 9 13 14 15; do cpu123_lab_own_rtl "$1" $n; done
