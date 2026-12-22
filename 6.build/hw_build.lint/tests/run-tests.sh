@@ -126,11 +126,11 @@ run_case symlink-log 0 "$W" env VERIBLE="$F/verible-ok" bash "$LINT" verible
 if [ "$(cat "$OUT")" = "sentinel" ]; then pass "symlink-outside-preserved"; else fail "symlink-outside-preserved" "outside file changed"; fi
 
 W="$BASE/w/out-symlink"; mark_work "$W"
-for out in reset init ram iob; do
+for out in reset init ram iob strobe; do
   OUT="$BASE/outside-$out.out"; printf 'sentinel\n' > "$OUT"; ln -s "$OUT" "$W/$out.out"
 done
 run_case out-symlink-cleanup 0 "$W" env VERIBLE="$F/verible-ok" bash "$LINT" verible
-for out in reset init ram iob; do
+for out in reset init ram iob strobe; do
   if [ "$(cat "$BASE/outside-$out.out")" = "sentinel" ] && [ ! -e "$W/$out.out" ] && [ ! -L "$W/$out.out" ]; then
     pass "out-symlink-$out-cleaned"
   else
@@ -167,7 +167,7 @@ run_case missing-waiver 2 "$W" env LINT_WAIVERS="$BASE/does-not-exist" VERIBLE="
 
 # Applicability precedes tool availability
 W="$BASE/w/na-missing"; new_work "$W"
-run_case na-missing-yosys 0 "$W" env VIEW=sim YOSYS=/nonexistent bash "$LINT" yosys reset init ram iob checkrtl
+run_case na-missing-yosys 0 "$W" env VIEW=sim YOSYS=/nonexistent bash "$LINT" yosys reset init ram iob strobe checkrtl
 
 # D6
 W="$BASE/w/foreign"; new_work "$W"; printf 'keep\n' > "$W/notes.txt"
@@ -414,10 +414,69 @@ plant.sv:4: 'flag' signal has an initial value (initializer or initial block): g
   else
     fail "init-plant" "got:" "$(cat "$I/init.out")" "want:" "$want"
   fi
+
+  # run-lint-strobe.py: a tick from a flop (also through a port), a top
+  # input and a product at the point of use are fine (plant_ok). A tick
+  # from a compare, a named product and a clock enable from logic are
+  # findings (plant_bad); a counter of ticks is no tick
+  S="$BASE/strobe"; mkdir -p "$S"
+  cat > "$S/plant.sv" <<'EOF'
+module sub (input logic clk, input logic rst_n, input logic tick, output logic [3:0] n);
+  always_ff @(negedge rst_n or posedge clk)
+    if (!rst_n) n <= '0; else if (tick) n <= n + 4'd1;
+endmodule
+module plant_ok (input logic clk, input logic rst_n, input logic run, input logic ext_stb,
+                 output logic [3:0] n1, output logic [3:0] n2, output logic [3:0] n3);
+  logic [3:0] tick_cnt;
+  logic       tick_1us;
+  always_ff @(negedge rst_n or posedge clk)
+    if (!rst_n) begin tick_cnt <= '0; tick_1us <= 1'b0; n3 <= '0; end
+    else begin
+      tick_cnt <= (tick_cnt == 4'd9) ? '0 : tick_cnt + 4'd1;
+      tick_1us <= tick_cnt == 4'd8;
+      if (tick_1us & run) n3 <= n3 + 4'd1;
+    end
+  sub u1 (.clk, .rst_n, .tick(tick_1us), .n(n1));
+  sub u2 (.clk, .rst_n, .tick(ext_stb), .n(n2));
+endmodule
+module plant_bad (input logic clk, input logic rst_n, input logic run, input logic stall,
+                  output logic [3:0] n1, output logic [3:0] n2, output logic [3:0] n3);
+  logic [3:0] tick_cnt;
+  logic       bad_tick, tick_run, mul_ce;
+  always_ff @(negedge rst_n or posedge clk)
+    if (!rst_n) tick_cnt <= '0; else tick_cnt <= bad_tick ? '0 : tick_cnt + 4'd1;
+  assign bad_tick = tick_cnt == 4'd9;
+  assign tick_run = bad_tick & run;
+  assign mul_ce   = ~stall;
+  sub u1 (.clk, .rst_n, .tick(bad_tick), .n(n1));
+  sub u2 (.clk, .rst_n, .tick(tick_run), .n(n2));
+  sub u3 (.clk, .rst_n, .tick(mul_ce), .n(n3));
+endmodule
+EOF
+  for p in plant_ok plant_bad; do
+    ( cd "$S" && yosys $SLANG_M -q -p "read_slang --top $p plant.sv; hierarchy -top $p; proc; flatten; \
+        opt_expr; opt_clean; opt_dff; opt_clean; write_json $p.json" &&
+      python3 "$HERE/../run-lint-strobe.py" $p.json ) > "$S/$p.out" 2>&1
+  done
+  if [ -f "$S/plant_ok.json" ] && [ ! -s "$S/plant_ok.out" ]; then
+    pass "strobe-ok"
+  else
+    fail "strobe-ok" "got:" "$(cat "$S/plant_ok.out")" "want nothing"
+  fi
+  want="plant.sv:25: 'bad_tick' tick or strobe: driven by \$eq, not a flop
+plant.sv:26: 'tick_run' tick or strobe: driven by \$and, not a flop
+plant.sv:27: 'mul_ce' clock enable: driven by \$not, not a flop"
+  if [ "$(cat "$S/plant_bad.out")" = "$want" ]; then
+    pass "strobe-bad"
+  else
+    fail "strobe-bad" "got:" "$(cat "$S/plant_bad.out")" "want:" "$want"
+  fi
 else
   skip D3-exit3 "yosys-config/yosys not on PATH"
   skip D7-empty-leq "yosys not on PATH"
   skip init-plant "yosys not on PATH"
+  skip strobe-ok "yosys not on PATH"
+  skip strobe-bad "yosys not on PATH"
 fi
 
 echo "PASS=$PASS FAIL=$FAIL SKIP=$SKIP"

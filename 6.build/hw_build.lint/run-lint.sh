@@ -29,6 +29,11 @@
 #              top (CHIP_TOPS: eduSOC_top): every data pin reaches its flop
 #              directly (input: pin to D; output: Q to pin and nothing else),
 #              so the flop can sit in the I/O block
+#   strobe     the same netlist as reset, and run-lint-strobe.py: every tick,
+#              strobe and clock enable (by name: tick, *_tick, strobe_*,
+#              *_stb, *_ce, clk_en, ...) is a flop's output, not logic.
+#              Report only: its findings show, but do not fail the run,
+#              until LINT_STROBE_GATE=1
 #   checkrtl   Yosys plugin checkrtl (chipsalliance/uhdm2rtlil) on the netlist
 #              of each top: clock and reset domain crossings, reset
 #              synchronizers, logic on asynchronous resets, clocks used as
@@ -131,7 +136,7 @@ WAIVERS=$(readlink -m -- "$WAIVERS") || { echo "run-lint.sh: cannot resolve LINT
 if [ -n "${LINT_WAIVERS:-}" ] && [ ! -f "$WAIVERS" ]; then
   echo "run-lint.sh: cannot read LINT_WAIVERS=$WAIVERS" >&2; exit 2
 fi
-PHASE_NAMES="tags verilator yosys reset init ram iob checkrtl slang verible"
+PHASE_NAMES="tags verilator yosys reset init ram iob strobe checkrtl slang verible"
 PHASES=${*:-$PHASE_NAMES}
 [ -n "${PHASES//[[:space:]]/}" ] || { echo "run-lint.sh: no phases selected" >&2; exit 2; }
 for ph in $PHASES; do
@@ -721,6 +726,36 @@ run_iob() {
   found iob < <(sed -E 's#^(\.\./)+[^ ]*/(2\.rtl)/#\2/#' iob.out | sort -u)
 }
 
+# Ticks, strobes and clock enables come straight from a flop: a compare in
+# their place adds its fan-out to the path (run-lint-strobe.py). Uses the
+# reset phase's netlist of the top when this run made one. Report only
+# until LINT_STROBE_GATE=1: eduBOS5 still has findings, the RTL owner decides
+run_strobe() {
+  [ $VIEW = sim ] && { na strobe "chip view only"; return; }
+  have "$YOSYS" || { skip strobe "$YOSYS not found"; return; }
+  bb || { failed strobe "no vendor stubs"; return; }
+  local t g rc
+  : > strobe.log; : > strobe.out
+  for t in $TOPS; do
+    g=$(t_tag "$t")
+    if [[ " $PHASES " != *" reset "* ]] || [ ! -s reset.$g.json ]; then
+      "$YOSYS" $YOSYS_ARGS -q -l strobe.$g.log -p "$(slang_read "$t"); hierarchy -check -top $(t_mod "$t"); \
+          proc; flatten; opt_expr; opt_clean; opt_dff; opt_clean; write_json reset.$g.json" >/dev/null 2>&1
+      rc=$?
+      cat strobe.$g.log >> strobe.log
+      [ $rc -eq 0 ] && [ -s reset.$g.json ] || { failed strobe "top $t: exit $rc, no netlist"; return; }
+    fi
+    "$PYTHON" "$HERE/run-lint-strobe.py" reset.$g.json >> strobe.out 2>> strobe.log ||
+      { failed strobe "top $t: netlist check failed"; return; }
+  done
+  found strobe < <(sed -E 's#^(\.\./)+[^ ]*/(2\.rtl)/#\2/#' strobe.out | sort -u)
+  # report only: the findings go to the log, as a passing run removes $W
+  if [ "${LINT_STROBE_GATE:-0}" != 1 ] && [[ ${RESULT[strobe]} == [1-9]* ]]; then
+    sed 's/^/   /' strobe.findings
+    RESULT[strobe]="report only: ${RESULT[strobe]%%, see *} (LINT_STROBE_GATE=1 fails on them)"
+  fi
+}
+
 # CDC, reset and clock checks with the checkrtl plugin, on the netlist of each
 # top after opt_dff, as the reset phase makes it: read_slang gives a
 # synchronous reset as a mux before a $dff, which the plugin would take for
@@ -892,6 +927,7 @@ for ph in $PHASES; do
   printf '  %-14s %s\n' "$ph" "${RESULT[$ph]}"
   case ${RESULT[$ph]} in
     "0 finding"*) ;;
+    "report only"*) ;;                                      # strobe, until LINT_STROBE_GATE=1
     "not applicable"*) ;;                                   # the view does not use it
     skipped*) SKIPPED=1; [ $ALLOW_SKIP = 1 ] || FAIL=1 ;;   # a phase not run is not a pass
     *) FAIL=1 ;;
