@@ -229,7 +229,7 @@ def collect(code, c, w):
         for n, v in assigns(code):
             try: c[n] = ev(re.sub(r'\$bits\((?:\w+::)?(\w+)\)', lambda t: str(w[t.group(1)]), v), c)
             except Exception: pass
-        for _, d, n in re.findall(r'typedef\s+(logic|bit)\s*((?:\[[^\]]*\]\s*)*)(\w+)\s*;', code):
+        for _, d, n in re.findall(r'typedef\s+(logic|bit)\s*(?:(?:un)?signed\s*)?((?:\[[^\]]*\]\s*)*)(\w+)\s*;', code):
             try: w[n] = dims_w(d, c)
             except Exception: pass
         for t, n in re.findall(r'typedef\s+((?:\w+::)?\w+)\s+(\w+)\s*;', code):
@@ -286,7 +286,7 @@ for f in files:
         for n, v in assigns(code):
             if n not in dep and set(re.findall(r'\b\w+\b', v)) & dep:
                 dep.add(n)
-        for d, n in re.findall(r'typedef\s+(?:logic|bit)\s*((?:\[[^\]]*\]\s*)*)(\w+)\s*;', code):
+        for d, n in re.findall(r'typedef\s+(?:logic|bit)\s*(?:(?:un)?signed\s*)?((?:\[[^\]]*\]\s*)*)(\w+)\s*;', code):
             if set(re.findall(r'\b\w+\b', d)) & dep:
                 dep.add(n)
     rel = os.path.relpath(f, os.environ['ROOT'])

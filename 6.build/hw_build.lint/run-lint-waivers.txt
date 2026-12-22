@@ -61,6 +61,15 @@ reset ^2\.rtl/3\.eduSOC/imem\.sv:[0-9]+: 'u_cpu\.u_imem\.rdat'
 # no reset): its bit picks the pixel's colour, the cell's fg or bg. Pixel
 # data, not control; the first frame after a reset shows what the RAM holds
 reset ^2\.rtl/1\.lib/video/video\.sv:[0-9]+: 'u_video\.glyph_qb'
+# the same register in lab 20 part 6's copy, video_blit, where the blitter's
+# read data (blt_rdata) is that register too
+reset ^1\.labs/20\.videosprites/LAB_6---CopperBlitter/1\.gowin/src/video_blit\.sv:[0-9]+: 'u_video\.(glyph_qb|blt_rdata)'
+
+# reset, checkrtl: lab 20 part 6, the Copper's entry, the read register of
+# its list (a block RAM's output, no reset). Read only in C_WAIT, after
+# C_READ loaded it; state is reset to C_STOP, and leaves it only for C_READ
+reset ^1\.labs/20\.videosprites/LAB_6---CopperBlitter/1\.gowin/src/copper\.sv:[0-9]+: 'u_spr\.u_cop\.entry' has no reset
+checkrtl ^1\.labs/20\.videosprites/LAB_6---CopperBlitter/1\.gowin/src/copper\.sv:[0-9]+: 'u_spr\.u_cop\.entry \[[0-9:]+\]' xctrl/unreset_control:
 
 # reset: eduSOC's I2S, the sample FIFO's read register (a block RAM's output,
 # no reset): the synth's sample is added to it and the sum clipped, a data
@@ -135,6 +144,9 @@ verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/\.\./1\.labs/21\.TetriSaraj-Full/1\.gow
 # lab 20, part 4: the sprites' control registers, the same
 verilator ^%Warning-UNUSEDPARAM: 2\.rtl/\.\./1\.labs/20\.videosprites/LAB_4---eduSOC/1\.gowin/src/generated/spr_csr_pkg\.sv:[0-9:]+ .*'SPR_CSR_(DATA_WIDTH|SIZE)'$
 verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/\.\./1\.labs/20\.videosprites/LAB_4---eduSOC/1\.gowin/src/generated/spr_csr\.sv:[0-9:]+ .*'(decoded_err|is_valid_addr|is_valid_rw|decoded_reg_strb|decoded_wr_data|decoded_wr_biten)'(\[[0-9:]+\])?$
+# lab 20, part 6: its copy with the Copper and blitter registers
+verilator ^%Warning-UNUSEDPARAM: 2\.rtl/\.\./1\.labs/20\.videosprites/LAB_6---CopperBlitter/1\.gowin/src/generated/spr6_csr_pkg\.sv:[0-9:]+ .*'SPR6_CSR_(DATA_WIDTH|SIZE)'$
+verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/\.\./1\.labs/20\.videosprites/LAB_6---CopperBlitter/1\.gowin/src/generated/spr6_csr\.sv:[0-9:]+ .*'(decoded_err|is_valid_addr|is_valid_rw|decoded_reg_strb|decoded_wr_data|decoded_wr_biten)'(\[[0-9:,]+\])?$
 
 # verible: eduSOC_top's SDRAM ports keep the names Gowin requires for the
 # SDRAM inside the GW2AR-18 package (O_sdram_*, IO_sdram_dq; they have no
@@ -146,6 +158,7 @@ verible ^2\.rtl/\.\./1\.labs/19\.soundblaster/LAB_10---ExactClock/1\.gowin/src/l
 verible ^2\.rtl/\.\./1\.labs/18\.soundsprites/LAB_3---ModPlayer/1\.gowin/src/lab_18_3\.sv:[0-9]+:[0-9-]+: Signal name does not match .* \[signal-name-style\]$
 verible ^2\.rtl/\.\./1\.labs/21\.TetriSaraj-Full/1\.gowin/src/lab_21\.sv:[0-9]+:[0-9-]+: Signal name does not match .* \[signal-name-style\]$
 verible ^2\.rtl/\.\./1\.labs/20\.videosprites/LAB_4---eduSOC/1\.gowin/src/lab_20_4\.sv:[0-9]+:[0-9-]+: Signal name does not match .* \[signal-name-style\]$
+verible ^2\.rtl/\.\./1\.labs/20\.videosprites/LAB_6---CopperBlitter/1\.gowin/src/lab_20_6\.sv:[0-9]+:[0-9-]+: Signal name does not match .* \[signal-name-style\]$
 
 # iob: eduSOC_top with FCAPZ=1: jtag_* are the FPGA's dedicated JTAG pins;
 # GW_JTAG, the chip's TAP, takes them; no fabric flop or IOBUF can
@@ -185,6 +198,15 @@ checkrtl ^1\.labs/20\.videosprites/LAB_[4-9]---[A-Za-z]+/1\.gowin/src/sprite_eng
 # torn read above is accepted. The count is pinned: a new crossing under the
 # clock group shows up
 checkrtl ^2\.rtl/1\.lib/video/video\.sv:[0-9]+: 'u_video\.g_cell_ram\[0\]\.qb \[0\]' sdc/unsynchronized_cut: set_clock_groups -asynchronous \(checkrtl\.[A-Za-z0-9_]+\.sdc:[0-9]+\) leaves (8|16) signals from clock clk_108 into clock clk_(ser|pix) untimed,
+# the same RAMs in lab 20 part 6's copy, video_blit. Its glyph RAM is written
+# on both ports now: the CPU's on clk, the blitter's on clk_pix (in the
+# blanking). A CPU read of a glyph the blitter writes shows old or new, the
+# same torn read as the screen's; 24 bits under the clock group: the 2 cell
+# RAMs' qb and the glyph RAM's
+checkrtl ^1\.labs/20\.videosprites/LAB_6---CopperBlitter/1\.gowin/src/video_blit\.sv:[0-9]+: 'u_video\.(g_cell_ram\[[01]\]\.qb|glyph_qb) \[7:0\]' cdc/single_flop: register in clock [^ ]+ \([^)]+\) captures memory u_video\.(g_cell_ram\[[01]\]\.mem|glyph_mem), from clock clk_108 \(bus_(cpu|card)\.clk\), with no synchronizer: its output is used by logic$
+checkrtl ^1\.labs/20\.videosprites/LAB_6---CopperBlitter/1\.gowin/src/video_blit\.sv:[0-9]+: 'u_video\.glyph_qa \[7:0\]' cdc/single_flop: register in clock clk_108 \(bus_(cpu|card)\.clk\) captures memory u_video\.glyph_mem, from clock clk_(ser|pix) \([^)]+\), with no synchronizer: its output is used by logic$
+checkrtl ^1\.labs/20\.videosprites/LAB_6---CopperBlitter/1\.gowin/src/video_blit\.sv:[0-9]+: 'u_video\.rgb3 \[23:0\]' cdcbus/recombined: register combines 8 bits of memory u_video\.g_cell_ram\[1\]\.mem
+checkrtl ^1\.labs/20\.videosprites/LAB_6---CopperBlitter/1\.gowin/src/video_blit\.sv:[0-9]+: 'u_video\.glyph_qb \[0\]' sdc/unsynchronized_cut: set_clock_groups -asynchronous \(checkrtl\.[A-Za-z0-9_]+\.sdc:[0-9]+\) leaves 24 signals from clock clk_108 into clock clk_(ser|pix) untimed,
 # checkrtl, lab 19 part 10: the FIFOs' gray pointers. False positives: their
 # skew is bounded, by set_max_delay 9.259 in the lab's timing.sdc. checkrtl
 # takes the set_false_path -hold next to it for a cut of the whole path;

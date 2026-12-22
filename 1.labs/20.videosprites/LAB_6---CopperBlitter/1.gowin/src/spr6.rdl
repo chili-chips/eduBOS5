@@ -1,0 +1,114 @@
+// SPDX-FileCopyrightText: 2026 Chili.CHIPS
+//
+// SPDX-License-Identifier: BSD-3-Clause
+
+//==========================================================================
+// Lab 20, part 6: the control registers of part 4 (spr.rdl), the same
+// words, and after them the Copper's and the blitter's. They sit on the
+// lab's bus page at 0x6000_0200, 16 words. bash make-csr.sh turns this
+// file into generated/: spr6_csr.sv, spr6_csr_pkg.sv and the firmware's
+// spr6_csr.h. They run on the pixel clock, with the engine.
+//==========================================================================
+
+addrmap spr6_csr {
+   name = "spr6_csr";
+   desc = "Lab 20, part 6: the sprite engine's, the Copper's and the blitter's control registers";
+
+   littleendian;
+   default accesswidth = 32;
+   default regwidth    = 32;
+   default alignment   = 4;
+   addressing = compact;
+
+   reg {
+      desc = "What happened. Each bit sticky: write 1 to clear";
+      default sw      = rw;
+      default hw      = r;
+      default hwset   = true;
+      default onwrite = woclr;
+      field { desc = "A line had more sprites than the engine draws: one was not drawn"; } overflow[0:0] = 0;
+      field { desc = "A line's sprites needed more clocks than a line has: one was not drawn"; } time_over[1:1] = 0;
+      field { desc = "The screen reached the raster line"; } raster[2:2] = 0;
+   } status;
+
+   reg {
+      desc = "The interrupts on, one bit each, as in status";
+      field { desc = "1: the raster line interrupts"; sw = rw; hw = r; } raster[2:2] = 0;
+   } irq_en;
+
+   reg {
+      desc = "The raster line: status.raster sets when the screen starts it";
+      field { desc = "0 to 749; the picture is lines 0 to 719"; sw = rw; hw = r; } line[11:0] = 0;
+   } raster;
+
+   reg {
+      desc = "The tiles' background colour: a sprite behind the tiles shows only on it";
+      field { desc = "RGB444"; sw = rw; hw = r; } rgb[11:0] = 0;
+   } bgkey;
+
+   reg {
+      desc = "The last frame: the sprites that touched another one";
+      field { desc = "Bit n: sprite n"; sw = r; hw = w; } mask[31:0];
+   } coll_ss;
+
+   reg {
+      desc = "The last frame: the sprites in front that touched a tile's pixel other than bgkey";
+      field { desc = "Bit n: sprite n"; sw = r; hw = w; } mask[31:0];
+   } coll_st;
+
+   reg {
+      desc = "The last frame: the first two sprites to touch, from the top";
+      default sw = r;
+      default hw = w;
+      field { desc = "The one in front"; } a[4:0];
+      field { desc = "The one behind it"; } b[12:8];
+      field { desc = "1: a pair touched"; } valid[31:31];
+   } coll_pair;
+
+   reg {
+      desc = "Where the screen is now";
+      field { desc = "Its line"; sw = r; hw = w; } line[11:0];
+   } beam;
+
+   reg {
+      desc = "The Copper: it runs its list each frame, from entry 0, in the blanking before line 0";
+      field { desc = "1: on, from the next frame"; sw = rw; hw = r; } on[0:0] = 0;
+   } cop_ctrl;
+
+   reg {
+      desc = "The Copper now";
+      field { desc = "The list entry it reads or waits on"; sw = r; hw = w; } pc[7:0];
+   } cop_stat;
+
+   reg {
+      desc = "The blitter's glyphs: four of the 256";
+      default sw = rw;
+      default hw = r;
+      field { desc = "A: the shape, this column"; } a[7:0] = 0;
+      field { desc = "A': the shape, the column to the left"; } ap[15:8] = 0;
+      field { desc = "B: the background"; } b[23:16] = 0;
+      field { desc = "D: where the result goes"; } d[31:24] = 0;
+   } blt_glyphs;
+
+   reg {
+      desc = "The blitter: how, and go. Each row of D: shape = ({A', A} >> shift), D = lf[{shape bit, B bit}]";
+      default sw = rw;
+      default hw = r;
+      field { desc = "Pixels to the right, 0 to 7"; } shift[2:0] = 0;
+      field { desc = "Rows down, -16 to 15: D row r takes shape row r - vofs, none outside 0 to 15"; } vofs[8:4] = 0;
+      field { desc = "1: A is there; 0: A reads as 0"; } a_on[12:12] = 0;
+      field { desc = "1: A' is there; 0: A' reads as 0"; } ap_on[13:13] = 0;
+      field { desc = "The minterm, a truth table: 0xE A or B, 0xC A, 0x6 A xor B, 0x2 B and not A"; } lf[19:16] = 0;
+      field { desc = "Write 1: blit D, 16 rows; ignored while busy"; singlepulse = true; } start[31:31] = 0;
+   } blt_ctrl;
+
+   reg {
+      desc = "The blitter now";
+      field { desc = "1: blitting"; sw = r; hw = w; } busy[0:0];
+   } blt_stat;
+};
+
+// -----------------------------------------------------------------------------
+// Project:     eduBOS5 labs
+// Description: videosprites: hardware sprites on eduSOC
+// -----------------------------------------------------------------------------
