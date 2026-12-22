@@ -224,8 +224,10 @@ mkdir -p "$W/1.labs/03.fake-frame-buffer/1.gowin" &&
   cp -r "$REPO/1.labs/03.fake-frame-buffer/0.ffb-core" "$W/1.labs/03.fake-frame-buffer/" &&
   cp -r "$REPO/1.labs/03.fake-frame-buffer/1.gowin/src" "$W/1.labs/03.fake-frame-buffer/1.gowin/" ||
   { echo "run-lint.sh: cannot copy lab 3 (fake frame buffer)" >&2; exit 2; }
-# lab 20, videosprites: the parts' tops and blocks (they use lab 3's, above)
+# lab 20, videosprites: the parts' tops and blocks (they use lab 3's, above);
+# a part with no RTL of its own (5: a program on part 4's) has no src
 for d in "$REPO"/1.labs/20.videosprites/LAB_[1-9]---*/; do
+  [ -d "$d/1.gowin/src" ] || continue
   mkdir -p "$W/1.labs/20.videosprites/$(basename "$d")/1.gowin" &&
     cp -r "$d/1.gowin/src" "$W/1.labs/20.videosprites/$(basename "$d")/1.gowin/" || exit 2
 done || { echo "run-lint.sh: cannot copy lab 20 (videosprites)" >&2; exit 2; }

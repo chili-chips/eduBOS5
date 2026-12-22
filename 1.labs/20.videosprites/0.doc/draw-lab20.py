@@ -699,6 +699,60 @@ def coll4():
     d.save(OUT)
 
 
+# ---- part 5 ----
+
+
+def mux5():
+    """Part 5: multiplexing, the C64 way; flicker, the NES way."""
+    d = Drawing("lab20-5-mux", 1500, 900)
+    d.banner("More sprites than the hardware has",
+             "multiplexing: a sprite reused lower down; flicker: a full line shown in turns")
+
+    # the screen: 4 bands, a column of balls, the moves
+    d.box(40, 120, 600, 560, "", "rounded=0;fillColor=#111122;strokeColor=#666666;")
+    colours = ["#EE4444", "#44CC44", "#4488FF", "#FFCC22"]
+    for b in range(4):
+        y0 = 120 + b * 140
+        d.box(40, y0, 600, 2, "", "rounded=0;fillColor=#444466;strokeColor=none;")
+        d.text(650, y0 + 40, 140, 40, f"band {b}<br>balls {16 * b}..{16 * b + 15}", 13)
+        for c in range(4):
+            yy = y0 + 15 + ((c * 37 + b * 11) % 70)
+            d.box(70 + c * 140, yy, 50, 50, "", ball_style(colours[b]))
+            n = (16 * b + c) % 32
+            d.text(70 + c * 140, yy + 10, 50, 30, f"<b>{n}</b>", 14, "center", "#FFFFFF")
+    d.line([(125, 228), (190, 228)], wire_style("#FFFFFF", 2))
+    d.text(190, 205, 140, 40, "sprite 0 free", 12, "left", "#FFFFFF")
+    d.line([(56, 200), (56, 410)], wire_style("#FF8800", 3, True))
+    d.text(40, 690, 760, 60, "Numbers on the balls: the sprite each uses. 64 balls, 32 sprites: "
+           "ball i + 32 waits for ball i's sprite. <b>Orange</b>: the raster interrupt moves "
+           "sprite 0 down to ball 32", 14)
+
+    d.box(820, 120, 640, 250, "<b>Each frame, in C</b><br><br>"
+          "1. in the blanking (line 720): move the balls; sort them by y<br>"
+          "2. balls 0..31 (sorted) on sprites 0..31<br>"
+          "3. ball i + 32: on sprite i % 32 at the line after ball i's last;<br>"
+          "&nbsp;&nbsp;&nbsp;&nbsp;RASTER = the first such line<br>"
+          "4. each interrupt: every move due, then RASTER = the next<br><br>"
+          "A move must land between ball i's last line and ball i + 32's first: "
+          "the bench sees a late one as a ball cut short",
+          box_style(YEL, 14, "align=left;spacingLeft=12;verticalAlign=top;"))
+
+    # flicker
+    d.text(820, 440, 640, 30, "<b>Flicker</b>: 24 balls on one line, 16 fit", 16)
+    for t in range(3):
+        y0 = 480 + t * 60
+        d.text(820, y0 + 8, 90, 30, f"frame {t}", 13)
+        for v in range(24):
+            on = (v + 8 * t) % 24 < 16
+            look = ("fillColor=#44CC44;strokeColor=#226622;" if on
+                    else "fillColor=#FFFFFF;strokeColor=#BBBBBB;dashed=1;")
+            d.box(910 + v * 22, y0, 18, 40, "", "rounded=0;" + look)
+    d.text(820, 665, 640, 80, "Ball v on sprite (v + 8 t) % 24: the engine keeps the 16 lowest "
+           "numbers, so a different 8 vanish each frame. Each ball shows 2 frames of 3: "
+           "it flickers, but no ball is gone", 14)
+    d.save(OUT)
+
+
 if __name__ == "__main__":
     blocks()
     pixel()
@@ -711,3 +765,4 @@ if __name__ == "__main__":
     behind3()
     blocks4()
     coll4()
+    mux5()

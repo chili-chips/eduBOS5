@@ -1,4 +1,4 @@
-[< Prev: Videosprites lab 3: stretch, mirror, animation](../LAB_3---StretchMirror/README.md) · [Back to **Videosprites**](../README.md) · [Next: 21. TetriSaraj, the full game >](../../21.TetriSaraj-Full/README.md)<!-- nav -->
+[< Prev: Videosprites lab 3: stretch, mirror, animation](../LAB_3---StretchMirror/README.md) · [Back to **Videosprites**](../README.md) · [Next: Videosprites lab 5: multiplexing and flicker >](../LAB_5---Multiplex/README.md)<!-- nav -->
 
 # Videosprites lab 4: sprites on eduSOC
 
@@ -112,7 +112,7 @@ On the board: an HDMI monitor at 1280 x 720, 60 Hz. The balls bounce; two that m
 - [Raster interrupt](https://www.c64-wiki.com/wiki/Raster_interrupt) (C64-Wiki): split screens and more colours than a palette holds.
 - [SystemRDL and PeakRDL](https://peakrdl-regblock.readthedocs.io/) (PeakRDL docs): registers written once, RTL and C made from them.
 
-[Next: 21. TetriSaraj, the full game >](../../21.TetriSaraj-Full/README.md)<!-- nav -->
+[Next: Videosprites lab 5: multiplexing and flicker >](../LAB_5---Multiplex/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document
