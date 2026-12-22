@@ -1,4 +1,4 @@
-[Back to **Soundsprites**](../README.md)<!-- nav -->
+[< Prev: Soundsprites lab 3: a MOD player](../LAB_3---ModPlayer/README.md) · [Back to **Soundsprites**](../README.md) · [Next: Soundsprites lab 5: table tricks >](../LAB_5---TableTricks/README.md)<!-- nav -->
 
 # Soundsprites lab 4: effects from memory
 
@@ -103,7 +103,7 @@ openFPGALoader -b tangnano20k impl/pnr/lab_18_4.fs
 - [Digital delay line](https://en.wikipedia.org/wiki/Digital_delay_line), [comb filter](https://en.wikipedia.org/wiki/Comb_filter) and [reverb](https://en.wikipedia.org/wiki/Reverb_effect).
 - [Physical Audio Signal Processing](https://ccrma.stanford.edu/~jos/pasp/), J. O. Smith's free book: delay lines, Schroeder's reverb and its successors.
 
-[Back to **Soundsprites**](../README.md)<!-- nav -->
+[Next: Soundsprites lab 5: table tricks >](../LAB_5---TableTricks/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document
