@@ -102,7 +102,7 @@ The tables were right before; this step keeps them right. Every section's count 
 
 **What this rules out:** `tb_opl3_wave` feeds the block every input there is: 8 waveforms × 1024 phases × 2048 envelopes. Each output is checked against Nuked-OPL3's own `envelope_sin[ws](phase, envelope)`, its tables and its math, through DPI-C. All 16 777 216 match. So none of the 54 679 differences above comes from the tables or the waveforms. They are the envelope, the drums and the mix: steps 5 to 7.
 
-**A stray sample after the reset:** the chip bench found one more thing. Upstream's operator sweep (`control_operators.sv`) had no reset. In simulation the flops power up at random. A sweep that started before the reset ran on through it. Its extra sample came 741 clocks before the next, not 704, and the I2S FIFO ran dry once: a click. The sweep now stops in a reset. The bench, too, listens only after the reset: before it, `done` was power-up noise and ended the test at 1 µs.
+**A stray sample after the reset:** the chip bench found one more thing. Upstream's operator sweep (`control_operators.sv`) had no reset. In simulation the flops power up at random. A sweep that started before the reset ran on through it. Its extra sample came 741 clocks before the next, not 704, and the I2S FIFO ran dry once: a click. The sweep now stops in a reset, an asynchronous one: it is known from time 0. A synchronous reset left the sweep X up to the first clock, and the LFOs kept that X for good ([#43](https://github.com/chili-chips/eduBOS5/issues/43)). The bench, too, listens only after the reset: before it, `done` was power-up noise and ended the test at 1 µs.
 
 ## Planted bugs
 

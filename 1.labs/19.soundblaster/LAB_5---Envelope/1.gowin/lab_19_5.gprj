@@ -8,7 +8,6 @@
         <File path="../../0.common/opl3_pll.sv" type="file.verilog" enable="1"/>
         <File path="../../opl3_fpga/top_level/pkg/opl3_pkg.sv" type="file.verilog" enable="1"/>
         <File path="../../0.common/opl3/opl3_regs_pkg.sv" type="file.verilog" enable="1"/>
-        <File path="../../opl3_fpga/clks/src/reset_sync.sv" type="file.verilog" enable="1"/>
         <File path="../../opl3_fpga/misc/src/pipeline_sr.sv" type="file.verilog" enable="1"/>
         <File path="../../opl3_fpga/misc/src/mem_simple_dual_port.sv" type="file.verilog" enable="1"/>
         <File path="../../opl3_fpga/misc/src/mem_simple_dual_port_async_read.sv" type="file.verilog" enable="1"/>

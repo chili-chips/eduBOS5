@@ -43,17 +43,6 @@ module opl3
 );
 
   //--------------------------------------
-  // Upstream's blocks take an active-high reset
-  //--------------------------------------
-  logic reset;
-
-  reset_sync u_reset (
-      .clk    (clk),
-      .arst_n (ic_n),
-      .reset  (reset)
-  );
-
-  //--------------------------------------
   // The time base
   //--------------------------------------
   logic sample_en;
@@ -118,7 +107,7 @@ module opl3
   //--------------------------------------
   channels u_channels (
       .clk           (clk),
-      .reset         (reset),
+      .srst_n        (ic_n),
       .opl3_reg_wr   (reg_wr),
       .glb           (glb),
       .ch_out        (ch_out),

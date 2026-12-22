@@ -21,7 +21,11 @@
 #   2026          eduBOS5 lab 19, part 4 (Chili.CHIPS)
 #       The sweep stops in a reset: a sweep started before it made a stray
 #       sample after it. No initial values: the sweep's counters and
-#       ops_done_pulse start from the reset. The SVA is under OPL3_CHECK.
+#       ops_done_pulse start from an asynchronous reset, known from time 0.
+#       A synchronous one left them X up to the first clock: the LFOs
+#       took the X for good (#43). The reset is srst_n, active low, as in
+#       our blocks; upstream's blocks here get its inverse. The SVA is
+#       under OPL3_CHECK.
 #       The operator registers' RAM is our own, in LUT RAM (was
 #       mem_byte_write). Each unique case on op_num has a default: no
 #       latches, and no case error on a power-up op_num
@@ -61,7 +65,7 @@ module control_operators
     import opl3_regs_pkg::*;
 (
     input wire clk,
-    input wire reset,
+    input wire srst_n, // reset, synchronous to clk
     input wire sample_clk_en,
     input var opl3_reg_wr_t opl3_reg_wr,
     input wire [REG_CONNECTION_SEL_WIDTH-1:0] connection_sel,
@@ -71,6 +75,10 @@ module control_operators
     output operator_out_t operator_out,
     output logic ops_done_pulse
 );
+    // Upstream's blocks below take an active-high reset
+    logic reset;
+    always_comb reset = !srst_n;
+
     localparam PIPELINE_DELAY = 6;
     localparam MODULATION_DELAY = 1; // output of operator 0 must be ready by cycle 2 of operator 3 so it can modulate it
     localparam NUM_OPERATOR_UPDATE_STATES = NUM_BANKS*NUM_OPERATORS_PER_BANK + 1; // 36 operators + idle state
@@ -448,8 +456,8 @@ module control_operators
         default:                  modulation_p1 = 0;  // no operator: no latch
         endcase
 
-    always_ff @(posedge clk)
-        if (reset)
+    always_ff @(negedge srst_n or posedge clk)
+        if (srst_n == 1'b0)
             state <= 0;
         else
             state <= next_state;
@@ -466,8 +474,8 @@ module control_operators
         else
             next_state = state;
 
-    always_ff @(posedge clk)
-        if (reset)
+    always_ff @(negedge srst_n or posedge clk)
+        if (srst_n == 1'b0)
             delay_counter <= 0;
         else if (next_state != state)
             delay_counter <= 0;
@@ -589,8 +597,8 @@ module control_operators
         operator_out.op_out = out_p6;
     end
 
-    always_ff @(posedge clk)
-        if (reset)
+    always_ff @(negedge srst_n or posedge clk)
+        if (srst_n == 1'b0)
             ops_done_pulse <= 0;
         else
             ops_done_pulse <= operator_out.valid && operator_out.bank_num == 1 && operator_out.op_num == 17;

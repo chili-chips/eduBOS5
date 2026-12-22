@@ -19,8 +19,9 @@
 #       OPL2 mode a channel goes to A and B only, as opl3_regs stores it:
 #       the 2x of OPL2 mode is gone. One clock: clk_dac goes
 #   2026          eduBOS5 lab 19, part 4 (Chili.CHIPS)
-#       No initial values: channel_valid starts from the reset; the sums
-#       are cleared at each sample
+#       No initial values: channel_valid starts from an asynchronous
+#       reset, srst_n, known from time 0; the sums are cleared at each
+#       sample
 #
 #   Copyright (C) 2014 Greg Taylor <gtaylor@sonic.net>
 #
@@ -57,7 +58,7 @@ module channels
     import opl3_regs_pkg::*;
 (
     input wire clk,
-    input wire reset,
+    input wire srst_n, // reset, synchronous to clk
     input var opl3_reg_wr_t opl3_reg_wr,
     input var glb_regs_t glb,
     input var ch_out_t [BANKS-1:0][CHANNELS-1:0] ch_out,
@@ -100,7 +101,7 @@ module channels
 
     control_operators control_operators (
         .clk,
-        .reset,
+        .srst_n,
         .sample_clk_en,
         .opl3_reg_wr,
         .connection_sel,
@@ -176,8 +177,8 @@ module channels
             channel_r_acc_pre_clamp <= channel_r_acc_pre_clamp + scale(operator_out.op_out, factor_r);
         end
 
-    always_ff @(posedge clk)
-        if (reset)
+    always_ff @(negedge srst_n or posedge clk)
+        if (srst_n == 1'b0)
             channel_valid <= 0;
         else
             channel_valid <= ops_done_pulse;

@@ -58,7 +58,7 @@ OPL=$COM/opl3
 UP=$L19/opl3_fpga
 I2S=$REPO/1.labs/14.I2S_master
 # opl3_fpga: what part 5 keeps of it, the package first
-UPSTREAM=("$UP/top_level/pkg/opl3_pkg.sv" "$UP/clks/src/reset_sync.sv"
+UPSTREAM=("$UP/top_level/pkg/opl3_pkg.sv"
   "$UP/misc/src/pipeline_sr.sv" "$UP/misc/src/mem_simple_dual_port.sv"
   "$UP/misc/src/mem_simple_dual_port_async_read.sv" "$UP/misc/src/mem_multi_bank.sv"
   "$UP/misc/src/mem_multi_bank_reset.sv" "$UP/misc/src/mem_byte_write.sv"
