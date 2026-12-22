@@ -301,6 +301,10 @@ checkrtl ^1\.labs/19\.soundblaster/0\.common/opl3/opl3_env\.sv:[0-9]+: '[^']*u_e
 # S_DECODE, a clock after S_READ reads pc; the reset leaves it in S_SAMPLE
 reset ^1\.labs/19\.soundblaster/0\.common/vgm_player\.sv:[0-9]+: 'u_player\.word' has no reset
 checkrtl ^1\.labs/19\.soundblaster/0\.common/vgm_player\.sv:[0-9]+: 'u_player\.word \[[0-9:]+\]' xctrl/unreset_control:
+# verilator: parts 2 to 6, srst_n. Our flops take it as an asynchronous
+# reset, upstream's blocks as a synchronous one. It leaves the reset in step
+# with clk (opl3_pll), so both are safe
+verilator ^%Warning-SYNCASYNCNET: (2\.rtl/\.\./)?1\.labs/19\.soundblaster/0\.common/opl3_pll\.sv:[0-9:]+ .*'lab_19_[2-6]\.u_pll\.srst_n'$
 
 # -----------------------------------------------------------------------------
 # Project:     eduBOS5
