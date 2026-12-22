@@ -34,29 +34,30 @@ module lab_2 #(
 );
 
   //--------------------------------------
-  // Reset: S1 sets it at once; it ends 2 clocks after S1 is let go
+  // Reset: S1 sets it at once, without a clock; it ends 2 clocks after S1
+  // is let go, on the clock. Every flop below takes it asynchronously
   //--------------------------------------
-  logic [1:0] rst_q;
-  logic       srst;
+  logic srst_n_pipe;  // the first of the 2 flops
+  logic srst_n;  // 0: reset
 
-  always_ff @(posedge clk_27 or posedge rst_btn) begin : _rst_sync
+  always_ff @(posedge rst_btn or posedge clk_27) begin : _rst_sync
     if (rst_btn == 1'b1) begin
-      rst_q <= '1;
+      srst_n_pipe <= 1'b0;
+      srst_n      <= 1'b0;
     end
     else begin
-      rst_q <= {rst_q[0], 1'b0};
+      srst_n_pipe <= 1'b1;
+      srst_n      <= srst_n_pipe;
     end
   end : _rst_sync
-
-  assign srst = rst_q[1];
 
   //--------------------------------------
   // S2 through two flops: it changes whenever it likes, not on our clock
   //--------------------------------------
   logic [1:0] mode_sync;
 
-  always_ff @(posedge clk_27) begin : _mode_sync
-    if (srst == 1'b1) begin
+  always_ff @(negedge srst_n or posedge clk_27) begin : _mode_sync
+    if (srst_n == 1'b0) begin
       mode_sync <= '0;
     end
     else begin
@@ -70,8 +71,8 @@ module lab_2 #(
   typedef logic [CNT_WIDTH-1:0] cnt_t;
   cnt_t cnt;
 
-  always_ff @(posedge clk_27) begin : _cnt
-    if (srst == 1'b1) begin
+  always_ff @(negedge srst_n or posedge clk_27) begin : _cnt
+    if (srst_n == 1'b0) begin
       cnt <= '0;
     end
     else begin
@@ -90,8 +91,8 @@ module lab_2 #(
 
     assign step = cnt[CNT_WIDTH-1] & ~top_q;
 
-    always_ff @(posedge clk_27) begin : _leds
-      if (srst == 1'b1) begin
+    always_ff @(negedge srst_n or posedge clk_27) begin : _leds
+      if (srst_n == 1'b0) begin
         top_q <= 1'b0;
         leds  <= '0;
       end
@@ -110,8 +111,8 @@ module lab_2 #(
   end : g_enable
 
   else begin : g_clk_from_cnt
-    always_ff @(posedge cnt[CNT_WIDTH-1] or posedge srst) begin : _leds
-      if (srst == 1'b1) begin
+    always_ff @(negedge srst_n or posedge cnt[CNT_WIDTH-1]) begin : _leds
+      if (srst_n == 1'b0) begin
         leds <= '0;
       end
       else if (mode_sync[1] == 1'b0) begin
@@ -126,8 +127,8 @@ module lab_2 #(
   //--------------------------------------
   // LEDs: a flop at each pin, 0 lights
   //--------------------------------------
-  always_ff @(posedge clk_27) begin : _led_n
-    if (srst == 1'b1) begin
+  always_ff @(negedge srst_n or posedge clk_27) begin : _led_n
+    if (srst_n == 1'b0) begin
       led_n <= '1;
     end
     else begin
@@ -146,4 +147,6 @@ Version History:
                 CNT_WIDTH parameter (the bench: 4); the top bit as a
                 clock enable (CLK_FROM_CNT = 0), the clock of old as an
                 option; LEDs at the pins
+ 2026/12/21   : one reset style: srst_n, active low, asynchronous in every
+                flop; released on the clock by the synchronizer
 */

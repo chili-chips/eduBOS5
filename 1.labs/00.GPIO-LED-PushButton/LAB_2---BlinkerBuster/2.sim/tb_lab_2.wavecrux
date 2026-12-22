@@ -36,7 +36,7 @@
       "kind": "signal",
       "id": "lab-3",
       "ref": "17",
-      "path": "tb_lab_2.dut.srst",
+      "path": "tb_lab_2.dut.srst_n",
       "name": "srst",
       "color": 4293673082,
       "format": "binary",

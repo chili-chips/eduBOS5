@@ -34,7 +34,7 @@ always_ff @(posedge clk_27) top_q <= cnt[CNT_WIDTH-1];
 ### The top bit, the crude way: a clock from logic
 
 ```systemverilog
-always_ff @(posedge cnt[CNT_WIDTH-1] or posedge srst) ...
+always_ff @(negedge srst_n or posedge cnt[CNT_WIDTH-1]) ...
 ```
 
 Shorter, and the bench passes. On the chip, it costs:

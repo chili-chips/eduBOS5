@@ -34,8 +34,8 @@ A module is a box of hardware: inputs on the left, outputs on the right. This on
 ### Flip-flops: `always_ff` and `<=`
 
 ```systemverilog
-always_ff @(posedge clk_27) begin : _blink
-  if (srst == 1'b1) begin
+always_ff @(negedge srst_n or posedge clk_27) begin : _blink
+  if (srst_n == 1'b0) begin
     cnt    <= '0;
     strobe <= 1'b0;
     leds   <= '0;
@@ -51,7 +51,7 @@ always_ff @(posedge clk_27) begin : _blink
 end : _blink
 ```
 
-- `always_ff @(posedge clk_27)`: flip-flops that take a new value at each rising clock edge.
+- `always_ff @(negedge srst_n or posedge clk_27)`: flip-flops that take a new value at each rising clock edge, and their reset value at once when `srst_n` falls.
 - `<=` is the **non-blocking** assignment: every flop takes its new value at the same instant, from the old values. That is what flops do. (`=`, blocking, is for `always_comb`, plain logic.)
 - `'0` is all zeros, at whatever width the signal has.
 - `cnt + 1'b1`: SystemVerilog sizes a sum to its widest operand and the signal it goes to: 23 bits here. The carry out of the top bit is lost, so the counter wraps from all ones to 0. No cast needed.
@@ -71,6 +71,8 @@ strobe <= &cnt[CNT_BITS-1:1] & ~cnt[0];  // cnt is 1...10: all 1s next clock
 ### Reset and the buttons
 
 The buttons change whenever they like, not on our clock. A flop that samples a changing input can go **metastable**: neither 0 nor 1 for a while. So S2 passes two flops (`mode_sync`) before the logic sees it. S1 sets the reset at once (`posedge rst_btn`), and the reset ends two clocks after S1 is let go, on the clock.
+
+Every lab uses one reset style: `srst_n`, active low, taken asynchronously by every flop (`negedge srst_n`). Why: the reset works with no clock running, as at power-up or with the PLL not locked yet. Its release comes from a synchronizer, two flops on the clock, so every flop leaves the reset on the same edge.
 
 Without a reset, a flop starts at whatever value: Verilator starts it at random, JanusHDL at X. Gowin loads every flop with its reset value when the FPGA is configured, so the reset also runs at power-up.
 
