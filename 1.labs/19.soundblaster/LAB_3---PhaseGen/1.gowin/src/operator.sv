@@ -6,7 +6,7 @@
 /*******************************************************************************
 #   +html+<pre>
 #
-#   FILENAME: operator.ORIG.sv
+#   FILENAME: operator.sv
 #   AUTHOR: Greg Taylor     CREATION DATE: 13 Oct 2014
 #
 #   DESCRIPTION:
@@ -16,10 +16,13 @@
 #       Initial version
 #   2026          eduBOS5 lab 19, part 3 (Chili.CHIPS)
 #       opl3_phase takes the place of calc_phase_inc and of the phase
-#       accumulators in phase_generator
-#   2026          eduBOS5 lab 19, part 4 (Chili.CHIPS)
-#       reset into phase_generator, for opl3_wave. The feedback RAM is our
-#       own, in LUT RAM (was mem_multi_bank)
+#       accumulators in phase_generator. The feedback RAM is our own, in
+#       LUT RAM (was mem_multi_bank)
+#   21 Dec 2026   Chili.CHIPS
+#       Renamed from operator.ORIG.sv. srst_n in, not reset: our blocks
+#       take it as it is. Upstream's envelope_generator gets a
+#       synchronous reset from a flop. The feedback sum is sized: the
+#       same value
 #
 #   Copyright (C) 2014 Greg Taylor <gtaylor@sonic.net>
 #
@@ -56,7 +59,7 @@ module operator
     import opl3_regs_pkg::*;
 (
     input wire clk,
-    input wire reset,
+    input wire srst_n, // reset: on at once, off on clk
     input wire sample_clk_en,
     input wire is_new,
     input wire [BANK_NUM_WIDTH-1:0] bank_num,
@@ -98,13 +101,23 @@ module operator
     logic [PHASE_FINAL_WIDTH-1:0] phase_p2;
     logic [FINAL_ENV_WIDTH-1:0] env_p3;
     logic signed [OP_OUT_WIDTH-1:0] feedback_result_p1;
-    logic signed [OP_OUT_WIDTH+1+2**REG_FB_WIDTH-1:0] feedback_result_tmp_p1;
+    localparam FB_W = OP_OUT_WIDTH+1+2**REG_FB_WIDTH;
+    logic signed [FB_W-1:0] feedback_result_tmp_p1;
     logic [1:0] [OP_OUT_WIDTH-1:0] feedback_p1;
     logic [1:0] [OP_OUT_WIDTH-1:0] feedback_p6;
     logic [PIPELINE_DELAY:2] [1:0] [OP_OUT_WIDTH-1:0] feedback_p;
     operator_t op_type_p0;
     logic key_on_p0;
     logic pg_reset_p2;
+
+    // Upstream's envelope_generator takes a synchronous, active-high
+    // reset. A flop makes it, so srst_n stays an asynchronous reset only
+    logic reset;
+    always_ff @(negedge srst_n or posedge clk)
+        if (srst_n == 1'b0)
+            reset <= 1;
+        else
+            reset <= 0;
 
     pipeline_sr #(
         .ENDING_CYCLE(PIPELINE_DELAY)
@@ -164,7 +177,7 @@ module operator
 
     opl3_phase u_phase (
         .clk,
-        .srst_n(~reset),
+        .srst_n,
         .ce(1'b1),
         .op_en(sample_clk_en),
         .op(op_id_t'({bank_num, op_num})),
@@ -202,7 +215,7 @@ module operator
     // input (it is always operator 1 in any channel scheme)
     phase_generator phase_generator (
         .clk,
-        .reset,
+        .srst_n,
         .sample_clk_en,
         .is_new,
         .bank_num,
@@ -250,7 +263,7 @@ module operator
 
     always_comb begin
         // used signed casts because signed on packed 2D array in Verilog doesn't apply individually to inner array, only the outer array
-        feedback_result_tmp_p1 = fb_p1 == 0 ? 0 : (signed'(feedback_p1[0]) + signed'(feedback_p1[1])) <<< fb_p1;
+        feedback_result_tmp_p1 = fb_p1 == 0 ? FB_W'(0) : (FB_W'(signed'(feedback_p1[0])) + FB_W'(signed'(feedback_p1[1]))) <<< fb_p1;
         feedback_result_p1 = OP_OUT_WIDTH'(feedback_result_tmp_p1 >>> 9);
     end
 endmodule

@@ -108,7 +108,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04, OSS CA
 <table>
 <tr><th><sub>Check</sub></th><th><sub>Result</sub></th></tr>
 <tr><td><sub>Verilator lint (<code>-Wall</code>): our blocks and the chip's top</sub></td><td><sub>clean</sub></td></tr>
-<tr><td><sub>eduBOS5 lint (<code>run-lint.sh</code>), parts 2 to 5: upstream and its <code>.ORIG.</code> copies waived by name</sub></td><td><sub>✅ 0 findings</sub></td></tr>
+<tr><td><sub>eduBOS5 lint (<code>run-lint.sh</code>), parts 2 to 5: upstream as is waived by path, its changed copies checked in full</sub></td><td><sub>✅ 0 findings</sub></td></tr>
 <tr><td><sub><code>tb_opl3_env</code>, Verilator</sub></td><td><sub>✅ 40 000 samples, 1 440 000 checks, 0 errors</sub></td></tr>
 <tr><td><sub><code>tb_lab_19_5</code>, Verilator, all 9.5 s</sub></td><td><sub>✅ 472 530 samples, 603 register writes; every section as <code>baseline.txt</code>; 472 528 frames at the pins, 0 errors; <code>lab19_5.wav</code></sub></td></tr>
 <tr><td><sub><code>tb_opl3_env</code> and <code>tb_lab_19_5</code>, JanusHDL <code>--strict --xprop merge</code>: 1000 samples; the first 1100 samples</sub></td><td><sub>✅ 36 000 checks, 0 errors; 1098 frames at the pins, 0 errors. No JanusHDL failure</sub></td></tr>
@@ -119,7 +119,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04, OSS CA
 
 **Status:** simulated; board test pending.
 
-**`.ORIG.` files still in use** ([what they are](../README.md#the-steps)): `phase_generator.ORIG.sv`, `operator.ORIG.sv`, `control_operators.ORIG.sv`, `channels.ORIG.sv`.
+**Upstream's changed files in use** ([what they are](../README.md#the-steps)): `phase_generator.sv`, `operator.sv`, `control_operators.sv`, `channels.sv`.
 
 ## Listen
 
@@ -164,7 +164,7 @@ openFPGALoader -b tangnano20k impl/pnr/lab_19_5.fs
 bash 3.apicula/run-apicula.sh                         # -> 3.apicula/build/lab_19_5.fs
 ```
 
-**Licenses:** [`opl3_env.sv`](../0.common/opl3/opl3_env.sv) and the `.ORIG.` copies derive from opl3_fpga: LGPL-3.0-or-later. The board's top, benches and scripts: BSD-3-Clause.
+**Licenses:** [`opl3_env.sv`](../0.common/opl3/opl3_env.sv) and the changed copies derive from opl3_fpga: LGPL-3.0-or-later. The board's top, benches and scripts: BSD-3-Clause.
 
 [Next: Soundblaster lab 6: the operator, FM, feedback, 4-op, rhythm >](../LAB_6---Operator/README.md)<!-- nav -->
 

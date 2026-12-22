@@ -6,7 +6,7 @@
 /*******************************************************************************
 #   +html+<pre>
 #
-#   FILENAME: phase_generator.ORIG.sv
+#   FILENAME: phase_generator.sv
 #   AUTHOR: Greg Taylor     CREATION DATE: 13 Oct 2014
 #
 #   DESCRIPTION:
@@ -23,6 +23,9 @@
 #   2026          eduBOS5 lab 19, part 4 (Chili.CHIPS)
 #       opl3_wave takes the place of the waveforms, both tables and the
 #       gain, p3 to p6; reset in, for it
+#   21 Dec 2026   Chili.CHIPS
+#       Renamed from phase_generator.ORIG.sv. srst_n in, not reset:
+#       opl3_wave takes it as it is
 #
 #   Copyright (C) 2014 Greg Taylor <gtaylor@sonic.net>
 #
@@ -59,7 +62,7 @@ module phase_generator
     import opl3_regs_pkg::*;
 (
     input wire clk,
-    input wire reset,
+    input wire srst_n, // reset: on at once, off on clk
     input wire sample_clk_en,
     input wire is_new,
     input wire [BANK_NUM_WIDTH-1:0] bank_num,
@@ -130,7 +133,7 @@ module phase_generator
     // the waveform, the tables, the gain: part 4
     opl3_wave u_wave (
         .clk,
-        .srst_n(~reset),
+        .srst_n,
         .ce(1'b1),
         .op_en_p3(sample_clk_en_p[3]),
         .phase_p3(final_phase_p3),

@@ -74,7 +74,7 @@ BD bit 5 turns channels 6, 7 and 8 of bank 0 into five drums, keyed by BD bits 4
 <tr><td><sub><b>all</b></sub></td><td><sub><b>53 470</b></sub></td><td><sub><b>48 513</b></sub></td><td><sub></sub></td></tr>
 </table>
 
-**What is left is the mix's, not the operators'.** Nuked mixes the right side (B, D) after slots 0 to 14 (`OPL_QUIRK_CHANNELSAMPLEDELAY`, [`opl3.c:1111`](../0.common/nuked-opl3/opl3.c)), as the real chip does. Slots 15 to 17 are the carriers of channels 6, 7 and 8: the bass drum, snare and cymbal in rhythm mode. They reach the right side a sample late, and so does all of bank 1. Our mix, still upstream's `channels.ORIG.sv`, takes every operator from the same sample. A run with the quirk off in Nuked (`-DOPL_QUIRK_CHANNELSAMPLEDELAY=0`) shows it: rhythm, opl2 and sevdalinka all go to 0. Only outputs is left, and it is the mix's too.
+**What is left is the mix's, not the operators'.** Nuked mixes the right side (B, D) after slots 0 to 14 (`OPL_QUIRK_CHANNELSAMPLEDELAY`, [`opl3.c:1111`](../0.common/nuked-opl3/opl3.c)), as the real chip does. Slots 15 to 17 are the carriers of channels 6, 7 and 8: the bass drum, snare and cymbal in rhythm mode. They reach the right side a sample late, and so does all of bank 1. Our mix, still upstream's `channels.sv`, takes every operator from the same sample. A run with the quirk off in Nuked (`-DOPL_QUIRK_CHANNELSAMPLEDELAY=0`) shows it: rhythm, opl2 and sevdalinka all go to 0. Only outputs is left, and it is the mix's too.
 
 ## Fixed here
 
@@ -112,7 +112,7 @@ Gowin EDA and Apicula, the whole chip on the Tang Nano 20K:
 <tr><td><sub>Apicula: block RAMs; Fmax at 35 MHz</sub></td><td><sub>5; 38.3 MHz</sub></td><td><sub>2; 41.2 MHz</sub></td><td><sub>2; 42.2 MHz ✅</sub></td></tr>
 </table>
 
-Against part 5: Gowin 129 logic, 17 RAM16 and 44 registers fewer; Apicula 209 LUT4 and 177 flops fewer. Four upstream files go (`operator`, `phase_generator`, `calc_rhythm_phase`, `mem_byte_write`), with their delay lines, and the feedback RAM, 26 bits for each of 36 operators, becomes two 32 × 13 for the 18 that feed back. Against upstream: 196 Gowin registers fewer and 4 block RAMs fewer; more LUTs, because every memory up to 64 words is LUT RAM now (step 2's rule). The critical paths are upstream's still: the sweep in Gowin (`control_operators.ORIG.sv`), the mix in Apicula (`channels.ORIG.sv`). Part 7 replaces both.
+Against part 5: Gowin 129 logic, 17 RAM16 and 44 registers fewer; Apicula 209 LUT4 and 177 flops fewer. Four upstream files go (`operator`, `phase_generator`, `calc_rhythm_phase`, `mem_byte_write`), with their delay lines, and the feedback RAM, 26 bits for each of 36 operators, becomes two 32 × 13 for the 18 that feed back. Against upstream: 196 Gowin registers fewer and 4 block RAMs fewer; more LUTs, because every memory up to 64 words is LUT RAM now (step 2's rule). The critical paths are upstream's still: the sweep in Gowin (`control_operators.sv`), the mix in Apicula (`channels.sv`). Part 7 replaces both.
 
 ## Results
 
@@ -121,7 +121,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04, OSS CA
 <table>
 <tr><th><sub>Check</sub></th><th><sub>Result</sub></th></tr>
 <tr><td><sub>Verilator lint (<code>-Wall</code>): our blocks and the chip's top</sub></td><td><sub>clean</sub></td></tr>
-<tr><td><sub>eduBOS5 lint (<code>run-lint.sh</code>), parts 2 to 6 and lab 16's bonus: upstream and its <code>.ORIG.</code> copies waived by name</sub></td><td><sub>✅ 0 findings</sub></td></tr>
+<tr><td><sub>eduBOS5 lint (<code>run-lint.sh</code>), parts 2 to 6 and lab 16's bonus: upstream as is waived by path, its changed copies checked in full</sub></td><td><sub>✅ 0 findings</sub></td></tr>
 <tr><td><sub>LintCrux, lab 16's bonus (the OPL3 labs hold upstream's files: not in LintCrux)</sub></td><td><sub>✅ 0 findings</sub></td></tr>
 <tr><td><sub><code>tb_opl3_op</code>, Verilator</sub></td><td><sub>✅ 20 000 samples, 720 000 checks, 0 errors</sub></td></tr>
 <tr><td><sub><code>tb_lab_19_6</code>, Verilator, all 9.5 s</sub></td><td><sub>✅ 472 530 samples, 603 register writes; every section as <code>baseline.txt</code>; 472 528 frames at the pins, 0 errors; <code>lab19_6.wav</code></sub></td></tr>
@@ -133,7 +133,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04, OSS CA
 
 **Status:** simulated; board test pending.
 
-**`.ORIG.` files still in use** ([what they are](../README.md#the-steps)): `control_operators.ORIG.sv` (the sweep and the channel and operator register memories; this part's copy) and `channels.ORIG.sv` (the mix). 8 more upstream files as is.
+**Upstream's changed files in use** ([what they are](../README.md#the-steps)): `control_operators.sv` (the sweep and the channel and operator register memories; this part's copy) and `channels.sv` (the mix). 8 more upstream files as is.
 
 ## Listen
 
@@ -177,7 +177,7 @@ openFPGALoader -b tangnano20k impl/pnr/lab_19_6.fs
 bash 3.apicula/run-apicula.sh                         # -> 3.apicula/build/lab_19_6.fs
 ```
 
-**Licenses:** [`opl3_operator.sv`](../0.common/opl3/opl3_operator.sv), [`opl3_rhythm.sv`](../0.common/opl3/opl3_rhythm.sv) and the `.ORIG.` copies derive from opl3_fpga: LGPL-3.0-or-later. The board's top, benches and scripts: BSD-3-Clause.
+**Licenses:** [`opl3_operator.sv`](../0.common/opl3/opl3_operator.sv), [`opl3_rhythm.sv`](../0.common/opl3/opl3_rhythm.sv) and the changed copies derive from opl3_fpga: LGPL-3.0-or-later. The board's top, benches and scripts: BSD-3-Clause.
 
 [Next: Soundblaster lab 7: the channels, the mix, 49.716 kHz >](../LAB_7---Mix/README.md)<!-- nav -->
 

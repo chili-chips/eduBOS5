@@ -119,7 +119,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04, OSS CA
 <table>
 <tr><th><sub>Check</sub></th><th><sub>Result</sub></th></tr>
 <tr><td><sub>Verilator lint (<code>-Wall</code>): the chip and the board, all ours</sub></td><td><sub>clean</sub></td></tr>
-<tr><td><sub>eduBOS5 lint (<code>run-lint.sh</code>), parts 2 to 7: upstream and its <code>.ORIG.</code> copies waived by name</sub></td><td><sub>✅ 0 findings</sub></td></tr>
+<tr><td><sub>eduBOS5 lint (<code>run-lint.sh</code>), parts 2 to 7: upstream as is waived by path, its changed copies checked in full</sub></td><td><sub>✅ 0 findings</sub></td></tr>
 <tr><td><sub>LintCrux, lab 19 part 7, as a trial (not in CI: the OPL3 labs hold upstream files)</sub></td><td><sub>0 findings in our files; 87 in upstream <code>opl3_pkg.sv</code>, its <code>`timescale</code> and untyped parameters</sub></td></tr>
 <tr><td><sub><code>tb_opl3_chip</code>, Verilator</sub></td><td><sub>✅ 100 000 samples, 399 998 output checks and 3 600 000 operator checks, 0 errors; rhythm mode in half, a 4-op pair in nearly all, OPL2 mode in half</sub></td></tr>
 <tr><td><sub><code>tb_lab_19_7</code>, Verilator, all 9.5 s</sub></td><td><sub>✅ 472 530 samples, 603 register writes; every section 0 differ, as <code>baseline.txt</code>; 472 528 frames at the pins, 0 errors; <code>lab19_7.wav</code></sub></td></tr>
@@ -130,7 +130,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04, OSS CA
 
 **Status:** simulated; board test pending.
 
-**`.ORIG.` files left:** none. One upstream file stays as it is: `opl3_pkg.sv`, the package. Our host bus takes its write type, and parts 2 to 6 share that bus.
+**Upstream's changed files left:** none. One upstream file stays as it is: `opl3_pkg.sv`, the package. Our host bus takes its write type, and parts 2 to 6 share that bus.
 
 ## Listen
 

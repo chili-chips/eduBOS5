@@ -25,14 +25,14 @@ It brings the sound labs before it together:
 
 Ten steps, each a page. Step 1 ports opl3_fpga as it is and measures it against the real chip. Steps 2 to 7 rebuild it block by block, in the house style, each checked against the same model. Step 8 puts it on eduSOC. Step 9 plays TetriSaraj on it. Step 10 gives it its own clock.
 
-**Two rules for our RTL, from step 2 on.** A flop gets its start value from its reset, never from an initial value. A memory up to 64 words deep goes to LUT RAM, however wide; a deeper one to block RAM, in both Gowin and Yosys. Part 4 shows [the memories](LAB_4---LogSineExp/README.md).
+**Two rules for our RTL, from step 2 on.** A flop gets its start value from its reset, never from an initial value. One reset everywhere: `srst_n`, active low, asynchronous in every flop. It works with no clock, and `opl3_pll` releases it in step with the clock. A memory up to 64 words deep goes to LUT RAM, however wide; a deeper one to block RAM, in both Gowin and Yosys. Part 4 shows [the memories](LAB_4---LogSineExp/README.md).
 
-**`.ORIG.` in a file name** marks upstream's file, lightly changed (`channels.ORIG.sv`); "as is" counts upstream's files used unchanged. The lint waives `.ORIG.` files by name. Each part replaces some with blocks of ours; the goal is no `.ORIG.` left by the last part.
+**Upstream's changed files** keep upstream's name (`channels.sv`) and list each change, dated, in their header; "as is" counts upstream's files used unchanged, in [`opl3_fpga/`](opl3_fpga). A changed file follows our rules: the lint checks it in full, and it takes `srst_n`. Upstream's blocks used as is keep their synchronous reset; a flop makes it from `srst_n`. Each part replaces some with blocks of ours; none is left by part 7.
 
 <table>
-<tr><th><sub>Lab</sub></th><th><sub>Topic</sub></th><th><sub>What you learn</sub></th><th><sub>.ORIG. left</sub></th></tr>
+<tr><th><sub>Lab</sub></th><th><sub>Topic</sub></th><th><sub>What you learn</sub></th><th><sub>upstream, changed</sub></th></tr>
 <tr><td><sub><a href="LAB_1---PortAsIs/README.md">1</a></sub></td><td><sub>the port, as it is</sub></td><td><sub>someone else's core on our board; one clock for the chip's own rate; a golden model; the baseline: every difference, with a first explanation</sub></td><td><sub>none: all 31 files upstream, as is</sub></td></tr>
-<tr><td><sub><a href="LAB_2---HostRegsTimers/README.md">2</a></sub></td><td><sub>the host bus, registers, timers</sub></td><td><sub>the YMF262's two-step writes; two register banks; the timers and their IRQ</sub></td><td><sub>2 (+ 20 as is)</sub></td></tr>
+<tr><td><sub><a href="LAB_2---HostRegsTimers/README.md">2</a></sub></td><td><sub>the host bus, registers, timers</sub></td><td><sub>the YMF262's two-step writes; two register banks; the timers and their IRQ</sub></td><td><sub>3 (+ 19 as is)</sub></td></tr>
 <tr><td><sub><a href="LAB_3---PhaseGen/README.md">3</a></sub></td><td><sub>the phase generator, vibrato</sub></td><td><sub>F-number, block and multiplier; a phase that adds a step, 36 times a sample</sub></td><td><sub>4 (+ 16 as is)</sub></td></tr>
 <tr><td><sub><a href="LAB_4---LogSineExp/README.md">4</a></sub></td><td><sub>the log-sine and exponent tables</sub></td><td><sub>gain without a multiplier: add in the log domain, then one table; one ROM, shared in time</sub></td><td><sub>4 (+ 14 as is)</sub></td></tr>
 <tr><td><sub><a href="LAB_5---Envelope/README.md">5</a></sub></td><td><sub>the envelope, KSL, KSR, tremolo</sub></td><td><sub>ADSR in decibels; rates that grow with the note</sub></td><td><sub>4 (+ 10 as is)</sub></td></tr>

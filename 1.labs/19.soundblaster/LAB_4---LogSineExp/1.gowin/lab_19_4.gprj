@@ -22,10 +22,10 @@
         <File path="../../opl3_fpga/channels/src/dac_prep.sv" type="file.verilog" enable="1"/>
         <File path="../../0.common/opl3/opl3_phase.sv" type="file.verilog" enable="1"/>
         <File path="../../0.common/opl3/opl3_wave.sv" type="file.verilog" enable="1"/>
-        <File path="../../0.common/opl3/phase_generator.ORIG.sv" type="file.verilog" enable="1"/>
-        <File path="src/operator.ORIG.sv" type="file.verilog" enable="1"/>
-        <File path="../../0.common/opl3/control_operators.ORIG.sv" type="file.verilog" enable="1"/>
-        <File path="../../0.common/opl3/channels.ORIG.sv" type="file.verilog" enable="1"/>
+        <File path="../../0.common/opl3/phase_generator.sv" type="file.verilog" enable="1"/>
+        <File path="src/operator.sv" type="file.verilog" enable="1"/>
+        <File path="../../0.common/opl3/control_operators.sv" type="file.verilog" enable="1"/>
+        <File path="../../0.common/opl3/channels.sv" type="file.verilog" enable="1"/>
         <File path="../../0.common/opl3/opl3_strobes.sv" type="file.verilog" enable="1"/>
         <File path="../../0.common/opl3/opl3_host_if.sv" type="file.verilog" enable="1"/>
         <File path="../../0.common/opl3/opl3_regs.sv" type="file.verilog" enable="1"/>

@@ -74,8 +74,8 @@ Ours has 13 % fewer Gowin LUTs, a quarter fewer flops and half the block RAMs. I
 <tr><th><sub>Memory</sub></th><th><sub>Words × bits</sub></th><th><sub>Before: Gowin, Yosys</sub></th><th><sub>Now, both</sub></th></tr>
 <tr><td><sub>the music ROM (<code>vgm_player.sv</code>)</sub></td><td><sub>1024 × 18</sub></td><td><sub>block RAM, block RAM</sub></td><td><sub>block RAM</sub></td></tr>
 <tr><td><sub>the tables (<code>opl3_wave.sv</code>)</sub></td><td><sub>1024 × 12</sub></td><td><sub>block RAM, block RAM</sub></td><td><sub>block RAM</sub></td></tr>
-<tr><td><sub>the operator registers (<code>control_operators.ORIG.sv</code>)</sub></td><td><sub>64 × 32</sub></td><td><sub>block RAM, block RAM</sub></td><td><sub>LUT RAM</sub></td></tr>
-<tr><td><sub>the feedback (<code>operator.ORIG.sv</code>)</sub></td><td><sub>64 × 26</sub></td><td><sub>block RAM, block RAM</sub></td><td><sub>LUT RAM</sub></td></tr>
+<tr><td><sub>the operator registers (<code>control_operators.sv</code>)</sub></td><td><sub>64 × 32</sub></td><td><sub>block RAM, block RAM</sub></td><td><sub>LUT RAM</sub></td></tr>
+<tr><td><sub>the feedback (<code>operator.sv</code>)</sub></td><td><sub>64 × 26</sub></td><td><sub>block RAM, block RAM</sub></td><td><sub>LUT RAM</sub></td></tr>
 <tr><td><sub>the phase accumulators (<code>opl3_phase.sv</code>)</sub></td><td><sub>64 × 19</sub></td><td><sub>block RAM, LUT RAM</sub></td><td><sub>LUT RAM</sub></td></tr>
 <tr><td><sub>nine more: channel registers, envelopes, the I2S FIFO</sub></td><td><sub>8 to 64 words</sub></td><td><sub>LUT RAM, LUT RAM</sub></td><td><sub>LUT RAM</sub></td></tr>
 </table>
@@ -130,7 +130,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-0
 
 **Status:** simulated; board test pending.
 
-**`.ORIG.` files still in use** ([what they are](../README.md#the-steps)): `phase_generator.ORIG.sv`, `operator.ORIG.sv` (in `1.gowin/src/`), `control_operators.ORIG.sv`, `channels.ORIG.sv`.
+**Upstream's changed files in use** ([what they are](../README.md#the-steps)): `phase_generator.sv`, `operator.sv` (in `1.gowin/src/`), `control_operators.sv`, `channels.sv`.
 
 ## Listen
 
@@ -176,7 +176,7 @@ openFPGALoader -b tangnano20k impl/pnr/lab_19_4.fs
 bash 3.apicula/run-apicula.sh                         # -> 3.apicula/build/lab_19_4.fs
 ```
 
-**Licenses:** [`opl3_wave.sv`](../0.common/opl3/opl3_wave.sv) and the `.ORIG.` copies derive from opl3_fpga: LGPL-3.0-or-later. The tables' generator, the board's top, benches and scripts: BSD-3-Clause.
+**Licenses:** [`opl3_wave.sv`](../0.common/opl3/opl3_wave.sv) and the changed copies derive from opl3_fpga: LGPL-3.0-or-later. The tables' generator, the board's top, benches and scripts: BSD-3-Clause.
 
 [Next: Soundblaster lab 5: the envelope >](../LAB_5---Envelope/README.md)<!-- nav -->
 

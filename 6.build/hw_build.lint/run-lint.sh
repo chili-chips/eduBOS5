@@ -933,8 +933,6 @@ for ph in $PHASES; do
     *) FAIL=1 ;;
   esac
 done
-# info, not a finding: the lightly changed third-party copies still in scope
-printf '  %-14s %s\n' ".ORIG. files" "$(tr ' ' '\n' <<< "$ALL" | grep -c '\.ORIG\.') in scope, waived by name until replaced"
 [ $SKIPPED = 1 ] && [ $ALLOW_SKIP = 0 ] && echo "  (a skipped phase fails the run; LINT_ALLOW_SKIP=1 accepts it for a partial local check, never under CI)"
 [ $SKIPPED = 1 ] && [ $ALLOW_SKIP = 1 ] && echo "  PARTIAL: skipped phase(s) accepted by LINT_ALLOW_SKIP=1; this is not a full lint"
 [ $FAIL = 1 ] || LINT_PASSED=1

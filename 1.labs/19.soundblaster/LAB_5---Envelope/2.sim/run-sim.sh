@@ -9,8 +9,8 @@
 #   1. the test music and the tables are up to date (make_vgm.py --check,
 #      make_tables.py --check)
 #   2. lint of the chip, lab_19_5 (Verilator -Wall): our files; upstream's
-#      as it is, and its four lightly changed copies
-#      (*.ORIG.sv), are not linted
+#      as it is, and its four changed copies, are not linted
+#      here (run-lint.sh lints the copies)
 #   3. tb_opl3_env: the envelope alone, 36 operators a sample, random
 #      registers and keys, against Nuked-OPL3 itself (its eg_out, slot by
 #      slot; part 4's bench: LAB_4)
@@ -63,9 +63,9 @@ UPSTREAM=("$UP/top_level/pkg/opl3_pkg.sv"
   "$UP/misc/src/mem_simple_dual_port_async_read.sv" "$UP/misc/src/mem_multi_bank.sv"
   "$UP/misc/src/mem_multi_bank_reset.sv" "$UP/misc/src/mem_byte_write.sv"
   "$UP/operator/src/calc_rhythm_phase.sv" "$UP/channels/src/dac_prep.sv")
-# upstream's, lightly changed: they take their registers from opl3_regs
-CHANGED=("$OPL/phase_generator.ORIG.sv" "$OPL/operator.ORIG.sv"
-  "$OPL/control_operators.ORIG.sv" "$OPL/channels.ORIG.sv")
+# upstream's, changed: they take their registers from opl3_regs
+CHANGED=("$OPL/phase_generator.sv" "$OPL/operator.sv"
+  "$OPL/control_operators.sv" "$OPL/channels.sv")
 # our blocks, the chip's top, and the board around it
 OURS=("$OPL/opl3_regs_pkg.sv" "$OPL/opl3_phase.sv" "$OPL/opl3_wave.sv" "$OPL/opl3_env.sv"
   "$OPL/opl3_strobes.sv" "$OPL/opl3_host_if.sv" "$OPL/opl3_regs.sv" "$OPL/opl3_timers.sv"

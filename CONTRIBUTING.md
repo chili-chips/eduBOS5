@@ -42,7 +42,6 @@ IEEE 1800-2009 SystemVerilog, the same rules as [openPCIE](https://github.com/ch
 - **Open outputs:** `.PIN (  /*LINT:OK*/),  // why`. Never on an input; tie unused inputs off. Unused bits of a bus output go to `NC_` signals.
 - **Assertions:** only under an `` `ifdef``; the RTL is never changed for them.
 - **Lint:** fix findings at the root; waive only a false positive, with its reason, in [`run-lint-waivers.txt`](6.build/hw_build.lint/run-lint-waivers.txt).
-- **`.ORIG.` in a file name:** a lightly changed third-party copy, waived by name in the lint until replaced.
 - **Formatting:** only through [`run-format.sh`](6.build/hw_build.lint/run-format.sh), never Verible directly: `begin`/`end` on every body, Verible with all alignments, LF, at most 100 columns. Run it last, before a commit.
 - **Clean diffs:** prove a cleanup with [`run-leq.sh`](6.build/hw_build.lint/run-leq.sh).
 

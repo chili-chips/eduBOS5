@@ -117,7 +117,7 @@ The timers cost nothing in this build: nothing reads the status yet, so synthesi
 
 **Status:** simulated; board test pending.
 
-**`.ORIG.` files still in use** ([what they are](../README.md#the-steps)): `control_operators.ORIG.sv`, `channels.ORIG.sv`.
+**Upstream's changed files in use** ([what they are](../README.md#the-steps)): `control_operators.sv`, `channels.sv` (in `0.common/opl3/`), `operator.sv` (in `1.gowin/src/`: `srst_n` in).
 
 ## Listen
 
@@ -161,7 +161,7 @@ openFPGALoader -b tangnano20k impl/pnr/lab_19_2.fs
 bash 3.apicula/run-apicula.sh                         # -> 3.apicula/build/lab_19_2.fs
 ```
 
-**Licenses:** the blocks in [`0.common/opl3/`](../0.common/opl3) and the chip's top [`1.gowin/src/opl3.sv`](1.gowin/src/opl3.sv) derive from opl3_fpga: LGPL-3.0-or-later. `channels.ORIG.sv` and `control_operators.ORIG.sv` there are upstream's with a few lines changed, each marked in its header. The board's top, benches and scripts: BSD-3-Clause.
+**Licenses:** the blocks in [`0.common/opl3/`](../0.common/opl3) and the chip's top [`1.gowin/src/opl3.sv`](1.gowin/src/opl3.sv) derive from opl3_fpga: LGPL-3.0-or-later. `channels.sv` and `control_operators.sv` there, and `1.gowin/src/operator.sv`, are upstream's with a few lines changed, each marked in its header. The board's top, benches and scripts: BSD-3-Clause.
 
 [Next: Soundblaster lab 3: the phase generator, vibrato >](../LAB_3---PhaseGen/README.md)<!-- nav -->
 

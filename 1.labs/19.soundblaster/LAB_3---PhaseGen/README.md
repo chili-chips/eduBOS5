@@ -47,7 +47,7 @@ Upstream spread the phase over three files. `opl3_phase` does it all, in our sty
 <tr><td><sub><code>phase_generator.sv</code>: a 64 × 20 RAM, an adder, a 20-bit register before the write</sub></td><td><sub><code>opl3_phase</code>, p2: 64 × 19 bits of LUT RAM, written straight from the adder</sub></td></tr>
 </table>
 
-The registers it reads come in as one struct, `pitch_t`; the operator as `op_id_t`. Both live in [`opl3_regs_pkg.sv`](../0.common/opl3/opl3_regs_pkg.sv). The rest of upstream's `phase_generator` (rhythm, modulation, waveform, tables) stays for steps 4 and 6. Its copy, `phase_generator.ORIG.sv`, and `operator.ORIG.sv` change a few lines, marked in their headers.
+The registers it reads come in as one struct, `pitch_t`; the operator as `op_id_t`. Both live in [`opl3_regs_pkg.sv`](../0.common/opl3/opl3_regs_pkg.sv). The rest of upstream's `phase_generator` (rhythm, modulation, waveform, tables) stays for steps 4 and 6. Its copy, `phase_generator.sv`, and `operator.sv` change a few lines, marked in their headers.
 
 **The pace stays upstream's for now:** the sweep starts an operator every 2 clocks. At 105 MHz a slot has 58 clocks, and one adder could do all of this in turn. That needs a sweep that spreads over the whole sample, so it waits for step 7. Until then, register writes land between two sweeps, as Nuked-OPL3 expects them.
 
@@ -120,7 +120,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-0
 
 **Status:** simulated; board test pending.
 
-**`.ORIG.` files still in use** ([what they are](../README.md#the-steps)): `phase_generator.ORIG.sv`, `operator.ORIG.sv` (both in `1.gowin/src/`), `control_operators.ORIG.sv`, `channels.ORIG.sv`.
+**Upstream's changed files in use** ([what they are](../README.md#the-steps)): `phase_generator.sv`, `operator.sv` (both in `1.gowin/src/`), `control_operators.sv`, `channels.sv`.
 
 ## Listen
 
@@ -165,7 +165,7 @@ openFPGALoader -b tangnano20k impl/pnr/lab_19_3.fs
 bash 3.apicula/run-apicula.sh                         # -> 3.apicula/build/lab_19_3.fs
 ```
 
-**Licenses:** [`opl3_phase.sv`](../0.common/opl3/opl3_phase.sv) and the `.ORIG.` copies `operator.ORIG.sv` and `phase_generator.ORIG.sv` derive from opl3_fpga: LGPL-3.0-or-later. The board's top, benches and scripts: BSD-3-Clause.
+**Licenses:** [`opl3_phase.sv`](../0.common/opl3/opl3_phase.sv) and the changed copies `operator.sv` and `phase_generator.sv` derive from opl3_fpga: LGPL-3.0-or-later. The board's top, benches and scripts: BSD-3-Clause.
 
 [Next: Soundblaster lab 4: the log-sine and exponent tables >](../LAB_4---LogSineExp/README.md)<!-- nav -->
 

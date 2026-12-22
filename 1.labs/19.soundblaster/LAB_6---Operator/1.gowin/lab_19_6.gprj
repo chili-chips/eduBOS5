@@ -19,8 +19,8 @@
         <File path="../../0.common/opl3/opl3_env.sv" type="file.verilog" enable="1"/>
         <File path="../../0.common/opl3/opl3_rhythm.sv" type="file.verilog" enable="1"/>
         <File path="../../0.common/opl3/opl3_operator.sv" type="file.verilog" enable="1"/>
-        <File path="src/control_operators.ORIG.sv" type="file.verilog" enable="1"/>
-        <File path="../../0.common/opl3/channels.ORIG.sv" type="file.verilog" enable="1"/>
+        <File path="src/control_operators.sv" type="file.verilog" enable="1"/>
+        <File path="../../0.common/opl3/channels.sv" type="file.verilog" enable="1"/>
         <File path="../../0.common/opl3/opl3_strobes.sv" type="file.verilog" enable="1"/>
         <File path="../../0.common/opl3/opl3_host_if.sv" type="file.verilog" enable="1"/>
         <File path="../../0.common/opl3/opl3_regs.sv" type="file.verilog" enable="1"/>

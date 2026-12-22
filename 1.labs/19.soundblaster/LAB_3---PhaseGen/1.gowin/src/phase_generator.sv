@@ -6,7 +6,7 @@
 /*******************************************************************************
 #   +html+<pre>
 #
-#   FILENAME: phase_generator.ORIG.sv
+#   FILENAME: phase_generator.sv
 #   AUTHOR: Greg Taylor     CREATION DATE: 13 Oct 2014
 #
 #   DESCRIPTION:
@@ -21,6 +21,11 @@
 #       The phase comes from opl3_phase, which keeps the accumulators:
 #       phase_p2 in, phase_inc_p2 and pg_reset_p2 out, phase_acc_mem gone.
 #       No initial values on the p4..p6 pipeline: each clock writes them
+#   21 Dec 2026   Chili.CHIPS
+#       Renamed from phase_generator.ORIG.sv. The waveform case has a
+#       default; the gain and level sums are sized: the same values.
+#       srst_n in: the envelope's p4 register starts from it, as it
+#       steers the level's clamp
 #
 #   Copyright (C) 2014 Greg Taylor <gtaylor@sonic.net>
 #
@@ -56,6 +61,7 @@ module phase_generator
     import opl3_pkg::*;
 (
     input wire clk,
+    input wire srst_n, // reset: on at once, off on clk
     input wire sample_clk_en,
     input wire is_new,
     input wire [BANK_NUM_WIDTH-1:0] bank_num,
@@ -78,7 +84,8 @@ module phase_generator
     logic [PHASE_FINAL_WIDTH-1:0] rhythm_phase_p3;
     logic [LOG_SIN_OUT_WIDTH-1:0] log_sin_out_p4;
     logic [OP_OUT_WIDTH-1:0] pre_gain_p4;
-    logic [FINAL_ENV_WIDTH+4-1:0] post_gain_p4; // need extra bits to detect overflow
+    localparam POST_GAIN_W = FINAL_ENV_WIDTH+4;
+    logic [POST_GAIN_W-1:0] post_gain_p4; // need extra bits to detect overflow
     logic [REG_WS_WIDTH-1:0] ws_post_opl_p0;
     logic [PIPELINE_DELAY:1] [REG_WS_WIDTH-1:0] ws_post_opl_p;
     logic [PIPELINE_DELAY:1] [BANK_NUM_WIDTH-1:0] bank_num_p;
@@ -184,8 +191,11 @@ module phase_generator
         .out(log_sin_out_p4)
     );
 
-    always_ff @(posedge clk)
-        env_shifted_p4 <= env_p3 << 3;
+    always_ff @(negedge srst_n or posedge clk)
+        if (srst_n == 1'b0)
+            env_shifted_p4 <= 0;
+        else
+            env_shifted_p4 <= env_p3 << 3;
 
     always_comb begin
         unique case (ws_post_opl_p[4])
@@ -194,9 +204,10 @@ module phase_generator
         3:          pre_gain_p4 = final_phase_p[4][8] ? OP_OUT_WIDTH'('h1000) : OP_OUT_WIDTH'(log_sin_out_p4);
         6:          pre_gain_p4 = 0;
         7:          pre_gain_p4 = OP_OUT_WIDTH'(final_phase_p[4][9] ? (final_phase_p[4][8:0] ^ 9'h1ff) : final_phase_p[4][9:0]) << 3;
+        default:    pre_gain_p4 = 0;  // covered: no latch
         endcase
 
-        post_gain_p4 = pre_gain_p4 + env_shifted_p4;
+        post_gain_p4 = POST_GAIN_W'(pre_gain_p4) + POST_GAIN_W'(env_shifted_p4);
         level_p4 = post_gain_p4 > 'h1fff ? OP_OUT_WIDTH'('h1fff) : OP_OUT_WIDTH'(post_gain_p4); // clamp level
     end
 
@@ -217,7 +228,7 @@ module phase_generator
     end
 
     always_comb
-        exp_out_post_level_p5 = ((exp_out_p5 | 'h400) << 1) >> (level_p5 >> 8);
+        exp_out_post_level_p5 = ((OP_OUT_WIDTH'(exp_out_p5) | OP_OUT_WIDTH'('h400)) << 1) >> (level_p5 >> 8);
 
     always_ff @(posedge clk)
         out_p6 <= signed'(exp_out_post_level_p5 ^ neg_p5);

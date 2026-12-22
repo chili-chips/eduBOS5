@@ -6,7 +6,7 @@
 /*******************************************************************************
 #   +html+<pre>
 #
-#   FILENAME: control_operators.ORIG.sv
+#   FILENAME: control_operators.sv
 #   AUTHOR: Greg Taylor     CREATION DATE: 17 Nov 2014
 #
 #   DESCRIPTION:
@@ -36,7 +36,11 @@
 #       written, as Nuked-OPL3: a later NEW keeps them
 #   21 Dec 2026   Chili.CHIPS
 #       op_sample_clk_en is a flop, set one clock early: the same timing.
-#       A strobe from a flop, as our rules ask
+#       A strobe from a flop, as our rules ask.
+#       Renamed from control_operators.ORIG.sv. One reset style: srst_n
+#       is only an asynchronous reset. Upstream's kon RAM takes a
+#       synchronous one, from a flop. The operator registers' read starts
+#       from srst_n too
 #
 #   Copyright (C) 2014 Greg Taylor <gtaylor@sonic.net>
 #
@@ -73,7 +77,7 @@ module control_operators
     import opl3_regs_pkg::*;
 (
     input wire clk,
-    input wire srst_n, // reset, synchronous to clk
+    input wire srst_n, // reset: on at once, off on clk
     input wire sample_clk_en,
     input var opl3_reg_wr_t opl3_reg_wr,
     input wire [REG_CONNECTION_SEL_WIDTH-1:0] connection_sel,
@@ -83,9 +87,14 @@ module control_operators
     output operator_out_t operator_out,
     output logic ops_done_pulse
 );
-    // Upstream's blocks below take an active-high reset
+    // Upstream's kon RAM takes a synchronous, active-high reset. A flop
+    // makes it, so srst_n stays an asynchronous reset only
     logic reset;
-    always_comb reset = !srst_n;
+    always_ff @(negedge srst_n or posedge clk)
+        if (srst_n == 1'b0)
+            reset <= 1;
+        else
+            reset <= 0;
 
     localparam PIPELINE_DELAY = 6;
     localparam MODULATION_DELAY = 1; // output of operator 0 must be ready by cycle 2 of operator 3 so it can modulate it
@@ -137,7 +146,7 @@ module control_operators
     // operator number (0-17) to register offset (0-5, 8-'hd, 'h10-'h15)
     function automatic logic [$clog2('h16)-1:0] op_reg_address(input logic [OP_NUM_WIDTH-1:0] op);
         if (op < 6)
-            return $clog2('h16)'(op);
+            return op;
         else if (op < 12)
             return $clog2('h16)'(op + 2);
         else
@@ -176,8 +185,11 @@ module control_operators
             if (op_reg_wea[i])
                 op_reg_ram[{opl3_reg_wr.bank_num, opl3_reg_wr.address[$clog2('h16)-1:0]}][i*8 +: 8] <= opl3_reg_wr.data;
 
-    always_ff @(posedge clk)
-        op_reg_dob <= op_reg_ram[{next_bank_num, next_operator_mem_rd_address}];
+    always_ff @(negedge srst_n or posedge clk)
+        if (srst_n == 1'b0)
+            op_reg_dob <= 0;
+        else
+            op_reg_dob <= op_reg_ram[{next_bank_num, next_operator_mem_rd_address}];
 
     always_comb {sl, rr, ar, dr, ksl, tl, am, vib, egt, ksr, mult} = op_reg_dob;
 
@@ -306,7 +318,7 @@ module control_operators
         .addrb(kon_block_fnum_channel_mem_rd_address),
         .dia(opl3_reg_wr.data[5]),
         .dob(kon),
-        .reset_mem_done_pulse()
+        .reset_mem_done_pulse(  /*LINT:OK*/)  // the clear's end: not needed
     );
 
     localparam block_fnum_high_mem_width = $bits(block) + $bits(fnum[9:8]);

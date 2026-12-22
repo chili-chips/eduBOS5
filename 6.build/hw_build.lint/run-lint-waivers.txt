@@ -285,13 +285,15 @@ init ^1\.labs/19\.soundblaster/opl3_fpga/
 ram ^1\.labs/19\.soundblaster/opl3_fpga/
 checkrtl ^1\.labs/19\.soundblaster/opl3_fpga/
 slang ^1\.labs/19\.soundblaster/opl3_fpga/
-# Lightly changed upstream copies (.ORIG. in the name): to be renamed, fixed
-# and dropped in later parts; LAB_1 teaches their issues
-tags ^(2\.rtl/\.\./)?[^ :]*\.ORIG\.sv:
-verilator ^%[A-Za-z0-9-]+: (2\.rtl/\.\./)?[^ :]*\.ORIG\.sv:
-reset ^[^ :]*\.ORIG\.sv:
-checkrtl ^[^ :]*\.ORIG\.sv:
-slang ^[^ :]*\.ORIG\.sv:
+# verilator: parts 2 to 6, upstream's files we changed (operator,
+# phase_generator, control_operators). Upstream's pipeline_sr gives every
+# stage of its shift register; each file reads only the stages it needs
+verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/\.\./1\.labs/19\.soundblaster/(0\.common/opl3|LAB_[2-6]---[A-Za-z]+/1\.gowin/src)/(operator|phase_generator|control_operators)\.sv:[0-9:]+ .*'(op_)?(sample_clk_en_p|bank_num_p|op_num_p|feedback_p|ws_post_opl_p|modulation_p|final_phase_p)'(\[[0-9:,]+\])?$
+# the same files: glb holds every global register, as the CSR structs do;
+# control_operators reads its own fields. Part 6: the rhythm comes in glb.bd;
+# the ryt port stays for channels, which parts 2 to 6 share
+verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/\.\./1\.labs/19\.soundblaster/(0\.common/opl3|LAB_6---Operator/1\.gowin/src)/control_operators\.sv:[0-9:]+ Bits of signal are not used: 'glb'\[[0-9:,]+\]$
+verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/\.\./1\.labs/19\.soundblaster/LAB_6---Operator/1\.gowin/src/control_operators\.sv:[0-9:]+ Signal is not used: 'ryt'$
 # reset, checkrtl: lab 19's operator pipeline (opl3_env, opl3_phase,
 # opl3_wave). Its stage registers load every clock, for the operator at that
 # stage: data, not state. Each result is kept only where a stage's en, which
@@ -307,10 +309,6 @@ checkrtl ^1\.labs/19\.soundblaster/0\.common/opl3/opl3_env\.sv:[0-9]+: '[^']*u_e
 # S_DECODE, a clock after S_READ reads pc; the reset leaves it in S_SAMPLE
 reset ^1\.labs/19\.soundblaster/0\.common/vgm_player\.sv:[0-9]+: 'u_player\.word' has no reset
 checkrtl ^1\.labs/19\.soundblaster/0\.common/vgm_player\.sv:[0-9]+: 'u_player\.word \[[0-9:]+\]' xctrl/unreset_control:
-# verilator: parts 2 to 6, srst_n. Our flops take it as an asynchronous
-# reset, upstream's blocks as a synchronous one. It leaves the reset in step
-# with clk (opl3_pll), so both are safe
-verilator ^%Warning-SYNCASYNCNET: (2\.rtl/\.\./)?1\.labs/19\.soundblaster/0\.common/opl3_pll\.sv:[0-9:]+ .*'lab_19_[2-6]\.u_pll\.srst_n'$
 
 # -----------------------------------------------------------------------------
 # Project:     eduBOS5

@@ -6,7 +6,7 @@
 /*******************************************************************************
 #   +html+<pre>
 #
-#   FILENAME: operator.ORIG.sv
+#   FILENAME: operator.sv
 #   AUTHOR: Greg Taylor     CREATION DATE: 13 Oct 2014
 #
 #   DESCRIPTION:
@@ -14,15 +14,10 @@
 #   CHANGE HISTORY:
 #   13 Oct 2014    Greg Taylor
 #       Initial version
-#   2026          eduBOS5 lab 19, part 3 (Chili.CHIPS)
-#       opl3_phase takes the place of calc_phase_inc and of the phase
-#       accumulators in phase_generator
-#   2026          eduBOS5 lab 19, part 4 (Chili.CHIPS)
-#       reset into phase_generator, for opl3_wave. The feedback RAM is our
-#       own, in LUT RAM (was mem_multi_bank)
-#   2026          eduBOS5 lab 19, part 5 (Chili.CHIPS)
-#       opl3_env takes the place of envelope_generator, with its shift,
-#       KSL table and tremolo
+#   21 Dec 2026   eduBOS5 lab 19, part 2 (Chili.CHIPS)
+#       srst_n in, our one reset style. Upstream's blocks here take a
+#       synchronous reset: a flop makes it. No `timescale (the command
+#       line sets it); the feedback sum is sized: the same value
 #
 #   Copyright (C) 2014 Greg Taylor <gtaylor@sonic.net>
 #
@@ -56,10 +51,9 @@
 
 module operator
     import opl3_pkg::*;
-    import opl3_regs_pkg::*;
 (
     input wire clk,
-    input wire reset,
+    input wire srst_n, // reset: on at once, off on clk
     input wire sample_clk_en,
     input wire is_new,
     input wire [BANK_NUM_WIDTH-1:0] bank_num,
@@ -98,16 +92,26 @@ module operator
     logic [PIPELINE_DELAY:1] sample_clk_en_p;
     logic [PIPELINE_DELAY:1] [BANK_NUM_WIDTH-1:0] bank_num_p;
     logic [PIPELINE_DELAY:1] [OP_NUM_WIDTH-1:0] op_num_p;
-    logic [PHASE_FINAL_WIDTH-1:0] phase_p2;
+    logic [PHASE_ACC_WIDTH-1:0] phase_inc_p2;
     logic [FINAL_ENV_WIDTH-1:0] env_p3;
     logic signed [OP_OUT_WIDTH-1:0] feedback_result_p1;
-    logic signed [OP_OUT_WIDTH+1+2**REG_FB_WIDTH-1:0] feedback_result_tmp_p1;
+    localparam FB_W = OP_OUT_WIDTH+1+2**REG_FB_WIDTH;
+    logic signed [FB_W-1:0] feedback_result_tmp_p1;
     logic [1:0] [OP_OUT_WIDTH-1:0] feedback_p1;
     logic [1:0] [OP_OUT_WIDTH-1:0] feedback_p6;
     logic [PIPELINE_DELAY:2] [1:0] [OP_OUT_WIDTH-1:0] feedback_p;
     operator_t op_type_p0;
     logic key_on_p0;
     logic pg_reset_p2;
+
+    // Upstream's envelope_generator takes a synchronous, active-high
+    // reset. A flop makes it, so srst_n stays an asynchronous reset only
+    logic reset;
+    always_ff @(negedge srst_n or posedge clk)
+        if (srst_n == 1'b0)
+            reset <= 1;
+        else
+            reset <= 0;
 
     pipeline_sr #(
         .ENDING_CYCLE(PIPELINE_DELAY)
@@ -165,54 +169,55 @@ module operator
             endcase
     end
 
-    opl3_phase u_phase (
+    calc_phase_inc calc_phase_inc (
         .clk,
-        .srst_n(~reset),
-        .ce(1'b1),
-        .op_en(sample_clk_en),
-        .op(op_id_t'({bank_num, op_num})),
-        .pitch(pitch_t'({fnum, block, mult, vib})),
+        .sample_clk_en,
+        .bank_num,
+        .op_num,
+        .fnum,
+        .mult,
+        .block,
+        .vib,
         .dvb,
-        .pg_reset_p2,
-        .phase_p2
+        .phase_inc_p2
     );
 
-    // the envelope, KSL, KSR, tremolo: part 5
-    env_regs_t env_regs;
-    note_t note;
-
-    always_comb begin
-        env_regs = '{am: am, egt: egt, ksr: ksr, ksl: ksl, tl: tl, ar: ar, dr: dr, sl: sl, rr: rr};
-        note = '{fnum: fnum, block: block};
-    end
-
-    opl3_env u_env (
+    envelope_generator envelope_generator (
         .clk,
-        .srst_n(~reset),
-        .ce(1'b1),
-        .op_en(sample_clk_en),
-        .op(op_id_t'({bank_num, op_num})),
-        .regs(env_regs),
-        .note,
-        .kon(key_on_p0),
-        .nts,
+        .reset,
+        .sample_clk_en,
+        .bank_num,
+        .op_num,
+        .ar,
+        .dr,
+        .sl,
+        .rr,
+        .tl,
+        .ksr,
+        .ksl,
+        .egt,
+        .am,
         .dam,
-        .pg_reset_p2,
-        .env_p3
+        .nts,
+        .fnum,
+        .block,
+        .key_on_p0,
+        .env_p3,
+        .pg_reset_p2
     );
 
     // An operator that implements feedback does not take any modulation
     // input (it is always operator 1 in any channel scheme)
     phase_generator phase_generator (
         .clk,
-        .reset,
         .sample_clk_en,
         .is_new,
         .bank_num,
         .op_num,
-        .phase_p2,
+        .phase_inc_p2,
         .ws,
         .env_p3,
+        .pg_reset_p2,
         .modulation_p1(unsigned'(use_feedback_p1 ? feedback_result_p1 : modulation_p1)),
         .op_type_p0,
         .out_p6
@@ -223,23 +228,23 @@ module operator
         feedback_p6[1] = feedback_p[6][0];
     end
 
-    // The feedback RAM: 64 x 26 bits, {bank, op}. Up to 64 words deep: LUT
-    // RAM in both tools. Gowin alone would take a block RAM
-    (* ram_style = "distributed" *)
-    logic [OP_OUT_WIDTH*2-1:0] feedback_ram [2**(BANK_NUM_WIDTH+OP_NUM_WIDTH)] /* synthesis syn_ramstyle = "distributed_ram" */;
-
-    initial
-        for (int i = 0; i < 2**(BANK_NUM_WIDTH+OP_NUM_WIDTH); i++)
-            feedback_ram[i] = 0;
-
-    // a plain always: the initial block writes the RAM too
-    always @(posedge clk)
-        if (sample_clk_en_p[6])
-            feedback_ram[{bank_num_p[6], op_num_p[6]}] <= feedback_p6;
-
-    always_ff @(posedge clk)
-        if (sample_clk_en)
-            feedback_p1 <= feedback_ram[{bank_num, op_num}];
+    mem_multi_bank #(
+        .DATA_WIDTH(OP_OUT_WIDTH*2),
+        .DEPTH(NUM_OPERATORS_PER_BANK),
+        .OUTPUT_DELAY(1),
+        .DEFAULT_VALUE(0),
+        .NUM_BANKS(NUM_BANKS)
+    ) feedback_mem (
+        .clk,
+        .wea(sample_clk_en_p[6]),
+        .reb(sample_clk_en),
+        .banka(bank_num_p[6]),
+        .addra(op_num_p[6]),
+        .bankb(bank_num),
+        .addrb(op_num),
+        .dia(feedback_p6),
+        .dob(feedback_p1)
+    );
 
     pipeline_sr #(
         .DATA_WIDTH(OP_OUT_WIDTH*2),
@@ -253,7 +258,7 @@ module operator
 
     always_comb begin
         // used signed casts because signed on packed 2D array in Verilog doesn't apply individually to inner array, only the outer array
-        feedback_result_tmp_p1 = fb_p1 == 0 ? 0 : (signed'(feedback_p1[0]) + signed'(feedback_p1[1])) <<< fb_p1;
+        feedback_result_tmp_p1 = fb_p1 == 0 ? FB_W'(0) : (FB_W'(signed'(feedback_p1[0])) + FB_W'(signed'(feedback_p1[1]))) <<< fb_p1;
         feedback_result_p1 = OP_OUT_WIDTH'(feedback_result_tmp_p1 >>> 9);
     end
 endmodule
