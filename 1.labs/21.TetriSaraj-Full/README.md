@@ -1,4 +1,4 @@
-[< Prev: Videosprites lab 3: stretch, mirror, animation](../20.videosprites/LAB_3---StretchMirror/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: 22. Soundmind: music by machine learning >](../22.soundmind/README.md)<!-- nav -->
+[< Prev: Videosprites lab 4: sprites on eduSOC](../20.videosprites/LAB_4---eduSOC/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: 22. Soundmind: music by machine learning >](../22.soundmind/README.md)<!-- nav -->
 
 # TetriSaraj, the full game
 

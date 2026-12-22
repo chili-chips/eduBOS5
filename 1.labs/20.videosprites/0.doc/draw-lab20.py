@@ -603,6 +603,102 @@ def behind3():
     d.save(OUT)
 
 
+
+# ---- part 4 ----
+
+def blocks4():
+    """Part 4: the sprites on eduSOC: the bus page, the clock crossing, the CSR."""
+    d = Drawing("lab20-4-blocks", 1500, 900)
+    d.banner("lab_20_4: the sprites on eduSOC",
+             "the CPU at 108 MHz writes them; the engine draws at the pixel clock, 74.25 MHz")
+
+    d.box(40, 130, 230, 120, "<b>eduBOS5 CPU</b><br>RV32, 108 MHz<br>traps, interrupts",
+          box_style(BLU, 15))
+    d.box(40, 300, 230, 90, "<b>io_split</b><br>page 6: 0x6000_0000", box_style(BLU, 15))
+    d.box(40, 440, 230, 100, "<b>eduSOC</b>: UART, SDRAM,<br>sound, SD card, keys",
+          box_style(BLU, 14))
+    d.line([(155, 250), (155, 300)], wire_style(), "bus")
+    d.line([(155, 390), (155, 440)], wire_style())
+    d.line([(270, 345), (330, 345)], wire_style())
+
+    d.box(330, 300, 200, 90, "<b>spr_bridge</b><br>108 MHz → pixel clock<br>req / ack",
+          box_style(BLU, 14))
+    d.line([(530, 345), (580, 345)], wire_style())
+
+    d.box(580, 130, 600, 540, "", box_style(YEL, 16, "verticalAlign=top;"))
+    d.text(600, 135, 400, 30, "<b>spr_soc</b>, at the pixel clock", 18)
+    d.box(610, 180, 260, 250, "<b>sprite_engine</b><br>part 3's: 32 sprites, 8 images,<br>"
+          "stretch, mirror, behind<br><br><b>+ collisions</b>, as it draws:<br>"
+          "sprite on sprite: both bits,<br>and the first pair<br>"
+          "sprite on a tile: its bit", box_style(YEL, 14))
+    d.box(910, 180, 250, 370, "<b>spr_csr</b>, from <b>spr.rdl</b><br>(PeakRDL)<br><br>"
+          "STATUS: overflow, time over,<br>raster; write 1: clear<br>IRQ_EN: raster<br>"
+          "RASTER: the line<br>BGKEY<br>COLL_SS, COLL_ST, COLL_PAIR:<br>the last frame's<br>"
+          "BEAM: the line now", box_style(GRY, 14))
+    d.line([(870, 300), (910, 300)], wire_style(), "flags")
+    d.box(610, 470, 260, 80, "<b>raster</b>: x = 0 and<br>y = RASTER", box_style(YEL, 14))
+    d.line([(870, 510), (910, 510)], wire_style())
+    d.box(610, 580, 550, 70, "words 0x80..0x87: spr_csr; the rest: X, Y, CTRL, ATTR, "
+          "palettes, images", box_style(GRY, 13))
+
+    d.box(1230, 470, 230, 80, "<b>irq</b> = STATUS.raster<br>and IRQ_EN.raster",
+          box_style(ORA, 14))
+    d.line([(1160, 510), (1230, 510)], wire_style())
+    d.line([(1345, 470), (1345, 110), (300, 110), (300, 190), (270, 190)],
+           wire_style(ORA[1], 3), "irq_ext (2 flops to 108 MHz)")
+
+    d.box(40, 720, 230, 90, "<b>video</b>: the tiles<br>160 × 45 text, eduSOC", box_style(BLU, 14))
+    d.box(1230, 720, 230, 90, "<b>HDMI</b><br>1280 × 720, 60 Hz", box_style(GRN, 15))
+    d.line([(270, 765), (720, 765), (720, 670)], wire_style(), "x, y, tile pixel")
+    d.line([(1000, 670), (1000, 765), (1230, 765)], wire_style(), "pix")
+    d.text(40, 830, 1420, 40, "<b>yellow</b>: new in this part · <b>grey</b>: registers · "
+           "<b>blue</b>: eduSOC and parts 1-3 · <b>orange</b>: the interrupt", 15)
+    d.save(OUT)
+
+
+def coll4():
+    """Part 4: how a collision is seen; the raster interrupt in a frame."""
+    d = Drawing("lab20-4-coll", 1500, 780)
+    d.banner("Collisions for free, and an interrupt at a line",
+             "the engine already reads the line buffer where it draws: what is there is a touch")
+
+    d.box(40, 130, 680, 300, "", "rounded=0;fillColor=#111122;strokeColor=#666666;")
+    d.box(120, 190, 200, 200, "", ball_style("#2266EE"))
+    d.text(190, 270, 60, 40, "<b>1</b>", 22, "center", "#FFFFFF")
+    d.box(250, 160, 200, 200, "", ball_style("#EE2222"))
+    d.text(320, 240, 60, 40, "<b>0</b>", 22, "center", "#FFFFFF")
+    d.box(560, 130, 120, 300, "", "rounded=0;fillColor=#AA2222;strokeColor=none;")
+    d.box(500, 250, 120, 120, "", ball_style("#22AA22"))
+    d.text(530, 290, 60, 40, "<b>2</b>", 22, "center", "#FFFFFF")
+    d.text(40, 440, 680, 60, "Drawn last to first: 1, then 0. Where 0 lands on a pixel 1 "
+           "left: COLL_SS gets bits 0 and 1; COLL_PAIR = {valid, b = 1, a = 0}. Ball 2 over a "
+           "tile that is not BGKEY: COLL_ST bit 2", 15)
+
+    d.box(780, 130, 680, 300, "<b>The draw, one clock a pixel</b><br><br>"
+          "1. read the drawn buffer at x (the same port as the clear)<br>"
+          "2. the next clock: write the sprite's pixel, and if a<br>"
+          "&nbsp;&nbsp;&nbsp;&nbsp;pixel of sprite <i>k</i> was there: <b>touch</b><br>"
+          "3. touch: bits <i>n</i> and <i>k</i>; the first pair a frame kept<br><br>"
+          "At the screen: the shown sprite over a tile ≠ BGKEY: its bit<br><br>"
+          "At the frame's end: copied to the registers, cleared",
+          box_style(YEL, 15, "align=left;spacingLeft=12;verticalAlign=top;"))
+
+    # the frame: a raster timeline
+    d.text(40, 530, 1400, 30, "<b>A frame of 750 lines</b>, sprites_bounce.c's two "
+           "interrupts", 17)
+    d.box(40, 570, 960, 60, "picture, lines 0 to 719", box_style(GRN, 15))
+    d.box(1000, 570, 40 * 1.333, 60, "", box_style(ORA, 13))
+    d.text(1060, 580, 380, 40, "blanking, 720 to 749", 15)
+    d.line([(520, 540 + 120), (520, 630)], wire_style(ORA[1], 3), "")
+    d.line([(1000, 540 + 120), (1000, 630)], wire_style(ORA[1], 3), "")
+    d.box(330, 670, 380, 80, "<b>line 360</b>: the balls' body<br>colours darker; RASTER = 720",
+          box_style(ORA, 14))
+    d.box(830, 670, 610, 80, "<b>line 720</b>: read COLL_SS, COLL_ST, COLL_PAIR; touching "
+          "balls get the flash palette; move, bounce; colours back; RASTER = 360. All in the "
+          "30 lines of blanking", box_style(ORA, 14, "align=left;spacingLeft=10;"))
+    d.save(OUT)
+
+
 if __name__ == "__main__":
     blocks()
     pixel()
@@ -613,3 +709,5 @@ if __name__ == "__main__":
     blocks3()
     address3()
     behind3()
+    blocks4()
+    coll4()

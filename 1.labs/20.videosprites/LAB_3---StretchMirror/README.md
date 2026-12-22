@@ -1,4 +1,4 @@
-[< Prev: Videosprites lab 2: a line buffer, 32 sprites](../LAB_2---LineBuffer/README.md) · [Back to **Videosprites**](../README.md) · [Next: 21. TetriSaraj, the full game >](../../21.TetriSaraj-Full/README.md)<!-- nav -->
+[< Prev: Videosprites lab 2: a line buffer, 32 sprites](../LAB_2---LineBuffer/README.md) · [Back to **Videosprites**](../README.md) · [Next: Videosprites lab 4: sprites on eduSOC >](../LAB_4---eduSOC/README.md)<!-- nav -->
 
 # Videosprites lab 3: stretch, mirror, animation
 
@@ -133,7 +133,7 @@ On the board: an HDMI monitor that takes 1280 x 720 RB2. Pac-Man chomps across t
 - [SNES sprites](https://snes.nesdev.org/wiki/Sprites) (SNESdev wiki): the 32-sprite and 34-sliver limits a line, and their two flags.
 - [Pac-Man's ghosts](https://gameinternals.com/understanding-pac-man-ghost-behavior) (Game Internals): what made four sprites feel alive.
 
-[Next: 21. TetriSaraj, the full game >](../../21.TetriSaraj-Full/README.md)<!-- nav -->
+[Next: Videosprites lab 4: sprites on eduSOC >](../LAB_4---eduSOC/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

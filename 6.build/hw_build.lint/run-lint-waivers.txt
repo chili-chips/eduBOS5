@@ -73,7 +73,15 @@ reset ^1\.labs/19\.soundblaster/LAB_10---ExactClock/1\.gowin/src/i2s_exact\.sv:[
 # RAM's output, no reset): a pixel's colour index. Index 0 is transparent, so
 # it gates the line buffer write, but only with draw_go, which is reset: a
 # power-up value is never written
-reset ^1\.labs/20\.videosprites/LAB_[2-9]---[A-Za-z]+/1\.gowin/src/sprite_engine\.sv:[0-9]+: 'u_spr(ites)?\.draw_idx'
+reset ^1\.labs/20\.videosprites/LAB_[2-9]---[A-Za-z]+/1\.gowin/src/sprite_engine\.sv:[0-9]+: 'u_spr(ites)?(\.u_spr)?\.draw_idx'
+
+# reset, checkrtl: lab 20 parts 4 and up, the drawn line buffer's read data
+# (a block RAM's output, no reset): whose pixel the draw writes over, for the
+# collisions. It counts only with draw_we (draw_go, reset), and the fetch
+# starts once every buffer is cleared (ready, reset); draw_idx, as above
+reset ^1\.labs/20\.videosprites/LAB_[4-9]---[A-Za-z]+/1\.gowin/src/line_buffer\.sv:[0-9]+: 'u_spr\.u_spr\.g_lb\[[0-2]\]\.u_lb\.rdata' has no reset
+checkrtl ^1\.labs/20\.videosprites/LAB_[4-9]---[A-Za-z]+/1\.gowin/src/line_buffer\.sv:[0-9]+: 'u_spr\.u_spr\.g_lb\[[0-2]\]\.u_lb\.rdata \[[0-9:]+\]' xctrl/unreset_control: .*\(u_spr\.u_spr\.live_ss \[0\] is the first\)
+checkrtl ^1\.labs/20\.videosprites/LAB_[4-9]---[A-Za-z]+/1\.gowin/src/sprite_engine\.sv:[0-9]+: 'u_spr\.u_spr\.draw_idx \[3:0\]' xctrl/unreset_control: .*\(u_spr\.u_spr\.live_ss \[0\] is the first\)
 
 # reset, checkrtl: lab 20 parts 3 and up, lab 3's tile pixel (the frame
 # buffer's colour register, no reset) against BGKEY: a sprite behind the
@@ -124,6 +132,9 @@ verilator ^%Warning-UNUSEDPARAM: 2\.rtl/\.\./1\.labs/18\.soundsprites/LAB_3---Mo
 verilator ^%Warning-UNUSEDPARAM: 2\.rtl/\.\./1\.labs/21\.TetriSaraj-Full/1\.gowin/src/generated/song_csr_pkg\.sv:[0-9:]+ .*'SONG_CSR_(DATA_WIDTH|SIZE)'$
 verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/\.\./1\.labs/18\.soundsprites/LAB_3---ModPlayer/1\.gowin/src/generated/wave_csr\.sv:[0-9:]+ .*'(decoded_err|is_valid_addr|is_valid_rw|decoded_reg_strb|decoded_wr_data|decoded_wr_biten)'(\[[0-9:]+\])?$
 verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/\.\./1\.labs/21\.TetriSaraj-Full/1\.gowin/src/generated/song_csr\.sv:[0-9:]+ .*'(decoded_err|is_valid_addr|is_valid_rw|decoded_reg_strb|decoded_wr_data|decoded_wr_biten)'(\[[0-9:]+\])?$
+# lab 20, part 4: the sprites' control registers, the same
+verilator ^%Warning-UNUSEDPARAM: 2\.rtl/\.\./1\.labs/20\.videosprites/LAB_4---eduSOC/1\.gowin/src/generated/spr_csr_pkg\.sv:[0-9:]+ .*'SPR_CSR_(DATA_WIDTH|SIZE)'$
+verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/\.\./1\.labs/20\.videosprites/LAB_4---eduSOC/1\.gowin/src/generated/spr_csr\.sv:[0-9:]+ .*'(decoded_err|is_valid_addr|is_valid_rw|decoded_reg_strb|decoded_wr_data|decoded_wr_biten)'(\[[0-9:]+\])?$
 
 # verible: eduSOC_top's SDRAM ports keep the names Gowin requires for the
 # SDRAM inside the GW2AR-18 package (O_sdram_*, IO_sdram_dq; they have no
@@ -134,6 +145,7 @@ verible ^2\.rtl/\.\./1\.labs/19\.soundblaster/LAB_8---eduSOC/1\.gowin/src/lab_19
 verible ^2\.rtl/\.\./1\.labs/19\.soundblaster/LAB_10---ExactClock/1\.gowin/src/lab_19_10\.sv:[0-9]+:[0-9-]+: Signal name does not match .* \[signal-name-style\]$
 verible ^2\.rtl/\.\./1\.labs/18\.soundsprites/LAB_3---ModPlayer/1\.gowin/src/lab_18_3\.sv:[0-9]+:[0-9-]+: Signal name does not match .* \[signal-name-style\]$
 verible ^2\.rtl/\.\./1\.labs/21\.TetriSaraj-Full/1\.gowin/src/lab_21\.sv:[0-9]+:[0-9-]+: Signal name does not match .* \[signal-name-style\]$
+verible ^2\.rtl/\.\./1\.labs/20\.videosprites/LAB_4---eduSOC/1\.gowin/src/lab_20_4\.sv:[0-9]+:[0-9-]+: Signal name does not match .* \[signal-name-style\]$
 
 # iob: eduSOC_top with FCAPZ=1: jtag_* are the FPGA's dedicated JTAG pins;
 # GW_JTAG, the chip's TAP, takes them; no fabric flop or IOBUF can
@@ -164,6 +176,9 @@ slang ^2\.rtl/3\.eduSOC/eduSOC_top\.sv:[0-9]+:[0-9]+: warning: output net port '
 checkrtl ^2\.rtl/1\.lib/video/video\.sv:[0-9]+: 'u_video\.g_cell_ram\[([01])\]\.qb \[7:0\]' cdc/single_flop: register in clock [^ ]+ \([^)]+\) captures memory u_video\.g_cell_ram\[\1\]\.mem, from clock clk_108 \(bus_(cpu|card)\.clk\), with no synchronizer: its output is used by logic$
 checkrtl ^2\.rtl/1\.lib/video/video\.sv:[0-9]+: 'u_video\.glyph_qb \[7:0\]' cdc/single_flop: register in clock [^ ]+ \([^)]+\) captures memory u_video\.glyph_mem, from clock clk_108 \(bus_(cpu|card)\.clk\), with no synchronizer: its output is used by logic$
 checkrtl ^2\.rtl/1\.lib/video/video\.sv:[0-9]+: 'u_video\.rgb3 \[23:0\]' cdcbus/recombined: register combines 8 bits of memory u_video\.g_cell_ram\[1\]\.mem that were synchronized one by one from clock clk_108 \(bus_(cpu|card)\.clk\) into clock [^ ]+ \([^)]+\): unless the bus changes one bit at a time \(Gray code\), it can be seen with old and new bits mixed$
+# the same RAM read, in lab 20 part 4's sprite-tile collision bits: a tile
+# pixel against BGKEY, a frame's worth gathered
+checkrtl ^1\.labs/20\.videosprites/LAB_[4-9]---[A-Za-z]+/1\.gowin/src/sprite_engine\.sv:[0-9]+: 'u_spr\.u_spr\.live_st \[31:0\]' cdcbus/recombined: register combines 8 bits of memory u_video\.g_cell_ram\[1\]\.mem
 # rule sdc, the same crossing: the clock group of the constraints (clk_27,
 # clk_108 apart from clk_ser, clk_pix) leaves these RAM reads untimed (16
 # bits: the 2 cell RAMs' qb), and no timing could make them right: the

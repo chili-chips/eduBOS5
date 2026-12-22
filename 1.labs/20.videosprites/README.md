@@ -51,15 +51,15 @@ Six steps, each a page, each one build you can run on the board and in simulatio
 <tr><td><sub><a href="LAB_1---OneSprite/README.md">1</a></sub></td><td><sub>one sprite</sub></td><td><sub>position registers, a colour index and its palette, a transparent colour; three clocks a pixel, two ahead; move it in the blanking. A hardware writer bounces a ball</sub></td></tr>
 <tr><td><sub><a href="LAB_2---LineBuffer/README.md">2</a></sub></td><td><sub>a line buffer, 32 sprites</sub></td><td><sub>while one line shows, find the sprites on the next and draw them into a line buffer: three buffers, shown, drawn, cleared; 1360 clocks a line as the budget; priority by number, the painter's way; the per-line limit and its sticky overflow flag. A hardware writer lines up 32 sprites and scatters them</sub></td></tr>
 <tr><td><sub><a href="LAB_3---StretchMirror/README.md">3</a></sub></td><td><sub>stretch, mirror, animation</sub></td><td><sub>x1, x2, x4 each way and both mirrors, all in the address; an image number per sprite: animation is one register write; a sprite over or under the tiles, and the VIC-II's quirk; a clock budget a line and its time-over flag. A hardware writer shows Pac-Man chomping</sub></td></tr>
-<tr><td><sub>4 (planned)</sub></td><td><sub>eduSOC: collisions, the raster interrupt</sub></td><td><sub>the engine beside eduSOC's frame buffer, its registers in the CSR map (SystemRDL); collision flags, sprite-sprite with the pair, sprite-tile; an interrupt at a chosen line. The bounce in C, two sprites that flash when they touch</sub></td></tr>
+<tr><td><sub><a href="LAB_4---eduSOC/README.md">4</a></sub></td><td><sub>eduSOC: collisions, the raster interrupt</sub></td><td><sub>the engine beside eduSOC's video on its own bus page, two clocks bridged; its control registers from SystemRDL; collision flags, sprite-sprite with the first pair, sprite-tile, a frame at a time; an interrupt at a chosen line and a raster split. The bounce in C: balls that flash when they touch</sub></td></tr>
 <tr><td><sub>5 (planned)</sub></td><td><sub>multiplexing</sub></td><td><sub>more sprites than the hardware: reuse them lower down from the raster interrupt, as C64 games did; a full line shown in turns: flicker, as on the NES</sub></td></tr>
 <tr><td><sub>6 (planned)</sub></td><td><sub>bold: a Copper and a blitter</sub></td><td><sub>the Amiga way: a list of register writes, each at its line, reuses the sprites with no CPU; a blitter "bob" copied into the frame buffer next to a hardware sprite: what each costs</sub></td></tr>
 </table>
 
 ## Try it yourself
 
-1. A sprite that bounces off the screen edges, one pixel per frame: in hardware in [part 1](LAB_1---OneSprite/README.md), 32 of them in [part 2](LAB_2---LineBuffer/README.md), in C in part 4.
-2. Two sprites that flash when they collide, from the collision flags (part 4).
+1. A sprite that bounces off the screen edges, one pixel per frame: in hardware in [part 1](LAB_1---OneSprite/README.md), 32 of them in [part 2](LAB_2---LineBuffer/README.md), in C in [part 4](LAB_4---eduSOC/README.md).
+2. Two sprites that flash when they collide, from the collision flags ([part 4](LAB_4---eduSOC/README.md)).
 3. More sprites on a line than the hardware allows: the extras vanish ([part 2](LAB_2---LineBuffer/README.md)). Show them in turns, frame by frame, as old consoles did, and they flicker instead (part 5).
 4. Bold, the Amiga way: a small Copper (a list of register writes, each run when the beam reaches its line) that reuses the sprites down the screen without the CPU; and a blitter "bob" (a sprite copied into the frame buffer) next to a hardware sprite: what each costs (part 6).
 

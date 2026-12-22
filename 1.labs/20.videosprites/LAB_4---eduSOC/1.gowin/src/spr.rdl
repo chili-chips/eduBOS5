@@ -1,0 +1,77 @@
+// SPDX-FileCopyrightText: 2026 Chili.CHIPS
+//
+// SPDX-License-Identifier: BSD-3-Clause
+
+//==========================================================================
+// Lab 20, part 4: the sprite engine's control registers, in SystemRDL, as
+// eduSOC's own (6.build/csr_build/csr.rdl). They sit on the lab's bus page,
+// at 0x6000_0200, after the sprites' X, Y, CTRL and ATTR. bash make-csr.sh
+// turns this file into generated/: spr_csr.sv, spr_csr_pkg.sv and the
+// firmware's spr_csr.h. They run on the pixel clock, with the engine.
+//==========================================================================
+
+addrmap spr_csr {
+   name = "spr_csr";
+   desc = "Lab 20, part 4: the sprite engine's control registers";
+
+   littleendian;
+   default accesswidth = 32;
+   default regwidth    = 32;
+   default alignment   = 4;
+   addressing = compact;
+
+   reg {
+      desc = "What happened. Each bit sticky: write 1 to clear";
+      default sw      = rw;
+      default hw      = r;
+      default hwset   = true;
+      default onwrite = woclr;
+      field { desc = "A line had more sprites than the engine draws: one was not drawn"; } overflow[0:0] = 0;
+      field { desc = "A line's sprites needed more clocks than a line has: one was not drawn"; } time_over[1:1] = 0;
+      field { desc = "The screen reached the raster line"; } raster[2:2] = 0;
+   } status;
+
+   reg {
+      desc = "The interrupts on, one bit each, as in status";
+      field { desc = "1: the raster line interrupts"; sw = rw; hw = r; } raster[2:2] = 0;
+   } irq_en;
+
+   reg {
+      desc = "The raster line: status.raster sets when the screen starts it";
+      field { desc = "0 to 749; the picture is lines 0 to 719"; sw = rw; hw = r; } line[11:0] = 0;
+   } raster;
+
+   reg {
+      desc = "The tiles' background colour: a sprite behind the tiles shows only on it";
+      field { desc = "RGB444"; sw = rw; hw = r; } rgb[11:0] = 0;
+   } bgkey;
+
+   reg {
+      desc = "The last frame: the sprites that touched another one";
+      field { desc = "Bit n: sprite n"; sw = r; hw = w; } mask[31:0];
+   } coll_ss;
+
+   reg {
+      desc = "The last frame: the sprites in front that touched a tile's pixel other than bgkey";
+      field { desc = "Bit n: sprite n"; sw = r; hw = w; } mask[31:0];
+   } coll_st;
+
+   reg {
+      desc = "The last frame: the first two sprites to touch, from the top";
+      default sw = r;
+      default hw = w;
+      field { desc = "The one in front"; } a[4:0];
+      field { desc = "The one behind it"; } b[12:8];
+      field { desc = "1: a pair touched"; } valid[31:31];
+   } coll_pair;
+
+   reg {
+      desc = "Where the screen is now";
+      field { desc = "Its line"; sw = r; hw = w; } line[11:0];
+   } beam;
+};
+
+// -----------------------------------------------------------------------------
+// Project:     eduBOS5 labs
+// Description: videosprites: hardware sprites on eduSOC
+// -----------------------------------------------------------------------------
