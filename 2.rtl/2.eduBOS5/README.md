@@ -489,7 +489,7 @@ The 2-stage column is the **negative test**. It must fail somewhere, and only a 
 3. **Necessary is not sufficient.** The 2-stage core passes the source side too: its sources also hold 2 clocks. Only a negative test shows the property does not prove the claim; the capture side tells the two apart (section 5).
 4. **Don't mix harnesses.** With the core's own source checks on in the miter, copy B's checks fire on the junk the miter injects on purpose: a false failure.
 5. **Pick an engine that scales.** Yosys's built-in `sat` proved the source side in seconds, but needed 15 minutes for 7 clocks on two cores. ABC's `pdr` and `bmc3` are much faster: BMC found the 2-stage counterexample in 0.1 s.
-6. **Front ends have bugs too.** `read_slang` cannot reach an enum constant through a hierarchical name (`u_a.FETCH_INSTR`); use its value. EBMC 6.3 stops on `edubos5.sv` line 204, at the `default:` of an assignment pattern (`'{TRAP: HI, default: LO}`), so it cannot elaborate this core ([#10](https://github.com/chili-chips/openPCIE/issues/10)). Work around them in the harness, never in the RTL.
+6. **Front ends have bugs too.** `read_slang` cannot reach an enum constant through a hierarchical name (`u_a.FETCH_INSTR`); use its value. EBMC 6.3 and its master (`ebmc-6.3-417`, 2026-12-22) stop on `edubos5.sv` line 204, at the `default:` of an assignment pattern (`'{TRAP: HI, default: LO}`), so they cannot elaborate this core ([#10](https://github.com/chili-chips/openPCIE/issues/10)). The import bug before it, hw-cbmc#2662, is fixed on master. Work around them in the harness, never in the RTL.
 
 7. **Read every counterexample.** The 3-stage miter first failed at clock 9:
    1. `dmem_rdy` was already high in a load's `EXECUTE`, so the core skipped `LOAD_DATA` (the FSM's `EXECUTE` branch in `edubos5.sv`).
@@ -557,7 +557,7 @@ Formal found two things in eduBOS5 itself, and pointed to a third improvement:
 
 **Why EBMC:** every other open-source tool reads a Yosys netlist and inherits Yosys's SVA limits. EBMC alone has its own SVA front end: the candidate for proving the declarative assertions as written.
 
-EBMC 6.2 status here:
+EBMC status here (proofs run on 6.2):
 - It proves `$changed |-> $past` both bounded (BMC) and unbounded.
 - For `|-> ##2` it gives bounded proofs only. Its unbounded engines need Spot, which is not in Ubuntu's apt.
 - It cannot read eduBOS5 yet (gotcha 6).
