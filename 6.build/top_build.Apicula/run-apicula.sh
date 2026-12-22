@@ -71,7 +71,7 @@ LIB="-v $OUT/gowin_cells.v"
 BB=$(mods "$OUT/gowin_cells.v" | sed 's/^/--blackboxed-module /' | tr '\n' ' ')
 
 # yosys-slang (sv-elab) reads a defparam string as bits, "27" as 16'h3237
-# (YosysHQ/apicula#710): a Verilog file with defparam (a Gowin IP wrapper)
+# (YosysHQ/yosys#6710): a Verilog file with defparam (a Gowin IP wrapper)
 # goes to Yosys's own reader instead
 DP=""; SV=""
 for f in $SRC; do if grep -q '^[[:space:]]*defparam' "$f"; then DP="$DP $f"; else SV="$SV $f"; fi; done
