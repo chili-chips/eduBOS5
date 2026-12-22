@@ -20,11 +20,11 @@ module cpu123_uart_tx #(
     parameter int CLKS_PER_BIT = 469  // 54 MHz / 115200 baud
 ) (
     input  logic       clk,
-    input  logic       srst,  // reset, synchronous
-    input  logic       we,    // send data (dropped while busy)
+    input  logic       srst_n,  // reset: on at once, off on clk
+    input  logic       we,      // send data (dropped while busy)
     input  logic [7:0] data,
-    output logic       busy,  // a byte is on its way
-    output logic       tx     // the line: 1 when idle. A flop at the pin
+    output logic       busy,    // a byte is on its way
+    output logic       tx       // the line: 1 when idle. A flop at the pin
 );
 
   localparam int CNT_W = $clog2(CLKS_PER_BIT);
@@ -33,8 +33,8 @@ module cpu123_uart_tx #(
   logic [      3:0] nbits;  // the bits still to send after this one
   logic [CNT_W-1:0] cnt;  // the clocks left of this bit
 
-  always_ff @(posedge clk) begin : _tx
-    if (srst == 1'b1) begin
+  always_ff @(negedge srst_n or posedge clk) begin : _tx
+    if (srst_n == 1'b0) begin
       busy  <= 1'b0;
       tx    <= 1'b1;
       shreg <= '1;

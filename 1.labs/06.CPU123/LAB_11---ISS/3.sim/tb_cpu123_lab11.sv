@@ -139,7 +139,7 @@ module tb_cpu123_lab11 #(
   end
 
   always @(posedge dut.clk) begin
-    if (running && dut.srst_n && !dut.srst) begin
+    if (running && dut.srst_n) begin
       // a store of the clock before: its bytes, now in the memory
       if (st_due) begin
         line = {line, $sformatf(" m%08h=", st_addr)};

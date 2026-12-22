@@ -296,7 +296,7 @@ module tb_cpu123_lab14
   end
 
   always @(posedge dut.clk) begin
-    if (!rst_btn && !dut.srst) begin
+    if (!rst_btn && dut.srst_n) begin
       clock++;
       if (TRACE && (trace_from == 0) && (presses_begun > 0)) begin  // the first press
         trace_from = clock;

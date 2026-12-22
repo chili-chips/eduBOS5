@@ -8,7 +8,7 @@
 //   RISC-V instructions; each one is loaded into the instruction register,
 //   decoded (one-hot: which kind is it?), and its immediates assembled.
 //
-//     27 MHz -> fpga_pll -> clk (54 MHz), srst_n; S1 -> synchronizer
+//     27 MHz -> fpga_pll -> clk (54 MHz), srst_n (S1 too)
 //     step counter -> step (one instruction every STEP_CLKS clocks)
 //     pc -> ROM -> instr -> decoder, immediates
 //
@@ -34,33 +34,16 @@ module cpu123_lab2
   // locks, and while S1 is pressed
   //-------------------------------------------------
   logic clk;
-  logic srst_n;  // from the PLL
-  logic srst;  // the CPU's reset
+  logic srst_n;  // from the PLL: on while it is unlocked or S1 is pressed
 
   fpga_pll #(
       .MULT (2)
   ) u_pll (
       .clk_27    (clk_27),
-      .force_rst (1'b0),
+      .force_rst (rst_btn),  // S1
       .srst_n    (srst_n),
       .clk       (clk)
   );
-
-  // S1 through two flops, a synchronizer: the button changes when it
-  // likes, not on our clock. The second flop gives the first a whole clock
-  // to settle
-  logic [1:0] s1_sync;
-
-  always_ff @(posedge clk) begin : _s1_sync
-    if (srst_n == LO) begin
-      s1_sync <= '1;  // as if pressed: the reset holds until S1 is seen let go
-    end
-    else begin
-      s1_sync <= {s1_sync[0], rst_btn};
-    end
-  end : _s1_sync
-
-  assign srst = ~srst_n | s1_sync[1];
 
   //-------------------------------------------------
   // Step: slow enough to follow on the LEDs
@@ -68,8 +51,8 @@ module cpu123_lab2
   logic [STEP_W-1:0] step_cnt;
   logic              step;
 
-  always_ff @(posedge clk) begin : _step
-    if (srst == HI) begin
+  always_ff @(negedge srst_n or posedge clk) begin : _step
+    if (srst_n == LO) begin
       step_cnt <= '0;
       step     <= LO;
     end
@@ -104,8 +87,8 @@ module cpu123_lab2
   instr_t instr;
   logic   beat;  // toggles at each step
 
-  always_ff @(posedge clk) begin : _fetch
-    if (srst == HI) begin
+  always_ff @(negedge srst_n or posedge clk) begin : _fetch
+    if (srst_n == LO) begin
       pc                <= '0;
       instr.opcode      <= ALUREG;  // add x0, x0, x0: a NOP
       instr.grp.reg2reg <= '0;
@@ -214,8 +197,8 @@ module cpu123_lab2
     end
   end : _led
 
-  always_ff @(posedge clk) begin : _led_pins
-    if (srst == HI) begin
+  always_ff @(negedge srst_n or posedge clk) begin : _led_pins
+    if (srst_n == LO) begin
       led_n <= '1;
     end
     else begin

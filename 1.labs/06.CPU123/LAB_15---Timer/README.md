@@ -119,7 +119,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, xPack riscv-none-elf-gcc 15
 | riscv-tests: lab 13's 51 (`rv32ui` + `rv32mi`), interrupt lines low | 51 of 51 PASS |
 | mutation: `mtip` on `>` instead of `≥`; the firmware writes `mtimecmp` unsafely | both caught by the bench |
 | Gowin, timing | met: 54 MHz, Fmax 54.1 MHz |
-| Gowin, resources | 2258 logic (1932 LUT, 326 ALU), 595 registers, 6 BSRAM, 1 PLL |
+| Gowin, resources | 2242 logic (1957 LUT, 285 ALU), 592 registers, 6 BSRAM, 1 PLL |
 
 The two 64-bit registers and the compare cost about 260 LUTs and 136 registers. Timing is met with almost no margin (Fmax 54.13 MHz): the 64-bit compare is long. Registering `mtip` keeps it off the CPU's paths.
 

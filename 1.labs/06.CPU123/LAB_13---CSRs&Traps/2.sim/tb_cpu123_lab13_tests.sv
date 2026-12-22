@@ -172,7 +172,7 @@ module tb_cpu123_lab13_tests
   end
 
   always @(posedge dut.clk) begin
-    if (running && dut.srst_n && !dut.srst) begin
+    if (running && dut.srst_n) begin
       // the store of the clock before: its bytes, and the ones around them
       if (st_due) begin
         for (int i = -1; i <= 4; i++) begin

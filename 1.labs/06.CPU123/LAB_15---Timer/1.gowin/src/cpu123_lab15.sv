@@ -8,7 +8,7 @@
 //   machine timer: mtime counts microseconds, and interrupts the CPU when
 //   it reaches mtimecmp.
 //
-//     27 MHz -> fpga_pll -> clk (54 MHz), srst_n; S1 -> synchronizer
+//     27 MHz -> fpga_pll -> clk (54 MHz), srst_n (S1 too)
 //     S2 -> synchronizer -> debounce -> press: pending = 1 -> irq_ext
 //     mtime (+1 every MTIME_CLKS clocks) >= mtimecmp -> irq_timer
 //     cpu123_core <- instruction port -> cpu123_mem (prog_pkg: main.c)
@@ -65,32 +65,16 @@ module cpu123_lab15 #(
   // locks, and while S1 is pressed
   //-------------------------------------------------
   logic clk;
-  logic srst_n;  // from the PLL
-  logic srst;  // the CPU's reset
+  logic srst_n;  // from the PLL: on while it is unlocked or S1 is pressed
 
   fpga_pll #(
       .MULT (2)
   ) u_pll (
       .clk_27    (clk_27),
-      .force_rst (1'b0),
+      .force_rst (rst_btn),  // S1
       .srst_n    (srst_n),
       .clk       (clk)
   );
-
-  // S1 through two flops, a synchronizer: the button changes when it
-  // likes, not on our clock
-  logic [1:0] s1_sync;
-
-  always_ff @(posedge clk) begin : _s1_sync
-    if (srst_n == 1'b0) begin
-      s1_sync <= '1;  // as if pressed: the reset holds until S1 is seen let go
-    end
-    else begin
-      s1_sync <= {s1_sync[0], rst_btn};
-    end
-  end : _s1_sync
-
-  assign srst = ~srst_n | s1_sync[1];
 
   //-------------------------------------------------
   // S2: synchronizer, debounce, the pending flop
@@ -101,8 +85,8 @@ module cpu123_lab15 #(
   logic             btn_pend;  // a press not yet handled: the interrupt
   logic             btn_clear;  // the handler writes 1 to bit 0
 
-  always_ff @(posedge clk) begin : _s2
-    if (srst == 1'b1) begin
+  always_ff @(negedge srst_n or posedge clk) begin : _s2
+    if (srst_n == 1'b0) begin
       s2_sync  <= '0;
       s2_level <= 1'b0;
       s2_cnt   <= '0;
@@ -145,7 +129,7 @@ module cpu123_lab15 #(
       .MEM_AW (MEM_AW)
   ) u_core (
       .clk       (clk),
-      .srst      (srst),
+      .srst_n    (srst_n),
       .step      (1'b1),
       .irq_ext   (btn_pend),
       .irq_timer (mtip),
@@ -179,8 +163,8 @@ module cpu123_lab15 #(
   logic [63:0] mtime, mtimecmp;
   logic [1:0] cmp_we;  // a store to mtimecmp: its low (0), high (1) word
 
-  always_ff @(posedge clk) begin : _mtime
-    if (srst == 1'b1) begin
+  always_ff @(negedge srst_n or posedge clk) begin : _mtime
+    if (srst_n == 1'b0) begin
       mt_cnt   <= '0;
       mtime    <= MTIME_INIT;
       mtimecmp <= '1;  // never reached: no interrupt until the program sets it
@@ -214,8 +198,8 @@ module cpu123_lab15 #(
   logic              uart_we;  // a store to the UART
   logic              uart_busy;
 
-  always_ff @(posedge clk) begin : _io_regs
-    if (srst == 1'b1) begin
+  always_ff @(negedge srst_n or posedge clk) begin : _io_regs
+    if (srst_n == 1'b0) begin
       led      <= '0;
       tick_cnt <= '0;
       ticks    <= '0;
@@ -243,20 +227,20 @@ module cpu123_lab15 #(
   cpu123_uart_tx #(
       .CLKS_PER_BIT (UART_CLKS)
   ) u_uart (
-      .clk  (clk),
-      .srst (srst),
-      .we   (uart_we),
-      .data (dmem_wdat[7:0]),
-      .busy (uart_busy),
-      .tx   (uart_tx)
+      .clk    (clk),
+      .srst_n (srst_n),
+      .we     (uart_we),
+      .data   (dmem_wdat[7:0]),
+      .busy   (uart_busy),
+      .tx     (uart_tx)
   );
 
   // the read: like the memory's, a clock after the address
   logic        io_q;  // the read was to I/O
   logic [31:0] io_rdat;
 
-  always_ff @(posedge clk) begin : _io_read
-    if (srst == 1'b1) begin
+  always_ff @(negedge srst_n or posedge clk) begin : _io_read
+    if (srst_n == 1'b0) begin
       io_q <= 1'b0;
     end
     else begin
@@ -283,8 +267,8 @@ module cpu123_lab15 #(
   //-------------------------------------------------
   // The LEDs: a flop at each pin
   //-------------------------------------------------
-  always_ff @(posedge clk) begin : _led_pins
-    if (srst == 1'b1) begin
+  always_ff @(negedge srst_n or posedge clk) begin : _led_pins
+    if (srst_n == 1'b0) begin
       led_n <= '1;
     end
     else begin

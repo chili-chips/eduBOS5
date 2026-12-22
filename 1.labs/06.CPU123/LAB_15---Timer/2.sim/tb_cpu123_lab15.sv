@@ -243,7 +243,7 @@ module tb_cpu123_lab15
   end
 
   always @(posedge dut.clk) begin
-    if (!rst_btn && !dut.srst) begin
+    if (!rst_btn && dut.srst_n) begin
       clock++;
       if (TRACE && (trace_from == 0) && (n_tick == 3)
           && (dut.mtimecmp - dut.mtime < 64'd16)) begin

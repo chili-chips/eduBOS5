@@ -147,7 +147,7 @@ module tb_cpu123_lab2 #(
   // at step k the instruction register holds the ROM's word k - 1 (the
   // reset's NOP at step 0), and the PC points at word k
   always @(posedge dut.clk) begin
-    if (!rst_btn && dut.srst_n && !dut.srst) begin
+    if (!rst_btn && dut.srst_n) begin
       clock++;
       if (TRACE && steps < 12) begin
         $fwrite(fw, "%0d,%0h,%08h,%0d,%0d,%0d,%0d,%0d,%0h,%0h\n", clock, {dut.pc, 2'b00},

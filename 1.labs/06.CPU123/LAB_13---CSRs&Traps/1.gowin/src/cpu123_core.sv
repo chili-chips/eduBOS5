@@ -34,7 +34,7 @@ module cpu123_core
     parameter int MEM_AW = 11  // memory address bits, in words: 2048
 ) (
     input  logic                   clk,
-    input  logic                   srst,       // reset, synchronous
+    input  logic                   srst_n,     // reset: on at once, off on clk
     input  logic                   step,       // do one step of the FSM
     // the instruction port
     output logic      [MEM_AW-1:0] imem_addr,  // the word address
@@ -267,8 +267,8 @@ module cpu123_core
   assign retire = step & last & ~exc & (state != TRAP);
   assign trap   = step & exc;
 
-  always_ff @(posedge clk) begin : _fsm
-    if (srst == HI) begin
+  always_ff @(negedge srst_n or posedge clk) begin : _fsm
+    if (srst_n == LO) begin
       pc                <= '0;
       state             <= FETCH_INSTR;
       instr.opcode      <= ALUREG;  // add x0, x0, x0: a NOP
@@ -399,8 +399,8 @@ module cpu123_core
 
   // the two read ports, in FETCH_REGS. rs1 and rs2 steer the branch:
   // control, so they have a reset
-  always_ff @(posedge clk) begin : _rf_read
-    if (srst == HI) begin
+  always_ff @(negedge srst_n or posedge clk) begin : _rf_read
+    if (srst_n == LO) begin
       rs1 <= '0;
       rs2 <= '0;
     end
@@ -569,8 +569,8 @@ module cpu123_core
   end : _trap
 
   // mstatus and mtvec: control, with a reset (MIE 0: no interrupts)
-  always_ff @(posedge clk) begin : _csr_ctl
-    if (srst == HI) begin
+  always_ff @(negedge srst_n or posedge clk) begin : _csr_ctl
+    if (srst_n == LO) begin
       st_mie  <= LO;
       st_mpie <= LO;
       mtvec   <= '0;
@@ -595,8 +595,8 @@ module cpu123_core
   end : _csr_ctl
 
   // mepc: where mret goes, so control, with a reset
-  always_ff @(posedge clk) begin : _mepc
-    if (srst == HI) begin
+  always_ff @(negedge srst_n or posedge clk) begin : _mepc
+    if (srst_n == LO) begin
       mepc <= '0;
     end
     else if (trap == HI) begin  // the instruction at pc: it trapped, or has not started

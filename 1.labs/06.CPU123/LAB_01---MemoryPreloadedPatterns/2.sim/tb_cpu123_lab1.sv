@@ -143,7 +143,7 @@ module tb_cpu123_lab1 #(
   always @(posedge dut.clk) begin
     clock++;
     if (TRACE && clock <= 24) begin
-      $fwrite(fw, "%0d,%0d,%0h,%0d,%0d,%06b\n", clock, dut.srst, dut.cnt, dut.rom_addr, dut.pattern,
+      $fwrite(fw, "%0d,%0d,%0h,%0d,%0d,%06b\n", clock, !dut.srst_n, dut.cnt, dut.rom_addr, dut.pattern,
               ~led_n);
     end
   end

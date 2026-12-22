@@ -105,7 +105,7 @@ fi
 if [ "$WAVES" = 1 ] && [ $rc = 0 ]; then
   cp $TB.fst "$SIM/$TB.fst"  # beside its session, as the session names it
   python3 "$REPO/5.sim/5.wavecrux/wavecrux-session-lab.py" "$SIM/$TB.fst" "$SIM/$TB.wavecrux" --view-us 20000 \
-    $TB.clk_27:binary $TB.dut.clk_pll:binary $TB.dut.clk:binary $TB.dut.srst:binary \
+    $TB.clk_27:binary $TB.dut.clk_pll:binary $TB.dut.clk:binary $TB.dut.srst_n:binary \
     $TB.dut.cnt:hexadecimal $TB.dut.rom_addr:unsignedDecimal $TB.dut.pattern:binary \
     $TB.led_n:binary
 fi

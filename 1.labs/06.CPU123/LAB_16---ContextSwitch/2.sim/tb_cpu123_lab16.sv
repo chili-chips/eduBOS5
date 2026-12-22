@@ -254,7 +254,7 @@ module tb_cpu123_lab16
   endtask
 
   always @(posedge dut.clk) begin
-    if (!rst_btn && !dut.srst) begin
+    if (!rst_btn && dut.srst_n) begin
       if (st_due) begin
         for (int i = -1; i <= 4; i++) begin
           if (!ref_cpu.mem.exists(st_addr + i)) begin

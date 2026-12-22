@@ -137,6 +137,12 @@ iob ^2\.rtl/3\.eduSOC/eduSOC_top\.sv:[0-9]+: 'jtag_tdo' inout: not on an IOBUF$
 # reset pin, not data. Its synchronizer sets at once and lets go on the clock
 iob ^1\.labs/00\.GPIO-LED-PushButton/LAB_[0-2]---[A-Za-z0-9]+/1\.gowin/src/lab_[0-2]\.sv:[0-9]+: 'rst_btn' input: no flop takes it directly; first cell \$adff
 
+# iob: CPU123 labs: S1 is a reset pin, as in the GPIO labs. It joins the
+# PLL's unlock (an $or) into fpga_pll's synchronizer (lab 1: its own), which
+# sets at once and lets go on the clock
+iob ^2\.rtl/1\.lib/0\.vendor/GOWIN/fpga_pll\.sv:[0-9]+: 'rst_btn' input: no flop takes it directly; first cell \$or
+iob ^1\.labs/06\.CPU123/LAB_01---MemoryPreloadedPatterns/1\.gowin/src/cpu123_lab1\.sv:[0-9]+: 'rst_btn' input: no flop takes it directly; first cell \$or
+
 # slang (simulation view): jtag_tdo is an inout on purpose: without FCAPZ
 # nothing drives it and Gowin drops it (an output would get a pin); with
 # FCAPZ, GW_JTAG's output tdo_pad_o drives it

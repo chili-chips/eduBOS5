@@ -114,7 +114,7 @@ module tb_cpu123_lab3 #(
   int clock = 0;
 
   always @(posedge dut.clk) begin
-    if (!rst_btn && dut.srst_n && !dut.srst) begin
+    if (!rst_btn && dut.srst_n) begin
       clock++;
       if (TRACE && executed < 12) begin
         $fwrite(fw, "%0d,%0d,%0h,%08h,%0h,%0h,%0d,%0d\n", clock, dut.state, {dut.pc, 2'b00},
