@@ -9,7 +9,7 @@ The "hello world" of hardware: a counter and a blinking LED. Thirty lines of Sys
 **Where it lives:** a counter and a strobe pace almost everything in a chip: a UART's bits, a screen's lines, a timer's ticks.
 
 <div align="center">
-  <img alt="Block diagram of the blinker on the Tang Nano 20K. The 27 MHz oscillator on pin 4 clocks everything. S1 on pin 88 goes to a reset synchronizer that sets at once and ends 2 clocks later: srst. S2 on pin 87 goes through mode_sync, 2 flops. srst resets cnt, 23 bits, plus 1 a clock, 4 bits in the bench. When cnt is all ones, strobe gives a step every 0.31 s. leds, 6 flops: with S2 let go they toggle, with S2 held they shift in the inverted top bit, a thermometer. LED flops, where 0 lights, drive pins 15 to 20, LED0 to LED5" width="100%" src="0.doc/lab1-blocks.png">
+  <img alt="Block diagram of the blinker on the Tang Nano 20K. The 27 MHz oscillator on pin 4 clocks every flop. S1 on pin 88 goes to a reset synchronizer: srst_n, on at once, off 2 clocks later, resets every flop. S2 on pin 87 goes through mode_sync, 2 flops. cnt, 23 bits, plus 1 a clock, 4 bits in the bench. When cnt is all ones, strobe gives a step every 0.31 s. leds, 6 flops: with S2 let go they toggle, with S2 held they shift in the inverted top bit, a thermometer. LED flops, where 0 lights, drive pins 15 to 20, LED0 to LED5" width="100%" src="0.doc/lab1-blocks.png">
 </div>
 
 ## How it works

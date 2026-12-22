@@ -48,7 +48,7 @@ Windows sees this folder as `\\wsl.localhost\Ubuntu\home\<you>\eduBOS5`. Keep fo
 The first design is a blinker: a counter, and six LEDs that take a step each time it is all ones. [Lab 1](../LAB_1---My1stCrudeVerilogBlinker/README.md) reads it line by line; here it is only a passenger.
 
 <div align="center">
-  <img alt="Block diagram of the blinker on the Tang Nano 20K. The 27 MHz oscillator on pin 4 clocks everything. S1 on pin 88 goes to a reset synchronizer that sets at once and ends 2 clocks later: srst. S2 on pin 87 goes through mode_sync, 2 flops. srst resets cnt, 23 bits, plus 1 a clock, 4 bits in the bench. When cnt is all ones, strobe gives a step every 0.31 s. leds, 6 flops: with S2 let go they toggle, with S2 held they shift in the inverted top bit, a thermometer. LED flops, where 0 lights, drive pins 15 to 20, LED0 to LED5" width="100%" src="0.doc/lab0-blocks.png">
+  <img alt="Block diagram of the blinker on the Tang Nano 20K. The 27 MHz oscillator on pin 4 clocks every flop. S1 on pin 88 goes to a reset synchronizer: srst_n, on at once, off 2 clocks later, resets every flop. S2 on pin 87 goes through mode_sync, 2 flops. cnt, 23 bits, plus 1 a clock, 4 bits in the bench. When cnt is all ones, strobe gives a step every 0.31 s. leds, 6 flops: with S2 let go they toggle, with S2 held they shift in the inverted top bit, a thermometer. LED flops, where 0 lights, drive pins 15 to 20, LED0 to LED5" width="100%" src="0.doc/lab0-blocks.png">
 </div>
 
 | On the board | What it does |

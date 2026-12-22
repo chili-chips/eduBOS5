@@ -9,7 +9,7 @@ Lab 1 slowed the LEDs down with a strobe. There is a quicker hack: use a slow co
 **Where it lives:** every real design slows things down with clock enables, never with clocks made by logic. Timing tools, clock networks and CDC checkers all assume it.
 
 <div align="center">
-  <img alt="Block diagram of lab 2. As in lab 1: the 27 MHz oscillator on pin 4, S1 on pin 88 to the reset synchronizer, S2 on pin 87 to mode_sync, 2 flops. cnt is of type cnt_t, CNT_WIDTH = 23 bits; its top bit cnt[22] goes two ways. With CLK_FROM_CNT = 0, as built, a clock enable: an edge detector turns the top bit's rise into a one-clock step, and leds run on clk_27, toggle or shift. With CLK_FROM_CNT = 1, crude, a clock from logic: leds run on cnt[22] as a clock: late, skewed, a second clock domain. Both feed the LED flops on clk_27, where 0 lights, pins 15 to 20. Gowin warns for the crude way: WARN TA1132, cnt[22] was determined to be a clock but was not created" width="100%" src="0.doc/lab2-blocks.png">
+  <img alt="Block diagram of lab 2. As in lab 1: the 27 MHz oscillator on pin 4, S1 on pin 88 to the reset synchronizer, srst_n to every flop, S2 on pin 87 to mode_sync, 2 flops. cnt is of type cnt_t, CNT_WIDTH = 23 bits; its top bit cnt[22] goes two ways. With CLK_FROM_CNT = 0, as built, a clock enable: an edge detector turns the top bit's rise into a one-clock step, and leds run on clk_27, toggle or shift. With CLK_FROM_CNT = 1, crude, a clock from logic: leds run on cnt[22] as a clock: late, skewed, a second clock domain. Both feed the LED flops on clk_27, where 0 lights, pins 15 to 20. Gowin warns for the crude way: WARN TA1132, cnt[22] was determined to be a clock but was not created" width="100%" src="0.doc/lab2-blocks.png">
 </div>
 
 ## How it works

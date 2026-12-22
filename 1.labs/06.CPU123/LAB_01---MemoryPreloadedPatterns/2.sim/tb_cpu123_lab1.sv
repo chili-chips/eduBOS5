@@ -99,7 +99,7 @@ module tb_cpu123_lab1 #(
     end
     if (TRACE) begin
       fw = $fopen("wave.csv", "w");
-      $fwrite(fw, "clock,srst,cnt,rom_addr,pattern,leds\n");
+      $fwrite(fw, "clock,srst_n,cnt,rom_addr,pattern,leds\n");
     end
     rst_btn = 1'b1;  // S1 pressed while the clocks are measured
 
@@ -143,7 +143,7 @@ module tb_cpu123_lab1 #(
   always @(posedge dut.clk) begin
     clock++;
     if (TRACE && clock <= 24) begin
-      $fwrite(fw, "%0d,%0d,%0h,%0d,%0d,%06b\n", clock, !dut.srst_n, dut.cnt, dut.rom_addr, dut.pattern,
+      $fwrite(fw, "%0d,%0d,%0h,%0d,%0d,%06b\n", clock, dut.srst_n, dut.cnt, dut.rom_addr, dut.pattern,
               ~led_n);
     end
   end

@@ -7,7 +7,7 @@ A CPU without registers is a calculator without memory: it can decode `add x3, x
 **What you'll build:** lab 2's decoder, plus the register file of RV32I (x0 to x31, 32 bits each) and a three-step FSM: fetch the instruction, fetch its registers, execute. No ALU yet (lab 4), so the write port writes 0. LED5 lights in EXECUTE; the others show the instruction's kind.
 
 <div align="center">
-  <img alt="Block diagram of lab 3 on the Tang Nano 20K. As in lab 2: the 27 MHz oscillator on pin 4 feeds fpga_pll at 54 MHz; S1 on pin 88 through a synchronizer to the reset; a step every 0.31 s; pc, ROM, instr register and decoder; an LED trace to pins 15 to 20. New: an FSM, FETCH_INSTR then FETCH_REGS then EXECUTE, one step each; and the register file, x0 to x31, 32 bits, x0 reads 0. The instr register sends the rs1, rs2 and rd fields to the register file, which is read into the rs1 and rs2 registers in FETCH_REGS. The write port writes 0 in EXECUTE; the ALU comes in lab 4. The immediates are drawn dashed: used from lab 4. LED trace: LED0 JAL, LED1 STORE, LED2 LOAD, LED3 ALUIMM, LED4 ALUREG, LED5 EXECUTE" width="100%" src="0.doc/lab3-blocks.png">
+  <img alt="Block diagram of lab 3 on the Tang Nano 20K. As in lab 2: the 27 MHz oscillator on pin 4 feeds fpga_pll at 54 MHz; S1 on pin 88 into fpga_pll, which makes srst_n; a step every 0.31 s; pc, ROM, instr register and decoder; an LED trace to pins 15 to 20. New: an FSM, FETCH_INSTR then FETCH_REGS then EXECUTE, one step each; and the register file, x0 to x31, 32 bits, x0 reads 0. The instr register sends the rs1, rs2 and rd fields to the register file, which is read into the rs1 and rs2 registers in FETCH_REGS. The write port writes 0 in EXECUTE; the ALU comes in lab 4. The immediates are drawn dashed: used from lab 4. LED trace: LED0 JAL, LED1 STORE, LED2 LOAD, LED3 ALUIMM, LED4 ALUREG, LED5 EXECUTE" width="100%" src="0.doc/lab3-blocks.png">
 </div>
 
 **Where it lives:** every CPU has a register file, its fastest memory: an RV32I core has 31 usable registers of 32 bits, and a phone's 64-bit ARM core has 31 of 64 bits. Its size is a design choice: more registers mean fewer slow trips to memory, but longer instructions.
@@ -31,7 +31,7 @@ A CPU without registers is a calculator without memory: it can decode `add x3, x
 ### Three steps an instruction
 
 <div align="center">
-  <img alt="The FSM of lab 3. It moves on only on a step; between steps it waits. srst, at power-up or from S1, sets FETCH_INSTR, pc 0 and instr a NOP. FETCH_INSTR goes to FETCH_REGS on a step, FETCH_REGS to EXECUTE, EXECUTE back to FETCH_INSTR. In FETCH_INSTR: instr gets ROM at pc. In FETCH_REGS: rs1 gets x of instr.rs1, rs2 gets x of instr.rs2, x0 reads 0. In EXECUTE: x of rd gets 0, the ALU comes in lab 4; not x0, only an instruction with an rd; pc gets pc + 4" width="90%" src="0.doc/lab3-fsm.png">
+  <img alt="The FSM of lab 3. It moves on only on a step; between steps it waits. srst_n low, at power-up or from S1, sets FETCH_INSTR, pc 0 and instr a NOP. FETCH_INSTR goes to FETCH_REGS on a step, FETCH_REGS to EXECUTE, EXECUTE back to FETCH_INSTR. In FETCH_INSTR: instr gets ROM at pc. In FETCH_REGS: rs1 gets x of instr.rs1, rs2 gets x of instr.rs2, x0 reads 0. In EXECUTE: x of rd gets 0, the ALU comes in lab 4; not x0, only an instruction with an rd; pc gets pc + 4" width="90%" src="0.doc/lab3-fsm.png">
 </div>
 
 | State | What happens |
