@@ -47,6 +47,9 @@
 # memory with its namesake as a black box (same size, init and port modes):
 # its write and read port inputs are compared, its read data are shared free
 # inputs. An unpaired memory is an error, as a black box.
+# A memory with no name of its own (a case ROM from proc_rom) gets one,
+# leq_mem_<n>, so it can pair: equiv_make pairs public names only, and
+# two unpaired copies of one MEMID crash Yosys (memids_pool assert).
 #
 # equiv_induct starts from any state, so logic that is only constant after
 # reset shows up as unproven and needs a look by hand. It proves only that
@@ -172,7 +175,7 @@ files() {  # $1 = 2.rtl dir, $2 = gold|gate; the include directories and files o
 prove() {  # the LEQ of one top ($TOP, parameters $PAR), in its own directory ($DIR)
 mkdir -p "$W/$DIR"; cd "$W/$DIR"; cp "$W/bb.sv" .
 READ="read_slang --allow-toplevel-iface-ports -D SYNTHESIS $PAR --top $TOP"
-PREP="hierarchy -check -top $TOP; proc; flatten; memory -nomap; memory_map t:\$mem_v2 r:SIZE<=64 %i; async2sync"
+PREP="hierarchy -check -top $TOP; proc; flatten; memory -nomap; memory_map t:\$mem_v2 r:SIZE<=64 %i; async2sync; rename -enumerate -pattern leq_mem_% t:\$mem_v2 n:\$* %i"
 
 REN=""
 if [ -n "$MAP" ]; then   # rename gold objects to their gate names (skip names the gold already has)
@@ -286,7 +289,7 @@ EOF
 
 hier() {
   local HREAD="${READ/read_slang /read_slang --keep-hierarchy }"
-  local HPREP="hierarchy -check -top $TOP; proc; memory -nomap; memory_map t:\$mem_v2 r:SIZE<=64 %i; async2sync; opt_clean"
+  local HPREP="hierarchy -check -top $TOP; proc; memory -nomap; memory_map t:\$mem_v2 r:SIZE<=64 %i; async2sync; rename -enumerate -pattern leq_mem_% t:\$mem_v2 n:\$* %i; opt_clean"
   local EVERT="expose -evert c:* t:\$* %d${BBSEL:+$BBSEL %d}; opt_clean"
   local m mods
   for v in gold gate; do  # the modules, by their instance path names
