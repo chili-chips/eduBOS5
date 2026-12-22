@@ -113,8 +113,8 @@ WSL2 Ubuntu 26.04, Verilator 5.055, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-0
 <tr><td><sub>Verilator lint (<code>-Wall</code>): our blocks and the chip's top; upstream's, and its four changed files, not linted</sub></td><td><sub>clean</sub></td></tr>
 <tr><td><sub><code>tb_opl3_phase</code>, Verilator</sub></td><td><sub>✅ 20 000 samples, 720 000 phases, 0 errors</sub></td></tr>
 <tr><td><sub><code>tb_lab_19_3</code>, Verilator, all 9.5 s</sub></td><td><sub>✅ 472 530 samples, 603 register writes; every section as <code>baseline.txt</code>; 472 528 frames at the pins, 0 errors; <code>lab19_3.wav</code></sub></td></tr>
-<tr><td><sub>Gowin, timing</sub></td><td><sub>met: 35 MHz, Fmax 55.9 MHz (part 2: 58.6)</sub></td></tr>
-<tr><td><sub>Gowin, resources</sub></td><td><sub>2480 LUT, 313 of them ALU, 121 RAM16 (part 2: 2049, 316, 73); 965 registers (929), no latches; 3 block RAMs, as Apicula; half a DSP block, MULT18X18 (part 2: one, MULTALU36X18) (with part 4's shared fixes: no initial values, no latches, small memories in LUT RAM). The whole chip's LUTs move by a few dozen from one small change to the next: the block alone, above, is the fair measure</sub></td></tr>
+<tr><td><sub>Gowin, timing</sub></td><td><sub>met: 35 MHz, Fmax 54.3 MHz (part 2: 56.7)</sub></td></tr>
+<tr><td><sub>Gowin, resources</sub></td><td><sub>2477 LUT, 313 of them ALU, 129 RAM16 (part 2: 2078, 316, 81); 837 registers (806), no latches; 3 block RAMs, as Apicula; half a DSP block, MULT18X18 (part 2: one, MULTALU36X18) (with part 4's shared fixes: no initial values, no latches, small memories in LUT RAM). The whole chip's LUTs move by a few dozen from one small change to the next: the block alone, above, is the fair measure</sub></td></tr>
 <tr><td><sub>Apicula, timing; resources</sub></td><td><sub>met: 35 MHz, Fmax 39.7 MHz (part 2: 41.7, seed 1). 3658 LUT4 (3281), 642 ALU (644), 1664 DFF (1551), 122 RAM16SDP4 (94), 3 block RAMs, 1 multiplier 18×18</sub></td></tr>
 </table>
 

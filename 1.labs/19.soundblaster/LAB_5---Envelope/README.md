@@ -112,8 +112,8 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04, OSS CA
 <tr><td><sub><code>tb_opl3_env</code>, Verilator</sub></td><td><sub>✅ 40 000 samples, 1 440 000 checks, 0 errors</sub></td></tr>
 <tr><td><sub><code>tb_lab_19_5</code>, Verilator, all 9.5 s</sub></td><td><sub>✅ 472 530 samples, 603 register writes; every section as <code>baseline.txt</code>; 472 528 frames at the pins, 0 errors; <code>lab19_5.wav</code></sub></td></tr>
 <tr><td><sub><code>tb_opl3_env</code> and <code>tb_lab_19_5</code>, JanusHDL <code>--strict --xprop merge</code>: 1000 samples; the first 1100 samples</sub></td><td><sub>✅ 36 000 checks, 0 errors; 1098 frames at the pins, 0 errors. No JanusHDL failure</sub></td></tr>
-<tr><td><sub>Gowin, timing</sub></td><td><sub>met: 35 MHz, Fmax 58.5 MHz (part 4: 53.6)</sub></td></tr>
-<tr><td><sub>Gowin, resources</sub></td><td><sub>2370 logic: 1321 LUT, 299 ALU (part 4: 2446, 314), 125 RAM16 (121); 779 registers (955), no latches; 2 block RAMs (2), as Apicula; half a DSP block, MULT18X18</sub></td></tr>
+<tr><td><sub>Gowin, timing</sub></td><td><sub>met: 35 MHz, Fmax 53.4 MHz (part 4: 60.3)</sub></td></tr>
+<tr><td><sub>Gowin, resources</sub></td><td><sub>2396 logic: 1347 LUT, 299 ALU (part 4: 2478, 314), 125 RAM16 (129); 778 registers (827), no latches; 2 block RAMs (2), as Apicula; half a DSP block, MULT18X18</sub></td></tr>
 <tr><td><sub>Apicula, timing; resources</sub></td><td><sub>met: 35 MHz, Fmax 41.2 MHz (part 4: 40.7, seed 1). 3591 LUT4 (3787), 632 ALU (632), 1583 DFF (1654), 118 RAM16SDP4 (122), 2 block RAMs (2), 1 multiplier 18×18</sub></td></tr>
 </table>
 

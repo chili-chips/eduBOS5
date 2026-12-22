@@ -104,9 +104,9 @@ Gowin EDA and Apicula, the whole chip on the Tang Nano 20K:
 
 <table>
 <tr><th><sub>Tool</sub></th><th><sub>Upstream (part 1)</sub></th><th><sub>Part 5</sub></th><th><sub>Part 6</sub></th></tr>
-<tr><td><sub>Gowin: logic (LUT, ALU)</sub></td><td><sub>1931 (333 ALU)</sub></td><td><sub>2370 (1321, 299)</sub></td><td><sub>2241 (1294, 299)</sub></td></tr>
-<tr><td><sub>Gowin: RAM16, registers</sub></td><td><sub>57, 931</sub></td><td><sub>125, 779</sub></td><td><sub>108, 735</sub></td></tr>
-<tr><td><sub>Gowin: block RAMs; Fmax at 35 MHz</sub></td><td><sub>6; 61.1 MHz</sub></td><td><sub>2; 58.5 MHz</sub></td><td><sub>2; 61.2 MHz ✅</sub></td></tr>
+<tr><td><sub>Gowin: logic (LUT, ALU)</sub></td><td><sub>1931 (333 ALU)</sub></td><td><sub>2396 (1347, 299)</sub></td><td><sub>2281 (1334, 299)</sub></td></tr>
+<tr><td><sub>Gowin: RAM16, registers</sub></td><td><sub>57, 931</sub></td><td><sub>125, 778</sub></td><td><sub>108, 734</sub></td></tr>
+<tr><td><sub>Gowin: block RAMs; Fmax at 35 MHz</sub></td><td><sub>6; 61.1 MHz</sub></td><td><sub>2; 53.4 MHz</sub></td><td><sub>2; 54.1 MHz ✅</sub></td></tr>
 <tr><td><sub>Apicula: LUT4, ALU</sub></td><td><sub>3185, 616</sub></td><td><sub>3591, 632</sub></td><td><sub>3382, 638</sub></td></tr>
 <tr><td><sub>Apicula: DFF, RAM16SDP4</sub></td><td><sub>1411, 82</sub></td><td><sub>1583, 118</sub></td><td><sub>1406, 106</sub></td></tr>
 <tr><td><sub>Apicula: block RAMs; Fmax at 35 MHz</sub></td><td><sub>5; 38.3 MHz</sub></td><td><sub>2; 41.2 MHz</sub></td><td><sub>2; 42.2 MHz ✅</sub></td></tr>
@@ -126,8 +126,8 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04, OSS CA
 <tr><td><sub><code>tb_opl3_op</code>, Verilator</sub></td><td><sub>✅ 20 000 samples, 720 000 checks, 0 errors</sub></td></tr>
 <tr><td><sub><code>tb_lab_19_6</code>, Verilator, all 9.5 s</sub></td><td><sub>✅ 472 530 samples, 603 register writes; every section as <code>baseline.txt</code>; 472 528 frames at the pins, 0 errors; <code>lab19_6.wav</code></sub></td></tr>
 <tr><td><sub><code>tb_opl3_op</code> and <code>tb_lab_19_6</code>, JanusHDL <code>--strict --xprop merge</code>: 500 samples; the first 1100 samples</sub></td><td><sub>✅ 18 000 checks, 0 errors; 1098 frames at the pins, 0 errors. No JanusHDL failure</sub></td></tr>
-<tr><td><sub>Gowin, timing</sub></td><td><sub>met: 35 MHz, Fmax 61.2 MHz (part 5: 58.5)</sub></td></tr>
-<tr><td><sub>Gowin, resources</sub></td><td><sub>2241 logic: 1294 LUT, 299 ALU (part 5: 2370, 1321, 299), 108 RAM16 (125); 735 registers (779), no latches; 2 block RAMs (2), as Apicula; half a DSP block, MULT18X18</sub></td></tr>
+<tr><td><sub>Gowin, timing</sub></td><td><sub>met: 35 MHz, Fmax 54.1 MHz (part 5: 53.4)</sub></td></tr>
+<tr><td><sub>Gowin, resources</sub></td><td><sub>2281 logic: 1334 LUT, 299 ALU (part 5: 2396, 1347, 299), 108 RAM16 (125); 734 registers (778), no latches; 2 block RAMs (2), as Apicula; half a DSP block, MULT18X18</sub></td></tr>
 <tr><td><sub>Apicula, timing; resources</sub></td><td><sub>met: 35 MHz, Fmax 42.2 MHz (part 5: 41.2). 3382 LUT4 (3591), 638 ALU (632), 1406 DFF (1583), 106 RAM16SDP4 (118), 2 block RAMs (2), 1 multiplier 18×18</sub></td></tr>
 </table>
 
