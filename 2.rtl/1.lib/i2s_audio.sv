@@ -95,7 +95,6 @@ module i2s_audio
   assign fall   = (cnt == '0) & ~bclk_int;  // bclk_int has just fallen
   // the next sample, at the frame's last falling edge: in rd_data by pos 0
   assign re     = fall & (pos == 5'd31) & enable & (level != '0);
-  assign tick   = fall & (pos == 5'd0);
 
   // the frame's word: the FIFO's sample (or silence) plus the synth's, clipped
   logic [31:0] word;
@@ -130,6 +129,7 @@ module i2s_audio
       rd_ptr   <= '0;
       level    <= '0;
       underrun <= 1'b0;
+      tick     <= 1'b1;  // the first frame starts at once
     end
     else begin
       if (cnt == HW'(BCLK_HALF - 1)) begin
@@ -141,6 +141,8 @@ module i2s_audio
       if (cnt == HW'(BCLK_HALF - 1)) begin
         bclk_int <= ~bclk_int;
       end
+      // tick: a flop, set a clock before the falling edge at pos 0
+      tick <= (cnt == HW'(BCLK_HALF - 1)) & bclk_int & (pos == 5'd0);
 
       // at a falling edge: the next period of the frame and its bit. The
       // left word starts at pos 1, a period after LRCLK falls (pos 0)

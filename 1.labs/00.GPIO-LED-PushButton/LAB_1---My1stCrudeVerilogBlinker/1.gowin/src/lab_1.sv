@@ -55,21 +55,21 @@ module lab_1 #(
   end : _mode_sync
 
   //--------------------------------------
-  // The counter, and a step when it is all 1s
+  // The counter, and a step while it is all 1s
   //--------------------------------------
   logic [CNT_BITS-1:0] cnt;
-  logic                strobe;
+  logic                strobe;  // a flop: 1 while cnt is all 1s
   logic [         5:0] leds;  // 1 lights
-
-  assign strobe = &cnt;
 
   always_ff @(posedge clk_27) begin : _blink
     if (srst == 1'b1) begin
-      cnt  <= '0;
-      leds <= '0;
+      cnt    <= '0;
+      strobe <= 1'b0;
+      leds   <= '0;
     end
     else begin
-      cnt <= cnt + 1'b1;
+      cnt    <= cnt + 1'b1;
+      strobe <= &cnt[CNT_BITS-1:1] & ~cnt[0];  // 1...10: all 1s next clock
 
       if (strobe == 1'b1) begin
         if (mode_sync[1] == 1'b0) begin

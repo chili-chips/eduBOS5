@@ -36,11 +36,13 @@ A module is a box of hardware: inputs on the left, outputs on the right. This on
 ```systemverilog
 always_ff @(posedge clk_27) begin : _blink
   if (srst == 1'b1) begin
-    cnt  <= '0;
-    leds <= '0;
+    cnt    <= '0;
+    strobe <= 1'b0;
+    leds   <= '0;
   end
   else begin
-    cnt <= cnt + 1'b1;
+    cnt    <= cnt + 1'b1;
+    strobe <= &cnt[CNT_BITS-1:1] & ~cnt[0];  // the strobe, below
     if (strobe == 1'b1) begin
       if (mode_sync[1] == 1'b0) leds <= ~leds;                   // TOGGLE
       else                      leds <= {leds[4:0], ~leds[5]};  // THERMOMETER
@@ -57,10 +59,10 @@ end : _blink
 ### The strobe
 
 ```systemverilog
-assign strobe = &cnt;  // 1 when every bit of cnt is 1
+strobe <= &cnt[CNT_BITS-1:1] & ~cnt[0];  // cnt is 1...10: all 1s next clock
 ```
 
-`assign` is a wire, always on. `&cnt` ANDs all bits together: one clock in every 2<sup>23</sup>, 0.31 s at 27 MHz. The LEDs stay on the 27 MHz clock; the strobe only says *when*. That is a **clock enable**, the right way to slow things down ([lab 2](../LAB_2---BlinkerBuster/README.md) shows the wrong one).
+`&` ANDs all bits together. The strobe is a flop, so it sees `cnt` one clock early: at `1...10`. A clock later `cnt` is all 1s, and the strobe is 1. That is one clock in every 2<sup>23</sup>, 0.31 s at 27 MHz. Why a flop, not `assign strobe = &cnt`? A flop gives a clean signal, and no AND gate sits in front of every LED flop. The LEDs stay on the 27 MHz clock; the strobe only says *when*. That is a **clock enable**, the right way to slow things down ([lab 2](../LAB_2---BlinkerBuster/README.md) shows the wrong one).
 
 ### The thermometer: a shift register
 
@@ -101,8 +103,8 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04:
 | Verilator lint of `lab_1` | clean |
 | `tb_lab_1`, Verilator and JanusHDL `--strict --xprop merge`; seeds 1 to 6 | ✅ |
 | eduBOS5 `run-lint.sh`, all phases; `run-format.sh --check`; LintCrux | 0 findings (S1 waived in `iob`, as lab 0); clean; clean |
-| Gowin, timing | met: 27 MHz, Fmax 293.0 MHz |
-| Gowin, resources | 44 logic, 39 registers (7 in the I/O blocks) |
+| Gowin, timing | met: 27 MHz, Fmax 305.9 MHz |
+| Gowin, resources | 44 logic, 40 registers (7 in the I/O blocks) |
 
 **Status:** simulated; board test pending.
 

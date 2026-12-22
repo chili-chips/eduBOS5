@@ -8,8 +8,9 @@
 # Icarus Verilog (after sv2v) and Verilator (the backup). Both pipelines, the
 # 3-stage also with RF_SYNC_READ, and each with a bus that holds stores.
 #
-# usage: [SEED=<n>] [SIMS="<sims>"] bash run-rtos.sh
-#   SEED  the random interrupt times (default: a random seed, printed)
+# usage: [SEED=<n>|off] [SIMS="<sims>"] bash run-rtos.sh
+#   SEED  the random interrupt times (default: a random seed, printed);
+#         off: seed 1
 #   SIMS  the simulators to run: janushdl, icarus, verilator (default
 #         "janushdl verilator"); one listed but not on PATH fails the run,
 #         but Icarus is skipped, said so
@@ -22,6 +23,8 @@ SIMS=${SIMS:-janushdl verilator}
 JHDL=${JHDL:-jhdl}
 . "$HERE/../jhdl-flags.sh"
 SEED=${SEED:-$((RANDOM + 1))}
+# off: the registers start at 0 here anyway; the seed only times the interrupts
+[ "$SEED" = off ] && SEED=1
 echo "SEED=$SEED"
 W=$(mktemp -d "${TMPDIR:-/tmp}/rtos_edubos5.XXXX")
 # the work folder goes when the run passes; when it fails or is stopped, it

@@ -34,6 +34,9 @@
 #       and feedback choice here. FB and CNT are read at p0, as the other
 #       channel registers. OPL2 mode keeps waveforms 0..3 when E0..F5 is
 #       written, as Nuked-OPL3: a later NEW keeps them
+#   21 Dec 2026   Chili.CHIPS
+#       op_sample_clk_en is a flop, set one clock early: the same timing.
+#       A strobe from a flop, as our rules ask
 #
 #   Copyright (C) 2014 Greg Taylor <gtaylor@sonic.net>
 #
@@ -419,7 +422,13 @@ module control_operators
         next_op_num = state_op_num(next_state);
     end
 
-    always_comb op_sample_clk_en = state != 0 && delay_counter == 0;
+    // A flop: set one clock early, from the next state and the counter's restart
+    always_ff @(negedge srst_n or posedge clk)
+        if (srst_n == 1'b0)
+            op_sample_clk_en <= 0;
+        else
+            op_sample_clk_en <= next_state != 0
+                && (next_state != state || delay_counter == MODULATION_DELAY);
 
     // The sample_clk_en input for each operator slot is pulsed in the first
     // cycle of that time slot. Operator is fully pipelined so we can issue

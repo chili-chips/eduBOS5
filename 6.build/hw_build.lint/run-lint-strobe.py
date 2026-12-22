@@ -4,10 +4,10 @@
 # SPDX-License-Identifier: BSD-3-Clause
 #
 # The strobe phase of run-lint.sh. Our rule: a tick, strobe or clock enable
-# comes straight from a flop, never from logic. tick_1us is the model: a
-# flop, one count early. A compare in its place (tick = cnt == N-1) puts the
-# compare and its fan-out in one path; Elreg's UART tick did that and
-# became the worst path. A flop is also glitch-free and safe to cross.
+# must be flopped, never logic; tick_1us is the model. A compare in its
+# place (tick = cnt == N-1) puts the compare and its fan-out in one path;
+# Elreg's UART tick did that and became the worst path. A flop is also
+# glitch-free and safe to cross.
 #
 # usage:  python3 run-lint-strobe.py <netlist.json>
 #   the netlist: Yosys write_json after proc; flatten; opt_expr; opt_clean;

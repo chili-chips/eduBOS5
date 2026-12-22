@@ -18,7 +18,7 @@ All in [`lab_2.sv`](1.gowin/src/lab_2.sv); the parameter `CLK_FROM_CNT` picks th
 
 ### Strobes: once, not twice
 
-Lab 1's strobe is `&cnt`: true for exactly one clock. Compare only the top 22 bits, `&cnt[22:1]`, and it is true for two clocks in a row: the step happens twice. A strobe must be true for one clock per event.
+Lab 1's strobe is 1 for exactly one clock: while `cnt` is all 1s. Check only the top 22 bits, `&cnt[22:1]`, and it is 1 for two clocks in a row: the step happens twice. A strobe must be true for one clock per event.
 
 ### The top bit, the right way: an edge detector
 
@@ -92,7 +92,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04:
 ## Try it yourself
 
 1. Set `CLK_FROM_CNT` to 1 and build. Find the TA1132 warning, and look for `cnt[22]` in the timing report. Is anything on it timed?
-2. Change lab 1's strobe to `&cnt[CNT_BITS-1:1]`. What does the bench say? Why?
+2. Change lab 1's strobe to `strobe <= &cnt[CNT_BITS-1:1];`. What does the bench say? Why?
 3. Make the LEDs step on the top bit's **fall** instead of its rise.
 4. **Bold:** in `CLK_FROM_CNT = 1`, add a `create_generated_clock` for `cnt[22]` to `timing.sdc` (divide by 2<sup>23</sup>). Does the warning go? Is the design right now?
 

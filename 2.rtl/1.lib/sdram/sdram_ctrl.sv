@@ -550,18 +550,20 @@ module sdram_ctrl
   // goes on; a REFRESH takes it back
   //--------------------------------------
   logic [REFI_W-1:0] refi_cnt;
-  logic              refi_tick;  // one more REFRESH falls due
+  logic              refi_tick;  // one more REFRESH falls due: a flop
   logic              refreshing;
 
-  assign refi_tick  = (refi_cnt == REFI_W'(REFI_CLKS - 1));
   assign refreshing = issue & (state_n inside {S_INIT_REFRESH_1, S_INIT_REFRESH_2, S_REFRESH});
 
   always_ff @(negedge arst_n or posedge clk) begin : _refresh_timer
     if (arst_n == 1'b0) begin
-      refi_cnt <= '0;
+      refi_cnt  <= '0;
+      refi_tick <= 1'b0;
     end
     else if (ce) begin
-      refi_cnt <= refi_tick ? '0 : refi_cnt + 1'b1;
+      refi_cnt  <= refi_tick ? '0 : refi_cnt + 1'b1;
+      // one count early: refi_tick is 1 while refi_cnt is REFI_CLKS - 1
+      refi_tick <= (refi_cnt == REFI_W'(REFI_CLKS - 2));
     end
   end : _refresh_timer
 
