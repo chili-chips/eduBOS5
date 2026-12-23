@@ -511,7 +511,6 @@ module tb_soc #(
   // main.c: the base system
   //--------------------------------------------------------
   task automatic check_main();
-    string echo;
     wait (has(text, {"echoes.", 8'h0d, 8'h0a}));
     check(has(text, "eduSOC: hello from eduBOS5"), "hello");
     check(has(text, "id 65534f43, version 0.1.0, 108 MHz"), "id, version, clock");
@@ -519,9 +518,8 @@ module tb_soc #(
     check(has(text, "SDRAM: pass"), "SDRAM");
 
     text = "";
-    echo = ECHO;  // a variable: JanusHDL 0.38 calls no method of a string parameter
-    for (int i = 0; i < echo.len(); i++) begin
-      send(echo[i]);
+    for (int i = 0; i < ECHO.len(); i++) begin
+      send(ECHO[i]);
     end
     #(BIT * 30);
     check(text == ECHO, $sformatf("echo: \"%s\"", text));

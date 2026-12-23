@@ -215,14 +215,12 @@ module sd_card_model #(
     // the root directory
     begin
       int r;  // not initialized here: a static variable takes its initializer at time 0
-      string hello;  // a variable: JanusHDL 0.38 calls no method of a string parameter
       r = FAT32 ? clus_addr(root_clus) : root_lba * 512;
       dir_entry(r, "EDUSOC CARD", 8'h08, 0, 0);  // the volume label
       put8(r + 32, 8'h41);  // a long-name entry: skipped
       put8(r + 32 + 11, 8'h0f);
       put8(r + 32 + 1, "x");
-      hello = HELLO;
-      dir_entry(r + 64, "HELLO   TXT", 8'h20, hello_clus, hello.len());
+      dir_entry(r + 64, "HELLO   TXT", 8'h20, hello_clus, HELLO.len());
       dir_entry(r + 96, "DATA    BIN", 8'h20, data_clus[0], DATA_SIZE);
       dir_entry(r + 128, "DELETED TXT", 8'h20, 0, 0);
       put8(r + 128, 8'he5);  // deleted: skipped
