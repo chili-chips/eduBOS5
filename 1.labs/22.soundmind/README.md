@@ -103,7 +103,7 @@ bash LAB_1---Int8C/2.sim/run-voice.sh           # firmware on eduSOC = vquant.py
 | a spectrum a semitone, a table | 8.6 (960 numbers) | 19.4 (1824) |
 | network, 2 hidden layers of 16 | **6.0** (1024 weights) | 18.6 (752, one layer) |
 
-Table or network: the clarinet's timbre changes smoothly with pitch and loudness, and the network fills in what the recordings leave out. The accordion has a reed for every note, so its timbre jumps from one note to the next: the table follows that just as well, and the network wins only when its pitch input is given as sines and cosines at several scales (Fourier features). The network is the clarinet's: 1664 int8 weights on the chip (the note's sines and cosines folded into a row a note) and one 129-byte table that turns each output into a gain. int8 costs 0.62 dB, with a scale for each output (per channel, as TFLite); one scale for a whole layer cost 2.3 dB.
+Table or network: the clarinet's timbre changes smoothly with pitch and loudness, and the network fills in what the recordings leave out. The accordion has a reed for every note, so its timbre jumps from one note to the next: the table follows that just as well, and the network wins only when its pitch input is given as sines and cosines at several scales (Fourier features). The network is the clarinet's: 1664 int8 weights on the chip (the note's sines and cosines folded into a row a note) and one 129-byte table that turns each output into a gain. int8 costs 0.62 dB, with a scale for each output (per channel, as TFLite); one scale for a whole layer cost 2.3 dB. On eduBOS5: 30,627 clocks a frame, 0.28 ms of the 4 ms at 108 MHz.
 
 ### 2. emlearn and TFLite Micro
 
