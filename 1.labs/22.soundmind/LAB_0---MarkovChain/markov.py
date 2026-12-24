@@ -265,4 +265,5 @@ def main():
         copies(data, model, int(args[0]) if args else 1000)
 
 
-main()
+if __name__ == "__main__":
+    main()
