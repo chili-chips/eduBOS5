@@ -232,3 +232,10 @@ path = "1.labs/22.soundmind/0.data/saz/*__tomlija__*"
 precedence = "override"
 SPDX-FileCopyrightText = "Tomlija (freesound.org), played by Boris Todorović"
 SPDX-License-Identifier = "CC-BY-3.0"
+
+# Lab 22 voice: VocalSet (Zenodo 1203819), singers f5 and m5, as 24 kHz FLAC
+[[annotations]]
+path = "1.labs/22.soundmind/0.data/voice/*.flac"
+precedence = "override"
+SPDX-FileCopyrightText = "VocalSet: Julia Wilkins, Prem Seetharaman, Alison Wahl, Bryan Pardo (2018)"
+SPDX-License-Identifier = "CC-BY-4.0"
