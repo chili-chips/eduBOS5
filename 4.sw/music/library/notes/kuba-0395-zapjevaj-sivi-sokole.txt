@@ -1,0 +1,19 @@
+title: Zapjevaj, sivi sokole
+first_line: Zapjevaj, zapjevaj, sivi sokole
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1908
+volume: Glasnik XX (1908), part 1
+number: 395
+page: 103 (music plates)
+place: Trnovo
+final: G
+source: https://archive.org/download/gzm-1889-1918/GZM-1908-1.pdf
+tempo_text: Allegretto; no metronome mark (not printed: quarter = 96, typical for Allegretto)
+bpm: 96
+beat: 4
+key: 0 minor
+time: 2/4
+notes_text: tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica"; repeat as printed
+notes:
+c5:8. a4:16 b4:8 a4:16 g4:16 | b4:16 a4:16 a4:16 g4:16 a4:8.^ g4:16 | b4:8. g4:16 a4:8. g4:16 | a4:8 a4:8 g4:8 r:8 |
+c5:8. a4:16 b4:8 a4:16 g4:16 | c5:4 b4:8 a4:16 g4:16 | b4:4 a4:4 | a4:8 a4:8 g4:8 r:8 :|

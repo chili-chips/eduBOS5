@@ -1,0 +1,19 @@
+title: Tri put mene prevarila draga
+first_line: Tri put mene prevarila draga
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1908
+volume: Glasnik XX (1908), part 1
+number: 362
+page: 97 (music plates)
+place: Ključ
+final: F
+source: https://archive.org/download/gzm-1889-1918/GZM-1908-1.pdf
+tempo_text: Allegro; no metronome mark (not printed: quarter = 120, typical for Allegro)
+bpm: 120
+beat: 4
+key: D minor
+time: 2/4
+notes_text: tune only, Kuba's section "Lidijska (dur-) ili hipofrigijska ljestvica"; repeat as printed
+notes:
+f4:8 f4:8 f4:8 f4:8 | a4:8 a4:8 g4:8 g4:8 | f4:8 f4:8 f4:8 f4:8 | a4:8 b4:8 c5:4 |
+c5:8 b4:8 b4:8 b4:8 | c5:8 a4:8 a4:8 a4:8 | g4:8 g4:8 g4:8 f4:8 | f4:4 f4:4 :|
