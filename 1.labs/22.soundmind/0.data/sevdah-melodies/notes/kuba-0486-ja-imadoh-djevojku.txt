@@ -1,0 +1,20 @@
+title: Ja imadoh djevojku jarana
+first_line: Ja imadok djevojku jarana
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1908
+volume: Glasnik XX (1908), part 2
+number: 486
+page: 124 (music plates)
+place: Nevesinje
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1908-2.pdf
+tempo_text: Andante; no metronome mark (not printed: quarter = 72, typical for Andante)
+bpm: 72
+beat: 4
+key: E minor
+time: 2/4
+notes_text: tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica"
+notes:
+a4:4 b4:4 | b4:2 | g4:8 r:8 r:4 | c5:4. b4:8 | a4:4 c5:4 |
+b4:4 a4:4 | b4:2 | a4:4 b4:4 | a4:2 | g4:8 r:8 r:4 |
+c5:4. b4:8 | a4:4 c5:4 | b4:4 a4:4 | a4:2 |

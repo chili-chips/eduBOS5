@@ -209,6 +209,13 @@ precedence = "override"
 SPDX-FileCopyrightText = "ajneye, barisbozkurt (Eren Ergen, CompMusic), Ilson_Junior, sacha669SG, MeanRaccoon, fcerim, JustMog, lopopopooo, Hybridkin (freesound.org)"
 SPDX-License-Identifier = "CC0-1.0"
 
+# Lab 22 violin and clarinet: Freesound, CC0, checked on each pack and sound page
+[[annotations]]
+path = ["1.labs/22.soundmind/0.data/violin/*__sgossner__*", "1.labs/22.soundmind/0.data/violin/*__batchku__*", "1.labs/22.soundmind/0.data/violin/*__christopherbrooks__*", "1.labs/22.soundmind/0.data/violin/*__cunningar0807__*", "1.labs/22.soundmind/0.data/clarinet/*__sgossner__*", "1.labs/22.soundmind/0.data/clarinet/*__inspire153__*"]
+precedence = "override"
+SPDX-FileCopyrightText = "sgossner (VSCO 2 Community Edition), batchku, christopherbrooks, Cunningar0807, inspire153 (freesound.org)"
+SPDX-License-Identifier = "CC0-1.0"
+
 [[annotations]]
 path = "1.labs/22.soundmind/0.data/def/*__pjcohen__*"
 precedence = "override"

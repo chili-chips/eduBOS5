@@ -10,7 +10,19 @@ The sound labs so far made the sound; the notes came from MIDI files people wrot
 
 **ML composes.** A small sequence model learns the style of the sevdalinka MIDI library ([`0.data/sevdah-melodies`](0.data/sevdah-melodies)) and writes new tunes in it, note by note: from the notes so far, the odds of each next pitch and length, then one drawn by chance. Trained on the PC (Python); its weights, as 8-bit integers, go into eduSOC. Each tune it writes plays on the earlier synths: the square wave (8), oscillators and envelopes (15), filters (16), sines (17), FM (19).
 
-**ML voices.** A small network in the style of DDSP (differentiable digital signal processing, Google Magenta, 2020) maps a note's pitch and loudness to the levels of the harmonics of [lab 17](../17.soundmath-plus)'s additive synth. Trained on a recording of a real instrument (a saz, an accordion, a violin, under a free licence), it gives the synth that instrument's timbre. The network computes only a few dozen numbers every few milliseconds; the synth makes the samples.
+**ML voices.** A small network in the style of DDSP (differentiable digital signal processing, Google Magenta, 2020) maps a note's pitch and loudness to the levels of the harmonics of [lab 17](../17.soundmath-plus)'s additive synth. Trained on a recording of a real instrument (a saz, an accordion, a violin, a clarinet, a singer; under free licences), it gives the synth that instrument's timbre. The network computes only a few dozen numbers every few milliseconds; the synth makes the samples.
+
+**Training data** ([`0.data`](0.data)), all under free licences, as 24 kHz FLAC ([`prep.sh`](0.data/prep.sh)):
+
+| Folder | What | For |
+|---|---|---|
+| [`sevdah-melodies`](0.data/sevdah-melodies) | Bosnian sevdalinkas as MIDI, from the Kuhač and Kuba prints | the composer |
+| [`accordion`](0.data/accordion) | single notes, held, soft to loud | the voice |
+| [`saz`](0.data/saz) | saz, bağlama, šargija: single notes and playing | the voice |
+| [`violin`](0.data/violin) | held notes F#3 to C7, soft to forte, and two solos | the voice |
+| [`clarinet`](0.data/clarinet) | held notes D3 to F#6, and two solos | the voice |
+| [`voice`](0.data/voice) | a mezzo-soprano and a baritone: long vowels, slow scales | the voice |
+| [`def`](0.data/def) | frame drum hits and rhythms | later: noise, not harmonics |
 
 **Hardware:**
 - **a MAC array:** multipliers and adders that run the networks' layers, many products a clock; weights in block RAM, the activations in registers;
@@ -36,11 +48,20 @@ Our own C first, then hardware, with libraries only to compare against. The mode
 | 4 | the same MAC as a RISC-V `custom-0` instruction | coprocessor or instruction: which wins, and why |
 | 5 | TFLite Micro on our MAC: its dense-layer kernel swapped for ours | how a chip vendor accelerates the industry's runtime |
 
-**Tools** (December 2026): Python 3.14, PyTorch 2.16 (CPU), NumPy, mido 1.3.3 (MIDI), emlearn 0.23.2, TFLite Micro `main` at `0afb6241`. [CFU Playground](https://github.com/google/CFU-Playground) (Google) is the reference for steps 4 and 5.
+**Tools** (December 2026): Python 3.14, PyTorch 2.16 (CPU), NumPy, mido 1.3.3 (MIDI), soundfile 0.14 (FLAC), ffmpeg (for [`prep.sh`](0.data/prep.sh)), emlearn 0.23.2, TFLite Micro `main` at `0afb6241`. [CFU Playground](https://github.com/google/CFU-Playground) (Google) is the reference for steps 4 and 5.
 
 ### 0. Markov chain
 
-The sevdalinka library ([`0.data/sevdah-melodies`](0.data/sevdah-melodies)), read with mido, counted in Python: how often each pitch and length follows the last two. The table goes into C; the composer draws from it. About 20 lines on eduBOS5. Every network below must sound better than this, or it is not worth its clocks.
+[`markov.py`](LAB_0---MarkovChain/markov.py) (Python, stdlib only) reads the melodies ([`0.data/sevdah-melodies`](0.data/sevdah-melodies)) with our MIDI reader, [`mid2c.py`](../../4.sw/music/mid2c.py), and counts how often each pitch and length follows the last two. The table goes into C ([`markov_table.h`](../../4.sw/examples/markov_table.h)); the composer, [`markov.c`](../../4.sw/examples/markov.c), draws from it. Every network below must sound better than this, or it is not worth its clocks.
+
+```sh
+python3 LAB_0---MarkovChain/markov.py table      # the C table from the melodies
+python3 LAB_0---MarkovChain/markov.py tune 3     # what the chip composes from seed 3
+python3 LAB_0---MarkovChain/markov.py eval       # bits a note, on songs it has not seen
+bash LAB_0---MarkovChain/2.sim/run-sim.sh        # firmware on eduSOC (Verilator) = markov.py, note for note
+```
+
+**Result:** 39 melodies, 1981 notes; the table is 2134 bytes. About 600 clocks a note on eduBOS5. On a song it has not seen, it needs 3.16 bits a pitch and 1.74 a length (a blind guess: 4.39 and 2.81). With one note of memory instead of two, the pitch is 3.01 bits: 39 songs are too few for two notes of memory, the networks' first target.
 
 ### 1. Our int8 C
 

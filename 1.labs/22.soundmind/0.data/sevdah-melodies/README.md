@@ -98,6 +98,9 @@ The source column is volume/number/page.
 | [kuba-0415-setalo-se-zlato.mid](kuba-0415-setalo-se-zlato.mid) | *Šetalo se zlato materino* | Kuba | GZM 1908/415/p. 108 | G. Vakuf | Moderato, quarter = 80 * | 4/4, 6/4 | tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0418-icindija.mid](kuba-0418-icindija.mid) | *Ićindija a za dragom da pođem* | Kuba | GZM 1908/418/p. 108-109 | Jeleč | Adagio, quarter = 56 * | 2/4 | tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0470-o-ti-goro-biberova.mid](kuba-0470-o-ti-goro-biberova.mid) | *O ti goro biberova* | Kuba | GZM 1908/470/p. 120 | Banjaluka | Moderato, quarter = 80 * | 3/8, 3/4 | tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0476-u-sarajevu-na-babica-basci.mid](kuba-0476-u-sarajevu-na-babica-basci.mid) | *U Saraj'vu, hej, sad je zora (U Sarajevu na Babića bašči)* | Kuba | GZM 1908/476/p. 122 | Zenica | Andante, quarter = 72 * | 2/4, 3/4 | tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0486-ja-imadoh-djevojku.mid](kuba-0486-ja-imadoh-djevojku.mid) | *Ja imadok djevojku jarana* | Kuba | GZM 1908/486/p. 124 | Nevesinje | Andante, quarter = 72 * | 2/4 | tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0496-dva-goluba.mid](kuba-0496-dva-goluba.mid) | *Dva goluba svu noć prepjevala* | Kuba | GZM 1908/496/p. 126 | Višegrad | Moderato, quarter = 80 * | 4/4 | tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 
 `*` tempo not printed. Volume III is in the [bound copy](https://archive.org/details/junoslovjenskena00kuha) (vols. II-IV). The game's three songs (vol. I nos. 141, 159, 241) are not repeated here.
 
@@ -128,4 +131,4 @@ Bosnian in the print, but not sevdah (Kuhač vol./no.):
 | Kuba 326 *Ićindija, ja drijemam* (Foča) | a song of hunger, not love |
 | Kuba 332 *Dunave, Dunave* (Mostar) | the Danube is not a Bosnian river |
 | Kuba 345 *Na prestolu sultan sjedi Harun* (Nevesinje) | Harun al-Rashid, not a Bosnian motif |
-| Kuba 312, 346, 348 | sevdah, but the scan or the ornate rhythm not clear enough |
+| Kuba 312, 346, 348, 474, 487 | sevdah, but the scan or the ornate rhythm not clear enough |
