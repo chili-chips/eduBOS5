@@ -18,7 +18,7 @@ eduBOS5, a RISC-V CPU (RV32I, optional M and Zicntr), and eduSOC around it. Layo
 
 - The labs, in order: [README.md#labs](README.md#labs). Labs 0-4 and 7 use no CPU; 6 builds the CPU; 8 and 9 are the game (bare metal, then FreeRTOS); 10-13 the peripherals; 14-19 sound; 20 sprites; 21 the full game; 22 ML (planned).
 - **Sound:** one format in every lab, MIDI (`.mid`). The same three sevdalinkas play in each sound lab, richer each time: a square wave in C (8), oscillators and envelopes (15), filters (16), sines (17), wave tables (18), FM (19), all together (21), ML (22). The sample rate goes from 48,214 to 24,107 Hz, for twice the CPU clocks per sample.
-- **The song library** (`4.sw/music/library/`): public-domain Bosnian sevdah only, no Serbian, Croatian or other songs; when in doubt, leave it out. It is also the ML lab's training set.
+- **The song library** (`1.labs/22.soundmind/0.data/sevdah-melodies/`, the ML lab's training set; the four songs labs 19 and 21 play are in `4.sw/music/library/`): public-domain Bosnian sevdah only, no Serbian, Croatian or other songs; when in doubt, leave it out.
 - Open work: the [issues](https://github.com/chili-chips/eduBOS5/issues).
 
 ## Workflow

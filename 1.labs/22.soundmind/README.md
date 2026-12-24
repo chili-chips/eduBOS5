@@ -8,7 +8,7 @@ The sound labs so far made the sound; the notes came from MIDI files people wrot
   <img alt="No score: the tune is made on the spot. On the PC, once: the sevdalinka MIDI library trains a small network in Python, and its weights, thousands of 8-bit integers, go into block RAM. On eduSOC, live: from the notes so far, the composer, C on eduBOS5 then a MAC array in RTL, computes the odds of each next pitch; one is drawn by chance, appended to the notes, and played on the earlier synths, voiced by a second network with a real instrument's timbre" width="100%" src="0.doc/lab22-no-score.png">
 </div>
 
-**ML composes.** A small sequence model learns the style of the sevdalinka MIDI library ([`4.sw/music/library`](../../4.sw/music)) and writes new tunes in it, note by note: from the notes so far, the odds of each next pitch and length, then one drawn by chance. Trained on the PC (Python); its weights, as 8-bit integers, go into eduSOC. Each tune it writes plays on the earlier synths: the square wave (8), oscillators and envelopes (15), filters (16), sines (17), FM (19).
+**ML composes.** A small sequence model learns the style of the sevdalinka MIDI library ([`0.data/sevdah-melodies`](0.data/sevdah-melodies)) and writes new tunes in it, note by note: from the notes so far, the odds of each next pitch and length, then one drawn by chance. Trained on the PC (Python); its weights, as 8-bit integers, go into eduSOC. Each tune it writes plays on the earlier synths: the square wave (8), oscillators and envelopes (15), filters (16), sines (17), FM (19).
 
 **ML voices.** A small network in the style of DDSP (differentiable digital signal processing, Google Magenta, 2020) maps a note's pitch and loudness to the levels of the harmonics of [lab 17](../17.soundmath-plus)'s additive synth. Trained on a recording of a real instrument (a saz, an accordion, a violin, under a free licence), it gives the synth that instrument's timbre. The network computes only a few dozen numbers every few milliseconds; the synth makes the samples.
 
@@ -40,7 +40,7 @@ Our own C first, then hardware, with libraries only to compare against. The mode
 
 ### 0. Markov chain
 
-The sevdalinka library ([`4.sw/music/library`](../../4.sw/music)), read with mido, counted in Python: how often each pitch and length follows the last two. The table goes into C; the composer draws from it. About 20 lines on eduBOS5. Every network below must sound better than this, or it is not worth its clocks.
+The sevdalinka library ([`0.data/sevdah-melodies`](0.data/sevdah-melodies)), read with mido, counted in Python: how often each pitch and length follows the last two. The table goes into C; the composer draws from it. About 20 lines on eduBOS5. Every network below must sound better than this, or it is not worth its clocks.
 
 ### 1. Our int8 C
 

@@ -312,7 +312,7 @@ Not yet played on the board.
 2. Make the pieces fall faster, or give more points for a column at a higher level.
 3. Add a hold piece: a key that swaps the piece with one kept aside.
 4. Two players: one steers the pieces from the left, the other those from the right.
-5. Add a song: a `.mid` file (from [`library/`](../../4.sw/music/library), or written in a notation program such as MuseScore) in `4.sw/music`, `make -C 6.build music`, and a line in `songs[]`.
+5. Add a song: a `.mid` file (from the [song library](../22.soundmind/0.data/sevdah-melodies), or written in a notation program such as MuseScore) in `4.sw/music`, `make -C 6.build music`, and a line in `songs[]`.
 6. Give the music a saw wave (`wave_saw()`: the phase itself) or a slower decay, and measure it with `synth_clocks`.
 7. **Bold:** a column clear that falls like a real Tetris row: animate the blocks moving one column per frame, still drawing only in the blanking.
 

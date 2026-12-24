@@ -113,10 +113,11 @@ SPDX-FileCopyrightText = "2026 Chili.CHIPS"
 SPDX-License-Identifier = "BSD-3-Clause"
 
 # The sevdalinka MIDI library: the melodies are public domain (Franjo
-# Kuhač, "Južno-slovjenske narodne popievke", Zagreb 1878-1881); the
+# Kuhač, "Južno-slovjenske narodne popievke", Zagreb 1878-1881; Ludvík
+# Kuba, Glasnik Zemaljskog muzeja 1906-1910); lab 22's training set too; the
 # transcriptions (note files, .mid) and the tool are ours
 [[annotations]]
-path = ["4.sw/music/library/**"]
+path = ["4.sw/music/library/**", "1.labs/22.soundmind/0.data/sevdah-melodies/**"]
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Chili.CHIPS"
 SPDX-License-Identifier = "BSD-3-Clause"
