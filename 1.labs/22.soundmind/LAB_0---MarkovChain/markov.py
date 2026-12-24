@@ -125,7 +125,7 @@ def table(model):
 """
     s += f"#define PITCHES {PITCHES}u\n#define LENGTHS {LENGTHS}u\n"
     s += f"#define PITCH_0 {BASE + LOW - 2}u  // code 2 and up: the note less its code\n\n"
-    s += "typedef struct {\n  uint8_t code;\n  uint8_t count;\n} odds_t;\n\n"
+    s += "typedef struct {\n  uint8_t  code;\n  uint16_t count;\n} odds_t;\n\n"
     s += f"static const uint8_t lens[LENGTHS] = {{0, {', '.join(map(str, LENS))}}};\n"
     for name, chain, n in (("pitch", model[0], PITCHES), ("length", model[1], LENGTHS)):
         first, odds = [0], []
@@ -133,7 +133,7 @@ def table(model):
             for b in range(n):
                 counts = chain.get((a, b), {})
                 top = max(counts.values(), default=0)
-                assert top < 256, "a count over 8 bits"
+                assert top < 65536, "a count over 16 bits"  # an eighth after two: 309
                 odds += [(c, counts[c]) for c in sorted(counts)]
                 first.append(len(odds))
         for kind, var, items in (("uint16_t", "first", [str(x) for x in first]),
@@ -253,7 +253,7 @@ def main():
         n = [sum(len(c) for c in m.values()) for m in model]
         print(f"markov: {len(data)} songs, {sum(len(p) for p, _ in data)} notes; "
               f"pitch: {len(model[0])} pairs, {n[0]} odds; length: {len(model[1])} pairs, "
-              f"{n[1]} odds; {2 * (sum(n) + PITCHES**2 + LENGTHS**2 + 2) + LENGTHS} bytes")
+              f"{n[1]} odds; {4 * sum(n) + 2 * (PITCHES**2 + LENGTHS**2 + 2) + LENGTHS} bytes")
     elif what == "tune":
         notes = tune(model, int(args[0]))
         print(" ".join(f"{k}.{n}" for k, n in notes))

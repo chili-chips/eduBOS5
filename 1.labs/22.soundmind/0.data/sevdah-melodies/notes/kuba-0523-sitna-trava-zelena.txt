@@ -1,0 +1,21 @@
+title: Sitna trava zelena
+first_line: Sitna trava zelena, sitna trava zelena, do Jevtina čadora
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1908
+volume: Glasnik XX (1908), part 3
+number: 523
+page: 133 (music plates)
+place: Nevesinje
+final: G
+source: https://archive.org/download/gzm-1889-1918/GZM-1908-3.pdf
+tempo_text: Andante; no metronome mark (not printed: quarter = 72, typical for Andante)
+bpm: 72
+beat: 4
+key: D minor
+time: 2/4
+pickup: yes
+notes_text: tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica"; one flat, a B natural in bar 3, ends on G; four grace notes (bars 1 and 2) left out
+notes:
+f4:8 f4:8 | g4:4 f4:4 | c5:8 bn4:8 c5:8 a4:8 | b4:8 a4:8 f4:8 g4:16 a4:16 |
+b4:8 a4:8 g4:4 | g4:4 r:4 | c5:4 c5:8 a4:8 | b4:8 a4:8 g4:4 |
+f4:8 g4:8 a4:8 f4:8 | g4:16 a4:16 f4:8 g4:4 | g4:2 |

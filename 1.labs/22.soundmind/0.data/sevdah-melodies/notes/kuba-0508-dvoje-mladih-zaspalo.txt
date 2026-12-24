@@ -1,0 +1,19 @@
+title: Dvoje mladih zaspalo
+first_line: Dvoje mladih zaspalo, zaspalo, megju dvjema vodama
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1908
+volume: Glasnik XX (1908), part 3
+number: 508
+page: 129 (music plates)
+place: Žepče
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1908-3.pdf
+tempo_text: Allegretto; no metronome mark (not printed: quarter = 96, typical for Allegretto)
+bpm: 96
+beat: 4
+key: E minor
+time: 4/4
+notes_text: tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica"; two grace notes (bars 1 and 2) left out
+notes:
+g4:4 g4:4 a4:8 g4:8 a4:8 b4:8 | c5:8 b4:8 c5:8 d5:8 c5:8 b4:8 a4:8 g4:8 | b4:8 c5:8 b4:8 g4:8 a4:2 |
+c5:4 a4:4 b4:4 b4:4 | a4:8 b4:8 c5:8 d5:8 e5:8 d5:8 c5:8 b4:8 | c5:4 b4:8 g4:8 a4:2 |
