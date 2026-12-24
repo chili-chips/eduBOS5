@@ -192,3 +192,42 @@ path = ["1.labs/19.soundblaster/0.common/nuked-opl3/**"]
 precedence = "override"
 SPDX-FileCopyrightText = "2013-2020 Nuke.YKT"
 SPDX-License-Identifier = "LGPL-2.1-or-later"
+
+# Lab 22: accordion recordings from Freesound (WAV originals, Ogg previews), CC0
+[[annotations]]
+path = ["1.labs/22.soundmind/0.data/accordion/*.flac", "1.labs/22.soundmind/0.data/accordion/*.ogg", "1.labs/22.soundmind/0.data/accordion/*.wav", "1.labs/22.soundmind/0.data/accordion/_readme_and_license.txt"]
+precedence = "override"
+SPDX-FileCopyrightText = "PhonosUPF (freesound.org)"
+SPDX-License-Identifier = "CC0-1.0"
+
+# Lab 22: frame drums (def) and long-neck lutes (saz) from Freesound; each
+# author's licence checked on every sound's page
+[[annotations]]
+path = ["1.labs/22.soundmind/0.data/def/*__ajneye__*", "1.labs/22.soundmind/0.data/def/*__barisbozkurt__*", "1.labs/22.soundmind/0.data/def/*__ilson_junior__*", "1.labs/22.soundmind/0.data/def/*__sacha669sg__*", "1.labs/22.soundmind/0.data/def/*__meanraccoon__*", "1.labs/22.soundmind/0.data/saz/*__fcerim__*", "1.labs/22.soundmind/0.data/saz/*__justmog__*", "1.labs/22.soundmind/0.data/saz/*__lopopopooo__*", "1.labs/22.soundmind/0.data/saz/*__hybridkin__*", "1.labs/22.soundmind/0.data/*/_readme_and_license.txt"]
+precedence = "override"
+SPDX-FileCopyrightText = "ajneye, barisbozkurt (Eren Ergen, CompMusic), Ilson_Junior, sacha669SG, MeanRaccoon, fcerim, JustMog, lopopopooo, Hybridkin (freesound.org)"
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = "1.labs/22.soundmind/0.data/def/*__pjcohen__*"
+precedence = "override"
+SPDX-FileCopyrightText = "pjcohen (freesound.org)"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = "1.labs/22.soundmind/0.data/def/*__paulo_goncalves__*"
+precedence = "override"
+SPDX-FileCopyrightText = "Paulo_Gonçalves (freesound.org)"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = "1.labs/22.soundmind/0.data/def/*__baledcuram__*"
+precedence = "override"
+SPDX-FileCopyrightText = "Baledcuram (freesound.org)"
+SPDX-License-Identifier = "CC-BY-3.0"
+
+[[annotations]]
+path = "1.labs/22.soundmind/0.data/saz/*__tomlija__*"
+precedence = "override"
+SPDX-FileCopyrightText = "Tomlija (freesound.org), played by Boris Todorović"
+SPDX-License-Identifier = "CC-BY-3.0"

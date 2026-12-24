@@ -78,3 +78,10 @@ __pycache__/
 /0.doc/artwork/Chili-CHIPS.logo.png
 # Apicula builds of the labs
 1.labs/**/3.apicula/build/
+
+# lab 22: the original recordings stay out of git; 0.data/prep.sh makes the
+# 24 kHz FLACs that are in it
+1.labs/22.soundmind/0.data/**/*.wav
+1.labs/22.soundmind/0.data/**/*.aiff
+1.labs/22.soundmind/0.data/**/*.mp3
+1.labs/22.soundmind/0.data/**/*.ogg
