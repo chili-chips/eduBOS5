@@ -31,11 +31,11 @@ Our own C first, then hardware, with libraries only to compare against. The mode
 |---|---|---|
 | 0 | a Markov chain composer | what plain note statistics already do |
 | 1 | the two networks in our own int8 C | clocks a note and a frame on eduBOS5, in software |
-| 2 | the same models in [emlearn](https://github.com/emlearn/emlearn) and [TinyMaix](https://github.com/sipeed/TinyMaix) | how our C compares with two libraries |
+| 2 | the same models in [emlearn](https://github.com/emlearn/emlearn) and [TFLite Micro](https://github.com/tensorflow/tflite-micro) | how our C compares with a small library and with the industry's runtime |
 | 3 | a MAC array, through the CSR | the speed-up of a coprocessor |
 | 4 | the same MAC as a RISC-V `custom-0` instruction | coprocessor or instruction: which wins, and why |
 
-**Tools** (December 2026): Python 3.14, Keras 3.16 on TensorFlow 2.22, mido 1.3.3 (MIDI), emlearn 0.23.2, TinyMaix at its last commit `0532eceb` (February 2025; no releases). [CFU Playground](https://github.com/google/CFU-Playground) (Google) is the reference for step 4.
+**Tools** (December 2026): Python 3.14, PyTorch 2.16 (CPU), NumPy, mido 1.3.3 (MIDI), emlearn 0.23.2, TFLite Micro `main` at `0afb6241`. [CFU Playground](https://github.com/google/CFU-Playground) (Google) is the reference for step 4.
 
 ### 0. Markov chain
 
@@ -45,17 +45,17 @@ The sevdalinka library ([`4.sw/music/library`](../../4.sw/music)), read with mid
 
 1. **The composer:** a dense network on a window of the last 16 notes (pitch and length), out the odds of the next pitch and length; softmax, then one drawn by chance. A window, not a recurrent state: a dense layer is all the hardware has to do.
 2. **The voice:** pitch and loudness in, the levels of lab 17's harmonics out. Like DDSP, it runs once a frame (4 ms, 96 samples: 432,000 clocks), not once a sample; the synth makes the samples between.
-3. **Training:** Keras on the PC, in float.
-4. **Quantization, ours:** weights and activations int8, sums int32, each layer's scale a power of two. So the chip only shifts: no floats, no division. A Python copy of the int8 model, in NumPy, is the reference, equal to the C bit for bit.
+3. **Training:** PyTorch on the PC, in float. Each layer's size comes from a sweep: 1 to 3 hidden layers of 16 to 128 units, scored against the budget; the composer in bits a note, as `markov.py eval` scores the chain.
+4. **Quantization, as in industry:** weights and activations int8, sums int32; each layer's float scale becomes an int32 multiply and a shift, the scheme of TFLite, ONNX and most NPUs. No floats, no division on the chip. A Python copy of the int8 model, in NumPy, is the reference, equal to the C bit for bit.
 5. **Export:** a Python script writes the weights as C arrays, as [`mid2c.py`](../../4.sw/music/mid2c.py) writes the songs.
 6. **Memories:** IMEM is 16 KB, DMEM 4 KB. The weights go in SDRAM, loaded from the SD card; the activations, a few hundred bytes, in DMEM.
 
-### 2. emlearn and TinyMaix
+### 2. emlearn and TFLite Micro
 
-The same trained models through both libraries, on eduBOS5:
+The same trained models through both, on eduBOS5:
 
-- **emlearn** (MIT, active): Keras `Sequential` of dense layers to C, with a fixed-point version.
-- **TinyMaix** (Apache-2.0, Sipeed): TFLite INT8 to its `.tmdl` format. Sipeed's [MaixHub](https://maixhub.com) collects data, trains models online and shares them, for tinyML on its boards. Its INT8 path still uses float scales: soft float from `-lgcc`, already linked.
+- **emlearn** (MIT): dense layers to plain C, with a fixed-point version; it takes the weights as arrays, so PyTorch's go in directly.
+- **TFLite Micro** (Apache-2.0, Google; now LiteRT for Microcontrollers): the int8 runtime industry ships, in C++. The model goes PyTorch to TFLite through [LiteRT Torch](https://github.com/google-ai-edge/litert-torch) (v0.12.0).
 
 Each is measured for clocks, code size (does it fit IMEM beside the firmware?) and outputs against ours. If one does not fit in 16 KB, that is a result too.
 

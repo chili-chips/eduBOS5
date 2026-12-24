@@ -18,8 +18,9 @@
 [![Apicula:WIP](https://badgen.net/badge/Apicula/WIP/orange)](https://github.com/YosysHQ/apicula)
 [![LiteX:WIP](https://badgen.net/badge/LiteX/WIP/orange)](8.litex/README.md)
 [![FreeRTOS:WIP](https://badgen.net/badge/FreeRTOS/WIP/orange)](1.labs/09.TetriSaraj-RTOS/README.md)
-[![TinyMaix:Planned](https://badgen.net/badge/TinyMaix/Planned/gray)](https://github.com/sipeed/TinyMaix)
+[![PyTorch:Planned](https://badgen.net/badge/PyTorch/Planned/gray)](https://pytorch.org)
 [![emlearn:Planned](https://badgen.net/badge/emlearn/Planned/gray)](https://github.com/emlearn/emlearn)
+[![TFLite Micro:Planned](https://badgen.net/badge/TFLite%20Micro/Planned/gray)](https://github.com/tensorflow/tflite-micro)
 
 # eduBOS5
 
@@ -151,7 +152,7 @@ The labs, in order ([`1.labs`](1.labs)):
 <tr>
 <td width="25%">🟡 <b>20</b> <a href="1.labs/20.videosprites/README.md">videosprites</a><br><sub><b>suite of 6 labs:</b> sprites like the C64's VIC-II, more and bigger</sub><table><tr><td><sub><a href="1.labs/20.videosprites/LAB_1---OneSprite/README.md" title="One Sprite"><code>1</code></a></sub></td><td><sub><a href="1.labs/20.videosprites/LAB_2---LineBuffer/README.md" title="Line Buffer"><code>2</code></a></sub></td><td><sub><a href="1.labs/20.videosprites/LAB_3---StretchMirror/README.md" title="Stretch Mirror"><code>3</code></a></sub></td></tr><tr><td><sub><a href="1.labs/20.videosprites/LAB_4---eduSOC/README.md" title="eduSOC"><code>4</code></a></sub></td><td><sub><a href="1.labs/20.videosprites/LAB_5---Multiplex/README.md" title="Multiplex"><code>5</code></a></sub></td><td><sub><a href="1.labs/20.videosprites/LAB_6---CopperBlitter/README.md" title="Copper Blitter"><code>6</code></a></sub></td></tr></table></td>
 <td width="25%">🟡 <b>21</b> <a href="1.labs/21.TetriSaraj-Full/README.md">TetriSaraj-Full</a><br><sub>all of it: tiles, sprites, FM music from a hardware sequencer, high scores</sub></td>
-<td width="25%">⚪ <b>22</b> <a href="1.labs/22.soundmind/README.md">soundmind</a><br><sub><b>suite of 5 labs:</b> machine learning: tunes, timbres, a MAC array</sub><table><tr><td><sub><a href="1.labs/22.soundmind/README.md#0-markov-chain" title="Markov chain"><code>0</code></a></sub></td><td><sub><a href="1.labs/22.soundmind/README.md#1-our-int8-c" title="Our int8 C"><code>1</code></a></sub></td><td><sub><a href="1.labs/22.soundmind/README.md#2-emlearn-and-tinymaix" title="emlearn and TinyMaix"><code>2</code></a></sub></td><td><sub><a href="1.labs/22.soundmind/README.md#3-mac-array-through-the-csr" title="MAC array, through the CSR"><code>3</code></a></sub></td><td><sub><a href="1.labs/22.soundmind/README.md#4-the-same-mac-as-an-instruction" title="The same MAC as an instruction"><code>4</code></a></sub></td></tr></table></td>
+<td width="25%">⚪ <b>22</b> <a href="1.labs/22.soundmind/README.md">soundmind</a><br><sub><b>suite of 5 labs:</b> machine learning: tunes, timbres, a MAC array</sub><table><tr><td><sub><a href="1.labs/22.soundmind/README.md#0-markov-chain" title="Markov chain"><code>0</code></a></sub></td><td><sub><a href="1.labs/22.soundmind/README.md#1-our-int8-c" title="Our int8 C"><code>1</code></a></sub></td><td><sub><a href="1.labs/22.soundmind/README.md#2-emlearn-and-tflite-micro" title="emlearn and TFLite Micro"><code>2</code></a></sub></td><td><sub><a href="1.labs/22.soundmind/README.md#3-mac-array-through-the-csr" title="MAC array, through the CSR"><code>3</code></a></sub></td><td><sub><a href="1.labs/22.soundmind/README.md#4-the-same-mac-as-an-instruction" title="The same MAC as an instruction"><code>4</code></a></sub></td></tr></table></td>
 <td width="25%"><sub>🟢 Rdy2Play<br>🟡 work in progress<br>⚪ planned</sub></td>
 </tr>
 </table>
@@ -225,7 +226,7 @@ The benches, the three CPUs, the simulator flags and WaveCrux: [`5.sim`](5.sim/R
 [Lab 22](1.labs/22.soundmind/README.md), planned: how the tools hand over, one to the next, from the PC to eduSOC.
 
 <div align="center">
-  <img alt="TinyML for the pure and HW-accelerated CPU. Lab 22, planned: small networks compose new sevdalinkas and voice them with a real instrument's timbre. On the PC, once: 1, the song library, sevdalinkas as MIDI files read with mido in Python; 2, training, Keras on TensorFlow, in float; 3, 8-bit integers, with a NumPy model as the reference, bit for bit; 4, weights in C, our own arrays, with emlearn and TinyMaix to compare. On eduSOC, live: 5, software, int8 C on eduBOS5 built with xPack GCC; 6, hardware, the inner loop as a MAC array, registers by PeakRDL or a custom-0 instruction; 7, checked, in JanusHDL and Verilator, lint, LEQ, formal; 8, built and played, Gowin EDA or Yosys, nextpnr and Apicula, new tunes on the synths of labs 8, 15 to 17 and 19. Measured at every step: clocks in software, then in hardware" width="100%" src="0.doc/images/soundmind.teaser.png">
+  <img alt="TinyML for the pure and HW-accelerated CPU. Lab 22, planned: small networks compose new sevdalinkas and voice them with a real instrument's timbre. On the PC, once: 1, the song library, sevdalinkas as MIDI files read with mido in Python; 2, training, PyTorch, in float; 3, 8-bit integers as in industry, a scale, then a multiply and a shift, with a NumPy model as the reference, bit for bit; 4, weights in C, our own arrays, with emlearn to compare and TFLite Micro: does it fit? On eduSOC, live: 5, software, int8 C on eduBOS5 built with xPack GCC; 6, hardware, the inner loop as a MAC array, registers by PeakRDL or a custom-0 instruction; 7, checked, in JanusHDL and Verilator, lint, LEQ, formal; 8, built and played, Gowin EDA or Yosys, nextpnr and Apicula, new tunes on the synths of labs 8, 15 to 17 and 19. Measured at every step: clocks in software, then in hardware" width="100%" src="0.doc/images/soundmind.teaser.png">
 </div>
 
 ## Formal
@@ -292,9 +293,8 @@ eduBOS5 is made with, and checked by, free and open-source tools. Thanks to thei
 
 <div align="center">
   <a href="https://www.edgeaifoundation.org"><img width="17%" alt="EDGE AI Foundation logo (formerly the tinyML Foundation)" src="0.doc/artwork/EdgeAI.logo.png"></a>
-  <a href="https://github.com/sipeed/TinyMaix"><img width="10%" alt="TinyMaix logo" src="0.doc/artwork/TinyMaix.logo.png"></a>
+  <a href="https://pytorch.org"><img width="14%" alt="PyTorch logo" src="0.doc/artwork/PyTorch.logo.png"></a>
   <a href="https://github.com/emlearn/emlearn"><img width="11%" alt="emlearn logo" src="0.doc/artwork/emlearn.logo.png"></a>
-  <a href="https://keras.io"><img width="12%" alt="Keras logo" src="0.doc/artwork/Keras.logo.png"></a>
   <a href="https://numpy.org"><img width="11%" alt="NumPy logo" src="0.doc/artwork/NumPy.logo.png"></a>
   <a href="https://ai.google.dev/edge/litert"><img width="12%" alt="LiteRT logo (formerly TensorFlow Lite)" src="0.doc/artwork/LiteRT.logo.png"></a>
   <a href="https://github.com/mido/mido"><img width="4%" alt="mido logo" src="0.doc/artwork/mido.logo.png"></a>
@@ -319,9 +319,9 @@ eduBOS5 is made with, and checked by, free and open-source tools. Thanks to thei
 <tr><td><sub><a href="https://www.freertos.org">FreeRTOS</a></sub></td><td><sub>Kernel V11.3.3 (pinned: <code>4.sw/freertos</code>, commit <code>89592801dd8b</code>)</sub></td><td><sub>the RTOS of TetriSaraj in <a href="1.labs/09.TetriSaraj-RTOS/README.md">lab 9</a>: work in progress</sub></td></tr>
 <tr><td colspan="3"><sub><b>TinyML</b> (<a href="https://www.edgeaifoundation.org">EDGE AI Foundation</a>, formerly the tinyML Foundation; <a href="https://tinyml.seas.harvard.edu">Harvard's TinyMLx</a>): small networks on eduSOC in <a href="1.labs/22.soundmind/README.md">lab 22</a>: planned (<a href="1.labs/22.soundmind/README.md#plan">plan</a>)</sub>
 <table>
-<tr><td><sub><a href="https://github.com/sipeed/TinyMaix">TinyMaix</a> (Sipeed)</sub></td><td><sub><code>0532eceb</code></sub></td><td><sub>an int8 inference library, compared with our own int8 C; Sipeed's <a href="https://maixhub.com">MaixHub</a>: data collection, online training and a model library, for tinyML on its boards</sub></td></tr>
-<tr><td><sub><a href="https://github.com/emlearn/emlearn">emlearn</a></sub></td><td><sub>0.23.2</sub></td><td><sub>Keras networks to C, compared with our own int8 C</sub></td></tr>
-<tr><td><sub><a href="https://keras.io">Keras</a> on <a href="https://www.tensorflow.org">TensorFlow</a></sub></td><td><sub>3.16, 2.22</sub></td><td><sub>training on the PC; the TFLite model TinyMaix reads (<a href="https://ai.google.dev/edge/litert">LiteRT</a>, formerly TensorFlow Lite)</sub></td></tr>
+<tr><td><sub><a href="https://pytorch.org">PyTorch</a> (CPU)</sub></td><td><sub>2.16.0</sub></td><td><sub>training on the PC, in float</sub></td></tr>
+<tr><td><sub><a href="https://github.com/emlearn/emlearn">emlearn</a></sub></td><td><sub>0.23.2</sub></td><td><sub>a small C inference library, compared with our own int8 C</sub></td></tr>
+<tr><td><sub><a href="https://github.com/tensorflow/tflite-micro">TFLite Micro</a> (<a href="https://ai.google.dev/edge/litert">LiteRT</a> for Microcontrollers)</sub></td><td><sub><code>main</code> at <code>0afb6241</code></sub></td><td><sub>the industry's int8 runtime: does it fit eduSOC's 16 KB IMEM?</sub></td></tr>
 <tr><td><sub><a href="https://numpy.org">NumPy</a></sub></td><td><sub>2.5.5</sub></td><td><sub>the int8 reference model, equal to the C bit for bit</sub></td></tr>
 <tr><td><sub><a href="https://github.com/mido/mido">mido</a></sub></td><td><sub>1.3.3</sub></td><td><sub>reads the sevdalinka MIDI library to train on</sub></td></tr>
 </table>
