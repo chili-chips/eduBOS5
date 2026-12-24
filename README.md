@@ -455,6 +455,8 @@ Posts' sampler, looking back:
 
 <table>
 <tr><th><sub>Date</sub></th><th><sub>Topics</sub></th></tr>
+<tr><td><sub>2026-12-24</sub></td><td><sub><a href="https://lnkd.in/p/gw3nSGaA">softfpga, on Şenol Gülgönül's post: an FPGA emulator in the browser, for students without a board</a></sub></td></tr>
+<tr><td><sub>2026-12-24</sub></td><td><sub><a href="https://lnkd.in/p/g_5GH5BB">eduBOS5 labs, on Abdul Mohsin's post: a 12-week FPGA study plan; from blinkers to an ML sevdah soundtrack</a></sub></td></tr>
 <tr><td><sub>2026-12-14</sub></td><td><sub><a href="https://lnkd.in/p/gzc99aHr">TetriSaraj, on Dilshan Jayakody's post: Tetris on an FPGA with no CPU, all in logic</a></sub></td></tr>
 <tr><td><sub>2025-02-22</sub></td><td><sub><a href="https://lnkd.in/p/gfA-PDVW">open source, FPGA</a></sub></td></tr>
 <tr><td><sub>2024-10-16</sub></td><td><sub><a href="https://lnkd.in/p/gmPtFQf4">TetriSaraj, GateMate, open source</a></sub></td></tr>
