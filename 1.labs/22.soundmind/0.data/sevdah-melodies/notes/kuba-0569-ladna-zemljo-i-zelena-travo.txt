@@ -1,0 +1,20 @@
+title: Ladna zemljo i zelena travo
+first_line: Ah hladna zemljo, ah hladna zemljo, ah i zelena travo
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1908
+volume: Glasnik XX (1908), part 3
+number: 569
+page: 144 (music plates)
+place: Foča
+final: G
+source: https://archive.org/download/gzm-1889-1918/GZM-1908-3.pdf
+tempo_text: Moderato; no metronome mark (not printed: quarter = 80, typical for Moderato)
+bpm: 80
+beat: 4
+key: D minor
+time: 2/4
+notes_text: tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica"; one flat; two small grace notes in bar 11 left out
+notes:
+a4:4 a4:8 a4:8 | b4:4 b4:8 g4:8 | a4:4 b4:8 g4:8 | g4:4 f4:8 r:8 |
+a4:4 a4:8 a4:8 | b4:4 c5:8 a4:8 | a4:4 b4:8 g4:8 | g4:2 |
+a4:4 a4:8 f4:8 | b4:4 c5:4 | a4:4 b4:8 g4:8 | g4:2 |

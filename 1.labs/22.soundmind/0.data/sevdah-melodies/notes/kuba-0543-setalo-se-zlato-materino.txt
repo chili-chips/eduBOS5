@@ -1,0 +1,20 @@
+title: Šetalo se zlato materino
+first_line: Šetalo se zlato materino
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1908
+volume: Glasnik XX (1908), part 3
+number: 543
+page: 138 (music plates)
+place: Ključ
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1908-3.pdf
+tempo_text: Andante; no metronome mark (not printed: quarter = 72, typical for Andante)
+bpm: 72
+beat: 4
+key: E minor
+time: 2/4
+notes_text: tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica"; a wedding song (svatovska); no grace notes; fermatas in bar 7 and on the last note
+notes:
+g4:8 a4:8 b4:8 a4:8 | b4:4. a4:16 b4:16 | c5:4. b4:8 | c5:8 b4:8 a4:8 g4:8 |
+a4:8 b4:8 c5:4 | d5:4 c5:4 | b4:8 a4:8 a4:4^ | g4:16 a4:8. b4:16 c5:8. |
+d5:4 a4:8 g4:8 | b4:8 a4:8 g4:8 a4:8 | a4:2^ |

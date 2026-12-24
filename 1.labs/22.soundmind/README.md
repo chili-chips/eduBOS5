@@ -61,7 +61,7 @@ python3 LAB_0---MarkovChain/markov.py eval       # bits a note, on songs it has 
 bash LAB_0---MarkovChain/2.sim/run-sim.sh        # firmware on eduSOC (Verilator) = markov.py, note for note
 ```
 
-**Result:** 42 melodies, 2085 notes; the table is 2156 bytes. About 600 clocks a note on eduBOS5. On a song it has not seen, it needs 3.16 bits a pitch and 1.74 a length (a blind guess: 4.39 and 2.81). With one note of memory instead of two, the pitch is 3.01 bits: 42 songs are too few for two notes of memory, the networks' first target.
+**Result:** 47 melodies, 2259 notes; the table is 2174 bytes. About 600 clocks a note on eduBOS5. On a song it has not seen, it needs 3.10 bits a pitch and 1.72 a length (a blind guess: 4.39 and 2.81). With one note of memory instead of two, the pitch is 2.96 bits: 47 songs are too few for two notes of memory, the networks' first target.
 
 ### 1. Our int8 C
 
