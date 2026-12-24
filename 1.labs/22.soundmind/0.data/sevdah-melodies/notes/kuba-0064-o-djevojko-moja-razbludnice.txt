@@ -1,0 +1,20 @@
+title: O djevojko, moja razbludnice
+first_line: O djevojko, moja razbludnice
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1906
+volume: Glasnik XVIII (1906), part 4
+number: 64
+page: 17 (music plates; PDF page 158)
+place: Stolac
+final: D
+source: https://archive.org/download/gzm-1889-1918/GZM-1906-4.pdf
+tempo_text: Allegro; no metronome mark (not printed: quarter = 120, typical for Allegro)
+bpm: 120
+beat: 4
+key: A minor
+time: 2/4
+pickup: no
+notes_text: tune only; no key signature, the final D (Dorian); a 150 ppi scan, each head checked at 4x zoom
+notes:
+e4:8 f4:8 g4:4 | a4:4 g4:4 | g4:8 c5:8 b4:8 a4:8 | g4:8 f4:8 e4:4 |
+g4:8 g4:8 a4:8 g4:8 | f4:8 e4:8 e4:8 c4:8 | e4:4 f4:8 e4:8 | d4:2 |

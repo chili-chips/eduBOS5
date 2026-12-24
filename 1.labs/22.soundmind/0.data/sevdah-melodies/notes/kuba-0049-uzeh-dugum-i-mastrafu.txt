@@ -1,0 +1,22 @@
+title: Uzeh đugum i maštrafu
+first_line: Uzeh đugum i maštrafu
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1906
+volume: Glasnik XVIII (1906), part 3
+number: 49
+page: 12 to 13 (music plates; PDF pages 139 to 140)
+place: Foča
+final: G
+source: https://archive.org/download/gzm-1889-1918/GZM-1906-3.pdf
+tempo_text: Allegro; no metronome mark (not printed: quarter = 120, typical for Allegro)
+bpm: 120
+beat: 4
+key: D minor
+time: 3/8
+pickup: no
+notes_text: tune only; one flat, the final G (Dorian); printed "gjugum", "pogjoh" (đugum, pođoh); Kuba's duplets (two quarters, "2", in a 3/8 bar) as two dotted eighths; fermata on the last note; a 150 ppi scan, each head checked at 4x to 6x zoom
+notes:
+f4:8 f4:8 g4:8 | g4:4. | a4:8. b4:8. | a4:8 g4:8 f4:8 | f5:8 f5:8 f5:8 |
+f5:8 e5:8 d5:8 | f5:8 e5:8 d5:8 | d5:8 d5:8 d5:8 | ~:4. | d5:4. |
+c5:4. | d5:8 b4:8 d5:8 | c5:4. | b4:8 a4:8 g4:8 | a4:8 r:4 |
+d5:8. d5:8. | d5:4. | b4:8 a4:8 g4:8 | g4:4.^ |

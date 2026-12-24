@@ -1,0 +1,21 @@
+title: Iđe momče da obađe djevojče
+first_line: Iđe momče da obađe djevojče
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1906
+volume: Glasnik XVIII (1906), part 3
+number: 6
+page: 2 (music plates; PDF page 129)
+place: Jajce
+final: G
+source: https://archive.org/download/gzm-1889-1918/GZM-1906-3.pdf
+tempo_text: Allegro; no metronome mark (not printed: quarter = 120, typical for Allegro)
+bpm: 120
+beat: 4
+key: G major
+time: 4/4
+pickup: no
+notes_text: tune only, Kuba's section "Dur-shema"; printed "Igje" (Iđe); bar 2 in 5/4; a 150 ppi scan, each head checked at 6x zoom
+notes:
+d5:4 e5:8 f5:8 g5:8 f5:8 e5:4 | [5/4] d5:8. c5:16 d5:4 e5:2 d5:8. e5:16 | [4/4] d5:4 e5:8 f5:8 g5:8 f5:8 e5:4 |
+d5:4 c5:4 b4:8 c5:8 b4:8 a4:8 | g4:1 | b4:4. c5:8 d5:4 e5:4 | d5:4 c5:4 b4:4 a4:4 |
+d5:8 e5:8 d5:8 c5:8 b4:4 a4:4 | g4:1 |

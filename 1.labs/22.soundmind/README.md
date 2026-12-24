@@ -61,7 +61,7 @@ python3 LAB_0---MarkovChain/markov.py eval       # bits a note, on songs it has 
 bash LAB_0---MarkovChain/2.sim/run-sim.sh        # firmware on eduSOC (Verilator) = markov.py, note for note
 ```
 
-**Result:** 54 melodies, 2489 notes; the table is 3368 bytes. About 600 clocks a note on eduBOS5. On a song it has not seen, it needs 3.08 bits a pitch and 1.68 a length (a blind guess: 4.39 and 2.81). With one note of memory instead of two, the pitch is 2.98 bits: 54 songs are too few for two notes of memory, the networks' first target.
+**Result:** 58 melodies, 2618 notes; the table is 3496 bytes. About 600 clocks a note on eduBOS5. On a song it has not seen, it needs 3.02 bits a pitch and 1.70 a length (a blind guess: 4.39 and 2.81). With one note of memory instead of two, the pitch is 2.92 bits: 58 songs are too few for two notes of memory, the networks' first target.
 
 ### 1. Our int8 C
 
@@ -83,7 +83,7 @@ python3 LAB_1---Int8C/quant.py tune 3          # what the chip composes from see
 bash LAB_1---Int8C/2.sim/run-sim.sh            # firmware on eduSOC (Verilator) = quant.py, note for note
 ```
 
-**Result (the composer):** the last 4 notes, each code a vector of 8 numbers, 32 ReLU units: 3310 weights to train; on the chip 4800 int8 weights (the vectors folded into the first layer) and 62 int32 biases. On songs it has not seen: 2.94 bits a pitch and 1.74 a length; the Markov chain needs 3.08 and 1.68. A longer window or more layers guess worse: 54 songs are too few. int8 costs nothing: 2.028 bits against 2.029 in float, on the songs it learned. On eduBOS5: about 46,500 clocks a note, where the Markov chain needs 600. Most of it is the output layer's 960 multiplies on RV32M; a note lasts 75 ms or more (8 million clocks), so the CPU still has time to spare. These clocks are the "before" of the MAC array (steps 3 and 4).
+**Result (the composer):** the last 4 notes, each code a vector of 8 numbers, 32 ReLU units: 3310 weights to train; on the chip 4800 int8 weights (the vectors folded into the first layer) and 62 int32 biases. On songs it has not seen: 2.94 bits a pitch and 1.74 a length; the Markov chain, on the same 54 songs, needs 3.08 and 1.68. A longer window or more layers guess worse: 54 songs are too few. int8 costs nothing: 2.028 bits against 2.029 in float, on the songs it learned. On eduBOS5: about 46,500 clocks a note, where the Markov chain needs 600. Most of it is the output layer's 960 multiplies on RV32M; a note lasts 75 ms or more (8 million clocks), so the CPU still has time to spare. These clocks are the "before" of the MAC array (steps 3 and 4).
 
 The voice, [`harmonics.py`](LAB_1---Int8C/harmonics.py) (each recording's frames: the pitch by YIN, the loudness, the 32 harmonics), [`voice.py`](LAB_1---Int8C/voice.py) (PyTorch) and [`vquant.py`](LAB_1---Int8C/vquant.py) (its int8 twin), to [`voice_table.h`](../../4.sw/examples/voice_table.h) and [`voice.c`](../../4.sw/examples/voice.c):
 
