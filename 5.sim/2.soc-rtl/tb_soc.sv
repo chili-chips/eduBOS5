@@ -1028,6 +1028,18 @@ module tb_soc #(
     check_says("markov: done");
   endtask
 
+  // lab 22, part 1: the same from a neural network; LAB_1's run-sim.sh
+  task automatic check_composer();
+    wait_for("composer: done", 400);
+    check_says("composer: done");
+  endtask
+
+  // lab 22, part 1: the voice network's gains; LAB_1's run-voice.sh
+  task automatic check_voice();
+    wait_for("voice: done", 300);  // 21 lines of 32 gains, about 7.5 ms each
+    check_says("voice: done");
+  endtask
+
   task automatic check_synth_clocks();
     string blocks[] = '{
         "seq_next",
@@ -1984,6 +1996,8 @@ module tb_soc #(
       "organ":   check_organ();
       "synth_clocks": check_synth_clocks();
       "markov":  check_markov();
+      "composer": check_composer();
+      "voice":    check_voice();
       "sdcard":  check_sdcard();
       "hspi":    check_hspi();
       "video":   check_video();

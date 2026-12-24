@@ -8,7 +8,7 @@
 
 //==========================================================================
 // Lab 22, part 0: a composer that only counts. markov_table.h holds what
-// follows each two notes in 37 sevdalinkas, and how often. From the last two
+// follows each two notes in the sevdalinkas, and how often. From the last two
 // notes, the next one is drawn by those odds; the lengths the same way.
 //
 // First four tunes on the console, for the bench (markov.py composes the

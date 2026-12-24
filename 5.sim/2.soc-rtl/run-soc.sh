@@ -63,7 +63,7 @@ R=$(cd "$HERE/../.." && pwd)
 SRC=($(cd "$R" && top_rtl 2.rtl eduSOC_top && ls 5.sim/0.models/*.sv) 5.sim/2.soc-rtl/tb_soc.sv)
 SRC_FCAPZ=($(cd "$R" && top_rtl 2.rtl edusoc_fcapz && ls 5.sim/0.models/*.sv) 5.sim/2.soc-rtl/tb_soc.sv)
 # irq, freertos, freertos_full: eduBOS5's interrupts (PLUS_RTOS); VProc (CPU=native, iss) takes none
-APPS=${APPS:-main edid flash rainbow gamepad melody beeps sid organ markov sdcard hspi video rtc$([ "${CPU:-rtl}" = rtl ] && echo " irq freertos freertos_full")}
+APPS=${APPS:-main edid flash rainbow gamepad melody beeps sid organ markov composer voice sdcard hspi video rtc$([ "${CPU:-rtl}" = rtl ] && echo " irq freertos freertos_full")}
 SEED=${SEED:-$((RANDOM + 1))}
 CPU=${CPU:-rtl}
 PNG=${PNG:-0}
@@ -135,6 +135,10 @@ case " $APPS " in *" tetris "* | *" tetris_rtos "*) TIMEOUT_US=$((TIMEOUT_US + 6
 case " $APPS " in *" sid "*) TIMEOUT_US=$((TIMEOUT_US + 400000)) ;; esac
 # organ measures its first note 40 to 210 ms in, after 1000 samples of it
 case " $APPS " in *" organ "*) TIMEOUT_US=$((TIMEOUT_US + 300000)) ;; esac
+# composer: four tunes, about 200 notes of some 46,000 clocks (the int8 layers on RV32M)
+case " $APPS " in *" composer "*) TIMEOUT_US=$((TIMEOUT_US + 300000)) ;; esac
+# voice: 21 lines of 32 gains on the console, about 7.5 ms each
+case " $APPS " in *" voice "*) TIMEOUT_US=$((TIMEOUT_US + 100000)) ;; esac
 WAV_ARGS=()
 if [ "$WAV" = 1 ]; then
   mkdir -p "$W/wav"
@@ -208,7 +212,7 @@ bench() {
   done
 }
 
-bench lcd "-GVIDEO_OUT=0 -GSD_BUS=0" main edid flash rainbow gamepad melody beeps sid organ synth_clocks markov sdcard hspi video rtc \
+bench lcd "-GVIDEO_OUT=0 -GSD_BUS=0" main edid flash rainbow gamepad melody beeps sid organ synth_clocks markov composer voice sdcard hspi video rtc \
   irq freertos freertos_full tetris tetris_rtos
 bench sdbus "-GVIDEO_OUT=0 -GSD_BUS=1" sdcard
 bench hdmi "-GVIDEO_OUT=1 -GSD_BUS=0" video tetris tetris_rtos
