@@ -193,9 +193,9 @@ precedence = "override"
 SPDX-FileCopyrightText = "2013-2020 Nuke.YKT"
 SPDX-License-Identifier = "LGPL-2.1-or-later"
 
-# Lab 22: accordion recordings from Freesound (WAV originals, Ogg previews), CC0
+# Lab 22: accordion recordings from Freesound (WAV originals), CC0
 [[annotations]]
-path = ["1.labs/22.soundmind/0.data/accordion/*.flac", "1.labs/22.soundmind/0.data/accordion/*.ogg", "1.labs/22.soundmind/0.data/accordion/*.wav", "1.labs/22.soundmind/0.data/accordion/_readme_and_license.txt"]
+path = ["1.labs/22.soundmind/0.data/accordion/*.flac", "1.labs/22.soundmind/0.data/accordion/*.wav", "1.labs/22.soundmind/0.data/accordion/_readme_and_license.txt"]
 precedence = "override"
 SPDX-FileCopyrightText = "PhonosUPF (freesound.org)"
 SPDX-License-Identifier = "CC0-1.0"
