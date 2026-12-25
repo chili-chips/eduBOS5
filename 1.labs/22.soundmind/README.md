@@ -65,12 +65,42 @@ bash LAB_0---MarkovChain/2.sim/run-sim.sh        # firmware on eduSOC (Verilator
 
 ### 1. Our int8 C
 
-1. **The composer:** a dense network on a window of the last notes (pitch and length), out the odds of the next pitch and length; one drawn by chance. A window, not a recurrent state: a dense layer is all the hardware has to do. Each code first becomes a small vector of numbers, the same at every place in the window, so 54 songs are enough to learn it.
-2. **The voice:** pitch and loudness in, the levels of lab 17's harmonics out. Like DDSP, it runs once a frame (4 ms, 96 samples: 432,000 clocks), not once a sample; the synth makes the samples between.
-3. **Training:** PyTorch on the PC, in float. Each layer's size comes from a sweep: 1 to 3 hidden layers of 16 to 128 units, scored against the budget; the composer in bits a note, as `markov.py eval` scores the chain.
-4. **Quantization, as in industry:** weights and activations int8, sums int32; each layer's float scale becomes an int32 multiply and a shift, the scheme of TFLite, ONNX and most NPUs. No floats, no division on the chip. A Python copy of the int8 model, in NumPy, is the reference, equal to the C bit for bit.
-5. **Export:** a Python script writes the weights as C arrays, as [`mid2c.py`](../../4.sw/music/mid2c.py) writes the songs.
-6. **Memories:** IMEM is 16 KB, DMEM 4 KB. The composer's weights fit in IMEM with the code; the voice's, if larger, go in SDRAM, loaded from the SD card. The activations, a few hundred bytes, are in DMEM.
+Two small networks, trained on the PC and run as plain C on eduBOS5. Four ideas carry the whole step, a drawing each.
+
+**A neuron is a multiply-add.** It multiplies each input by a weight, adds them up with a bias, and keeps the sum only if it is above 0 (ReLU). A layer is many neurons at once: a grid of weights, and two loops in C. Training only picks the numbers; the chip only multiplies and adds.
+
+<div align="center">
+  <img alt="A neuron is a multiply-add. One neuron: inputs 0.8, -0.3 and 0.5, times weights 1.2, 0.5 and -2.0, added up with a bias of 0.30 give 0.11; ReLU keeps it, as it is above 0. A layer: many neurons, one grid of numbers, a row a neuron and a column an input; in C, two loops with one multiply-add inside. The composer needs about 1000 multiply-adds a note, and steps 3 to 5 build hardware for this loop" width="100%" src="0.doc/lab22-neuron.png">
+</div>
+
+**The composer** looks at the last 4 notes and gives the odds of the next pitch and length; one is drawn by chance, and the window moves on. Each pitch and each length first becomes 8 numbers from a learned table (an *embedding*), the same at every place in the window, so every note teaches all four places. A window, not a memory that loops back (a recurrent network): a dense layer is all the hardware has to do.
+
+<div align="center">
+  <img alt="The composer: the last 4 notes, E4 quarter, F4 eighth, G4 eighth, A4 half, each pitch and length become 8 numbers, 64 in all; 32 neurons; 30 scores, 22 pitches and 8 lengths; the odds of the next pitch, for example D4 40 percent; drawn by chance, this time D4, appended, and the composer runs again. 3310 weights to learn, 4800 int8 weights on the chip, about 46,500 clocks a note, where a note lasts 8 million" width="100%" src="0.doc/lab22-composer.png">
+</div>
+
+**Bits a note** score a composer: its surprise at the note that really came, counted in yes/no questions. Odds of 1/2 cost 1 bit, 1/8 cost 3. Fewer bits, better guesses. On the pitch, a blind guess needs 4.39 bits, the Markov chain of step 0 2.97.
+
+**It learns by guess, check, nudge.** PyTorch shows it a note of a real song, scores its guess in bits, and moves every weight a little, the way that makes the true note likelier; then the next note, and a few hundred passes over all songs. Songs it never saw keep it honest: the songs are split in 5, it learns from 4 and is scored on the 5th, and training stops when that score stops getting better (*early stopping*).
+
+<div align="center">
+  <img alt="How it learns: 1. guess the odds of the next note of a real song; 2. check the note that really came, its surprise in bits; 3. nudge every weight a little; 4. again, for every note, a few hundred passes. Songs it never saw keep it honest: the songs in 5 parts, learn from 4, score the 5th; stop when the unseen score stops getting better; bigger is not better, as 54 songs are too few. Bits a pitch on unseen songs: the Markov chain 3.08, the network 2.94" width="100%" src="0.doc/lab22-training.png">
+</div>
+
+**8-bit integers.** The trained weights are floats. Each set gets a ruler: its largest weight becomes 127, the rest scale with it. On the chip, int8 times int8 adds up in int32, and an integer multiply and a shift turn each sum back into int8 for the next layer: no floats, no division. TFLite, ONNX and most NPUs do the same. A NumPy copy of the int8 model is the reference, equal to the C bit for bit.
+
+<div align="center">
+  <img alt="From float to 8-bit integers. A ruler for each set of weights: -0.61 becomes -127, 0 stays 0, 0.61 becomes 127, and 0.25 becomes 52. One ruler a layer leaves a quiet output only a few steps; a ruler each output gives it all of them: the voice is 2.3 dB off with one a layer, 0.62 dB with one an output. On the chip: int8 times int8, added up in int32, times M and shifted right, int8 again for the next layer. What int8 cost: the composer nothing, the voice 0.62 dB" width="100%" src="0.doc/lab22-int8.png">
+</div>
+
+**The voice** is the same kind of network: a note's pitch and loudness in, the levels of lab 17's 32 harmonics out. Like DDSP, it runs once a frame (4 ms, 96 samples: 432,000 clocks), not once a sample; the synth makes the samples between.
+
+**Sizes and memories:**
+- each network's size comes from a sweep, 1 to 3 hidden layers of 16 to 128 units, scored on songs or recordings it has not seen;
+- a Python script writes the weights as C arrays, as [`mid2c.py`](../../4.sw/music/mid2c.py) writes the songs;
+- IMEM is 16 KB, DMEM 4 KB: the composer's weights fit in IMEM with the code; the voice's, if larger, go in SDRAM, loaded from the SD card; the activations, a few hundred bytes, in DMEM.
+
+#### Run it
 
 The composer, [`composer.py`](LAB_1---Int8C/composer.py) (PyTorch) and [`quant.py`](LAB_1---Int8C/quant.py) (its int8 twin, NumPy), to [`composer_table.h`](../../4.sw/examples/composer_table.h) and [`composer.c`](../../4.sw/examples/composer.c):
 
@@ -83,8 +113,6 @@ python3 LAB_1---Int8C/quant.py tune 3          # what the chip composes from see
 bash LAB_1---Int8C/2.sim/run-sim.sh            # firmware on eduSOC (Verilator) = quant.py, note for note
 ```
 
-**Result (the composer):** the last 4 notes, each code a vector of 8 numbers, 32 ReLU units: 3310 weights to train; on the chip 4800 int8 weights (the vectors folded into the first layer) and 62 int32 biases. On songs it has not seen: 2.94 bits a pitch and 1.74 a length; the Markov chain, on the same 54 songs, needs 3.08 and 1.68. A longer window or more layers guess worse: 54 songs are too few. int8 costs nothing: 2.028 bits against 2.029 in float, on the songs it learned. On eduBOS5: about 46,500 clocks a note, where the Markov chain needs 600. Most of it is the output layer's 960 multiplies on RV32M; a note lasts 75 ms or more (8 million clocks), so the CPU still has time to spare. These clocks are the "before" of the MAC array (steps 3 and 4).
-
 The voice, [`harmonics.py`](LAB_1---Int8C/harmonics.py) (each recording's frames: the pitch by YIN, the loudness, the 32 harmonics), [`voice.py`](LAB_1---Int8C/voice.py) (PyTorch) and [`vquant.py`](LAB_1---Int8C/vquant.py) (its int8 twin), to [`voice_table.h`](../../4.sw/examples/voice_table.h) and [`voice.c`](../../4.sw/examples/voice.c):
 
 ```sh
@@ -95,7 +123,11 @@ python3 LAB_1---Int8C/vquant.py table           # the C tables
 bash LAB_1---Int8C/2.sim/run-voice.sh           # firmware on eduSOC = vquant.py, gain for gain
 ```
 
-**Result (the voice):** a note and its loudness in, the gains of lab 17's 32 partials out, every 4 ms. Off by, in dB, on the harmonics heard, on recordings it has not seen:
+#### Results
+
+**The composer:** the last 4 notes, each code a vector of 8 numbers, 32 ReLU units: 3310 weights to train; on the chip 4800 int8 weights (the vectors folded into the first layer, so it only adds 8 rows) and 62 int32 biases. On songs it has not seen: 2.94 bits a pitch and 1.74 a length; the Markov chain, on the same 54 songs, needs 3.08 and 1.68. A longer window or more layers guess worse: 54 songs are too few. int8 costs nothing: 2.028 bits a pitch against 2.029 in float, on the songs it learned. On eduBOS5: about 46,500 clocks a note, where the Markov chain needs 600. Most of it is the output layer's 960 multiplies on RV32M; a note lasts 75 ms or more (8 million clocks), so the CPU still has time to spare. These clocks are the "before" of the MAC array (steps 3 and 4).
+
+**The voice:** a note and its loudness in, the gains of lab 17's 32 partials out, every 4 ms. Off by, in dB, on the harmonics heard, on recordings it has not seen:
 
 | Model | Clarinet (35 recordings) | Accordion (18) |
 |---|---|---|
@@ -103,7 +135,32 @@ bash LAB_1---Int8C/2.sim/run-voice.sh           # firmware on eduSOC = vquant.py
 | a spectrum a semitone, a table | 8.6 (960 numbers) | 19.4 (1824) |
 | network, 2 hidden layers of 16 | **6.0** (1024 weights) | 18.6 (752, one layer) |
 
-Table or network: the clarinet's timbre changes smoothly with pitch and loudness, and the network fills in what the recordings leave out. The accordion has a reed for every note, so its timbre jumps from one note to the next: the table follows that just as well, and the network wins only when its pitch input is given as sines and cosines at several scales (Fourier features). The network is the clarinet's: 1664 int8 weights on the chip (the note's sines and cosines folded into a row a note) and one 129-byte table that turns each output into a gain. int8 costs 0.62 dB, with a scale for each output (per channel, as TFLite); one scale for a whole layer cost 2.3 dB. On eduBOS5: 30,627 clocks a frame, 0.28 ms of the 4 ms at 108 MHz.
+The network is the clarinet's: 1664 int8 weights on the chip (the note's sines and cosines folded into a row a note) and one 129-byte table that turns each output into a gain. int8 costs 0.62 dB, with a scale for each output (per channel, as TFLite); one scale for a whole layer cost 2.3 dB. On eduBOS5: 30,627 clocks a frame, 0.28 ms of the 4 ms at 108 MHz.
+
+### Table or network?
+
+Steps 0 and 1 solve the same two jobs both ways, so the choice can be measured, not guessed.
+
+<table>
+  <tr><th></th><th>📋 Table</th><th>🧠 Network</th></tr>
+  <tr><td>🎯 <b>What it is</b></td><td>a cell for each case seen, read back</td><td>weights that compute an answer for any input</td></tr>
+  <tr><td>🎲 <b>Inputs</b></td><td>few, each from a short list (a pitch, a length)</td><td>many, or numbers on a scale (pitch, loudness)</td></tr>
+  <tr><td>📈 <b>The answer changes</b></td><td>in jumps: the accordion's reed a note</td><td>smoothly: the clarinet over pitch and loudness</td></tr>
+  <tr><td>🧩 <b>A case never seen</b></td><td>an empty cell: no answer</td><td>filled in from its neighbours</td></tr>
+  <tr><td>📚 <b>Data</b></td><td>works with little</td><td>needs enough to fill its weights, or it learns the examples by heart</td></tr>
+  <tr><td>💾 <b>Size</b></td><td>grows with every input: 4 notes back would be (22 × 8)<sup>4</sup>, 960 million cases</td><td>grows with its layers: 4 notes back in 4800 weights</td></tr>
+  <tr><td>⏱️ <b>Clocks</b></td><td>a lookup: 600 a note</td><td>multiply-adds: 46,500 a note, until hardware helps (steps 3 to 5)</td></tr>
+</table>
+
+💡 **Start with the table.** Take the network when the inputs are many or on a scale, the answer changes smoothly, or the table would be too big, and only when there is data enough to fill it. Keep the table anyway: it is the baseline the network must beat.
+
+Measured here:
+
+| Job | Table | Network | So |
+|---|---|---|---|
+| the composer, bits a pitch (54 songs) | 3.08, 600 clocks | 2.94, 46,500 clocks | the network, barely: 5 % fewer bits for 77 times the clocks |
+| the clarinet's voice, dB off | 8.6 | **6.0** | the network: the timbre changes smoothly, and it fills in what the recordings leave out |
+| the accordion's voice, dB off | 19.4 | 18.6 | a near tie: a reed a note, so the timbre jumps, and the table follows it as well; the network wins only with its pitch given as sines and cosines at several scales (Fourier features) |
 
 ### 2. emlearn and TFLite Micro
 
