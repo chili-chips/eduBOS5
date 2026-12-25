@@ -41,16 +41,58 @@ Our own C first, then hardware, with libraries only to compare against. The mode
 
 | Step | What | Answers |
 |---|---|---|
-| 0 | a Markov chain composer | what plain note statistics already do |
+| 0a | a composer that follows rules, written by hand | what a musician's knowledge already does, with no data |
+| 0b | a Markov chain composer | what plain note statistics already do |
 | 1 | the two networks in our own int8 C | clocks a note and a frame on eduBOS5, in software |
 | 2 | the same models in [emlearn](https://github.com/emlearn/emlearn) and [TFLite Micro](https://github.com/tensorflow/tflite-micro) | how our C compares with a small library and with the industry's runtime |
 | 3 | a MAC array, through the CSR | the speed-up of a coprocessor |
 | 4 | the same MAC as a RISC-V `custom-0` instruction | coprocessor or instruction: which wins, and why |
 | 5 | TFLite Micro on our MAC: its dense-layer kernel swapped for ours | how a chip vendor accelerates the industry's runtime |
 
-**Tools** (December 2026): Python 3.14, PyTorch 2.16 (CPU), NumPy, mido 1.3.3 (MIDI), soundfile 0.14 (FLAC), ffmpeg (for [`prep.sh`](0.data/prep.sh)), emlearn 0.23.2, TFLite Micro `main` at `0afb6241`. [CFU Playground](https://github.com/google/CFU-Playground) (Google) is the reference for steps 4 and 5.
+**Tools** (December 2026): Python 3.14, PyTorch 2.16 (CPU), NumPy, mido 1.3.3 (MIDI), soundfile 0.14 (FLAC), ffmpeg (for [`prep.sh`](0.data/prep.sh)), emlearn 0.23.2, TFLite Micro `main` at `0afb6241`. [suni](https://senolgulgonul.github.io/suni) (Şenol Gülgönül) is the model for step 0a: rules and dice, not ML; a Turkish makam taksim on a guitar. [CFU Playground](https://github.com/google/CFU-Playground) (Google) is the reference for steps 4 and 5.
 
-### 0. Markov chain
+### 0a. Rules, by hand
+
+Before any learning: rules a musician could write down. [`rules.py`](LAB_0a---Rules/rules.py) (Python, stdlib only) holds them, a short function each. Their numbers were read by hand from the first 68 songs (`rules.py stats` prints them). The library has grown since, and the rules don't follow by themselves; the table of step 0b does, by counting again. Dice choose only where a rule leaves a choice. The C twin, [`rules.c`](../../4.sw/examples/rules.c), composes the same tunes, note for note.
+
+The idea comes from [suni](https://senolgulgonul.github.io/suni) (Şenol Gülgönül): it improvises a Turkish makam on a guitar from rules and dice, with no ML. Here the rules are sevdah's: its melodic line, and our five instruments.
+
+| Rule | What it says | In the songs |
+|---|---|---|
+| **mode** | minor, major, or hijaz (the augmented second: ♭2 to 3, sevdah's sound) | 44, 13 and 10 songs |
+| **form** | two lines, like a sung verse: line 1 rests on the 5th, 4th or 2nd; line 2 ends on the final | every song ends on its final |
+| **arch** | each line climbs to an early top, then sinks | the top note at 16 % of a song |
+| **steps** | down mostly by step; up more often by a leap | 81 % and 67 % of moves are steps |
+| **ending** | the final repeated, or reached from above or below | 25, 23 and 16 songs |
+| **rhythm** | 2/4 bars from the songs' rhythm cells; a line ends on a long note | eighths most, then sixteenths and quarters |
+| **instrument** | voice, accordion, saz, violin, clarinet: a range each; the voice turns around the long note (melisma) | |
+
+<p align="center">
+  <img alt="A musician's rule: each line is an arch. Seed 16, minor, for the voice: line 1 leaps up to an early top at +8, then sinks to a resting note at +5; line 2 climbs to +7 and sinks by steps to the final. Before each line's long last note, the singer's turn: above, on, below. The rules with the library's numbers: start near the final (-2 in 22 songs, on it in 15); the top early, at 16 % of a song; up, 1 rise in 3 a leap; down, 81 % of falls are steps; line 1 rests on the 5th, 4th or 2nd; the end: the final repeated (25), from above (23), from below (16); modes minor 44, major 13, hijaz 10" width="100%" src="0.doc/lab22-rules.png">
+</p>
+
+```sh
+python3 LAB_0a---Rules/rules.py stats            # the numbers behind the rules
+python3 LAB_0a---Rules/rules.py tune 16 t.mid    # what the chip composes from seed 16; play t.mid
+python3 LAB_0a---Rules/rules.py check            # the same six checks on every composer
+bash LAB_0a---Rules/2.sim/run-sim.sh             # firmware on eduSOC (Verilator) = rules.py, note for note
+```
+
+**One yardstick for every composer.** Rules give no odds for a real song's next note, so bits a note (step 0b) cannot score them. So `check` looks at the tunes instead: 100 from each composer, against the 72 songs themselves (medians).
+
+| | falls by step | rises by step | top note at | ends on the final | range, semitones | longest run copied from a song |
+|---|---|---|---|---|---|---|
+| the songs | 81 % | 67 % | 16 % | 100 % | 8 | — |
+| rules | 80 % | 65 % | 10 % | 100 % | 10 | 6 notes |
+| Markov chain | 82 % | 66 % | 33 % | 92 % | 10 | 7 notes |
+
+The rules keep the form: every tune ends home, and the top comes early. The Markov chain has the notes' taste, but not the form: its top comes late, and some tunes stop away from home. Both copy runs of 6 or 7 notes from a song, the rules without ever seeing one: short runs of steps are in every song, so a short copy proves little.
+
+💡 **Three ways to judge a composer:** by its guesses (bits a note: steps 0b and 1), by checking what it makes (this table), and by ear. Each one catches what the others miss.
+
+**Result:** 1814 bytes of code and tables, about 900 clocks a note on eduBOS5.
+
+### 0b. Markov chain
 
 [`markov.py`](LAB_0---MarkovChain/markov.py) (Python, stdlib only) reads the melodies ([`0.data/sevdah-melodies`](0.data/sevdah-melodies)) with our MIDI reader, [`mid2c.py`](../../4.sw/music/mid2c.py), and counts how often each pitch and length follows the last two. The table goes into C ([`markov_table.h`](../../4.sw/examples/markov_table.h)); the composer, [`markov.c`](../../4.sw/examples/markov.c), draws from it. Every network below must sound better than this, or it is not worth its clocks.
 
@@ -79,7 +121,7 @@ Two small networks, trained on the PC and run as plain C on eduBOS5. Four ideas 
   <img alt="The composer: the last 4 notes, E4 quarter, F4 eighth, G4 eighth, A4 half, each pitch and length become 8 numbers, 64 in all; 32 neurons; 30 scores, 22 pitches and 8 lengths; the odds of the next pitch, for example D4 40 percent; drawn by chance, this time D4, appended, and the composer runs again. 3310 weights to learn, 4800 int8 weights on the chip, about 46,500 clocks a note, where a note lasts 8 million" width="100%" src="0.doc/lab22-composer.png">
 </div>
 
-**Bits a note** score a composer: its surprise at the note that really came, counted in yes/no questions. Odds of 1/2 cost 1 bit, 1/8 cost 3. Fewer bits, better guesses. On the pitch, a blind guess needs 4.39 bits, the Markov chain of step 0 2.90.
+**Bits a note** score a composer: its surprise at the note that really came, counted in yes/no questions. Odds of 1/2 cost 1 bit, 1/8 cost 3. Fewer bits, better guesses. On the pitch, a blind guess needs 4.39 bits, the Markov chain of step 0b 2.90.
 
 **It learns by guess, check, nudge.** PyTorch shows it a note of a real song, scores its guess in bits, and moves every weight a little, the way that makes the true note likelier; then the next note, and a few hundred passes over all songs. Songs it never saw keep it honest: the songs are split in 5, it learns from 4 and is scored on the 5th, and training stops when that score stops getting better (*early stopping*).
 
@@ -137,22 +179,32 @@ bash LAB_1---Int8C/2.sim/run-voice.sh           # firmware on eduSOC = vquant.py
 
 The network is the clarinet's: 1664 int8 weights on the chip (the note's sines and cosines folded into a row a note) and one 129-byte table that turns each output into a gain. int8 costs 0.62 dB, with a scale for each output (per channel, as TFLite); one scale for a whole layer cost 2.3 dB. On eduBOS5: 30,627 clocks a frame, 0.28 ms of the 4 ms at 108 MHz.
 
-### Table or network?
+### Rules, table or network?
 
-Steps 0 and 1 solve the same two jobs both ways, so the choice can be measured, not guessed.
+Three ways to know a style: a musician writes rules (step 0a), a counter counts (0b), a learner trains (1). Steps 0b and 1 also solve the same two jobs both ways, so that choice can be measured, not guessed.
+
+<p align="center">
+  <img alt="Three ways to know a style. A musician writes rules (step 0a): knows that a phrase is an arch, the endings, the mode; on the chip 1814 bytes, 900 clocks a note; good at form and endings; fails at surprise, and each new style needs an expert; judged by its tunes and the ear. A counter counts (step 0b, the Markov chain): knows which note follows which two; 3756 bytes of counts, about 600 clocks a note; good at the songs' local taste; fails at the long form. A learner trains (step 1, the network): knows patterns over the last 4 notes; 4800 int8 weights, about 46,500 clocks a note; good at the smoothest guess; needs data, training and many clocks. Mix them: rules for the form, a table or a network for the notes in between" width="100%" src="0.doc/lab22-three-ways.png">
+</p>
 
 <table>
-  <tr><th></th><th>📋 Table</th><th>🧠 Network</th></tr>
-  <tr><td>🎯 <b>What it is</b></td><td>a cell for each case seen, read back</td><td>weights that compute an answer for any input</td></tr>
-  <tr><td>🎲 <b>Inputs</b></td><td>few, each from a short list (a pitch, a length)</td><td>many, or numbers on a scale (pitch, loudness)</td></tr>
-  <tr><td>📈 <b>The answer changes</b></td><td>in jumps: the accordion's reed a note</td><td>smoothly: the clarinet over pitch and loudness</td></tr>
-  <tr><td>🧩 <b>A case never seen</b></td><td>an empty cell: no answer</td><td>filled in from its neighbours</td></tr>
-  <tr><td>📚 <b>Data</b></td><td>works with little</td><td>needs enough to fill its weights, or it learns the examples by heart</td></tr>
-  <tr><td>💾 <b>Size</b></td><td>grows with every input: 4 notes back would be (22 × 8)<sup>4</sup>, 960 million cases</td><td>grows with its layers: 4 notes back in 4800 weights</td></tr>
-  <tr><td>⏱️ <b>Clocks</b></td><td>a lookup: 600 a note</td><td>multiply-adds: 46,500 a note, until hardware helps (steps 3 to 5)</td></tr>
+  <tr><th></th><th>📜 Rules</th><th>📋 Table</th><th>🧠 Network</th></tr>
+  <tr><td>🧑‍🏫 <b>Knowledge from</b></td><td>a musician</td><td>counting the songs</td><td>training on the songs</td></tr>
+  <tr><td>🎯 <b>What it is</b></td><td>a musician's knowledge, as code</td><td>a cell for each case seen, read back</td><td>weights that compute an answer for any input</td></tr>
+  <tr><td>🎲 <b>Inputs</b></td><td>none: the rules decide, dice fill in</td><td>few, each from a short list (a pitch, a length)</td><td>many, or numbers on a scale (pitch, loudness)</td></tr>
+  <tr><td>📈 <b>The answer changes</b></td><td>as the rules say</td><td>in jumps: the accordion's reed a note</td><td>smoothly: the clarinet over pitch and loudness</td></tr>
+  <tr><td>🧩 <b>A case never seen</b></td><td>no cases: a rule covers every tune</td><td>an empty cell: no answer</td><td>filled in from its neighbours</td></tr>
+  <tr><td>📚 <b>Data</b></td><td>none; an expert instead</td><td>works with little</td><td>needs enough to fill its weights, or it learns the examples by heart</td></tr>
+  <tr><td>💾 <b>Size</b></td><td>a few rules: 1814 bytes</td><td>grows with every input: 4 notes back would be (22 × 8)<sup>4</sup>, 960 million cases</td><td>grows with its layers: 4 notes back in 4800 weights</td></tr>
+  <tr><td>⏱️ <b>Clocks</b></td><td>a few decisions: 900 a note</td><td>a lookup: 600 a note</td><td>multiply-adds: 46,500 a note, until hardware helps (steps 3 to 5)</td></tr>
+  <tr><td>💪 <b>Strong at</b></td><td>form: two lines, an arch, the final</td><td>the songs' local taste</td><td>the smoothest guess</td></tr>
+  <tr><td>🕳️ <b>Weak at</b></td><td>surprise; each new style needs a new expert</td><td>the long form: 8 tunes in 100 end away from home</td><td>needs data, training and clocks</td></tr>
+  <tr><td>⚖️ <b>Judged by</b></td><td>its tunes, and the ear: it gives no odds</td><td>bits a note, its tunes, the ear</td><td>bits a note, its tunes, the ear</td></tr>
 </table>
 
 💡 **Start with the table.** Take the network when the inputs are many or on a scale, the answer changes smoothly, or the table would be too big, and only when there is data enough to fill it. Keep the table anyway: it is the baseline the network must beat.
+
+🔀 **Mix them.** Rules for the form (two lines, an arch, home at the end), a table or a network for the notes in between. Industry does the same: a song's plan from rules or templates, its notes from a model.
 
 Measured here:
 
