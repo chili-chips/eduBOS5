@@ -222,6 +222,12 @@ make regression     # before a push; a few hours
 
 The benches, the three CPUs, the simulator flags and WaveCrux: [`5.sim`](5.sim/README.md).
 
+**softfpga: an FPGA in the browser.** [softfpga](https://senolgulgonul.github.io/softfpga) (Şenol Gülgönül) needs no install and no board. Paste Verilog and its pin constraints, synthesize, place and route, and the design runs on a virtual Tang Nano 9K or iCEBreaker, with a logic analyzer, UART, VGA and sound. A good first step, before the labs' benches.
+
+<div align="center">
+  <img alt="softfpga in the browser: i2s_chord.v open in the editor, with tabs for its .cst and netlist; below, the Sound view plays the design's I2S output as a waveform, at 7813 samples a second" width="70%" src="0.doc/images/softfpga.i2s-chord.png">
+</div>
+
 ## On the soundmap
 
 [Lab 22](1.labs/22.soundmind/README.md), planned: how the tools hand over, one to the next, from the PC to eduSOC.

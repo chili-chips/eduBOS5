@@ -103,6 +103,8 @@ Pins: 27 MHz on 4, S1 on 88, S2 on 87 (high while pressed), LED0..LED5 on 15 to 
   <img alt="The Tang Nano 20K, top view, USB-C up: lab 3's pins marked. S1 on pin 88 (btn[0], next pattern), S2 on pin 87 (btn[1], next speed), LED0 to LED5 on pins 15, 16, 17, 18, 19, 20 (led_n[0] to led_n[5]); all other pins unused" width="100%" src="LAB_3---PatternsAndButtons/0.doc/tang-nano-20k.lab3-pins.png">
 </div>
 
+**No board yet?** [softfpga](https://senolgulgonul.github.io/softfpga) runs a small Verilog design in the browser, on a virtual Tang Nano 9K or iCEBreaker: try a blinker of your own there, with the 9K's pins, before you build for the 20K.
+
 ## Results
 
 WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04:
