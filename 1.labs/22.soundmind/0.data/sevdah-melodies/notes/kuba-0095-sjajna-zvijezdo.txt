@@ -1,0 +1,20 @@
+title: Sjajna zvijezdo
+first_line: Sjajna zvijezdo, sjajna zvijezdo, gdje si sinoj sjala
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1906
+volume: Glasnik XVIII (1906), part 4
+number: 95
+page: 26 (music plates; PDF page 167)
+place: Jeleč
+final: E
+source: https://archive.org/download/gzm-1889-1918/GZM-1906-4.pdf
+tempo_text: Moderato; no metronome mark (not printed: quarter = 80, typical for Moderato)
+bpm: 80
+beat: 4
+key: 0 minor
+time: 2/4
+pickup: no
+notes_text: tune only; no sharps or flats, the final E; 2/4 and 3/4 as printed; each head checked at 2.5x zoom against its own staff lines
+notes:
+c5:8 c5:8 g4:8 a4:8 | b4:4 a4:4 | g4:8. f4:16 e4:8. f4:16 | g4:8. f4:16 e4:4 |
+[3/4] a4:8 a4:8 g4:8. f4:16 e4:8. f4:16 | [2/4] g4:8. f4:16 e4:4 | a4:8 a4:8 g4:8. f4:16 | e4:2 |

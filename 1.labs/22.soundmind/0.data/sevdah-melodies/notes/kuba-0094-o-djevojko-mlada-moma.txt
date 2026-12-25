@@ -1,0 +1,21 @@
+title: O djevojko, mlada moma
+first_line: O djevojko, mlada moma, hoćeš biti ljuba moja
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1906
+volume: Glasnik XVIII (1906), part 4
+number: 94
+page: 26 (music plates; PDF page 167)
+place: Foča
+final: E
+source: https://archive.org/download/gzm-1889-1918/GZM-1906-4.pdf
+tempo_text: Andante; no metronome mark (not printed: quarter = 72, typical for Andante)
+bpm: 72
+beat: 4
+key: 0 minor
+time: 5/8
+pickup: no
+notes_text: tune only; no sharps or flats, the final E; 5/8 and 3/4 as printed; each head checked at 2.5x zoom against its own staff lines, bar 1 against its printed repeat in bar 5
+notes:
+g4:16 b4:16 c5:4 b4:4 | [3/4] a4:8 b4:8 c5:16 b4:16 a4:16 c5:16 b4:4 | a4:8 b4:8 c5:16 b4:16 a4:8 g4:16 f4:16 e4:8 |
+a4:8 b4:8 c5:16 b4:16 a4:16 c5:16 b4:4 | [5/8] g4:16 b4:16 c5:4 b4:4 | [3/4] a4:8 b4:8 c5:16 b4:16 a4:8 g4:4 |
+a4:8 b4:8 c5:16 b4:16 a4:8 g4:4 | a4:8 g4:8 f4:4 e4:4 |

@@ -1,0 +1,20 @@
+title: Kad ja pođem na Bendbašu
+first_line: Kad ja pođem, aman, na Bendbašu na vodu
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1906
+volume: Glasnik XVIII (1906), part 4
+number: 101
+page: 27 (music plates; PDF page 168)
+place: Livno
+final: E
+source: https://archive.org/download/gzm-1889-1918/GZM-1906-4.pdf
+tempo_text: Sostenuto; no metronome mark (not printed: quarter = 60, typical for Sostenuto)
+bpm: 60
+beat: 4
+key: 0 minor
+time: 3/4
+pickup: no
+notes_text: tune only; no sharps or flats, the final E; 3/4, 2/4 and 4/4 as printed; both repeats written out; each head checked at 2.5x zoom against its own staff lines
+notes:
+c5:8 c5:8 b4:4 c5:4 | [2/4] a4:8 g4:4. | [3/4] c5:8 c5:8 b4:4 c5:4 | [2/4] a4:8 g4:4. |
+[4/4] e4:8 f4:8 g4:2 c5:8 a4:8 | g4:4 f4:4 e4:2 | e4:8 f4:8 g4:2 c5:8 a4:8 | g4:4 f4:4 e4:2 |

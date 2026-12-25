@@ -1,0 +1,20 @@
+title: Polećela dva goluba
+first_line: Polećela dva goluba iznad moga dvora
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1906
+volume: Glasnik XVIII (1906), part 4
+number: 102
+page: 27 (music plates; PDF page 168)
+place: Višegrad
+final: B
+source: https://archive.org/download/gzm-1889-1918/GZM-1906-4.pdf
+tempo_text: Allegro moderato; no metronome mark (not printed: quarter = 108, as the printed Allegro moderato of part 3)
+bpm: 108
+beat: 4
+key: E minor
+time: 4/4
+pickup: no
+notes_text: tune only; one sharp, the final B; bar 2's second note read as G5 (printed a little high, no ledger line); each head checked at 2.5x to 6x zoom against its own staff lines
+notes:
+b4:4. c5:8 d5:4 e5:4 | f#5:8 g5:8 f#5:8 e5:8 d5:8 c5:8 b4:8 a4:8 | b4:4. e5:8 e5:4 d5:8 c5:8 |
+b4:4 r:4 e5:2 | d5:4. c5:8 b4:4 d5:4 | c5:4 b4:4 b4:2 |
