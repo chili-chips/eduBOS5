@@ -14,6 +14,7 @@
 [![Icarus:Learning](https://badgen.net/badge/Icarus/Learning/green)](#simulation)
 [![WaveCrux:Primary](https://badgen.net/badge/WaveCrux/Primary/green)](5.sim/README.md#waveforms)
 [![Verible:YES](https://badgen.net/badge/Verible/YES/green)](https://github.com/chipsalliance/verible)
+[![softfpga:YES](https://badgen.net/badge/softfpga/YES/green)](https://senolgulgonul.github.io/softfpga)
 [![fCAPZ:Planned](https://badgen.net/badge/fCAPZ/Planned/gray)](https://github.com/lcapossio/fpgacapZero)
 [![Apicula:WIP](https://badgen.net/badge/Apicula/WIP/orange)](https://github.com/YosysHQ/apicula)
 [![LiteX:WIP](https://badgen.net/badge/LiteX/WIP/orange)](8.litex/README.md)
@@ -497,6 +498,10 @@ Posts' sampler, looking back:
   <a href="https://www.gowinsemi.com"><img width="16%" alt="Gowin logo" src="0.doc/artwork/GoWin.logo.png"></a>
   <a href="https://sipeed.com"><img width="18%" alt="Sipeed logo" src="0.doc/artwork/Sipeed.logo.png"></a>
   <a href="https://www.seeedstudio.com"><img width="18%" alt="Seeed Studio logo" src="0.doc/artwork/seed-studio.logo.png"></a>
+</div>
+
+<div align="center">
+  <a href="https://senolgulgonul.github.io/softfpga"><img width="22%" alt="softfpga logo" src="0.doc/artwork/softfpga.logo.png"></a>
 </div>
 
 <div align="center">
