@@ -1,0 +1,21 @@
+title: Sunce zađe za dvije planine
+first_line: Sunce zađe, sunce zađe za dvije planine, među dv'je planine
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1906
+volume: Glasnik XVIII (1906), part 4
+number: 87
+page: 24 (music plates; PDF page 165)
+place: Mostar
+final: Bb
+source: https://archive.org/download/gzm-1889-1918/GZM-1906-4.pdf
+tempo_text: Moderato; no metronome mark (not printed: quarter = 80, typical for Moderato)
+bpm: 80
+beat: 4
+key: Bb major
+time: 4/4
+pickup: no
+notes_text: tune only; two flats, the final B flat; 4/4 and 2/4 as printed; each head checked at 2.5x zoom against its own staff lines
+notes:
+bb4:4 g4:4 f4:4. eb4:8 | d4:4 f4:4 bb4:2 | [2/4] bb4:4 d5:8 bb4:8 |
+[4/4] c5:4. bb4:8 d5:4 f5:4 | eb5:4. d5:8 eb5:8 d5:8 c5:8 bb4:8 | c5:4. bb4:8 d5:4 f5:4 |
+eb5:4. d5:8 eb5:8 d5:8 c5:8 bb4:8 | c5:2 bb4:4 r:4 |
