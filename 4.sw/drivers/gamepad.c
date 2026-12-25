@@ -23,7 +23,7 @@ static uint8_t pad_xfer(uint8_t b) {
 }
 
 static void pad_att(int on) {
-  uint32_t c = CSR(csr.gamepad.ctrl) & ~CSR__GAMEPAD__CTRL__CS_bm;
+  uint32_t c            = CSR(csr.gamepad.ctrl) & ~CSR__GAMEPAD__CTRL__CS_bm;
   CSR(csr.gamepad.ctrl) = c | (on ? CSR__GAMEPAD__CTRL__CS_bm : 0);
   delay_us(on ? 20 : 50);
 }
@@ -38,14 +38,14 @@ static void pad_frame(const uint8_t *out, uint8_t *in, int n) {
 }
 
 void gamepad_drive(int on) {
-  uint32_t c = CSR(csr.gamepad.ctrl) & ~CSR__GAMEPAD__CTRL__DS2_bm;
+  uint32_t c            = CSR(csr.gamepad.ctrl) & ~CSR__GAMEPAD__CTRL__DS2_bm;
   CSR(csr.gamepad.ctrl) = c | (on ? CSR__GAMEPAD__CTRL__DS2_bm : 0);
 }
 
 void gamepad_analog(void) {
-  static const uint8_t enter[5] = {0x01, 0x43, 0x00, 0x01, 0x00};  // config mode on
+  static const uint8_t enter[5]  = {0x01, 0x43, 0x00, 0x01, 0x00};  // config mode on
   static const uint8_t analog[9] = {0x01, 0x44, 0x00, 0x01, 0x03, 0x00, 0x00, 0x00, 0x00};
-  static const uint8_t leave[9] = {0x01, 0x43, 0x00, 0x00, 0x5a, 0x5a, 0x5a, 0x5a, 0x5a};
+  static const uint8_t leave[9]  = {0x01, 0x43, 0x00, 0x00, 0x5a, 0x5a, 0x5a, 0x5a, 0x5a};
   uint8_t              in[9];
   pad_frame(enter, in, 5);
   pad_frame(analog, in, 9);  // analog, and the mode button locked

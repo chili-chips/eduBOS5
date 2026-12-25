@@ -1,0 +1,54 @@
+# SPDX-FileCopyrightText: 2026 Chili.CHIPS
+#
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# clang-format style for our C and C++ (clang-format 21). Run it only through
+# 6.build/sw_build/run-clang-format.sh; .clang-format-ignore lists the
+# third-party and generated files it leaves alone.
+#
+# The house style: 2-space indent, attached braces, else on its own line,
+# aligned declarations, assignments and #defines, 2 spaces before a trailing
+# comment, short case labels on one line, comments and includes as written.
+
+BasedOnStyle: Google
+ColumnLimit: 100
+PointerAlignment: Right
+DerivePointerAlignment: false
+
+AlignConsecutiveAssignments: Consecutive
+AlignConsecutiveDeclarations: Consecutive
+AlignConsecutiveMacros: Consecutive
+AlignConsecutiveShortCaseStatements: {Enabled: true}
+SpacesBeforeTrailingComments: 2
+PenaltyBreakAssignment: 1000
+
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterCaseLabel: false
+  AfterClass: false
+  AfterControlStatement: Never
+  AfterEnum: false
+  AfterFunction: false
+  AfterNamespace: false
+  AfterStruct: false
+  AfterUnion: false
+  AfterExternBlock: false
+  BeforeCatch: false
+  BeforeElse: true
+  BeforeLambdaBody: false
+  BeforeWhile: false
+  SplitEmptyFunction: false
+  SplitEmptyRecord: false
+  SplitEmptyNamespace: false
+
+AllowShortCaseLabelsOnASingleLine: true
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortLoopsOnASingleLine: false
+
+# whitespace only: comments, includes and braces stay as written
+ReflowComments: false
+BreakStringLiterals: false
+SortIncludes: Never
+IncludeBlocks: Preserve
+InsertBraces: false

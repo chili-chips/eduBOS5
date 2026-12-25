@@ -1,3 +1,4 @@
+| [`sw_build/run-clang-format.sh`](sw_build/run-clang-format.sh) | formats our C and C++ in the style of [`.clang-format`](../.clang-format), skipping the files in [`.clang-format-ignore`](../.clang-format-ignore); `--check` only reports |
 [Back to **README**](../README.md)
 
 # 6.build

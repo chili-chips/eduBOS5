@@ -61,10 +61,10 @@ struct timing_t {
 
 struct line_t {
   std::vector<uint32_t> px;
-  int                   active  = 0;   // pixels of the picture
-  int                   hs_at   = -1;  // where the horizontal sync starts
-  int                   hs_len  = 0;
-  bool                  vs      = false;
+  int                   active = 0;   // pixels of the picture
+  int                   hs_at  = -1;  // where the horizontal sync starts
+  int                   hs_len = 0;
+  bool                  vs     = false;
 };
 
 struct mon_t {
@@ -72,20 +72,20 @@ struct mon_t {
   int         max_frames = 0, written = 0, done = 0;
   bool        overscan = true, window = false, markers = false;
   // the syncs' levels in the picture (their idle levels): learnt
-  int         hs_idle = -1, vs_idle = -1;
-  int         de_q = 0, vs_q = 0;
-  bool        vs_seen = false;  // a vertical sync since the frame started
-  bool        in_frame = false;
-  int         htotal = 0;
-  line_t      line;
+  int                 hs_idle = -1, vs_idle = -1;
+  int                 de_q = 0, vs_q = 0;
+  bool                vs_seen  = false;  // a vertical sync since the frame started
+  bool                in_frame = false;
+  int                 htotal   = 0;
+  line_t              line;
   std::vector<line_t> lines;
-  double      t_q = 0.0, t_sum = 0.0;
-  long        t_n = 0;
-  std::string timing;  // the last one printed
+  double              t_q = 0.0, t_sum = 0.0;
+  long                t_n = 0;
+  std::string         timing;  // the last one printed
 #ifdef VIDEO_PNG_SDL2
-  SDL_Window   *win = nullptr;
-  SDL_Renderer *ren = nullptr;
-  SDL_Texture  *tex = nullptr;
+  SDL_Window   *win   = nullptr;
+  SDL_Renderer *ren   = nullptr;
+  SDL_Texture  *tex   = nullptr;
   int           tex_w = 0, tex_h = 0;
 #endif
 };
@@ -341,12 +341,12 @@ canvas_t mark(const std::vector<uint32_t> &img, int w, int h, const timing_t &t,
   std::string leg[3];
   snprintf(b, sizeof(b), "%dx%d, line %d clk, frame %d lines, %.2f MHz", t.ha, t.va, t.ht, t.vt,
            t.mhz);
-  leg[0]       = b;
-  leg[1]       = ok ? "X picture end, Y sync, Z sync end, W total"
-                    : cut ? "no markers: the frame cut short (en paused)"
-                          : "no markers: a sync not seen, or an uneven frame";
-  leg[2]       = "porches black, H sync blue, V sync magenta";
-  int lx       = ml, ly = mt + h + gh, cw = ml + w + gw;
+  leg[0] = b;
+  leg[1] = ok    ? "X picture end, Y sync, Z sync end, W total"
+           : cut ? "no markers: the frame cut short (en paused)"
+                 : "no markers: a sync not seen, or an uneven frame";
+  leg[2] = "porches black, H sync blue, V sync magenta";
+  int lx = ml, ly = mt + h + gh, cw = ml + w + gw;
   if (ok) {
     for (int i = 0; i < 4; i++) {
       cw = std::max(cw, ml + hm[i] + gw / 2 + gw);
@@ -445,7 +445,8 @@ void frame_done(mon_t &m, bool cut = false) {
     std::string path = m.dir + "/" + m.name + n;
     if (write_png(path, w, h, img)) {
       printf("video_png: frame %d, %dx%d: %s\n", m.done, w, h, path.c_str());
-    } else {
+    }
+    else {
       printf("video_png: cannot write %s\n", path.c_str());
     }
     fflush(stdout);
@@ -503,7 +504,7 @@ extern "C" int video_png_pixel(void *h, int de, int hs, int vs, int rgb, double 
       }
       frame_done(m, true);
     }
-    m.line     = line_t();
+    m.line = line_t();
     m.lines.clear();
     m.in_frame = false;
     m.vs_seen  = false;
@@ -542,7 +543,8 @@ extern "C" int video_png_pixel(void *h, int de, int hs, int vs, int rgb, double 
       m.in_frame = true;
       m.vs_seen  = false;
     }
-  } else if (!de && m.htotal > 0 && (int)m.line.px.size() >= m.htotal) {
+  }
+  else if (!de && m.htotal > 0 && (int)m.line.px.size() >= m.htotal) {
     end_line(m);
   }
   m.de_q = de;
@@ -560,7 +562,8 @@ extern "C" int video_png_pixel(void *h, int de, int hs, int vs, int rgb, double 
   if (de) {
     l.active++;
     l.px.push_back((uint32_t)rgb & 0xffffff);
-  } else {
+  }
+  else {
     l.px.push_back(vs_on ? C_VSYNC : hs_on ? C_HSYNC : m.markers ? C_BLACK : C_PORCH);
   }
   return m.done;

@@ -2,8 +2,9 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
-# Verible gate for our RTL: formatting in the project style
-# (run-format.sh --check) and the Verible style lint (run-lint.sh verible).
+# Format gate: our RTL in the project style (run-format.sh --check) and the
+# Verible style lint (run-lint.sh verible); our C in the clang-format style
+# (run-clang-format.sh --check).
 
 name: Verible
 
@@ -14,6 +15,7 @@ on:
 
 env:
   VERIBLE_VERSION: v0.0-4302-gc6b29d62
+  CLANG_FORMAT_VERSION: 21.1.8
 
 jobs:
   verible:
@@ -30,6 +32,12 @@ jobs:
 
       - name: run-format --check
         run: bash 6.build/hw_build.lint/run-format.sh --check
+
+      - name: Install clang-format ${{ env.CLANG_FORMAT_VERSION }}
+        run: pipx install "clang-format==${CLANG_FORMAT_VERSION}"  # into ~/.local/bin, on PATH
+
+      - name: run-clang-format --check
+        run: bash 6.build/sw_build/run-clang-format.sh --check
 
       - name: run-lint verible
         env:

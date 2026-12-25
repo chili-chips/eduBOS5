@@ -59,7 +59,7 @@ static inline void sound_init(void) {
 // game task must not reset a voice in the middle of its next note. A request
 // between the two reads below starts its effect twice, a few clocks apart.
 static const score_t *volatile fx_score;
-static volatile uint32_t       fx_asked, fx_started;
+static volatile uint32_t fx_asked, fx_started;
 
 static void sound_play(const score_t *s) {
   if (synth_rate) {

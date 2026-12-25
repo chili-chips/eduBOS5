@@ -38,14 +38,14 @@ static void console_poll(void) {
 }
 
 int main(void) {
-  tetris_init();         // the screen, the sound, the title
-  frame_t0 = cycles();   // the gamepad may poll before the first frame
+  tetris_init();        // the screen, the sound, the title
+  frame_t0 = cycles();  // the gamepad may poll before the first frame
   for (;;) {
-    frame_poll();        // a new frame: draw, then the game's step
-    console_poll();      // each key an action
-    buttons_poll();      // S1, S2: the volume
-    pad_poll();          // the rocker; the DS2 every 4 ms, not near the blanking
-    sound_feed();        // samples into the I2S FIFO while it has room
+    frame_poll();    // a new frame: draw, then the game's step
+    console_poll();  // each key an action
+    buttons_poll();  // S1, S2: the volume
+    pad_poll();      // the rocker; the DS2 every 4 ms, not near the blanking
+    sound_feed();    // samples into the I2S FIFO while it has room
   }
 }
 

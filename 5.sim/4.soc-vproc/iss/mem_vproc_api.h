@@ -18,7 +18,7 @@ extern "C" {
 #include "mem.h"
 }
 
-#define NORMAL_UPDATE 0  // VProc: no delta-cycle update
+#define NORMAL_UPDATE     0  // VProc: no delta-cycle update
 #define LITTLE_ENDIAN_MEM 1
 
 extern const int node;

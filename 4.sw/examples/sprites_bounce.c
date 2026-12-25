@@ -35,9 +35,9 @@
 #define MSTATUS_MIE (1u << 3)   // mstatus: interrupts on
 
 typedef struct {
-  int x, y;    // top left
-  int dx, dy;  // pixels a frame
-  int size;    // 64, or 128 stretched x2
+  int      x, y;    // top left
+  int      dx, dy;  // pixels a frame
+  int      size;    // 64, or 128 stretched x2
   uint32_t pal;
 } ball_t;
 
@@ -48,9 +48,9 @@ static ball_t balls[N_BALLS] = {
     {1000, 120, -1, 2, 128, 0}, {400, 560, 2, -1, 128, 1},
 };
 
-static volatile uint32_t frames;   // raster interrupts at LINE_END
-static volatile uint32_t splits;   // at LINE_MID
-static volatile uint32_t touches;  // frames with two balls touching
+static volatile uint32_t frames;                       // raster interrupts at LINE_END
+static volatile uint32_t splits;                       // at LINE_MID
+static volatile uint32_t touches;                      // frames with two balls touching
 static volatile uint32_t test_ss, test_st, test_pair;  // frame 2's collisions
 static uint32_t          on_wall;  // last frame's coll_st: a bounce on a new touch
 
@@ -91,8 +91,8 @@ static void frame_step(void) {
   }
   touches += (ss != 0);
   for (uint32_t n = 0; n < N_BALLS; n++) {
-    ball_t  *b    = &balls[n];
-    uint32_t bit  = 1u << n;
+    ball_t  *b   = &balls[n];
+    uint32_t bit = 1u << n;
     if ((st & bit) && !(on_wall & bit)) {  // a wall, new: back the way it came
       b->dx = -b->dx;
       b->dy = -b->dy;
@@ -126,7 +126,8 @@ __attribute__((interrupt("machine"))) static void trap_handler(void) {
       set_bodies(body_low);
       SPR_CSR(raster) = LINE_END;
       splits++;
-    } else {
+    }
+    else {
       set_bodies(body_top);
       frames++;
       frame_step();
@@ -168,7 +169,7 @@ int main(void) {
   }
   uint32_t pair_ok = (test_pair >> 31) && ((test_pair & 0x1fu) == 0) &&
                      (((test_pair >> 8) & 0x1fu) == 1);
-  int      ok      = ((test_ss & 3u) == 3u) && pair_ok && (test_st & 4u) && (splits >= 3);
+  int ok = ((test_ss & 3u) == 3u) && pair_ok && (test_st & 4u) && (splits >= 3);
   uart_puts("sprites_bounce: frame 2: coll_ss ");
   uart_puthex(test_ss);
   uart_puts(", coll_st ");

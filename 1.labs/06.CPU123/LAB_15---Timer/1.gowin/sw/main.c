@@ -29,12 +29,12 @@
 
 #define TICK_US 1000u  // a tick: 1000 us, 1 ms
 
-static volatile uint32_t ticks;     // since the start
-static volatile uint32_t seconds;   // every 1000 ticks
-static volatile uint32_t presses;   // of S2
+static volatile uint32_t ticks;          // since the start
+static volatile uint32_t seconds;        // every 1000 ticks
+static volatile uint32_t presses;        // of S2
 static volatile uint32_t press_tick[8];  // the tick of each press (the last 8)
-static uint32_t ms;                 // ticks into this second (the handler's)
-static uint64_t next_cmp;           // the next tick's mtime (the handler's)
+static uint32_t          ms;             // ticks into this second (the handler's)
+static uint64_t          next_cmp;       // the next tick's mtime (the handler's)
 
 static void uart_putc(char c) {
   while (UART & 1u) {
@@ -110,10 +110,10 @@ void trap_handler(uint32_t *frame) {
     return;
   }
   if (cause == MCAUSE_MEI) {
-    BUTTON  = 1u;
-    presses = presses + 1;
+    BUTTON                   = 1u;
+    presses                  = presses + 1;
     press_tick[presses % 8u] = ticks;
-    LEDS = (LEDS & 1u) | ((presses & 31u) << 1);  // LED5..LED1: the presses
+    LEDS                     = (LEDS & 1u) | ((presses & 31u) << 1);  // LED5..LED1: the presses
     return;
   }
   uart_puts("unexpected trap, mcause ");

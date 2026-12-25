@@ -94,7 +94,8 @@ static void load_part(const uint8_t *data, uint32_t n) {
 static int unpack(uint32_t size) {
   uint32_t tag = (rd16(FILE_AT + 1080) << 16) | rd16(FILE_AT + 1082);
   // M.K., M!K!, FLT4, 4CHN: four channels
-  if (size < 1084 || (tag != 0x4d2e4b2e && tag != 0x4d214b21 && tag != 0x464c5434 && tag != 0x3443484e)) {
+  if (size < 1084 ||
+      (tag != 0x4d2e4b2e && tag != 0x4d214b21 && tag != 0x464c5434 && tag != 0x3443484e)) {
     return -1;
   }
   uint32_t patterns = 0;
@@ -124,7 +125,8 @@ static int unpack(uint32_t size) {
       }
       s->sound.loop_start = to + loop;
       s->sound.loop_end   = to + loop + loop_len;
-    } else {
+    }
+    else {
       s->sound.loop_start = 0;
       s->sound.loop_end   = 0;
     }
@@ -161,8 +163,8 @@ static void channel_row(channel_t *c, uint32_t a) {
   uint32_t b0 = rd8(a), b1 = rd8(a + 1), b2 = rd8(a + 2), arg = rd8(a + 3);
   uint32_t period = ((b0 & 15) << 8) | b1;
   uint32_t sample = (b0 & 0x10) | (b2 >> 4);
-  c->fx  = b2 & 15;
-  c->arg = arg;
+  c->fx           = b2 & 15;
+  c->arg          = arg;
   if (sample) {
     c->sample = sample;
     c->volume = samples[sample].volume;
@@ -177,7 +179,8 @@ static void channel_row(channel_t *c, uint32_t a) {
     }
     if (c->fx == 3 || c->fx == 5) {
       c->target = clamp_period(period);
-    } else {
+    }
+    else {
       c->period  = clamp_period(period);
       c->vib_pos = 0;
       c->trig    = 1;
@@ -201,9 +204,7 @@ static void channel_row(channel_t *c, uint32_t a) {
       next_pos = arg;
       next_row = 0;
       break;
-    case 0xc:
-      c->volume = arg > 64 ? 64 : arg;
-      break;
+    case 0xc: c->volume = arg > 64 ? 64 : arg; break;
     case 0xd:
       if (next_pos < 0) {
         next_pos = pos + 1;
@@ -212,24 +213,17 @@ static void channel_row(channel_t *c, uint32_t a) {
       break;
     case 0xe:
       switch (arg >> 4) {
-        case 0x1:
-          c->period = clamp_period(c->period - (arg & 15));
-          break;
-        case 0x2:
-          c->period = clamp_period(c->period + (arg & 15));
-          break;
-        case 0xa:
-          volume_by(c, arg & 15);
-          break;
-        case 0xb:
-          volume_by(c, -(int)(arg & 15));
-          break;
+        case 0x1: c->period = clamp_period(c->period - (arg & 15)); break;
+        case 0x2: c->period = clamp_period(c->period + (arg & 15)); break;
+        case 0xa: volume_by(c, arg & 15); break;
+        case 0xb: volume_by(c, -(int)(arg & 15)); break;
       }
       break;
     case 0xf:
       if (arg >= 32) {
         bpm = arg;
-      } else if (arg) {
+      }
+      else if (arg) {
         speed = arg;
       }
       break;
@@ -239,24 +233,19 @@ static void channel_row(channel_t *c, uint32_t a) {
 // the ticks between two rows
 static void channel_tick(channel_t *c, uint32_t tick) {
   switch (c->fx) {
-    case 1:
-      c->period = clamp_period(c->period - c->arg);
-      break;
-    case 2:
-      c->period = clamp_period(c->period + c->arg);
-      break;
+    case 1: c->period = clamp_period(c->period - c->arg); break;
+    case 2: c->period = clamp_period(c->period + c->arg); break;
     case 3:
     case 5:
       if (c->target > c->period) {
         c->period = c->target - c->period > c->porta ? c->period + c->porta : c->target;
-      } else if (c->target) {
+      }
+      else if (c->target) {
         c->period = c->period - c->target > c->porta ? c->period - c->porta : c->target;
       }
       break;
     case 4:
-    case 6:
-      c->vib_pos += c->vib >> 4;
-      break;
+    case 6: c->vib_pos += c->vib >> 4; break;
     case 0xe:
       if ((c->arg >> 4) == 0xc && tick == (uint32_t)(c->arg & 15)) {
         c->volume = 0;
@@ -286,7 +275,7 @@ static void channel_send(uint32_t v, uint32_t tick) {
     int d = (SINE[c->vib_pos & 31] * (c->vib & 15)) >> 7;
     p += (c->vib_pos & 32) ? -d : d;
   }
-  uint32_t step = (step_k + p / 2) / p;
+  uint32_t step  = (step_k + p / 2) / p;
   uint32_t level = c->volume;  // four channels at 64 are full scale
   if (c->trig) {
     wave_sound_t s = samples[c->sample].sound;
@@ -298,7 +287,8 @@ static void channel_send(uint32_t v, uint32_t tick) {
       s = samples[0].sound;  // nothing to play: silence
     }
     wave_play(v, &s, step, level);
-  } else if (step != c->step || level != c->level) {
+  }
+  else if (step != c->step || level != c->level) {
     wave_change(v, step, level);
   }
   c->step  = step;
@@ -324,7 +314,8 @@ static void play_song(void) {
       for (uint32_t v = 0; v < CHANNELS; v++) {
         if (tick == 0) {
           channel_row(&ch[v], a + 4 * v);
-        } else {
+        }
+        else {
           channel_tick(&ch[v], tick);
         }
       }
@@ -343,7 +334,8 @@ static void play_song(void) {
       }
       pos = next_pos;
       row = next_row < 64 ? next_row : 0;
-    } else if (++row == 64) {
+    }
+    else if (++row == 64) {
       row = 0;
       pos++;
     }
@@ -374,7 +366,7 @@ int main(void) {
   uart_puts("\nmod_player: 8 voices from the SDRAM\n");
   step_k = PAULA * 1024u / audio_rate();
   // recording 0: silence
-  samples[0].sound = (wave_sound_t){PCM_AT / 2 - 4, PCM_AT / 2, 0, 0};
+  samples[0].sound      = (wave_sound_t){PCM_AT / 2 - 4, PCM_AT / 2, 0, 0};
   SDRAM[PCM_AT / 4 - 2] = 0;
   SDRAM[PCM_AT / 4 - 1] = 0;
   wave_fade(256);  // a song's last notes: 3 ms at a quarter of full scale

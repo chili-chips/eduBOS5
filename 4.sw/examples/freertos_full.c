@@ -29,9 +29,9 @@
 #include "task.h"
 #include "timers.h"
 
-#define STACK_WORDS 96u   // each task's stack
-#define N_TIMES     8u    // each cost: the smallest of this many
-#define RESUMED     1000u // cycles: a gap this long, and the task was not running
+#define STACK_WORDS 96u    // each task's stack
+#define N_TIMES     8u     // each cost: the smallest of this many
+#define RESUMED     1000u  // cycles: a gap this long, and the task was not running
 
 static StackType_t  main_stack[STACK_WORDS], peer_stack[STACK_WORDS];
 static StaticTask_t main_tcb, peer_tcb;
@@ -44,7 +44,7 @@ static SemaphoreHandle_t mutex;
 static StaticTimer_t     timer_buf;
 static TimerHandle_t     timer;
 
-static volatile uint32_t t_mark;   // cycles() just before the measured event
+static volatile uint32_t t_mark;    // cycles() just before the measured event
 static volatile uint32_t n_yields;  // yields measured
 static volatile uint32_t timer_cyc = ~0u, wake_cyc = ~0u, yield_cyc = ~0u;
 
@@ -63,7 +63,7 @@ void vApplicationStackOverflowHook(TaskHandle_t task, char *name) {
 // the tick, no switch: as in freertos.c, a task alone spins on cycles()
 static uint32_t tick_cost(void) {
   uint32_t   prev = cycles(), shortest = ~0u, longest = 0;
-  TickType_t end  = xTaskGetTickCount() + 3;
+  TickType_t end = xTaskGetTickCount() + 3;
   while (xTaskGetTickCount() < end) {
     uint32_t c = cycles(), gap = c - prev;
     prev     = c;
@@ -107,8 +107,8 @@ static void measure(void *arg) {
   (void)arg;
   uint32_t v = 0, c0, send = ~0u, recv = ~0u, mtx = ~0u, alloc = ~0u, freed = ~0u;
 
-  yield_cost();  // the peer yields back until both have done N_TIMES
-  vTaskDelay(2);  // the peer ends its yields and waits for its notification
+  yield_cost();                 // the peer yields back until both have done N_TIMES
+  vTaskDelay(2);                // the peer ends its yields and waits for its notification
   uint32_t tick = tick_cost();  // alone on the CPU
 
   // the queue, no task waiting: a send, then a receive
@@ -198,7 +198,7 @@ static void measure(void *arg) {
 
   // each measured, each less than a tick (108000 cycles)
   uint32_t big = tick | yield_cyc | send | recv | wake_cyc | mtx | alloc | freed | timer_cyc;
-  int ok = (big < 65536) && tick && yield_cyc && send && recv && wake_cyc && mtx && alloc &&
+  int      ok  = (big < 65536) && tick && yield_cyc && send && recv && wake_cyc && mtx && alloc &&
            freed && timer_cyc;
   uart_puts(ok ? "freertos_full: pass\n" : "freertos_full: FAIL\n");
   uart_puts("freertos_full: done\n");
@@ -212,9 +212,9 @@ int main(void) {
 
   rtos_start();
 
-  queue = xQueueCreateStatic(4, sizeof(uint32_t), queue_store, &queue_buf);
-  mutex = xSemaphoreCreateMutexStatic(&mutex_buf);
-  timer = xTimerCreateStatic("tmr", 1, pdFALSE, NULL, on_timer, &timer_buf);
+  queue     = xQueueCreateStatic(4, sizeof(uint32_t), queue_store, &queue_buf);
+  mutex     = xSemaphoreCreateMutexStatic(&mutex_buf);
+  timer     = xTimerCreateStatic("tmr", 1, pdFALSE, NULL, on_timer, &timer_buf);
   main_task = xTaskCreateStatic(measure, "meas", STACK_WORDS, NULL, 1, main_stack, &main_tcb);
   peer_task = xTaskCreateStatic(peer, "peer", STACK_WORDS, NULL, 1, peer_stack, &peer_tcb);
 

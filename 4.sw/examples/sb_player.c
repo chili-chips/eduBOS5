@@ -41,21 +41,21 @@
 
 // the marks for the bench
 enum {
-  POST_CARD = 0x01,
-  POST_MIDI = 0x10,
+  POST_CARD     = 0x01,
+  POST_MIDI     = 0x10,
   POST_MIDI_END = 0x11,
-  POST_VGM = 0x20,
-  POST_VGM_END = 0x21,
-  POST_FX = 0x30,
-  POST_FX_END = 0x31,
-  POST_DONE = 0xff,
-  POST_ERROR = 0xe0
+  POST_VGM      = 0x20,
+  POST_VGM_END  = 0x21,
+  POST_FX       = 0x30,
+  POST_FX_END   = 0x31,
+  POST_DONE     = 0xff,
+  POST_ERROR    = 0xe0
 };
 
 // where the files go in the SDRAM: each in a 64 KB page of the DMA, or more
-#define BANK_AT 0x100000u  // GENMIDI.OP2
-#define FX_AT   0x200000u  // FX.RAW: at most 64 KB, the DMA's page
-#define FILE_AT 0x300000u  // the song
+#define BANK_AT  0x100000u  // GENMIDI.OP2
+#define FX_AT    0x200000u  // FX.RAW: at most 64 KB, the DMA's page
+#define FILE_AT  0x300000u  // the song
 #define FILE_MAX 0x100000u
 
 //--------------------------------------------------------
@@ -84,14 +84,14 @@ static void fx_start(void) {
   }
   uint32_t blk = fx_len / 2u;
   outb(0x80, POST_FX);
-  dsp_w(0xd1);                      // the speaker on
-  dsp_w(0x40);                      // 22050 Hz: 256 - 1e6 / 22050
+  dsp_w(0xd1);  // the speaker on
+  dsp_w(0x40);  // 22050 Hz: 256 - 1e6 / 22050
   dsp_w(256u - 1000000u / 22050u);
-  dma1(FX_AT, 2u * blk, 1);         // the 8237 auto-inits over both blocks
-  dsp_w(0x48);                      // the DSP's block: half of it
+  dma1(FX_AT, 2u * blk, 1);  // the 8237 auto-inits over both blocks
+  dsp_w(0x48);               // the DSP's block: half of it
   dsp_w(blk - 1u);
   dsp_w((blk - 1u) >> 8);
-  dsp_w(0x1c);                      // 8-bit auto-init
+  dsp_w(0x1c);  // 8-bit auto-init
   fx_irqs = 2;
 }
 
@@ -99,10 +99,10 @@ static void fx_poll(void) {
   if (fx_irqs && sb_irq()) {
     fx_irqs--;
     if (fx_irqs == 1) {
-      dsp_w(0xda);                  // the next block is the last
+      dsp_w(0xda);  // the next block is the last
     }
     else {
-      dsp_w(0xd3);                  // the speaker off
+      dsp_w(0xd3);  // the speaker off
       outb(0x0a, 0x05);
       outb(0x80, POST_FX_END);
     }
@@ -203,7 +203,7 @@ static void voice_off(voice_t *v) {
 }
 
 static voice_t *voice_get(int four) {
-  int lo = four ? 0 : 6, hi = lo + 6;
+  int      lo = four ? 0 : 6, hi = lo + 6;
   voice_t *old = &voice[lo];
   for (int i = lo; i < hi; i++) {
     if (!voice[i].busy) {
@@ -249,7 +249,7 @@ static void note_on(uint32_t ch, uint32_t key, uint32_t vel) {
   uint32_t flags = bank_byte(at) | (bank_byte(at + 1u) << 8);
   int      four  = (flags & 4u) != 0;
   int16_t  off   = (int16_t)(bank_byte(at + 18u) | (bank_byte(at + 19u) << 8));
-  n = (flags & 1u) ? (int)bank_byte(at + 3u) : (int)key;  // a fixed note
+  n              = (flags & 1u) ? (int)bank_byte(at + 3u) : (int)key;  // a fixed note
   n += off;
   uint32_t loud = vel * midi[ch].volume / 127u;
   uint32_t pan  = midi[ch].pan < 48u ? 0x10u : (midi[ch].pan > 80u ? 0x20u : 0x30u);
@@ -278,7 +278,7 @@ static void note_on(uint32_t ch, uint32_t key, uint32_t vel) {
     opl(0xc0u + ch_reg(c), (fb1 & 0x0fu) | pan);
   }
   uint32_t f = note_freq(n);
-  v->b0 = (uint16_t)(((f >> 8) & 0x1fu) << 8 | (f & 0xffu));
+  v->b0      = (uint16_t)(((f >> 8) & 0x1fu) << 8 | (f & 0xffu));
   opl(0xa0u + ch_reg(c), f & 0xffu);
   opl(0xb0u + ch_reg(c), 0x20u | ((f >> 8) & 0x1fu));
   v->busy    = 1;
@@ -504,7 +504,7 @@ static int play_vgm(uint32_t a, uint32_t size) {
   }
   uint32_t p = a + data, end = a + size, samples = 0;
   int      loops = loop ? 1 : 0;
-  t_start = now_us();
+  t_start        = now_us();
   outb(0x80, POST_VGM);
   while (p < end) {
     uint32_t c = rd8(p++);
@@ -581,7 +581,8 @@ static int has_ext(const char *name, const char *ext) {
 }
 
 static void add_song(const fat_entry_t *e) {
-  if (!(e->attr & 0x10u) && n_songs < SONGS && (has_ext(e->name, "MID") || has_ext(e->name, "VGM"))) {
+  if (!(e->attr & 0x10u) && n_songs < SONGS &&
+      (has_ext(e->name, "MID") || has_ext(e->name, "VGM"))) {
     songs[n_songs++] = *e;
   }
 }
@@ -649,10 +650,10 @@ int main(void) {
 
   for (int i = 0; i < n_songs; i++) {
     uart_puts(songs[i].name);
-    int n = load(&songs[i], FILE_AT);
-    int rc = n < 0 ? -1
+    int n  = load(&songs[i], FILE_AT);
+    int rc = n < 0                           ? -1
              : has_ext(songs[i].name, "MID") ? play_midi(FILE_AT, (uint32_t)n)
-                                              : play_vgm(FILE_AT, (uint32_t)n);
+                                             : play_vgm(FILE_AT, (uint32_t)n);
     uart_puts(rc ? ": not played\n" : ": played\n");
     while (fx_irqs) {  // the effect to its end
       fx_poll();

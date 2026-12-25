@@ -23,7 +23,7 @@ static void print_bytes(const uint8_t *b, int n) {
 }
 
 int main(void) {
-  uint8_t id[3], buf[16];
+  uint8_t           id[3], buf[16];
   static const char msg[] = "eduSOC flash ok!";  // 16 characters
 
   uart_puts("\nflash: SPI flash, SCK ");

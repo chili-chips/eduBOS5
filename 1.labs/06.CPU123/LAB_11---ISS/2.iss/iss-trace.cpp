@@ -70,8 +70,7 @@ static bool writes_rd(uint32_t insn) {
     case 0x13:  // OP-IMM
     case 0x33:  // OP
       return true;
-    default:
-      return false;
+    default: return false;
   }
 }
 
@@ -86,7 +85,7 @@ int main(int argc, char **argv) {
     return 2;
   }
   unsigned long max = (argc > 3) ? strtoul(argv[3], nullptr, 0) : 20000ul;
-  FILE *tr = fopen(argv[2], "w");
+  FILE         *tr  = fopen(argv[2], "w");
   if (tr == nullptr) {
     perror(argv[2]);
     return 2;
@@ -102,21 +101,21 @@ int main(int argc, char **argv) {
   rv32i_cfg_s cfg;
   cfg.num_instr = 1;  // one instruction a call
 
-  unsigned long n = 0;
-  auto t0 = std::chrono::steady_clock::now();
+  unsigned long n  = 0;
+  auto          t0 = std::chrono::steady_clock::now();
   while ((n < max) && !tohost_seen) {
     bool     fault;
     uint32_t pc   = cpu.pc_val();
     uint32_t insn = cpu.read_mem(pc, MEM_RD_ACCESS_INSTR, fault);
-    st_seen = false;
+    st_seen       = false;
     cpu.run(cfg);
     n++;
 
     std::string line;
     char        buf[64];
     snprintf(buf, sizeof buf, "%08x %08x", pc, insn);
-    line = buf;
-    uint32_t rd = (insn >> 7) & 31u;
+    line             = buf;
+    uint32_t rd      = (insn >> 7) & 31u;
     bool     trapped = (cpu.pc_val() == 4u) && !is_jump_or_branch(insn) && (pc != 0u);
     if (trapped) {
       line += " trap";

@@ -83,7 +83,7 @@ void freertos_risc_v_application_interrupt_handler(void) {
 // shows as the one long gap. Its cost: the longest gap less the shortest
 static uint32_t tick_cost(void) {
   uint32_t   prev = cycles(), shortest = ~0u, longest = 0;
-  TickType_t end  = xTaskGetTickCount() + 3;
+  TickType_t end = xTaskGetTickCount() + 3;
   while (xTaskGetTickCount() < end) {
     uint32_t c = cycles(), gap = c - prev;
     prev     = c;
@@ -166,7 +166,8 @@ static void print(void *arg) {
       uart_puts("freertos: got ");
       uart_puthex8(rx_byte);
       uart_putc('\n');
-    } else if (leds < n_led) {
+    }
+    else if (leds < n_led) {
       // each one BLINK_TICKS after the one before
       ok &= (leds == 0) || (led_tick[leds] - led_tick[leds - 1] == BLINK_TICKS);
       uart_puts("freertos: tick ");

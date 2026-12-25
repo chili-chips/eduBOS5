@@ -95,8 +95,8 @@ static uint32_t draw(const int32_t *logit, uint32_t n, uint32_t skip) {
 
 // a new tune; its notes
 static uint32_t compose(note_t *tune, uint32_t seed) {
-  uint8_t pitch[WINDOW], length[WINDOW];  // the last notes, 0: the latest
-  int32_t logit[CODES];
+  uint8_t  pitch[WINDOW], length[WINDOW];  // the last notes, 0: the latest
+  int32_t  logit[CODES];
   uint32_t n;
   for (uint32_t j = 0; j < WINDOW; j++) {
     pitch[j] = length[j] = EDGE;

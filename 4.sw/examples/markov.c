@@ -60,12 +60,12 @@ static uint32_t compose(note_t *tune, uint32_t seed) {
     if (p == EDGE) {
       break;
     }
-    f          = &length_first[c * LENGTHS + d];
-    uint32_t l = draw(&length_odds[f[0]], &length_odds[f[1]]);
-    a = b;
-    b = p;
-    c = d;
-    d = l;
+    f            = &length_first[c * LENGTHS + d];
+    uint32_t l   = draw(&length_odds[f[0]], &length_odds[f[1]]);
+    a            = b;
+    b            = p;
+    c            = d;
+    d            = l;
     tune[n].note = (uint8_t)(p == NOTE_REST ? REST : PITCH_0 + p);
     tune[n].len  = lens[l];
   }

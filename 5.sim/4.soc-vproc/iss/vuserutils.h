@@ -16,7 +16,8 @@
 #include "VUserMain0.h"
 #include "rv32.h"
 
-extern int  parseArgs(int argcIn, char **argvIn, rv32i_cfg_s &cfg, vusermain_cfg_t &vcfg, const int node);
+extern int  parseArgs(int argcIn, char **argvIn, rv32i_cfg_s &cfg, vusermain_cfg_t &vcfg,
+                      const int node);
 extern void reg_dump(rv32 *pCpu, FILE *dfp, bool abi_en);
 extern void csr_dump(rv32 *pCpu, FILE *dfp);
 extern void post_run_actions(rv32 *pCpu, const rv32i_cfg_s &cfg, const struct timeval &tv_start);

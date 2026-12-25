@@ -90,15 +90,15 @@ static inline int dsp_reset(void) {
 // DMA channel 1: memory to the card, single mode, from addr (24 bits),
 // len bytes; auto: auto-init
 static inline void dma1(uint32_t addr, uint32_t len, int autoinit) {
-  outb(0x0a, 0x05);                         // mask channel 1
-  outb(0x0c, 0x00);                         // the flip-flop: low byte next
+  outb(0x0a, 0x05);                             // mask channel 1
+  outb(0x0c, 0x00);                             // the flip-flop: low byte next
   outb(0x0b, 0x49u | (autoinit ? 0x10u : 0u));  // single, read, channel 1
   outb(0x02, addr);
   outb(0x02, addr >> 8);
-  outb(0x83, addr >> 16);                   // the page
+  outb(0x83, addr >> 16);  // the page
   outb(0x03, len - 1u);
   outb(0x03, (len - 1u) >> 8);
-  outb(0x0a, 0x01);                         // unmask
+  outb(0x0a, 0x01);  // unmask
 }
 
 // IRQ 5: the 8259's IRR bit 5 (port 20); answered by a read of 22E

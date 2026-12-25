@@ -59,15 +59,16 @@ int main(void) {
   }
 
   static const uint8_t header[8] = {0x00, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x00};
-  uint8_t sum = 0;
-  int     hdr_ok = 1;
+  uint8_t              sum       = 0;
+  int                  hdr_ok    = 1;
   for (int i = 0; i < 128; i++) {
     sum += edid[i];
     if (i < 8 && edid[i] != header[i]) {
       hdr_ok = 0;
     }
   }
-  uart_puts(hdr_ok && sum == 0 ? "edid: header and checksum ok\n" : "edid: BAD header or checksum\n");
+  uart_puts(hdr_ok && sum == 0 ? "edid: header and checksum ok\n"
+                               : "edid: BAD header or checksum\n");
 
   // the maker's three letters and the product code
   uint32_t m = ((uint32_t)edid[8] << 8) | edid[9];

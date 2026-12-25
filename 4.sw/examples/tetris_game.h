@@ -55,7 +55,7 @@
 #define FH     24  // blocks down, with the top and bottom walls
 #define WALL_L 19  // the wall in the middle: columns 19 and 20
 #define WALL_R 20
-#define TOP    1   // the rows a piece may use: 1..22
+#define TOP    1  // the rows a piece may use: 1..22
 #define BOTTOM 22
 
 // block IDs: 0 empty, 1..7 the pieces (I T O Z S L J), 8 spare, 9 wall,
@@ -244,15 +244,12 @@ static void look_burst(int n);  // n columns clear: full[]
 static void look_end(void);     // the last life is lost
 #else
 #define PIECE_IN_CELLS 1
-static inline void look_init(void) {
-}
-static inline void look_frame(void) {
-}
+static inline void look_init(void) {}
+static inline void look_frame(void) {}
 static inline void look_burst(int n) {
   (void)n;
 }
-static inline void look_end(void) {
-}
+static inline void look_end(void) {}
 #endif
 
 //--------------------------------------------------------
@@ -280,9 +277,9 @@ static struct {
 static const uint8_t block_fill[16] = {
     BLACK,      LIGHT_GREEN, LIGHT_BLUE, LIGHT_RED,  YELLOW,     MAGENTA,    LIGHT_MAGENTA, BROWN,
     LIGHT_CYAN, LIGHT_GREY,  LIGHT_CYAN, LIGHT_CYAN, LIGHT_CYAN, LIGHT_CYAN, LIGHT_CYAN,    WHITE};
-static const uint8_t block_edge[16] = {
-    DARK_GREY, GREEN,     BLUE, RED,  BROWN, BLUE, MAGENTA, RED,
-    CYAN,      DARK_GREY, CYAN, CYAN, CYAN,  CYAN, CYAN,    LIGHT_GREY};
+static const uint8_t block_edge[16] = {DARK_GREY, GREEN, BLUE, RED,       BROWN, BLUE,
+                                       MAGENTA,   RED,   CYAN, DARK_GREY, CYAN,  CYAN,
+                                       CYAN,      CYAN,  CYAN, LIGHT_GREY};
 
 // the block size and the field's place: HDMI or the LCD
 static void screen_layout(void) {
@@ -301,9 +298,9 @@ static void screen_layout(void) {
 static void glyphs_init(void) {
   uint8_t g[4][16], m[16];
   for (int y = 0; y < 16; y++) {
-    g[0][y] = (y < 2) ? 0xff : 0x00;  // G_T
-    g[1][y] = (y < 2) ? 0xff : 0x03;  // G_TR
-    g[2][y] = 0x03;                   // G_R
+    g[0][y] = (y < 2) ? 0xff : 0x00;   // G_T
+    g[1][y] = (y < 2) ? 0xff : 0x03;   // G_TR
+    g[2][y] = 0x03;                    // G_R
     g[3][y] = (y == 0) ? 0x01 : 0x00;  // G_DOT
   }
   for (int i = 0; i < 4; i++) {
@@ -329,9 +326,9 @@ static const uint8_t glyph[2][2][2] = {
 
 // one block of the field on the screen
 static void draw_block(uint32_t x, uint32_t y, uint8_t id) {
-  uint32_t i  = (screen.row0 + (y - screen.ytop) * screen.bh) * screen.cols + screen.col0 +
-                x * screen.bw;
-  uint8_t  bg = block_fill[id & 15], fg = block_edge[id & 15];
+  uint32_t i = (screen.row0 + (y - screen.ytop) * screen.bh) * screen.cols + screen.col0 +
+               x * screen.bw;
+  uint8_t bg = block_fill[id & 15], fg = block_edge[id & 15];
   for (uint32_t cy = 0; cy < screen.bh; cy++, i += screen.cols) {
     for (uint32_t cx = 0; cx < screen.bw; cx++) {
       uint8_t g     = glyph[id != B_EMPTY][cy == 0][cx == screen.bw - 1];
@@ -487,10 +484,8 @@ static void draw_word(int x, int y, const char *s, const uint8_t *colours, int n
 
 // TetriSaraj's heart: 11 x 9 blocks, a black outline on the background
 static void draw_heart(int x0, int y0, uint8_t colour) {
-  static const uint16_t rows[9] = {0x18c, 0x252, 0x421, 0x401, 0x202, 0x104, 0x088, 0x050,
-                                   0x020};
-  static const uint16_t fill[9] = {0x000, 0x18c, 0x3de, 0x3fe, 0x1fc, 0x0f8, 0x070, 0x020,
-                                   0x000};
+  static const uint16_t rows[9] = {0x18c, 0x252, 0x421, 0x401, 0x202, 0x104, 0x088, 0x050, 0x020};
+  static const uint16_t fill[9] = {0x000, 0x18c, 0x3de, 0x3fe, 0x1fc, 0x0f8, 0x070, 0x020, 0x000};
   for (int y = 0; y < 9; y++) {
     for (int x = 0; x < 11; x++) {
       uint16_t bit = (uint16_t)(1u << (10 - x));
@@ -536,12 +531,12 @@ static void game_over(void);
 
 // the next piece in: its side and row at random; a new next piece
 static void piece_enter(void) {
-  piece.type = piece.next;
-  piece.next = (int)(rand32() % 7);
-  piece.side = (int)(rand32() & 1);
-  piece.y    = 2 + (int)(rand32() % 18);
-  piece.rot  = 3;
-  piece.x    = piece.side ? FW - 4 : 0;
+  piece.type        = piece.next;
+  piece.next        = (int)(rand32() % 7);
+  piece.side        = (int)(rand32() & 1);
+  piece.y           = 2 + (int)(rand32() % 18);
+  piece.rot         = 3;
+  piece.x           = piece.side ? FW - 4 : 0;
   rocker_keys.rep_t = cycles() + 200u * 1000u * CLK_MHZ;  // a held direction waits again
   pad_keys.rep_t    = rocker_keys.rep_t;
   game.fall_count   = 0;
@@ -778,7 +773,7 @@ static void start_or_pause(void) {
 // a move of the piece; toward the wall only, as in TetriSaraj
 static void move(int a) {
   switch (a) {
-    case A_UP: shift(-1); break;
+    case A_UP:   shift(-1); break;
     case A_DOWN: shift(1); break;
     case A_LEFT:
       if (piece.side) {
@@ -790,9 +785,9 @@ static void move(int a) {
         fall();
       }
       break;
-    case A_ROT: rotate(); break;
+    case A_ROT:  rotate(); break;
     case A_DROP: drop(); break;
-    default: break;
+    default:     break;
   }
 }
 
@@ -820,9 +815,9 @@ static void act(int a) {
 static const struct {
   char    key;
   uint8_t a;
-} keys[] = {{'w', A_UP},     {'s', A_DOWN},    {'a', A_LEFT},   {'d', A_RIGHT},
-            {'r', A_ROT},    {'x', A_ROT},     {' ', A_DROP},   {'\r', A_START},
-            {'\n', A_START}, {'p', A_START},   {'0', A_SEED},   {'m', A_MUSIC}};
+} keys[]                       = {{'w', A_UP},     {'s', A_DOWN},  {'a', A_LEFT}, {'d', A_RIGHT},
+                                  {'r', A_ROT},    {'x', A_ROT},   {' ', A_DROP}, {'\r', A_START},
+                                  {'\n', A_START}, {'p', A_START}, {'0', A_SEED}, {'m', A_MUSIC}};
 static const uint8_t arrows[4] = {A_UP, A_DOWN, A_RIGHT, A_LEFT};  // A, B, C, D
 
 static int esc;   // 0, 1 after ESC, 2 after ESC [ or ESC O
@@ -843,7 +838,7 @@ static void pad_switch(void);
 // gamepad is polled
 static void console_key(int c) {
   int a = A_NONE, cr_lf = (last == '\r' && c == '\n');
-  last  = c;
+  last = c;
   if (cr_lf) {
     return;
   }
@@ -902,8 +897,8 @@ static void buttons_poll(void) {
 #define REPEAT_EVERY_MS 60
 #define DIRS            (GAMEPAD_UP | GAMEPAD_DOWN | GAMEPAD_LEFT | GAMEPAD_RIGHT)
 
-static int               pad_on;  // 1: the DS2 has pins 17-20
-static uint32_t          pad_t;   // the DS2's last poll
+static int               pad_on;    // 1: the DS2 has pins 17-20
+static uint32_t          pad_t;     // the DS2's last poll
 static volatile uint32_t frame;     // the frame drawn last (csr.video.frame)
 static volatile uint32_t frame_t0;  // when it began: the gamepad's quiet time
 

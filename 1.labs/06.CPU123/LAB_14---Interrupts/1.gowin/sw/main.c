@@ -20,7 +20,7 @@
 #define MSTATUS_MIE (1u << 3)   // mstatus: interrupts on
 #define MCAUSE_MEI  0x8000000Bu
 
-static volatile uint32_t presses;  // the handler counts, main() prints
+static volatile uint32_t presses;   // the handler counts, main() prints
 static volatile uint32_t mepcs[8];  // where each press found the CPU (the last 8)
 
 static void uart_putc(char c) {
@@ -61,7 +61,8 @@ void trap_handler(uint32_t *frame) {
   if (cause == MCAUSE_MEI) {
     BUTTON    = 1u;  // first: clear the pending flag, or it interrupts again at once
     presses   = presses + 1;
-    mepcs[presses % 8u] = read_mepc();  // the instruction that has not run yet: mret goes back to it
+    mepcs[presses %
+          8u] = read_mepc();  // the instruction that has not run yet: mret goes back to it
     LEDS      = presses;
     return;
   }

@@ -36,7 +36,8 @@ int parseArgs(int argcIn, char **argvIn, rv32i_cfg_s &cfg, vusermain_cfg_t &vcfg
   if (argcIn > 1) {
     argc = argcIn;
     argv = argvIn;
-  } else {
+  }
+  else {
     FILE *fp = fopen(CFGFILENAME, "r");
     if (fp == NULL) {
       fprintf(stderr, "parseArgs: no %s\n", CFGFILENAME);
@@ -68,39 +69,17 @@ int parseArgs(int argcIn, char **argvIn, rv32i_cfg_s &cfg, vusermain_cfg_t &vcfg
         cfg.exec_fname = strdup(optarg);
         cfg.user_fname = true;
         break;
-      case 'B':
-        vcfg.load_binary = true;
-        break;
-      case 'L':
-        vcfg.bin_load_addr = strtoul(optarg, NULL, 0);
-        break;
-      case 'n':
-        cfg.num_instr = atoi(optarg);
-        break;
-      case 'b':
-        cfg.en_brk_on_addr = true;
-        break;
-      case 'A':
-        cfg.brk_addr = strtoul(optarg, NULL, 0);
-        break;
-      case 'r':
-        cfg.rt_dis = true;
-        break;
-      case 'd':
-        cfg.dis_en = true;
-        break;
-      case 'H':
-        cfg.hlt_on_inst_err = true;
-        break;
-      case 'T':
-        cfg.use_external_timer = true;
-        break;
-      case 'e':
-        cfg.hlt_on_ecall = true;
-        break;
-      case 'E':
-        cfg.hlt_on_ebreak = true;
-        break;
+      case 'B': vcfg.load_binary = true; break;
+      case 'L': vcfg.bin_load_addr = strtoul(optarg, NULL, 0); break;
+      case 'n': cfg.num_instr = atoi(optarg); break;
+      case 'b': cfg.en_brk_on_addr = true; break;
+      case 'A': cfg.brk_addr = strtoul(optarg, NULL, 0); break;
+      case 'r': cfg.rt_dis = true; break;
+      case 'd': cfg.dis_en = true; break;
+      case 'H': cfg.hlt_on_inst_err = true; break;
+      case 'T': cfg.use_external_timer = true; break;
+      case 'e': cfg.hlt_on_ecall = true; break;
+      case 'E': cfg.hlt_on_ebreak = true; break;
       case 'D':
         if ((cfg.dbg_fp = fopen(optarg, "wb")) == NULL) {
           fprintf(stderr, "parseArgs: cannot write %s\n", optarg);
@@ -108,45 +87,33 @@ int parseArgs(int argcIn, char **argvIn, rv32i_cfg_s &cfg, vusermain_cfg_t &vcfg
           error++;
         }
         break;
-      case 'g':
-        cfg.gdb_mode = true;
-        break;
-      case 'p':
-        cfg.gdb_ip_portnum = strtoul(optarg, NULL, 0);
-        break;
+      case 'g': cfg.gdb_mode = true; break;
+      case 'p': cfg.gdb_ip_portnum = strtoul(optarg, NULL, 0); break;
       case 'S':
         cfg.update_rst_vec = true;
         cfg.new_rst_vec    = strtoul(optarg, NULL, 0);
         break;
-      case 'C':
-        cfg.use_cycles_for_mtime = true;
-        break;
-      case 'a':
-        cfg.abi_en = true;
-        break;
-      case 'x':
-        vcfg.ext_access_base_addr = strtoul(optarg, NULL, 0);
-        break;
-      case 'X':
-        vcfg.ext_access_top_addr = strtoul(optarg, NULL, 0);
-        break;
-      case 'R':
-        cfg.dump_regs = true;
-        break;
-      case 'c':
-        cfg.dump_csrs = true;
-        break;
+      case 'C': cfg.use_cycles_for_mtime = true; break;
+      case 'a': cfg.abi_en = true; break;
+      case 'x': vcfg.ext_access_base_addr = strtoul(optarg, NULL, 0); break;
+      case 'X': vcfg.ext_access_top_addr = strtoul(optarg, NULL, 0); break;
+      case 'R': cfg.dump_regs = true; break;
+      case 'c': cfg.dump_csrs = true; break;
       case 'V':
         core = optarg;
         if (core == "DEFAULT") {
           vcfg.riscv_core = rv32_timing_config::risc_v_core_e::DEFAULT;
-        } else if (core == "PICORV32") {
+        }
+        else if (core == "PICORV32") {
           vcfg.riscv_core = rv32_timing_config::risc_v_core_e::PICORV32;
-        } else if (core == "EDUBOS5STG2") {
+        }
+        else if (core == "EDUBOS5STG2") {
           vcfg.riscv_core = rv32_timing_config::risc_v_core_e::EDUBOS5STG2;
-        } else if (core == "EDUBOS5STG3") {
+        }
+        else if (core == "EDUBOS5STG3") {
           vcfg.riscv_core = rv32_timing_config::risc_v_core_e::EDUBOS5STG3;
-        } else {
+        }
+        else {
           fprintf(stderr, "parseArgs: no timing model %s\n", optarg);
           error++;
         }
@@ -186,8 +153,11 @@ void reg_dump(rv32 *pCpu, FILE *dfp, bool abi_en) {
   for (int idx = 0; idx < rv32i_consts::RV32I_NUM_OF_REGISTERS; idx++) {
     const char *map_str = abi_en ? pCpu->rmap_str[idx] : pCpu->xmap_str[idx];
     size_t      slen    = strlen(map_str);
-    fprintf(dfp, "%s%s = 0x%08x ", (slen == 2) ? "  " : (slen == 3) ? " " : "", map_str,
-            pCpu->regi_val(idx));
+    fprintf(dfp, "%s%s = 0x%08x ",
+            (slen == 2)   ? "  "
+            : (slen == 3) ? " "
+                          : "",
+            map_str, pCpu->regi_val(idx));
     if ((idx % 4) == 3) {
       fprintf(dfp, "\n  ");
     }

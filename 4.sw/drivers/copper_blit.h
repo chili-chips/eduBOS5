@@ -31,10 +31,10 @@
   (*(volatile uint32_t *)(uintptr_t)(0x60000200u + offsetof(spr6_csr_t, member)))
 
 // the sprites' words a Copper entry writes
-#define SPR_WORD_X(n)     (4u * (n))
-#define SPR_WORD_Y(n)     (4u * (n) + 1u)
-#define SPR_WORD_CTRL(n)  (4u * (n) + 2u)
-#define SPR_WORD_ATTR(n)  (4u * (n) + 3u)
+#define SPR_WORD_X(n)      (4u * (n))
+#define SPR_WORD_Y(n)      (4u * (n) + 1u)
+#define SPR_WORD_CTRL(n)   (4u * (n) + 2u)
+#define SPR_WORD_ATTR(n)   (4u * (n) + 3u)
 #define SPR_WORD_PAL(p, i) (0x100u + 16u * (p) + (i))
 
 #define COP_END_LINE 1023u  // a line that never comes

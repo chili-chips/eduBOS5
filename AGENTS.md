@@ -37,7 +37,7 @@ Every push and Pull Request runs ([`.github/workflows`](.github/workflows)):
 | Workflow | What it checks |
 |---|---|
 | `lint` | `run-lint.sh`: tags, Verilator, Yosys, reset, init (no initial values), RAM, IOB, strobe (ticks and clock enables from flops), checkrtl (clock and reset crossings, clocks against the SDC; its model tests first), slang; each eduBOS5 configuration, `eduSOC_top` and the lab tops; first its own self-tests (`tests/run-tests.sh`) |
-| `Verible` | `run-format.sh --check` and Verible lint |
+| `Verible` | `run-format.sh --check`, Verible lint, `run-clang-format.sh --check` |
 | `LintCrux` | LintCrux on eduBOS5 and each lab top; a new finding fails the job and goes to code scanning |
 | `sim` | the benches `power-up`, `muldiv`, `halt`, `soc`, and the lab benches: GPIO labs 0 to 3, HDMI, fake frame buffer, wall clock, debug (fCAPZ), UART, SPI, I2C, SDRAM, storage, I2S, the synth (lab 15), the filter (lab 16), the partials (lab 17), the wave tables (lab 18), the sprites (lab 20), CPU123 labs 1 to 16, TetriSaraj |
 | `formal` | the 3-stage multicycle proof (the 2-stage must fail it), riscv-formal per configuration |
@@ -52,6 +52,7 @@ A red job is fixed at the root before more work goes on top. Tool versions are p
   - **TODO:** rework the existing comments in `2.rtl` and the lab sources to this style, as done in openCologne-PCIE. File by file, each checked as above; then lint and format.
 - **READMEs:** human-like and likeable. Short sentences, plain words, a friendly lead line per section. Cut repetition and fat: a fact lives in one README, the others link to it. Current facts and numbers only, no history (git keeps it): no dated old figures, no "was N, now M". A past result stays only as one line of why behind a choice still in force; a lab's with-and-without comparison is a lesson, not history. Keep every current measured number, result table and link; a number with no current source goes. Don't rename headings (pages link to their anchors); after an edit run `python3 1.labs/lab-nav.py --check` and check the relative links. A long lab page splits into step pages (`LAB_n---Name/`), as labs 15 and 16 do.
 - **Format:** only `bash 6.build/hw_build.lint/run-format.sh`. Never call `verible-verilog-format` on a repo file directly: another version or other flags rewrite the file.
+- **C format:** only `bash 6.build/sw_build/run-clang-format.sh` (clang-format 21.1.8). Never call `clang-format` on a repo file directly.
 - **Resets:** a control flop gets an asynchronous reset in the house form (`always_ff @(negedge rst_n or posedge clk)`). When the `init` rule makes you remove an initial value (`= 0`) from third-party code, replace it with an asynchronous reset, never a synchronous one: a synchronous reset leaves the flop X until the first clock edge, and that X spreads under `--xprop merge` (lab 19, #43).
 - **Lint:** `bash 6.build/hw_build.lint/run-lint.sh` must show 0 findings. Fix at the root; a waiver only for a false positive, with its reason, in `run-lint-waivers.txt`.
 - **Cleanups:** prove them with `run-leq.sh` (gold: a copy of `2.rtl` from before).

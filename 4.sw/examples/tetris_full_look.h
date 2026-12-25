@@ -29,21 +29,21 @@ enum { IMG_BLOCK, IMG_GHOST, IMG_SPARK };
 enum { PAL_PIECE, PAL_GHOST, PAL_SPARK };
 
 // the sprites, front to back
-#define SPARKS   24
-#define S_PIECE  24
-#define S_GHOST  28
+#define SPARKS  24
+#define S_PIECE 24
+#define S_GHOST 28
 
 // the 16 colours of the cells, as RGB444
 static const uint16_t rgb444[16] = {0x000, 0x00a, 0x0a0, 0x0aa, 0xa00, 0xa0a, 0xa50, 0xaaa,
                                     0x555, 0x55f, 0x5f5, 0x5ff, 0xf55, 0xf5f, 0xff5, 0xfff};
 
 static struct {
-  uint32_t piece;       // which piece the sprites show
-  int      x, y;        // where, in pixels
-  int      sparks;      // frames left of them
-  int      state;       // the game's, a frame ago
-  int      table;       // the scores are due
-  int      place;       // the new score's, -1: none
+  uint32_t piece;   // which piece the sprites show
+  int      x, y;    // where, in pixels
+  int      sparks;  // frames left of them
+  int      state;   // the game's, a frame ago
+  int      table;   // the scores are due
+  int      place;   // the new score's, -1: none
 } look = {.state = -1, .place = -1};
 
 static struct {
@@ -109,7 +109,7 @@ static int field_y(int y) {
 
 static void piece_show(void) {
   int      dir = piece.side ? -1 : 1, land = piece.x;
-  uint32_t id  = game.pieces + ((uint32_t)game.lives << 24) + (game.games << 28);
+  uint32_t id = game.pieces + ((uint32_t)game.lives << 24) + (game.games << 28);
   int      x = BLOCK * piece.x, y = field_y(piece.y);
   if (fits(piece.rot, piece.x + dir, piece.y)) {  // on its way: the part of a step
     x += dir * (BLOCK * game.fall_count / fall_frames());

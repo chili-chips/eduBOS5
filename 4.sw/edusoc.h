@@ -78,7 +78,7 @@ template <typename T>
 class edusoc_ref {
  public:
   explicit edusoc_ref(uint32_t a) : a_(a) {}
-  operator T() const { return (T)edusoc_vp_read(a_, sizeof(T)); }
+              operator T() const { return (T)edusoc_vp_read(a_, sizeof(T)); }
   edusoc_ref &operator=(T v) {
     edusoc_vp_write(a_, v, sizeof(T));
     return *this;

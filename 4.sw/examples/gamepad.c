@@ -13,8 +13,9 @@
 #include "edusoc.h"
 #include "gamepad.h"
 
-static const char *const names[16] = {"SELECT", "L3", "R3", "START", "UP", "RIGHT", "DOWN", "LEFT",
-                                      "L2", "R2", "L1", "R1", "TRIANGLE", "CIRCLE", "CROSS", "SQUARE"};
+static const char *const names[16] = {"SELECT",   "L3",     "R3",    "START", "UP", "RIGHT",
+                                      "DOWN",     "LEFT",   "L2",    "R2",    "L1", "R1",
+                                      "TRIANGLE", "CIRCLE", "CROSS", "SQUARE"};
 
 static void print_pad(const gamepad_t *p) {
   uart_puts("buttons:");

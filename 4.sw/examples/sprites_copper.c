@@ -39,16 +39,16 @@
 #define TEST_FRAMES 12u   // frames of scene 2 that are tested and counted
 
 // the glyphs of scene 2
-#define G_SHAPE  0xf0u  // the smiley's lines: left, right half
-#define G_MASK   0xf2u  // its disc: left, right half
-#define G_SOLID  0xf4u  // all 8 pixels on: the text rows' last column
-#define G_SOFT   0xe0u  // the soft bob's 6 glyphs
-#define G_HARD   0xe8u  // the blitter bob's 6
-#define BOB_FG   YELLOW
-#define BG_FG    LIGHT_GREY
-#define BG_BG    BLUE
-#define BOB_DX   40     // cells from one smiley to the next: 8 x 5, so
-                        // the same background is under each
+#define G_SHAPE 0xf0u  // the smiley's lines: left, right half
+#define G_MASK  0xf2u  // its disc: left, right half
+#define G_SOLID 0xf4u  // all 8 pixels on: the text rows' last column
+#define G_SOFT  0xe0u  // the soft bob's 6 glyphs
+#define G_HARD  0xe8u  // the blitter bob's 6
+#define BOB_FG  YELLOW
+#define BG_FG   LIGHT_GREY
+#define BG_BG   BLUE
+// cells from one smiley to the next: 8 x 5, so the same background is under each
+#define BOB_DX 40
 
 //--------------------------------------
 // Scene 1: the Copper
@@ -126,7 +126,7 @@ static void blit_soft(const blt_job_t *j) {
       pair |= j->a_on ? VGLYPH[j->a * 16u + (uint32_t)sr] : 0u;
       pair |= j->ap_on ? VGLYPH[j->ap * 16u + (uint32_t)sr] << 8 : 0u;
     }
-    uint32_t b = VGLYPH[j->b * 16u + (uint32_t)r];
+    uint32_t b                       = VGLYPH[j->b * 16u + (uint32_t)r];
     VGLYPH[j->d * 16u + (uint32_t)r] = minterm(j->lf, pair >> j->shift, b);
   }
 }
@@ -142,8 +142,8 @@ static void make_smiley(void) {
     uint16_t s = 0, m = 0;
     for (int x = 0; x < 16; x++) {
       int dx = 2 * x - 15, dy = 2 * y - 15;
-      int r2 = dx * dx + dy * dy;
-      int eye = (y == 5 || y == 6) && (x == 5 || x == 6 || x == 9 || x == 10);
+      int r2    = dx * dx + dy * dy;
+      int eye   = (y == 5 || y == 6) && (x == 5 || x == 6 || x == 9 || x == 10);
       int mouth = (y == 10 && (x == 4 || x == 11)) || (y == 11 && x >= 5 && x <= 10);
       if (r2 < 225) {  // the disc
         m |= (uint16_t)(0x8000u >> x);
@@ -193,7 +193,8 @@ static uint32_t cell_at(uint32_t row, uint32_t col) {
 static void bob_blit(const bob_t *b, const blt_job_t *j) {
   if (b->hw) {
     blit_hw(j);
-  } else {
+  }
+  else {
     blit_soft(j);
   }
 }
@@ -213,8 +214,8 @@ static void bob_restore(bob_t *b) {
 // the bob's 6 glyphs at b->x, b->y: keep the cells under it, 12 blits.
 // The screen does not change yet: no cell points at these glyphs
 static void bob_glyphs(bob_t *b) {
-  uint32_t cols  = video_cols();
-  uint32_t col   = (uint32_t)b->x / 8u, row = (uint32_t)b->y / 16u;
+  uint32_t cols = video_cols();
+  uint32_t col = (uint32_t)b->x / 8u, row = (uint32_t)b->y / 16u;
   uint32_t shift = (uint32_t)b->x % 8u;
   int      v     = b->y % 16;
   b->cell0       = cell_at(row, col);
@@ -255,7 +256,7 @@ static void bob_draw(bob_t *b) {
   bob_glyphs(b);
   for (uint32_t k = 0; k < 2; k++) {
     for (uint32_t c = 0; c < 3; c++) {
-      uint32_t bg = b->saved[k][c] & 0xf000u;  // its background colour stays
+      uint32_t bg                    = b->saved[k][c] & 0xf000u;  // its background colour stays
       VCELL[b->cell0 + k * cols + c] = bg | ((uint32_t)BOB_FG << 8) | (b->glyphs + 3u * k + c);
     }
   }
@@ -320,10 +321,10 @@ static int picture_test(bob_t *soft, bob_t *hard) {
 }
 
 static void scene_bobs(void) {
-  bob_t soft = {0, 0, G_SOFT, 0, 0, 0, {{0}}};
-  bob_t hard = {0, 0, G_HARD, 1, 0, 0, {{0}}};
-  int   x = 64, y = 160, dx = 3, dy = 1;
-  int   ok = 1;
+  bob_t    soft = {0, 0, G_SOFT, 0, 0, 0, {{0}}};
+  bob_t    hard = {0, 0, G_HARD, 1, 0, 0, {{0}}};
+  int      x = 64, y = 160, dx = 3, dy = 1;
+  int      ok     = 1;
   uint32_t c_soft = 0, c_hard = 0, c_spr = 0, last_line = 0;
   for (uint32_t i = 0; i < N_BALLS; i++) {
     spr_off(i);
@@ -334,7 +335,7 @@ static void scene_bobs(void) {
   spr_show(0, 1, 1);
   ok &= picture_test(&soft, &hard);
   for (uint32_t f = 0;; f++) {  // the demo goes on: the test is the first frames
-    wait_frame();  // line 720: the blanking
+    wait_frame();               // line 720: the blanking
     uint32_t t0 = cycles();
     bob_move(&soft, x, y);
     uint32_t t1 = cycles();

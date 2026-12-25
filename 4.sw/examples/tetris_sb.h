@@ -46,8 +46,8 @@ static const struct {
 
 #define KEY_GAP_US 5000u  // a note's key off this long before its end
 
-static int      mus_off;      // the m key: the music muted
-static int      bank_ok;      // GENMIDI.OP2 is in the SDRAM
+static int mus_off;  // the m key: the music muted
+static int bank_ok;  // GENMIDI.OP2 is in the SDRAM
 
 //--------------------------------------------------------
 // time: microseconds from the cycle counter, without its wrap
@@ -200,9 +200,9 @@ static void sound_init(void) {
   }
   card_start();
   synth_rate = audio_rate();  // the OPL3's rate: one sample an I2S frame
-  opl(0x105, 0x01);   // OPL3 mode, no 4-op pairs
+  opl(0x105, 0x01);           // OPL3 mode, no 4-op pairs
   opl(0x104, 0x00);
-  opl(0x001, 0x20);   // the waveforms
+  opl(0x001, 0x20);  // the waveforms
   audio_enable(1);
 
   uart_puts("tetris: Sound Blaster at 220, OPL3 ");

@@ -41,11 +41,11 @@
 void regtest(uint32_t seed, volatile uint32_t *stats);
 void task_start(uint32_t *frame);
 
-static uint32_t stacks[N_TASKS][STACK_WORDS];
-static uint32_t *task_sp[N_TASKS];  // each task's frame, while it does not run
-static uint32_t cur;                // the task that runs
-static uint64_t next_cmp;
-static uint32_t ms;  // ticks into this second
+static uint32_t          stacks[N_TASKS][STACK_WORDS];
+static uint32_t         *task_sp[N_TASKS];  // each task's frame, while it does not run
+static uint32_t          cur;               // the task that runs
+static uint64_t          next_cmp;
+static uint32_t          ms;  // ticks into this second
 static volatile uint32_t ticks, seconds, presses;
 static volatile uint32_t stats_a[3], stats_b[3];  // rounds, errors, (scratch)
 
@@ -163,7 +163,7 @@ static void task_create(int t, uint32_t entry, uint32_t arg0, uint32_t arg1) {
     frame[i] = 0;
   }
   frame[0]   = entry;  // mepc: where it starts
-  frame[10]  = arg0;             // a0, a1: its arguments
+  frame[10]  = arg0;   // a0, a1: its arguments
   frame[11]  = arg1;
   task_sp[t] = frame;
 }

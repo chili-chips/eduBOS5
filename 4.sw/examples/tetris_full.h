@@ -20,12 +20,12 @@
 #include "song.h"
 #include "tetris_sb_fx.h"
 
-#define SONGS_MAX   8u
-#define SONG_AT(i)  (0x100000u + ((uint32_t)(i) << 14))  // in the SDRAM: 16 KB each
+#define SONGS_MAX  8u
+#define SONG_AT(i) (0x100000u + ((uint32_t)(i) << 14))  // in the SDRAM: 16 KB each
 
-static int      mus_off;   // the m key: the music muted
-static int      mus_on;    // the sequencer plays
-static uint32_t songs_n;   // on the card
+static int      mus_off;  // the m key: the music muted
+static int      mus_on;   // the sequencer plays
+static uint32_t songs_n;  // on the card
 static uint32_t song_now;
 
 #define SONGS (songs_n ? songs_n : 1u)

@@ -38,10 +38,10 @@
 
 #define N 120  // calls a block; twice N fit in the FIFO (256)
 
-static voice_t          fx;    // the effects' voice, as in tetris_game.h
+static voice_t          fx;                        // the effects' voice, as in tetris_game.h
 static svf_t            svf = {0, 0, 17046, 181};  // fc 1000 Hz, Q 0.7
-static partial_t        organ[9];  // nine drawbars at 8: A4's nine pitches
-static volatile int32_t sink;  // the results, so that no call is left out
+static partial_t        organ[9];                  // nine drawbars at 8: A4's nine pitches
+static volatile int32_t sink;                      // the results, so that no call is left out
 
 typedef int32_t (*block_fn)(uint32_t);
 

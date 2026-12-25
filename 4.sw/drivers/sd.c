@@ -72,8 +72,8 @@ static uint8_t crc7(const uint8_t *b, int n) {
 // a command; returns its R1 (0xff: no answer). CS stays low for the rest
 static uint8_t spi_cmd(uint8_t idx, uint32_t arg) {
   uint8_t c[6] = {(uint8_t)(0x40 | idx), (uint8_t)(arg >> 24), (uint8_t)(arg >> 16),
-                  (uint8_t)(arg >> 8), (uint8_t)arg, 0};
-  c[5] = crc7(c, 5);
+                  (uint8_t)(arg >> 8),   (uint8_t)arg,         0};
+  c[5]         = crc7(c, 5);
   spi_cs(1);
   spi_xfer(0xff);
   for (int i = 0; i < 6; i++) {
@@ -102,7 +102,7 @@ static int spi_init(void) {
   if (r1 != 0x01) {
     return -1;
   }
-  r1 = spi_cmd(8, 0x1aa);
+  r1          = spi_cmd(8, 0x1aa);
   uint32_t r7 = 0;
   for (int i = 0; i < 4; i++) {
     r7 = (r7 << 8) | spi_xfer(0xff);
@@ -124,7 +124,7 @@ static int spi_init(void) {
   }
   sdhc = 0;
   if (v2) {
-    r1 = spi_cmd(58, 0);  // the OCR: bit 30, CCS
+    r1           = spi_cmd(58, 0);  // the OCR: bit 30, CCS
     uint8_t ocr0 = spi_xfer(0xff);
     for (int i = 0; i < 3; i++) {
       spi_xfer(0xff);
@@ -193,7 +193,7 @@ static int bus_init(void) {
   delay_us(1000);               // over 74 clocks
   rca = 0;
   bus_cmd(0, 0, R_NONE, 0, 0);
-  int v2 = bus_cmd(8, 0x1aa, R_48, 1, 0) == 0 && (CSR(csr.sd.resp0) & 0xfff) == 0x1aa;
+  int      v2  = bus_cmd(8, 0x1aa, R_48, 1, 0) == 0 && (CSR(csr.sd.resp0) & 0xfff) == 0x1aa;
   uint32_t ocr = 0;
   for (int t = 0; t < 1000; t++) {  // ACMD41 until bit 31 (powered up)
     if (bus_acmd(41, (v2 ? 0x40000000u : 0) | 0x00ff8000u, R_48, 0) == 0) {

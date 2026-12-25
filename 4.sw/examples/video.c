@@ -36,9 +36,9 @@ int main(void) {
   for (const char *t = "eduSOC video: "; *t; t++) {
     *p++ = *t;
   }
-  p  = put_dec(p, cols);
+  p    = put_dec(p, cols);
   *p++ = 'x';
-  p  = put_dec(p, rows);
+  p    = put_dec(p, rows);
   for (const char *t = hdmi ? " cells, HDMI" : " cells, LCD"; *t; t++) {
     *p++ = *t;
   }

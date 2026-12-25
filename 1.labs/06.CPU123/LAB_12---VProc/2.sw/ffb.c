@@ -14,8 +14,7 @@ static uint32_t map_addr(int row, int col) {
 }
 
 static uint32_t cs_addr(int id, int px, int py) {
-  return FFB_BASE +
-         4u * (0x4000u | ((uint32_t)id << 10) | ((uint32_t)py << 5) | (uint32_t)px);
+  return FFB_BASE + 4u * (0x4000u | ((uint32_t)id << 10) | ((uint32_t)py << 5) | (uint32_t)px);
 }
 
 void ffb_set_tile(int row, int col, int id) {

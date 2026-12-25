@@ -24,7 +24,8 @@ static uint8_t spi_xfer(uint8_t b) {
 }
 
 static void spi_cs(int on) {
-  CSR(csr.spi.ctrl) = (CSR(csr.spi.ctrl) & ~CSR__SPI__CTRL__CS_bm) | (on ? CSR__SPI__CTRL__CS_bm : 0);
+  CSR(csr.spi.ctrl) = (CSR(csr.spi.ctrl) & ~CSR__SPI__CTRL__CS_bm) |
+                      (on ? CSR__SPI__CTRL__CS_bm : 0);
 }
 
 // a command and a 3-byte address; CS stays low for the data

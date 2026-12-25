@@ -33,8 +33,8 @@
 // the gains of the partials for a note (MIDI) at a loudness (dB)
 static void voice_gains(uint32_t note, int32_t db, uint8_t *gain) {
   int8_t a1[V_HIDDEN], a2[V_HIDDEN2];
-  note = note < V_NOTE_LO ? V_NOTE_LO : note > V_NOTE_HI ? V_NOTE_HI : note;
-  db   = db < V_LOUD_LO ? V_LOUD_LO : db > V_LOUD_HI ? V_LOUD_HI : db;
+  note              = note < V_NOTE_LO ? V_NOTE_LO : note > V_NOTE_HI ? V_NOTE_HI : note;
+  db                = db < V_LOUD_LO ? V_LOUD_LO : db > V_LOUD_HI ? V_LOUD_HI : db;
   const int8_t *row = v_rows[note - V_NOTE_LO];
   for (uint32_t i = 0; i < V_HIDDEN; i++) {
     int32_t h = row[i] * 16 + v_loud[i] * (db + 30);
@@ -112,7 +112,7 @@ static const uint16_t phrase[][2] = {
 
 int main(void) {
   frames();
-  uint32_t rate = audio_rate();
+  uint32_t rate  = audio_rate();
   uint32_t frame = rate * 4u / 1000u;  // 4 ms of samples
   uint8_t  gain[V_PARTIALS];
   hw_steps_init(rate);

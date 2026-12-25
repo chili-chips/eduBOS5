@@ -32,11 +32,11 @@
 #define N_BAND 4u   // multiplexing: 4 bands of 180 lines, 16 balls each
 #define N_MUX  64u
 #define BAND_H 180
-#define N_FLK  24u   // flicker: 24 balls on one line
+#define N_FLK  24u  // flicker: 24 balls on one line
 #define FLK_Y  330
 
 // the show, in frames
-#define MUX_FRAMES  8u
+#define MUX_FRAMES   8u
 #define STILL_FRAMES 3u  // flicker scene, numbers not turned: 8 never shown
 #define TURN_FRAMES  6u
 
@@ -53,13 +53,13 @@ typedef struct {
 
 static ball_t balls[N_MUX];
 
-static uint8_t  order[N_MUX];   // the balls sorted by y
-static uint16_t move_at[N_MUX]; // the line a sprite is free for its next ball
-static uint8_t  moves[N_MUX];   // the moves of this frame, by line: index into order
+static uint8_t  order[N_MUX];    // the balls sorted by y
+static uint16_t move_at[N_MUX];  // the line a sprite is free for its next ball
+static uint8_t  moves[N_MUX];    // the moves of this frame, by line: index into order
 static uint32_t n_moves, next_move;
 
-static volatile uint32_t frame;  // frames since the show started
-static volatile uint32_t late;   // moves that came after their ball's first line
+static volatile uint32_t frame;      // frames since the show started
+static volatile uint32_t late;       // moves that came after their ball's first line
 static volatile uint32_t overflows;  // flicker frames with STATUS.overflow
 
 //--------------------------------------
@@ -96,7 +96,7 @@ static void mux_frame(void) {
   }
   // insertion sort, by y: almost sorted from the frame before
   for (uint32_t i = 1; i < N_MUX; i++) {
-    uint8_t k = order[i];
+    uint8_t  k = order[i];
     uint32_t j = i;
     while ((j > 0) && (balls[order[j - 1]].y > balls[k].y)) {
       order[j] = order[j - 1];
@@ -112,14 +112,14 @@ static void mux_frame(void) {
   for (uint32_t i = N_HW; i < N_MUX; i++) {
     uint32_t free = (uint32_t)balls[order[i - N_HW]].y + BALL;  // the line after
     uint32_t j    = n_moves++;
-    move_at[i] = (uint16_t)free;
+    move_at[i]    = (uint16_t)free;
     while ((j > 0) && (move_at[moves[j - 1]] > free)) {  // by line
       moves[j] = moves[j - 1];
       j--;
     }
     moves[j] = (uint8_t)i;
   }
-  next_move = 0;
+  next_move       = 0;
   SPR_CSR(raster) = move_at[moves[0]];
 }
 
@@ -181,7 +181,8 @@ __attribute__((interrupt("machine"))) static void trap_handler(void) {
     SPR_CSR(status) = SPR_CSR__STATUS__RASTER_bm;
     if (SPR_CSR(raster) == LINE_END) {
       frame_end();
-    } else {
+    }
+    else {
       mux_moves();
     }
   }

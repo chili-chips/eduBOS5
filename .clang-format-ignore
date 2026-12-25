@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 Chili.CHIPS
+#
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# Files clang-format leaves alone (clang-format 18 and on read this file).
+# Third-party:
+4.sw/freertos/kernel/**
+5.sim/0.models/wyvernsemi/**
+1.labs/**/riscv-tests/**
+1.labs/**/nuked-opl3/**
+5.sim/0.models/video_png_font.h
+# Generated:
+6.build/csr_build/**
+1.labs/**/src/generated/**
+4.sw/examples/*_table.h
+4.sw/music/scores.h

@@ -38,18 +38,18 @@ static void console_poll(void) {
 }
 
 int main(void) {
-  tetris_init();          // the card and its files, the screen, the title
-  frame_t0 = cycles();    // the gamepad may poll before the first frame
+  tetris_init();        // the card and its files, the screen, the title
+  frame_t0 = cycles();  // the gamepad may poll before the first frame
   for (;;) {
     uint32_t f = frame;
-    frame_poll();         // a new frame: draw, then the game's step
+    frame_poll();  // a new frame: draw, then the game's step
     if (frame != f) {
       outb(0x80, POST_FRAME);
     }
-    console_poll();       // each key an action
-    buttons_poll();       // S1, S2: the volume
-    pad_poll();           // the rocker; the DS2 every 4 ms, not near the blanking
-    sound_feed();         // an effect's end, the volume, the pause
+    console_poll();  // each key an action
+    buttons_poll();  // S1, S2: the volume
+    pad_poll();      // the rocker; the DS2 every 4 ms, not near the blanking
+    sound_feed();    // an effect's end, the volume, the pause
   }
 }
 

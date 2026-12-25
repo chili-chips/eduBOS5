@@ -57,7 +57,7 @@ static uint32_t next_cluster(uint32_t c) {
   if (read_sec(fat_lba + off / 512)) {
     return 0;
   }
-  uint32_t n = fat32 ? (le32(&sec[off % 512]) & 0x0fffffffu) : le16(&sec[off % 512]);
+  uint32_t n   = fat32 ? (le32(&sec[off % 512]) & 0x0fffffffu) : le16(&sec[off % 512]);
   uint32_t eoc = fat32 ? 0x0ffffff8u : 0xfff8u;
   return (n < 2 || n >= eoc) ? 0 : n;
 }
@@ -136,10 +136,10 @@ static void walk_root(int (*f)(const fat_entry_t *e, void *arg), void *arg) {
             e.name[k++] = (char)d[j];
           }
         }
-        e.name[k]  = 0;
-        e.attr     = d[11];
-        e.cluster  = le16(&d[26]) | (fat32 ? le16(&d[20]) << 16 : 0);
-        e.size     = le32(&d[28]);
+        e.name[k] = 0;
+        e.attr    = d[11];
+        e.cluster = le16(&d[26]) | (fat32 ? le16(&d[20]) << 16 : 0);
+        e.size    = le32(&d[28]);
         if (f(&e, arg)) {
           return;
         }

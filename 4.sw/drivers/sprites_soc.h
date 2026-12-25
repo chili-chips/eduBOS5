@@ -70,7 +70,7 @@ static inline void spr_paint_ball(uint32_t image) {
       int      dx = 2 * (int)x - 63, dy = 2 * (int)y - 63;
       int      r2 = dx * dx + dy * dy;
       int      lx = dx + 24, ly = dy + 24;
-      uint32_t i  = 0;
+      uint32_t i = 0;
       if (r2 < 60 * 60) {
         i = (r2 >= 52 * 52) ? 1u : ((lx * lx + ly * ly < 14 * 14) ? 3u : 2u);
       }

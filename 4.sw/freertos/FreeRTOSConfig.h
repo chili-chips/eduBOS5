@@ -49,10 +49,10 @@
 
 // tasks: stacks in words. The idle task only loops: it uses 33 words (the
 // bench measures it), 31 of them the context a switch saves
-#define configMINIMAL_STACK_SIZE  48
-#define configMAX_TASK_NAME_LEN   6
-#define configSTACK_DEPTH_TYPE    uint16_t
-#define configUSE_MINI_LIST_ITEM  1
+#define configMINIMAL_STACK_SIZE 48
+#define configMAX_TASK_NAME_LEN  6
+#define configSTACK_DEPTH_TYPE   uint16_t
+#define configUSE_MINI_LIST_ITEM 1
 
 // memory: static only (above); the kernel has the idle task's TCB and
 // stack (and the timer task's). RTOS_FULL: heap_4 too, a small heap
@@ -82,31 +82,31 @@
 #define configENABLE_BACKWARD_COMPATIBILITY     0
 
 // hooks, checks, statistics: none
-#define configUSE_IDLE_HOOK              0
-#define configUSE_TICK_HOOK              0
-#define configCHECK_FOR_STACK_OVERFLOW   (RTOS_FULL * 2)
-#define configUSE_TRACE_FACILITY         0
-#define configGENERATE_RUN_TIME_STATS    0
+#define configUSE_IDLE_HOOK                  0
+#define configUSE_TICK_HOOK                  0
+#define configCHECK_FOR_STACK_OVERFLOW       (RTOS_FULL * 2)
+#define configUSE_TRACE_FACILITY             0
+#define configGENERATE_RUN_TIME_STATS        0
 #define configUSE_STATS_FORMATTING_FUNCTIONS 0
 
 // a broken promise to the kernel stops the CPU: eduBOS5 halts on ebreak,
 // and the bench (or the debugger) sees where
-#define configASSERT(x)              \
-  if ((x) == 0) {                    \
-    __asm__ volatile("ebreak");      \
+#define configASSERT(x)         \
+  if ((x) == 0) {               \
+    __asm__ volatile("ebreak"); \
   }
 
 // the API functions the programs call, beyond the basic ones
-#define INCLUDE_vTaskDelay           1
-#define INCLUDE_xTaskDelayUntil      1
-#define INCLUDE_vTaskPrioritySet     RTOS_FULL
-#define INCLUDE_uxTaskPriorityGet    0
-#define INCLUDE_vTaskDelete          0
-#define INCLUDE_vTaskSuspend         0
-#define INCLUDE_xTaskGetSchedulerState 0
-#define INCLUDE_xTaskGetCurrentTaskHandle 0
-#define INCLUDE_uxTaskGetStackHighWaterMark 1  // the stacks, measured
-#define INCLUDE_xTaskGetIdleTaskHandle      1
+#define INCLUDE_vTaskDelay                     1
+#define INCLUDE_xTaskDelayUntil                1
+#define INCLUDE_vTaskPrioritySet               RTOS_FULL
+#define INCLUDE_uxTaskPriorityGet              0
+#define INCLUDE_vTaskDelete                    0
+#define INCLUDE_vTaskSuspend                   0
+#define INCLUDE_xTaskGetSchedulerState         0
+#define INCLUDE_xTaskGetCurrentTaskHandle      0
+#define INCLUDE_uxTaskGetStackHighWaterMark    1  // the stacks, measured
+#define INCLUDE_xTaskGetIdleTaskHandle         1
 #define INCLUDE_xTimerGetTimerDaemonTaskHandle RTOS_FULL
 
 #endif  // FREERTOS_CONFIG_H

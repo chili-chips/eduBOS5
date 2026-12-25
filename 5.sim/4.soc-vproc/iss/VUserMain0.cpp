@@ -60,9 +60,9 @@ static const uint32_t sim_read_cycles  = 2;
 // callback says otherwise
 static volatile bool in_reset   = true;
 static volatile bool reset_seen = false;  // a reset came, even one shorter than a wait
-static uint32_t      extirq   = 0;
+static uint32_t      extirq     = 0;
 
-static rv32*           pCpu;
+static rv32           *pCpu;
 static vusermain_cfg_t vcfg;
 static struct timeval  tv_start;
 
@@ -86,32 +86,25 @@ static bool is_edubos5(const uint32_t insn) {
   switch (opcode) {
     case 0x37:
     case 0x17:
-    case 0x6f:
-      return true;  // LUI, AUIPC, JAL
-    case 0x67:
-      return funct3 == 0;  // JALR
-    case 0x63:
-      return funct3 != 2 && funct3 != 3;  // branches
-    case 0x03:
-      return funct3 <= 2 || funct3 == 4 || funct3 == 5;  // LB LH LW LBU LHU
-    case 0x23:
-      return funct3 <= 2;  // SB SH SW
+    case 0x6f: return true;                                       // LUI, AUIPC, JAL
+    case 0x67: return funct3 == 0;                                // JALR
+    case 0x63: return funct3 != 2 && funct3 != 3;                 // branches
+    case 0x03: return funct3 <= 2 || funct3 == 4 || funct3 == 5;  // LB LH LW LBU LHU
+    case 0x23: return funct3 <= 2;                                // SB SH SW
     case 0x13:
-      return funct3 == 1   ? funct7 == 0x00                     // SLLI
+      return funct3 == 1   ? funct7 == 0x00                    // SLLI
              : funct3 == 5 ? funct7 == 0x00 || funct7 == 0x20  // SRLI, SRAI
-                           : true;                              // ADDI .. ANDI
+                           : true;                             // ADDI .. ANDI
     case 0x33:
-      return funct7 == 0x00 ||                                   // ADD .. AND
-             funct7 == 0x01 ||                                   // MUL .. REMU
+      return funct7 == 0x00 ||                                  // ADD .. AND
+             funct7 == 0x01 ||                                  // MUL .. REMU
              (funct7 == 0x20 && (funct3 == 0 || funct3 == 5));  // SUB, SRA
-    case 0x0f:
-      return funct3 == 0;  // FENCE
+    case 0x0f: return funct3 == 0;                              // FENCE
     case 0x73:
       return insn == 0x00000073 || insn == 0x00100073 ||  // ECALL, EBREAK
              ((funct3 & 2) && ((insn >> 15) & 0x1f) == 0 && ((insn >> 20) & 0xf7c) == 0xc00 &&
               ((insn >> 20) & 3) != 3);  // 0xC00-2, 0xC80-2
-    default:
-      return false;  // incl. compressed
+    default: return false;               // incl. compressed
   }
 }
 
@@ -169,7 +162,8 @@ int ext_mem_access(const uint32_t addr, uint32_t &data, const int type, const rv
     if (cycle_diff > sim_ahead) {
       VTick((uint32_t)(cycle_diff - sim_ahead), node);
       sim_ahead = 0;
-    } else {
+    }
+    else {
       sim_ahead -= cycle_diff;
     }
     last_cycles = curr_cycles;
@@ -179,7 +173,8 @@ int ext_mem_access(const uint32_t addr, uint32_t &data, const int type, const rv
     if (acc == MEM_RD_ACCESS_INSTR && cycle_diff >= max_sync_diff) {
       sync();
     }
-  } else {
+  }
+  else {
     sync();
     sim_ahead += (acc <= MEM_WR_ACCESS_INSTR) ? sim_write_cycles : sim_read_cycles;
   }
@@ -194,8 +189,7 @@ int ext_mem_access(const uint32_t addr, uint32_t &data, const int type, const rv
   }
 
   // eduBOS5 drops stores to IMEM (soc_cpu.sv): so does the ISS
-  if (acc <= MEM_WR_ACCESS_WORD && !(type & MEM_DBG_MASK) &&
-      addr < vcfg.ext_access_base_addr) {
+  if (acc <= MEM_WR_ACCESS_WORD && !(type & MEM_DBG_MASK) && addr < vcfg.ext_access_base_addr) {
     static int reported = 0;
     if (reported++ < 4) {
       VPrint("rv32 ISS: a store to 0x%08x (IMEM), dropped as eduBOS5 does\n", addr);
@@ -239,8 +233,7 @@ int ext_mem_access(const uint32_t addr, uint32_t &data, const int type, const rv
       write_word(addr, data, false);
       processed = 0;
       break;
-    default:
-      break;
+    default: break;
   }
   return processed;
 }
@@ -302,7 +295,8 @@ extern "C" void VUserMain0() {
 
   if (parseArgs(0, NULL, cfg, vcfg, node)) {
     VPrint("rv32 ISS: error in %s, not run\n", CFGFILENAME);
-  } else {
+  }
+  else {
     pCpu = new rv32(cfg.dbg_fp);
     pCpu->register_ext_mem_callback(ext_mem_access);
     pCpu->register_int_callback(iss_int_callback);
@@ -327,7 +321,8 @@ extern "C" void VUserMain0() {
         if (rv32gdb_process_gdb(pCpu, cfg.gdb_ip_portnum, cfg)) {
           fprintf(stderr, "*** rv32 ISS: no gdb connection\n");
         }
-      } else {
+      }
+      else {
         // start at the reset's release, as eduBOS5 does
         while (in_reset) {
           VTick(1, node);

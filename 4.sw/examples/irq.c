@@ -25,10 +25,10 @@
 #define MIE_MEIE    (1u << 11)  // mie: the external interrupt on
 #define MSTATUS_MIE (1u << 3)   // mstatus: interrupts on
 
-static volatile uint32_t ticks;    // timer interrupts taken
-static volatile uint32_t rx_irqs;  // UART interrupts taken
-static volatile uint32_t rx_byte;  // the last byte the handler took
-static volatile uint32_t unknown;  // traps of any other cause
+static volatile uint32_t ticks;      // timer interrupts taken
+static volatile uint32_t rx_irqs;    // UART interrupts taken
+static volatile uint32_t rx_byte;    // the last byte the handler took
+static volatile uint32_t unknown;    // traps of any other cause
 static uint64_t          next_tick;  // when the next tick is due, in us
 
 // mtime: hi, lo, then hi again: lo ran over into hi if the two differ
@@ -60,13 +60,15 @@ __attribute__((interrupt("machine"))) static void trap_handler(void) {
     ticks++;
     next_tick += TICK_US;
     set_mtimecmp(next_tick);
-  } else if (cause == MCAUSE_EXT) {
+  }
+  else if (cause == MCAUSE_EXT) {
     // the UART: take every byte, which clears the request
     while ((rx = CSR(csr.uart.rx)) & CSR__UART__RX__VALID_bm) {
       rx_byte = rx & 0xFFu;
     }
     rx_irqs++;
-  } else {
+  }
+  else {
     unknown++;
   }
 }

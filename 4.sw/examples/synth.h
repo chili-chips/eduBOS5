@@ -231,8 +231,8 @@ static const int16_t sine_q[64] = {
     31470, 31685, 31880, 32057, 32213, 32351, 32469, 32567, 32646, 32705, 32745, 32765};
 
 static inline int32_t sine_of(uint32_t phase) {
-  uint32_t q = phase >> 30;           // the quarter
-  uint32_t i = (phase >> 24) & 63u;   // the step in it
+  uint32_t q = phase >> 30;          // the quarter
+  uint32_t i = (phase >> 24) & 63u;  // the step in it
   int32_t  s = sine_q[(q & 1u) ? 63u - i : i];
   return (q & 2u) ? -s : s;
 }

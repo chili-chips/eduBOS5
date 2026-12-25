@@ -70,9 +70,9 @@ static void sound_play(int i) {
   if (n == 0) {
     return;
   }
-  outb(0x0a, 0x05);   // the DMA masked: the effect playing stops
-  (void)sb_irq();     // its IRQ, if it has just ended
-  dsp_w(0x14);        // a block of n bytes; the DSP waits for the DMA
+  outb(0x0a, 0x05);  // the DMA masked: the effect playing stops
+  (void)sb_irq();    // its IRQ, if it has just ended
+  dsp_w(0x14);       // a block of n bytes; the DSP waits for the DMA
   dsp_w(n - 1u);
   dsp_w((n - 1u) >> 8);
   dma1(FX_AT + ((uint32_t)i << 16), n, 0);
@@ -104,8 +104,8 @@ static void card_start(void) {
   mix_w(0x22, MIX_MASTER);
   mix_w(0x04, MIX_VOICE);
   mix_w(0x26, MIX_FM);
-  dsp_w(0xd1);        // the speaker on
-  dsp_w(0x40);        // 22050 Hz: 256 - 1e6 / 22050
+  dsp_w(0xd1);  // the speaker on
+  dsp_w(0x40);  // 22050 Hz: 256 - 1e6 / 22050
   dsp_w(256u - 1000000u / 22050u);
 }
 

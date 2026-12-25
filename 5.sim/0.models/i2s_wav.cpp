@@ -50,19 +50,19 @@ using clk_t = std::chrono::steady_clock;
 struct live_t {
   bool                 on = false, dead = false;
   int                  ms = 250, ch = 0, fd = -1;
-  pid_t                pid = -1;
+  pid_t                pid  = -1;
   size_t               sent = 0;  // the samples (frames) passed to the player
   std::vector<uint8_t> queue;     // bytes the pipe did not take yet, from qpos on
-  size_t               qpos = 0;
+  size_t               qpos    = 0;
   bool                 ignores = false;  // this one holds SIGPIPE ignored (live_sigpipe)
-  clk_t::time_point t0;
+  clk_t::time_point    t0;
 };
 
 struct wav_t {
   std::string          file;
   bool                 play = false, played = false;
   std::vector<int16_t> l, r;
-  int16_t              left = 0;
+  int16_t              left      = 0;
   bool                 have_left = false;
   double               t_first = -1.0, t_last = 0.0;  // the first and last left words
   long                 n_left = 0;
@@ -85,7 +85,7 @@ uint32_t rate_of(const wav_t &w) {
 
 // SIGPIPE ignored while any player runs (a player gone: write() fails with
 // EPIPE instead), the simulator's own handler put back after the last one
-int  sigpipe_users = 0;
+int sigpipe_users        = 0;
 void (*sigpipe_old)(int) = SIG_DFL;
 
 void live_sigpipe(live_t &v, bool on) {
@@ -94,7 +94,8 @@ void live_sigpipe(live_t &v, bool on) {
       sigpipe_old = signal(SIGPIPE, SIG_IGN);
     }
     v.ignores = true;
-  } else if (!on && v.ignores) {
+  }
+  else if (!on && v.ignores) {
     if (--sigpipe_users == 0) {
       signal(SIGPIPE, sigpipe_old);
     }
@@ -135,7 +136,8 @@ std::string player_cmd(uint32_t rate, int ch) {
     if (p[i] == '%' && i + 1 < p.size() && (p[i + 1] == 'r' || p[i + 1] == 'c')) {
       s += p[i + 1] == 'r' ? r : c;
       i++;
-    } else {
+    }
+    else {
       s += p[i];
     }
   }
@@ -174,7 +176,7 @@ void live_start(wav_t &w, uint32_t rate, int ch) {
     return;
   }
   live_sigpipe(w.live, true);
-  pid_t pid      = fork();
+  pid_t pid = fork();
   if (pid < 0) {
     close(p[0]);
     close(p[1]);
@@ -186,7 +188,8 @@ void live_start(wav_t &w, uint32_t rate, int ch) {
     signal(SIGPIPE, SIG_DFL);
     if (p[0] == 0) {
       fcntl(0, F_SETFD, 0);  // already stdin: keep it open across exec
-    } else {
+    }
+    else {
       dup2(p[0], 0);  // the copy is not close-on-exec; p[0] and p[1] are
     }
     execl("/bin/sh", "sh", "-c", run.c_str(), (char *)nullptr);
@@ -209,9 +212,11 @@ void live_drain(wav_t &w) {
     ssize_t n = write(v.fd, v.queue.data() + v.qpos, v.queue.size() - v.qpos);
     if (n > 0) {
       v.qpos += (size_t)n;
-    } else if (n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK)) {
+    }
+    else if (n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK)) {
       break;
-    } else if (!(n < 0 && errno == EINTR)) {
+    }
+    else if (!(n < 0 && errno == EINTR)) {
       live_dead(w, "the player is gone");
     }
   }
@@ -267,8 +272,8 @@ void live_end(wav_t &w) {
   live_feed(w, true);
   uint32_t rate = rate_of(w);
   double   wait = 2.0 + (rate > 0 ? (double)w.l.size() / rate : 0.0);
-  auto     end  = clk_t::now() + std::chrono::duration_cast<clk_t::duration>(
-                                std::chrono::duration<double>(wait));
+  auto     end  = clk_t::now() +
+             std::chrono::duration_cast<clk_t::duration>(std::chrono::duration<double>(wait));
   while (v.fd >= 0 && v.qpos < v.queue.size() && clk_t::now() < end) {
     pollfd pf = {v.fd, POLLOUT, 0};
     poll(&pf, 1, 50);
@@ -280,7 +285,7 @@ void live_end(wav_t &w) {
   }
   if (v.pid > 0) {
     int  st;
-    bool termed = false;
+    bool termed  = false;
     auto kill_at = end;
     while (waitpid(v.pid, &st, WNOHANG) == 0) {
       if (clk_t::now() > kill_at) {
@@ -328,7 +333,8 @@ extern "C" int i2s_wav_word(void *h, int right, int word, int bits, int en, doub
     w.n_left++;
     w.left      = s;
     w.have_left = true;
-  } else if (w.have_left) {
+  }
+  else if (w.have_left) {
     if (en) {
       w.l.push_back(w.left);
       w.r.push_back(s);
@@ -365,13 +371,13 @@ extern "C" void i2s_wav_close(void *h) {
   fwrite("RIFF", 1, 4, f);
   put(f, 36 + bytes, 4);
   fwrite("WAVEfmt ", 1, 8, f);
-  put(f, 16, 4);              // the fmt chunk's size
-  put(f, 1, 2);               // PCM
+  put(f, 16, 4);  // the fmt chunk's size
+  put(f, 1, 2);   // PCM
   put(f, ch, 2);
   put(f, rate, 4);
-  put(f, rate * ch * 2, 4);   // bytes a second
-  put(f, ch * 2, 2);          // bytes a frame
-  put(f, 16, 2);              // bits a sample
+  put(f, rate * ch * 2, 4);  // bytes a second
+  put(f, ch * 2, 2);         // bytes a frame
+  put(f, 16, 2);             // bits a sample
   fwrite("data", 1, 4, f);
   put(f, bytes, 4);
   for (size_t i = 0; i < w.l.size(); i++) {
@@ -385,7 +391,7 @@ extern "C" void i2s_wav_close(void *h) {
          mono ? "mono" : "stereo", (double)w.l.size() / rate);
   fflush(stdout);
   if (w.play && !w.played && w.live.sent == 0) {
-    w.played = true;
+    w.played        = true;
     std::string cmd = "command -v aplay > /dev/null && aplay -q '" + w.file + "'";
     if (system(cmd.c_str()) != 0) {
       printf("i2s_wav: not played (no aplay, or no sound device)\n");

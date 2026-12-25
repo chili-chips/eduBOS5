@@ -58,8 +58,7 @@ static int check(int k, const score_t *s) {
   for (uint32_t i = 0; i < s->n; i++) {
     const note_t *t = &s->notes[i];
     if ((t->note > 127 && t->note != TIE) || t->len == 0 || (i == 0 && t->note == TIE)) {
-      fprintf(stderr, "song_wav: song %d, note %u: number %u, length %u\n", k, i, t->note,
-              t->len);
+      fprintf(stderr, "song_wav: song %d, note %u: number %u, length %u\n", k, i, t->note, t->len);
       bad = 1;
     }
     units += t->len;
@@ -68,8 +67,8 @@ static int check(int k, const score_t *s) {
     fprintf(stderr, "song_wav: song %d: a unit of 0 us\n", k);
     bad = 1;
   }
-  printf("song %d, %s: %u notes, %u units of %u us, %.1f s\n", k, s->name, s->n, units,
-         s->unit_us, units * (s->unit_us / 1e6));
+  printf("song %d, %s: %u notes, %u units of %u us, %.1f s\n", k, s->name, s->n, units, s->unit_us,
+         units * (s->unit_us / 1e6));
   return bad;
 }
 

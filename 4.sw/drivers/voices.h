@@ -28,7 +28,15 @@
 #define HW_VOICES 4
 
 // the waveforms (csr.synth.shape.wave)
-enum { HW_SQUARE = 0, HW_SAW = 1, HW_TRI = 2, HW_PULSE = 3, HW_SINE = 4, HW_CORDIC = 5, HW_NOISE = 6 };
+enum {
+  HW_SQUARE = 0,
+  HW_SAW    = 1,
+  HW_TRI    = 2,
+  HW_PULSE  = 3,
+  HW_SINE   = 4,
+  HW_CORDIC = 5,
+  HW_NOISE  = 6
+};
 
 // lab 16: or'ed into hw_sound's wave. The voice before: voice 0 follows
 // voice 3, voice v voice v - 1
@@ -123,14 +131,14 @@ static inline void hw_partial(uint32_t p, uint32_t voice, uint32_t ratio, int32_
   CSR(csr.synth.ratio) = (ratio << CSR__SYNTH__RATIO__RATIO_bp) |
                          (((uint32_t)detune & 0xFFFFu) << CSR__SYNTH__RATIO__DETUNE_bp);
   CSR(csr.synth.tone) = (gain << CSR__SYNTH__TONE__GAIN_bp) |
-                        (voice << CSR__SYNTH__TONE__VOICE_bp) |
-                        (wave << CSR__SYNTH__TONE__WAVE_bp);
+                        (voice << CSR__SYNTH__TONE__VOICE_bp) | (wave << CSR__SYNTH__TONE__WAVE_bp);
   CSR(csr.synth.partial) = p;
 }
 
 // a bit an additive voice: 1 while its key is down
 static inline uint32_t hw_add_busy(void) {
-  return (CSR(csr.synth.status) & CSR__SYNTH__STATUS__ADD_BUSY_bm) >> CSR__SYNTH__STATUS__ADD_BUSY_bp;
+  return (CSR(csr.synth.status) & CSR__SYNTH__STATUS__ADD_BUSY_bm) >>
+         CSR__SYNTH__STATUS__ADD_BUSY_bp;
 }
 
 //--------------------------------------------------------
@@ -146,8 +154,8 @@ static uint32_t hw_top_steps[12];
 
 static inline void hw_steps_init(uint32_t rate) {
   // A9: 14080 x 2^32 / rate, in two halves of 16 bits (no 64-bit division)
-  uint32_t q = (14080u << 16) / rate;
-  uint32_t r = (14080u << 16) % rate;
+  uint32_t q      = (14080u << 16) / rate;
+  uint32_t r      = (14080u << 16) % rate;
   hw_top_steps[9] = (q << 16) + (r << 16) / rate;
   for (int i = 10; i < 12; i++) {
     hw_top_steps[i] = (uint32_t)(((uint64_t)hw_top_steps[i - 1] * HW_SEMI_UP) >> 30);

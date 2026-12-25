@@ -46,18 +46,10 @@ class rv32_timing_config {
   int update_timing(rv32 *iss, risc_v_core_e core = risc_v_core_e::DEFAULT) {
     rv32_iss_timing_t m;
     switch (core) {
-      case risc_v_core_e::PICORV32:
-        m = picorv32;
-        break;
-      case risc_v_core_e::EDUBOS5STG2:
-        m = edubos5_2stg;
-        break;
-      case risc_v_core_e::EDUBOS5STG3:
-        m = edubos5_3stg;
-        break;
-      default:
-        m = riscV;
-        break;
+      case risc_v_core_e::PICORV32:    m = picorv32; break;
+      case risc_v_core_e::EDUBOS5STG2: m = edubos5_2stg; break;
+      case risc_v_core_e::EDUBOS5STG3: m = edubos5_3stg; break;
+      default:                         m = riscV; break;
     }
     int error = 0;
     error += iss->update_timing(rv32::timing_index_e::TIMING_LINEAR, m.linear_cycles);

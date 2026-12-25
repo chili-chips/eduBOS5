@@ -238,6 +238,7 @@ eduBOS5 is proven, not only simulated: riscv-formal checks every instruction aga
 ```sh
 S=6.build/hw_build.lint
 bash $S/run-format.sh --check        # Verible format; without --check it formats
+bash 6.build/sw_build/run-clang-format.sh --check   # clang-format for the C; without --check it formats
 bash $S/run-lint.sh                  # tags, verilator, yosys, reset, init, ram, iob, checkrtl, slang, verible
 VIEW=sim bash $S/run-lint.sh         # the simulation view: RVFI and SVA compiled in
 bash $S/run-lintcrux.sh --fail-on-new-violations   # LintCrux
@@ -309,6 +310,7 @@ eduBOS5 is made with, and checked by, free and open-source tools. Thanks to thei
 <tr><td><sub><a href="https://github.com/chipsalliance/uhdm2rtlil/tree/main/src/plugins/checkrtl">checkrtl</a> (Yosys plugin)</sub></td><td><sub><code>80c03eb8</code>, built for the Yosys in use</sub></td><td><sub>lint: clock and reset domain crossings, X-prone registers, timing constraints</sub></td></tr>
 <tr><td><sub><a href="https://github.com/YosysHQ/sby">SymbiYosys</a>, ABC, Z3, <a href="https://github.com/YosysHQ/riscv-formal">riscv-formal</a></sub></td><td><sub>OSS CAD Suite 2026-12-17, riscv-formal <code>c992aa6</code></sub></td><td><sub>formal</sub></td></tr>
 <tr><td><sub><a href="https://github.com/chipsalliance/verible">Verible</a></sub></td><td><sub>v0.0-4302-gc6b29d62</sub></td><td><sub>style lint, format</sub></td></tr>
+<tr><td><sub><a href="https://clang.llvm.org/docs/ClangFormat.html">clang-format</a></sub></td><td><sub>21.1.8</sub></td><td><sub>C and C++ format</sub></td></tr>
 <tr><td><sub><a href="https://lintcrux.app">LintCrux</a> (Ferrite Engineering) + svlint</sub></td><td><sub>1.2.0, v0.9.5</sub></td><td><sub>four linters, one baseline; its Verilator: the OSS CAD Suite's, in CI too</sub></td></tr>
 <tr><td><sub><a href="https://wavecrux.app">WaveCrux</a> (Ferrite Engineering)</sub></td><td><sub>Pro 1.2.0</sub></td><td><sub>the primary waveform viewer: RISC-V decoder, RVFI inspector</sub></td></tr>
 <tr><td><sub><a href="https://peakrdl.readthedocs.io">PeakRDL</a></sub></td><td><sub>1.5.0</sub></td><td><sub>eduSOC's CSR from SystemRDL</sub></td></tr>

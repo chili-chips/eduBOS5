@@ -13,7 +13,7 @@
 #include "verilated.h"
 #include "Vtb.h"
 
-int main(int argc, char** argv, char**) {
+int main(int argc, char **argv, char **) {
   const std::unique_ptr<VerilatedContext> contextp{new VerilatedContext};
   contextp->threads(1);
   contextp->commandArgs(argc, argv);
