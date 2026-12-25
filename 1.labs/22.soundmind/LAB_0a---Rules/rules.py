@@ -22,7 +22,7 @@ from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.dont_write_bytecode = True
-sys.path.insert(0, os.path.join(HERE, "..", "LAB_0---MarkovChain"))
+sys.path.insert(0, os.path.join(HERE, "..", "LAB_0b---MarkovChain"))
 import markov  # noqa: E402  songs(), Chip, write_mid(), the Markov chain itself
 
 BASE = markov.BASE  # G4, the final

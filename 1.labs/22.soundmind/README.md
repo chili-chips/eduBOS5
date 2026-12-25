@@ -78,13 +78,13 @@ python3 LAB_0a---Rules/rules.py check            # the same six checks on every 
 bash LAB_0a---Rules/2.sim/run-sim.sh             # firmware on eduSOC (Verilator) = rules.py, note for note
 ```
 
-**One yardstick for every composer.** Rules give no odds for a real song's next note, so bits a note (step 0b) cannot score them. So `check` looks at the tunes instead: 100 from each composer, against the 72 songs themselves (medians).
+**One yardstick for every composer.** Rules give no odds for a real song's next note, so bits a note (step 0b) cannot score them. So `check` looks at the tunes instead: 100 from each composer, against the 74 songs themselves (medians).
 
 | | falls by step | rises by step | top note at | ends on the final | range, semitones | longest run copied from a song |
 |---|---|---|---|---|---|---|
-| the songs | 81 % | 67 % | 16 % | 100 % | 8 | — |
+| the songs | 81 % | 67 % | 16 % | 100 % | 9 | — |
 | rules | 80 % | 65 % | 10 % | 100 % | 10 | 6 notes |
-| Markov chain | 82 % | 66 % | 33 % | 92 % | 10 | 7 notes |
+| Markov chain | 81 % | 64 % | 33 % | 94 % | 10 | 7 notes |
 
 The rules keep the form: every tune ends home, and the top comes early. The Markov chain has the notes' taste, but not the form: its top comes late, and some tunes stop away from home. Both copy runs of 6 or 7 notes from a song, the rules without ever seeing one: short runs of steps are in every song, so a short copy proves little.
 
@@ -94,16 +94,16 @@ The rules keep the form: every tune ends home, and the top comes early. The Mark
 
 ### 0b. Markov chain
 
-[`markov.py`](LAB_0---MarkovChain/markov.py) (Python, stdlib only) reads the melodies ([`0.data/sevdah-melodies`](0.data/sevdah-melodies)) with our MIDI reader, [`mid2c.py`](../../4.sw/music/mid2c.py), and counts how often each pitch and length follows the last two. The table goes into C ([`markov_table.h`](../../4.sw/examples/markov_table.h)); the composer, [`markov.c`](../../4.sw/examples/markov.c), draws from it. Every network below must sound better than this, or it is not worth its clocks.
+[`markov.py`](LAB_0b---MarkovChain/markov.py) (Python, stdlib only) reads the melodies ([`0.data/sevdah-melodies`](0.data/sevdah-melodies)) with our MIDI reader, [`mid2c.py`](../../4.sw/music/mid2c.py), and counts how often each pitch and length follows the last two. The table goes into C ([`markov_table.h`](../../4.sw/examples/markov_table.h)); the composer, [`markov.c`](../../4.sw/examples/markov.c), draws from it. Every network below must sound better than this, or it is not worth its clocks.
 
 ```sh
-python3 LAB_0---MarkovChain/markov.py table      # the C table from the melodies
-python3 LAB_0---MarkovChain/markov.py tune 3     # what the chip composes from seed 3
-python3 LAB_0---MarkovChain/markov.py eval       # bits a note, on songs it has not seen
-bash LAB_0---MarkovChain/2.sim/run-sim.sh        # firmware on eduSOC (Verilator) = markov.py, note for note
+python3 LAB_0b---MarkovChain/markov.py table      # the C table from the melodies
+python3 LAB_0b---MarkovChain/markov.py tune 3     # what the chip composes from seed 3
+python3 LAB_0b---MarkovChain/markov.py eval       # bits a note, on songs it has not seen
+bash LAB_0b---MarkovChain/2.sim/run-sim.sh        # firmware on eduSOC (Verilator) = markov.py, note for note
 ```
 
-**Result:** 72 melodies, 3177 notes; the table is 3756 bytes. About 600 clocks a note on eduBOS5. On a song it has not seen, it needs 2.90 bits a pitch and 1.67 a length (a blind guess: 4.39 and 2.81). With one note of memory instead of two, the pitch is 2.83 bits: 72 songs are too few for two notes of memory, the networks' first target.
+**Result:** 74 melodies, 3244 notes; the table is 3772 bytes. About 600 clocks a note on eduBOS5. On a song it has not seen, it needs 2.89 bits a pitch and 1.66 a length (a blind guess: 4.39 and 2.81). With one note of memory instead of two, the pitch is 2.82 bits: 74 songs are too few for two notes of memory, the networks' first target.
 
 ### 1. Our int8 C
 
@@ -121,7 +121,7 @@ Two small networks, trained on the PC and run as plain C on eduBOS5. Four ideas 
   <img alt="The composer: the last 4 notes, E4 quarter, F4 eighth, G4 eighth, A4 half, each pitch and length become 8 numbers, 64 in all; 32 neurons; 30 scores, 22 pitches and 8 lengths; the odds of the next pitch, for example D4 40 percent; drawn by chance, this time D4, appended, and the composer runs again. 3310 weights to learn, 4800 int8 weights on the chip, about 46,500 clocks a note, where a note lasts 8 million" width="100%" src="0.doc/lab22-composer.png">
 </div>
 
-**Bits a note** score a composer: its surprise at the note that really came, counted in yes/no questions. Odds of 1/2 cost 1 bit, 1/8 cost 3. Fewer bits, better guesses. On the pitch, a blind guess needs 4.39 bits, the Markov chain of step 0b 2.90.
+**Bits a note** score a composer: its surprise at the note that really came, counted in yes/no questions. Odds of 1/2 cost 1 bit, 1/8 cost 3. Fewer bits, better guesses. On the pitch, a blind guess needs 4.39 bits, the Markov chain of step 0b 2.89.
 
 **It learns by guess, check, nudge.** PyTorch shows it a note of a real song, scores its guess in bits, and moves every weight a little, the way that makes the true note likelier; then the next note, and a few hundred passes over all songs. Songs it never saw keep it honest: the songs are split in 5, it learns from 4 and is scored on the 5th, and training stops when that score stops getting better (*early stopping*).
 
@@ -184,7 +184,7 @@ The network is the clarinet's: 1664 int8 weights on the chip (the note's sines a
 Three ways to know a style: a musician writes rules (step 0a), a counter counts (0b), a learner trains (1). Steps 0b and 1 also solve the same two jobs both ways, so that choice can be measured, not guessed.
 
 <p align="center">
-  <img alt="Three ways to know a style. A musician writes rules (step 0a): knows that a phrase is an arch, the endings, the mode; on the chip 1814 bytes, 900 clocks a note; good at form and endings; fails at surprise, and each new style needs an expert; judged by its tunes and the ear. A counter counts (step 0b, the Markov chain): knows which note follows which two; 3756 bytes of counts, about 600 clocks a note; good at the songs' local taste; fails at the long form. A learner trains (step 1, the network): knows patterns over the last 4 notes; 4800 int8 weights, about 46,500 clocks a note; good at the smoothest guess; needs data, training and many clocks. Mix them: rules for the form, a table or a network for the notes in between" width="100%" src="0.doc/lab22-three-ways.png">
+  <img alt="Three ways to know a style. A musician writes rules (step 0a): knows that a phrase is an arch, the endings, the mode; on the chip 1814 bytes, 900 clocks a note; good at form and endings; fails at surprise, and each new style needs an expert; judged by its tunes and the ear. A counter counts (step 0b, the Markov chain): knows which note follows which two; 3772 bytes of counts, about 600 clocks a note; good at the songs' local taste; fails at the long form. A learner trains (step 1, the network): knows patterns over the last 4 notes; 4800 int8 weights, about 46,500 clocks a note; good at the smoothest guess; needs data, training and many clocks. Mix them: rules for the form, a table or a network for the notes in between" width="100%" src="0.doc/lab22-three-ways.png">
 </p>
 
 <table>
@@ -198,7 +198,7 @@ Three ways to know a style: a musician writes rules (step 0a), a counter counts 
   <tr><td>💾 <b>Size</b></td><td>a few rules: 1814 bytes</td><td>grows with every input: 4 notes back would be (22 × 8)<sup>4</sup>, 960 million cases</td><td>grows with its layers: 4 notes back in 4800 weights</td></tr>
   <tr><td>⏱️ <b>Clocks</b></td><td>a few decisions: 900 a note</td><td>a lookup: 600 a note</td><td>multiply-adds: 46,500 a note, until hardware helps (steps 3 to 5)</td></tr>
   <tr><td>💪 <b>Strong at</b></td><td>form: two lines, an arch, the final</td><td>the songs' local taste</td><td>the smoothest guess</td></tr>
-  <tr><td>🕳️ <b>Weak at</b></td><td>surprise; each new style needs a new expert</td><td>the long form: 8 tunes in 100 end away from home</td><td>needs data, training and clocks</td></tr>
+  <tr><td>🕳️ <b>Weak at</b></td><td>surprise; each new style needs a new expert</td><td>the long form: 6 tunes in 100 end away from home</td><td>needs data, training and clocks</td></tr>
   <tr><td>⚖️ <b>Judged by</b></td><td>its tunes, and the ear: it gives no odds</td><td>bits a note, its tunes, the ear</td><td>bits a note, its tunes, the ear</td></tr>
 </table>
 

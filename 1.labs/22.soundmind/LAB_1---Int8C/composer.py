@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 #
 # Lab 22, part 1: the composer as a small neural network, in float (PyTorch).
-# The same notes as the Markov chain (LAB_0---MarkovChain/markov.py): pitches
+# The same notes as the Markov chain (LAB_0b---MarkovChain/markov.py): pitches
 # counted from a song's last note, lengths in sixteenths. In: the last WINDOW
 # notes, out: the odds of the next pitch and the next length.
 #
@@ -24,7 +24,7 @@ from torch import nn
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.dont_write_bytecode = True
-sys.path.insert(0, os.path.join(HERE, "..", "LAB_0---MarkovChain"))
+sys.path.insert(0, os.path.join(HERE, "..", "LAB_0b---MarkovChain"))
 import markov  # noqa: E402
 
 P, L = markov.PITCHES, markov.LENGTHS  # codes of a pitch and a length

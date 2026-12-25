@@ -1,0 +1,21 @@
+title: Djevojka je ružu brala
+first_line: Djevojka je ružu brala, pa je zaspala, budilo ju mlado momče
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1906
+volume: Glasnik XVIII (1906), part 4
+number: 103
+page: 28 (music plates; PDF page 169)
+place: Mostar
+final: E
+source: https://archive.org/download/gzm-1889-1918/GZM-1906-4.pdf
+tempo_text: Allegretto; no metronome mark (not printed: quarter = 96, typical for Allegretto)
+bpm: 96
+beat: 4
+key: 0 minor
+time: 2/4
+pickup: no
+notes_text: tune only; no sharps or flats, the final E; each head checked at 2.5x zoom against its own staff lines
+notes:
+g4:8 g4:8 e4:8 e4:16 f4:16 | g4:8 g4:8 e4:8 e4:8 | e4:8 a4:8 a4:8 a4:8 | g4:2 |
+g4:8 c5:8 b4:8 a4:8 | g4:4 e4:4 | d4:8 e4:8 f4:8 g4:8 | g4:4 g4:4 |
+g4:8 c5:8 b4:8 a4:8 | g4:8 e4:8 f4:8 g4:8 | e4:4 r:4 |
