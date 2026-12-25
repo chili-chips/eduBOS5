@@ -61,7 +61,7 @@ python3 LAB_0---MarkovChain/markov.py eval       # bits a note, on songs it has 
 bash LAB_0---MarkovChain/2.sim/run-sim.sh        # firmware on eduSOC (Verilator) = markov.py, note for note
 ```
 
-**Result:** 62 melodies, 2756 notes; the table is 3556 bytes. About 600 clocks a note on eduBOS5. On a song it has not seen, it needs 2.97 bits a pitch and 1.69 a length (a blind guess: 4.39 and 2.81). With one note of memory instead of two, the pitch is 2.88 bits: 62 songs are too few for two notes of memory, the networks' first target.
+**Result:** 68 melodies, 3049 notes; the table is 3704 bytes. About 600 clocks a note on eduBOS5. On a song it has not seen, it needs 2.93 bits a pitch and 1.66 a length (a blind guess: 4.39 and 2.81). With one note of memory instead of two, the pitch is 2.85 bits: 68 songs are too few for two notes of memory, the networks' first target.
 
 ### 1. Our int8 C
 
@@ -79,7 +79,7 @@ Two small networks, trained on the PC and run as plain C on eduBOS5. Four ideas 
   <img alt="The composer: the last 4 notes, E4 quarter, F4 eighth, G4 eighth, A4 half, each pitch and length become 8 numbers, 64 in all; 32 neurons; 30 scores, 22 pitches and 8 lengths; the odds of the next pitch, for example D4 40 percent; drawn by chance, this time D4, appended, and the composer runs again. 3310 weights to learn, 4800 int8 weights on the chip, about 46,500 clocks a note, where a note lasts 8 million" width="100%" src="0.doc/lab22-composer.png">
 </div>
 
-**Bits a note** score a composer: its surprise at the note that really came, counted in yes/no questions. Odds of 1/2 cost 1 bit, 1/8 cost 3. Fewer bits, better guesses. On the pitch, a blind guess needs 4.39 bits, the Markov chain of step 0 2.97.
+**Bits a note** score a composer: its surprise at the note that really came, counted in yes/no questions. Odds of 1/2 cost 1 bit, 1/8 cost 3. Fewer bits, better guesses. On the pitch, a blind guess needs 4.39 bits, the Markov chain of step 0 2.93.
 
 **It learns by guess, check, nudge.** PyTorch shows it a note of a real song, scores its guess in bits, and moves every weight a little, the way that makes the true note likelier; then the next note, and a few hundred passes over all songs. Songs it never saw keep it honest: the songs are split in 5, it learns from 4 and is scored on the 5th, and training stops when that score stops getting better (*early stopping*).
 

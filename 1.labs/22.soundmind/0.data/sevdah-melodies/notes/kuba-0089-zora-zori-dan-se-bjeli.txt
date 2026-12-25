@@ -1,0 +1,20 @@
+title: Zora zori, dan se b'jeli
+first_line: Zora zori, dan se b'jeli, pusti me, draga, da idem
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1906
+volume: Glasnik XVIII (1906), part 4
+number: 89
+page: 25 (music plates; PDF page 166)
+place: Tešanj
+final: G
+source: https://archive.org/download/gzm-1889-1918/GZM-1906-4.pdf
+tempo_text: Moderato; no metronome mark (not printed: quarter = 80, typical for Moderato)
+bpm: 80
+beat: 4
+key: 3b minor
+time: 4/4
+pickup: no
+notes_text: tune only; three flats, the final G; three fermatas not kept; each head checked at 2.5x zoom against its own staff lines
+notes:
+g4:8 g4:8 c5:4 bb4:2 | ab4:4. g4:8 c5:4 bb4:4 | d5:4 c5:4 bb4:2 |
+c5:4 bb4:4 ab4:8 ab4:8 g4:4 | c5:4 bb4:8 bb4:8 ab4:2 | c5:4 c5:4 bb4:8 ab4:8 g4:4 |
