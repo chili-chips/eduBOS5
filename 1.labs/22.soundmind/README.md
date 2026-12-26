@@ -1,6 +1,6 @@
 [< Prev: 21. TetriSaraj, the full game](../21.TetriSaraj-Full/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
 
-# Soundmind: music by machine learning (planned)
+# Soundmind: music by machine learning
 
 The sound labs so far made the sound; the notes came from MIDI files people wrote. Here small neural networks do two jobs on eduSOC: one **composes**, the other **voices**. Each runs first as C on eduBOS5, measured in CPU clocks, then on a multiply-accumulate (MAC) array in RTL, measured again: the same before and after as in the other sound labs ([lab 08](../08.TetriSaraj-Bare/README.md#the-sound-in-clocks)).
 
@@ -62,15 +62,15 @@ Each song's mode comes from its notes above the final. These are makam families 
 
 Our own C first, then hardware, with libraries only to compare against. The models are small enough that the code stays readable: a dense layer is about 30 lines of C, and that inner loop is what the hardware replaces.
 
-| Step | What | Answers |
-|---|---|---|
-| 0a | a composer that follows rules, written by hand | what a musician's knowledge already does, with no data |
-| 0b | a Markov chain composer | what plain note statistics already do |
-| 1 | the two networks in our own int8 C | clocks a note and a frame on eduBOS5, in software |
-| 2 | the same models in [emlearn](https://github.com/emlearn/emlearn) and [TFLite Micro](https://github.com/tensorflow/tflite-micro) | how our C compares with a small library and with the industry's runtime |
-| 3 | a MAC array, through the CSR | the speed-up of a coprocessor |
-| 4 | the same MAC as a RISC-V `custom-0` instruction | coprocessor or instruction: which wins, and why |
-| 5 | TFLite Micro on our MAC: its dense-layer kernel swapped for ours | how a chip vendor accelerates the industry's runtime |
+| Step | What | Answers | State |
+|---|---|---|---|
+| 0a | a composer that follows rules, written by hand | what a musician's knowledge already does, with no data | ✅ |
+| 0b | a Markov chain composer | what plain note statistics already do | ✅ |
+| 1 | the two networks in our own int8 C | clocks a note and a frame on eduBOS5, in software | ✅ composer; voice for clarinet and accordion |
+| 2 | the same models in [emlearn](https://github.com/emlearn/emlearn) and [TFLite Micro](https://github.com/tensorflow/tflite-micro) | how our C compares with a small library and with the industry's runtime | 🟡 next |
+| 3 | a MAC array, through the CSR | the speed-up of a coprocessor | ⚪ |
+| 4 | the same MAC as a RISC-V `custom-0` instruction | coprocessor or instruction: which wins, and why | ⚪ |
+| 5 | TFLite Micro on our MAC: its dense-layer kernel swapped for ours | how a chip vendor accelerates the industry's runtime | ⚪ |
 
 **Tools** (December 2026): Python 3.14, PyTorch 2.16 (CPU), NumPy, mido 1.3.3 (MIDI), soundfile 0.14 (FLAC), ffmpeg (for [`prep.sh`](0.data/prep.sh)), emlearn 0.23.2, TFLite Micro `main` at `0afb6241`. [suni](https://senolgulgonul.github.io/suni) (Şenol Gülgönül) is the model for step 0a: rules and dice, not ML; a Turkish makam taksim on a guitar. [CFU Playground](https://github.com/google/CFU-Playground) (Google) is the reference for steps 4 and 5.
 
