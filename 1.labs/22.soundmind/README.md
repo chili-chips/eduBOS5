@@ -10,7 +10,7 @@ The sound labs so far made the sound; the notes came from MIDI files people wrot
 
 **ML composes.** A small sequence model learns the style of the sevdalinka MIDI library ([`0.data/sevdah-melodies`](0.data/sevdah-melodies)) and writes new tunes in it, note by note: from the notes so far, the odds of each next pitch and length, then one drawn by chance. Trained on the PC (Python); its weights, as 8-bit integers, go into eduSOC. Each tune it writes plays on the earlier synths: the square wave (8), oscillators and envelopes (15), filters (16), sines (17), FM (19).
 
-**ML voices.** A small network in the style of DDSP (differentiable digital signal processing, Google Magenta, 2020) maps a note's pitch and loudness to the levels of the harmonics of [lab 17](../17.soundmath-plus)'s additive synth. Trained on a recording of a real instrument (a saz, an accordion, a violin, a clarinet, a singer; under free licences), it gives the synth that instrument's timbre. The network computes only a few dozen numbers every few milliseconds; the synth makes the samples.
+**ML voices.** A small network in the style of DDSP (differentiable digital signal processing, Google Magenta, 2020) maps a note's pitch and loudness to the levels of the harmonics of [lab 17](../17.soundmath-plus)'s additive synth. Trained on a recording of a real instrument (a saz, an ud, an accordion, a violin, a clarinet, a singer; under free licences), it gives the synth that instrument's timbre. The network computes only a few dozen numbers every few milliseconds; the synth makes the samples.
 
 **Training data** ([`0.data`](0.data)), all under free licences, as 24 kHz FLAC ([`prep.sh`](0.data/prep.sh)):
 
@@ -19,10 +19,33 @@ The sound labs so far made the sound; the notes came from MIDI files people wrot
 | [`sevdah-melodies`](0.data/sevdah-melodies) | Bosnian sevdalinkas as MIDI, from the Kuhač and Kuba prints | the composer |
 | [`accordion`](0.data/accordion) | single notes, held, soft to loud | the voice |
 | [`saz`](0.data/saz) | saz, bağlama, šargija: single notes and playing | the voice |
+| [`ud`](0.data/ud) | ud (short-neck lute): single notes | the voice |
 | [`violin`](0.data/violin) | held notes F#3 to C7, soft to forte, and two solos | the voice |
 | [`clarinet`](0.data/clarinet) | held notes D3 to F#6, and two solos | the voice |
 | [`voice`](0.data/voice) | a mezzo-soprano and a baritone: long vowels, slow scales | the voice |
 | [`def`](0.data/def) | frame drum hits and rhythms | later: noise, not harmonics |
+
+**Hear them first.** Before a model learns the songs, listen to them. The [sevdah player](player/index.html) plays all 77 in the browser, bar by bar, on an ud (a plucked lute) or an accordion: pick by place or title, shuffle, or "Same mode" for another song of the same colour. Click a bar to play from there.
+
+- **Online:** https://chili-chips.github.io/eduBOS5/1.labs/22.soundmind/player/
+- **Locally:** `python3 -m http.server` in the repo root, then open http://localhost:8000/1.labs/22.soundmind/player/ (opened as a file, the page can't load its song list).
+- **The song list:** `python3 player/make_list.py` rebuilds `melodies.json` from the note files, with the library's own parser.
+
+Each song's mode comes from its notes above the final. These are makam families squeezed onto 12 steps, so each is only "-like"; step 0a's rules count Kürdi as minor.
+
+| Mode | Above the final | Songs |
+|---|---|---|
+| Hijaz-like | ♭2, then 3: the wide step (augmented 2nd) | 10 |
+| Phrygian-like (Kürdi) | ♭2, ♭3 | 15 |
+| minor-like (Bayati, Nihavend) | 2, ♭3 | 42 |
+| major-like (Rast, Çargah) | 2, 3 | 9 |
+| few tones | no 3rd | 1 |
+
+**Between the 12 steps.** Sevdah grew from Ottoman makam music, whose pitches can fall between our 12 semitones. Makam theory splits a whole tone into 9 komas, about 23 cents each (a semitone is 100), so some notes sit about a quarter tone from any piano key. Kuhač and Kuba printed on 12 steps. So our note files, the MIDI and every model in this lab round those pitches off. A model can't learn what its data can't hold: a data-format tradeoff. 12 steps fit MIDI, small tables and the chip; finer steps would keep the sound, but need more data. The player's demo lets you hear it: a third of 300, 350 and 400 cents.
+
+<div align="center">
+  <img alt="Between the 12 steps. Two rulers for the same notes, D up to F sharp. On 12 steps, the piano, the prints and our note files: D, E flat, E, F, F sharp at 0, 100, 200, 300 and 400 cents. In makam theory, 9 komas a whole tone, about 22.6 cents each. A third between minor and major, about 350 cents, a quarter tone off, is rounded by the print to F or F sharp. A model learns only what its data holds: the singer sings a third at about 350 cents; the print and our files write F or F sharp, 300 or 400; the model knows 12 pitches an octave, and 350 is not one of them. A data-format tradeoff: 12 steps fit MIDI, the tables and the chip; finer steps would keep the sound, but need more data to learn" width="100%" src="0.doc/lab22-quarter-tones.png">
+</div>
 
 **Hardware:**
 - **a MAC array:** multipliers and adders that run the networks' layers, many products a clock; weights in block RAM, the activations in registers;
@@ -65,7 +88,7 @@ The idea comes from [suni](https://senolgulgonul.github.io/suni) (Şenol Gülgö
 | **steps** | down mostly by step; up more often by a leap | 81 % and 67 % of moves are steps |
 | **ending** | the final repeated, or reached from above or below | 25, 23 and 16 songs |
 | **rhythm** | 2/4 bars from the songs' rhythm cells; a line ends on a long note | eighths most, then sixteenths and quarters |
-| **instrument** | voice, accordion, saz, violin, clarinet: a range each; the voice turns around the long note (melisma) | |
+| **instrument** | voice, accordion, saz, ud, violin, clarinet: a range each; the voice turns around the long note (melisma) | |
 
 <p align="center">
   <img alt="A musician's rule: each line is an arch. Seed 16, minor, for the voice: line 1 leaps up to an early top at +8, then sinks to a resting note at +5; line 2 climbs to +7 and sinks by steps to the final. Before each line's long last note, the singer's turn: above, on, below. The rules with the library's numbers: start near the final (-2 in 22 songs, on it in 15); the top early, at 16 % of a song; up, 1 rise in 3 a leap; down, 81 % of falls are steps; line 1 rests on the 5th, 4th or 2nd; the end: the final repeated (25), from above (23), from below (16); modes minor 44, major 13, hijaz 10" width="100%" src="0.doc/lab22-rules.png">

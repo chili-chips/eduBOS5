@@ -1,0 +1,59 @@
+# SPDX-FileCopyrightText: 2026 Chili.CHIPS
+#
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# GitHub Pages: the static pages, at their repo paths. Today the sevdah
+# player of lab 22:
+#   https://chili-chips.github.io/eduBOS5/1.labs/22.soundmind/player/
+# Needs Settings > Pages > Source: GitHub Actions.
+
+name: pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '1.labs/22.soundmind/player/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time; a running deploy is let finish
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}1.labs/22.soundmind/player/
+    steps:
+      - uses: actions/checkout@v7
+
+      # Only the pages, at the same paths as in the repo
+      - name: Collect the site
+        run: |
+          mkdir -p _site/1.labs/22.soundmind
+          cp -r 1.labs/22.soundmind/player _site/1.labs/22.soundmind/
+          rm -f _site/1.labs/22.soundmind/player/make_list.py
+          # The site's root points to the player
+          cat > _site/index.html <<'EOF'
+          <!DOCTYPE html>
+          <meta charset="utf-8">
+          <title>eduBOS5</title>
+          <meta http-equiv="refresh" content="0; url=1.labs/22.soundmind/player/">
+          <a href="1.labs/22.soundmind/player/">The sevdah player of lab 22</a>
+          EOF
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v5

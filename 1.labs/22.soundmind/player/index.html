@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<!--
+SPDX-FileCopyrightText: 2026 Chili.CHIPS
+
+SPDX-License-Identifier: BSD-3-Clause
+
+The sevdah player of eduBOS5 lab 22: hear the training songs before a
+model learns them. One page, plain JS, Web Audio; the songs come from
+melodies.json (make_list.py). Serve it over http: a file:// page can't
+fetch the json.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sevdah player: the songs of lab 22</title>
+<style>
+  :root {
+    --ink: #2b2118; --soft: #6b5d50; --paper: #fbf7f0; --card: #ffffff;
+    --line: #e6dccd; --accent: #9033d6; --warm: #c2571a; --home: #2e7d32;
+    --note: #fff2cc; --note-edge: #d6b656; --play: #9033d6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 17px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  header { background: var(--accent); color: #fff; padding: 18px 22px 14px; }
+  header h1 { margin: 0; font-size: 28px; }
+  header p { margin: 4px 0 0; opacity: .92; }
+  main { max-width: 1180px; margin: 0 auto; padding: 16px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 14px 16px; margin-bottom: 14px;
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  label { color: var(--soft); font-size: 15px; }
+  select, button, input[type=range] { font: inherit; }
+  select { padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); max-width: 100%; }
+  button {
+    padding: 8px 14px; border-radius: 8px; border: 1px solid var(--accent);
+    background: #fff; color: var(--accent); cursor: pointer; font-weight: 600;
+  }
+  button:hover { background: #f4ebfb; }
+  button.main { background: var(--accent); color: #fff; min-width: 96px; }
+  button.main:hover { background: #7a26b8; }
+  h2 { font-size: 23px; margin: 0 0 2px; }
+  .sub { color: var(--soft); margin: 0 0 8px; }
+  .facts { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; font-size: 15px; }
+  .facts b { color: var(--soft); font-weight: 600; }
+  .mode { margin-top: 10px; padding: 10px 12px; background: #f7f1fc; border-radius: 10px; }
+  .mode .name { font-weight: 700; color: var(--accent); }
+  .scale { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 6px; }
+  .chip {
+    padding: 3px 10px; border-radius: 14px; background: var(--note);
+    border: 1px solid var(--note-edge); font-weight: 700;
+  }
+  .chip.home { background: #d5e8d4; border-color: #82b366; }
+  .gap { font-size: 13px; color: var(--soft); }
+  .gap.wide { color: var(--warm); font-weight: 700; }
+  /* The tune: one box a bar, notes placed by pitch (up) and time (across) */
+  #bars { display: flex; flex-wrap: wrap; gap: 8px; }
+  .bar {
+    border: 1px solid var(--line); border-radius: 8px; background: #fffdf8;
+    padding: 2px 6px 4px; cursor: pointer;
+  }
+  .bar:hover { border-color: var(--accent); }
+  .bar.now { border-color: var(--play); box-shadow: 0 0 0 2px var(--play) inset; }
+  .bar .no { font-size: 12px; color: var(--soft); }
+  .roll { position: relative; }
+  .homeline { position: absolute; left: 0; right: 0; border-top: 2px dashed #82b366; }
+  .n {
+    position: absolute; height: 22px; border-radius: 6px; background: var(--note);
+    border: 1px solid var(--note-edge); font: 700 13px/20px system-ui, sans-serif;
+    text-align: center; overflow: hidden; white-space: nowrap;
+  }
+  .n.tie { background: #fff8e1; border-style: dashed; }
+  .n.rest { background: none; border: none; color: #bbb; font-weight: 400; }
+  .n.ferm { border-width: 2px; border-color: var(--warm); }
+  .n.on { background: var(--play); border-color: var(--play); color: #fff; }
+  .legend { font-size: 14px; color: var(--soft); margin: 4px 0 10px; }
+  .legend span { white-space: nowrap; margin-right: 14px; }
+  table { border-collapse: collapse; font-size: 15px; }
+  td, th { border: 1px solid var(--line); padding: 4px 10px; text-align: left; }
+  .demo { border: 2px dashed var(--warm); }
+  .demo h3 { margin: 0 0 4px; color: var(--warm); }
+  .tag { font-size: 13px; font-weight: 700; color: #fff; background: var(--warm);
+         border-radius: 6px; padding: 1px 7px; vertical-align: middle; }
+  footer { font-size: 14px; color: var(--soft); }
+  a { color: var(--accent); }
+  #msg { color: var(--warm); font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Sevdah player</h1>
+  <p>The songs that lab 22's models learn from, as printed over 100 years ago. Pick one, press Play, click a bar to start there.</p>
+</header>
+<main>
+
+<!-- Controls -->
+<div class="card">
+  <div class="row">
+    <label for="place">Place</label>
+    <select id="place"></select>
+    <label for="song">Song</label>
+    <select id="song"></select>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <button id="play" class="main">Play</button>
+    <button id="shuffle" title="Any song">Shuffle</button>
+    <button id="same" title="A song of the same mode">Same mode</button>
+    <label for="voice">Voice</label>
+    <select id="voice">
+      <option value="ud">Ud (plucked lute)</option>
+      <option value="reed">Accordion (soft reed)</option>
+    </select>
+    <label for="tempo">Tempo</label>
+    <input id="tempo" type="range" min="50" max="150" step="5" value="100">
+    <span id="tempoText"></span>
+  </div>
+  <p id="msg"></p>
+</div>
+
+<!-- The song -->
+<div class="card">
+  <h2 id="title"></h2>
+  <p class="sub" id="firstLine"></p>
+  <div class="facts" id="facts"></div>
+  <div class="mode">
+    <div>Mode: <span class="name" id="modeName"></span><span id="modeSays"></span></div>
+    <div class="scale" id="scale"></div>
+    <div class="legend" style="margin:6px 0 0">The notes the song uses, up from its last note (the final, green). The numbers are steps in semitones; an orange 3 is the wide step of Hijaz.</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="legend">
+    <span>Up: higher notes. Across: time.</span>
+    <span>Dashed green: the final, the song's home.</span>
+    <span>Orange edge: a held note (fermata).</span>
+    <span>Dashed note: tied on.</span>
+  </div>
+  <div id="bars"></div>
+</div>
+
+<!-- Quarter tones: a demo, not from the songs -->
+<div class="card demo">
+  <h3>Hear it: a quarter tone <span class="tag">DEMO, not from the songs</span></h3>
+  <p style="margin:4px 0 8px">Sevdah grew from Ottoman makam music. Its pitches can fall between our 12 steps. The prints, and so our data, round them to the nearest step. Hear what gets lost: three thirds above the same note.</p>
+  <div class="row">
+    <button data-cents="300">Minor 3rd: 300 cents (12 steps)</button>
+    <button data-cents="350">A quarter tone wider: 350 cents (between)</button>
+    <button data-cents="400">Major 3rd: 400 cents (12 steps)</button>
+  </div>
+  <p class="legend" style="margin-top:8px">A semitone is 100 cents. Each button plays the low note, the high note, then both. The middle one is on no piano key, yet makam music uses thirds like it.</p>
+</div>
+
+<!-- Songs per mode -->
+<div class="card">
+  <h3 style="margin:0 0 6px">Songs per mode</h3>
+  <p class="legend" style="margin:0 0 8px">Makam families, as close as 12 steps get: so "-like". Worked out from each song's notes against its final.</p>
+  <table id="modeTable"></table>
+</div>
+
+<footer class="card">
+  <p><b>Sources.</b> Ludvík Kuba, <i>Pjesme i napjevi iz Bosne i Hercegovine</i>, Glasnik Zemaljskog muzeja, Sarajevo 1906-1910
+    (<a href="https://archive.org/details/gzm-1889-1918">scans</a>; the songs here:
+    <a href="https://archive.org/download/gzm-1889-1918/GZM-1906-3.pdf">1906, part 3</a>,
+    <a href="https://archive.org/download/gzm-1889-1918/GZM-1906-4.pdf">1906, part 4</a>,
+    <a href="https://archive.org/download/gzm-1889-1918/GZM-1907-4.pdf">1907, part 4</a>,
+    <a href="https://archive.org/download/gzm-1889-1918/GZM-1908-1.pdf">1908, part 1</a>,
+    <a href="https://archive.org/download/gzm-1889-1918/GZM-1908-2.pdf">1908, part 2</a>,
+    <a href="https://archive.org/download/gzm-1889-1918/GZM-1908-3.pdf">1908, part 3</a>).
+    He printed no metronome marks: each tempo is assumed from the marking.
+    Franjo Kuhač, <i>Južno-slovjenske narodne popievke</i>, vols. I-IV, Zagreb 1878-1881
+    (<a href="https://archive.org/details/juzno_slovjenske_narodne_popievke_1_knjiga_1878-fr_s_kuhac">vol. I</a>,
+    <a href="https://archive.org/details/juzno_slovjenske_narodne_popievke_2_knjiga_1879-fr_s_kuhac">vol. II</a>,
+    <a href="https://archive.org/details/junoslovjenskena00kuha">vols. I-III bound</a>).
+    Each song names its own print above.</p>
+  <p><b>Licence.</b> The melodies are public domain. A work is free in Bosnia and Herzegovina and the EU 70 years after its author's death (from 1 January of the next year), in the US when published before 1931. Kuhač died in 1911: free everywhere. Kuba died in 1956: his notations are free in the US now (published 1906-1910) and in Bosnia and Herzegovina and the EU from 1 January 2027; the melodies themselves are traditional. The transcriptions and this player are BSD-3-Clause, 2026 Chili.CHIPS.</p>
+  <p>Part of <a href="https://github.com/chili-chips/eduBOS5/tree/main/1.labs/22.soundmind">eduBOS5 lab 22</a>.
+    The idea of a song player with "same makam" comes from Şenol Gülgönül's <a href="https://senolgulgonul.github.io/udcalar/">udçalar</a>.</p>
+</footer>
+</main>
+
+<script>
+"use strict";
+
+// ---------- Data ----------
+
+let DATA = null;       // melodies.json
+let song = null;       // the song shown
+let flat = [];         // its notes in play order: {bar, ev, ...event}
+const $ = (id) => document.getElementById(id);
+
+// Note names with real sharp and flat signs: "Bb4" -> "B♭4"
+function pretty(name) {
+  return name.replace(/^([A-G])bb/, "$1𝄫").replace(/^([A-G])b/, "$1♭")
+             .replace(/^([A-G])x/, "$1𝄪").replace(/#/, "♯");
+}
+
+function freqOf(midi) {
+  return 440 * Math.pow(2, (midi - 69) / 12);
+}
+
+// ---------- Sound ----------
+
+let ctx = null, master = null;
+let live = [];         // sounding notes: {gain, stopAt}, so Stop can silence them
+
+function audio() {
+  if (!ctx) {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    master = ctx.createGain();
+    master.gain.value = 0.6;
+    const comp = ctx.createDynamicsCompressor();   // keeps chords from clipping
+    master.connect(comp);
+    comp.connect(ctx.destination);
+  }
+  if (ctx.state === "suspended") ctx.resume();
+  return ctx;
+}
+
+// The ud: a Karplus-Strong string. A burst of noise runs round a loop of N
+// samples (one period); each pass averages two neighbours, so the high
+// partials die first, as on a real string. One buffer per period length;
+// playbackRate then tunes it exactly, as N must be whole.
+const strings = new Map();
+
+function stringBuffer(N) {
+  if (strings.has(N)) return strings.get(N);
+  const sr = ctx.sampleRate, len = Math.floor(sr * 2.5);
+  const loop = new Float32Array(N);
+  for (let i = 0; i < N; i++) loop[i] = Math.random() * 2 - 1;
+  // Pluck near the bridge with a soft plectrum: a comb, then a gentle lowpass
+  const at = Math.max(1, Math.round(N * 0.13));
+  for (let i = N - 1; i >= at; i--) loop[i] -= loop[i - at];
+  for (let i = 1; i < N; i++) loop[i] = 0.5 * (loop[i] + loop[i - 1]);
+  const buf = ctx.createBuffer(1, len, sr), out = buf.getChannelData(0);
+  let k = 0;
+  for (let n = 0; n < len; n++) {
+    const next = (k + 1) % N;
+    out[n] = loop[k];
+    loop[k] = 0.996 * 0.5 * (loop[k] + loop[next]);   // the string's loss
+    k = next;
+  }
+  strings.set(N, buf);
+  return buf;
+}
+
+function pluck(f, t, dur) {
+  const N = Math.floor(ctx.sampleRate / f);
+  const src = ctx.createBufferSource();
+  src.buffer = stringBuffer(N);
+  src.playbackRate.value = f * N / ctx.sampleRate;
+  // The ud's body: a warm bump low, the brightness tamed
+  const body = ctx.createBiquadFilter();
+  body.type = "peaking"; body.frequency.value = 220; body.Q.value = 1.2; body.gain.value = 5;
+  const tone = ctx.createBiquadFilter();
+  tone.type = "lowpass"; tone.frequency.value = 3200;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.9, t);
+  g.gain.setTargetAtTime(0, t + dur, 0.05);          // a finger damps the string
+  src.connect(body); body.connect(tone); tone.connect(g); g.connect(master);
+  const stopAt = t + Math.min(dur + 0.4, 2.5);
+  src.start(t);
+  src.stop(stopAt);
+  live.push({ gain: g, stopAt });
+}
+
+// The accordion: two reeds a few cents apart (the "musette" shimmer),
+// softened by a lowpass, with a short swell in and out.
+function reed(f, t, dur) {
+  const g = ctx.createGain();
+  const lp = ctx.createBiquadFilter();
+  lp.type = "lowpass"; lp.frequency.value = 2200; lp.Q.value = 0.7;
+  for (const cents of [-6, 6]) {
+    const o = ctx.createOscillator();
+    o.type = "sawtooth";
+    o.frequency.value = f;
+    o.detune.value = cents;
+    o.connect(lp);
+    o.start(t);
+    o.stop(t + dur + 0.3);
+  }
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(0.22, t + 0.03);
+  g.gain.setValueAtTime(0.22, t + Math.max(0.03, dur - 0.05));
+  g.gain.linearRampToValueAtTime(0, t + dur + 0.06);
+  lp.connect(g); g.connect(master);
+  live.push({ gain: g, stopAt: t + dur + 0.3 });
+}
+
+// One note in the chosen voice. The ud plays an octave below the print,
+// in its own range (ud music is written an octave higher than it sounds).
+function sound(f, t, dur) {
+  live = live.filter((v) => v.stopAt > ctx.currentTime);   // forget the finished
+  if ($("voice").value === "ud") pluck(f / 2, t, dur);
+  else reed(f, t, dur);
+}
+
+function silence() {
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  for (const v of live) {
+    v.gain.gain.cancelScheduledValues(now);
+    v.gain.gain.setTargetAtTime(0, now, 0.02);
+  }
+  live = [];
+}
+
+// ---------- The player: schedule a little ahead, highlight on time ----------
+
+const play = { on: false, i: 0, start: 0, next: 0, timer: 0, marks: [] };
+
+function tempoFactor() { return $("tempo").value / 100; }
+function secsPerQuarter() { return 60 / (song.qpm * tempoFactor()); }
+
+// A tie at the start point: sound the note for what is left of it
+function tieLeft(i) {
+  let s = 0;
+  while (i < flat.length && flat[i].n === "~") { s += flat[i].d; i++; }
+  return s;
+}
+
+function scheduler() {
+  const ahead = ctx.currentTime + 0.15;
+  while (play.i < flat.length && play.next < ahead) {
+    const e = flat[play.i], spq = secsPerQuarter();
+    if (e.s !== undefined) sound(freqOf(e.p), play.next, e.s * spq);
+    else if (e.n === "~" && play.i === play.start) sound(freqOf(e.p), play.next, tieLeft(play.i) * spq);
+    play.marks.push({ t: play.next, i: play.i });
+    play.next += e.d * spq;
+    play.i++;
+  }
+  if (play.i >= flat.length && ctx.currentTime > play.next) { stop(); return; }
+  play.timer = setTimeout(scheduler, 25);
+}
+
+function start(fromBar) {
+  stop();
+  audio();
+  play.i = play.start = flat.findIndex((e) => e.bar === fromBar);
+  play.next = ctx.currentTime + 0.08;
+  play.marks = [];
+  play.on = true;
+  $("play").textContent = "Stop";
+  scheduler();
+  requestAnimationFrame(follow);
+}
+
+function stop() {
+  clearTimeout(play.timer);
+  play.on = false;
+  play.marks = [];
+  silence();
+  $("play").textContent = "Play";
+  highlight(-1);
+}
+
+// Move the highlight when a note's time comes
+function follow() {
+  if (!play.on) return;
+  while (play.marks.length && play.marks[0].t <= ctx.currentTime) highlight(play.marks.shift().i);
+  requestAnimationFrame(follow);
+}
+
+let lit = null, litBar = null;
+function highlight(i) {
+  if (lit) lit.classList.remove("on");
+  lit = null;
+  const bar = i >= 0 ? flat[i].bar : -1;
+  if (litBar !== null && litBar !== bar) {
+    const old = document.querySelector(`.bar[data-bar="${litBar}"]`);
+    if (old) old.classList.remove("now");
+  }
+  if (i < 0) { litBar = null; return; }
+  lit = flat[i].el;
+  if (lit && flat[i].n !== "r") lit.classList.add("on");
+  if (bar !== litBar) {
+    const b = document.querySelector(`.bar[data-bar="${bar}"]`);
+    b.classList.add("now");
+    b.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    litBar = bar;
+  }
+}
+
+// ---------- Drawing the tune ----------
+
+const PXQ = 84;        // pixels a quarter note: a 16th is just wide enough for its name
+
+function drawBars() {
+  const box = $("bars");
+  box.textContent = "";
+  flat = [];
+  const pitches = [];
+  song.bars.forEach((b) => b.ev.forEach((e) => { if (e.p !== null) pitches.push(e.p); }));
+  const hi = Math.max(...pitches), lo = Math.min(...pitches);
+  const H = Math.min(170, Math.max(90, (hi - lo) * 6 + 34));
+  const y = (p) => 4 + (hi - p) / Math.max(1, hi - lo) * (H - 30);
+  const final = pitches[pitches.length - 1];
+  let lastTime = "";
+  song.bars.forEach((b, bi) => {
+    const bar = document.createElement("div");
+    bar.className = "bar";
+    bar.dataset.bar = bi;
+    bar.title = "Play from bar " + (bi + 1);
+    const no = document.createElement("div");
+    no.className = "no";
+    no.textContent = (bi + 1) + (b.time !== lastTime ? "  ·  " + b.time : "");
+    lastTime = b.time;
+    bar.appendChild(no);
+    const roll = document.createElement("div");
+    roll.className = "roll";
+    const width = b.ev.reduce((s, e) => s + e.d, 0) * PXQ;
+    roll.style.width = width + "px";
+    roll.style.height = H + "px";
+    const home = document.createElement("div");
+    home.className = "homeline";
+    home.style.top = (y(final) + 11) + "px";
+    roll.appendChild(home);
+    let x = 0;
+    b.ev.forEach((e) => {
+      const n = document.createElement("div");
+      const w = e.d * PXQ - 2;
+      n.className = "n" + (e.n === "~" ? " tie" : "") + (e.n === "r" ? " rest" : "") + (e.f ? " ferm" : "");
+      n.style.left = x + "px";
+      n.style.width = w + "px";
+      n.style.top = (e.p === null ? (H - 26) / 2 : y(e.p)) + "px";
+      const label = e.n === "r" ? "rest" : e.n === "~" ? "tied" : pretty(e.n);
+      n.title = label + ", " + e.d + " quarter" + (e.d === 1 ? "" : "s") + (e.f ? ", held (fermata)" : "");
+      if (e.n === "r") n.textContent = w >= 16 ? "–" : "";
+      else if (e.n !== "~" && w >= 18) n.textContent = pretty(e.n).replace(/\d$/, "");
+      roll.appendChild(n);
+      flat.push(Object.assign({ bar: bi, el: n }, e));
+      x += e.d * PXQ;
+    });
+    bar.appendChild(roll);
+    bar.addEventListener("click", () => start(bi));
+    box.appendChild(bar);
+  });
+}
+
+// ---------- The song card ----------
+
+function showSong(s) {
+  stop();
+  song = s;
+  history.replaceState(null, "", "#" + s.file);   // a link to this song
+  $("song").value = s.file;
+  $("title").textContent = s.title;
+  $("firstLine").textContent = s.first_line !== s.title ? "“" + s.first_line + "”" : "";
+  const facts = [
+    ["Place", s.place + (s.singer ? "; sung by " + s.singer : "")],
+    ["Print", s.collector + ", " + s.volume + ", no. " + s.number + ", p. " + s.page],
+    ["Tempo", s.tempo_text],
+    ["Time, key", s.time + ", " + s.key + "; final " + s.final],
+    ["Size", s.bars.length + " bars as played, " + s.notes + " notes"],
+  ];
+  const f = $("facts");
+  f.textContent = "";
+  for (const [k, v] of facts) {
+    const a = document.createElement("b"); a.textContent = k;
+    const b = document.createElement("span"); b.textContent = v;
+    f.append(a, b);
+  }
+  if (s.source) {
+    const a = document.createElement("b"); a.textContent = "Scan";
+    const l = document.createElement("a"); l.href = s.source; l.textContent = s.source;
+    f.append(a, l);
+  }
+  const m = DATA.modes[s.mode];
+  $("modeName").textContent = m.name;
+  $("modeSays").textContent = ": " + m.says + ".";
+  const sc = $("scale");
+  sc.textContent = "";
+  s.scale.forEach((name, i) => {
+    if (i > 0) {
+      const g = document.createElement("span");
+      const step = s.steps[i] - s.steps[i - 1];
+      g.className = "gap" + (step === 3 ? " wide" : "");
+      g.textContent = step;
+      sc.appendChild(g);
+    }
+    const c = document.createElement("span");
+    c.className = "chip" + (i === 0 ? " home" : "");
+    c.textContent = pretty(name);
+    sc.appendChild(c);
+  });
+  updateTempo();
+  drawBars();
+}
+
+function updateTempo() {
+  if (song) $("tempoText").textContent = "♩ = " + Math.round(song.qpm * tempoFactor());
+}
+
+// ---------- Picking: by place, by title, by chance ----------
+
+function fillSongs() {
+  const place = $("place").value;
+  const sel = $("song");
+  sel.textContent = "";
+  DATA.songs
+    .filter((s) => place === "" || s.town === place)
+    .slice().sort((a, b) => a.title.localeCompare(b.title, "bs"))
+    .forEach((s) => {
+      const o = document.createElement("option");
+      o.value = s.file;
+      o.textContent = s.title + "  (" + s.town + ")";
+      sel.appendChild(o);
+    });
+  if (song && [...sel.options].some((o) => o.value === song.file)) sel.value = song.file;
+}
+
+function pick(list) {
+  $("msg").textContent = list.length ? "" : "No other song has this mode.";
+  if (!list.length) return;
+  $("place").value = "";
+  fillSongs();
+  showSong(list[Math.floor(Math.random() * list.length)]);
+}
+
+function byFile(file) { return DATA.songs.find((s) => s.file === file); }
+
+function modeTable() {
+  const t = $("modeTable");
+  const head = t.insertRow();
+  for (const h of ["Mode", "Songs", "What you hear"]) {
+    const th = document.createElement("th"); th.textContent = h; head.appendChild(th);
+  }
+  for (const [k, m] of Object.entries(DATA.modes)) {
+    const n = DATA.songs.filter((s) => s.mode === k).length;
+    if (!n) continue;
+    const r = t.insertRow();
+    r.insertCell().textContent = m.name;
+    r.insertCell().textContent = n;
+    r.insertCell().textContent = m.says;
+  }
+}
+
+// ---------- Quarter-tone demo: low note, high note, then both ----------
+
+function demo(cents) {
+  stop();
+  audio();
+  const low = freqOf(62);                       // D4
+  const high = low * Math.pow(2, cents / 1200);
+  const t = ctx.currentTime + 0.05;
+  sound(low, t, 0.8);
+  sound(high, t + 0.9, 0.8);
+  sound(low, t + 1.9, 1.6);
+  sound(high, t + 1.9, 1.6);
+}
+
+// ---------- Start ----------
+
+function init() {
+  const places = [...new Set(DATA.songs.map((s) => s.town))].sort((a, b) => a.localeCompare(b, "bs"));
+  const ps = $("place");
+  ps.add(new Option("All places (" + DATA.songs.length + " songs)", ""));
+  for (const p of places) {
+    const n = DATA.songs.filter((s) => s.town === p).length;
+    ps.add(new Option(p + " (" + n + ")", p));
+  }
+  ps.addEventListener("change", () => {
+    fillSongs();
+    if ($("song").options.length) showSong(byFile($("song").value));
+  });
+  $("song").addEventListener("change", () => showSong(byFile($("song").value)));
+  $("play").addEventListener("click", () => (play.on ? stop() : start(0)));
+  $("shuffle").addEventListener("click", () => pick(DATA.songs.filter((s) => s !== song)));
+  $("same").addEventListener("click", () =>
+    pick(DATA.songs.filter((s) => s !== song && s.mode === song.mode)));
+  $("tempo").addEventListener("input", updateTempo);
+  document.querySelectorAll("[data-cents]").forEach((b) =>
+    b.addEventListener("click", () => demo(Number(b.dataset.cents))));
+  modeTable();
+  fillSongs();
+  showSong(byFile(location.hash.slice(1)) || byFile($("song").value));
+}
+
+fetch("melodies.json")
+  .then((r) => r.json())
+  .then((d) => { DATA = d; init(); })
+  .catch(() => {
+    $("msg").textContent = "Could not load melodies.json. Open this page over http " +
+      "(python3 -m http.server in the repo root), not as a file.";
+  });
+</script>
+</body>
+</html>
