@@ -97,6 +97,11 @@ checkrtl ^1\.labs/20\.videosprites/LAB_[4-9]---[A-Za-z]+/1\.gowin/src/sprite_eng
 # tiles shows only on the background colour. Pixel data picking pixel data;
 # show, which is reset and 0 until the first frame is drawn, gates it
 reset ^1\.labs/03\.fake-frame-buffer/0\.ffb-core/fake_frame_buffer\.sv:[0-9]+: 'u_ffb\.rgb' has no reset and drives a control input \(\$mux at 1\.labs/20\.videosprites/LAB_[3-9]---
+
+# reset: lab 22 step 3, the MAC array's scaled sum (v7, no reset) against
+# the clamp's lo and hi: data picking data. Its output goes to X or R only
+# with t7.vld, which is reset
+reset ^1\.labs/22\.soundmind/LAB_3---MacArray/1\.gowin/src/mac_array\.sv:[0-9]+: 'u_mac\.u_array\.v7' has no reset and drives a control input
 checkrtl ^1\.labs/03\.fake-frame-buffer/0\.ffb-core/fake_frame_buffer\.sv:[0-9]+: 'u_ffb\.rgb \[11:0\]' xctrl/unreset_control: .*\(u_hdmi\.pix_q \[[0-9]+\] is the first\)
 
 # reset: the synthesizer's working registers of the voice now (lab 15): its
@@ -147,6 +152,9 @@ verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/\.\./1\.labs/20\.videosprites/LAB_4---e
 # lab 20, part 6: its copy with the Copper and blitter registers
 verilator ^%Warning-UNUSEDPARAM: 2\.rtl/\.\./1\.labs/20\.videosprites/LAB_6---CopperBlitter/1\.gowin/src/generated/spr6_csr_pkg\.sv:[0-9:]+ .*'SPR6_CSR_(DATA_WIDTH|SIZE)'$
 verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/\.\./1\.labs/20\.videosprites/LAB_6---CopperBlitter/1\.gowin/src/generated/spr6_csr\.sv:[0-9:]+ .*'(decoded_err|is_valid_addr|is_valid_rw|decoded_reg_strb|decoded_wr_data|decoded_wr_biten)'(\[[0-9:,]+\])?$
+# lab 22, step 3: the MAC array's registers, the same
+verilator ^%Warning-UNUSEDPARAM: 2\.rtl/\.\./1\.labs/22\.soundmind/LAB_3---MacArray/1\.gowin/src/generated/mac_csr_pkg\.sv:[0-9:]+ .*'MAC_CSR_(DATA_WIDTH|SIZE)'$
+verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/\.\./1\.labs/22\.soundmind/LAB_3---MacArray/1\.gowin/src/generated/mac_csr\.sv:[0-9:]+ .*'(decoded_err|is_valid_addr|is_valid_rw|decoded_reg_strb|decoded_wr_data|decoded_wr_biten)'(\[[0-9:,]+\])?$
 
 # verible: eduSOC_top's SDRAM ports keep the names Gowin requires for the
 # SDRAM inside the GW2AR-18 package (O_sdram_*, IO_sdram_dq; they have no
@@ -159,6 +167,7 @@ verible ^2\.rtl/\.\./1\.labs/18\.soundsprites/LAB_3---ModPlayer/1\.gowin/src/lab
 verible ^2\.rtl/\.\./1\.labs/21\.TetriSaraj-Full/1\.gowin/src/lab_21\.sv:[0-9]+:[0-9-]+: Signal name does not match .* \[signal-name-style\]$
 verible ^2\.rtl/\.\./1\.labs/20\.videosprites/LAB_4---eduSOC/1\.gowin/src/lab_20_4\.sv:[0-9]+:[0-9-]+: Signal name does not match .* \[signal-name-style\]$
 verible ^2\.rtl/\.\./1\.labs/20\.videosprites/LAB_6---CopperBlitter/1\.gowin/src/lab_20_6\.sv:[0-9]+:[0-9-]+: Signal name does not match .* \[signal-name-style\]$
+verible ^2\.rtl/\.\./1\.labs/22\.soundmind/LAB_3---MacArray/1\.gowin/src/lab_22_3\.sv:[0-9]+:[0-9-]+: Signal name does not match .* \[signal-name-style\]$
 
 # iob: eduSOC_top with FCAPZ=1: jtag_* are the FPGA's dedicated JTAG pins;
 # GW_JTAG, the chip's TAP, takes them; no fabric flop or IOBUF can

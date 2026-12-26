@@ -68,8 +68,8 @@ Our own C first, then hardware, with libraries only to compare against. The mode
 | 0b | a Markov chain composer | what plain note statistics already do | ✅ |
 | 1 | the two networks in our own int8 C | clocks a note and a frame on eduBOS5, in software | ✅ composer; voice for clarinet and accordion |
 | 2 | the same models in [emlearn](https://github.com/emlearn/emlearn) and [TFLite Micro](https://github.com/tensorflow/tflite-micro) | how our C compares with a small library and with the industry's runtime | ✅ on the ISS: neither fits 16 KB |
-| 3 | a MAC array, through the CSR | the speed-up of a coprocessor | ⚪ |
-| 4 | the same MAC as a RISC-V `custom-0` instruction | coprocessor or instruction: which wins, and why | ⚪ |
+| 3 | a MAC array, through the CSR | the speed-up of a coprocessor | ✅ N = 8: composer 9.2x, voice 21x |
+| 4 | the same MAC as a RISC-V `custom-0` instruction | coprocessor or instruction: which wins, and why | 🟡 next |
 | 5 | TFLite Micro on our MAC: its dense-layer kernel swapped for ours | how a chip vendor accelerates the industry's runtime | ⚪ |
 
 **Tools** (December 2026): Python 3.14, PyTorch 2.16 (CPU), NumPy, mido 1.3.3 (MIDI), soundfile 0.14 (FLAC), ffmpeg (for [`prep.sh`](0.data/prep.sh)), emlearn 0.23.2, TFLite Micro `main` at `0afb6241`, LiteRT Torch 0.12.0 (with the ai-edge-litert 2.5.0 interpreter). [suni](https://senolgulgonul.github.io/suni) (Şenol Gülgönül) is the model for step 0a: rules and dice, not ML; a Turkish makam taksim on a guitar. [CFU Playground](https://github.com/google/CFU-Playground) (Google) is the reference for steps 4 and 5.
@@ -305,9 +305,71 @@ Every program gives the same notes and gains as its twin in Python, bit for bit.
 
 ### 3. MAC array, through the CSR
 
-1. **RTL:** N multipliers of 8 x 8 bits and an adder tree, int32 sums; it reads weights from SDRAM or block RAM, inputs from its own buffer. N is sized to the GW2AR-18's 48 DSP multipliers, minus RV32M's.
-2. **Registers** in `csr.rdl` (PeakRDL): addresses, length, shift, start, done, result. The driver is one function, `mac_dense()`, called where step 1's inner loop was.
-3. **Block bench** in [`5.sim/3.blocks`](../../5.sim/3.blocks), against the NumPy model, in JanusHDL and Verilator.
+Step 1 spends almost all of a note's clocks in one line of C: a weight times an input, added to a sum. That is a **MAC**, multiply and accumulate. Here the line moves into hardware: N MACs side by side, next to eduBOS5 on its bus, at page 6.
+
+**Why the dot product takes the clocks.** The composer's output layer alone is 960 multiply-adds a note. On eduBOS5 each one is two loads, a multiply and an add: about 33 clocks, as the CPU does one thing at a time. On the ISS, 89 % of step 1's clocks go to the two layers' sums. The MAC array does N of them a clock.
+
+<div align="center">
+  <img alt="The MAC array: the dot product in hardware. 1. One layer, a chunk a clock, N = 8: eduBOS5 loads W, the weights in block RAM, once, and puts each note's 16 inputs into X, 8 byte lanes of LUT RAM; 8 multipliers, an adder tree, the row's sum in int32, times mul plus bias, shifted right and rounded, clamped (ReLU, or plus or minus 64 for the voice); out to R, int32, which the CPU reads, or back into X as int8 for the next layer. A layer takes rows times chunks plus 9 clocks. 2. Where a note's clocks go: step 1, 46,500, most of them dot products; step 3, 5,074, of which the MAC is busy 630: 9.2 times faster; the rest is the CPU, the draw and the bytes in and out, the floor now. The voice: 30,627 a frame, now 1,446, 21 times. 3. How many lanes: 4, 8, 16, 32 lanes; clocks a note 5,686, 5,074, 4,784, 4,623; DSP blocks, block RAMs and LUTs grow with N" width="100%" src="0.doc/lab22-mac-array.png">
+</div>
+
+**The design** ([`mac_array.sv`](LAB_3---MacArray/1.gowin/src/mac_array.sv), its types in [`mac_pkg.sv`](LAB_3---MacArray/1.gowin/src/mac_pkg.sv)):
+- **W**, the weights: 8 KB of block RAM, N/4 blocks side by side, so it gives N bytes a clock. The CPU writes them once, at start-up.
+- **X**, the inputs: 160 bytes in N lanes of LUT RAM, N bytes a clock. A layer can write its outputs back into X, as int8: the next layer's inputs, with no trip through the CPU.
+- **N multipliers and an adder tree** ([`mac_dot.sv`](LAB_3---MacArray/1.gowin/src/mac_dot.sv)): one chunk, N weights times N inputs, a clock. Gowin puts two 8-bit products and their sum in each DSP block.
+- **The output stage**: the row's int32 sum, times `mul`, plus `bias` (from P, 64 entries), shifted right and rounded, then clamped to `lo`..`hi`. This is step 1's C, rounding included: half rounds up, as in the C, so the bits match. ReLU is a clamp at 0.
+- **R**: 64 int32 outputs for the CPU: the composer's logits, the voice's steps.
+
+A layer of `rows` outputs and `cols` inputs takes rows x ceil(cols/N) clocks, and 9 more to fill and empty the pipeline. The bus waits while a layer runs: the CPU's next access stalls until it is done, so the driver has no loop that polls a busy bit.
+
+**The registers** ([`mac.rdl`](LAB_3---MacArray/1.gowin/src/mac.rdl), PeakRDL), at 0x6000_0000; W, P, X and R are windows above them:
+
+| Register | Fields |
+|---|---|
+| `ctrl` | `start`, `clear` (the clock counter) |
+| `status` | `busy`, `lanes_log2`: N, so one firmware runs on any N |
+| `w_base`, `shape` | the layer's first chunk in W; `rows`, `chunks` |
+| `x_io`, `post` | `x_in`, `x_out`, `to_x`; `p_base`, `shift` |
+| `lo`, `hi`, `clocks` | the clamp; the clocks busy since `clear` |
+
+The driver, [`mac.h`](../../4.sw/drivers/mac.h), is a few lines a function: `mac_load_row()` and `mac_load_post()` once, then `mac_dense()` for each layer, `mac_out()` for each output.
+
+**What the CPU still does:**
+- **The composer** ([`composer_mac.c`](../../4.sw/examples/composer_mac.c)): writes the window into X (a 1 at each of the 8 codes, as a one-hot dense layer of 120 inputs), starts the two layers, reads 30 logits, and draws the next note. The MAC multiplies 112 zeros of 120 in the first layer: still faster than the CPU's 8 lookups.
+- **The voice** ([`voice_mac.c`](../../4.sw/examples/voice_mac.c)): 3 bytes into X, three layers, 32 steps out, each turned into a gain by step 1's table.
+
+#### Run it
+
+```sh
+bash LAB_3---MacArray/1.gowin/make-csr.sh    # mac.rdl to the registers' RTL and C header
+bash LAB_3---MacArray/2.sim/run-sim.sh       # the block bench, then the chip with both programs, for N = 4, 8, 16, 32
+bash LAB_3---MacArray/1.gowin/run-gowin.sh   # the bitstream, N = 8 (Gowin EDA; prep in WSL, then gw_sh)
+```
+
+[`run-sim.sh`](LAB_3---MacArray/2.sim/run-sim.sh) runs two benches:
+1. [`tb_mac.sv`](LAB_3---MacArray/2.sim/tb_mac.sv): the array on its bus, against a model in the bench: about 370 random layers, a quarter of them chained through X, every output and its clocks; in JanusHDL (`--strict --xprop merge`, and portable in 5 process orders) and in Verilator for each N.
+2. [`tb_lab_22_3.sv`](LAB_3---MacArray/2.sim/tb_lab_22_3.sv): the chip ([`lab_22_3.sv`](LAB_3---MacArray/1.gowin/src/lab_22_3.sv), eduSOC with the array) in Verilator, with both programs. Each first checks every MAC output against step 1's C, on the CPU; then the bench checks their tunes and gains against `quant.py` and `vquant.py`.
+
+#### Results
+
+Bit for bit as step 1: the same 4 tunes, note for note, and the same gains, at every N. Clocks from the chip bench; resources from Gowin EDA, the array only.
+
+<table>
+  <tr><th>Lanes N</th><th>⏱️ Clocks a note, composer</th><th>⏱️ Clocks a frame, voice</th><th>🧮 DSP blocks (of 24)</th><th>🗃️ Block RAMs (of 46)</th><th>🔲 LUTs and ALUs</th><th>⚡ Fmax, 108 MHz needed</th></tr>
+  <tr><td>step 1, the CPU</td><td>46,500</td><td>30,627</td><td>0</td><td>0</td><td>0</td><td></td></tr>
+  <tr><td>4</td><td>5,686: 8.2x (the MAC 1,242)</td><td>1,654: 18.5x</td><td>3</td><td>4</td><td>1,186</td><td>113.8 MHz</td></tr>
+  <tr><td><b>8</b></td><td><b>5,074: 9.2x</b> (the MAC 630)</td><td><b>1,446: 21x</b></td><td><b>5</b></td><td><b>4</b></td><td><b>1,260</b></td><td>108.1 MHz</td></tr>
+  <tr><td>16</td><td>4,784: 9.7x (the MAC 340)</td><td>1,360: 22.5x</td><td>9</td><td>4</td><td>1,330</td><td>109.4 MHz</td></tr>
+  <tr><td>32</td><td>4,623: 10.1x (the MAC 179)</td><td>1,328: 23.1x</td><td>17: all but the last</td><td>8</td><td>1,656</td><td>108.1 MHz</td></tr>
+</table>
+
+The MAC's own resources, from Gowin's synthesis report; besides these, 104 to 144 LUT RAMs hold X, P and R. The DSP blocks grow as N/2 + 1: two products and their sum a block, one more for `mul`. The fmax is eduSOC's: at N = 8 none of the 25 slowest paths is in the MAC. The output stage is two clocks, the add and the shift, for that reason: in one clock it set the chip's fmax and missed 108 MHz at N = 16.
+
+**Where the clocks go now.** At N = 8 the MAC is busy 630 clocks of a note's 5,074. The other 4,444 are the CPU's: the draw alone is about 3,000, and the bytes in and out the rest. Twice the lanes save only half of 630, so N = 32 is 10 % faster than N = 8 and takes 3 times the DSP blocks. This is *Amdahl's law*: speeding up one part never makes the whole faster than the parts you left alone.
+
+**What it costs:** at N = 8, 5 of the chip's 24 DSP blocks, 4 of its 46 block RAMs (eduSOC already uses 25) and about 1,260 LUTs and ALUs. The weights load once, in 2.5 ms at start-up (273,667 clocks). The programs grow, as each carries step 1's C for its test: 8.6 KB and 5.3 KB of IMEM.
+
+💡 **How to choose N:** count the clocks the CPU keeps for itself first. Here that is 4,444 a note: past N = 8 the MAC is a small part of the note, and each doubling buys less than it costs. N = 8 is the knee. N = 32 would also take all but one of the chip's DSP blocks, and step 4 needs some. A note lasts 8 million clocks, so even N = 4 leaves the CPU 99.9 % free; more lanes pay when the network grows, not here.
 
 ### 4. The same MAC as an instruction
 
