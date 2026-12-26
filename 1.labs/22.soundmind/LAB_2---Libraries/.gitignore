@@ -1,0 +1,4 @@
+# tflm/build.sh: TFLite Micro fetched and built
+tflm/build/
+# run-libs.sh
+2.sim/output/

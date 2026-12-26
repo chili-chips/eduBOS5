@@ -67,12 +67,12 @@ Our own C first, then hardware, with libraries only to compare against. The mode
 | 0a | a composer that follows rules, written by hand | what a musician's knowledge already does, with no data | ✅ |
 | 0b | a Markov chain composer | what plain note statistics already do | ✅ |
 | 1 | the two networks in our own int8 C | clocks a note and a frame on eduBOS5, in software | ✅ composer; voice for clarinet and accordion |
-| 2 | the same models in [emlearn](https://github.com/emlearn/emlearn) and [TFLite Micro](https://github.com/tensorflow/tflite-micro) | how our C compares with a small library and with the industry's runtime | 🟡 next |
+| 2 | the same models in [emlearn](https://github.com/emlearn/emlearn) and [TFLite Micro](https://github.com/tensorflow/tflite-micro) | how our C compares with a small library and with the industry's runtime | ✅ on the ISS: neither fits 16 KB |
 | 3 | a MAC array, through the CSR | the speed-up of a coprocessor | ⚪ |
 | 4 | the same MAC as a RISC-V `custom-0` instruction | coprocessor or instruction: which wins, and why | ⚪ |
 | 5 | TFLite Micro on our MAC: its dense-layer kernel swapped for ours | how a chip vendor accelerates the industry's runtime | ⚪ |
 
-**Tools** (December 2026): Python 3.14, PyTorch 2.16 (CPU), NumPy, mido 1.3.3 (MIDI), soundfile 0.14 (FLAC), ffmpeg (for [`prep.sh`](0.data/prep.sh)), emlearn 0.23.2, TFLite Micro `main` at `0afb6241`. [suni](https://senolgulgonul.github.io/suni) (Şenol Gülgönül) is the model for step 0a: rules and dice, not ML; a Turkish makam taksim on a guitar. [CFU Playground](https://github.com/google/CFU-Playground) (Google) is the reference for steps 4 and 5.
+**Tools** (December 2026): Python 3.14, PyTorch 2.16 (CPU), NumPy, mido 1.3.3 (MIDI), soundfile 0.14 (FLAC), ffmpeg (for [`prep.sh`](0.data/prep.sh)), emlearn 0.23.2, TFLite Micro `main` at `0afb6241`, LiteRT Torch 0.12.0 (with the ai-edge-litert 2.5.0 interpreter). [suni](https://senolgulgonul.github.io/suni) (Şenol Gülgönül) is the model for step 0a: rules and dice, not ML; a Turkish makam taksim on a guitar. [CFU Playground](https://github.com/google/CFU-Playground) (Google) is the reference for steps 4 and 5.
 
 ### 0a. Rules, by hand
 
@@ -239,12 +239,69 @@ Measured here:
 
 ### 2. emlearn and TFLite Micro
 
-The same trained models through both, on eduBOS5:
+Why write our own C when libraries exist? Here the same two trained models run through a small library and through the industry's runtime, and we count what each one buys and what it costs.
 
-- **emlearn** (MIT): dense layers to plain C, with a fixed-point version; it takes the weights as arrays, so PyTorch's go in directly.
-- **TFLite Micro** (Apache-2.0, Google; now LiteRT for Microcontrollers): the int8 runtime industry ships, in C++. The model goes PyTorch to TFLite through [LiteRT Torch](https://github.com/google-ai-edge/litert-torch) (v0.12.0).
+- **[emlearn](https://github.com/emlearn/emlearn)** (MIT): one Python call writes the C for the layers, from the weights. It runs them in float: its fixed-point network code (`eml_net_fixedpoint.h`) is still an empty stub in 0.23.2. eduBOS5 has no FPU, so each float multiply and add is a call into libgcc, hundreds of clocks.
+- **[TFLite Micro](https://github.com/tensorflow/tflite-micro)** (Apache-2.0, Google; now LiteRT for Microcontrollers): the int8 runtime industry ships, in C++. [LiteRT Torch](https://github.com/google-ai-edge/litert-torch) turns the PyTorch model into a `.tflite` file: int8, a scale for each output, calibrated on every input the chip can give. On the chip, an interpreter reads the file, plans the memory, then runs a kernel for each layer.
 
-Each is measured for clocks, code size (does it fit IMEM beside the firmware?) and outputs against ours. If one does not fit in 16 KB, that is a result too.
+The libraries run the layers only. The rest is the same in all three: the note vectors in; the draw, or the gain table, out. So any difference comes from the library.
+
+<div align="center">
+  <img alt="Our C, a small library, the industry's runtime: the same trained composer, three ways onto eduBOS5, the bytes of IMEM to scale. Our int8 C (step 1): composer.pt through quant.py, our int8 recipe by hand, to tables and 30 lines of C: 7.0 KB, 5.0 of them weights; 43,547 clocks a note on the ISS, 46,500 on the RTL; 2.249 bits a pitch. emlearn, float: emlearn writes the C, float on a CPU without an FPU: 27.5 KB, 13.0 KB of weights, 7.2 KB of float maths, 4.7 KB of libm and libc; 1,550,679 clocks a note, 36 times ours; 2.249 bits a pitch. TFLite Micro, int8: LiteRT Torch makes composer.tflite, an interpreter reads it: 51.9 KB, 6.8 KB of weights, 25.9 KB of library, 16.6 KB of float maths; 131,585 clocks a note, 3 times ours; 2.247 bits a pitch. A line marks eduSOC's IMEM, 16 KB: only our C fits; another marks 32 KB, the most the chip's block RAM can give" width="100%" src="0.doc/lab22-libraries.png">
+</div>
+
+#### Run it
+
+[`libs.py`](LAB_2---Libraries/libs.py) makes the C headers and each library's twin in Python: emlearn's float sums in its order, and LiteRT's own interpreter with the reference kernels TFLite Micro also runs. The firmware: [`composer_eml.c`](../../4.sw/examples/composer_eml.c), [`voice_eml.c`](../../4.sw/examples/voice_eml.c), [`composer_tflm.c`](../../4.sw/examples/composer_tflm.c), [`voice_tflm.c`](../../4.sw/examples/voice_tflm.c); TFLite Micro behind four C functions in [`tflm_run.cc`](LAB_2---Libraries/tflm/tflm_run.cc).
+
+```sh
+python3 LAB_2---Libraries/libs.py c             # composer.pt, voice.pt: emlearn's C and the .tflite files, as C headers
+python3 LAB_2---Libraries/libs.py eval          # bits a note and dB off: ours and both libraries
+python3 LAB_2---Libraries/libs.py tune tflm 1   # what TFLite Micro composes from seed 1
+bash LAB_2---Libraries/tflm/build.sh            # TFLite Micro at its pinned commit, fetched and built for RV32IM
+bash LAB_2---Libraries/2.sim/run-libs.sh        # all six programs: do they fit? on the ISS = their twins; clocks, bytes
+```
+
+No library build fits eduSOC's 16 KB of IMEM, so none runs in the eduSOC bench. [`iss-clocks.cpp`](LAB_2---Libraries/iss/iss-clocks.cpp) counts their clocks instead: the rv32 ISS of [CPU123 lab 11](../06.CPU123/LAB_11---ISS/README.md) with eduBOS5's timing, and as much memory as a program needs. On our own C it reads 6 to 8 % under the bench. [`sizes.py`](LAB_2---Libraries/sizes.py) sorts each program's bytes from its linker map.
+
+#### Results
+
+Every program gives the same notes and gains as its twin in Python, bit for bit. Bits a pitch on all 77 songs; dB off the float model over every note and loudness the voice knows.
+
+<table>
+  <tr><th></th><th>🛠️ Ours, int8 C</th><th>📦 emlearn, float</th><th>🏭 TFLite Micro, int8</th></tr>
+  <tr><td>⏱️ <b>Clocks a note</b>, composer</td><td>43,547 (bench: 46,500)</td><td>1,550,679</td><td>131,585</td></tr>
+  <tr><td>⏱️ <b>Clocks a frame</b>, voice</td><td>28,131 (bench: 30,627)</td><td>504,710: over the 432,000 of a 4 ms frame</td><td>61,241</td></tr>
+  <tr><td>💾 <b>IMEM</b>, composer</td><td>7.0 KB ✅</td><td>27.5 KB: 11,820 bytes too many ❌</td><td>51.9 KB: 36,720 too many ❌</td></tr>
+  <tr><td>💾 <b>IMEM</b>, voice</td><td>3.9 KB ✅</td><td>20.8 KB: 4,932 too many ❌</td><td>50.7 KB: 35,512 too many ❌</td></tr>
+  <tr><td>🗃️ <b>DMEM</b>, without the stack</td><td>216 B</td><td>1,172 B</td><td>2,228 B: a 2 KB arena, 1,180 B of it used</td></tr>
+  <tr><td>🎯 <b>Bits a pitch</b>, composer</td><td>2.249</td><td>2.249</td><td>2.247</td></tr>
+  <tr><td>🎯 <b>dB off the float</b>, voice</td><td>0.62</td><td>0.30</td><td>1.83</td></tr>
+  <tr><td>✍️ <b>You write</b></td><td>the int8 recipe, 490 lines of Python; 30 lines of C a network</td><td>15 lines of Python; 15 of C a network</td><td>20 lines of Python, 40 of C++, a build script; 15 of C a network</td></tr>
+</table>
+
+**Where the bytes go:**
+- **Weights:** a float takes 4 bytes, so emlearn's composer carries 13.0 KB of weights where ours needs 5.0. The `.tflite` file holds 3 KB of int8 weights in 6.5 KB: names, shapes and scales come with them.
+- **The library:** emlearn's is 1.3 KB of C. TFLite Micro's interpreter is 25.9 KB before the first weight.
+- **Float maths:** without an FPU, libgcc does it in software: 7.2 KB for emlearn. TFLite Micro needs 16.6 KB: at start-up it works out its integer multipliers from the float scales, in double.
+- **libm and libc:** emlearn's layer code links `expf`, `logf` and `tanhf` for activations these networks never use: 4.7 KB.
+
+**Where the clocks go:**
+- **emlearn:** each float multiply and add is a libgcc call. The voice takes 4.7 ms a frame, over its 4 ms: it could not keep up.
+- **TFLite Micro:** int8 as ours, but 3 times the clocks. It sees a plain 64 x 32 layer; ours knows the inputs are note vectors and adds 8 rows instead (step 1). Each layer also goes through the interpreter.
+
+**What int8 costs:** nothing for the composer, in any of the three. The voice: float is best, 0.30 dB, only from rounding its output to 1/8 steps. Ours costs 0.62 dB. TFLite's 1.83 dB come from its generic recipe: 8-bit inputs and one scale for each layer's activations. Ours keeps each note's sines and cosines folded into a row, and sizes its scales on every input the chip can give.
+
+**What it would take to run them on eduSOC:** an IMEM of 32 KB fits both emlearn programs. That is 8 more of the GW2AR-18's 46 block RAMs (eduSOC uses 24); the IMEM size is a constant in `soc_pkg.sv` today, not an option. TFLite Micro needs 64 KB: 48 block RAMs of 46, so it does not fit at all. It needs code in the SDRAM, which means an instruction cache in front of it, or a microcontroller with flash for the code.
+
+<table>
+  <tr><th></th><th>🛠️ Your own C</th><th>📦 A small library</th><th>🏭 The industry's runtime</th></tr>
+  <tr><td>✅ <b>Take it when</b></td><td>the model is small and fixed, and memory and clocks are tight</td><td>you want a model running today, on a chip with an FPU and room</td><td>models change, grow or come from others; the chip vendor ships fast kernels (step 5)</td></tr>
+  <tr><td>🎁 <b>It buys you</b></td><td>every byte and clock: you know the model, so you can fold, skip and size</td><td>the C written for you, in seconds</td><td>one file format, many layer types, a team that maintains it</td></tr>
+  <tr><td>💸 <b>It costs you</b></td><td>a recipe to write (scales, shifts), and a twin to check it</td><td>float everywhere: slow without an FPU, 4 bytes a weight</td><td>45 KB before your model, and generic code</td></tr>
+</table>
+
+💡 **How to choose:** start with a library, to learn what the model needs. Write your own when the chip says no. Here it said no twice: neither library fits 16 KB.
 
 ### 3. MAC array, through the CSR
 
@@ -260,7 +317,7 @@ Then the comparison the lab is for: the same layer, through the CSR (step 3) and
 
 ### 5. TFLite Micro on our MAC
 
-Chip vendors do not rewrite TFLite Micro; they replace a few of its kernels with their own, in a folder of optimized kernels the build picks: Arm's CMSIS-NN and Cadence's Xtensa work this way. Here the kernel is `FullyConnected`, and ours calls step 3's `mac_dense()` or step 4's instruction. The model, the interpreter and the outputs stay the same, bit for bit; only the clocks change. It needs step 2's TFLite Micro build to run, in a larger IMEM if it does not fit 16 KB.
+Chip vendors do not rewrite TFLite Micro; they replace a few of its kernels with their own, in a folder of optimized kernels the build picks: Arm's CMSIS-NN and Cadence's Xtensa work this way. Here the kernel is `FullyConnected`, and ours calls step 3's `mac_dense()` or step 4's instruction. The model, the interpreter and the outputs stay the same, bit for bit; only the clocks change. It builds on step 2's TFLite Micro, which needs 52 KB of IMEM: on the ISS first.
 
 ### Verification, at every step
 

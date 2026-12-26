@@ -10,7 +10,7 @@
 #   make app APP=<name>   an example, ../4.sw/examples/<name>.c (with the drivers,
 #                  ../4.sw/drivers) -> sw_build/<name>/: <name>.{elf,bin,dump,map},
 #                  and imem.hex, its IMEM image for the bench
-#   make apps      every example
+#   make apps      every example that fits IMEM (not BIG_APPS)
 #   make music     ../4.sw/music/scores.h, the songs and effects as C tables, from
 #                  the .mid files of ../4.sw/music (mid2c.py); tracked, and every
 #                  firmware build checks that it is up to date
@@ -94,6 +94,24 @@ ifeq ($(APP),freertos_full)
   RTOS_INC += -DRTOS_FULL=1
 endif
 
+# Lab 22, part 2: the same networks through two libraries. emlearn: its
+# headers from its Python package, and libm for the activations it links.
+# TFLite Micro: libtflm.a, from LAB_2's tflm/build.sh. None of them fits
+# 16 KB of IMEM, so make apps skips them; that lab links them with more
+# (IMEM_BYTES=..., SW_BLD=...) and runs them on the ISS
+LIB22     := ../1.labs/22.soundmind/LAB_2---Libraries
+EML_APPS  := composer_eml voice_eml
+TFLM_APPS := composer_tflm voice_tflm
+BIG_APPS  := $(EML_APPS) $(TFLM_APPS)
+ifneq ($(filter $(APP),$(EML_APPS)),)
+  APP_INC  := -isystem $(shell $(PYTHON) -c "import emlearn; print(emlearn.includedir)")
+  APP_LIBS := -lm -lc
+endif
+ifneq ($(filter $(APP),$(TFLM_APPS)),)
+  APP_INC  := -I$(LIB22)/tflm
+  APP_LIBS := $(LIB22)/tflm/build/libtflm.a -lm -lc
+endif
+
 soc_int = $(shell $(PYTHON) -c "import re,sys; t=open('$(SOC_PKG)').read(); \
   m=re.search(r'localparam\s+int\s+$(1)\s*=\s*([0-9_* ]+);', t); \
   print(eval(m.group(1).replace('_','')) if m else sys.exit('$(1) not in $(SOC_PKG)'))")
@@ -102,7 +120,8 @@ DMEM_BYTES := $(call soc_int,DMEM_BYTES)
 
 CFLAGS  := -march=rv32im_zicsr_zicntr -mabi=ilp32 -Os -std=gnu11 -Wall -Wextra -Werror \
            -ffreestanding -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-           -ffunction-sections -fdata-sections -I$(SW) -I$(SW)/drivers -I$(CSR_GEN) $(RTOS_INC)
+           -ffunction-sections -fdata-sections -I$(SW) -I$(SW)/drivers -I$(CSR_GEN) $(RTOS_INC) \
+           $(APP_INC)
 LDFLAGS  = -nostdlib -nostartfiles -static -Wl,--gc-sections \
            -Wl,-T,$(SW_BLD)/main.lds,-Map,$(OUT).map $(RTOS_LD)
 
@@ -121,7 +140,7 @@ app:
 	$(MAKE) $(SW_BLD)/$(APP)/imem.hex
 
 apps:
-	for a in $(APPS); do $(MAKE) app APP=$$a || exit 1; done
+	for a in $(filter-out $(BIG_APPS),$(APPS)); do $(MAKE) app APP=$$a || exit 1; done
 
 $(SW_BLD)/main.lds: $(SW)/link.lds $(SOC_PKG)
 	@mkdir -p $(SW_BLD)
@@ -130,7 +149,7 @@ $(SW_BLD)/main.lds: $(SW)/link.lds $(SOC_PKG)
 $(OUT).elf: $(SW)/boot.s $(APP_SRC) $(DRIVERS) $(HEADERS) $(SW_BLD)/main.lds $(MIDI)
 	@mkdir -p $(dir $@)
 	$(MID2C) --check
-	$(CROSS)gcc $(CFLAGS) $(LDFLAGS) -o $@ $(SW)/boot.s $(APP_SRC) $(DRIVERS) -lgcc
+	$(CROSS)gcc $(CFLAGS) $(LDFLAGS) -o $@ $(SW)/boot.s $(APP_SRC) $(DRIVERS) $(APP_LIBS) -lgcc
 	$(CROSS)size $@
 
 $(OUT).bin: $(OUT).elf

@@ -9,7 +9,7 @@ eduSOC's builds: the CSR, the firmware, the bitstream. The bitstream flows: [`to
 cd 6.build
 make csr_all        # csr_build/csr.rdl -> generated-files/ (PeakRDL)
 make sw_all         # ../4.sw/main.c -> sw_build/main.elf, .bin, .dump; sw_build/imem.INIT.vh
-make apps           # ../4.sw/examples/*.c -> sw_build/<name>/: .elf, .bin, .dump; imem.hex (the bench)
+make apps           # ../4.sw/examples/*.c -> sw_build/<name>/: .elf, .bin, .dump; imem.hex (the bench); not BIG_APPS, too big for IMEM
 make hw_all         # Gowin EDA, batch: top_build.GowinEDA/hw_build/impl/pnr/eduSOC.fs (HDMI; VIDEO_OUT=LCD: the LCD)
 make hw_all FCAPZ=1 # the same, with on-chip debug: fCAPZ's logic analyzer and virtual I/O on JTAG
 make load           # sw_build/main.bin into a running board, over the UART
