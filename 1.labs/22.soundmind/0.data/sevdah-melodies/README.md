@@ -166,4 +166,6 @@ Bosnian in the print, but not sevdah (Kuhač vol./no.):
 | Kuba 326 *Ićindija, ja drijemam* (Foča) | a song of hunger, not love |
 | Kuba 332 *Dunave, Dunave* (Mostar) | the Danube is not a Bosnian river |
 | Kuba 345 *Na prestolu sultan sjedi Harun* (Nevesinje) | Harun al-Rashid, not a Bosnian motif |
-| Kuba 312, 346, 348, 474, 487 | sevdah, but the scan or the ornate rhythm not clear enough |
+| Kuba 110, 115, 116, 117, 312, 346, 348, 474, 487 | sevdah, but the scan or the ornate rhythm not clear enough |
+| Kuba 118 *Ljubi se bijeli golub* (Nevesinje) | two voices in bar 3; postponed |
+| Kuba 113, 119, 120 | religious; village song; comic song |
