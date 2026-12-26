@@ -1,0 +1,20 @@
+title: Djevojčice, sitna ljubičice
+first_line: Djevojčice, sitna ljubičice
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1906
+volume: Glasnik XVIII (1906), part 4
+number: 107
+page: 29 (music plates; PDF page 170)
+place: Čapljina
+final: F#
+source: https://archive.org/download/gzm-1889-1918/GZM-1906-4.pdf
+tempo_text: Allegro; no metronome mark (not printed: quarter = 120, typical for Allegro)
+bpm: 120
+beat: 4
+key: D major
+time: 2/4
+pickup: no
+notes_text: tune only; two sharps, the final F#; each head checked at 2.5x zoom against its own staff lines
+notes:
+d5:4 a4:4 | d5:4 c#5:4 | e5:8 d5:8 c#5:8 b4:8 | a4:8 g4:8 f#4:4 |
+a4:8 a4:8 b4:8 a4:8 | d5:4 a4:4 | b4:8 a4:8 g4:4 | f#4:4 r:4 |
