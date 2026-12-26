@@ -158,10 +158,10 @@ module tb_cpu123_lab13
       $fwrite(fw, "mtval,mie\n");
     end
 
-    rst_btn = 1'b1;  // S1 pressed through the PLL's lock (1 us in the model)
+    rst_btn <= 1'b1;  // S1 pressed through the PLL's lock (1 us in the model)
     #2us;
     @(posedge dut.clk);
-    rst_btn = 1'b0;
+    rst_btn <= 1'b0;
 
     // to the end of the program's report
     wait (got_end);

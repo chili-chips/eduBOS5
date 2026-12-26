@@ -149,7 +149,7 @@ module tb_cpu123_lab14
 
   // S2: bounces (a few short changes), then held; the same to let go
   task automatic press(int hold);
-    presses_begun++;
+    presses_begun <= presses_begun + 1;
     for (int i = 0; i < 3; i++) begin
       irq_btn <= 1'b1;
       repeat (1 + i) @(posedge dut.clk);
@@ -203,10 +203,10 @@ module tb_cpu123_lab14
       $fwrite(fw, "mcause,mie\n");
     end
 
-    rst_btn = 1'b1;
+    rst_btn <= 1'b1;
     #2us;
     @(posedge dut.clk);
-    rst_btn = 1'b0;
+    rst_btn <= 1'b0;
 
     // the banner, then the CPU asleep
     wait_lines(2);

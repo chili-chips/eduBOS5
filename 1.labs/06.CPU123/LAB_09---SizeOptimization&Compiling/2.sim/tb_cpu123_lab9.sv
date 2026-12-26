@@ -113,10 +113,10 @@ module tb_cpu123_lab9
       $fwrite(fc, "n,pc,instr,rd,wdata,next_pc\n");
     end
 
-    rst_btn = 1'b1;  // S1 pressed through the PLL's lock (1 us in the model)
+    rst_btn <= 1'b1;  // S1 pressed through the PLL's lock (1 us in the model)
     #2us;
     @(posedge dut.clk);
-    rst_btn = 1'b0;
+    rst_btn <= 1'b0;
 
     wait (shown == NSHOW);
     repeat (4) @(posedge dut.clk);

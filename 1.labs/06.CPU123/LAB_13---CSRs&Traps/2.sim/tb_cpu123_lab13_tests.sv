@@ -102,14 +102,14 @@ module tb_cpu123_lab13_tests
       $finish;
     end
 
-    rst_btn = 1'b1;  // S1 pressed through the PLL's lock (1 us in the model)
+    rst_btn <= 1'b1;  // S1 pressed through the PLL's lock (1 us in the model)
     #2us;
     n_tests = 0;
     n_pass  = 0;
     failed  = "";
     while ($fscanf(fl, "%s %d", name, words) == 2) begin
       // S1 pressed: the CPU stops; then the test into the memory
-      rst_btn = 1'b1;
+      rst_btn <= 1'b1;
       repeat (4) @(posedge dut.clk);
       for (int w = 0; w < WORDS; w++) begin
         img[w] = '0;
@@ -118,6 +118,7 @@ module tb_cpu123_lab13_tests
       ref_cpu         = new();
       ref_cpu.mem_on  = 1'b1;
       ref_cpu.priv_on = 1'b1;
+      @(negedge dut.clk);  // away from the read ports' edge
       for (int w = 0; w < WORDS; w++) begin
         dut.u_mem.g_lane[0].mem[w] = img[w][7:0];
         dut.u_mem.g_lane[1].mem[w] = img[w][15:8];
@@ -132,10 +133,10 @@ module tb_cpu123_lab13_tests
       commits = 0;
       done    = 1'b0;
       @(posedge dut.clk);
-      rst_btn = 1'b0;
-      running = 1'b1;
+      rst_btn <= 1'b0;
+      running <= 1'b1;
       wait (done || (commits >= MAX_INSTR));
-      running = 1'b0;
+      running <= 1'b0;
       total += commits;
       n_tests++;
       if (!done) begin

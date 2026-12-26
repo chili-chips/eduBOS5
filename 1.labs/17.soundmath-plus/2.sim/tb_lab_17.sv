@@ -264,14 +264,14 @@ module tb_lab_17
   // a button held long enough for the debouncer (3 ticks in a row)
   task automatic press(input int s);
     if (s == 1) begin
-      btn_s1 = 1'b1;
+      btn_s1 <= 1'b1;
     end
     else begin
-      btn_s2 = 1'b1;
+      btn_s2 <= 1'b1;
     end
     repeat (10 * TICK_CLKS) @(posedge dut.clk);
-    btn_s1 = 1'b0;
-    btn_s2 = 1'b0;
+    btn_s1 <= 1'b0;
+    btn_s2 <= 1'b0;
     repeat (10 * TICK_CLKS) @(posedge dut.clk);
   endtask
 

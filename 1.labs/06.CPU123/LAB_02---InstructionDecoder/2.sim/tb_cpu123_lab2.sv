@@ -121,10 +121,10 @@ module tb_cpu123_lab2 #(
       $fwrite(fw, "clock,pc,instr,ALUREG,ALUIMM,LOAD,STORE,SYSTEM,imm_iload,imm_store\n");
     end
 
-    rst_btn = 1'b1;  // S1 pressed through the PLL's lock (1 us in the model)
+    rst_btn <= 1'b1;  // S1 pressed through the PLL's lock (1 us in the model)
     #2us;
     @(posedge dut.clk);
-    rst_btn = 1'b0;
+    rst_btn <= 1'b0;
 
     wait (steps == 8 * N_ROUNDS + 1);
     repeat (4) @(posedge dut.clk);

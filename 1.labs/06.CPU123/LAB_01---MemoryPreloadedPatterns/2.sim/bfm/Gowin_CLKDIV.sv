@@ -12,16 +12,17 @@
 module Gowin_CLKDIV #(
     parameter int DIV = 4
 ) (
-    output logic clkout,
+    output logic clkout = 1'b0,
     input  logic hclkin,
     input  logic resetn
 );
 
-  int edges = 0;  // hclkin edges since the last clkout edge
+  int   edges = 0;  // hclkin edges since the last clkout edge
+  logic hclk_q = 1'b0;  // hclkin's last value: its source starts at 0
 
-  initial clkout = 1'b0;
-
-  always @(hclkin) begin
+  // only real changes count: the port's x-to-0 at time 0 is none
+  always @(hclkin) if (hclkin !== hclk_q) begin
+    hclk_q = hclkin;
     if (resetn !== 1'b1) begin
       clkout = 1'b0;
       edges  = 0;

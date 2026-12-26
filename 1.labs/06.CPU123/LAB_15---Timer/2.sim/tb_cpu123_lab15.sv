@@ -176,10 +176,10 @@ module tb_cpu123_lab15
       $fwrite(fw, "mie\n");
     end
 
-    rst_btn = 1'b1;
+    rst_btn <= 1'b1;
     #2us;
     @(posedge dut.clk);
-    rst_btn = 1'b0;
+    rst_btn <= 1'b0;
 
     // S2, so that pending rises with mtip: at the 6th tick. Pending rises
     // DEBOUNCE_CLKS + 2 clocks after the first synchronizer flop takes the

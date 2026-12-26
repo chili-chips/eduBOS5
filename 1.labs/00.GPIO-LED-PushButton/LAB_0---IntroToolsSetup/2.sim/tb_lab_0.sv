@@ -44,7 +44,7 @@ module tb_lab_0 #(
   end
 
   int errors = 0;
-  int clocks = 0;  // clocks since the last LED change
+  int clocks = 0;  // clocks since the start
 
   always @(posedge clk_27) clocks <= clocks + 1;
 
@@ -58,11 +58,12 @@ module tb_lab_0 #(
   // the next LED change: the LEDs before (was) and after (now), 1 lights,
   // and the clocks it took
   task automatic next_step(output logic [5:0] was, output logic [5:0] now, output int took);
-    was = ~led_n;
-    clocks = 0;
+    int start;
+    was   = ~led_n;
+    start = clocks;
     @(led_n);
-    now = ~led_n;
-    took  = clocks;
+    now  = ~led_n;
+    took = clocks - start;
   endtask
 
   // n steps of TOGGLE (thermo = 0) or THERMOMETER (thermo = 1), each STEP

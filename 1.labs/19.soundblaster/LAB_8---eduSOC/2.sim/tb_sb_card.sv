@@ -45,9 +45,9 @@ module tb_sb_card;
   int   n_clk = 0;
 
   always @(posedge clk) begin
-    n_clk++;
-    tick_1us <= (n_clk % 108) == 0;
-    tick     <= (n_clk % 2176) == 0;
+    n_clk <= n_clk + 1;
+    tick_1us <= ((n_clk + 1) % 108) == 0;
+    tick     <= ((n_clk + 1) % 2176) == 0;
   end
 
   logic signed [15:0] out_l, out_r;
@@ -276,7 +276,7 @@ module tb_sb_card;
       ram[32'h12_0000+i] = 8'((i * 37 + 11) ^ (i >> 3));
     end
     repeat (5) @(posedge clk);
-    arst_n = 1'b1;
+    arst_n <= 1'b1;
     repeat (5) @(posedge clk);
 
     //--- 1. the DSP
@@ -606,13 +606,13 @@ module tb_sb_card;
     dsp_w(8'h00);
     t_80      = t_fresh;
     t_irq     = 0;
-    watch_drq = 1'b1;
+    watch_drq <= 1'b1;
     us(8);
     check(dut.u_dsp.pcm_l == 16'sh4000, "80: the DAC changed before its first byte");
     us(10);
     check(dut.u_dsp.pcm_l == 16'sh0 && dut.u_dsp.pcm_r == 16'sh0, "80: no silence after a byte");
     us(200);
-    watch_drq = 1'b0;
+    watch_drq <= 1'b0;
     begin
       automatic longint dt = t_irq - t_80;
       check(dt >= 159 * 108 && dt <= 160 * 108 + 4, $sformatf(

@@ -269,9 +269,9 @@ module tb_song_seq #(
     if (n_all < 50) begin
       $fatal(1, "tb_song_seq: no reference in %s", REF);
     end
-    #1ns arst_n = 1'b0;
+    #1ns arst_n <= 1'b0;
     repeat (8) @(posedge clk);
-    arst_n = 1'b1;
+    arst_n <= 1'b1;
     repeat (8) @(posedge clk);
     cpu_go = 1'b1;
 

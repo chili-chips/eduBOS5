@@ -39,7 +39,7 @@ module rPLL #(
     parameter string CLKOUTD_SRC      = "CLKOUT",
     parameter string CLKOUTD3_SRC     = "CLKOUT"
 ) (
-    output logic       CLKOUT,
+    output logic       CLKOUT = 1'b0,
     output logic       LOCK,
     output logic       CLKOUTP,
     output logic       CLKOUTD,
@@ -57,9 +57,10 @@ module rPLL #(
 );
   localparam realtime HALF = 1000.0ns / (2.0 * 27.0 * (FBDIV_SEL + 1) / (IDIV_SEL + 1));
 
+  // the clocks start at their declarations (an initial would be an x-to-0
+  // edge on them); LOCK starts low here: that x-to-0 starts the resets
   initial begin
-    CLKOUT = 1'b0;
-    LOCK   = 1'b0;
+    LOCK = 1'b0;
     #1us LOCK = 1'b1;
   end
 
@@ -76,16 +77,12 @@ module CLKDIV #(
     parameter string DIV_MODE = "5",
     parameter string GSREN    = "false"
 ) (
-    output logic CLKOUT,
+    output logic CLKOUT = 1'b0,
     input  logic HCLKIN,
     input  logic RESETN,
     input  logic CALIB
 );
   int cnt = 0;
-
-  initial begin
-    CLKOUT = 1'b0;
-  end
 
   // high for 2 HCLKIN periods, low for 3; HCLKIN's rising edges only
   always @(posedge HCLKIN or negedge RESETN) begin
@@ -104,7 +101,7 @@ module OSER10 #(
     parameter string GSREN = "false",
     parameter string LSREN = "true"
 ) (
-    output logic Q,
+    output logic Q = 1'b0,
     input  logic D0,
     input  logic D1,
     input  logic D2,
@@ -121,28 +118,23 @@ module OSER10 #(
 );
   logic [9:0] word;    // taken on PCLK
   logic [9:0] shift;   // being sent
-  int         bitn;    // the next bit of shift to send; 10: none
-  logic       pclk_q;  // PCLK at the last FCLK edge
-
-  initial begin
-    Q      = 1'b0;
-    bitn   = 10;
-    pclk_q = 1'b0;
-  end
+  int         bitn = 10;  // the next bit of shift to send; 10: none
+  logic       pclk_q = 1'b0;  // PCLK at the last FCLK edge
 
   always @(posedge PCLK) begin
     word <= {D9, D8, D7, D6, D5, D4, D3, D2, D1, D0};
   end
 
   // one bit per FCLK edge, 10 per PCLK period: a new word at the first FCLK
-  // edge that sees PCLK high
+  // edge that sees PCLK high. The clocks and RESET come out of x at time 0:
+  // an unknown RESET resets, an unknown PCLK is low
   always @(FCLK) begin
-    pclk_q <= PCLK;
-    if (RESET) begin
+    pclk_q <= (PCLK === 1'b1);
+    if (RESET !== 1'b0) begin
       Q    <= 1'b0;
       bitn <= 10;
     end
-    else if (PCLK && !pclk_q) begin
+    else if ((PCLK === 1'b1) && !pclk_q) begin
       Q     <= word[0];
       shift <= word;
       bitn  <= 1;

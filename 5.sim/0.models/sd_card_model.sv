@@ -606,10 +606,17 @@ module sd_card_model #(
   realtime t_cmd = 0;  // the last change of CMD, CS (D3) from the host
   logic    seen_rise = 1'b0;
   logic    slow_said = 1'b0, fast_said = 1'b0;
+  // 400 kHz at most until ready: the state taken at the falling edge, as
+  // the commands change it at the rising one
+  logic    slow_only = 1'b1;
+
+  always @(negedge clk) begin
+    slow_only = !(spi ? ready : has_rca);
+  end
 
   always @(posedge clk) begin
     if (seen_rise) begin
-      if (!(spi ? ready : has_rca) && ($realtime - t_rise < 2.5us - 1ns) && !slow_said) begin
+      if (slow_only && ($realtime - t_rise < 2.5us - 1ns) && !slow_said) begin
         slow_said = 1'b1;
         fail($sformatf("CLK at %0.0f kHz before the card is ready: 400 kHz at most",
                        1ms / ($realtime - t_rise)));

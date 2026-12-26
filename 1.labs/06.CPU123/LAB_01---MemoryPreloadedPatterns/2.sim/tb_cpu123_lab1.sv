@@ -101,7 +101,7 @@ module tb_cpu123_lab1 #(
       fw = $fopen("wave.csv", "w");
       $fwrite(fw, "clock,srst_n,cnt,rom_addr,pattern,leds\n");
     end
-    rst_btn = 1'b1;  // S1 pressed while the clocks are measured
+    rst_btn <= 1'b1;  // S1 pressed while the clocks are measured
 
     period(dut.clk_pll, "clk_pll", 1000.0ns * 6 * 128 / 27.0);
     period(dut.clk, "clk", 1000.0ns * 6 * 128 * 4 / 27.0);
@@ -111,18 +111,18 @@ module tb_cpu123_lab1 #(
     if (led_n !== '1) begin
       fail($sformatf("LEDs %06b in reset, want all off", ~led_n));
     end
-    rst_btn = 1'b0;
+    rst_btn <= 1'b0;
     patterns(N_ROUNDS);
 
     // S1: the LEDs go off, then the patterns start again at 0
     @(posedge dut.clk);
-    rst_btn = 1'b1;
+    rst_btn <= 1'b1;
     repeat (4) @(posedge dut.clk);
     #1ns;
     if (led_n !== '1) begin
       fail($sformatf("LEDs %06b with S1 pressed, want all off", ~led_n));
     end
-    rst_btn = 1'b0;
+    rst_btn <= 1'b0;
     patterns(1);
 
     $display("lab 1: %0d rounds of the 32 patterns, then S1 and one more", N_ROUNDS);

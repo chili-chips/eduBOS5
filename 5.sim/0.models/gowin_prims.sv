@@ -42,11 +42,11 @@ module rPLL #(
     parameter string CLKOUTD_SRC      = "CLKOUT",
     parameter string CLKOUTD3_SRC     = "CLKOUT"
 ) (
-    output logic       CLKOUT,
+    output logic       CLKOUT   = 1'b0,
     output logic       LOCK,
     output logic       CLKOUTP,
     output logic       CLKOUTD,
-    output logic       CLKOUTD3,
+    output logic       CLKOUTD3 = 1'b0,
     input  logic       RESET,
     input  logic       RESET_P,
     input  logic       CLKIN,
@@ -60,9 +60,10 @@ module rPLL #(
 );
   localparam realtime HALF = 1000.0ns / (2.0 * 27.0 * (FBDIV_SEL + 1) / (IDIV_SEL + 1));
 
+  // the clocks start at their declarations (an initial would be an x-to-0
+  // edge on them); LOCK starts low here: that x-to-0 starts the resets
   initial begin
-    CLKOUT = 1'b0;
-    LOCK   = 1'b0;
+    LOCK = 1'b0;
     #1us LOCK = 1'b1;
   end
 
@@ -73,8 +74,6 @@ module rPLL #(
   assign CLKOUTP  = CLKOUT;
   assign CLKOUTD  = 1'b0;
   // CLKOUTD3: CLKOUT / 3, its rising edges on CLKOUT's
-  initial CLKOUTD3 = 1'b0;
-
   always begin
     #(3 * HALF) CLKOUTD3 = ~CLKOUTD3;
   end
@@ -101,17 +100,18 @@ module CLKDIV #(
     parameter string DIV_MODE = "2",
     parameter string GSREN    = "false"
 ) (
-    output logic CLKOUT,
+    output logic CLKOUT = 1'b0,
     input  logic HCLKIN,
     input  logic RESETN,
     input  logic CALIB
 );
   localparam int DIV = (DIV_MODE == "5") ? 5 : (DIV_MODE == "4") ? 4 : 2;
-  int edges = 0;  // HCLKIN edges since the last CLKOUT edge
+  int   edges = 0;  // HCLKIN edges since the last CLKOUT edge
+  logic hclk_q = 1'b0;  // HCLKIN's last value: its source starts at 0
 
-  initial CLKOUT = 1'b0;
-
-  always @(HCLKIN) begin
+  // only real changes count: the port's x-to-0 at time 0 is none
+  always @(HCLKIN) if (HCLKIN !== hclk_q) begin
+    hclk_q = HCLKIN;
     if (RESETN !== 1'b1) begin
       CLKOUT = 1'b0;
       edges  = 0;

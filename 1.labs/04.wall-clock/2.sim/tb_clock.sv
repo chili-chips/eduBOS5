@@ -506,7 +506,7 @@ module tb_clock
           else if (wr_count == CLOCK_COLS * CLOCK_ROWS) begin
             passes[2]++;
             if (!started) begin
-              started = 1'b1;
+              started <= 1'b1;
               $display("%0t: the first time is drawn: the frames are checked from here", $time);
             end
           end

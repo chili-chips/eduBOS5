@@ -207,8 +207,8 @@ module tb_cpu123_lab12
     end
     if (srst_n && acc && vp_we && !is_ffb && !done) begin
       case (vp_addr[3:0])
-        4'h4:    phase = int'(vp_wdat);
-        4'h8:    c_errors = int'(vp_wdat);
+        4'h4:    phase <= int'(vp_wdat);
+        4'h8:    c_errors <= int'(vp_wdat);
         default: fail($sformatf("a write to 0x%08h: no register there", vp_addr));
       endcase
     end

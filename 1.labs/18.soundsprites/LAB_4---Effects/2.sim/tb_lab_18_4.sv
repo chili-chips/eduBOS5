@@ -131,11 +131,11 @@ module tb_lab_18_4
   end : _score
 
   task automatic press(input int b);
-    if (b == 1) btn_s1 = 1'b1;
-    else btn_s2 = 1'b1;
+    if (b == 1) btn_s1 <= 1'b1;
+    else btn_s2 <= 1'b1;
     repeat (8 * TICK_CLKS) @(posedge dut.clk);
-    btn_s1 = 1'b0;
-    btn_s2 = 1'b0;
+    btn_s1 <= 1'b0;
+    btn_s2 <= 1'b0;
     repeat (8 * TICK_CLKS) @(posedge dut.clk);
   endtask
 

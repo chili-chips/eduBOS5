@@ -210,7 +210,7 @@ module spi_flash_model #(
     end
     nbyte  = 0;
     nbit   = 0;
-    out_en = 1'b0;
+    out_en <= 1'b0;  // after this edge: SCK may fall on it too (time 0)
   end
 
   // a command cut in the middle of a byte does nothing (the datasheet)
@@ -222,7 +222,7 @@ module spi_flash_model #(
     else begin
       cmd_end();
     end
-    out_en = 1'b0;
+    out_en <= 1'b0;
   end
 
   always @(posedge sck) begin

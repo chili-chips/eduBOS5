@@ -285,8 +285,8 @@ module tb_halt;
     #1ns;
     for (int p = 0; p < N_PROG; p++) begin
       halt     = 1'b0;
-      free_run = 1'b0;
-      arst_n   = 1'b0;
+      free_run <= 1'b0;
+      arst_n   <= 1'b0;
       for (int i = 0; i < CODE; i++) begin
         code[0][i] = (i == 0) ? 32'h0000_0F93  // li x31, 0
                    : (i < 8) ? {12'(4 * i), 5'd31, 3'd2, 5'(i), 7'b000_0011}  // lw xi
@@ -298,7 +298,7 @@ module tb_halt;
         data[1][i] = data[0][i];
       end
       repeat (3) @(negedge clk);
-      arst_n = 1'b1;
+      arst_n <= 1'b1;
 
       while (!at_ecall()) begin
         repeat ($urandom % (($urandom % 4 == 0) ? 60 : 6)) @(negedge clk);
@@ -335,7 +335,7 @@ module tb_halt;
       end
 
       // the ecall: the reference gets there too, with the same data
-      free_run = 1'b1;
+      free_run <= 1'b1;
       repeat (2000) @(negedge clk);
       if (halted != 2'b11) fail("the ecall did not stop both cores");
       if (g_cpu[0].uut.pc != g_cpu[1].uut.pc) fail("stopped at different instructions");

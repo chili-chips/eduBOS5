@@ -136,11 +136,11 @@ module tb_lab_18_5 #(
 
   task automatic press(input int b);
     moving = 1'b1;
-    if (b == 1) btn_s1 = 1'b1;
-    else btn_s2 = 1'b1;
+    if (b == 1) btn_s1 <= 1'b1;
+    else btn_s2 <= 1'b1;
     repeat (8 * TICK_CLKS) @(posedge dut.clk);
-    btn_s1 = 1'b0;
-    btn_s2 = 1'b0;
+    btn_s1 <= 1'b0;
+    btn_s2 <= 1'b0;
     repeat (8 * TICK_CLKS) @(posedge dut.clk);
     repeat (2) @(posedge dut.done);
     moving = 1'b0;

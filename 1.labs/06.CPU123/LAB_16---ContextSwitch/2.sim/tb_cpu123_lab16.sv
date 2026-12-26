@@ -194,10 +194,10 @@ module tb_cpu123_lab16
       $dumpvars(0, tb_cpu123_lab16);
     end
 
-    rst_btn = 1'b1;
+    rst_btn <= 1'b1;
     #2us;
     @(posedge dut.clk);
-    rst_btn = 1'b0;
+    rst_btn <= 1'b0;
 
     // three presses, a few ticks apart (a random clock of the tick, SEED);
     // each a line, which C prints between its yields

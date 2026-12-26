@@ -206,9 +206,9 @@ module tb_lab_13_1
 
   // S1 held for a while: the debouncer needs 3 ticks in a row
   task automatic press_s1();
-    btn_s1 = 1'b1;
+    btn_s1 <= 1'b1;
     repeat (10 * TICK_CLKS) @(posedge dut.clk);
-    btn_s1 = 1'b0;
+    btn_s1 <= 1'b0;
   endtask
 
   initial begin : tests

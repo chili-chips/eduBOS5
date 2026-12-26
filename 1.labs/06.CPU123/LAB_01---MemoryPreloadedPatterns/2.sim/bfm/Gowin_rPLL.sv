@@ -16,9 +16,9 @@ module Gowin_rPLL #(
     parameter int      SDIV       = 128,  // CLKOUTD = CLKOUT / SDIV
     parameter realtime LOCK_AFTER = 1us
 ) (
-    output logic clkout,
+    output logic clkout  = 1'b0,
     output logic lock,
-    output logic clkoutd,
+    output logic clkoutd = 1'b0,
     input  logic clkin
 );
 
@@ -26,10 +26,10 @@ module Gowin_rPLL #(
 
   int edges = 0;
 
+  // the clocks start at their declarations (an initial would be an x-to-0
+  // edge on them); lock starts low here: that x-to-0 starts the resets
   initial begin
-    clkout  = 1'b0;
-    clkoutd = 1'b0;
-    lock    = 1'b0;
+    lock = 1'b0;
     #(LOCK_AFTER) lock = 1'b1;
   end
 
