@@ -548,9 +548,9 @@ Our repo may contain elements of work facilitated by modern GenAI tools <img alt
 In the end, it is us, the human devs, who are fully responsible for any shortfalls you may uncover while tapping into repo resources.
 
 ---
-## How to cite
+## Star and cite
 
-If this repo helps your work, please cite it:
+If this project helps your work, give it a ⭐ and cite it 📚:
 
 > Chili.CHIPS (2026). *eduBOS5: a tiny RISC-V MCU, SOC and AI platform for learning*. https://github.com/chili-chips/eduBOS5
 
