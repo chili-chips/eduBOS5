@@ -6,10 +6,10 @@
 # halt / halted test of eduBOS5 (tb_halt.sv): random programs, the core halted
 # at random, against a core that never is. Both pipelines, and the 3-stage
 # with RF_SYNC_READ, each with STORE_WAITS_RDY 0 and 1 and MUL_33X33 0 and 1:
-# in JanusHDL (the primary; 4-state, --strict, --xprop merge), without the
-# SVA checks ($past does not run in JanusHDL 0.38), and in Verilator (the
-# backup), with more programs (it is about 50 times faster here) and, on the
-# 3-stage, the SVA checks (EDUBOS5_MCP_CHECK). Not in Icarus: it has no queue
+# in JanusHDL (the primary; 4-state, --strict, --xprop merge) and in
+# Verilator (the backup), with more programs (it is about 50 times faster
+# here); on the 3-stage, both with the SVA checks (EDUBOS5_MCP_CHECK). Not in
+# Icarus: it has no queue
 # of structs, and sv2v no queues at all.
 #
 # usage: [N_PROG=<n>] [JHDL_PROG=<n>] [SEED=<n>|off] [SIMS="<sims>"]
@@ -77,10 +77,12 @@ if use janushdl "$JHDL"; then
       for m33 in 0 1; do
         echo "== JanusHDL, EN_WAIT4REGS=$en RF_SYNC_READ=$rs STORE_WAIT=$sw MUL_33X33=$m33 SEED=$SEED"
         t=jh_$en$rs$sw$m33
+        jsva=()
+        [ "$en" = 1 ] && jsva=(+define+EDUBOS5_MCP_CHECK)
         runs=$((runs + 1))
         rc=0
         timeout "$SIM_TIMEOUT" "$JHDL" --top tb_halt --timescale 1ns/10ps "${JHDL_FLAGS[@]}" \
-          "${JSEED[@]}" +define+RISCV_FORMAL -gEN_WAIT4REGS=$en -gRF_SYNC_READ=$rs -gSTORE_WAIT=$sw \
+          "${JSEED[@]}" "${jsva[@]}" +define+RISCV_FORMAL -gEN_WAIT4REGS=$en -gRF_SYNC_READ=$rs -gSTORE_WAIT=$sw \
           -gMUL_33X33=$m33 -gN_PROG="$JHDL_PROG" "${SRC[@]}" > $t.out 2>&1 || rc=$?
         check $t.out $rc
       done
