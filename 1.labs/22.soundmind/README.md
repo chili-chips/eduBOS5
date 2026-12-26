@@ -19,7 +19,7 @@ The sound labs so far made the sound; the notes came from MIDI files people wrot
 | [`sevdah-melodies`](0.data/sevdah-melodies) | Bosnian sevdalinkas as MIDI, from the Kuhač and Kuba prints | the composer |
 | [`accordion`](0.data/accordion) | single notes, held, soft to loud | the voice |
 | [`saz`](0.data/saz) | saz, bağlama, šargija: single notes and playing | the voice |
-| [`ud`](0.data/ud) | ud (short-neck lute): single notes | the voice |
+| [`ud`](0.data/ud) | ud (short-neck lute): single notes and a solo | the voice |
 | [`violin`](0.data/violin) | held notes F#3 to C7, soft to forte, and two solos | the voice |
 | [`clarinet`](0.data/clarinet) | held notes D3 to F#6, and two solos | the voice |
 | [`voice`](0.data/voice) | a mezzo-soprano and a baritone: long vowels, slow scales | the voice |
