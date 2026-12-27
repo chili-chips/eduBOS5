@@ -71,6 +71,7 @@ Our own C first, then hardware, with libraries only to compare against. The mode
 | 3 | a MAC array, through the CSR | the speed-up of a coprocessor | ✅ N = 8: composer 9.2x, voice 21x |
 | 4 | the same MAC as a RISC-V `custom-0` instruction | coprocessor or instruction: which wins, and why | 🟡 next |
 | 5 | TFLite Micro on our MAC: its dense-layer kernel swapped for ours | how a chip vendor accelerates the industry's runtime | ⚪ |
+| 6 | the MAC's inputs X as a ring: a base pointer, one new sample in per step, a dot product over a sliding window; demo: an FIR on the voice, bit for bit against NumPy | a sliding dot product is a convolution: one block for a filter, a 1D convolution layer or a correlator | ⚪ |
 
 **Tools** (December 2026): Python 3.14, PyTorch 2.16 (CPU), NumPy, mido 1.3.3 (MIDI), soundfile 0.14 (FLAC), ffmpeg (for [`prep.sh`](0.data/prep.sh)), emlearn 0.23.2, TFLite Micro `main` at `0afb6241`, LiteRT Torch 0.12.0 (with the ai-edge-litert 2.5.0 interpreter). [suni](https://senolgulgonul.github.io/suni) (Şenol Gülgönül) is the model for step 0a: rules and dice, not ML; a Turkish makam taksim on a guitar. [CFU Playground](https://github.com/google/CFU-Playground) (Google) is the reference for steps 4 and 5.
 
