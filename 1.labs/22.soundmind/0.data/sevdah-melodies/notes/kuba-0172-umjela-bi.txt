@@ -1,0 +1,21 @@
+title: Umjela bi
+first_line: Umjela bi, umjela bi, kajno bulbul pjevati
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 1
+number: 172
+page: 46 (music plates; PDF page 171)
+place: Višegrad
+final: G
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-1.pdf
+tempo_text: Moderato; no metronome mark (not printed: quarter = 80, typical for Moderato)
+bpm: 80
+beat: 4
+key: A minor
+time: 2/4
+pickup: yes
+notes_text: tune only; no key signature, the final G; repeat sign at the end not played; a 150 ppi scan, each filled head located by shape and its pitch read against its own staff lines (every head within 0.3 of a line or space)
+notes:
+g4:8 c5:8 | b4:4 b4:4 | a4:8 b4:8 c5:4 | b4:8 a4:8 g4:4 |
+c5:8 b4:8 c5:8 b4:8 | a4:8 b4:8 c5:8 a4:8 | g4:8 f4:8 e4:8 a4:8 | g4:4 r:4 |
+c5:8 b4:8 c5:8 b4:8 | a4:8 b4:8 (3 c5:8 a4:8 g4:8 ) | g4:8 f4:8 e4:8 a4:8 | g4:2 |
