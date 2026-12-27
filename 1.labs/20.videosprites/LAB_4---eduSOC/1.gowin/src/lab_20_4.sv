@@ -168,7 +168,8 @@ module lab_20_4
       .irq_ext    (irq_ext),
       .halt       (1'b0),
       .halted     (  /*LINT:OK*/),  // no debugger in this build
-      .fetch_addr (  /*LINT:OK*/)
+      .fetch_addr (  /*LINT:OK*/),
+      .cfu_req    (  /*LINT:OK*/)   // no custom-0 unit (PLUS_CFU)
   );
 
   soc_ram u_dmem (

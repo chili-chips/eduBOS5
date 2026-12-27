@@ -398,8 +398,9 @@ static const int32_t first_bias[HIDDEN] = {
     7, -1, 0, 2, 2, 3, 3, -3, -1, 1, -2, 1, 4, -2, 8, -4, 0, 5, 6, 0, 2, -1, -1, 3, -3, -2,
     1, 2, -2, 5, 1, 4};
 
-// [code][hidden]: the output layer
-static const int8_t out_rows[CODES][HIDDEN] = {
+// [code][hidden]: the output layer; word-aligned, as step 4 reads 4
+// weights a load
+static const int8_t out_rows[CODES][HIDDEN] __attribute__((aligned(4))) = {
   {
     -62, -93, -27, 42, -26, -68, -89, -53, 19, 0, -16, -48, -70, -27, 23, 30, 37, -12, 17,
     -13, -19, -16, -117, 8, -6, -34, 16, 54, -44, -51, 5, -60},

@@ -69,8 +69,8 @@ Our own C first, then hardware, with libraries only to compare against. The mode
 | 1 | the two networks in our own int8 C | clocks a note and a frame on eduBOS5, in software | ✅ composer; voice for clarinet and accordion |
 | 2 | the same models in [emlearn](https://github.com/emlearn/emlearn) and [TFLite Micro](https://github.com/tensorflow/tflite-micro) | how our C compares with a small library and with the industry's runtime | ✅ on the ISS: neither fits 16 KB |
 | 3 | a MAC array, through the CSR | the speed-up of a coprocessor | ✅ N = 8: composer 9.2x, voice 21x |
-| 4 | the same MAC as a RISC-V `custom-0` instruction | coprocessor or instruction: which wins, and why | 🟡 next |
-| 5 | TFLite Micro on our MAC: its dense-layer kernel swapped for ours | how a chip vendor accelerates the industry's runtime | ⚪ |
+| 4 | the same MAC as a RISC-V `custom-0` instruction | coprocessor or instruction: which wins, and why | ✅ output layer 4.4x, 170 LUTs; the array 44x |
+| 5 | TFLite Micro on our MAC: its dense-layer kernel swapped for ours | how a chip vendor accelerates the industry's runtime | 🟡 next |
 | 6 | the MAC's inputs X as a ring: a base pointer, one new sample in per step, a dot product over a sliding window; demo: an FIR on the voice, bit for bit against NumPy | a sliding dot product is a convolution: one block for a filter, a 1D convolution layer or a correlator | ⚪ |
 | 7 | the draw, now about 3,000 clocks of a note's 5,074: profile it (the build is RV32IM, so the 64-bit scale is one `mulhu`: the clocks are in the loops), then the Gumbel-max trick in C (argmax of logit plus table noise), then that argmax in the MAC's output stage | the part we did not speed up sets the floor (Amdahl's law), and how to move it | ⚪ |
 
@@ -375,9 +375,66 @@ The MAC's own resources, from Gowin's synthesis report; besides these, 104 to 14
 
 ### 4. The same MAC as an instruction
 
-eduBOS5 gets an option, a `custom-0` instruction: 4 int8 products added to a register, in the pipeline, no bus. CFU Playground does this for VexRiscv; here it is eduBOS5's own. The core halts on unknown instructions today, so the option also teaches how a CPU is extended: the decoder, the hazards, and what riscv-formal must be told about an opcode the ISA does not define.
+eduBOS5 gets an option, a `custom-0` instruction: 4 int8 products added to a register, in the pipeline, no bus. [CFU Playground](https://github.com/google/CFU-Playground) does this for VexRiscv; here it is eduBOS5's own. Without the option the core halts on `custom-0`, as on any unknown opcode. So this step also shows how a CPU is extended: the decoder, the stall, and what riscv-formal must be told about an opcode the ISA does not define.
 
-Then the comparison the lab is for: the same layer, through the CSR (step 3) and as an instruction (step 4), in clocks and in LUTs.
+<div align="center">
+  <img alt="The MAC as an instruction: mac4. 1. One mac4, clock by clock, in the 3-stage eduSOC: FETCH, WAIT4REGS reads rs1 and rs2, EXECUTE 1 loads them, EXECUTE 2 to 4 hold the request while the unit works: 6 clocks, where an add takes 3. eduBOS5 loads 4 weights and 4 inputs with two lw, then mac4 rd, rs1, rs2: 4 multipliers, one sum, acc plus the sum (mac4z: acc equals the sum), acc into rd. The unit keeps acc itself; no bus, no memory of its own. 2. The output layer, 960 MACs: step 1's C 34,010 clocks, mac4 7,784, 4.4 times faster, the MAC array 775, 44 times. A note: step 1 46,500, step 4 19,781, step 3 5,074; the voice: 30,627, 10,233, 1,446. 3. Why the array wins here: mac4 does 4 MACs a step from 2 registers, with 2 loads and a loop around it, about 30 clocks; the array 8 a clock from its own memories. mac4 costs 2 DSP blocks, no block RAM, 170 LUTs; the array 5, 4 and 1,260" width="100%" src="0.doc/lab22-mac-instruction.png">
+</div>
+
+**The instructions** (R-type, opcode `custom-0`, `funct7` = 0):
+
+| `funct3` | Name | Does |
+|---|---|---|
+| 0 | `mac4 rd, rs1, rs2` | acc += the 4 int8 products of `rs1` and `rs2`; `rd` = acc |
+| 1 | `mac4z rd, rs1, rs2` | acc = the 4 products: the first word of a row |
+| any other | | `rd` = acc, unchanged |
+
+GCC needs no patch: `.insn r CUSTOM_0, 0, 0, rd, rs1, rs2` writes any R-type word. The driver, [`mac_cfu.h`](../../4.sw/drivers/mac_cfu.h), wraps it in `mac4()`, `mac4z()` and `mac_row()`, a dot product of word-aligned int8 rows.
+
+**The core** ([`edubos5.sv`](../../2.rtl/2.eduBOS5/edubos5.sv), `EN_CFU=1`; [the core's README](../../2.rtl/2.eduBOS5/README.md#en_cfu-custom-instructions)):
+- **Decode:** `custom-0` sets a decode bit, `CFU`, where it set `SYSTEM` (the halt) before.
+- **The port:** `cfu_req` carries `funct7`, `funct3`, `rs1` and `rs2`, from flops only, from the 2nd clock of `EXECUTE`. The core holds it, and stays in `EXECUTE`, until `cfu_rsp.rdy`. So any unit fits, however many clocks it takes.
+- **The answer** goes to `rd` the way a load's word does. The write-back mux gets no new input.
+- **Hazards:** none. The core runs one instruction at a time, so `rd` is written before the next one reads it.
+
+**The unit** ([`mac_cfu.sv`](LAB_4---MacInstruction/1.gowin/src/mac_cfu.sv)) is step 3's `mac_dot` with N = 4, and an accumulator. The accumulator lives in the unit: a third read port on the register file would cost more. It answers 2 clocks after the request: the products, then their sum.
+
+**What the CPU still does.** The C is step 1's ([`composer_cfu.c`](../../4.sw/examples/composer_cfu.c), [`voice_cfu.c`](../../4.sw/examples/voice_cfu.c)), with the dot products on `mac_row()`. The composer's first layer stays C: it adds 8 rows of weights, one per code, and has no products to speed up.
+
+#### Run it
+
+```sh
+bash LAB_4---MacInstruction/2.sim/run-sim.sh       # the unit's bench, then the chip with both programs
+bash LAB_4---MacInstruction/1.gowin/run-gowin.sh   # the bitstream (Gowin EDA; prep in WSL, then gw_sh)
+```
+
+[`run-sim.sh`](LAB_4---MacInstruction/2.sim/run-sim.sh) runs two benches:
+1. [`tb_mac_cfu.sv`](LAB_4---MacInstruction/2.sim/tb_mac_cfu.sv): the unit alone, 2,000 random requests against a model, every answer and its clocks; in JanusHDL (`--strict --xprop merge`) and Verilator.
+2. [`tb_lab_22_4.sv`](LAB_4---MacInstruction/2.sim/tb_lab_22_4.sv): the chip ([`lab_22_4.sv`](LAB_4---MacInstruction/1.gowin/src/lab_22_4.sv), eduSOC with the unit) in Verilator. Each program first checks every `mac4` against step 1's C; then the bench checks the tunes and gains against `quant.py` and `vquant.py`.
+
+#### Results
+
+Bit for bit as step 1: the same 4 tunes, note for note, and the same gains. Clocks from the chip bench; resources from Gowin EDA, for what each step adds to eduSOC.
+
+<table>
+  <tr><th></th><th>⏱️ The output layer, 960 MACs</th><th>⏱️ A note, composer</th><th>⏱️ A frame, voice</th><th>🧮 DSP blocks</th><th>🗃️ Block RAMs</th><th>🔲 LUTs and ALUs</th></tr>
+  <tr><td>🛠️ step 1, the CPU</td><td>34,010</td><td>46,500</td><td>30,627</td><td>0</td><td>0</td><td>0</td></tr>
+  <tr><td>⚡ <b>step 4, <code>mac4</code></b></td><td><b>7,784: 4.4x</b></td><td><b>19,781: 2.4x</b></td><td><b>10,233: 3.0x</b></td><td><b>2</b></td><td><b>0</b></td><td><b>170</b></td></tr>
+  <tr><td>🔌 step 3, the MAC array, N = 8</td><td>775: 44x</td><td>5,074: 9.2x</td><td>1,446: 21x</td><td>5</td><td>4</td><td>1,260</td></tr>
+</table>
+
+The 170 LUTs and ALUs: 79 in the unit, 89 more in the core (decode, the stall, the request). No LUT RAM, where the array takes 112. The array's output layer is measured from its start to the last logit read back. eduSOC still meets 108 MHz: 111.9 MHz.
+
+**Where the clocks go.** A `mac4` takes 6 clocks. The two loads that feed it, and the loop around it, take about 24 more. So the instruction makes 4 MACs cost 30 clocks, where the CPU spent about 140. The array has its own memories: it reads 8 weights and 8 inputs a clock, with no instruction at all.
+
+<table>
+  <tr><th></th><th>⚡ An instruction</th><th>🔌 A coprocessor</th></tr>
+  <tr><td>✅ <b>Take it when</b></td><td>the data is already in the CPU's memory, the loops vary, and the chip is small</td><td>the same big layers run again and again, and the data can stay in the block</td></tr>
+  <tr><td>🎁 <b>It buys you</b></td><td>any C loop on any data, no copies; 2 DSP blocks and 170 LUTs</td><td>the memories' speed: 8 MACs a clock, the CPU free meanwhile</td></tr>
+  <tr><td>💸 <b>It costs you</b></td><td>the loads around every step: the CPU still moves each byte</td><td>a copy in and out, a driver, registers; 7 times the LUTs</td></tr>
+</table>
+
+💡 **How to choose:** count the bytes, not the multiplies. An instruction gets 8 bytes a step, from two registers, and each costs a load. Here that caps it at 4.4x. A coprocessor with its own memories is not capped that way. Industry has both: Arm's dot-product instructions in the CPU, an NPU beside it for the big layers.
 
 ### 5. TFLite Micro on our MAC
 

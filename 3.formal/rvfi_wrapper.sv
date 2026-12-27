@@ -123,16 +123,51 @@ module rvfi_wrapper (
 `endif
 `endif
 
-// NO_SYSTEM=1: IMEM holds only RV32I opcodes eduBOS5 executes. A SYSTEM or an
-// unknown opcode halts the core in EXECUTE without rvfi_halt, which liveness
-// and hang report as a hang.
+// CFU=1 (EN_CFU): custom-0 instructions go to a unit, which answers any
+// value after any number of clocks: free here. It answers only a request.
+// riscv-formal has no spec for custom-0, so its insn checks skip it; the
+// rest (reg, pc_fwd, pc_bwd, causal, unique, liveness) see it retire as an
+// R-type instruction. Ours: rd gets the answer, pc goes on by 4.
+// Without CFU the unit never answers, and custom-0 halts the core.
+  (* keep *) wire [74:0] cfu_req;  // vld [74], funct7, funct3, rs1, rs2
+  (* keep *) wire [32:0] cfu_rsp;  // rdy [32], dat
+`ifdef EDUBOS5_CFU
+  (* keep *) `rvformal_rand_reg        cfu_ready;
+  (* keep *) `rvformal_rand_reg [31:0] cfu_dat;
+  reg  [31:0] cfu_got;  // the last answer
+  wire        cfu_vld = cfu_req[74];
+  assign cfu_rsp = {cfu_ready & cfu_vld, cfu_dat};
+  always @(posedge clock) begin
+    if (cfu_ready & cfu_vld) cfu_got <= cfu_dat;
+  end
+  always @* begin
+    if (!reset && rvfi_valid && rvfi_insn[6:0] == 7'b0001011) begin
+      assert (rvfi_rd_addr == 5'd0 || rvfi_rd_wdata == cfu_got);
+      assert (rvfi_pc_wdata == rvfi_pc_rdata + 32'd4);
+      assert (rvfi_mem_rmask == 4'd0 && rvfi_mem_wmask == 4'd0);
+    end
+  end
+`ifdef RISCV_FORMAL_FAIRNESS
+  always @* if (!reset) assume (cfu_ready);  // it answers a request at once
+`endif
+`else
+  assign cfu_rsp = 33'd0;
+`endif
+
+// NO_SYSTEM=1: IMEM holds only RV32I opcodes eduBOS5 executes (and
+// custom-0 with CFU=1). A SYSTEM or an unknown opcode halts the core in
+// EXECUTE without rvfi_halt, which liveness and hang report as a hang.
 `ifdef EDUBOS5_NO_SYSTEM
   always @* begin
     assume (imem_word[6:0] == 7'b0110011 || imem_word[6:0] == 7'b0010011 ||
             imem_word[6:0] == 7'b1100011 || imem_word[6:0] == 7'b1100111 ||
             imem_word[6:0] == 7'b1101111 || imem_word[6:0] == 7'b0010111 ||
             imem_word[6:0] == 7'b0110111 || imem_word[6:0] == 7'b0000011 ||
-            imem_word[6:0] == 7'b0100011 || imem_word[6:0] == 7'b0001111);
+            imem_word[6:0] == 7'b0100011 || imem_word[6:0] == 7'b0001111
+`ifdef EDUBOS5_CFU
+            || imem_word[6:0] == 7'b0001011
+`endif
+            );
   end
 `endif
 
@@ -152,6 +187,8 @@ module rvfi_wrapper (
       .dmem_vld   (dmem_vld),
       .halt       (halt),
       .halted     (halted),
+      .cfu_req    (cfu_req),
+      .cfu_rsp    (cfu_rsp),
       `RVFI_CONN
   );
 endmodule

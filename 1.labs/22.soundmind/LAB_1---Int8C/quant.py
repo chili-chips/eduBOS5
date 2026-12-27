@@ -194,8 +194,9 @@ static const int8_t first_rows[WINDOW][CODES][HIDDEN] = {{"""
 static const int32_t first_bias[HIDDEN] = {{
 {numbers(q["b"].tolist(), "    ")}}};
 
-// [code][hidden]: the output layer
-static const int8_t out_rows[CODES][HIDDEN] = {{"""
+// [code][hidden]: the output layer; word-aligned, as step 4 reads 4
+// weights a load
+static const int8_t out_rows[CODES][HIDDEN] __attribute__((aligned(4))) = {{"""
     for k in range(P + L):
         s += f"\n  {{\n{numbers(q['o'][k].tolist(), '    ')}}},"
     s = s.rstrip(",") + "};\n"

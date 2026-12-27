@@ -35,10 +35,13 @@ package edubos5_pkg;
 
     FENCE = 7'b0001111,  //- memory ordering, nop for now
 
+    CUSTOM0 = 7'b0001011,  //- custom-0: the CFU (EN_CFU), else a halt
+
     SYSTEM = 7'b1110011  //- special
   } opcode_t;
 
   typedef struct packed {
+    logic CFU;     //[14] EN_CFU: a custom-0 instruction, for the CFU
     logic MRET;    //[13] PLUS_RTOS: back from a trap, to mepc
     logic TRAP;    //[12] PLUS_RTOS: ecall, or an interrupt taken in place of the instruction
     logic CNT;     //[11] a CSR read: a counter (EN_COUNTERS) or a machine CSR (PLUS_RTOS); no halt
@@ -214,6 +217,25 @@ package edubos5_pkg;
     grp_t    grp;     //[31:7]
     opcode_t opcode;  //[6:0]
   } instr_t;
+
+  //------------------------------------------------------------------
+  // EN_CFU: a Custom Function Unit, outside the core, runs custom-0
+  //------------------------------------------------------------------
+  // The core sends an R-type custom-0 instruction's operands and functs,
+  // then waits in EXECUTE for the answer, which goes to rd. The core
+  // decodes the opcode only; the unit decodes the functs
+  typedef struct packed {
+    logic       vld;     //[74]    held, with the rest, until rsp.rdy
+    logic [6:0] funct7;  //[73:67]
+    logic [2:0] funct3;  //[66:64]
+    cpu_data_t  rs1;     //[63:32]
+    cpu_data_t  rs2;     //[31:0]
+  } cfu_req_t;
+
+  typedef struct packed {
+    logic      rdy;  //[32]   one clock: done; dat is rd's new value
+    cpu_data_t dat;  //[31:0]
+  } cfu_rsp_t;
 
   //------------------------------------------------------------------
   // PLUS_RTOS: machine-mode traps and interrupts, what FreeRTOS needs

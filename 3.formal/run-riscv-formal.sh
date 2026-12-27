@@ -8,7 +8,7 @@
 #
 # usage: RISCV_FORMAL=<riscv-formal clone> [LEGAL=1] [ALIGNED=1] [LEGAL_STORES=1]
 #        [NO_SYSTEM=1] [STORE_WAIT=1] [COUNTERS=1] [MUL=1] [MUL33=1] [RF_SYNC=1]
-#        [HALT=1] [EXTRA=1] [DEPTH=<n>] [MODE=cover]
+#        [HALT=1] [CFU=1] [EXTRA=1] [DEPTH=<n>] [MODE=cover]
 #        bash run-riscv-formal.sh [EN_WAIT4REGS] [jobs] [checks]
 #   LEGAL=1         assume legal, aligned code (rvfi_wrapper.sv): eduBOS5 has no traps
 #   ALIGNED=1       only the alignment half of LEGAL (natural alignment, word-aligned targets)
@@ -24,6 +24,8 @@
 #   RF_SYNC=1       RF_SYNC_READ=1: the register file reads on a clock (3-stage only)
 #   HALT=1          the halt input is free: the core stops between any two
 #                   instructions, for any number of clocks
+#   CFU=1           EN_CFU=1: custom-0 goes to a unit outside the core, free in
+#                   rvfi_wrapper.sv (any answer, after any number of clocks)
 #   EXTRA=1         also run liveness, hang, causal_mem and causal_io
 #   DEPTH=<n>       bound of the standard checks (default 16 clocks, checks.cfg)
 #   MODE=cover      check that each check's cover statement is reachable, instead
@@ -57,14 +59,15 @@ MU=0; MUD=""; [ "${MUL:-0}" = 1 ] && MU=1 && MUD="-D RISCV_FORMAL_ALTOPS"
 M3=0; [ "${MUL33:-0}" = 1 ] && M3=1
 [ "$M3" = 1 ] && [ "$MU" = 0 ] && { echo "run-riscv-formal: MUL33=1 needs MUL=1"; exit 1; }
 RS=0; [ "${RF_SYNC:-0}" = 1 ] && RS=1
-sed "s/@slang_defs@/-G EN_WAIT4REGS=$EN -G STORE_WAITS_RDY=$SW -G EN_COUNTERS=$CN -G USE_HW_MUL=$MU -G MUL_33X33=$M3 -G RF_SYNC_READ=$RS $MUD/" \
+CF=0; [ "${CFU:-0}" = 1 ] && CF=1
+sed "s/@slang_defs@/-G EN_WAIT4REGS=$EN -G STORE_WAITS_RDY=$SW -G EN_COUNTERS=$CN -G USE_HW_MUL=$MU -G MUL_33X33=$M3 -G RF_SYNC_READ=$RS -G EN_CFU=$CF $MUD/" \
   "$HERE/checks.cfg" > "$W/cores/edubos5/checks.cfg"
 if [ "$MU" = 1 ]; then
   sed -i -e "s/^isa rv32i$/isa rv32im/" -e "/^\[defines\]$/a \`define RISCV_FORMAL_ALTOPS" "$W/cores/edubos5/checks.cfg"
 fi
 for opt in LEGAL:EDUBOS5_LEGAL_CODE ALIGNED:EDUBOS5_ALIGNED \
            LEGAL_STORES:EDUBOS5_LEGAL_STORES NO_SYSTEM:EDUBOS5_NO_SYSTEM \
-           STORE_WAIT:EDUBOS5_STORE_WAIT HALT:EDUBOS5_HALT; do
+           STORE_WAIT:EDUBOS5_STORE_WAIT HALT:EDUBOS5_HALT CFU:EDUBOS5_CFU; do
   var=${opt%%:*}
   if [ "${!var:-0}" = 1 ]; then
     sed -i "/^\[defines\]$/a \`define ${opt#*:}" "$W/cores/edubos5/checks.cfg"

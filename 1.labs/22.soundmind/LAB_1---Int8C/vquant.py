@@ -173,15 +173,16 @@ static const int8_t v_loud[V_HIDDEN] = {{
 {numbers(q["col"].tolist(), "    ")}}};
 
 // the second layer; a scale for each of its outputs (per channel, as
-// TFLite): sum x v_mul2 + v_b2, >> V_SHIFT, is the next int8
-static const int8_t  v_w2[V_HIDDEN2][V_HIDDEN] = {{{matrix(q["w2"])}}};
+// TFLite): sum x v_mul2 + v_b2, >> V_SHIFT, is the next int8. The rows
+// word-aligned, as step 4 reads 4 weights a load
+static const int8_t  v_w2[V_HIDDEN2][V_HIDDEN] __attribute__((aligned(4))) = {{{matrix(q["w2"])}}};
 static const int32_t v_mul2[V_HIDDEN2] = {{
 {numbers(q["mul2"].tolist(), "    ")}}};
 static const int32_t v_b2[V_HIDDEN2] = {{
 {numbers(q["b2"].tolist(), "    ")}}};
 
 // the output layer the same way, to 1/8 steps of the logit
-static const int8_t  v_w3[V_PARTIALS][V_HIDDEN2] = {{{matrix(q["w3"])}}};
+static const int8_t  v_w3[V_PARTIALS][V_HIDDEN2] __attribute__((aligned(4))) = {{{matrix(q["w3"])}}};
 static const int32_t v_mul3[V_PARTIALS] = {{
 {numbers(q["mul3"].tolist(), "    ")}}};
 static const int32_t v_b3[V_PARTIALS] = {{

@@ -10,8 +10,8 @@
 module edubos5
   import edubos5_pkg::*;
 #(
-    parameter int EN_WAIT4REGS    = 0,         // 0 for 2-stage CPU pipeline
-    parameter bit TARGET_IS_ASIC  = 1'b0,      // 1: x0 forced to 0 by a read mux, not RAM init
+    parameter int EN_WAIT4REGS    = 0,          // 0 for 2-stage CPU pipeline
+    parameter bit TARGET_IS_ASIC  = 1'b0,       // 1: x0 forced to 0 by a read mux, not RAM init
     // 1: a STORE holds its request until dmem_rdy, stalling the core; for a
     // bus that can make a store wait. 0: a STORE is a one-cycle request
     parameter bit STORE_WAITS_RDY = 1'b0,
@@ -40,7 +40,11 @@ module edubos5
     // mepc and mcause (any other CSR reads 0), ecall, mret, and the timer and
     // external interrupts. wfi is a NOP; ebreak still halts. 0: no logic.
     // The default is edubos5_pkg's PLUS_RTOS, the project's setting
-    parameter bit EN_PLUS_RTOS    = PLUS_RTOS
+    parameter bit EN_PLUS_RTOS    = PLUS_RTOS,
+    // 1: custom-0 instructions (R-type) go to a Custom Function Unit outside
+    // the core (cfu_req, cfu_rsp); the core waits in EXECUTE for its answer,
+    // which goes to rd. 0: custom-0 halts the core, as any unknown opcode
+    parameter bit EN_CFU          = 1'b0
 ) (
     input logic clk,
     input logic arst_n, // reset button
@@ -106,7 +110,12 @@ module edubos5
     // halted is also high, until reset, after a SYSTEM instruction (other than
     // a counter read). The cycle counter runs on in both cases
     input  logic halt,
-    output logic halted
+    output logic halted,
+
+    // EN_CFU: a custom-0 instruction to the unit, and its answer. Unused
+    // without it
+    output cfu_req_t cfu_req,
+    input  cfu_rsp_t cfu_rsp = '0
 
 );
 
@@ -150,6 +159,11 @@ module edubos5
   logic                md_hold;
   cpu_data_t           alu_md_out;  // to the register file: alu_out, or the M result
 
+  // EN_CFU: a custom-0 instruction stays in EXECUTE while cfu_hold; cfu_done:
+  // the unit's answer, in the clock it comes
+  logic                cfu_hold;
+  logic                cfu_done;
+
   cpu_data_t           dmem_rdat_reg;
   logic                dmem_rdy_reg;
 
@@ -187,6 +201,10 @@ module edubos5
       LOAD:    instr_decode.LOAD = HI;
       STORE:   instr_decode.STORE = HI;
       FENCE:   instr_decode.FENCE = HI;
+      CUSTOM0: begin  // EN_CFU: the unit runs it; else a halt
+        instr_decode.CFU    = EN_CFU;
+        instr_decode.SYSTEM = ~EN_CFU;
+      end
       SYSTEM: begin
         instr_decode.SYSTEM = ~(cnt_rd | is_csr | is_ecall | is_mret | is_wfi);  // a halt
         instr_decode.CNT    = cnt_rd | is_csr;  // both written back the same way
@@ -333,10 +351,11 @@ module edubos5
     end
     else if (go2exec) begin
       funct3_brnch <= instr.grp.brnch.func3;
-      funct7_alu   <= instr.grp.reg2reg.func7[5];
+      funct7_alu <= instr.grp.reg2reg.func7[5];
       // PLUS_RTOS: a CSR read is written back as a LW, else csrrw (funct3
-      // 001) would be an LH
-      funct3_imm   <= (EN_PLUS_RTOS & instr_decode.CNT) ? LW : instr.grp.imm.func3;
+      // 001) would be an LH. EN_CFU: the unit's answer, too
+      funct3_imm   <= ((EN_PLUS_RTOS & instr_decode.CNT) | instr_decode.CFU) ? LW
+                    : instr.grp.imm.func3;
     end
   end
 
@@ -555,7 +574,8 @@ module edubos5
     & |{instr_decode_reg.ALUIMM, instr_decode_reg.ALUREG,
               instr_decode_reg.JALR, instr_decode_reg.JAL,
               instr_decode_reg.AUIPC, instr_decode_reg.LUI, instr_decode_reg.CNT,
-              instr_decode_reg.LOAD & dmem_rdy_reg};  //Dont change to FETCH_INSTR
+              EN_CFU & instr_decode_reg.CFU,  // no logic without the unit
+    instr_decode_reg.LOAD & dmem_rdy_reg};  //Dont change to FETCH_INSTR
     unique if (instr_decode_reg.JAL | instr_decode_reg.JALR) begin
       rf_wdat = {pc4ret, 2'd0};  // JUMP: Save return PC address
     end
@@ -569,7 +589,7 @@ module edubos5
       rf_wdat = alu_md_out;  // ALU*: Save the result of ALU operation (or M)
     end
     else begin
-      rf_wdat = load_to_reg;  // LOAD: Save the data read from memory, and other (CNT: funct3 as LW)
+      rf_wdat = load_to_reg;  // LOAD: Save the data read from memory, and other (CNT, CFU: as LW)
     end
 
   end : _rf_writeback
@@ -640,7 +660,7 @@ module edubos5
             state <= LOAD_DATA;
           end
           else begin
-            if (!instr_decode.SYSTEM & !md_hold) begin
+            if (!instr_decode.SYSTEM & !md_hold & !cfu_hold) begin
               state    <= FETCH_INSTR;
               imem_vld <= 1'b0;
             end
@@ -1335,6 +1355,60 @@ module edubos5
     end : g_no_md
   endgenerate
 
+  //-------------------------------------------------
+  // custom-0: a Custom Function Unit (EN_CFU)
+  //-------------------------------------------------
+  // The instruction's way, clock by clock (3-stage; 2-stage the same from
+  // EXECUTE on):
+  //   WAIT4REGS  rs1, rs2 read
+  //   EXECUTE 1  they load into rs1_reg, rs2_reg; the functs into cfu_f*
+  //   EXECUTE 2  the request: vld, from flops only; held until rdy
+  //   ...        the unit takes as many clocks as it needs
+  //   rdy        its answer into dmem_rdat_reg; EXECUTE ends
+  //   FETCH      rd written, as a load's (funct3 forced to LW)
+  // A store before it may hold the bus (STORE_WAITS_RDY, 2-stage): the
+  // request waits for it, so the unit never answers a stalled core. No
+  // store can start while the instruction is in EXECUTE.
+  // An interrupt (PLUS_RTOS) comes only in EXECUTE 1: it turns the
+  // instruction into a trap before any request
+  generate
+    if (EN_CFU == 1'b1) begin : g_cfu
+      logic [6:0] cfu_f7;
+      logic [2:0] cfu_f3;
+
+      always_ff @(negedge arst_n or posedge clk) begin : _cfu_functs
+        if (arst_n == LO) begin
+          cfu_f7 <= '0;
+          cfu_f3 <= '0;
+        end
+        else if (go2exec) begin
+          cfu_f7 <= instr.grp.reg2reg.func7;
+          cfu_f3 <= instr.grp.reg2reg.func3;
+        end
+      end : _cfu_functs
+
+      // exec_q: not EXECUTE 1, where instr_decode_reg may still hold the
+      // instruction before (3-stage)
+      assign cfu_req = '{
+              vld: (state == EXECUTE) & exec_q & instr_decode_reg.CFU & ~store_stall,
+              funct7: cfu_f7,
+              funct3: cfu_f3,
+              rs1: rs1_reg,
+              rs2: rs2_reg
+          };
+
+      assign cfu_done = cfu_req.vld & cfu_rsp.rdy;
+      assign cfu_hold = (state == EXECUTE) & instr_decode.CFU & ~cfu_done;
+    end : g_cfu
+    else begin : g_no_cfu
+      cfu_rsp_t NC_cfu_rsp;  // no unit: its answer unused
+      assign NC_cfu_rsp = cfu_rsp;
+      assign cfu_req    = '0;
+      assign cfu_done   = 1'b0;
+      assign cfu_hold   = 1'b0;
+    end : g_no_cfu
+  endgenerate
+
   //---------------------------------------------------------------------
   // Flopping the interface to dmem: avoid circular logic, increase Fmax
   //---------------------------------------------------------------------
@@ -1384,6 +1458,9 @@ module edubos5
       // a CSR read, written back whole, as a LW (funct3 01x or 11x; PLUS_RTOS
       // makes it LW): no new input on the timing-critical rf_wdat mux
       dmem_rdat_reg <= csr_rdat;
+    end
+    else if (cfu_done) begin
+      dmem_rdat_reg <= cfu_rsp.dat;  // EN_CFU: the same way, as a LW
     end
   end : _dmem_connection
 
@@ -1531,7 +1608,8 @@ module edubos5
   // SYSTEM instruction halts the core in EXECUTE and never retires. No traps,
   // no interrupts; machine mode, 32-bit. Memory: word-aligned address, masks.
   // PLUS_RTOS's CSRs, traps and interrupts are not shown here: riscv-formal
-  // runs without it.
+  // runs without it. EN_CFU: a custom-0 instruction retires as an R-type
+  // one, rs1 and rs2 read, rd written with the unit's answer.
   logic rvfi_rs1_used, rvfi_rs2_used;
 
   always_comb begin : _rvfi
@@ -1544,8 +1622,10 @@ module edubos5
     rvfi_ixl = 2'd1;
 
     rvfi_rs1_used  = |{instr_decode_reg.ALUREG, instr_decode_reg.ALUIMM, instr_decode_reg.BRNCH,
-                       instr_decode_reg.JALR, instr_decode_reg.LOAD, instr_decode_reg.STORE};
-    rvfi_rs2_used = |{instr_decode_reg.ALUREG, instr_decode_reg.BRNCH, instr_decode_reg.STORE};
+                       instr_decode_reg.JALR, instr_decode_reg.LOAD, instr_decode_reg.STORE,
+                       instr_decode_reg.CFU};
+    rvfi_rs2_used  = |{instr_decode_reg.ALUREG, instr_decode_reg.BRNCH, instr_decode_reg.STORE,
+                       instr_decode_reg.CFU};
     rvfi_rs1_addr = rvfi_rs1_used ? instr.grp.reg2reg.rs1 : 5'd0;  // 0: not read
     rvfi_rs2_addr = rvfi_rs2_used ? instr.grp.reg2reg.rs2 : 5'd0;
     rvfi_rs1_rdata = rvfi_rs1_used ? rs1_reg : '0;

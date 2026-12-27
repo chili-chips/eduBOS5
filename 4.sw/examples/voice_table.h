@@ -138,8 +138,9 @@ static const int8_t v_loud[V_HIDDEN] = {
     -8, -38, -29, -35, 9, 13, 60, -43, -11, 43, 55, 12, -29, 32, -46, 26};
 
 // the second layer; a scale for each of its outputs (per channel, as
-// TFLite): sum x v_mul2 + v_b2, >> V_SHIFT, is the next int8
-static const int8_t  v_w2[V_HIDDEN2][V_HIDDEN] = {
+// TFLite): sum x v_mul2 + v_b2, >> V_SHIFT, is the next int8. The rows
+// word-aligned, as step 4 reads 4 weights a load
+static const int8_t  v_w2[V_HIDDEN2][V_HIDDEN] __attribute__((aligned(4))) = {
   {
     20, -39, -8, 87, -19, 21, 2, 127, 27, 46, -8, 15, -11, 49, -58, -12},
   {
@@ -179,7 +180,7 @@ static const int32_t v_b2[V_HIDDEN2] = {
     -275629, 274165, 235683, -114532};
 
 // the output layer the same way, to 1/8 steps of the logit
-static const int8_t  v_w3[V_PARTIALS][V_HIDDEN2] = {
+static const int8_t  v_w3[V_PARTIALS][V_HIDDEN2] __attribute__((aligned(4))) = {
   {
     -8, -4, -50, 0, -2, 21, -23, -15, -8, -2, -9, -21, -127, 4, -25, -27},
   {

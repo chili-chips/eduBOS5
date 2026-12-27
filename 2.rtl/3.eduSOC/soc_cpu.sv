@@ -22,7 +22,9 @@
 //   PLUS_RTOS (eduBOS5's EN_PLUS_RTOS): the machine CSRs, ecall, mret and
 //   the interrupts irq_timer (mtimer) and irq_ext, what FreeRTOS needs.
 //   Any other SYSTEM instruction halts the core (halted): it stops for good,
-//   until the next reset.
+//   until the next reset. PLUS_CFU (eduBOS5's EN_CFU): custom-0 instructions
+//   go to a unit outside, on cfu_req and cfu_rsp (lab 22, step 4); without
+//   it they halt the core too.
 //
 //   A debugger (fCAPZ, eduSOC_top's FCAPZ) stops the core with halt and
 //   sees halted, and watches fetch_addr, the address of the instruction
@@ -31,19 +33,25 @@
 
 module soc_cpu
   import soc_pkg::*;
+  import edubos5_pkg::*;  // cfu_req_t, cfu_rsp_t
 #(
     parameter int NUM_WORDS_IMEM = IMEM_WORDS,
-    parameter bit PLUS_RTOS      = PLUS_RTOS_BUILD  // 1: traps and interrupts (FreeRTOS)
+    parameter bit PLUS_RTOS      = PLUS_RTOS_BUILD,  // 1: traps and interrupts (FreeRTOS)
+    parameter bit PLUS_CFU       = 1'b0              // 1: custom-0 to a unit on cfu_req, cfu_rsp
 ) (
-    soc_if.MST        bus,        // the fabric
-    soc_if.MST        dmem,       // DMEM port A
+           soc_if.MST bus,        // the fabric
+           soc_if.MST dmem,       // DMEM port A
     input  imem_wr_t  imem_wr,    // the UART loader's IMEM writes
     input  logic      cpu_rst_n,  // 0: the UART loader holds the CPU in reset
     input  logic      irq_timer,  // PLUS_RTOS: mtime >= mtimecmp (mtimer)
     input  logic      irq_ext,    // PLUS_RTOS: a device asks; a level
     input  logic      halt,       // a debugger's request to stop (from a flop); 0: none
     output logic      halted,     // the core stopped: halt, or a SYSTEM instruction
-    output soc_addr_t fetch_addr  // the address the core fetches, for a debugger
+    output soc_addr_t fetch_addr, // the address the core fetches, for a debugger
+
+    // PLUS_CFU: a custom-0 instruction to the unit, and its answer
+    output cfu_req_t cfu_req,
+    input  cfu_rsp_t cfu_rsp = '0
 );
 
   //--------------------------------------------------------
@@ -129,15 +137,16 @@ module soc_cpu
 `endif
 
   edubos5 #(
-      .EN_WAIT4REGS    (1),         // 3-stage: makes 108 MHz
-      .TARGET_IS_ASIC  (1'b0),      // x0 = 0 from the register file RAM's initial value
-      .STORE_WAITS_RDY (1'b1),      // the fabric takes several clocks
-      .EN_COUNTERS     (1'b1),      // Zicntr: rdcycle, rdtime, rdinstret
-      .USE_HW_MUL      (1'b1),      // RV32M
-      .USE_DSP48E1     (1'b0),      // AMD only
-      .MUL_33X33       (1'b1),      // one 33x33 multiply: a Gowin MULT36X36
-      .RF_SYNC_READ    (1'b0),      // Gowin has LUT RAM
-      .EN_PLUS_RTOS    (PLUS_RTOS)
+      .EN_WAIT4REGS    (1),          // 3-stage: makes 108 MHz
+      .TARGET_IS_ASIC  (1'b0),       // x0 = 0 from the register file RAM's initial value
+      .STORE_WAITS_RDY (1'b1),       // the fabric takes several clocks
+      .EN_COUNTERS     (1'b1),       // Zicntr: rdcycle, rdtime, rdinstret
+      .USE_HW_MUL      (1'b1),       // RV32M
+      .USE_DSP48E1     (1'b0),       // AMD only
+      .MUL_33X33       (1'b1),       // one 33x33 multiply: a Gowin MULT36X36
+      .RF_SYNC_READ    (1'b0),       // Gowin has LUT RAM
+      .EN_PLUS_RTOS    (PLUS_RTOS),
+      .EN_CFU          (PLUS_CFU)
   ) u_cpu (
       .clk           (bus.clk),
       .arst_n        (cpu_arst_n),
@@ -181,7 +190,10 @@ module soc_cpu
       .dmem_vld    (dmem_vld),
 
       .halt   (halt),
-      .halted (halted)
+      .halted (halted),
+
+      .cfu_req (cfu_req),
+      .cfu_rsp (cfu_rsp)
   );
 
   assign fetch_addr = imem_addr;

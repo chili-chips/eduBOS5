@@ -23,6 +23,7 @@ eduBOS5 is Chili.CHIPS' compact RV32I RISC-V core, open source under BSD-3-Claus
 | stopped from outside | `halt` (request) and `halted` (grant), between two instructions ([below](#stopping-the-cpu-halt-halted)). openPCIE's SOC ties `halt` low | none |
 | traps, interrupts (FreeRTOS) | `EN_PLUS_RTOS=1`: Zicsr on the machine CSRs FreeRTOS uses, `ecall`, `mret`, the timer and external interrupts ([below](#plus_rtos-what-freertos-needs)). 0 (default: `PLUS_RTOS` in `edubos5_pkg`): none, no logic | `ENABLE_IRQ`: its own interrupt scheme, not RISC-V's |
 | register file in block RAM | `RF_SYNC_READ=1`, 3-stage only: for an FPGA with no LUT RAM, e.g. GateMate ([below](#register-file-in-block-ram-rf_sync_read)). openPCIE's SOC: `` `define SOC_EDUBOS5_RF_SYNC `` | LUT RAM or flip-flops |
+| custom instructions | `EN_CFU=1`: the `custom-0` opcode goes to a unit outside the core, CFU Playground style: `cfu_req` (`funct7`, `funct3`, `rs1`, `rs2`) is held until `cfu_rsp.rdy`, whose `dat` goes to `rd` ([below](#en_cfu-custom-instructions)). 0 (default): `custom-0` halts, as any unknown opcode; no logic. Lab 22 step 4 uses it for a MAC instruction | `ENABLE_PCPI`: the same idea (PCPI) |
 
 x0 is never written, so it must read 0 from the start: an FPGA RAM has a power-up value (its INIT), an ASIC does not, hence the mux.
 
@@ -211,6 +212,31 @@ Fmax moves by place-and-route noise. Both meet 108 MHz, with the multicycle path
 | mutations: `mepc` one instruction on; an interrupt in any `EXECUTE` clock; `mstatus.MIE` not cleared on a trap; `csrrw` written back as an `LH` | each caught |
 | `run-leq.sh`, `EN_PLUS_RTOS=0` against the RTL without `PLUS_RTOS`: every eduBOS5 configuration and `eduSOC_top` | PASS. `PLUS_RTOS` adds 2 bits to `instr_decode_reg`, so the other 12 are paired by hand: `LEQ_EXTRA` with `equiv_add -try \instr_decode_reg_gold \instr_decode_reg_gate[11:0]` |
 
+## `EN_CFU`: custom instructions
+
+`EN_CFU=1` sends the `custom-0` opcode (`0001011`) to a unit outside the core, as [CFU Playground](https://github.com/google/CFU-Playground) does for VexRiscv. Any R-type word: the unit decodes `funct7` and `funct3` itself. GCC writes one with `.insn r CUSTOM_0, funct3, funct7, rd, rs1, rs2`. Lab 22 step 4 builds a MAC unit on it ([`mac_cfu.sv`](../../1.labs/22.soundmind/LAB_4---MacInstruction/1.gowin/src/mac_cfu.sv)).
+
+| Port | Fields | |
+|---|---|---|
+| `cfu_req` (out) | `vld`, `funct7`, `funct3`, `rs1`, `rs2` | from flops only; held, with the core in `EXECUTE`, until `rdy` |
+| `cfu_rsp` (in) | `rdy`, `dat` | one clock: done; `dat` goes to `rd` |
+
+Clock by clock, in the 3-stage pipeline:
+1. `WAIT4REGS`: `rs1` and `rs2` are read.
+2. `EXECUTE` 1: they load into `rs1_reg`, `rs2_reg`; `funct7`, `funct3` into the request's own flops.
+3. `EXECUTE` 2 on: `vld`, until the unit says `rdy`. Its `dat` goes into the load data register.
+4. `FETCH_INSTR`: `rd` written, as a load's word (`funct3` forced to `LW`). The write-back mux gets no new input.
+
+An instruction with a 2-clock unit takes 6 clocks, 3 more than an `add`. The request waits for a store before it (`STORE_WAITS_RDY`), so a unit never answers a stalled core. An interrupt (`PLUS_RTOS`) comes only in `EXECUTE` 1, before any request.
+
+Retired, a `custom-0` reports `rs1`, `rs2` used and `rd` written on RVFI, as any R-type instruction. In eduSOC it is `PLUS_CFU` of [`soc_cpu.sv`](../3.eduSOC/soc_cpu.sv), 0 there: lab 22 step 4 sets it. It costs 89 LUTs and 7 flops in the core (Gowin, eduSOC); `EN_CFU=0` costs none.
+
+| Check | Result |
+|---|---|
+| riscv-formal, `CFU=1 LEGAL=1 STORE_WAIT=1 EXTRA=1 NO_SYSTEM=1`: the unit answers any value after any number of clocks; the wrapper asserts that a retired `custom-0` writes the last answer to `rd` and moves the PC by 4 | 2-stage: 48 pass. 3-stage: liveness and hang pass; with `MUL=1 MUL33=1 COUNTERS=1`, the 54 others pass. Inverted, the `rd` assertion fails: it is reached |
+| the lab's benches (`1.labs/22.soundmind/LAB_4---MacInstruction/2.sim/run-sim.sh`): the unit alone, 2,000 random requests; the chip with both programs, every `mac4` against the C | PASS |
+| `run-leq.sh`, `EN_CFU=0` against the RTL without it: the gold gets the new package and the two ports, `cfu_req` tied to 0 | PASS: the 5 core configurations of the lint, the 2- and 3-stage ones among them |
+
 ## Watching the CPU in WaveCrux
 
 [WaveCrux](https://github.com/Ferrite-Engineering/wavecrux) by Ferrite Engineering disassembles each retired instruction, and its RVFI Commit Inspector replays and cross-checks the whole run. Both read RVFI, the [riscv-formal](https://github.com/YosysHQ/riscv-formal) interface: standard `rvfi_*` signals a core raises once per retired instruction.
@@ -305,12 +331,14 @@ RISCV_FORMAL=<riscv-formal clone> MODE=cover bash 3.formal/run-riscv-formal.sh 0
 RISCV_FORMAL=<riscv-formal clone> MUL=1 LEGAL=1 bash 3.formal/run-riscv-formal.sh 0  # RV32IM (USE_HW_MUL=1)
 RISCV_FORMAL=<riscv-formal clone> MUL=1 MUL33=1 LEGAL=1 bash 3.formal/run-riscv-formal.sh 0  # the same, MUL_33X33=1
 RISCV_FORMAL=<riscv-formal clone> HALT=1 LEGAL=1 bash 3.formal/run-riscv-formal.sh 0  # halt free: stopped between any two instructions
+RISCV_FORMAL=<riscv-formal clone> CFU=1 LEGAL=1 bash 3.formal/run-riscv-formal.sh 0  # EN_CFU=1: custom-0 to a free unit
 ```
 
 - `LEGAL=1` is two halves, each settable alone: `ALIGNED=1` (natural alignment, word-aligned targets) and `LEGAL_STORES=1` (stores have a legal `funct3`).
 - `EXTRA=1` adds `liveness`, `hang`, `causal_mem` and `causal_io`. `NO_SYSTEM=1` keeps SYSTEM and unknown opcodes out of IMEM, which the first two need (see below).
 - `DEPTH=<n>` sets the bound of the standard checks.
 - `MUL=1` checks RV32IM with `USE_HW_MUL=1` ([RV32M](#rv32m-multiply-and-divide-use_hw_mul)).
+- `CFU=1` checks `EN_CFU=1`: the unit is free in the wrapper ([`EN_CFU`](#en_cfu-custom-instructions)).
 - `MODE=cover` asks whether each check's cover statement can be reached at all. A FAIL there means the check is never exercised, so its PASS in the normal run proves nothing.
 
 Two files set it up:

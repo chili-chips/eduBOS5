@@ -197,7 +197,8 @@ module eduSOC_top
       .irq_ext    (irq_ext),
       .halt       (cpu_halt),
       .halted     (cpu_halted),
-      .fetch_addr ({NC_fetch_hi, cpu_pc})
+      .fetch_addr ({NC_fetch_hi, cpu_pc}),
+      .cfu_req    (  /*LINT:OK*/)           // no custom-0 unit (PLUS_CFU)
   );
 
   soc_ram u_dmem (
