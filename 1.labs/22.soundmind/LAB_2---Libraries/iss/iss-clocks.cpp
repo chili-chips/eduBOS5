@@ -18,6 +18,10 @@
 // It stops at the first line holding STOP (default "done"), or after
 // MAX_CLOCKS (default 2,000,000,000). eduBOS5's divide takes 37 clocks,
 // the ISS counts 6, as for a multiply: the one known gap of the model.
+//
+// It also runs lab 22 step 4's custom-0 instructions (mac4, mac4z: the
+// unit of LAB_4---MacInstruction/1.gowin/src/mac_cfu.sv), in 6 clocks as
+// on eduSOC. Without them a custom-0 word stops the ISS, as it halts eduBOS5.
 
 #include <csignal>
 #include <cstddef>
@@ -40,6 +44,35 @@ static std::vector<uint8_t> dmem(DMEM_BYTES);
 static std::string          line;
 static std::string          stop = "done";
 static bool                 stopped;
+
+// lab 22 step 4's unit: acc += (or =) the 4 int8 products of rs1 and rs2
+class rv32_mac : public rv32 {
+ public:
+  explicit rv32_mac(FILE *fp) : rv32(fp) {
+    primary_tbl[0x02] = {false, mac4_str, RV32I_INSTR_FMT_R, (pFunc_t)&rv32_mac::mac4};
+  }
+
+ private:
+  const char mac4_str[DISASSEM_STR_SIZE] = "mac4     ";
+  int32_t    acc                         = 0;
+
+  void mac4(const p_rv32i_decode_t d) {
+    const uint32_t w = state.hart[curr_hart].x[d->rs1];
+    const uint32_t x = state.hart[curr_hart].x[d->rs2];
+    int32_t        s = 0;
+    for (int i = 0; i < 32; i += 8) {
+      s += (int8_t)(w >> i) * (int8_t)(x >> i);
+    }
+    if (d->funct7 == 0 && d->funct3 <= 1) {
+      acc = (d->funct3 == 0 ? acc : 0) + s;  // mac4, mac4z
+    }
+    if (d->rd) {
+      state.hart[curr_hart].x[d->rd] = (uint32_t)acc;
+    }
+    cycle_count += 3;  // 6 in all, as eduSOC: 3 more than an add
+    increment_pc();
+  }
+};
 
 static int mem_cb(const uint32_t addr, uint32_t &data, const int type, const rv32i_time_t) {
   const int  acc = type & MEM_NOT_DBG_MASK;
@@ -92,7 +125,7 @@ int main(int argc, char **argv) {
   }
   const uint64_t max = argc > 3 ? strtoull(argv[3], nullptr, 0) : 2000000000ull;
 
-  rv32 cpu(stderr);
+  rv32_mac cpu(stderr);
   cpu.register_ext_mem_callback(mem_cb);
   rv32_timing_config timing;
   timing.update_timing(&cpu, rv32_timing_config::risc_v_core_e::EDUBOS5STG3);

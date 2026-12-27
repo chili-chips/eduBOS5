@@ -96,12 +96,14 @@ endif
 
 # Lab 22, part 2: the same networks through two libraries. emlearn: its
 # headers from its Python package, and libm for the activations it links.
-# TFLite Micro: libtflm.a, from LAB_2's tflm/build.sh. None of them fits
-# 16 KB of IMEM, so make apps skips them; that lab links them with more
-# (IMEM_BYTES=..., SW_BLD=...) and runs them on the ISS
+# TFLite Micro: libtflm.a, from LAB_2's tflm/build.sh (TFLM_LIB=libtflm_mac4:
+# step 5's, its dense layers on mac4). None of them fits 16 KB of IMEM, so
+# make apps skips them; those steps link them with more (IMEM_BYTES=...,
+# SW_BLD=...) and run them on the ISS
 LIB22     := ../1.labs/22.soundmind/LAB_2---Libraries
 EML_APPS  := composer_eml voice_eml
 TFLM_APPS := composer_tflm voice_tflm
+TFLM_LIB  ?= libtflm
 BIG_APPS  := $(EML_APPS) $(TFLM_APPS)
 ifneq ($(filter $(APP),$(EML_APPS)),)
   APP_INC  := -isystem $(shell $(PYTHON) -c "import emlearn; print(emlearn.includedir)")
@@ -109,7 +111,7 @@ ifneq ($(filter $(APP),$(EML_APPS)),)
 endif
 ifneq ($(filter $(APP),$(TFLM_APPS)),)
   APP_INC  := -I$(LIB22)/tflm
-  APP_LIBS := $(LIB22)/tflm/build/libtflm.a -lm -lc
+  APP_LIBS := $(LIB22)/tflm/build/$(TFLM_LIB).a -lm -lc
 endif
 
 soc_int = $(shell $(PYTHON) -c "import re,sys; t=open('$(SOC_PKG)').read(); \

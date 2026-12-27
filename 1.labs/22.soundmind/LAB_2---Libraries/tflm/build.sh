@@ -14,8 +14,14 @@
 # strings (TF_LITE_STRIP_ERROR_STRINGS), no asserts (NDEBUG): the smallest
 # build TFLite Micro offers.
 #
-# env:  CROSS  the RISC-V GCC prefix (default riscv-none-elf-)
-#       JOBS   compiles at once (default: the CPUs)
+# KERNELS=<folder>: its .cc files take the place of the reference kernels
+# of the same name (TFLite Micro's OPTIMIZED_KERNEL_DIR idea, as CMSIS-NN
+# does it), into build/libtflm_<folder name>.a; lab 22 step 5 swaps
+# FULLY_CONNECTED for one on mac4 this way.
+#
+# env:  CROSS    the RISC-V GCC prefix (default riscv-none-elf-)
+#       JOBS     compiles at once (default: the CPUs)
+#       KERNELS  a folder of kernels (default: none, build/libtflm.a)
 
 set -eu
 cd "$(dirname "$0")"
@@ -43,17 +49,33 @@ FLAGS=(-march=rv32im_zicsr -mabi=ilp32 -Os -std=gnu++17 -fno-exceptions -fno-rtt
   -DTF_LITE_USE_GLOBAL_CMATH_FUNCTIONS -DTF_LITE_USE_GLOBAL_MIN -DTF_LITE_USE_GLOBAL_MAX
   -DTF_LITE_MCU_DEBUG_LOG -I"$T" -I"$T/third_party/flatbuffers/include" -I"$T/third_party/gemmlowp"
   -I"$T/third_party/ruy" -I"$PWD")
-rm -rf "$B/obj" "$B/libtflm.a"
-mkdir -p "$B/obj"
-export CROSS B
+LIB=libtflm
+OBJ=$B/obj
+SWAP=()  # the kernels KERNELS replaces
+if [ -n "${KERNELS:-}" ]; then
+  KERNELS=$(cd "$KERNELS" && pwd)
+  LIB=libtflm_$(basename "$KERNELS")
+  OBJ=$B/obj_$(basename "$KERNELS")
+  mapfile -t SWAP < <(cd "$KERNELS" && ls -- *.cc)
+  FLAGS+=(-I"$KERNELS" -I"$PWD/../../../../4.sw/drivers")  # mac_cfu.h
+fi
+rm -rf "$OBJ" "$B/$LIB.a"
+mkdir -p "$OBJ"
+export CROSS OBJ
 compile() {
-  "${CROSS}g++" "${@:2}" -c "$1" -o "$B/obj/$(echo "$1" | tr / _).o"
+  "${CROSS}g++" "${@:2}" -c "$1" -o "$OBJ/$(echo "$1" | tr / _).o"
 }
 export -f compile
-{ cd "$T" && find tensorflow -name '*.cc' ! -name '*_test.cc' && echo "$PWD/../../tflm_run.cc"; } |
-  (cd "$T" && xargs -P "${JOBS:-$(nproc)}" -I{} bash -c 'compile "$@"' _ {} "${FLAGS[@]}")
-"${CROSS}ar" rcs "$B/libtflm.a" "$B"/obj/*.o
-echo "tflm: $(ls "$B"/obj/*.o | wc -l) files in build/libtflm.a, TFLite Micro ${TFLM_REV:0:8}"
+{
+  cd "$T"
+  find tensorflow -name '*.cc' ! -name '*_test.cc' |
+    grep -v -x -F -f <(echo; for k in "${SWAP[@]}"; do echo "tensorflow/lite/micro/kernels/$k"; done)
+  for k in "${SWAP[@]}"; do echo "$KERNELS/$k"; done
+  echo "$PWD/../../tflm_run.cc"
+} | (cd "$T" && xargs -P "${JOBS:-$(nproc)}" -I{} bash -c 'compile "$@"' _ {} "${FLAGS[@]}")
+"${CROSS}ar" rcs "$B/$LIB.a" "$OBJ"/*.o
+echo "tflm: $(ls "$OBJ"/*.o | wc -l) files in build/$LIB.a, TFLite Micro ${TFLM_REV:0:8}" \
+  "${SWAP[*]:+(from $KERNELS: ${SWAP[*]})}"
 
 # -----------------------------------------------------------------------------
 # Project:     eduSOC

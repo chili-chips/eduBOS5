@@ -70,8 +70,8 @@ Our own C first, then hardware, with libraries only to compare against. The mode
 | 2 | the same models in [emlearn](https://github.com/emlearn/emlearn) and [TFLite Micro](https://github.com/tensorflow/tflite-micro) | how our C compares with a small library and with the industry's runtime | ✅ on the ISS: neither fits 16 KB |
 | 3 | a MAC array, through the CSR | the speed-up of a coprocessor | ✅ N = 8: composer 9.2x, voice 21x |
 | 4 | the same MAC as a RISC-V `custom-0` instruction | coprocessor or instruction: which wins, and why | ✅ output layer 4.4x, 170 LUTs; the array 44x |
-| 5 | TFLite Micro on our MAC: its dense-layer kernel swapped for ours | how a chip vendor accelerates the industry's runtime | 🟡 next |
-| 6 | the MAC's inputs X as a ring: a base pointer, one new sample in per step, a dot product over a sliding window; demo: an FIR on the voice, bit for bit against NumPy | a sliding dot product is a convolution: one block for a filter, a 1D convolution layer or a correlator | ⚪ |
+| 5 | TFLite Micro on our MAC: its dense-layer kernel swapped for ours | how a chip vendor accelerates the industry's runtime | ✅ TFLite Micro 2.5x faster, bit for bit |
+| 6 | the MAC's inputs X as a ring: a base pointer, one new sample in per step, a dot product over a sliding window; demo: an FIR on the voice, bit for bit against NumPy | a sliding dot product is a convolution: one block for a filter, a 1D convolution layer or a correlator | 🟡 next |
 | 7 | the draw, now about 3,000 clocks of a note's 5,074: profile it (the build is RV32IM, so the 64-bit scale is one `mulhu`: the clocks are in the loops), then the Gumbel-max trick in C (argmax of logit plus table noise), then that argmax in the MAC's output stage | the part we did not speed up sets the floor (Amdahl's law), and how to move it | ⚪ |
 
 **Tools** (December 2026): Python 3.14, PyTorch 2.16 (CPU), NumPy, mido 1.3.3 (MIDI), soundfile 0.14 (FLAC), ffmpeg (for [`prep.sh`](0.data/prep.sh)), emlearn 0.23.2, TFLite Micro `main` at `0afb6241`, LiteRT Torch 0.12.0 (with the ai-edge-litert 2.5.0 interpreter). [suni](https://senolgulgonul.github.io/suni) (Şenol Gülgönül) is the model for step 0a: rules and dice, not ML; a Turkish makam taksim on a guitar. [CFU Playground](https://github.com/google/CFU-Playground) (Google) is the reference for steps 4 and 5.
@@ -438,7 +438,40 @@ The 170 LUTs and ALUs: 79 in the unit, 89 more in the core (decode, the stall, t
 
 ### 5. TFLite Micro on our MAC
 
-Chip vendors do not rewrite TFLite Micro; they replace a few of its kernels with their own, in a folder of optimized kernels the build picks: Arm's CMSIS-NN and Cadence's Xtensa work this way. Here the kernel is `FullyConnected`, and ours calls step 3's `mac_dense()` or step 4's instruction. The model, the interpreter and the outputs stay the same, bit for bit; only the clocks change. It builds on step 2's TFLite Micro, which needs 52 KB of IMEM: on the ISS first.
+Chip vendors do not rewrite TFLite Micro; they replace a few of its kernels with their own, in a folder of optimized kernels the build picks: Arm's CMSIS-NN and Cadence's Xtensa work this way. Here the kernel is `FullyConnected`, and ours runs on step 4's `mac4`. The model, the interpreter and the outputs stay the same, bit for bit; only the clocks change.
+
+<div align="center">
+  <img alt="TFLite Micro on our MAC. 1. One file swapped, as chip vendors do: the model, composer.tflite, int8, goes through TFLite Micro's interpreter, as it comes, to the op resolver's FULLY_CONNECTED; the reference kernel, C loops for any type, is replaced by ours on mac4, int8 only, with build.sh KERNELS=mac4, as CMSIS-NN and Xtensa do. 2. The same sum, regrouped: TFLite's input has a zero point, so acc is bias plus the sum of w times x plus in_off; bias plus in_off times the sum of w is worked out once, in Prepare, as the weights are constants; the sum of w times x runs on mac4, 4 at a time; then the scale, the zero point and the clamp, as the reference does. 3. Clocks on the ISS: a note, TFLite Micro 131,585, with our kernel 53,619, our C 43,547, our C on mac4 19,671; a frame, 61,241, 32,534, 28,131, 10,041" width="100%" src="0.doc/lab22-tflm-mac.png">
+</div>
+
+**The kernel** ([`fully_connected.cc`](LAB_5---TfliteOnMac/tflm/mac4/fully_connected.cc), 130 lines, ours) does what the reference does, regrouped. TFLite's int8 inputs carry a zero point, so each sum is `bias + Σ w · (x + in_off)`. That is `(bias + in_off · Σ w) + Σ w · x`. The bracket holds only constants: `Prepare` works it out once per row, as CMSIS-NN does (its "kernel sums"). What is left for each input is a plain int8 dot product, which `mac_row()` runs 4 at a time. Then the scale, the zero point and the clamp, with TFLite's own `MultiplyByQuantizedMultiplier()`.
+
+**The build** ([`tflm/build.sh`](LAB_2---Libraries/tflm/build.sh) of step 2): `KERNELS=<folder>` compiles that folder's `.cc` files in place of the reference kernels of the same name, into `build/libtflm_<folder>.a`. `make TFLM_LIB=libtflm_mac4` links step 2's programs with it. No line of TFLite Micro is edited.
+
+**On the ISS.** The programs still need 45 KB of IMEM, so they run on step 2's ISS, which now also runs `mac4` in 6 clocks, as eduSOC does ([`iss-clocks.cpp`](LAB_2---Libraries/iss/iss-clocks.cpp)). On step 4's programs it reads 0.6 % under the chip bench.
+
+#### Run it
+
+```sh
+bash LAB_5---TfliteOnMac/2.sim/run-tflm.sh   # TFLite Micro twice, both programs with each, on the ISS
+```
+
+[`run-tflm.sh`](LAB_5---TfliteOnMac/2.sim/run-tflm.sh) builds TFLite Micro as it comes and with our kernel, links step 2's [`composer_tflm.c`](../../4.sw/examples/composer_tflm.c) and [`voice_tflm.c`](../../4.sw/examples/voice_tflm.c) with each, and runs all four on the ISS. Each tune and each frame of gains must match `libs.py`'s twin of the model.
+
+#### Results
+
+Bit for bit as TFLite Micro's reference kernel: the same tune, note for note, and the same gains. Clocks from the ISS. No new hardware: step 4's unit, 2 DSP blocks and 170 LUTs.
+
+<table>
+  <tr><th></th><th>⏱️ A note, composer</th><th>⏱️ A frame, voice</th><th>💾 Code</th></tr>
+  <tr><td>🏭 TFLite Micro, reference kernel</td><td>131,585</td><td>61,241</td><td>51.9 KB</td></tr>
+  <tr><td>🏭⚡ <b>TFLite Micro, our kernel</b></td><td><b>53,619: 2.5x</b></td><td><b>32,534: 1.9x</b></td><td><b>45.0 KB</b></td></tr>
+  <tr><td>🛠️⚡ our C on <code>mac4</code> (step 4)</td><td>19,671</td><td>10,041</td><td>7.8 KB</td></tr>
+</table>
+
+**Where the clocks go.** The kernel is 7 KB smaller than the reference: int8 only, where the reference carries every type. It is still 2.7 times our own C on the same instruction. TFLite sees the composer's first layer as a plain 64 x 32 layer, 2,048 MACs; our C knows its inputs are note vectors and adds 8 rows of 32 instead (step 1). And each layer goes through the interpreter.
+
+💡 **How to choose:** a runtime buys you any model, from anyone, with no C to write. Its speed comes from its kernels, so that is where a chip vendor works: one file per layer type, and the rest stays the industry's. Write your own network code only when, as here, the chip has no room for the runtime.
 
 ### One circuit, three names
 
