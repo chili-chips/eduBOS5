@@ -72,7 +72,7 @@ Our own C first, then hardware, with libraries only to compare against. The mode
 | 4 | the same MAC as a RISC-V `custom-0` instruction | coprocessor or instruction: which wins, and why | 🟡 next |
 | 5 | TFLite Micro on our MAC: its dense-layer kernel swapped for ours | how a chip vendor accelerates the industry's runtime | ⚪ |
 | 6 | the MAC's inputs X as a ring: a base pointer, one new sample in per step, a dot product over a sliding window; demo: an FIR on the voice, bit for bit against NumPy | a sliding dot product is a convolution: one block for a filter, a 1D convolution layer or a correlator | ⚪ |
-| 7 | the draw, now about 3,000 clocks of a note's 5,074: profile it (RV32I has no multiply), then the Gumbel-max trick in C (argmax of logit plus table noise), then that argmax in the MAC's output stage | the part we did not speed up sets the floor (Amdahl's law), and how to move it | ⚪ |
+| 7 | the draw, now about 3,000 clocks of a note's 5,074: profile it (the build is RV32IM, so the 64-bit scale is one `mulhu`: the clocks are in the loops), then the Gumbel-max trick in C (argmax of logit plus table noise), then that argmax in the MAC's output stage | the part we did not speed up sets the floor (Amdahl's law), and how to move it | ⚪ |
 
 **Tools** (December 2026): Python 3.14, PyTorch 2.16 (CPU), NumPy, mido 1.3.3 (MIDI), soundfile 0.14 (FLAC), ffmpeg (for [`prep.sh`](0.data/prep.sh)), emlearn 0.23.2, TFLite Micro `main` at `0afb6241`, LiteRT Torch 0.12.0 (with the ai-edge-litert 2.5.0 interpreter). [suni](https://senolgulgonul.github.io/suni) (Şenol Gülgönül) is the model for step 0a: rules and dice, not ML; a Turkish makam taksim on a guitar. [CFU Playground](https://github.com/google/CFU-Playground) (Google) is the reference for steps 4 and 5.
 
@@ -382,6 +382,22 @@ Then the comparison the lab is for: the same layer, through the CSR (step 3) and
 ### 5. TFLite Micro on our MAC
 
 Chip vendors do not rewrite TFLite Micro; they replace a few of its kernels with their own, in a folder of optimized kernels the build picks: Arm's CMSIS-NN and Cadence's Xtensa work this way. Here the kernel is `FullyConnected`, and ours calls step 3's `mac_dense()` or step 4's instruction. The model, the interpreter and the outputs stay the same, bit for bit; only the clocks change. It builds on step 2's TFLite Micro, which needs 52 KB of IMEM: on the ISS first.
+
+### One circuit, three names
+
+Slide a window over a stream and take a dot product at each step: y[n] = Σ h[k] · x[n − k]. That is all the MAC array does. What the circuit *is* depends only on where the coefficients h come from:
+
+| It is called | h comes from | It is for | Where in eduBOS5 |
+|---|---|---|---|
+| 🎚️ an FIR filter | a design: low-pass, band-pass, an echo | shaping a signal | the filters of [lab 16](../16.soundmath-minus/README.md) |
+| 🔍 a correlator, or matched filter | the pulse we look for, reversed (and conjugated, if complex) | finding a known pulse in noise: the best detector there is when the noise is white | sonar: finding the echo of a ping |
+| 🧠 a 1D convolution layer | training: many filters, learned from data, then a bias and ReLU | finding patterns no one designed | ML on sound, as here |
+
+One trap and one surprise:
+- The math books flip h for a convolution and do not for a correlation. PyTorch's `Conv1d` does not flip: it computes a correlation. So a matched filter and a trained convolution layer are literally the same operation.
+- A convolution layer trained to find a pulse can learn the pulse itself as its filter: a network can rediscover the matched filter.
+
+So one block, built once, serves all three. Step 6 makes the MAC array that block: its inputs X become a ring, with one new sample a step.
 
 ### Verification, at every step
 
