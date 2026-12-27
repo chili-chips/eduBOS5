@@ -1,0 +1,22 @@
+title: Koli ko se ja zaklinjah mlada
+first_line: Koli ko se ja zaklinjah mlada
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 1
+number: 171
+page: 46 (music plates; PDF page 171)
+place: Mostar
+final: G
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-1.pdf
+tempo_text: Moderato; no metronome mark (not printed: quarter = 80, typical for Moderato)
+bpm: 80
+beat: 4
+key: A minor
+time: 2/4
+pickup: no
+notes_text: tune only; no key signature, the final G; repeat sign at the end not played; a 150 ppi scan, each filled head located by shape and its pitch read against its own staff lines (every head within 0.3 of a line or space)
+notes:
+b4:4 c5:8 a4:8 | b4:4. c5:8 | b4:4 a4:4 | a4:4 e5:4 | e5:8 d5:8 c5:8 a4:8 |
+b4:4. c5:8 | a4:4 a4:4 | a4:4 e5:4 | e5:8 d5:8 d5:8 b4:8 | c5:4. d5:8 |
+c5:4 b4:4 | e5:4 e5:8 d5:8 | c5:4 a4:4 | b4:4. c5:8 | a4:4 b4:8 a4:8 |
+g4:4 f4:4 | g4:2 |
