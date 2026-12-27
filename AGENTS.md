@@ -2,6 +2,8 @@
 
 Notes for AI coding agents (Claude Code reads them through [CLAUDE.md](CLAUDE.md)). Humans: [README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md).
 
+**Always read the project [README.md](README.md) too**, and the README of each lab or folder you work in, before you change anything: this file has the rules, the READMEs have the design, the current numbers and the commands.
+
 ## What is here
 
 eduBOS5, a RISC-V CPU (RV32I, optional M and Zicntr), and eduSOC around it. Layout: [README.md#file-structure](README.md#file-structure). The core in depth: [2.rtl/2.eduBOS5/README.md](2.rtl/2.eduBOS5/README.md).
