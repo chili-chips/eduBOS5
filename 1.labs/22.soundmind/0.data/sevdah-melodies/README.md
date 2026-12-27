@@ -169,7 +169,8 @@ Bosnian in the print, but not sevdah (Kuhač vol./no.):
 | Kuba 345 *Na prestolu sultan sjedi Harun* (Nevesinje) | Harun al-Rashid, not a Bosnian motif |
 | Kuba 110, 115, 116, 117, 136, 137, 312, 346, 348, 474, 487 | sevdah, but the scan or the ornate rhythm not clear enough |
 | Kuba 118 *Ljubi se bijeli golub* (Nevesinje) | two voices in bar 3; postponed |
-| Kuba 113, 119, 120 | religious; village song; comic song |
+| Kuba 113, 119, 120, 146 | religious; village song; comic song; Montenegrin |
 | Kuba 121, 122 (Trnovo) | not sevdalinke |
-| Kuba 123, 124 (Bihać) | the bars do not add up as printed |
-| Kuba 129, 131, 132 | sevdah in doubt |
+| Kuba 123, 124 (Bihać), 142 (Zenica) | the bars do not add up as printed |
+| Kuba 129, 131, 132, 143, 144 | sevdah in doubt (144: a long ballad) |
+| Kuba 141 | no place printed |
