@@ -1,0 +1,22 @@
+title: Što mi Jelo život uze
+first_line: Što mi Jelo život uze, ubile te moje suze
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 1
+number: 138
+page: 37 (music plates; PDF page 162)
+place: Ključ
+final: E
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-1.pdf
+tempo_text: Andante moderato; no metronome mark (not printed: quarter = 72, typical for Andante moderato)
+bpm: 72
+beat: 4
+key: 0 minor
+time: 4/4
+pickup: no
+notes_text: tune only; no sharps or flats, the final E; heads checked at 2-4x zoom against their own staff lines
+notes:
+g4:4. g4:8 d4:4 d4:4 | b4:4 b4:8 a4:8 b4:4 b4:4 | d5:4 d5:4 c5:8 b4:8 a4:8 g4:8 |
+a4:4 a4:4 a4:4 g4:4 | g4:4. a4:16 b4:16 c5:8 d5:16 c5:16 b4:8 a4:8 | a4:4. e4:8 a4:4 c5:4 |
+b4:4. a4:8 g4:4 g4:4 | b4:8 a4:8 g4:8 f4:8 e4:2 | g4:8 g4:8 a4:8 b4:8 c5:8 d5:16 c5:16 b4:8 a4:8 |
+a4:4. e4:8 a4:4 c5:4 | b4:4. a4:8 g4:4 g4:4 | b4:8 a4:8 g4:8 f4:8 e4:2 |
