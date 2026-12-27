@@ -93,6 +93,15 @@ package mac_pkg;
   } mem_wr_t;
 
   //--------------------------------------
+  // Step 6: X as a ring, for a sliding window (mac_array's RING)
+  //--------------------------------------
+  typedef struct packed {
+    logic [3:0]  log2;  // [12:9] its bytes, log2: 0 off, else N to 128
+    logic        push;  // [8]    one clock: a new sample in, then the layer runs
+    q8_t sample;        // [7:0]  that sample
+  } ring_t;
+
+  //--------------------------------------
   // A chunk on its way down the pipeline
   //--------------------------------------
   typedef struct packed {

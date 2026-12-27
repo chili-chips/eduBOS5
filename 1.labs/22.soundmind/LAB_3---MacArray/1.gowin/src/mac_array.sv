@@ -26,21 +26,30 @@
 //     P  each output's bias and mul, LUT RAM
 //     R  the int32 outputs, LUT RAM
 //   They start as X, as the chip's: the firmware writes all it uses.
+//
+//   RING (step 6): the first 2^ring.log2 bytes of X as a ring. A push
+//   writes a sample at the ring's head, moves the head on, and runs the
+//   layer on the newest chunks x N samples: a sliding window. The window
+//   starts at any byte, so each lane reads its own row (a lane before
+//   the first byte reads the next row), and a rotation puts the lanes
+//   back in order. ring.log2 = 0: X as step 3 has it.
 //==========================================================================
 
 module mac_array
   import mac_pkg::*;
 #(
-    parameter int N = 8  // lanes: 4, 8, 16 or 32
+    parameter int N    = 8,    // lanes: 4, 8, 16 or 32
+    parameter bit RING = 1'b0  // 1: X as a ring (step 6)
 ) (
-    input  logic    arst_n,
-    input  logic    clk,
+    input logic arst_n,
+    input logic clk,
 
-    input  layer_t  layer,   // the registers: they stand still while busy
-    input  logic    start,   // one clock: run the layer
-    output logic    busy,    // from start to its last output
-    input  logic    clear,   // one clock: clocks to 0
-    output clocks_t clocks,  // the clocks layers ran, since clear
+    input  layer_t  layer,      // the registers: they stand still while busy
+    input  ring_t   ring = '0,  // RING: the ring's size, and a push
+    input  logic    start,      // one clock: run the layer
+    output logic    busy,       // from start to its last output
+    input  logic    clear,      // one clock: clocks, and the ring's head, to 0
+    output clocks_t clocks,     // the clocks layers ran, since clear
 
     input  mem_wr_t wr,      // the CPU's, while idle
     input  row_t    r_addr,  // the CPU's read of R
@@ -62,6 +71,7 @@ module mac_array
   //--------------------------------------
   // The sequencer: every row, every chunk
   //--------------------------------------
+  logic     go;  // start, or a push (RING)
   logic     run;
   row_t     row;
   nchunks_t chunk;
@@ -80,7 +90,7 @@ module mac_array
       chunk  <= '0;
       w_addr <= '0;
     end
-    else if (start == 1'b1) begin
+    else if (go == 1'b1) begin
       run    <= 1'b1;
       row    <= '0;
       chunk  <= '0;
@@ -133,13 +143,15 @@ module mac_array
   logic     [N-1:0] x_we;
   x_row_t           x_wa;
   lanes_t           x_wd;
-  x_row_t           x_ra;
+  x_row_t   [N-1:0] x_ra;  // each lane's row
+  lanes_t           xo;  // the chunk in order
+  logic             push;  // RING: a sample into X
+  xaddr_t           push_byte;  // at the ring's head
   logic             wb_x;  // the last stage writes X
   xaddr_t           wb_byte;  // and this byte
   out_tag_t         t8;
   acc_t             y8;
 
-  assign x_ra    = x_row_t'(layer.x_in / N) + x_row_t'(chunk);
   assign wb_x    = t8.vld & layer.to_x;
   assign wb_byte = layer.x_out + xaddr_t'(t8.row);
 
@@ -159,6 +171,11 @@ module mac_array
         x_wd[(4*int'(wr.word)+b)%N] = wr.data[8*b+:8];
       end
     end
+    else if (push == 1'b1) begin
+      x_wa                    = x_row_t'(int'(push_byte) / N);
+      x_we[int'(push_byte)%N] = 1'b1;
+      x_wd[int'(push_byte)%N] = ring.sample;
+    end
   end : _x_write
 
   for (genvar l = 0; l < N; l++) begin : g_x
@@ -169,9 +186,99 @@ module mac_array
       if (x_we[l] == 1'b1) begin
         mem[x_wa] <= x_wd[l];
       end
-      x1[l] <= mem[x_ra];
+      x1[l] <= mem[x_ra[l]];
     end
   end : g_x
+
+  //--------------------------------------
+  // Which row each lane reads, and the lanes back in order
+  //--------------------------------------
+  if (RING) begin : g_ring
+    localparam int LOG2N = $clog2(N);
+
+    xaddr_t             mask;  // the ring's bytes - 1
+    xaddr_t             head;  // the next sample's byte
+    xaddr_t             head_next;
+    xaddr_t             first_next;  // the window's first byte, for the next layer
+    x_row_t [    N-1:0] base;  // each lane's first row
+    logic   [LOG2N-1:0] turn;  // its lane, registered with the rows
+    logic   [LOG2N-1:0] turn1;  // a clock later, with x1
+
+    assign mask      = xaddr_t'((9'd1 << ring.log2) - 1'b1);
+    assign push      = ring.push;
+    assign push_byte = head;
+    assign go        = start | ring.push;
+
+    always_comb begin : _head_next
+      if (clear == 1'b1) begin
+        head_next = '0;
+      end
+      else if (ring.push == 1'b1) begin
+        head_next = (head + 1'b1) & mask;
+      end
+      else begin
+        head_next = head;
+      end
+    end : _head_next
+
+    // the newest chunks x N samples, oldest first
+    always_comb begin : _first
+      if (ring.log2 == '0) begin
+        first_next = layer.x_in;
+      end
+      else begin
+        first_next = (head_next - xaddr_t'(int'(layer.chunks) * N)) & mask;
+      end
+    end : _first
+
+    // a clock ahead: the layer starts the clock after its push
+    always_ff @(negedge arst_n or posedge clk) begin : _window
+      if (arst_n == 1'b0) begin
+        head  <= '0;
+        turn  <= '0;
+        base  <= '0;
+        turn1 <= '0;
+      end
+      else begin
+        head <= head_next;
+        turn <= first_next[LOG2N-1:0];
+        // the lanes before the first byte's lane read the next row
+        for (int l = 0; l < N; l++) begin
+          base[l] <= x_row_t'(first_next / N) + x_row_t'(l < int'(first_next) % N);
+        end
+        turn1 <= turn;
+      end
+    end : _window
+
+    always_comb begin : _rows
+      for (int l = 0; l < N; l++) begin
+        x_ra[l] = base[l] + x_row_t'(chunk);
+        if (ring.log2 != '0) begin
+          x_ra[l] = x_ra[l] & x_row_t'(mask / N);
+        end
+      end
+    end : _rows
+
+    // lane j of the chunk: the window's byte j
+    always_comb begin : _in_order
+      for (int j = 0; j < N; j++) begin
+        xo[j] = x1[(int'(turn1)+j)%N];
+      end
+    end : _in_order
+  end : g_ring
+  else begin : g_no_ring
+    assign push      = 1'b0;
+    assign push_byte = '0;
+    assign go        = start;
+    assign xo        = x1;
+
+    // every lane the same row: the inputs start on a chunk
+    always_comb begin : _rows
+      for (int l = 0; l < N; l++) begin
+        x_ra[l] = x_row_t'(layer.x_in / N) + x_row_t'(chunk);
+      end
+    end : _rows
+  end : g_no_ring
 
   //--------------------------------------
   // The tags follow their chunk. From clock 4 on, only a row's last
@@ -213,7 +320,7 @@ module mac_array
   ) u_dot (
       .clk (clk),
       .w   (w1),
-      .x   (x1),
+      .x   (xo),
       .sum (s3)
   );
 
@@ -280,7 +387,7 @@ module mac_array
   //--------------------------------------
   // Busy, and the clocks it was busy
   //--------------------------------------
-  assign busy = start | run | t1.vld | t2.vld | t3.vld | t4.vld | t5.vld | t6.vld | t7.vld | t8.vld;
+  assign busy = go | run | t1.vld | t2.vld | t3.vld | t4.vld | t5.vld | t6.vld | t7.vld | t8.vld;
 
   always_ff @(negedge arst_n or posedge clk) begin : _clocks
     if (arst_n == 1'b0) begin

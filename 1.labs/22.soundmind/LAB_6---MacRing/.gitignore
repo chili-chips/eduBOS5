@@ -1,0 +1,4 @@
+# run-gowin.sh, run-gowin.tcl
+1.gowin/build/
+# run-sim.sh
+2.sim/output/

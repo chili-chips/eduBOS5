@@ -71,8 +71,8 @@ Our own C first, then hardware, with libraries only to compare against. The mode
 | 3 | a MAC array, through the CSR | the speed-up of a coprocessor | ✅ N = 8: composer 9.2x, voice 21x |
 | 4 | the same MAC as a RISC-V `custom-0` instruction | coprocessor or instruction: which wins, and why | ✅ output layer 4.4x, 170 LUTs; the array 44x |
 | 5 | TFLite Micro on our MAC: its dense-layer kernel swapped for ours | how a chip vendor accelerates the industry's runtime | ✅ TFLite Micro 2.5x faster, bit for bit |
-| 6 | the MAC's inputs X as a ring: a base pointer, one new sample in per step, a dot product over a sliding window; demo: an FIR on the voice, bit for bit against NumPy | a sliding dot product is a convolution: one block for a filter, a 1D convolution layer or a correlator | 🟡 next |
-| 7 | the draw, now about 3,000 clocks of a note's 5,074: profile it (the build is RV32IM, so the 64-bit scale is one `mulhu`: the clocks are in the loops), then the Gumbel-max trick in C (argmax of logit plus table noise), then that argmax in the MAC's output stage | the part we did not speed up sets the floor (Amdahl's law), and how to move it | ⚪ |
+| 6 | the MAC's inputs X as a ring: a base pointer, one new sample in per step, a dot product over a sliding window; demo: an FIR on the voice, bit for bit against NumPy | a sliding dot product is a convolution: one block for a filter, a 1D convolution layer or a correlator | ✅ an FIR 32x faster than the CPU, bit for bit |
+| 7 | the draw, now about 3,000 clocks of a note's 5,074: profile it (the build is RV32IM, so the 64-bit scale is one `mulhu`: the clocks are in the loops), then the Gumbel-max trick in C (argmax of logit plus table noise), then that argmax in the MAC's output stage | the part we did not speed up sets the floor (Amdahl's law), and how to move it | 🟡 next |
 
 **Tools** (December 2026): Python 3.14, PyTorch 2.16 (CPU), NumPy, mido 1.3.3 (MIDI), soundfile 0.14 (FLAC), ffmpeg (for [`prep.sh`](0.data/prep.sh)), emlearn 0.23.2, TFLite Micro `main` at `0afb6241`, LiteRT Torch 0.12.0 (with the ai-edge-litert 2.5.0 interpreter). [suni](https://senolgulgonul.github.io/suni) (Şenol Gülgönül) is the model for step 0a: rules and dice, not ML; a Turkish makam taksim on a guitar. [CFU Playground](https://github.com/google/CFU-Playground) (Google) is the reference for steps 4 and 5.
 
@@ -488,6 +488,55 @@ One trap and one surprise:
 - A convolution layer trained to find a pulse can learn the pulse itself as its filter: a network can rediscover the matched filter.
 
 So one block, built once, serves all three. Step 6 makes the MAC array that block: its inputs X become a ring, with one new sample a step.
+
+### 6. The MAC's inputs as a ring
+
+Step 3's MAC array runs a layer on inputs the CPU wrote into X. A filter needs the same dot product again for every new sample, on a window that slides by one. Copying the window each time would cost more than the MACs. So X becomes a ring: one sample in, one dot product out. This is the block of "One circuit, three names" above.
+
+<div align="center">
+  <img alt="X as a ring: one sample in, one dot product out. 1. The ring: X's first 64 bytes, a push a sample. The head points at the next sample's byte; the window is the newest chunks times N samples, oldest first, and wraps past byte 63. The taps go into W backwards, c[31] first, so the first weight meets the oldest sample. A push is one register write, then one read of R. 2. Any start, every lane busy: X is N memories, a lane each. A window from byte 3: lanes 0 to 2 read the next row (bytes 8 to 10), lanes 3 to 7 bytes 3 to 7; a rotation by 3 puts bytes 3 to 10 in order, into step 3's products and adder tree, as is. 3. Clocks a sample, 32 taps on a clarinet's A4: the CPU 1,337, the MAC 42, 32 times fewer, bit for bit as NumPy's filter; the MAC is busy 13 of them" width="100%" src="0.doc/lab22-mac-ring.png">
+</div>
+
+**The design** (step 3's [`mac_array.sv`](LAB_3---MacArray/1.gowin/src/mac_array.sv), its new parameter `RING`; `RING=0` keeps step 3's circuit):
+- **The ring** is X's first 2^`log2` bytes. `head` is the next sample's byte.
+- **A push** writes the sample at `head`, moves `head` on, and starts the layer on the newest `chunks` x N samples. The CPU writes one register; the sample goes in a clock later, as the registers hold it.
+- **Any start:** the window starts at any byte, not only on a chunk. X is N memories, a lane each. A lane before the first byte's lane reads the next row. Then a rotation puts the N bytes back in order, and step 3's products and adder tree run as they are.
+- **Timing:** each lane's first row is worked out a clock ahead, as the push comes. So the read path of the memories stays step 3's: a row plus the chunk. Without that, eduSOC missed 108 MHz (103 MHz).
+- **Several filters** on one window: `rows` > 1, each its own weights. A filter bank, or the real and imaginary parts of a correlator, costs no more pushes.
+- **Widths:** [`mac_dot.sv`](LAB_3---MacArray/1.gowin/src/mac_dot.sv) takes the weight and input widths as parameters, 8 here. 16-bit samples, or the I and Q halves of a complex sample, are the same circuit, wider. A complex dot product is 4 real ones: (a + jb)(c + jd) = (ac - bd) + j(ad + bc).
+
+**The registers** ([`mac6.rdl`](LAB_6---MacRing/1.gowin/src/mac6.rdl)): step 3's, and `ring.log2` (0: off) and `push`. [`mac_ring.h`](../../4.sw/drivers/mac_ring.h) adds `mac_ring()` and `mac_push()` to step 3's driver.
+
+**The demo** ([`fir_ring.c`](../../4.sw/examples/fir_ring.c)): a 32-tap low-pass at 1.5 kHz on 512 samples of a clarinet's A4, from the lab's training data. [`fir.py`](LAB_6---MacRing/fir.py) makes the samples and taps, int8, and NumPy's twin: `np.convolve`, rounded and clamped as the MAC does. The CPU runs the same filter, with a ring of its own, for the test and the clocks.
+
+#### Run it
+
+```sh
+python3 LAB_6---MacRing/fir.py c                # the samples and taps: fir_table.h
+bash LAB_6---MacRing/2.sim/run-sim.sh           # the block bench, then the chip with the filter
+bash LAB_6---MacRing/1.gowin/run-gowin.sh       # the bitstream (Gowin EDA; prep in WSL, then gw_sh)
+```
+
+[`run-sim.sh`](LAB_6---MacRing/2.sim/run-sim.sh) runs two benches:
+1. [`tb_ring.sv`](LAB_6---MacRing/2.sim/tb_ring.sv): the array on its bus, against a model: 60 random rings (N to 128 bytes, filled with random bytes first), windows that start on any lane and wrap, 1 to 4 filters, about 20,000 outputs and the clocks of each push; in JanusHDL (`--strict --xprop merge`) and in Verilator for N = 4, 8, 16, 32.
+2. [`tb_lab_22_6.sv`](LAB_6---MacRing/2.sim/tb_lab_22_6.sv): the chip ([`lab_22_6.sv`](LAB_6---MacRing/1.gowin/src/lab_22_6.sv)) in Verilator. The firmware checks every output against its own C; the bench checks all 512 against `fir.py`.
+
+#### Results
+
+Bit for bit as NumPy: all 512 outputs. Clocks from the chip bench; resources from Gowin EDA.
+
+<table>
+  <tr><th></th><th>⏱️ A sample, 32 taps</th><th>🧮 DSP blocks</th><th>🗃️ Block RAMs</th><th>🔲 LUTs and ALUs</th></tr>
+  <tr><td>🛠️ the CPU, RV32IM, a ring in C</td><td>1,337</td><td>0</td><td>0</td><td>0</td></tr>
+  <tr><td>⚡ <b>the MAC array, X as a ring</b></td><td><b>42: 32x</b></td><td><b>5</b></td><td><b>4</b></td><td><b>1,574</b></td></tr>
+  <tr><td>🔌 step 3's array, for comparison</td><td></td><td>5</td><td>4</td><td>1,260</td></tr>
+</table>
+
+The ring adds 314 LUTs and ALUs and 130 flip-flops to step 3's array: the row of each lane, the rotation, the head. No DSP block, no block RAM. eduSOC still meets 108 MHz: 109.6 MHz.
+
+**Where the clocks go.** The MAC is busy 13 clocks a sample: 4 chunks, and its pipeline's 9. The other 29 are the push, the read of R that waits for the output, and the loop. The CPU's 1,337: 32 loads of a tap, 32 of a sample with the ring's mask, 32 multiplies, about 42 clocks a tap.
+
+💡 **How to choose:** a ring pays when the data streams, one sample at a time, and each sample is used in many dot products: a filter, a correlator, a convolution over time. For data that arrives as a block, as a layer's inputs do, step 3's copy is as good and simpler.
 
 ### Verification, at every step
 

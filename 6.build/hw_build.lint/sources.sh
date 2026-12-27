@@ -60,7 +60,9 @@
 #               step 3 (1.labs/22.soundmind/LAB_3---MacArray, mac_lab22_3, top
 #               module lab_22_3: eduSOC with the MAC array, its registers); step 4
 #               (LAB_4---MacInstruction, mac_lab22_4, top module lab_22_4: eduSOC
-#               with the MAC as a custom-0 instruction, step 3's mac_dot); the CPU123
+#               with the MAC as a custom-0 instruction, step 3's mac_dot); step 6
+#               (LAB_6---MacRing, mac_lab22_6, top module lab_22_6: step 3 with X
+#               as a ring, step 3's array); the CPU123
 #               labs 1 to 9 and 13 to 15 (1.labs/06.CPU123/LAB_<nn>---*, top
 #               module cpu123_lab<n>; labs 1 to 6 each with its own ROM, labs
 #               7 to 9 and 13 to 15 with their own core, memory and program,
@@ -164,17 +166,17 @@ LINT_TOPS=${LINT_TOPS:-"edubos5
   opl3_lab6:lab_19_6 opl3_lab7:lab_19_7 sb_lab8:lab_19_8 sb_lab10:lab_19_10 mod_lab18:lab_18_3 fx_lab18:lab_18_4 tricks_lab18:lab_18_5
   sprite_lab20_1:top sprite_lab20_2:top sprite_lab20_3:top sprite_lab20_4:lab_20_4 sprite_lab20_6:lab_20_6
   game_lab21:lab_21
-  mac_lab22_3:lab_22_3 mac_lab22_4:lab_22_4
+  mac_lab22_3:lab_22_3 mac_lab22_4:lab_22_4 mac_lab22_6:lab_22_6
   cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4 cpu123_lab5
   cpu123_lab6 cpu123_lab7 cpu123_lab8 cpu123_lab9 cpu123_lab13
   cpu123_lab14 cpu123_lab15"}
 HDMI_LABS="hdmi_lab0:top hdmi_lab1:top hdmi_lab2:top hdmi_lab3:top
   hdmi_lab4:top hdmi_lab5:top hdmi_lab6:top hdmi_lab7:top"
-CHIP_TOPS="eduSOC_top edusoc_fcapz:eduSOC_top@FCAPZ=1 $HDMI_LABS ffb_lab3:top sprite_lab20_1:top sprite_lab20_2:top sprite_lab20_3:top sprite_lab20_4:lab_20_4 sprite_lab20_6:lab_20_6 game_lab21:lab_21 mac_lab22_3:lab_22_3 mac_lab22_4:lab_22_4 gpio_lab0:lab_0
+CHIP_TOPS="eduSOC_top edusoc_fcapz:eduSOC_top@FCAPZ=1 $HDMI_LABS ffb_lab3:top sprite_lab20_1:top sprite_lab20_2:top sprite_lab20_3:top sprite_lab20_4:lab_20_4 sprite_lab20_6:lab_20_6 game_lab21:lab_21 mac_lab22_3:lab_22_3 mac_lab22_4:lab_22_4 mac_lab22_6:lab_22_6 gpio_lab0:lab_0
   gpio_lab1:lab_1 gpio_lab2:lab_2 gpio_lab3:lab_3 clock_lab4:top uart_lab7:lab_7 spi_lab10:lab_10 i2c_lab11:lab_11 sdram_lab12:lab_12 flash_lab13_1:lab_13_1 sd_lab13_2:lab_13_2 i2s_lab14:lab_14 synth_lab15:lab_15 synth_lab16:lab_16 synth_lab16b:lab_16_bonus synth_lab17:lab_17 synth_lab18:lab_18 opl3_lab2:lab_19_2 opl3_lab3:lab_19_3 opl3_lab4:lab_19_4 opl3_lab5:lab_19_5 opl3_lab6:lab_19_6 opl3_lab7:lab_19_7 sb_lab8:lab_19_8 sb_lab10:lab_19_10 mod_lab18:lab_18_3 fx_lab18:lab_18_4 tricks_lab18:lab_18_5 cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4
   cpu123_lab5 cpu123_lab6 cpu123_lab7 cpu123_lab8 cpu123_lab9 cpu123_lab13 cpu123_lab14
   cpu123_lab15"
-GOWIN_TOPS="eduSOC_top top lab_0 lab_1 lab_2 lab_3 lab_7 lab_10 lab_11 lab_12 lab_13_1 lab_13_2 lab_14 lab_15 lab_16 lab_16_bonus lab_17 lab_18 lab_18_3 lab_18_4 lab_18_5 lab_19_2 lab_19_3 lab_19_4 lab_19_5 lab_19_6 lab_19_7 lab_19_8 lab_19_10 lab_20_4 lab_20_6 lab_21 lab_22_3 lab_22_4 cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4
+GOWIN_TOPS="eduSOC_top top lab_0 lab_1 lab_2 lab_3 lab_7 lab_10 lab_11 lab_12 lab_13_1 lab_13_2 lab_14 lab_15 lab_16 lab_16_bonus lab_17 lab_18 lab_18_3 lab_18_4 lab_18_5 lab_19_2 lab_19_3 lab_19_4 lab_19_5 lab_19_6 lab_19_7 lab_19_8 lab_19_10 lab_20_4 lab_20_6 lab_21 lab_22_3 lab_22_4 lab_22_6 cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4
   cpu123_lab5 cpu123_lab6 cpu123_lab7 cpu123_lab8 cpu123_lab9 cpu123_lab13 cpu123_lab14
   cpu123_lab15"
 INC_DIRS="6.build/sw_build 2.rtl/1.lib/fpgacapZero 1.labs/04.wall-clock/1.gowin/src
@@ -666,6 +668,23 @@ mac_cfu_lab_rtl() {
        "$(edusoc_rtl "$1" | sed 's| [^ ]*/eduSOC_top\.sv||')" "$(csr_rtl "$1")" \
        "$s/mac_pkg.sv $s/mac_dot.sv $(mac_cfu_lab_own_rtl "$1")"
 }
+# lab 22, step 6: step 3 with X as a ring (step 3's array, its own
+# registers)
+mac_ring_lab_own_rtl() {
+  local s
+  s=$1/../1.labs/22.soundmind/LAB_6---MacRing/1.gowin/src
+  echo "$s/mac6_soc.sv $s/lab_22_6.sv"
+}
+mac_ring_lab_rtl() {
+  local g s s3
+  g=$1/../1.labs/22.soundmind/LAB_6---MacRing/1.gowin/src/generated
+  s=$(opl3_lab "$1" 8)/1.gowin/src
+  s3=$1/../1.labs/22.soundmind/LAB_3---MacArray/1.gowin/src
+  echo "$(edusoc_pkg_rtl "$1") $(csr_pkg_rtl "$1") $(edubos5_rtl "$1")" \
+       "$(edusoc_rtl "$1" | sed 's| [^ ]*/eduSOC_top\.sv||')" "$(csr_rtl "$1")" \
+       "$g/mac6_csr_pkg.sv $g/mac6_csr.sv $s/io_split.sv" \
+       "$s3/mac_pkg.sv $s3/mac_dot.sv $s3/mac_array.sv $(mac_ring_lab_own_rtl "$1")"
+}
 edusoc_rtl() {
   local l=$1/1.lib s=$1/3.eduSOC
   echo "$l/sdram/sdram_pkg.sv $s/soc_if.sv $l/sdram/sdram_if.sv" \
@@ -760,6 +779,7 @@ top_rtl() {
     game_lab21) game_lab_rtl "$1" ;;
     mac_lab22_3) mac_lab_rtl "$1" ;;
     mac_lab22_4) mac_cfu_lab_rtl "$1" ;;
+    mac_lab22_6) mac_ring_lab_rtl "$1" ;;
     cpu123_lab1)
       local l1
       l1=$(cpu123_lab "$1" 1)/1.gowin/src
@@ -805,6 +825,7 @@ own_rtl() {
     game_lab_own_rtl "$1"
     mac_lab_own_rtl "$1"
     mac_cfu_lab_own_rtl "$1"
+    mac_ring_lab_own_rtl "$1"
     mod_lab_own_rtl "$1"
     synth18_part_own_rtl "$1"
     for n in 1 2 3; do sprite_lab_own_rtl "$1" $n; done
@@ -850,7 +871,7 @@ top_sdc() {
     lab_19_8 | lab_21)
       echo "$b/eduSOC.sdc $b/eduSOC.video_hdmi.sdc"
       echo "$(opl3_lab "$1/2.rtl" 8)/1.gowin/constraints/timing.sdc" ;;
-    lab_18_3 | lab_20_4 | lab_20_6 | lab_22_3 | lab_22_4) echo "$b/eduSOC.sdc $b/eduSOC.video_hdmi.sdc" ;;
+    lab_18_3 | lab_20_4 | lab_20_6 | lab_22_3 | lab_22_4 | lab_22_6) echo "$b/eduSOC.sdc $b/eduSOC.video_hdmi.sdc" ;;
     lab_19_10)
       echo "$b/eduSOC.sdc $b/eduSOC.video_hdmi.sdc"
       echo "$(opl3_lab "$1/2.rtl" 10)/1.gowin/constraints/timing.sdc" ;;
@@ -880,7 +901,7 @@ top_cst() {
     lab_18) echo "$(synth18_lab "$1/2.rtl")/1.gowin/constraints/pinout.cst" ;;
     lab_18_4 | lab_18_5) echo "$(synth18_part "$1/2.rtl" "${2##*_}")/1.gowin/constraints/pinout.cst" ;;
     lab_19_[2-7]) echo "$(opl3_lab "$1/2.rtl" "${m##*lab_19_}")/1.gowin/constraints/pinout.cst" ;;
-    lab_19_8 | lab_19_10 | lab_18_3 | lab_20_4 | lab_20_6 | lab_21 | lab_22_3 | lab_22_4) echo "$1/6.build/eduSOC.cst" ;;
+    lab_19_8 | lab_19_10 | lab_18_3 | lab_20_4 | lab_20_6 | lab_21 | lab_22_3 | lab_22_4 | lab_22_6) echo "$1/6.build/eduSOC.cst" ;;
     cpu123_lab[1-9] | cpu123_lab1[3-5])
       echo "$(cpu123_lab "$1/2.rtl" "${m##*cpu123_lab}")/1.gowin/constraints/pinout.cst" ;;
     *) echo "top_cst: no pin constraints for top $2 (sources.sh)" >&2; return 1 ;;

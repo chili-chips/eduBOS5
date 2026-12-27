@@ -12,27 +12,31 @@
 //   A sum of N products needs log2(N) more bits than one product. The
 //   MAC array adds the chunks of a row; step 4's instruction reuses this
 //   block with N = 4.
+//   The operands' widths are parameters: 8 bits here; 16-bit samples,
+//   or a complex I/Q pair's halves, are the same circuit, wider.
 //==========================================================================
 
 module mac_dot
   import mac_pkg::*;
 #(
-    parameter int N = 8  // lanes: products a clock
+    parameter int N  = 8,  // lanes: products a clock
+    parameter int WW = 8,  // a weight's bits
+    parameter int WX = 8   // an input's bits
 ) (
-    input  logic         clk,
-    input  q8_t  [N-1:0] w,    // N weights
-    input  q8_t  [N-1:0] x,    // N inputs
-    output acc_t         sum   // their dot product, two clocks later
+    input  logic                 clk,
+    input  logic [N-1:0][WW-1:0] w,    // N weights, signed
+    input  logic [N-1:0][WX-1:0] x,    // N inputs, signed
+    output acc_t                 sum   // their dot product, two clocks later
 );
 
-  typedef logic signed [15:0] prod_t;  // int8 x int8
-  typedef logic signed [15+$clog2(N):0] tree_t;  // a sum of N of them
+  typedef logic signed [WW+WX-1:0] prod_t;  // a weight x an input
+  typedef logic signed [WW+WX-1+$clog2(N):0] tree_t;  // a sum of N of them
 
   prod_t [N-1:0] p;
 
   always_ff @(posedge clk) begin : _products
     for (int l = 0; l < N; l++) begin
-      p[l] <= w[l] * x[l];
+      p[l] <= $signed(w[l]) * $signed(x[l]);
     end
   end : _products
 
