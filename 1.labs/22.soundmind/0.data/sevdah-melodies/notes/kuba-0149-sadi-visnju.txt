@@ -1,0 +1,21 @@
+title: Sadi višnju
+first_line: Sadi višnju, sadi višnju nasred Atmejdana
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 1
+number: 149
+page: 39-40 (music plates; PDF pages 164-165)
+place: Čapljina
+final: D
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-1.pdf
+tempo_text: Allegro moderato; no metronome mark (not printed: quarter = 108, as the library's other Allegro moderato)
+bpm: 108
+beat: 4
+key: G minor
+time: 4/4
+pickup: no
+notes_text: tune only; two flats, the final D; no time signature printed, every bar holds four quarters; B natural then B flat again inside bars 2, 4 and 6, as printed; heads checked at 800 dpi against their own staff lines
+notes:
+g4:4. a4:8 b4:4 d5:4 | c5:8 bn4:8 c5:8 bb4:8 g4:4 f4:4 | f4:4 d5:4 d5:4 c5:8 bn4:8 |
+d5:8 c5:8 bn4:8 d5:8 c5:8 bb4:8 a4:8 g4:8 | a4:4. b4:8 c5:4 d5:4 | c5:8 bn4:8 c5:8 bb4:8 a4:4 g4:4 |
+g4:4 b4:4 a4:4 g4:4 | f4:8 e4:8 d4:8 c4:8 d4:4 g4:4 | g4:4 b4:4 a4:4 g4:4 | f4:8 e4:8 d4:8 c4:8 d4:2 |

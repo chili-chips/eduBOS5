@@ -106,6 +106,8 @@ The source column is volume/number/page.
 | [kuba-0109-posetalo-materino-zlato.mid](kuba-0109-posetalo-materino-zlato.mid) | *Pošetalo materino zlato* | Kuba | GZM 1906/109/p. 29 | Zenica | Andante, quarter = 72 * | 2/4 | tune only; no sharps or flats, the final E | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0138-sto-mi-jelo-zivot-uze.mid](kuba-0138-sto-mi-jelo-zivot-uze.mid) | *Što mi Jelo život uze* | Kuba | GZM 1907/138/p. 37 | Ključ | Andante moderato, quarter = 72 * | 4/4 | tune only; no sharps or flats, the final E | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0145-djevojcica-ruzu-brala.mid](kuba-0145-djevojcica-ruzu-brala.mid) | *Djevojčica ružu brala, s ružom zaspala* | Kuba | GZM 1907/145/p. 39 | Stolac | Allegretto grazioso, quarter = 96 * | 2/4 | tune only; one flat, the final A (Phrygian) | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0149-sadi-visnju.mid](kuba-0149-sadi-visnju.mid) | *Sadi višnju, sadi višnju nasred Atmejdana* | Kuba | GZM 1907/149/pp. 39-40 | Čapljina | Allegro moderato, quarter = 108 * | 4/4 | tune only; two flats, the final D; B natural inside three bars | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0151-lijepo-ti-je-rano-uraniti.mid](kuba-0151-lijepo-ti-je-rano-uraniti.mid) | *Lijepo ti je rano uraniti* | Kuba | GZM 1907/151/p. 40 | Trebinje | Allegretto, quarter = 96 * | 2/4 | tune only; one flat, the final A | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0293-kako-mores-jadan-dragi.mid](kuba-0293-kako-mores-jadan-dragi.mid) | *Kako moreš jadan dragi jedan čas bit bez mene?* | Kuba | GZM 1907/293/p. 79 | Čajniče | Grave, quarter = 44 * | 2/4 | tune only, Kuba's section "mol-dominanta" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0296-o-travnice-mali-carigrade.mid](kuba-0296-o-travnice-mali-carigrade.mid) | *O Travniče, mali Carigrade* | Kuba | GZM 1907/296/p. 80 | Banja Luka (Banjaluka) | Allegro, quarter = 120 * | 2/4 | tune only, Kuba's section "mol-dominanta" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0302-telal-vice.mid](kuba-0302-telal-vice.mid) | *Telal viče od jutra do podne* | Kuba | GZM 1907/302/p. 82 | Čajniče | Sostenuto, quarter = 60 * | 2/4 | tune only, Kuba's section "mol-dominanta" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
@@ -164,6 +166,8 @@ Bosnian in the print, but not sevdah (Kuhač vol./no.):
 | III/801, III/817, III/860, III/881 | Kosovo epic; kolo; Sava village song; Christian name |
 | IV (all Bosnian entries, e.g. 1508, 1458, 1230) | epic, wedding, march, comic songs |
 | Kuba 291 *Knjigu piše Salih-paša* (Stolac) | a letter, epic narrative |
+| Kuba 150 *Povila se vita loza* (Pljevlja) | Pljevlja is outside BiH |
+| Kuba 153 *Izginula vojska pod Derventom* (Jajce) | a war song |
 | Kuba 292 *A koliko je polje pod Ipekom* (Tešanj) | Ipek (Peć) is outside BiH; an army song |
 | Kuba 326 *Ićindija, ja drijemam* (Foča) | a song of hunger, not love |
 | Kuba 332 *Dunave, Dunave* (Mostar) | the Danube is not a Bosnian river |
