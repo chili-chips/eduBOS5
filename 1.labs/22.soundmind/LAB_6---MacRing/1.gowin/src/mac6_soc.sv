@@ -168,7 +168,8 @@ module mac6_soc
       .clocks (clocks),
       .wr     (wr),
       .r_addr (bus.addr[7:2]),
-      .r_data (r_data)
+      .r_data (r_data),
+      .out    (  /*LINT:OK*/)               // step 7's draw reads it
   );
 
   assign bus.rdy  = ack;

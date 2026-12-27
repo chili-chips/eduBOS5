@@ -53,7 +53,8 @@ module mac_array
 
     input  mem_wr_t wr,      // the CPU's, while idle
     input  row_t    r_addr,  // the CPU's read of R
-    output acc_t    r_data   // the clock after
+    output acc_t    r_data,  // the clock after
+    output out_t    out      // each output into R, as it leaves (step 7's draw)
 );
 
   localparam int NB      = N / 4;        // W's block RAMs side by side
@@ -383,6 +384,8 @@ module mac_array
     end
     r_data <= r_mem[r_addr];
   end : _r
+
+  assign out  = '{vld: t8.vld & ~layer.to_x, row: t8.row, y: y8};  // into R
 
   //--------------------------------------
   // Busy, and the clocks it was busy

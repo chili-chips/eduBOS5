@@ -72,7 +72,7 @@ Our own C first, then hardware, with libraries only to compare against. The mode
 | 4 | the same MAC as a RISC-V `custom-0` instruction | coprocessor or instruction: which wins, and why | ✅ output layer 4.4x, 170 LUTs; the array 44x |
 | 5 | TFLite Micro on our MAC: its dense-layer kernel swapped for ours | how a chip vendor accelerates the industry's runtime | ✅ TFLite Micro 2.5x faster, bit for bit |
 | 6 | the MAC's inputs X as a ring: a base pointer, one new sample in per step, a dot product over a sliding window; demo: an FIR on the voice, bit for bit against NumPy | a sliding dot product is a convolution: one block for a filter, a 1D convolution layer or a correlator | ✅ an FIR 32x faster than the CPU, bit for bit |
-| 7 | the draw, now about 3,000 clocks of a note's 5,074: profile it (the build is RV32IM, so the 64-bit scale is one `mulhu`: the clocks are in the loops), then the Gumbel-max trick in C (argmax of logit plus table noise), then that argmax in the MAC's output stage | the part we did not speed up sets the floor (Amdahl's law), and how to move it | 🟡 next |
+| 7 | the draw, now about 3,000 clocks of a note's 5,074: profile it (the build is RV32IM, so the 64-bit scale is one `mulhu`: the clocks are in the loops), then the Gumbel-max trick in C (argmax of logit plus table noise), then that argmax in the MAC's output stage | the part we did not speed up sets the floor (Amdahl's law), and how to move it | ✅ the draw in the MAC: a note 3.7x faster, the same odds |
 
 **Tools** (December 2026): Python 3.14, PyTorch 2.16 (CPU), NumPy, mido 1.3.3 (MIDI), soundfile 0.14 (FLAC), ffmpeg (for [`prep.sh`](0.data/prep.sh)), emlearn 0.23.2, TFLite Micro `main` at `0afb6241`, LiteRT Torch 0.12.0 (with the ai-edge-litert 2.5.0 interpreter). [suni](https://senolgulgonul.github.io/suni) (Şenol Gülgönül) is the model for step 0a: rules and dice, not ML; a Turkish makam taksim on a guitar. [CFU Playground](https://github.com/google/CFU-Playground) (Google) is the reference for steps 4 and 5.
 
@@ -537,6 +537,69 @@ The ring adds 314 LUTs and ALUs and 130 flip-flops to step 3's array: the row of
 **Where the clocks go.** The MAC is busy 13 clocks a sample: 4 chunks, and its pipeline's 9. The other 29 are the push, the read of R that waits for the output, and the loop. The CPU's 1,337: 32 loads of a tap, 32 of a sample with the ring's mask, 32 multiplies, about 42 clocks a tap.
 
 💡 **How to choose:** a ring pays when the data streams, one sample at a time, and each sample is used in many dot products: a filter, a correlator, a convolution over time. For data that arrives as a block, as a layer's inputs do, step 3's copy is as good and simpler.
+
+### 7. The draw: Amdahl's law
+
+Step 3 made the network fast. Now profile a note again: most of its clocks are in the draw, the part still in C. Speeding up only the network can never beat that floor. This is Amdahl's law: the part you did not speed up sets the limit.
+
+<div align="center">
+  <img alt="The draw: the part we did not speed up. 1. Where step 3's note goes: 5,142 clocks, the network 1,879, the draw 3,129 (60%), the rest 133. Step 3 made the network 23 times faster; the draw stayed C. Make the network free and a note still takes 3,262: Amdahl's law. Step 1's draw adds up 2^(logit/16) for all codes, takes a random number below the sum, then walks the sum. 2. The Gumbel-max trick: each logit times 16, plus noise -ln(-ln u) from one random u per code; the largest wins. Each code wins with odds 2^(logit/16), as step 1's draw: no sum, no walk, one pass. The noise is a 768-entry table; proven with 20 million draws, chi-square p = 0.05. 3. In the MAC's output stage: each output as it leaves the array, plus noise from xorshift32 and the noise ROM (1 block RAM); if 16 y + noise beats the best, keep its row; the CPU reads one number, the pick. Clocks a note: step 3 5,142, Gumbel-max in C 5,940, Gumbel-max in the MAC 1,389: 3.7 times step 3" width="100%" src="0.doc/lab22-gumbel-draw.png">
+</div>
+
+**1. Profile first.** [`composer_gumbel.c`](../../4.sw/examples/composer_gumbel.c) times step 3's composer with `cycles()`, part by part:
+
+| A note, step 3 | Clocks | Share |
+|---|---|---|
+| ⚡ the network, on the MAC array | 1,879 | 37% |
+| 🛠️ the draw, step 1's C | 3,129 | 61% |
+| the rest | 133 | 3% |
+
+Step 1's draw makes three passes over the codes: the weight of each, 2^(logit/16) from a table; a random number below their sum; then a walk until the sum passes it. The build is RV32IM, so the 64-bit scale is one `mulhu`: the clocks are in the loops.
+
+**2. The Gumbel-max trick, in C.** Add random noise to each logit, −ln(−ln u) for a random u, and take the largest. Each code then wins with odds e^logit: the same draw, with no sum and no walk. Our logits count in 1/16 bits (odds 2^(logit/16)), so the noise is divided by ln 2, into bits ([`gumbel.py`](LAB_7---GumbelDraw/gumbel.py)):
+- **The noise table:** 768 int16 entries, in 1/256 bits. Half of all u are below 2^31; those take entry u >> 23. The other half, the large noise, is the tail: its entry comes from the leading zeros of ~u and 4 bits after them. So a 32-bit u needs no logarithm.
+- **The proof** (`gumbel.py prove`): the composer's own logits, 200 windows, 100,000 draws each. Chi-square against 2^(logit/16): p = 0.05 over all 20 million draws; the 200 p-values are uniform (Kolmogorov-Smirnov D = 0.065, limit 0.138). A wrong draw, noise 5% too small, fails (D = 1.0). The test even sees step 1's own rounding: its 16-entry table is 3.7 sigma off the exact odds.
+
+On the CPU the trick is *slower*: 5,940 clocks a note, a random number and a table read per code. Its win is elsewhere: a draw that is one pass, one compare per code, is a draw hardware can do in passing.
+
+**3. The argmax in the MAC's output stage** ([`mac_draw.sv`](LAB_7---GumbelDraw/1.gowin/src/mac_draw.sv)):
+- **The outputs** leave the array one by one, row 0 first, on their way into R. The draw watches them.
+- **Clock 1:** an xorshift32, the C's `random32()`, steps once per output. Its u picks the noise, from a ROM in one block RAM ([`gumbel_pkg.sv`](LAB_7---GumbelDraw/1.gowin/src/gumbel_pkg.sv), made by `gumbel.py`).
+- **Clock 2:** 16 × output + noise. Row 0, or a larger score, takes `best` and `pick`. The first of equal scores wins, as in the C.
+- **The CPU** reads one number, the pick, after the layer. The composer runs its output layer as two, pitches then lengths, each with its own draw.
+
+**The registers** ([`mac7.rdl`](LAB_7---GumbelDraw/1.gowin/src/mac7.rdl)): step 3's, and `draw.en` and `seed`. [`mac_draw.h`](../../4.sw/drivers/mac_draw.h): `mac_draw_on()`, `mac_seed()`, `mac_pick()`.
+
+#### Run it
+
+```sh
+python3 LAB_7---GumbelDraw/gumbel.py table      # the noise table: gumbel_table.h, gumbel_pkg.sv
+python3 LAB_7---GumbelDraw/gumbel.py prove      # the proof: the same odds as step 1 (20 million draws)
+bash LAB_7---GumbelDraw/2.sim/run-sim.sh        # the proof, the block bench, then the chip
+bash LAB_7---GumbelDraw/1.gowin/run-gowin.sh    # the bitstream (Gowin EDA; prep in WSL, then gw_sh)
+```
+
+[`run-sim.sh`](LAB_7---GumbelDraw/2.sim/run-sim.sh) runs three checks:
+1. `gumbel.py prove`, as above.
+2. [`tb_draw.sv`](LAB_7---GumbelDraw/2.sim/tb_draw.sv): the array and its draw on the bus, 300 random layers against a model. The logits are small, so the noise often picks a row that is not the largest (about 150 of 230 draws): a draw without noise fails. In JanusHDL (`--strict --xprop merge`) and in Verilator for N = 4, 8, 16, 32.
+3. [`tb_lab_22_7.sv`](LAB_7---GumbelDraw/2.sim/tb_lab_22_7.sv): the chip ([`lab_22_7.sv`](LAB_7---GumbelDraw/1.gowin/src/lab_22_7.sv)). The firmware composes 4 tunes both ways, C and MAC, and checks they match note for note; the bench checks them against `gumbel.py tune`.
+
+#### Results
+
+The same 4 tunes from the C and from the MAC, note for note, and as `gumbel.py`'s. Clocks from the chip bench, seed 2 (96 notes); resources from Gowin EDA.
+
+<table>
+  <tr><th></th><th>⏱️ A note</th><th>🧮 DSP blocks</th><th>🗃️ Block RAMs</th><th>🔲 LUTs and ALUs</th></tr>
+  <tr><td>🔌 step 3: the network on the MAC, step 1's draw in C</td><td>5,142</td><td>5</td><td>4</td><td>1,260</td></tr>
+  <tr><td>🛠️ step 3's network, Gumbel-max in C</td><td>5,940</td><td>5</td><td>4</td><td>1,260</td></tr>
+  <tr><td>⚡ <b>Gumbel-max in the MAC</b></td><td><b>1,389: 3.7x</b></td><td><b>5</b></td><td><b>5</b></td><td><b>1,628</b></td></tr>
+</table>
+
+The draw adds 368 LUTs and ALUs, 149 flip-flops and one block RAM, the noise ROM, to step 3's array. No DSP block: 16 × y is a shift. eduSOC still meets 108 MHz: 109.3 MHz.
+
+**Where the clocks went.** The draw in the MAC costs no clocks: it runs while the outputs go into R. The CPU no longer reads 29 logits back either. So a note takes less than the network did alone in step 3 (1,879). What is left is the hidden layer, the window's inputs, and the bus.
+
+💡 **How to choose:** profile before you build. A faster block only helps the part it runs; the rest is the floor. Then ask which form of the work suits the hardware. Here a sum-and-walk became an argmax: worse on a CPU, free in a pipeline. The same move is why NPUs fuse ReLU, pooling and top-K into their output stage.
 
 ### Verification, at every step
 

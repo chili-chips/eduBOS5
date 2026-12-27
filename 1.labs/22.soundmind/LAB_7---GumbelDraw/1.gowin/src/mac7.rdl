@@ -1,0 +1,106 @@
+// SPDX-FileCopyrightText: 2026 Chili.CHIPS
+//
+// SPDX-License-Identifier: BSD-3-Clause
+
+//==========================================================================
+// Lab 22, step 7: the MAC array's registers: step 3's (mac.rdl), and two
+// for the draw. bash make-csr.sh turns this file into generated/:
+// mac7_csr.sv, mac7_csr_pkg.sv and the firmware's mac7_csr.h.
+//
+// A layer: write its shape, then ctrl.start. While it runs, the bus waits
+// on every access but a register read.
+//
+// The draw: seed it once, then set draw.en for a layer of logits. Its
+// drawn row is at R + 0x100; that read waits for the layer, as R's.
+//==========================================================================
+
+addrmap mac7_csr {
+   name = "mac7_csr";
+   desc = "Lab 22, step 7: the MAC array's registers, and the draw";
+
+   littleendian;
+   default accesswidth = 32;
+   default regwidth    = 32;
+   default alignment   = 4;
+   addressing = compact;
+
+   reg {
+      desc = "Run the layer";
+      default sw = rw;
+      default hw = r;
+      default singlepulse = true;
+      field { desc = "Write 1: start"; } start[0:0] = 0;
+      field { desc = "Write 1: clocks to 0"; } clear[1:1] = 0;
+   } ctrl;
+
+   reg {
+      desc = "What the MAC array is and does";
+      default sw = r;
+      default hw = w;
+      field { desc = "1: a layer runs"; } busy[0:0];
+      field { desc = "Its lanes, log2: N = 1 << lanes_log2"; } lanes_log2[11:8];
+   } status;
+
+   reg {
+      desc = "The layer's weights: its first row, a chunk of N in W";
+      field { sw = rw; hw = r; } chunk[10:0] = 0;
+   } w_base;
+
+   reg {
+      desc = "The layer's shape";
+      default sw = rw;
+      default hw = r;
+      field { desc = "Outputs, 1 to 64"; } rows[6:0] = 1;
+      field { desc = "Chunks of N weights a row: the inputs / N, rounded up"; } chunks[13:8] = 1;
+   } shape;
+
+   reg {
+      desc = "Where the inputs come from and the outputs go";
+      default sw = rw;
+      default hw = r;
+      field { desc = "The first input, a byte of X: a multiple of N"; } x_in[7:0] = 0;
+      field { desc = "The first output's byte of X, when to_x"; } x_out[15:8] = 0;
+      field { desc = "1: the outputs into X, int8; 0: into R, int32"; } to_x[16:16] = 0;
+   } x_io;
+
+   reg {
+      desc = "Each output's scale: (sum x mul + bias) >> shift, rounded";
+      default sw = rw;
+      default hw = r;
+      field { desc = "The first output's mul and bias, an entry of P"; } p_base[5:0] = 0;
+      field { desc = "The shift, 0 to 31"; } shift[12:8] = 0;
+   } post;
+
+   reg {
+      desc = "An output's lowest value: the clamp";
+      field { sw = rw; hw = r; } value[31:0] = 0;
+   } lo;
+
+   reg {
+      desc = "An output's highest value";
+      field { sw = rw; hw = r; } value[31:0] = 0;
+   } hi;
+
+   reg {
+      desc = "The clocks a layer ran, since ctrl.clear";
+      field { sw = r; hw = w; } value[31:0];
+   } clocks;
+
+   reg {
+      desc = "The draw: the Gumbel-max trick on the layer's outputs";
+      field {
+         desc = "1: each output into R gets noise; the largest one's row is drawn";
+         sw = rw; hw = r;
+      } en[0:0] = 0;
+   } draw;
+
+   reg {
+      desc = "Write: the seed of the draw's random numbers, never 0";
+      field { sw = rw; hw = r; swmod = true; } value[31:0] = 1;
+   } seed;
+};
+
+// -----------------------------------------------------------------------------
+// Project:     eduBOS5 labs
+// Description: soundmind: music by machine learning
+// -----------------------------------------------------------------------------

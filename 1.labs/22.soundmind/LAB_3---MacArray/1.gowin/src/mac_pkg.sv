@@ -102,6 +102,15 @@ package mac_pkg;
   } ring_t;
 
   //--------------------------------------
+  // Step 7: each output as it leaves the array, for the draw
+  //--------------------------------------
+  typedef struct packed {
+    logic vld;  // [38]
+    row_t row;  // [37:32] its row in the layer
+    acc_t y;    // [31:0] its value, as into R
+  } out_t;
+
+  //--------------------------------------
   // A chunk on its way down the pipeline
   //--------------------------------------
   typedef struct packed {
