@@ -14,7 +14,7 @@ beat: 4
 key: D minor
 time: 2/4
 pickup: no
-notes_text: tune only; one flat, the final A (Phrygian); heads checked at 800 dpi against their own staff lines
+notes_text: tune only; one flat, the final A (Phrygian); a 150 ppi scan, each head checked at 5x zoom against its own staff lines
 notes:
 c5:8 b4:8 a4:16 g4:16 a4:16 b4:16 | c5:8 b4:16 c5:16 a4:16 g4:16 a4:8 | b4:8 a4:8 b4:8 d5:8 | c5:2 |
 c5:8. f5:16 e5:16 f5:16 d5:8 | c5:16 d5:16 c5:16 b4:16 a4:4 | g4:8. a4:16 b4:8 c5:8 | b4:16 c5:16 d5:16 c5:16 c5:4 |

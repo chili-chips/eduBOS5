@@ -14,7 +14,7 @@ beat: 4
 key: D minor
 time: 2/4
 pickup: yes
-notes_text: tune only; one flat, the final A (Phrygian); printed "Ljepo ti je rano uraniti"; heads checked at 800 dpi against their own staff lines
+notes_text: tune only; one flat, the final A (Phrygian); printed "Ljepo ti je rano uraniti"; a 150 ppi scan, each head checked at 5x zoom against its own staff lines
 notes:
 f4:8 a4:8 | c5:4 c5:8 e5:8 | d5:4. c5:8 | d5:8 c5:8 b4:16 a4:16 g4:8 | d5:8 c5:8 b4:8 g4:8 |
 g4:2 | b4:8 c5:8 b4:8 g4:8 | d5:8 c5:8 b4:8 g4:8 | a4:2 |

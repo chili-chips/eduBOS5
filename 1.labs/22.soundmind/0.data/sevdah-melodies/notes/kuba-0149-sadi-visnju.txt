@@ -14,7 +14,7 @@ beat: 4
 key: G minor
 time: 4/4
 pickup: no
-notes_text: tune only; two flats, the final D; no time signature printed, every bar holds four quarters; B natural then B flat again inside bars 2, 4 and 6, as printed; heads checked at 800 dpi against their own staff lines
+notes_text: tune only; two flats, the final D; no time signature printed, every bar holds four quarters; B natural then B flat again inside bars 2, 4 and 6, as printed; a 150 ppi scan, each head checked at 5x zoom against its own staff lines
 notes:
 g4:4. a4:8 b4:4 d5:4 | c5:8 bn4:8 c5:8 bb4:8 g4:4 f4:4 | f4:4 d5:4 d5:4 c5:8 bn4:8 |
 d5:8 c5:8 bn4:8 d5:8 c5:8 bb4:8 a4:8 g4:8 | a4:4. b4:8 c5:4 d5:4 | c5:8 bn4:8 c5:8 bb4:8 a4:4 g4:4 |
