@@ -105,14 +105,14 @@ module tb_lab_11
     forever begin
       @(negedge uart_tx);  // a start bit
       repeat (BIT_CLKS / 2) @(posedge dut.clk);
-      check(uart_tx == 1'b0, "UART: the start bit is not 0 in its middle");
+      check(uart_tx === 1'b0, "UART: the start bit is not 0 in its middle");
       if (uart_tx !== 1'b0) continue;  // a false start: no byte, as a real UART
       for (int i = 0; i < 8; i++) begin
         repeat (BIT_CLKS) @(posedge dut.clk);
         b[i] = uart_tx;
       end
       repeat (BIT_CLKS) @(posedge dut.clk);
-      check(uart_tx == 1'b1, "UART: the stop bit is not 1");
+      check(uart_tx === 1'b1, "UART: the stop bit is not 1");
       text = {text, $sformatf("%c", b)};
       n_chars++;
     end
@@ -180,7 +180,7 @@ module tb_lab_11
 
   // the LEDs, lit = 1: LED0 the answer, LED1 the checksum
   task automatic leds_are(input string test, input bit acked, input bit sum_ok);
-    check(led_n[1:0] == ~{sum_ok, acked},
+    check(led_n[1:0] === ~{sum_ok, acked},
           $sformatf("%s: LED1, LED0 %b, want %b", test, ~led_n[1:0], {sum_ok, acked}));
   endtask
 

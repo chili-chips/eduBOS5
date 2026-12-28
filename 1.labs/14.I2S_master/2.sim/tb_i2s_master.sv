@@ -163,7 +163,7 @@ module tb_i2s_master
     @(posedge clk);
     wr <= 1'b0;
     @(posedge clk);
-    check(level == (AW + 1)'(DEPTH), $sformatf("full: level %0d, want %0d", level, DEPTH));
+    check(level === (AW + 1)'(DEPTH), $sformatf("full: level %0d, want %0d", level, DEPTH));
     check(n_in == DEPTH + 1 || n_in == DEPTH,  // a frame may have taken one meanwhile
           $sformatf("full: %0d samples taken, want %0d", n_in, DEPTH));
 
@@ -173,7 +173,7 @@ module tb_i2s_master
 
     // 3. nothing: empty, then silent frames
     repeat ((DEPTH + 4) * FRAME) @(posedge clk);
-    check(level == '0, $sformatf("not fed: level %0d, want 0", level));
+    check(level === '0, $sformatf("not fed: level %0d, want 0", level));
     check(n_underruns >= 3, $sformatf("not fed: %0d silent frames, want 3 or more", n_underruns));
 
     // 4. bursts again, then let it all go out

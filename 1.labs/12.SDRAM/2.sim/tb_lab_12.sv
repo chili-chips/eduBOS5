@@ -126,14 +126,14 @@ module tb_lab_12
     forever begin
       @(negedge uart_tx);  // a start bit
       repeat (BIT_CLKS / 2) @(posedge dut.clk);
-      check(uart_tx == 1'b0, "UART: the start bit is not 0 in its middle");
+      check(uart_tx === 1'b0, "UART: the start bit is not 0 in its middle");
       if (uart_tx !== 1'b0) continue;  // a false start: no byte, as a real UART
       for (int i = 0; i < 8; i++) begin
         repeat (BIT_CLKS) @(posedge dut.clk);
         b[i] = uart_tx;
       end
       repeat (BIT_CLKS) @(posedge dut.clk);
-      check(uart_tx == 1'b1, "UART: the stop bit is not 1");
+      check(uart_tx === 1'b1, "UART: the stop bit is not 1");
       text = {text, $sformatf("%c", b)};
       n_chars++;
     end
@@ -180,7 +180,7 @@ module tb_lab_12
                      (N_WORDS >= 2 ** 18) ? "MB" : "KB", pattern, wrong, busy_clks / MS_CLKS);
     got = text.substr(from, text.len() - 1);
     check(got == want, $sformatf("%s: the line is\n%s\nwant\n%s", test, got, want));
-    check(led_n[1:0] == ((wrong == 0) ? 2'b10 : 2'b01), $sformatf(
+    check(led_n[1:0] === ((wrong == 0) ? 2'b10 : 2'b01), $sformatf(
           "%s: LED1, LED0 %b, want %b", test, ~led_n[1:0], (wrong == 0) ? 2'b01 : 2'b10));
     $display("%t %s: %s", $realtime, test, got.substr(0, got.len() - 3));
   endtask
@@ -201,6 +201,13 @@ module tb_lab_12
   localparam int LAST_BANK = (LAST / 256 % 4) ^ (BANK_XOR ? row_fold(LAST / 1024) : 0);
   localparam int LAST_WORD = BANK_INTERLEAVE ?
       LAST_BANK * 2 ** 19 + (LAST / 1024) * 256 + LAST % 256 : LAST;
+
+  // a hang fails: three tests and their lines
+  initial begin : watchdog
+    #(4 * LINE_US * 1us);
+    $display("FAIL: tb_lab_12, timeout");
+    $finish;
+  end
 
   initial begin : tests
     int at;

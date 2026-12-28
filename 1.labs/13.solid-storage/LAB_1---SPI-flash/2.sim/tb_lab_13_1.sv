@@ -112,14 +112,14 @@ module tb_lab_13_1
     forever begin
       @(negedge uart_tx);  // a start bit
       repeat (BIT_CLKS / 2) @(posedge dut.clk);
-      check(uart_tx == 1'b0, "UART: the start bit is not 0 in its middle");
+      check(uart_tx === 1'b0, "UART: the start bit is not 0 in its middle");
       if (uart_tx !== 1'b0) continue;  // a false start: no byte, as a real UART
       for (int i = 0; i < 8; i++) begin
         repeat (BIT_CLKS) @(posedge dut.clk);
         b[i] = uart_tx;
       end
       repeat (BIT_CLKS) @(posedge dut.clk);
-      check(uart_tx == 1'b1, "UART: the stop bit is not 1");
+      check(uart_tx === 1'b1, "UART: the stop bit is not 1");
       text = {text, $sformatf("%c", b)};
       n_chars++;
     end
@@ -182,8 +182,8 @@ module tb_lab_13_1
     check((p_us >= T_PP_US) && (p_us <= T_PP_US + 5), $sformatf("%s: program %0d us, the model %0d",
                                                                 what, p_us, T_PP_US));
     if (last) begin
-    check(led_n == ~{4'(count % 10), 1'b0, 1'b1}, $sformatf("%s: LEDs %b, want %b", what, ~led_n,
-                                                             {4'(count % 10), 1'b0, 1'b1}));
+    check(led_n === ~{4'(count % 10), 1'b0, 1'b1}, $sformatf("%s: LEDs %b, want %b", what, ~led_n,
+                                                              {4'(count % 10), 1'b0, 1'b1}));
     check({u_flash.rd(STORE_ADDR), u_flash.rd(STORE_ADDR + 1), u_flash.rd(STORE_ADDR + 2),
            u_flash.rd(STORE_ADDR + 3)} == 32'(digits.atohex()),
           $sformatf("%s: the flash does not hold %s", what, digits));
@@ -211,6 +211,13 @@ module tb_lab_13_1
     btn_s1 <= 1'b0;
   endtask
 
+  // a hang fails: the tests' own time limits add up to 100 ms
+  initial begin : watchdog
+    #200ms;
+    $display("FAIL: tb_lab_13_1, timeout");
+    $finish;
+  end
+
   initial begin : tests
     @(posedge dut.srst_n);  // the reset ends: the PLL is locked
     if (REFUSE) begin
@@ -218,7 +225,7 @@ module tb_lab_13_1
       want = $sformatf("sector 0x%06x: refused, the bitstream is there\015\n", STORE_ADDR);
       wait_chars(LEN_REFUSED, 10_000);
       check(text == want, $sformatf("refused: the text is\n%s\nwant\n%s", text, want));
-      check(led_n == 6'b111101, $sformatf("refused: LEDs %b, want LED1 alone", ~led_n));
+      check(led_n === 6'b111101, $sformatf("refused: LEDs %b, want LED1 alone", ~led_n));
       repeat (1000) @(posedge dut.clk);
       press_s1();
       wait_chars(2 * LEN_REFUSED, 10_000);
@@ -260,6 +267,7 @@ module tb_lab_13_1
       wait (n_chars == 3 * LEN_OK + 20);
       check(u_flash.erases == 4, $sformatf("4 counts: %0d erases", u_flash.erases));
       press_s1();
+      repeat (2000) @(posedge dut.clk);  // a count not held back would have erased by now
       check(u_flash.erases == 4, "S1 while printing: an erase before the text ended");
       wait_chars(5 * LEN_OK, 40_000);
       check_count(3 * LEN_OK, 1001, "S1, then S1 while printing (1)", 1'b0);

@@ -107,14 +107,14 @@ module tb_lab_10
     forever begin
       @(negedge uart_tx);  // a start bit
       repeat (BIT_CLKS / 2) @(posedge dut.clk);
-      check(uart_tx == 1'b0, "UART: the start bit is not 0 in its middle");
+      check(uart_tx === 1'b0, "UART: the start bit is not 0 in its middle");
       if (uart_tx !== 1'b0) continue;  // a false start: no byte, as a real UART
       for (int i = 0; i < 8; i++) begin
         repeat (BIT_CLKS) @(posedge dut.clk);
         b[i] = uart_tx;
       end
       repeat (BIT_CLKS) @(posedge dut.clk);
-      check(uart_tx == 1'b1, "UART: the stop bit is not 1");
+      check(uart_tx === 1'b1, "UART: the stop bit is not 1");
       text = {text, $sformatf("%c", b)};
       n_chars++;
     end
@@ -185,6 +185,13 @@ module tb_lab_10
     btn_s1 <= 1'b0;
   endtask
 
+  // a hang fails: the tests take about 31 ms
+  initial begin : watchdog
+    #100ms;
+    $display("FAIL: tb_lab_10, timeout");
+    $finish;
+  end
+
   initial begin : tests
     string w;
     int    len;
@@ -206,8 +213,8 @@ module tb_lab_10
     end
     wait_chars(len, 10_000);
     check(text == w, $sformatf("power-up: the lines are\n%s\nwant\n%s", text, w));
-    check(led_n == ~u_flash.JEDEC_ID[5:0], $sformatf("LEDs %b, want %b (0x17, lit = 1)", ~led_n,
-                                                     u_flash.JEDEC_ID[5:0]));
+    check(led_n === ~u_flash.JEDEC_ID[5:0], $sformatf("LEDs %b, want %b (0x17, lit = 1)", ~led_n,
+                                                      u_flash.JEDEC_ID[5:0]));
     check(n_cmds == 2, $sformatf("power-up: %0d flash commands, want 2", n_cmds));
     $display("%t power-up: %0d characters:\n%s", $realtime, len, text.substr(0, len - 3));
 

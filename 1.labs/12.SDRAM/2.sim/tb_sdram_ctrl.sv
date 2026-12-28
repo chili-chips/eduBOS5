@@ -316,6 +316,10 @@ module tb_sdram_ctrl
     do begin
       @(posedge clk);
       clks++;
+      if (clks > 50_000) begin  // no rdy in 0.46 ms, the 200 us init included: a hang
+        $display("FAIL: tb_sdram_ctrl, no rdy for a request");
+        $finish;
+      end
     end while (rdy !== 1'b1);
     q = rdat;
     vld <= 1'b0;

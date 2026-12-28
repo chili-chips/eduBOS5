@@ -113,8 +113,8 @@ One clock runs it all, 108 MHz. SCL is a flop's output, not a clock: the engine 
 |---|---|
 | power-up | read the EDID, print the line |
 | **S1** | read and print again |
-| LED0 | on: no ACK at `0x50` (no monitor) |
-| LED1 | on: the checksum is wrong |
+| LED0 | on: the monitor answered (ACK at `0x50`) |
+| LED1 | on: the checksum is right |
 | LED5 | on: the bus is busy (a blink) |
 
 **Connect it:** nothing to wire. Plug a monitor into the HDMI port; SCL and SDA are its DDC pins 15 and 16. The USB-C cable to the PC, a terminal at 115200 8N1 ([Console](../../6.build/README.md#console)), then press S1.

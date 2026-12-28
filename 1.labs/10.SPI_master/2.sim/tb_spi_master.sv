@@ -98,7 +98,7 @@ module spi_slave_check #(
       if (mosi_want.size() == 0) begin
         fail($sformatf("a byte %02h on MOSI, none was sent", rx_sh));
       end
-      else if (rx_sh != mosi_want[0]) begin
+      else if (rx_sh !== mosi_want[0]) begin
         fail($sformatf("MOSI byte %02h, want %02h", rx_sh, mosi_want[0]));
       end
       if (mosi_want.size() != 0) begin
@@ -253,7 +253,7 @@ module spi_mode_test #(
       $display("ERROR %t mode %0d: busy fell, the slave saw no byte", $realtime, {CPOL, CPHA});
     end
     else begin
-      if (rx_data != u_slave.miso_sent[0]) begin
+      if (rx_data !== u_slave.miso_sent[0]) begin
         bench_errors++;
         $display("ERROR %t mode %0d%s: rx_data %02h, the slave sent %02h", $realtime,
                  {CPOL, CPHA}, LSB_FIRST ? " LSB" : "", rx_data, u_slave.miso_sent[0]);

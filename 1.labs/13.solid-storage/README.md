@@ -58,7 +58,7 @@ The count is 8 decimal digits, 4 bytes ([BCD](https://en.wikipedia.org/wiki/Bina
 
 `flash_store` walks the 8 steps. Each step is one command; between two, CS_n goes high for 8 clocks. The two status steps send `05` once and then keep clocking: the flash sends its status again with every byte, until WIP is 0. While it waits, a microsecond counter runs, so the text shows how long the erase and the program took.
 
-**The guard:** the bitstream lives at the start of the flash; erase a sector there and the board does not start until you load it again. `flash_store` refuses any address below `USER_START` (`0x100000`) and prints `refused, the bitstream is there` without sending a command. eduSOC's flash example ([`flash.c`](../../4.sw/drivers/flash.c)) uses the same line.
+**The guard:** the bitstream lives at the start of the flash; erase a sector there and the board does not start until you load it again. `flash_store` refuses any address below `USER_START` (`0x100000`) and prints `refused, the bitstream is there` without sending a command. eduSOC's flash example ([`flash.c`](../../4.sw/examples/flash.c)) uses the same line.
 
 ### The chip: lab_13_1
 
@@ -80,7 +80,7 @@ Nothing to wire: the flash is on the board, on the pins lab 10 uses. The first c
 
 ### The software side
 
-eduSOC's flash driver does the same from C: `flash_erase(addr)` (`06`, `20`, wait with a 3 s limit), `flash_program(addr, buf, n)` (`06`, `02`, wait, 10 ms limit; one page at most). Both return -1 on a time-out, and both refuse the bitstream. Try it with `make app APP=flash` in `6.build`.
+eduSOC's flash driver does the same from C: `flash_erase_sector(addr)` (`06`, `20`, wait with a 3 s limit), `flash_program(addr, buf, n)` (`06`, `02`, wait, 10 ms limit; one page at most). Both return -1 on a time-out, and both refuse the bitstream. Try it with `make app APP=flash` in `6.build`.
 
 ### The real-life concept
 

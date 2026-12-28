@@ -190,8 +190,8 @@ module tb_lab_14
                     real'(k) * half));
     f     = (real'(RATE_DHZ) / 10.0) * real'(k) / (2.0 * real'(sum));
     cents = 1200.0 * $ln(f / (real'(note_dhz(note_t'(n))) / 10.0)) / $ln(2.0);
-    check(led_n == ~{1'b0, v, note_t'(n)}, $sformatf("%s: LEDs %b, want %b", what, ~led_n,
-                                                      {1'b0, v, note_t'(n)}));
+    check(led_n === ~{1'b0, v, note_t'(n)}, $sformatf("%s: LEDs %b, want %b", what, ~led_n,
+                                                       {1'b0, v, note_t'(n)}));
     $display("%t %s: %s, loudness %0d: %0d half periods of %0d or %0d samples, %0.2f Hz (%0.1f cents)",
              $realtime, what, NAMES[n], v, k, lo, lo + 1, f, cents);
   endtask

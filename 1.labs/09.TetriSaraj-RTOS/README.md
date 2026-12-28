@@ -141,7 +141,7 @@ The first count did not fit: lab 8's data, the kernel, four tasks and the interr
 | lab 8's game as 4 tasks, a byte a block, the interrupts' stack 1 KB | 5440 | 1344 over | |
 | 1. the well in 4-bit blocks, two a byte (`field` and `shown`: 1920 → 960) | 4480 | 384 over | a shift and a mask an access: a read 59 clocks, not 44; a write 77, not 41 (with the call). Render's compare takes two blocks at once: the whole well unchanged in 14288 clocks, not 28211 (0.13 ms, not 0.26). IMEM: +596 (lab 8's `tetris`: 9588 → 10184 bytes of code) |
 | 2. three tasks: the video in the game (a TCB of 68, a stack of 72 words, est.) | 4124 | 28 over | no clocks: one task does what lab 8's loop did, in the same order |
-| 3. the interrupts' stack 1024 → 320 (`RTOS_STACK`, [`6.build/Makefile`](../../6.build/Makefile)) | **3420** | **676 spare** | no clocks; 24 words of margin, and nothing checks this stack at run time |
+| 3. the interrupts' stack 1024 → 320 (`RTOS_STACK`, [`6.build/Makefile`](../../6.build/Makefile)) | **3496** (the link map) | **600 spare** | no clocks; 24 words of margin, and nothing checks this stack at run time |
 
 The clocks: measured with `cycles()` in the bench (Verilator), 960 accesses each, the loop's own time taken off. Both kinds are measured as a call, `get()` and `put()` as the game has them (not inlined: smaller code).
 
@@ -163,13 +163,13 @@ Each stack is sized from two counts, the larger one rounded up to 8 words:
 | | IMEM | DMEM |
 |---|---|---|
 | the kernel (`tasks.c`, `list.c`, the port, with the trap handler's alignment), the idle task | 4350 | 484 |
-| the game and the drivers it calls; its data: the well (960), the rest (348) | 10842 | 1308 |
+| the game and the drivers it calls; its data: the well (960), the rest (368) | 10842 | 1328 |
 | three tasks: TCBs (3 × 68) and stacks (288 words) | | 1356 |
-| start-up and `.data`'s first values | 116 | 4 |
+| start-up, `.data`'s first values; DMEM: alignment | 116 | 8 |
 | the interrupts' stack | | 320 |
-| **total** | **15308 of 16384** | **3472 of 4096** |
+| **total** | **15308 of 16384** | **3496 of 4096** |
 
-<img src="0.doc/lab9-memory.png" alt="DMEM 4 KB: kernel 484, the well 960, game data 352, three tasks 1356, interrupts' stack 320, spare 624. IMEM 16 KB: kernel 4350, the game 10958, spare 1076" width="100%">
+<img src="0.doc/lab9-memory.png" alt="DMEM 4 KB: kernel 484, the well 960, game data 376, three tasks 1356, interrupts' stack 320, spare 600. IMEM 16 KB: kernel 4350, the game 10958, spare 1076" width="100%">
 
 IMEM has 1076 bytes spare, 792 of them from [gp relaxation](../../4.sw/README.md#the-global-pointer-gp): one instruction, not two, for each global in DMEM. `configASSERT` out would give about 300 more.
 

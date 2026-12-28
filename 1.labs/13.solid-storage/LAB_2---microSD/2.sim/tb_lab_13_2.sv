@@ -122,14 +122,14 @@ module tb_lab_13_2
     forever begin
       @(negedge uart_tx);  // a start bit
       repeat (BIT_CLKS / 2) @(posedge dut.clk);
-      check(uart_tx == 1'b0, "UART: the start bit is not 0 in its middle");
+      check(uart_tx === 1'b0, "UART: the start bit is not 0 in its middle");
       if (uart_tx !== 1'b0) continue;  // a false start: no byte, as a real UART
       for (int i = 0; i < 8; i++) begin
         repeat (BIT_CLKS) @(posedge dut.clk);
         b[i] = uart_tx;
       end
       repeat (BIT_CLKS) @(posedge dut.clk);
-      check(uart_tx == 1'b1, "UART: the stop bit is not 1");
+      check(uart_tx === 1'b1, "UART: the stop bit is not 1");
       text = {text, $sformatf("%c", b)};
       n_chars++;
     end
@@ -210,7 +210,7 @@ module tb_lab_13_2
       fd = 0;
     end
     check(text == w, $sformatf("power-up: the text is\n%s\nwant\n%s", text, w));
-    check(led_n == (NO_CARD ? ~6'b000010 : ~6'b010101),
+    check(led_n === (NO_CARD ? ~6'b000010 : ~6'b010101),
           $sformatf("power-up: LEDs %b, want %b", ~led_n, NO_CARD ? 6'b000010 : 6'b010101));
     $display("%t power-up: %0d characters:\n%s", $realtime, len, text.substr(0, len - 3));
 
