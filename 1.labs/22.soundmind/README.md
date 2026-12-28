@@ -73,6 +73,7 @@ Our own C first, then hardware, with libraries only to compare against. The mode
 | 5 | TFLite Micro on our MAC: its dense-layer kernel swapped for ours | how a chip vendor accelerates the industry's runtime | ✅ TFLite Micro 2.5x faster, bit for bit |
 | 6 | the MAC's inputs X as a ring: a base pointer, one new sample in per step, a dot product over a sliding window; demo: an FIR on the voice, bit for bit against NumPy | a sliding dot product is a convolution: one block for a filter, a 1D convolution layer or a correlator | ✅ an FIR 32x faster than the CPU, bit for bit |
 | 7 | the draw, now about 3,000 clocks of a note's 5,074: profile it (the build is RV32IM, so the 64-bit scale is one `mulhu`: the clocks are in the loops), then the Gumbel-max trick in C (argmax of logit plus table noise), then that argmax in the MAC's output stage | the part we did not speed up sets the floor (Amdahl's law), and how to move it | ✅ the draw in the MAC: a note 3.7x faster, the same odds |
+| 8 | the MAC's outputs Y as a ring with a read pointer: the MAC writes, the CPU reads at the read pointer plus an offset, pops, or frees N; the add, the wrap and the level interrupt in RTL; demo: step 6's FIR drained by interrupt | four ways for a CPU to take a stream (read each output, ping-pong, FIFO, ring with a read pointer): capacity, random access, handshake, clocks a sample | ⬜ planned |
 
 **Tools** (December 2026): Python 3.14, PyTorch 2.16 (CPU), NumPy, mido 1.3.3 (MIDI), soundfile 0.14 (FLAC), ffmpeg (for [`prep.sh`](0.data/prep.sh)), emlearn 0.23.2, TFLite Micro `main` at `0afb6241`, LiteRT Torch 0.12.0 (with the ai-edge-litert 2.5.0 interpreter). [suni](https://senolgulgonul.github.io/suni) (Şenol Gülgönül) is the model for step 0a: rules and dice, not ML; a Turkish makam taksim on a guitar. [CFU Playground](https://github.com/google/CFU-Playground) (Google) is the reference for steps 4 and 5.
 
@@ -600,6 +601,22 @@ The draw adds 368 LUTs and ALUs, 149 flip-flops and one block RAM, the noise ROM
 **Where the clocks went.** The draw in the MAC costs no clocks: it runs while the outputs go into R. The CPU no longer reads 29 logits back either. So a note takes less than the network did alone in step 3 (1,879). What is left is the hidden layer, the window's inputs, and the bus.
 
 💡 **How to choose:** profile before you build. A faster block only helps the part it runs; the rest is the floor. Then ask which form of the work suits the hardware. Here a sum-and-walk became an argmax: worse on a CPU, free in a pipeline. The same move is why NPUs fuse ReLU, pooling and top-K into their output stage.
+
+### 8. The MAC's outputs as a ring (planned)
+
+Step 6 streams samples in; each output still comes back by the CPU reading R and waiting for it. Step 8 streams the outputs too: the MAC writes each Y into a ring, and the CPU takes them when it is ready. All four ways stay in the lab, so they can be measured against each other.
+
+<table>
+  <tr><th></th><th>Room for CPU delays</th><th>Read a neighbour</th><th>Handshake</th><th>CPU a sample</th><th>Hardware</th></tr>
+  <tr><td>📞 <b>Read each output</b> (step 6)</td><td>none: the CPU waits for each</td><td>no</td><td>poll R</td><td>a push, a wait, a read</td><td>none more</td></tr>
+  <tr><td>🏓 <b>Ping-pong</b></td><td>half the memory</td><td>yes, inside the half</td><td>an interrupt swaps the halves</td><td>1 load, and its address</td><td>a half bit, a flag</td></tr>
+  <tr><td>🚰 <b>FIFO</b></td><td>all of it</td><td>no: only the oldest</td><td>an interrupt at a level; each read pops</td><td>1 load, one fixed address</td><td>two pointers, a count</td></tr>
+  <tr><td>🔄 <b>Ring with a read pointer</b></td><td>all of it</td><td>yes: read pointer + offset</td><td>an interrupt at a level; pop, or free N at once</td><td>1 load: offset 0 to pop, an immediate for a neighbour</td><td>two pointers, an adder, a compare</td></tr>
+</table>
+
+💡 **How to choose:** read each output when outputs are rare and the CPU has nothing else to do; a ping-pong when the work is a whole block at a time; a FIFO when each sample is used once, in order; a ring with a read pointer when each output also needs its neighbours (a filter on the outputs, a threshold that looks around a cell, a peak fit) and the CPU must not lose time to address maths. The ring costs one adder more than the FIFO.
+
+**Free N:** reading by offset does not move the read pointer, so a window can be read many times. When the oldest N outputs are no longer needed, one write of N to the `free` register moves the read pointer by N (with the wrap, in RTL), and the MAC may write over them. One store frees a block; N pops would take N loads.
 
 ### Verification, at every step
 
