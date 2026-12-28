@@ -1,0 +1,20 @@
+title: U Omera više Sarajeva
+first_line: U Omera više Sarajeva, Ankice moja draga ljubezna
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 1
+number: 159
+page: 42 (music plates; PDF page 167)
+place: Bileća
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-1.pdf
+tempo_text: Allegro; no metronome mark (not printed: quarter = 120, typical for Allegro)
+bpm: 120
+beat: 4
+key: D minor
+time: 2/4
+pickup: no
+notes_text: tune only; one flat, the final A; printed place "Bilek" (Bileća); a 150 ppi scan, each filled head located by shape and its pitch read against its own staff lines (every head within 0.25 of a line or space)
+notes:
+f4:4 a4:8 bb4:8 | c5:4 c5:4 | f5:8 e5:8 f5:8 d5:8 | c5:8 bb4:8 a4:8 bb4:8 |
+c5:4 bb4:8 a4:8 | g4:4 d5:4 | c5:8 d5:8 c5:8 bb4:8 | a4:4 r:4 |
