@@ -23,6 +23,7 @@ Needs fst2vcd and fstminer (OSS CAD Suite) on PATH. Standard library only.
 
 import importlib.util
 import json
+import math
 import os
 import re
 import subprocess
@@ -151,6 +152,11 @@ def edges(fst, refs, value, chain, after=0, need=True):
     after the given time. chain: (path, what it marks). One pass of
     fstminer, which names a signal by the first of its aliases: matched by
     signal number (refs). need=False: None when the chain is not there."""
+    missing = [c for c in chain if c[0] not in refs]
+    if missing:
+        if not need:
+            return None
+        sys.exit('wavecrux-session.py: no %s in %s' % (missing[0][0], fst))
     p = subprocess.Popen(['fstminer', '-d', fst, '-m', value, '-c'], stdout=subprocess.PIPE,
                          text=True, errors='replace')
     times = []
@@ -267,7 +273,9 @@ def main():
                     for i, (p, f, c) in enumerate(rows)],
         'cursor': {'primary': None, 'secondary': None},
         'markers': {},
-        'view': {'ticksPerPixel': float(int((t1 - t0) / 1300)), 'panOffsetTicks': float(int(t0)),
+        # ceiling and floor: the whole window fits in the 1300 pixels
+        'view': {'ticksPerPixel': float(max(1, math.ceil((t1 - t0) / 1300))),
+                 'panOffsetTicks': float(max(0, math.floor(t0))),
                  'scrollOffset': 0.0},
         'panels': {'signalTree': False, 'valueColumn': True, 'transactionView': bool(decs),
                    'stageView': False, 'statisticsStrip': False, 'cocotbLogPanel': False,

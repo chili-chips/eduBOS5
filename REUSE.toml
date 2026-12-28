@@ -205,14 +205,14 @@ SPDX-License-Identifier = "CC0-1.0"
 # Lab 22: frame drums (def) and long-neck lutes (saz) from Freesound; each
 # author's licence checked on every sound's page
 [[annotations]]
-path = ["1.labs/22.soundmind/0.data/def/*__ajneye__*", "1.labs/22.soundmind/0.data/def/*__barisbozkurt__*", "1.labs/22.soundmind/0.data/def/*__ilson_junior__*", "1.labs/22.soundmind/0.data/def/*__sacha669sg__*", "1.labs/22.soundmind/0.data/def/*__meanraccoon__*", "1.labs/22.soundmind/0.data/saz/*__fcerim__*", "1.labs/22.soundmind/0.data/saz/*__justmog__*", "1.labs/22.soundmind/0.data/saz/*__lopopopooo__*", "1.labs/22.soundmind/0.data/saz/*__hybridkin__*", "1.labs/22.soundmind/0.data/*/_readme_and_license.txt"]
+path = ["1.labs/22.soundmind/0.data/def/*__ajneye__*", "1.labs/22.soundmind/0.data/def/*__barisbozkurt__*", "1.labs/22.soundmind/0.data/def/*__ilson_junior__*", "1.labs/22.soundmind/0.data/def/*__sacha669sg__*", "1.labs/22.soundmind/0.data/def/*__meanraccoon__*", "1.labs/22.soundmind/0.data/saz/*__fcerim__*", "1.labs/22.soundmind/0.data/saz/*__justmog__*", "1.labs/22.soundmind/0.data/saz/*__lopopopooo__*", "1.labs/22.soundmind/0.data/saz/*__hybridkin__*", "1.labs/22.soundmind/0.data/def/_readme_and_license.txt", "1.labs/22.soundmind/0.data/saz/_readme_and_license.txt"]
 precedence = "override"
 SPDX-FileCopyrightText = "ajneye, barisbozkurt (Eren Ergen, CompMusic), Ilson_Junior, sacha669SG, MeanRaccoon, fcerim, JustMog, lopopopooo, Hybridkin (freesound.org)"
 SPDX-License-Identifier = "CC0-1.0"
 
 # Lab 22 violin and clarinet: Freesound, CC0, checked on each pack and sound page
 [[annotations]]
-path = ["1.labs/22.soundmind/0.data/violin/*__sgossner__*", "1.labs/22.soundmind/0.data/violin/*__batchku__*", "1.labs/22.soundmind/0.data/violin/*__christopherbrooks__*", "1.labs/22.soundmind/0.data/violin/*__cunningar0807__*", "1.labs/22.soundmind/0.data/clarinet/*__sgossner__*", "1.labs/22.soundmind/0.data/clarinet/*__inspire153__*"]
+path = ["1.labs/22.soundmind/0.data/violin/*__sgossner__*", "1.labs/22.soundmind/0.data/violin/*__batchku__*", "1.labs/22.soundmind/0.data/violin/*__christopherbrooks__*", "1.labs/22.soundmind/0.data/violin/*__cunningar0807__*", "1.labs/22.soundmind/0.data/clarinet/*__sgossner__*", "1.labs/22.soundmind/0.data/clarinet/*__inspire153__*", "1.labs/22.soundmind/0.data/violin/_readme_and_license.txt", "1.labs/22.soundmind/0.data/clarinet/_readme_and_license.txt"]
 precedence = "override"
 SPDX-FileCopyrightText = "sgossner (VSCO 2 Community Edition), batchku, christopherbrooks, Cunningar0807, inspire153 (freesound.org)"
 SPDX-License-Identifier = "CC0-1.0"

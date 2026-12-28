@@ -18,7 +18,7 @@ eduBOS5, a RISC-V CPU (RV32I, optional M and Zicntr), and eduSOC around it. Layo
 
 ## Plan
 
-- The labs, in order: [README.md#labs](README.md#labs). Labs 0-4 and 7 use no CPU; 6 builds the CPU; 8 and 9 are the game (bare metal, then FreeRTOS); 10-13 the peripherals; 14-19 sound; 20 sprites; 21 the full game; 22 ML (planned).
+- The labs, in order: [README.md#labs](README.md#labs). Labs 0-4, 7 and 10-14 use no CPU; 6 builds the CPU; 8 and 9 are the game (bare metal, then FreeRTOS); 10-13 the peripherals; 14-19 sound; 20 sprites; 21 the full game; 22 ML (in progress).
 - **Sound:** one format in every lab, MIDI (`.mid`). The same three sevdalinkas play in each sound lab, richer each time: a square wave in C (8), oscillators and envelopes (15), filters (16), sines (17), wave tables (18), FM (19), all together (21), ML (22). The sample rate goes from 48,214 to 24,107 Hz, for twice the CPU clocks per sample.
 - **The song library** (`1.labs/22.soundmind/0.data/sevdah-melodies/`, the ML lab's training set; the four songs labs 19 and 21 play are in `4.sw/music/library/`): public-domain Bosnian sevdah only, no Serbian, Croatian or other songs; when in doubt, leave it out.
 - Open work: the [issues](https://github.com/chili-chips/eduBOS5/issues).
@@ -41,8 +41,9 @@ Every push and Pull Request runs ([`.github/workflows`](.github/workflows)):
 | `lint` | `run-lint.sh`: tags, Verilator, Yosys, reset, init (no initial values), RAM, IOB, strobe (ticks and clock enables from flops), checkrtl (clock and reset crossings, clocks against the SDC; its model tests first), slang; each eduBOS5 configuration, `eduSOC_top` and the lab tops; first its own self-tests (`tests/run-tests.sh`) |
 | `Verible` | `run-format.sh --check`, Verible lint, `run-clang-format.sh --check` |
 | `LintCrux` | LintCrux on eduBOS5 and each lab top; a new finding fails the job and goes to code scanning |
-| `sim` | the benches `power-up`, `muldiv`, `halt`, `soc`, and the lab benches: GPIO labs 0 to 3, HDMI, fake frame buffer, wall clock, debug (fCAPZ), UART, SPI, I2C, SDRAM, storage, I2S, the synth (lab 15), the filter (lab 16), the partials (lab 17), the wave tables (lab 18), the sprites (lab 20), CPU123 labs 1 to 16, TetriSaraj |
+| `sim` | the benches `power-up`, `muldiv`, `halt`, `rtos`, `mtimer`, `soc`, and the lab benches: GPIO labs 0 to 3, RTC, HDMI, fake frame buffer, wall clock, debug (fCAPZ), UART, SPI, I2C, SDRAM, storage, I2S, the synth (lab 15), the filter (lab 16), the partials (lab 17), the wave tables (lab 18), the sprites (lab 20), CPU123 labs 1 to 16, TetriSaraj |
 | `formal` | the 3-stage multicycle proof (the 2-stage must fail it), riscv-formal per configuration |
+| `pages` | on a push to `main` that changes it: lab 22's sevdah player on GitHub Pages |
 | `Mirror to GitLab` | a one-way copy of `main` to GitLab; `Import GitLab merge requests` turns GitLab merge requests into Pull Requests (daily) and starts the checks above on them |
 
 A red job is fixed at the root before more work goes on top. Tool versions are pinned in the workflows; a version bump goes into every workflow and the README tools table together.

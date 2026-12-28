@@ -40,7 +40,7 @@ def pages():
         if os.path.isfile(os.path.join(path, "README.md")):
             out.append((os.path.join(path, "README.md"), number(top), None))
         parts = [p for p in os.listdir(path) if p.startswith("LAB_") and number(p) is not None]
-        for part in sorted(parts, key=number):
+        for part in sorted(parts, key=lambda p: (number(p), p)):  # 0a before 0b
             readme = os.path.join(path, part, "README.md")
             if os.path.isfile(readme):
                 out.append((readme, number(top), number(part)))
