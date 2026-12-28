@@ -1,0 +1,22 @@
+title: A moj dragi, prođi me se dvora
+first_line: A moj dragi, prođi me se dvora, sve sam s tebe bijena i karana
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 2
+number: 230
+page: 61 (music plates; PDF page 114)
+place: Žepče
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-2.pdf
+tempo_text: Allegro moderato; no metronome mark (not printed: quarter = 108, typical for Allegro moderato)
+bpm: 108
+beat: 4
+key: A minor
+time: 4/4
+pickup: no
+notes_text: tune only; no key signature, the final A; common time with 2/4 bars, as printed; a 400 dpi render, each head read against its own staff lines, the half notes and doubtful heads checked row by row
+notes:
+c5:4. d5:8 b4:4 d5:4 | c5:8 d5:8 b4:8 g4:8 a4:2 | d5:4 e5:4 g5:8 f5:8 e5:8 d5:8 |
+[2/4] c5:8 b4:8 a4:8 b4:8 | [4/4] c5:4. d5:8 b4:4 e5:4 | c5:8. d5:16 b4:8 a4:8 a4:2 |
+d5:4 e5:4 g5:8 f5:16 g5:16 e5:8 d5:8 | [2/4] c5:8 b4:8 a4:4 | [4/4] c5:4. d5:8 b4:8 e5:8 d5:4 |
+c5:8 d5:8 b4:4 a4:2 |

@@ -123,6 +123,11 @@ The source column is volume/number/page.
 | [kuba-0204-kraj-sarajeva-jedna-basca.mid](kuba-0204-kraj-sarajeva-jedna-basca.mid) | *Kraj Sarajeva jedna bašča zelena* | Kuba | GZM 1907/204/p. 54 | Trnovo | Allegro moderato, quarter = 108 * | 2/4 | tune only; no key signature, the final A with a fermata | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0209-oj-golube-moj-golube.mid](kuba-0209-oj-golube-moj-golube.mid) | *Oj golube, moj golube, ne padaj mi na maline* | Kuba | GZM 1907/209/p. 56 | Rogatica | Andante, quarter = 72 * | 4/4 | tune only; one sharp, the final E | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0210-crna-zemljo-i-zelena-travo.mid](kuba-0210-crna-zemljo-i-zelena-travo.mid) | *Crna zemljo i zelena travo* | Kuba | GZM 1907/210/p. 56 | Mostar | Andante, quarter = 72 * | 4/4, 2/4 | tune only; two flats, the final G; a fermata inside bar 6 | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0216-kaharli-sam.mid](kuba-0216-kaharli-sam.mid) | *Kaharli sam, večerala nisam* | Kuba | GZM 1907/216/p. 57 | Foča | Allegretto, quarter = 96 * | 2/4 | tune only; no key signature, the final A | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0219-karanfil-se-na-put-sprema.mid](kuba-0219-karanfil-se-na-put-sprema.mid) | *Karanfil se na put sprema* | Kuba | GZM 1907/219/p. 58 | Ljubuški | Andante, quarter = 72 * | 2/4 | tune only; no key signature, the final A | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0230-a-moj-dragi-prodji-me-se-dvora.mid](kuba-0230-a-moj-dragi-prodji-me-se-dvora.mid) | *A moj dragi, prođi me se dvora* | Kuba | GZM 1907/230/p. 61 | Žepče | Allegro moderato, quarter = 108 * | 4/4, 2/4 | tune only; no key signature, the final A | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0233-sinoc-sam-ti-dolazio.mid](kuba-0233-sinoc-sam-ti-dolazio.mid) | *Sinoć sam ti dolazio* | Kuba | GZM 1907/233/p. 62 | Stolac | Allegretto grazioso, quarter = 96 * | 2/4 | tune only; one sharp, the final E | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0240-vitar-ruzu-niz-polje.mid](kuba-0240-vitar-ruzu-niz-polje.mid) | *Vitar ružu niz polje njihaše* | Kuba | GZM 1907/240/p. 64 | Zenica | Andante moderato, quarter = 72 * | 4/4 | tune only; no key signature, the final A | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0293-kako-mores-jadan-dragi.mid](kuba-0293-kako-mores-jadan-dragi.mid) | *Kako moreš jadan dragi jedan čas bit bez mene?* | Kuba | GZM 1907/293/p. 79 | Čajniče | Grave, quarter = 44 * | 2/4 | tune only, Kuba's section "mol-dominanta" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0296-o-travnice-mali-carigrade.mid](kuba-0296-o-travnice-mali-carigrade.mid) | *O Travniče, mali Carigrade* | Kuba | GZM 1907/296/p. 80 | Banja Luka (Banjaluka) | Allegro, quarter = 120 * | 2/4 | tune only, Kuba's section "mol-dominanta" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0302-telal-vice.mid](kuba-0302-telal-vice.mid) | *Telal viče od jutra do podne* | Kuba | GZM 1907/302/p. 82 | Čajniče | Sostenuto, quarter = 60 * | 2/4 | tune only, Kuba's section "mol-dominanta" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
@@ -227,3 +232,22 @@ Bosnian in the print, but not sevdah (Kuhač vol./no.):
 | Kuba 203 *Pravo kaži, b'jela lalo* (Konjica) | the text lost after two lines; in doubt |
 | Kuba 211 *O čardače, ognjem izgorio* (Mostar) | bars 1 and 5 hold 3/8 in 2/4 |
 | Kuba 212 *Na srjed Srjema* (Bugojno) | Srijem, a priest's confession: not Bosnian sevdah |
+| Kuba 208 *Alaj mene, sad prolazi vrjeme* (Bihać) | ornate (slurred 16th runs); the last bar holds 4/4 in 3/4 |
+| Kuba 213 *Hajde, Kato* (Prozor), 220 *Milka moja* (Kreševo), 227 *Pošetala šumareva Mara* (Jajce), 236 *Kad puhnuše sabazorski vjetri* (Travnik) | Christian names (Kato; Milka, a comic verse; Mara; Mara) |
+| Kuba 214 *U Omera više Sarajeva* (Doboj) | bars 1 and 2 hold 6 and 5 quarters in common time |
+| Kuba 215 *Čera ovce djevojka* (Zenica) | a shepherd's song, not sevdah |
+| Kuba 217 *A moj đogo* (Rogatica) | a song to a horse, Kosovo: not love |
+| Kuba 218 *Karanfil se na put sprema* (Gacko), 228 *Polećela dva bijela goluba* (Višegrad) | ornate (32nd runs; triplet turns, fermatas, metre changes) |
+| Kuba 221 *Zakucala biogradska banda* (Stolac) | a Belgrade band: not a Bosnian motif |
+| Kuba 222 *Kući, lolo* (Pljevlja) | Pljevlja is outside BiH |
+| Kuba 223 *Jel ikoga ostavila dika* (Jajce), 224 *Ranjen Lazo* (Glamoč) | Christian names (Milče; Lazo, priests and a cross) |
+| Kuba 225 *Kaži pravo, golubice b'jela* (Travnik) | a comic song |
+| Kuba 226 *Sastali se čapljinski Tatari* (Čapljina) | a tavern brawl and hajduks, not love |
+| Kuba 229 *Na sred Srema* (Zenica) | Srijem is not Bosnian |
+| Kuba 231 *Gondže Meho* (Tešanj) | dotted 16th figures under faint beams: rhythm in doubt |
+| Kuba 232 *Pružila se sinja magla* (Nevesinje) | the Danube, Sultan Murat at Kosovo: epic, not Bosnian sevdah |
+| Kuba 234 *Lijepa ti je u Alage ljuba* (Ljubuški) | bar 5 holds 2/4 in 3/4 |
+| Kuba 235 *Dockan pođoh, draga, iz Morića hana* (Čajniče) | bar 3 holds 9/16 in 2/4 |
+| Kuba 237 *Kad ja pođem na Bendbašu* (Blagaj) | printed as a Gypsy version with a Turkish verse; ornate |
+| Kuba 238 *Košutice, rosna ti si* (Čajniče) | a doe song, as 133: in doubt |
+| Kuba 239 *U popove Stojke b'jelo lice* (Dolac) | a priest's daughter, Christian name (as II/678) |

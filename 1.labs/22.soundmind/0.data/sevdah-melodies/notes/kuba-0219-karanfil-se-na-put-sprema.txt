@@ -1,0 +1,22 @@
+title: Karanfil se na put sprema
+first_line: Ej karanfil se na put sprema i pjeva, aj konja šeće i plače
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 2
+number: 219
+page: 58 (music plates; PDF page 111)
+place: Ljubuški
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-2.pdf
+tempo_text: Andante; no metronome mark (not printed: quarter = 72, typical for Andante)
+bpm: 72
+beat: 4
+key: A minor
+time: 2/4
+pickup: no
+notes_text: tune only; no key signature, the final A; repeat sign at the end not played; a 400 dpi render, each head read against its own staff lines, the half notes checked row by row
+notes:
+e5:4. f5:8 | e5:8 d5:8 d5:8 e5:8 | d5:8 b4:8 a4:4 | b4:4. c5:8 | b4:8 a4:8 g4:4 |
+e5:4 d5:8 b4:8 | c5:8 b4:8 d5:4 | a4:2 | e5:8 c5:8 b4:16 a4:16 g4:8 | b4:4. c5:8 |
+b4:8 a4:8 g4:4 | e5:4. f5:8 | e5:8 d5:8 d5:8 b4:8 | c5:8 b4:8 a4:8 g4:8 | a4:2 |
+c5:4 b4:8 d5:8 | c5:8 b4:8 a4:4 | c5:8 b4:8 c5:8 d5:8 | b4:4 a4:8 g4:8 | a4:2 |

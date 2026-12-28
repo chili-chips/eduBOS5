@@ -1,0 +1,21 @@
+title: Sinoć sam ti dolazio
+first_line: Sinoć sam ti dolazio, pod tvoj pendžer postajao
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 2
+number: 233
+page: 62 (music plates; PDF page 115)
+place: Stolac
+final: E
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-2.pdf
+tempo_text: Allegretto grazioso; no metronome mark (not printed: quarter = 96, typical for Allegretto)
+bpm: 96
+beat: 4
+key: E minor
+time: 2/4
+pickup: no
+notes_text: tune only; one sharp, the final E; repeat sign at the end not played; a 400 dpi render, each head read against its own staff lines, the half notes checked row by row
+notes:
+a4:4 a4:4 | b4:4 b4:4 | b4:4 b4:4 | d5:8 c5:8 b4:8 a4:8 | g4:8 f#4:8 e4:8 f#4:8 |
+g4:2 | b4:4 b4:8 b4:8 | b4:8 c5:8 b4:8 a4:8 | g4:8 a4:8 f#4:8 d4:8 | e4:2 |
+b4:8 c5:8 b4:8 a4:8 | g4:8. f#4:16 e4:4 | f#4:8 a4:8 g4:8 f#4:8 | e4:2 |

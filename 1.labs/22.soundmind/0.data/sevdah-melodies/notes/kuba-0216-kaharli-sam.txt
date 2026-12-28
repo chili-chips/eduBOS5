@@ -1,0 +1,21 @@
+title: Kaharli sam, večerala nisam
+first_line: Kaharli sam, večerala nisam, za dragoga, da ga Bog ubije
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 2
+number: 216
+page: 57 (music plates; PDF page 110)
+place: Foča
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-2.pdf
+tempo_text: Allegretto; no metronome mark (not printed: quarter = 96, typical for Allegretto)
+bpm: 96
+beat: 4
+key: A minor
+time: 2/4
+pickup: no
+notes_text: tune only; no key signature, the final A; each line ends on an eighth rest, as printed; a 400 dpi render, each head read against its own staff lines
+notes:
+e5:8 e5:8 e5:8 e5:8 | e5:8 f5:8 e5:8 d5:16 e5:16 | e5:4 c5:8 r:8 |
+e5:8 e5:8 e5:8 d5:16 c5:16 | b4:8 d5:8 c5:8 b4:8 | a4:4 a4:16 g4:16 r:8 |
+g4:8 d5:8 d5:8 d5:8 | d5:8 d5:8 c5:16 b4:16 a4:16 b4:16 | c5:4 a4:8 r:8 |
