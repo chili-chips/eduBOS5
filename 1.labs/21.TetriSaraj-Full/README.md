@@ -31,7 +31,7 @@ Everything together: [TetriSaraj](../08.TetriSaraj-Bare) with the look and sound
 
 | Block | What it does |
 |---|---|
-| [`page_split`](1.gowin/src/page_split.sv) | the CPU's bus by address: `5` the card, `6` the sprites, `7` the sequencer, the rest eduSOC |
+| [`page_split`](1.gowin/src/page_split.sv) | the CPU's bus by address: `5` the Sound Blaster, `6` the sprites, `7` the sequencer, the rest eduSOC |
 | [`song_seq`](1.gowin/src/song_seq.sv) | plays a song from the SDRAM |
 | [`opl_share`](1.gowin/src/opl_share.sv) | the CPU and the sequencer on one OPL3 |
 | [`spr_bridge`](1.gowin/src/spr_bridge.sv) | from the CPU's 108 MHz to the pixel clock |
@@ -41,11 +41,11 @@ Everything together: [TetriSaraj](../08.TetriSaraj-Bare) with the look and sound
 
 In lab 19 the CPU keyed every note. Here it writes one address, once a game. The sequencer reads a list of events, one 32-bit word each:
 
-| Bits | 31:20 | 19:18 | 16:8 | 7:0 |
-|---|---|---|---|---|
-| | ms after the event before | what: a register, a key on, a key off, the end | the register, or the channel | the data, or the note |
+| Bits | 31:20 | 19:18 | 17 | 16:8 | 7:0 |
+|---|---|---|---|---|---|
+| | ms after the event before | what: a register, a key on, a key off, the end | spare | the register, or the channel | the data, or the note |
 
-The first events load the instrument, the rest are notes. [`mid2seq.py`](4.sdcard/mid2seq.py) makes the list from any `.mid` file. A song is 400 to 800 bytes.
+The first events load the instrument, the rest are notes. [`mid2seq.py`](4.sdcard/mid2seq.py) makes the list from any `.mid` file. The six songs on the card take 368 to 808 bytes each.
 
 **Late, but never later.** An event's time is a sum: the time of the one before, plus its wait. So an event that had to queue does not push back those after it.
 
@@ -120,7 +120,7 @@ The game takes 16 260 of IMEM's 16 384 bytes.
 
 ## Try it yourself
 
-1. Change the piece's glide: `tetris_full_look.h`. What if it takes longer than a step?
+1. Change the piece's glide: [`tetris_full_look.h`](../../4.sw/examples/tetris_full_look.h). What if it takes longer than a step?
 2. Put your own song on the card. More than 9 voices need the OPL3's second bank: which bits of an event name it?
 3. Take `BACK` out of `opl_share` and run the sequencer's bench. How many of the CPU's writes go wrong?
 4. Let a new high score play its own song: one address, one line of C.

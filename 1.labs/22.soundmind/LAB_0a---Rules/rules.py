@@ -204,11 +204,11 @@ def stats():
         modes["hijaz" if {1, 4} <= s else "major" if 4 in s else "minor"] += 1
         for c in song[1]:
             lens[markov.LENS[c - 1]] += 1
-    steps = lambda c: 100 * sum(v for d, v in c.items() if d <= 2) // sum(c.values())
+    steps = lambda c: round(100 * sum(v for d, v in c.items() if d <= 2) / sum(c.values()))
     moves = sum(up.values()) + sum(down.values()) + same
     print(f"{len(data)} songs, {sum(len(s[0]) for s in data)} notes")
     print(f"rises by step (1-2 semitones): {steps(up)} %; falls by step: {steps(down)} %; "
-          f"repeats: {100 * same // moves} % of all moves")
+          f"repeats: {round(100 * same / moves)} % of all moves")
     print(f"the top note comes at {100 * sorted(peaks)[len(peaks) // 2]:.0f} % of a song (median)")
     print("first notes:", ", ".join(f"{d:+d}: {n}" for d, n in first.most_common(6)))
     print("top notes:  ", ", ".join(f"{d:+d}: {n}" for d, n in high.most_common(5)))
@@ -242,8 +242,8 @@ def style(tunes, texts):
                     best += 1
             runs.append(best)
     mid = lambda v: sorted(v)[len(v) // 2]
-    return [100 * down_step // down, 100 * up_step // up, f"{100 * mid(peaks):.0f} %",
-            f"{100 * ends // len(tunes)} %", mid(ranges), mid(runs) if runs else "-"]
+    return [round(100 * down_step / down), round(100 * up_step / up), f"{100 * mid(peaks):.0f} %",
+            f"{round(100 * ends / len(tunes))} %", mid(ranges), mid(runs) if runs else "-"]
 
 
 def check(n):

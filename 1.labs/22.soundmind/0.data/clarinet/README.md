@@ -4,7 +4,7 @@ For a clarinet voice in [lab 22](../../README.md): the clarinet of older sevdah 
 
 | Author | Files | What |
 |---|---|---|
-| sgossner | 33 | [VSCO 2 CE, clarinet, long sustain](https://freesound.org/people/sgossner/packs/21013/): one held note each, D3 to F#6 |
+| sgossner | 33 | [VSCO 2 CE, clarinet, long sustain](https://freesound.org/people/sgossner/packs/21013/): one held note each, D3 to F6 |
 | inspire153 | 2 | a clarinet solo, raw, 15 s; *Klarnet_1*, 17 s |
 
 [`_readme_and_license.txt`](_readme_and_license.txt) is Freesound's list for the pack.

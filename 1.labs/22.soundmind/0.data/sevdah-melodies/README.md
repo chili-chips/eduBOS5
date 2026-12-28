@@ -20,7 +20,7 @@ Bosnian sevdalinkas as MIDI files, transcribed from public-domain prints: the tr
 python3 tools/notes2mid.py notes/*.txt -o .
 ```
 
-Names: `<collector>-<volume>-<number>-<first words>`.
+Names: `<collector>-<volume>-<number>-<first words>`; Kuba's numbers run through all parts, so his have no volume.
 
 ## Which melody, from which source
 

@@ -21,11 +21,11 @@ The sound labs so far made the sound; the notes came from MIDI files people wrot
 | [`saz`](0.data/saz) | saz, bağlama, šargija: single notes and playing | the voice |
 | [`ud`](0.data/ud) | ud (short-neck lute): single notes and a solo | the voice |
 | [`violin`](0.data/violin) | held notes F#3 to C7, soft to forte, and two solos | the voice |
-| [`clarinet`](0.data/clarinet) | held notes D3 to F#6, and two solos | the voice |
+| [`clarinet`](0.data/clarinet) | held notes D3 to F6, and two solos | the voice |
 | [`voice`](0.data/voice) | a mezzo-soprano and a baritone: long vowels, slow scales | the voice |
 | [`def`](0.data/def) | frame drum hits and rhythms | later: noise, not harmonics |
 
-**Hear them first.** Before a model learns the songs, listen to them. The [sevdah player](player/index.html) plays all 77 in the browser, bar by bar, on an ud (a plucked lute) or an accordion: pick by place or title, shuffle, or "Same mode" for another song of the same colour. Click a bar to play from there.
+**Hear them first.** Before a model learns the songs, listen to them. The [sevdah player](player/index.html) plays all 89 in the browser, bar by bar, on an ud (a plucked lute) or an accordion: pick by place or title, shuffle, or "Same mode" for another song of the same colour. Click a bar to play from there.
 
 - **Online:** https://chili-chips.github.io/eduBOS5/1.labs/22.soundmind/player/
 - **Locally:** `python3 -m http.server` in the repo root, then open http://localhost:8000/1.labs/22.soundmind/player/ (opened as a file, the page can't load its song list).
@@ -36,9 +36,9 @@ Each song's mode comes from its notes above the final. These are makam families 
 | Mode | Above the final | Songs |
 |---|---|---|
 | Hijaz-like | ♭2, then 3: the wide step (augmented 2nd) | 10 |
-| Phrygian-like (Kürdi) | ♭2, ♭3 | 15 |
-| minor-like (Bayati, Nihavend) | 2, ♭3 | 42 |
-| major-like (Rast, Çargah) | 2, 3 | 9 |
+| Phrygian-like (Kürdi) | ♭2, ♭3 | 23 |
+| minor-like (Bayati, Nihavend) | 2, ♭3 | 44 |
+| major-like (Rast, Çargah) | 2, 3 | 11 |
 | few tones | no 3rd | 1 |
 
 **Between the 12 steps.** Sevdah grew from Ottoman makam music, whose pitches can fall between our 12 semitones. Makam theory splits a whole tone into 9 komas, about 23 cents each (a semitone is 100), so some notes sit about a quarter tone from any piano key. Kuhač and Kuba printed on 12 steps. So our note files, the MIDI and every model in this lab round those pitches off. A model can't learn what its data can't hold: a data-format tradeoff. 12 steps fit MIDI, small tables and the chip; finer steps would keep the sound, but need more data. The player's demo lets you hear it: a third of 300, 350 and 400 cents.
@@ -52,7 +52,7 @@ Each song's mode comes from its notes above the final. These are makam families 
 - **its budget:** the GW2AR-18 has 48 multipliers of 18 x 18 bits (eduBOS5's RV32M takes some); the models are sized to fit: thousands of weights, not millions;
 - **8-bit integers** instead of floating point: what the networks lose by it, measured against the PC's float version.
 
-**Software:** the two models in C, the same code on the PC (to check against Python) and on eduBOS5; the MAC array's driver; a "compose" key in TetriSaraj.
+**Software:** the two models in C, the same code on the PC (to check against Python) and on eduBOS5; the MAC array's driver. Planned: a "compose" key in TetriSaraj.
 
 **Measured:** per note for the composer (a note lasts 75 ms or more: 8 million clocks), per frame for the voice (4 ms: 432,000 clocks): in software, then with the MAC array.
 
@@ -91,7 +91,7 @@ The idea comes from [suni](https://senolgulgonul.github.io/suni) (Şenol Gülgö
 | **steps** | down mostly by step; up more often by a leap | 81 % and 67 % of moves are steps |
 | **ending** | the final repeated, or reached from above or below | 25, 23 and 16 songs |
 | **rhythm** | 2/4 bars from the songs' rhythm cells; a line ends on a long note | eighths most, then sixteenths and quarters |
-| **instrument** | voice, accordion, saz, ud, violin, clarinet: a range each; the voice turns around the long note (melisma) | |
+| **instrument** | voice, accordion, saz, violin, clarinet: a range each; the voice turns around the long note (melisma) | |
 
 <p align="center">
   <img alt="A musician's rule: each line is an arch. Seed 16, minor, for the voice: line 1 leaps up to an early top at +8, then sinks to a resting note at +5; line 2 climbs to +7 and sinks by steps to the final. Before each line's long last note, the singer's turn: above, on, below. The rules with the library's numbers: start near the final (-2 in 22 songs, on it in 15); the top early, at 16 % of a song; up, 1 rise in 3 a leap; down, 81 % of falls are steps; line 1 rests on the 5th, 4th or 2nd; the end: the final repeated (25), from above (23), from below (16); modes minor 44, major 13, hijaz 10" width="100%" src="0.doc/lab22-rules.png">
@@ -104,13 +104,13 @@ python3 LAB_0a---Rules/rules.py check            # the same six checks on every 
 bash LAB_0a---Rules/2.sim/run-sim.sh             # firmware on eduSOC (Verilator) = rules.py, note for note
 ```
 
-**One yardstick for every composer.** Rules give no odds for a real song's next note, so bits a note (step 0b) cannot score them. So `check` looks at the tunes instead: 100 from each composer, against the 77 songs themselves (medians).
+**One yardstick for every composer.** Rules give no odds for a real song's next note, so bits a note (step 0b) cannot score them. So `check` looks at the tunes instead: 100 from each composer, against the 89 songs themselves (medians).
 
 | | falls by step | rises by step | top note at | ends on the final | range, semitones | longest run copied from a song |
 |---|---|---|---|---|---|---|
-| the songs | 82 % | 67 % | 14 % | 100 % | 9 | — |
-| rules | 80 % | 65 % | 10 % | 100 % | 10 | 6 notes |
-| Markov chain | 81 % | 67 % | 29 % | 95 % | 10 | 7 notes |
+| the songs | 82 % | 67 % | 16 % | 100 % | 9 | — |
+| rules | 81 % | 65 % | 10 % | 100 % | 10 | 6 notes |
+| Markov chain | 82 % | 66 % | 33 % | 93 % | 10 | 7 notes |
 
 The rules keep the form: every tune ends home, and the top comes early. The Markov chain has the notes' taste, but not the form: its top comes late, and some tunes stop away from home. Both copy runs of 6 or 7 notes from a song, the rules without ever seeing one: short runs of steps are in every song, so a short copy proves little.
 
@@ -129,7 +129,7 @@ python3 LAB_0b---MarkovChain/markov.py eval       # bits a note, on songs it has
 bash LAB_0b---MarkovChain/2.sim/run-sim.sh        # firmware on eduSOC (Verilator) = markov.py, note for note
 ```
 
-**Result:** 77 melodies, 3342 notes; the table is 3800 bytes. About 600 clocks a note on eduBOS5. On a song it has not seen, it needs 2.86 bits a pitch and 1.66 a length (a blind guess: 4.39 and 2.81). With one note of memory instead of two, the pitch is 2.80 bits: 77 songs are too few for two notes of memory, the networks' first target.
+**Result:** 89 melodies, 3861 notes; the table is 4020 bytes. About 600 clocks a note on eduBOS5. On a song it has not seen, it needs 2.80 bits a pitch and 1.62 a length (a blind guess: 4.39 and 2.81). With one note of memory instead of two, the pitch is 2.77 bits: 89 songs are too few for two notes of memory, the networks' first target.
 
 ### 1. Our int8 C
 
@@ -147,7 +147,7 @@ Two small networks, trained on the PC and run as plain C on eduBOS5. Four ideas 
   <img alt="The composer: the last 4 notes, E4 quarter, F4 eighth, G4 eighth, A4 half, each pitch and length become 8 numbers, 64 in all; 32 neurons; 30 scores, 22 pitches and 8 lengths; the odds of the next pitch, for example D4 40 percent; drawn by chance, this time D4, appended, and the composer runs again. 3310 weights to learn, 4800 int8 weights on the chip, about 46,500 clocks a note, where a note lasts 8 million" width="100%" src="0.doc/lab22-composer.png">
 </div>
 
-**Bits a note** score a composer: its surprise at the note that really came, counted in yes/no questions. Odds of 1/2 cost 1 bit, 1/8 cost 3. Fewer bits, better guesses. On the pitch, a blind guess needs 4.39 bits, the Markov chain of step 0b 2.86.
+**Bits a note** score a composer: its surprise at the note that really came, counted in yes/no questions. Odds of 1/2 cost 1 bit, 1/8 cost 3. Fewer bits, better guesses. On the pitch, a blind guess needs 4.39 bits, the Markov chain of step 0b 2.80.
 
 **It learns by guess, check, nudge.** PyTorch shows it a note of a real song, scores its guess in bits, and moves every weight a little, the way that makes the true note likelier; then the next note, and a few hundred passes over all songs. Songs it never saw keep it honest: the songs are split in 5, it learns from 4 and is scored on the 5th, and training stops when that score stops getting better (*early stopping*).
 
@@ -224,7 +224,7 @@ Three ways to know a style: a musician writes rules (step 0a), a counter counts 
   <tr><td>💾 <b>Size</b></td><td>a few rules: 1814 bytes</td><td>grows with every input: 4 notes back would be (22 × 8)<sup>4</sup>, 960 million cases</td><td>grows with its layers: 4 notes back in 4800 weights</td></tr>
   <tr><td>⏱️ <b>Clocks</b></td><td>a few decisions: 900 a note</td><td>a lookup: 600 a note</td><td>multiply-adds: 46,500 a note, until hardware helps (steps 3 to 5)</td></tr>
   <tr><td>💪 <b>Strong at</b></td><td>form: two lines, an arch, the final</td><td>the songs' local taste</td><td>the smoothest guess</td></tr>
-  <tr><td>🕳️ <b>Weak at</b></td><td>surprise; each new style needs a new expert</td><td>the long form: 5 tunes in 100 end away from home</td><td>needs data, training and clocks</td></tr>
+  <tr><td>🕳️ <b>Weak at</b></td><td>surprise; each new style needs a new expert</td><td>the long form: 7 tunes in 100 end away from home</td><td>needs data, training and clocks</td></tr>
   <tr><td>⚖️ <b>Judged by</b></td><td>its tunes, and the ear: it gives no odds</td><td>bits a note, its tunes, the ear</td><td>bits a note, its tunes, the ear</td></tr>
 </table>
 
@@ -295,7 +295,7 @@ Every program gives the same notes and gains as its twin in Python, bit for bit.
 
 **What int8 costs:** nothing for the composer, in any of the three. The voice: float is best, 0.30 dB, only from rounding its output to 1/8 steps. Ours costs 0.62 dB. TFLite's 1.83 dB come from its generic recipe: 8-bit inputs and one scale for each layer's activations. Ours keeps each note's sines and cosines folded into a row, and sizes its scales on every input the chip can give.
 
-**What it would take to run them on eduSOC:** an IMEM of 32 KB fits both emlearn programs. That is 8 more of the GW2AR-18's 46 block RAMs (eduSOC uses 24); the IMEM size is a constant in `soc_pkg.sv` today, not an option. TFLite Micro needs 64 KB: 48 block RAMs of 46, so it does not fit at all. It needs code in the SDRAM, which means an instruction cache in front of it, or a microcontroller with flash for the code.
+**What it would take to run them on eduSOC:** an IMEM of 32 KB fits both emlearn programs. That is 8 more of the GW2AR-18's 46 block RAMs (eduSOC uses 25); the IMEM size is a constant in `soc_pkg.sv` today, not an option. TFLite Micro needs 64 KB: 49 block RAMs of 46, so it does not fit at all. It needs code in the SDRAM, which means an instruction cache in front of it, or a microcontroller with flash for the code.
 
 <table>
   <tr><th></th><th>🛠️ Your own C</th><th>📦 A small library</th><th>🏭 The industry's runtime</th></tr>
@@ -449,7 +449,7 @@ Chip vendors do not rewrite TFLite Micro; they replace a few of its kernels with
 
 **The build** ([`tflm/build.sh`](LAB_2---Libraries/tflm/build.sh) of step 2): `KERNELS=<folder>` compiles that folder's `.cc` files in place of the reference kernels of the same name, into `build/libtflm_<folder>.a`. `make TFLM_LIB=libtflm_mac4` links step 2's programs with it. No line of TFLite Micro is edited.
 
-**On the ISS.** The programs still need 45 KB of IMEM, so they run on step 2's ISS, which now also runs `mac4` in 6 clocks, as eduSOC does ([`iss-clocks.cpp`](LAB_2---Libraries/iss/iss-clocks.cpp)). On step 4's programs it reads 0.6 % under the chip bench.
+**On the ISS.** The programs still need 45 KB of IMEM, so they run on step 2's ISS, which now also runs `mac4` in 6 clocks, as eduSOC does ([`iss-clocks.cpp`](LAB_2---Libraries/iss/iss-clocks.cpp)). On step 4's programs it reads 0.6 to 1.9 % under the chip bench.
 
 #### Run it
 
@@ -622,7 +622,7 @@ Step 6 streams samples in; each output still comes back by the CPU reading R and
 
 1. **Bit for bit:** NumPy's int8 model, the C on the PC (`CPU=native`) and the C in the bench give the same outputs for the same inputs.
 2. **Clocks** from `CPU=rtl` (exact) and `CPU=iss` (eduBOS5's timing model, faster); `CPU=native` runs on the PC, so it has no clocks of eduBOS5.
-3. **Hear it:** `make soc-sound` writes the voice to a `.wav`; the composer's notes print on the console and play on the earlier synths.
+3. **Hear it:** `tune <seed> <file.mid>` of `rules.py`, `markov.py` and `quant.py` writes a tune as MIDI; the composers on eduSOC print their notes on the console.
 4. **The board:** the same clocks, measured with `cycles()`.
 
 -----------
