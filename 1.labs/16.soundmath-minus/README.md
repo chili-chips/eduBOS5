@@ -132,7 +132,7 @@ JanusHDL plays only the tune's first 2 notes (`NOTES=2`) and steps the LFSR 100 
 Board (Gowin EDA 1.9.12, on a Windows path), or open tools only (Apicula):
 
 ```sh
-cd 1.gowin && gw_sh run-gowin-bonus.tcl && cd ..   # -> 1.gowin/impl/pnr/lab_16_bonus.fs, and its timing report
+cd 1.gowin
 gw_sh run-gowin.tcl                                 # -> impl/pnr/lab_16.fs; fails if timing is missed
 openFPGALoader -b tangnano20k impl/pnr/lab_16.fs    # or the Gowin Programmer
 

@@ -261,7 +261,7 @@ def draw_waves():
              "a 32-bit phase adds step each sample; the waveforms are read off its top bits")
     # the phase accumulator
     d.box(40, 120, 420, 150, "<b>phase += step</b>, each sample<br><br>"
-          "f = step × 24 107.14 / 2<sup>32</sup><br>A4: step 78 391 571 → 440.00 Hz<br>"
+          "f = step × 24 107.14 / 2<sup>32</sup><br>A4: step 78 391 106 → 440.00 Hz<br>"
           "the finest step: 0.0000056 Hz", box_style(YEL, 17))
     x0, y0, w, h = 520, 120, 1060, 150
     frame(d, x0, y0, w, h, zero=False)

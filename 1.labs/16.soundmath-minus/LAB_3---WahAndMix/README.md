@@ -10,7 +10,7 @@ A filter that moves while a note holds is the wah. This step sweeps the cutoff, 
   <img alt="The wah: a cutoff that moves while a note holds. The cutoff over the bench's samples, up and down between 240 and 2440 Hz. Two moments of the lead, a saw: with the cutoff low, the output is nearly a sine; with it high, the saw's edge comes back. The saw's own pitch does not move; the pitch heard bends by up to 23 cents while the cutoff crosses the note, as the filter's phase there moves with it" width="100%" src="../0.doc/lab16-wah.png">
 </div>
 
-The player moves the cutoff a step each sample, from 240 Hz to 2440 Hz and back in about 1.3 s. With the cutoff low, the low-pass leaves little more than the saw's first harmonic, and the sound is dark. With it high, the saw's edge comes back, bright. It is the sound of a wah pedal, and of every synth bass since the Minimoog.
+The player moves the cutoff a step each sample, from 240 Hz to 2440 Hz and back in about 1.5 s. With the cutoff low, the low-pass leaves little more than the saw's first harmonic, and the sound is dark. With it high, the saw's edge comes back, bright. It is the sound of a wah pedal, and of every synth bass since the Minimoog.
 
 A moving filter also bends the pitch a little. As the cutoff crosses the note, the filter's phase at that frequency moves too, and a moving phase is a small change of frequency. Measured on the tune: the saw going in is exact (0.00 cents), while the first note coming out is 23 cents sharp. The filter's phase predicts 21.
 

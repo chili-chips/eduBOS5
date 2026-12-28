@@ -118,6 +118,13 @@ module tb_effects
     $finish;
   end
 
+  initial begin : watchdog  // a hung block: the run ends in 67 ms
+    #(1s);
+    $display("ERROR: timeout");
+    $display("FAIL: tb_effects");
+    $finish;
+  end
+
 endmodule : tb_effects
 
 // -----------------------------------------------------------------------------

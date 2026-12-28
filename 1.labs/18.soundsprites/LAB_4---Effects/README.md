@@ -66,9 +66,9 @@ A room sends back thousands of echoes. [`fx_reverb`](1.gowin/src/fx_reverb.sv) m
 
 <table>
 <tr><th><sub>Check</sub></th><th><sub>Verilator 5.055</sub></th><th><sub>JanusHDL 0.41.0</sub></th></tr>
-<tr><td><sub><code>tb_effects</code>: every sample against the model</sub></td><td><sub>✅ 225 300 of each effect</sub></td><td><sub>@JE@</sub></td></tr>
+<tr><td><sub><code>tb_effects</code>: every sample against the model</sub></td><td colspan="2"><sub>✅ 225 300 of each effect</sub></td></tr>
 <tr><td><sub>the echo; the chorus; the room</sub></td><td colspan="2"><sub>✅ 300 ms, ½ each time; +13.7 to −13.8 cents; 60 dB in 1.00 s</sub></td></tr>
-<tr><td><sub><code>tb_lab_18_4</code>: the chip</sub></td><td><sub>✅ 30 399 samples</sub></td><td><sub>@JC@</sub></td></tr>
+<tr><td><sub><code>tb_lab_18_4</code>: the chip</sub></td><td colspan="2"><sub>✅ 30 399 samples</sub></td></tr>
 <tr><td><sub>lint; Gowin: timing at 108 MHz</sub></td><td colspan="2"><sub>✅ 0 findings; ✅ met, 110.4 MHz</sub></td></tr>
 <tr><td><sub>Gowin: size</sub></td><td colspan="2"><sub>2536 logic (12 %), 1318 registers, 18 block RAMs, 4 DSP blocks</sub></td></tr>
 </table>
@@ -78,7 +78,7 @@ A room sends back thousands of echoes. [`fx_reverb`](1.gowin/src/fx_reverb.sv) m
 ## Build and run
 
 ```sh
-bash 2.sim/run-sim.sh                            # JanusHDL; SIMS=verilator: under a minute
+bash 2.sim/run-sim.sh                            # JanusHDL, about 2.5 hours; SIMS=verilator: about 3 minutes
 aplay 2.sim/output/lab18_4.wav                   # dry, echo, chorus, reverb, chords
 
 cd 1.gowin && gw_sh run-gowin.tcl                # -> impl/pnr/lab_18_4.fs

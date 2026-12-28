@@ -352,6 +352,13 @@ module tb_filter
     $finish;
   end
 
+  initial begin : watchdog  // a hung block: the run ends in 29 ms
+    #(1s);
+    $display("ERROR: timeout");
+    $display("FAIL: tb_filter");
+    $finish;
+  end
+
 endmodule : tb_filter
 
 // -----------------------------------------------------------------------------

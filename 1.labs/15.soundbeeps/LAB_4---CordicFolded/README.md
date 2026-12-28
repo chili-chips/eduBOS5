@@ -116,7 +116,7 @@ y <= cordic_out(yw);
 **2. The gain, undone by the same adder.** Each CORDIC step makes the vector longer: 16 steps, 1.6468 times. `cordic_sine` starts at the constant X0 = 1 / 1.6468, so the sine comes out right. A vector whose length is an input needs the length times 0.60725 at run time. A multiplier would do it; five more passes of the adder do it too:
 
 <pre>
-(1 − 2<sup>−1</sup>)(1 + 2<sup>−2</sup>)(1 − 2<sup>−5</sup>)(1 + 2<sup>−9</sup>)(1 + 2<sup>−10</sup>) = 0.607254   (1 / 1.6468 = 0.607253)
+(1 − 2<sup>−1</sup>)(1 + 2<sup>−2</sup>)(1 − 2<sup>−5</sup>)(1 + 2<sup>−9</sup>)(1 + 2<sup>−10</sup>) = 0.607244   (1 / 1.64676 = 0.607253)
 </pre>
 
 Each pass is x = x ± (x >>> k): the step's own adder, fed x in place of y. 5 clocks, 16 bits right. A one-hot register, `sh`, says which pass it is; each of its bits picks a fixed shift, so nothing is decoded on the way to the adder. And no mux after the barrel shifter: y is still 0 in the gain's passes, and `sh` is 0 after them, so an OR does.
@@ -152,10 +152,11 @@ This step's chip has the rolled CORDIC: [`lab_15_4`](1.gowin/src/lab_15_4.sv) (`
 ```sh
 cd 1.gowin && gw_sh ../../1.gowin/run-gowin.tcl   # -> impl/pnr/lab_15_4.fs; fails if timing is missed
 openFPGALoader -b tangnano20k impl/pnr/lab_15_4.fs
+
 bash 3.apicula/run-apicula.sh                     # open tools: -> 3.apicula/build/lab_15_4.fs
 ```
 
-Gowin: timing met, Fmax 123.6 MHz; 1871 logic (1620 LUT, 251 ALU), 1769 registers, 1 block RAM, 2 DSP blocks. Apicula (seed 1): met, 117.9 MHz; 2194 LUT4, 506 ALU, 1449 DFF. Against lab 2's chip: a third of the ALUs, two thirds of the registers.
+Gowin: timing met, Fmax 123.6 MHz; 1871 logic (1620 LUT, 251 ALU), 1769 registers, 1 block RAM, 2 DSP blocks. Apicula (seed 1): met, 117.9 MHz; 2194 LUT4, 506 ALU, 1449 DFF. Against lab 2's chip: a quarter of the ALUs, two thirds of the registers.
 
 The benches are lab 15's, in [`2.sim`](../2.sim): [run them](../README.md#run-it).
 

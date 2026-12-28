@@ -415,6 +415,13 @@ module tb_sine
     $finish;
   end
 
+  initial begin : watchdog  // a hung block: the run ends in 14 ms
+    #(1s);
+    $display("ERROR: timeout");
+    $display("FAIL: tb_sine");
+    $finish;
+  end
+
 endmodule : tb_sine
 
 // -----------------------------------------------------------------------------

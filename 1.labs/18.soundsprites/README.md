@@ -126,7 +126,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04, OSS CA
 
 ## Try it yourself
 
-Play `2.sim/output/lab18.wav`, then try each step's questions: [1](LAB_1---Voice/README.md#try-it-yourself), [2](LAB_2---FetchAhead/README.md#try-it-yourself).
+Play `2.sim/output/lab18.wav`, then try each step's questions: [1](LAB_1---Voice/README.md#try-it-yourself), [2](LAB_2---FetchAhead/README.md#try-it-yourself), [3](LAB_3---ModPlayer/README.md#try-it-yourself), [4](LAB_4---Effects/README.md#try-it-yourself), [5](LAB_5---TableTricks/README.md#try-it-yourself).
 
 ## Go further
 

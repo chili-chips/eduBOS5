@@ -102,7 +102,7 @@ The program and the bench's reference are two separate players of the same forma
 ## Build and run
 
 ```sh
-bash 2.sim/run-sim.sh                                # Verilator, about 2 minutes; 2.sim/output/lab18_3.wav to hear
+bash 2.sim/run-sim.sh                                # Verilator, about 3 minutes; 2.sim/output/lab18_3.wav to hear
 SIMS=janushdl bash 2.sim/run-sim.sh                  # the first 15 ms of the song
 
 bash 1.gowin/run-gowin.sh prep                       # WSL: the program, the constraints

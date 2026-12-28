@@ -7,14 +7,14 @@ A number that adds a step each sample: any pitch, and the waveforms come off its
 ## The oscillator: a phase that adds a step
 
 <div align="center">
-  <img alt="One phase, six waveforms. phase += step each sample; f = step x 24 107.14 / 2^32; A4: step 78 391 571, 440.00 Hz; the finest step 0.0000056 Hz. The phase rises a step a sample and wraps at a turn. Square: the top bit. Saw: the phase itself. Triangle: the phase folded. Pulse: the phase below a width (64 of 256). Sine (table): a quarter from a table, mirrored. Sine (CORDIC): 16 shift-and-add turns" width="100%" src="../0.doc/lab15-waves.png">
+  <img alt="One phase, six waveforms. phase += step each sample; f = step x 24 107.14 / 2^32; A4: step 78 391 106, 440.00 Hz; the finest step 0.0000056 Hz. The phase rises a step a sample and wraps at a turn. Square: the top bit. Saw: the phase itself. Triangle: the phase folded. Pulse: the phase below a width (64 of 256). Sine (table): a quarter from a table, mirrored. Sine (CORDIC): 16 shift-and-add turns" width="100%" src="../0.doc/lab15-waves.png">
 </div>
 
 A voice keeps a 32-bit **phase**. Each sample it adds a **step**; the phase wraps at 2<sup>32</sup>, a full turn. The step sets the pitch:
 
 f = step × 24 107.14 / 2<sup>32</sup>
 
-A4, 440 Hz, is step 78 391 571. One step more is 0.0000056 Hz higher: any note is in tune. Lab 14 needed a remainder trick for this; here the phase carries the remainder by itself.
+A4, 440 Hz, is step 78 391 106. One step more is 0.0000056 Hz higher: any note is in tune. Lab 14 needed a remainder trick for this; here the phase carries the remainder by itself.
 
 The waveforms are read off the phase's top bits, with almost no logic:
 
@@ -43,6 +43,7 @@ This step's chip is lab 15's with no CORDIC: [`lab_15_1`](1.gowin/src/lab_15_1.s
 ```sh
 cd 1.gowin && gw_sh ../../1.gowin/run-gowin.tcl   # -> impl/pnr/lab_15_1.fs; fails if timing is missed
 openFPGALoader -b tangnano20k impl/pnr/lab_15_1.fs
+
 bash 3.apicula/run-apicula.sh                     # open tools: -> 3.apicula/build/lab_15_1.fs
 ```
 

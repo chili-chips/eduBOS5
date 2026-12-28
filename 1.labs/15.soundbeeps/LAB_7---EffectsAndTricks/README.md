@@ -12,9 +12,9 @@ An effect changes a sound after the voice makes it, or changes the voice slowly 
 <tr><td><sub><b>tremolo</b></sub></td><td><sub>loudness wobbles, a few times a second</sub></td><td><sub>slow AM: a voice at 5 Hz times the level</sub></td><td><sub>a step from here</sub></td></tr>
 <tr><td><sub><b>vibrato</b></sub></td><td><sub>pitch wobbles</sub></td><td><sub>slow FM: the step ± a little</sub></td><td><sub>a step from here</sub></td></tr>
 <tr><td><sub><b>wah</b></sub></td><td><sub>a vowel that opens and closes</sub></td><td><sub>a band-pass filter, swept</sub></td><td><sub><a href="../../16.soundmath-minus/README.md">lab 16</a></sub></td></tr>
-<tr><td><sub><b>echo</b></sub></td><td><sub>the sound again, later and softer</sub></td><td><sub>a delay line: 300 ms, 7 block RAMs</sub></td><td><sub><a href="../../18.soundsprites/README.md">lab 18</a></sub></td></tr>
-<tr><td><sub><b>chorus</b></sub></td><td><sub>one voice sounds like several</sub></td><td><sub>a short delay that moves: 1 block RAM</sub></td><td><sub><a href="../../18.soundsprites/README.md">lab 18</a></sub></td></tr>
-<tr><td><sub><b>reverb</b></sub></td><td><sub>a room around the sound</sub></td><td><sub>six delays, fed back: 4 block RAMs</sub></td><td><sub><a href="../../18.soundsprites/README.md">lab 18</a></sub></td></tr>
+<tr><td><sub><b>echo</b></sub></td><td><sub>the sound again, later and softer</sub></td><td><sub>a delay line: 300 ms, 8 block RAMs</sub></td><td><sub><a href="../../18.soundsprites/LAB_4---Effects/README.md">lab 18</a></sub></td></tr>
+<tr><td><sub><b>chorus</b></sub></td><td><sub>one voice sounds like several</sub></td><td><sub>a short delay that moves: 1 block RAM</sub></td><td><sub><a href="../../18.soundsprites/LAB_4---Effects/README.md">lab 18</a></sub></td></tr>
+<tr><td><sub><b>reverb</b></sub></td><td><sub>a room around the sound</sub></td><td><sub>six delays, fed back: 4 block RAMs</sub></td><td><sub><a href="../../18.soundsprites/LAB_4---Effects/README.md">lab 18</a></sub></td></tr>
 </table>
 
 ## Stereo pan: a turn between two speakers
@@ -59,11 +59,11 @@ A **band-pass filter** lets a narrow band of tones through. Move its centre up a
 
 ## Echo, chorus and reverb: a memory of the past
 
-These need the sound's past: a **delay line**, a memory written with each sample and read some samples behind. [Lab 18](../../18.soundsprites/README.md) brings the memory (its SDRAM) and builds them.
+These need the sound's past: a **delay line**, a memory written with each sample and read some samples behind. [Lab 18](../../18.soundsprites/LAB_4---Effects/README.md) builds them, its delay lines in block RAM.
 
 ## Tricks of the trade: CORDIC
 
-Labs 3 and 4 made the lab's own sines lean. These are what DSP and DDS designers reach for next, the tricks behind datasheet numbers. The tricks for tables are in [lab 18](../../18.soundsprites/README.md), whose wave tables need them; these are CORDIC's. None of them is in the chip: each is a few lines of [`tricks.py`](../2.sim/tricks.py), measured the same way as [Accuracy](../LAB_4---CordicFolded/README.md#accuracy-how-clean-a-sine), a 1502 Hz tone and a million samples. Try one in the RTL: they are small.
+Labs 3 and 4 made the lab's own sines lean. These are what DSP and DDS designers reach for next, the tricks behind datasheet numbers. The tricks for tables are in [lab 18](../../18.soundsprites/LAB_5---TableTricks/README.md), whose wave tables need them; these are CORDIC's. None of them is in the chip: each is a few lines of [`tricks.py`](../2.sim/tricks.py), measured the same way as [Accuracy](../LAB_4---CordicFolded/README.md#accuracy-how-clean-a-sine), a 1502 Hz tone and a million samples. Try one in the RTL: they are small.
 
 <table>
 <tr><th><sub>Sine</sub></th><th><sub>Memory</sub></th><th><sub>SINAD, dB</sub></th><th><sub>SFDR, dB</sub></th><th><sub>Largest error</sub></th></tr>

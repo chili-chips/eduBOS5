@@ -41,6 +41,7 @@ This step's chip has the pipelined CORDIC: [`lab_15_2`](1.gowin/src/lab_15_2.sv)
 ```sh
 cd 1.gowin && gw_sh ../../1.gowin/run-gowin.tcl   # -> impl/pnr/lab_15_2.fs; fails if timing is missed
 openFPGALoader -b tangnano20k impl/pnr/lab_15_2.fs
+
 bash 3.apicula/run-apicula.sh                     # open tools: -> 3.apicula/build/lab_15_2.fs
 ```
 

@@ -44,7 +44,7 @@ Each sample, in two clocks:
 
 Computing all three and choosing afterwards is quicker than choosing first: the adders work while the stage is still being read. One clock was still too short for add, compare and choose in a row at 108 MHz, so a register splits them.
 
-The steps come from times. A full swing, 2<sup>22</sup>, in t seconds at 24 107 samples a second needs step = 2<sup>22</sup> / (t × 24 107): the pluck's 3 ms attack is 58 254, its 400 ms decay 435 ([`lab_15_pkg`](../1.gowin/src/lab_15_pkg.sv)). The level moves in straight lines. Analog envelopes follow an RC curve, fast first, then slower; a straight line sounds close, and costs only an adder.
+The steps come from times. A full swing, 2<sup>22</sup>, in t seconds at 24 107 samples a second needs step = 2<sup>22</sup> / (t × 24 107): the pluck's 3 ms attack, 72 samples, is 58 254; its 400 ms decay 435 ([`lab_15_pkg`](../1.gowin/src/lab_15_pkg.sv)). The level moves in straight lines. Analog envelopes follow an RC curve, fast first, then slower; a straight line sounds close, and costs only an adder.
 
 The level's top 16 bits then multiply the waveform.
 
