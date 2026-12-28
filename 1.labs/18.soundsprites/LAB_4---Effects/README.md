@@ -88,7 +88,7 @@ cd 1.gowin && gw_sh run-gowin.tcl                # -> impl/pnr/lab_18_4.fs
 openFPGALoader -b tangnano20k impl/pnr/lab_18_4.fs
 ```
 
-The short run checks every sample too, just fewer. `tb_effects` plays 8500 samples: a click, a tone, and noise on the tone's echo, so it still clips. The tune runs at 50 samples a unit, not 800. `fx_check.py` needs the long run and is skipped.
+The short run checks every sample too, just fewer. `tb_effects` plays 8500 samples: a click, a tone, and noise on the tone's echo, so it still clips. The tune runs at 50 samples a unit, not 800. `fx_check.py` needs the long run and is skipped. JanusHDL slows down as the reverb model's queues grow: [#57](https://github.com/chili-chips/eduBOS5/issues/57).
 
 | On the board | |
 |---|---|
