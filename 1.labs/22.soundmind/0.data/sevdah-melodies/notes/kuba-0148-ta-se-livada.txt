@@ -1,0 +1,20 @@
+title: Ta se livada
+first_line: Ta se livada poljem njihala, ta se livada, komšo dušo, poljem njihala
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 1
+number: 148
+page: 39 (music plates; PDF page 164)
+place: Kreševo
+final: E
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-1.pdf
+tempo_text: Lento; no metronome mark (not printed: quarter = 52, typical for Lento)
+bpm: 52
+beat: 4
+key: C major (no key signature), final E
+time: 4/4
+pickup: no
+notes_text: tune only; F#4 written as accidentals in bars 3-4; a 400 dpi render, each head located by shape and its pitch read against its own staff lines at 2x zoom
+notes:
+g4:4 a4:4 a4:4 a4:4 | a4:4. b4:8 c5:4 b4:8 a4:8 | a4:4 a4:4 b4:8 a4:8 g4:8 f#4:8 | g4:4 g4:16 f#4:16 a4:16 f#4:16 g4:2 |
+a4:4 b4:4 c5:4 a4:4 | g4:4 g4:8 a4:8 g4:8 f4:8 e4:4 | d4:4 a4:4 g4:4 f4:4 | e4:1 |
