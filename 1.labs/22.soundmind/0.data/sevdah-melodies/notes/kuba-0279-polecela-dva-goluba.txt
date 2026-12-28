@@ -1,0 +1,20 @@
+title: Polećela dva goluba
+first_line: Polećela dva goluba iznad dvora moga
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 3
+number: 279
+page: 76 (music plates; PDF page 111)
+place: Stolac
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-3.pdf
+tempo_text: Andante; no metronome mark (not printed: quarter = 72, typical for Andante)
+bpm: 72
+beat: 4
+key: D minor
+time: 4/4
+pickup: no
+notes_text: tune only; one flat, C sharp as accidentals, the final A; printed in common time; repeat sign at the end not played; a 400 dpi render, each head read against its own staff lines, the half notes checked row by row
+notes:
+a4:4. bb4:8 c#5:4 d5:4 | f5:4 d5:4 c#5:4 bb4:16 a4:16 g4:8 | a4:4. d5:8 bb4:8 a4:8 g4:4 |
+a4:2 d5:2 | c#5:8 d5:8 c#5:8 bb4:8 g4:4 d5:4 | c#5:8 bb4:8 a4:2. |

@@ -1,0 +1,21 @@
+title: Tamna noći, puna si ti mraka
+first_line: Tamna noći, puna si ti mraka, srce moje još punije jada
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 3
+number: 260
+page: 70 (music plates; PDF page 105)
+place: Mostar
+final: B
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-3.pdf
+tempo_text: Largo; no metronome mark (not printed: quarter = 50, typical for Largo)
+bpm: 50
+beat: 4
+key: A minor
+time: 4/4
+pickup: no
+notes_text: tune only; no key signature, ends on B (the second degree); printed in common time; repeat sign at the end not played; the place is printed over the music only; a 400 dpi render, each head read against its own staff lines, the half notes checked row by row
+notes:
+a4:4 a4:4 b4:4 b4:4 | c5:4 b4:4 a4:4 c5:4 | e5:2 d5:4 f5:4 | e5:4 c5:4 c5:8 b4:8 a4:4 |
+b4:4. d5:8 c5:4 b4:4 | c5:4 b4:4 a4:4 c5:4 | e5:2 d5:4 f5:4 | e5:4 c5:4 c5:8 b4:8 a4:4 |
+b4:2 b4:4 r:4 |

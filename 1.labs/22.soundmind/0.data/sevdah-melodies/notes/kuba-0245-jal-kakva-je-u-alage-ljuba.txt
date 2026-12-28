@@ -1,0 +1,22 @@
+title: Jal' kakva je u Alage ljuba
+first_line: Jal' kakva je u Alage ljuba, da je ljepše u svoj Bosni nema
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 3
+number: 245
+page: 66 (music plates; PDF page 101)
+place: Glamoč
+final: E
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-3.pdf
+tempo_text: Allegro moderato; no metronome mark (not printed: quarter = 108, typical for Allegro moderato)
+bpm: 108
+beat: 4
+key: E minor
+time: 2/4
+pickup: no
+notes_text: tune only; one sharp, the final E; a 400 dpi render, each head read against its own staff lines, the half notes checked row by row
+notes:
+d5:4 d5:4 | e5:8 c5:16 b4:16 c5:8 a4:8 | b4:2 | d5:4 d5:8 c5:8 |
+b4:8 a4:8 g4:8 f#4:8 | g4:4. a4:8 | f#4:4 d4:4 | d5:4. e5:8 |
+d5:8 c5:8 b4:8 a4:8 | g4:4. a4:8 | f#4:4 d4:4 | d5:4 e5:8 e5:8 |
+d5:8 c5:8 b4:8 a4:8 | g4:16 a4:16 g4:16 f#4:16 g4:8 d4:8 | e4:4 a4:4 | g4:8 f#4:16 g4:16 a4:8 e4:8 | e4:2 |

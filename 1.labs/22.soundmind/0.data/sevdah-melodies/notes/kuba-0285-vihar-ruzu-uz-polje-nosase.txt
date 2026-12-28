@@ -1,0 +1,21 @@
+title: Vihar ružu uz polje nosaše
+first_line: Vihar ružu, ludo li mlado, uz polje nosaše
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 3
+number: 285
+page: 77 (music plates; PDF page 112)
+place: Višegrad
+final: G
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-3.pdf
+tempo_text: Moderato; no metronome mark (not printed: quarter = 80, typical for Moderato)
+bpm: 80
+beat: 4
+key: G minor
+time: 2/4
+pickup: yes
+notes_text: tune only; two flats, B natural as accidentals, the final G; a two-eighth pickup; repeat sign at the end not played; a 400 dpi render, each head read against its own staff lines
+notes:
+f4:8 f4:8 | g4:8 a4:8 c5:4 | bn4:8 c5:8 bn4:8 a4:8 | g4:4 g4:4 | d5:8. eb5:16 d5:16 c5:8. |
+bn4:4 d5:4 | c5:4 bn4:4 | g4:4 g4:4 | d5:8. eb5:16 d5:16 c5:8. | bn4:4 d5:4 |
+g4:4. a4:8 | g4:4 g4:4 |

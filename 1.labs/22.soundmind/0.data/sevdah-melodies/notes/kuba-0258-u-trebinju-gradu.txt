@@ -1,0 +1,21 @@
+title: U Trebinju gradu
+first_line: U Trebinju gradu velku žalost kažu
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 3
+number: 258
+page: 69 (music plates; PDF page 104)
+place: Stolac
+final: F#
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-3.pdf
+tempo_text: Moderato; no metronome mark (not printed: quarter = 80, typical for Moderato)
+bpm: 80
+beat: 4
+key: E minor
+time: 4/4
+pickup: no
+notes_text: tune only; one sharp, ends on F# (the second degree) with a whole note; printed in common time; repeat sign at the end not played; a 400 dpi render, each head read against its own staff lines, the half and whole notes checked row by row
+notes:
+g4:4. f#4:8 g4:4 a4:4 | b4:8 c5:8 b4:8 a4:8 a4:2 | b4:4. a4:8 g4:4 b4:4 | a4:4 g4:8 f#4:8 e4:8 f#4:8 g4:8 a4:8 |
+f#4:4. g4:8 f#4:8 g4:16 f#4:16 e4:4 | g4:4. f#4:8 g4:4 a4:4 | b4:8 c5:8 b4:8 a4:8 a4:2 | b4:4. a4:8 g4:4 b4:4 |
+a4:4 g4:8 f#4:8 e4:8 f#4:8 g4:4 | f#4:1 |
