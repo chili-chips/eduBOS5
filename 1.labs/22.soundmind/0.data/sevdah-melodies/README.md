@@ -196,3 +196,13 @@ Bosnian in the print, but not sevdah (Kuhač vol./no.):
 | Kuba 176 *Osman mi se sprema* (Trebinje) | a war campaign |
 | Kuba 158 (Blagaj), 161 (Mostar) *Zvoni zvonce* | a shepherd's song, not sevdah |
 | Kuba 174 *Kladila se vila i djevojka* (Kalinovik), 179 *Dumitra* (Blagaj) | a fairy tale; not sevdah |
+| Kuba 111 *Aj žarko sunce* (Prozor) | a traveller's song; ornate (fermatas, 16th runs) |
+| Kuba 112 *Jel' ti žao* (Mostar) | bar 11 a quarter alone in 2/4 (bar 3 has the rest); no time signature printed |
+| Kuba 114 *Bosa Rosa* (G. Vakuf) | a pasha's violence, a ballad |
+| Kuba 125 *Alibeg se s ljubom zavadio* (Čapljina) | a marital quarrel; in doubt |
+| Kuba 126 *Sinoć Lale iz bircuza* (Prozor), 181 *Alaj me je žena dočekala* (Stolac) | comic songs |
+| Kuba 127 *S one strane Morave* (Čajniče) | the Morava is not Bosnian |
+| Kuba 128 *Bolan leži Đerzelez* (Jezero) | epic hero |
+| Kuba 139 *Sjelo momče pokraj vode Save* (Kreševo) | a soldier's song |
+| Kuba 140 *Sarhoš pije* (Jajce) | the refrain calls Ivo; in doubt |
+| Kuba 178 *Djevojka pitala slavića* (Dolac) | ornate (16th turns, grace notes); pitches not clear enough |
