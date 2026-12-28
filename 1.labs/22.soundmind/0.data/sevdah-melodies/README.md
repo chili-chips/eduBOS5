@@ -174,19 +174,25 @@ Bosnian in the print, but not sevdah (Kuhač vol./no.):
 | III/801, III/817, III/860, III/881 | Kosovo epic; kolo; Sava village song; Christian name |
 | IV (all Bosnian entries, e.g. 1508, 1458, 1230) | epic, wedding, march, comic songs |
 | Kuba 291 *Knjigu piše Salih-paša* (Stolac) | a letter, epic narrative |
-| Kuba 150, 164, 166 (Pljevlja) | Pljevlja is outside BiH |
+| Kuba 150, 157, 163, 164, 166 (Pljevlja) | Pljevlja is outside BiH |
 | Kuba 167 *Pošetao Mujo mlad* (Stolac) | Budim (Buda) is not Bosnian |
 | Kuba 153 *Izginula vojska pod Derventom* (Jajce) | a war song |
 | Kuba 292 *A koliko je polje pod Ipekom* (Tešanj) | Ipek (Peć) is outside BiH; an army song |
 | Kuba 326 *Ićindija, ja drijemam* (Foča) | a song of hunger, not love |
 | Kuba 332 *Dunave, Dunave* (Mostar) | the Danube is not a Bosnian river |
 | Kuba 345 *Na prestolu sultan sjedi Harun* (Nevesinje) | Harun al-Rashid, not a Bosnian motif |
-| Kuba 110, 115, 116, 117, 136, 137, 152, 169, 170, 173, 177, 180, 182, 312, 346, 348, 474, 487 | sevdah, but the scan or the ornate rhythm not clear enough |
+| Kuba 110, 115, 116, 117, 134, 136, 137, 152, 169, 170, 173, 177, 180, 182, 312, 346, 348, 474, 487 | sevdah, but the scan or the ornate rhythm not clear enough |
 | Kuba 118 *Ljubi se bijeli golub* (Nevesinje) | two voices in bar 3; postponed |
 | Kuba 165 *Momak mami djevojku* (Čajniče) | two voices (1/2) in bar 1, grace notes |
+| Kuba 160 *Vezak vezla Rosa* (Žepče) | two voices in bar 6, rhythm unclear |
+| Kuba 135 *U livadi pod javorom* (Žepče) | one sharp on the second staff, two on the first: C or C# unclear |
 | Kuba 168 *A djevojko Nimuško* (Petrovac) | comic song |
 | Kuba 113, 119, 120, 146 | religious; village song; comic song; Montenegrin |
 | Kuba 121, 122 (Trnovo) | not sevdalinke |
 | Kuba 123, 124 (Bihać), 142 (Zenica) | the bars do not add up as printed |
-| Kuba 129, 131, 132, 143, 144 | sevdah in doubt (144: a long ballad) |
+| Kuba 129, 131, 132, 133, 143, 144, 154 | sevdah in doubt (133: a doe and her fawn; 144: a long ballad) |
 | Kuba 141 | no place printed |
+| Kuba 130 *Vrio nujan sultan Selim* (Banja Luka), 175 *Iz Stambula ferman* (Zenica) | a sultan and his firman, not love |
+| Kuba 176 *Osman mi se sprema* (Trebinje) | a war campaign |
+| Kuba 158 (Blagaj), 161 (Mostar) *Zvoni zvonce* | a shepherd's song, not sevdah |
+| Kuba 174 *Kladila se vila i djevojka* (Kalinovik), 179 *Dumitra* (Blagaj) | a fairy tale; not sevdah |
