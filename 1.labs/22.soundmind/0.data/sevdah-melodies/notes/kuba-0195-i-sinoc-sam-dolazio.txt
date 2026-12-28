@@ -1,0 +1,20 @@
+title: I sinoć sam dolazio
+first_line: I sinoć sam dolazio, pod tvoj pendžer postajao
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 2
+number: 195
+page: 52 (music plates; PDF page 105)
+place: Tešanj
+final: E
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-2.pdf
+tempo_text: Moderato; no metronome mark (not printed: quarter = 80, typical for Moderato)
+bpm: 80
+beat: 4
+key: E minor
+time: 2/4
+pickup: yes
+notes_text: tune only; one sharp, the final E; a two-eighth pickup, as printed; repeat sign at the end not played; a 400 dpi render, each head read against its own staff lines, the half notes checked row by row
+notes:
+g4:8 g4:8 | g4:8 g4:8 b4:8 b4:8 | a4:8 g4:8 f#4:8 a4:8 | g4:2 |
+d5:4 e5:8 d5:16 c5:16 | b4:8 a4:8 g4:16 f#4:16 e4:8 | e4:4 a4:4 | g4:8. f#4:16 e4:8 f#4:8 | e4:2 |

@@ -1,0 +1,21 @@
+title: Oj golube, moj golube
+first_line: Oj golube, moj golube, ne padaj mi na maline
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 2
+number: 209
+page: 56 (music plates; PDF page 109)
+place: Rogatica
+final: E
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-2.pdf
+tempo_text: Andante; no metronome mark (not printed: quarter = 72, typical for Andante)
+bpm: 72
+beat: 4
+key: E minor
+time: 4/4
+pickup: no
+notes_text: tune only; one sharp, the final E; printed in common time; a 400 dpi render, each head read against its own staff lines, the half and whole notes checked at 3x zoom
+notes:
+g4:4. a4:8 b4:4 c5:4 | b4:4 a4:4 a4:8 g4:4 f#4:16 g4:16 | g4:1 | g4:4. a4:8 g4:4 a4:4 |
+b4:4. a4:8 g4:4. f#4:8 | g4:4 e4:4 e4:4. f#4:8 | d4:1 | a4:4 a4:4 a4:4 a4:4 |
+a4:4 e4:8 f#4:8 g4:4 a4:4 | e4:2 e4:4 r:4 |

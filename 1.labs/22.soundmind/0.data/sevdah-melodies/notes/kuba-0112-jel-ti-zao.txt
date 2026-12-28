@@ -1,0 +1,22 @@
+title: Jel' ti žao
+first_line: Jel' ti žao, jel' ti žao, žalostna ti majka
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1906
+volume: Glasnik XVIII (1906), part 4
+number: 112
+page: 30 (music plates; PDF page 171)
+place: Mostar
+final: B
+source: https://archive.org/download/gzm-1889-1918/GZM-1906-4.pdf
+tempo_text: Moderato; no metronome mark (not printed: quarter = 80, typical for Moderato)
+bpm: 80
+beat: 4
+key: G major
+time: 2/4
+pickup: no
+notes_text: tune only; one sharp, the final B; no time signature printed, the bars are 2/4; bar 11: rest added (misprint), user OK 2026-12-28 (bar 3, its twin, has the rest); bar 12 a step below bar 4; a 400 dpi render, each head read against its own staff lines at 3x zoom
+notes:
+a4:8 a4:8 a4:8 a4:8 | b4:4. c5:8 | a4:4 r:4 | e5:8 d5:8 e5:8 f#5:8 |
+d5:4 b4:8 a4:8 | f#5:4 e5:4 | d5:8 c5:8 b4:8 a4:8 | d5:4 c5:8 a4:8 |
+d5:8 d5:8 b4:8 a4:8 | b4:4. c5:8 | a4:4 r:4 | d5:8 c5:8 d5:8 e5:8 |
+d5:4 c5:8 a4:8 | f#5:4 e5:4 | d5:4 c5:8 a4:8 | b4:2 |

@@ -1,0 +1,23 @@
+title: Kraj Sarajeva jedna bašča zelena
+first_line: Kraj Sarajeva jedna bašča zelena
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 2
+number: 204
+page: 54 (music plates; PDF page 107)
+place: Trnovo
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-2.pdf
+tempo_text: Allegro moderato; no metronome mark (not printed: quarter = 108, typical for Allegro moderato)
+bpm: 108
+beat: 4
+key: A minor
+time: 2/4
+pickup: no
+notes_text: tune only; no key signature, the final A with a fermata; repeat sign at the end not played; a 400 dpi render, each head read against its own staff lines, the half notes checked row by row
+notes:
+d5:4 d5:4 | a4:4. b4:8 | g4:2 | e5:4. f5:8 | e5:4 d5:4 |
+e5:8 d5:8 c5:8 b4:8 | a4:4 g4:4 | d5:4. c5:8 | e5:4 d5:4 | g4:4 a4:8 g4:8 |
+c5:4. d5:8 | e5:4. d5:8 | c5:4. d5:8 | a4:4. b4:8 | g4:2 |
+e5:4. f5:8 | e5:4 d5:4 | e5:8 d5:8 c5:8 b4:8 | a4:4 g4:4 | d5:4. c5:8 |
+e5:4 d5:4 | g4:4 a4:8 b4:8 | c5:4. b4:8 | a4:8 b4:8 g4:4 | a4:2^ |

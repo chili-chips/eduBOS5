@@ -1,0 +1,21 @@
+title: Crna zemljo i zelena travo
+first_line: Crna zemljo i zelena travo
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 2
+number: 210
+page: 56 (music plates; PDF page 109)
+place: Mostar
+final: G
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-2.pdf
+tempo_text: Andante; no metronome mark (not printed: quarter = 72, typical for Andante)
+bpm: 72
+beat: 4
+key: G minor
+time: 4/4
+pickup: no
+notes_text: tune only; two flats, the final G; 4/4 and 2/4 as printed; a fermata on the fifth eighth of bar 6; the last staff printed without its signature (no B or E there); only the first line of the text printed; a 400 dpi render, each head read against its own staff lines, the dotted halves checked at 3x zoom
+notes:
+g4:4 g4:8 d5:8 d5:8 c5:8 bb4:8 c5:8 | d5:8 eb5:8 d5:8 c5:8 c5:8 d5:8 c5:8 bb4:8 | a4:8 f4:8 g4:2. |
+d5:8 eb5:8 d5:8 c5:8 d5:8 c5:8 c5:8 a4:8 | [2/4] bb4:4 a4:8 d5:8 |
+[4/4] d5:8 c5:8 c5:8 a4:8 bb4:8^ a4:8 a4:8 f4:8 | a4:4 g4:2. |
