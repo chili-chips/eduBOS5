@@ -59,7 +59,7 @@ Two benches ([`run-sim.sh`](2.sim/run-sim.sh)):
 
 ## Results
 
-WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04, xPack RISC-V GCC 15.2:
+WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.42.0, Gowin EDA 1.9.12.04, xPack RISC-V GCC 15.2:
 
 <table>
 <tr><th><sub>Check</sub></th><th><sub>Result</sub></th></tr>
@@ -84,7 +84,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04, xPack 
 
 ## Build and run
 
-Simulation (WSL or Linux; [Verilator](https://verilator.org) 5, [JanusHDL](https://que.no/janushdl) 0.41; the RISC-V GCC builds the program):
+Simulation (WSL or Linux; [Verilator](https://verilator.org) 5, [JanusHDL](https://que.no/janushdl) 0.42; the RISC-V GCC builds the program):
 
 ```sh
 bash 2.sim/run-sim.sh                          # both benches; JanusHDL runs tb_spr_soc only

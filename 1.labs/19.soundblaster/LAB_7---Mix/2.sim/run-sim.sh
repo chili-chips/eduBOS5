@@ -27,7 +27,7 @@
 #       WAVES      1: also tb_lab_19_7.fst (the first simulator of SIMS)
 #       RTL        changed copies of RTL files (a planted bug): each takes
 #                  the place of the file with its name
-#       JHDL       default jhdl (0.39 or later)
+#       JHDL       default jhdl (0.42 or later)
 #       VERILATOR  default verilator (also the lint)
 # Output in 2.sim/output; exit 0 only when all pass.
 

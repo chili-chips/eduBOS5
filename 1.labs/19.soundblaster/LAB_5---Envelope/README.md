@@ -55,9 +55,9 @@ The chip-wide timers (`eg_timer`, the tremolo) move once a sample, after the las
 
 As many Gowin LUTs, 15 fewer ALUs, a quarter fewer registers and RAM16s. In Yosys, 30 % fewer LUTs. And it is right.
 
-**Two things that cost Fmax.** nextpnr times an asynchronous reset's clear-to-Q like data. The tremolo's step, its triangle and the shift in one clock made a long path from the reset: 103 to 114 MHz. Now it takes two clocks, one to step and one to load, both after the sample's last operator: 130 to 140 MHz. On Gowin, an array of packed structs (`eg_slot_t`) became 704 flops and no RAM16. An array of plain vectors, cast on read, is 12 RAM16 (`opl3_env.sv:185`). Lab 14's FIFO had the same flaw; it is fixed too.
+**Two things that cost Fmax.** nextpnr times an asynchronous reset's clear-to-Q like data. The tremolo's step, its triangle and the shift in one clock made a long path from the reset: 103 to 114 MHz. Now it takes two clocks, one to step and one to load, both after the sample's last operator: 130 to 140 MHz. On Gowin, an array of packed structs (`eg_slot_t`) became 704 flops and no RAM16. An array of plain vectors, cast on read, is 12 RAM16 (`opl3_env.sv:186`). Lab 14's FIFO had the same flaw; it is fixed too.
 
-**The memories.** The envelope's state is one 64 × 11 LUT RAM, in both tools. `check-gowin-ram.py` finds every memory of the chip mapped alike: 2 block RAMs (the tables, the music), the rest LUT RAM. The chip's RAM16 count goes 121 → 125: the envelope 16 → 12, lab 14's FIFO 0 → 8.
+**The memories.** The envelope's state is one 64 × 11 LUT RAM, in both tools. `check-gowin-ram.py` finds every memory of the chip mapped alike: 2 block RAMs (the tables, the music), the rest LUT RAM. The chip's RAM16 count goes 129 → 125: the envelope 16 → 12.
 
 ## Against Nuked-OPL3
 
@@ -89,7 +89,7 @@ Both are in opl3_fpga at 93f8bcb and in Carlos's fork. `tb_opl3_env` finds them 
 
 To see them yourself: wrap upstream's `envelope_generator` to `opl3_env`'s ports and run `tb_opl3_env` on it (`RTL=`).
 
-**A stray phase after the reset.** The chip bench found one more. `opl3_phase` writes its RAM at p2 when `st[2].en` is set. A simulator powers flops up at random; the reset clears `st` only at the first clock edge, and that same edge wrote a random phase. One operator then sat in its negative half: −1, not 0, for 8 samples. On the chip a Gowin flop powers up at 0, so it was a bench artifact. But it hid only by luck in part 4. Now `opl3_phase` reads 0 in the first sample, as `opl3_env` does, and needs no initial value (`opl3_phase.sv:157`).
+**A stray phase after the reset.** The chip bench found one more. `opl3_phase` writes its RAM at p2 when `st[2].en` is set. A simulator powers flops up at random; the reset clears `st` only at the first clock edge, and that same edge wrote a random phase. One operator then sat in its negative half: −1, not 0, for 8 samples. On the chip a Gowin flop powers up at 0, so it was a bench artifact. But it hid only by luck in part 4. Now `opl3_phase` reads 0 in the first sample, as `opl3_env` does, and needs no initial value (`opl3_phase.sv:158`).
 
 ## Planted bugs
 

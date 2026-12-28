@@ -28,8 +28,8 @@ The C64's video chip, the **VIC-II** (MOS 6567/6569, 1982), made sprites famous 
 <tr><td><sub>mirror</sub></td><td><sub>no</sub></td><td><sub>horizontal and vertical</sub></td></tr>
 <tr><td><sub>priority</sub></td><td><sub>over or under the background, per sprite</sub></td><td><sub>the same, and between sprites by their number</sub></td></tr>
 <tr><td><sub>collisions</sub></td><td><sub>sprite-sprite and sprite-background registers</sub></td><td><sub>the same, plus which pair hit</sub></td></tr>
-<tr><td><sub>images</sub></td><td><sub>in the 64 KB the CPU shares</sub></td><td><sub>in block RAM, more in the <a href="../12.SDRAM">SDRAM</a></sub></td></tr>
-<tr><td><sub>more than the chip has</sub></td><td><sub>reuse sprites lower on the screen, from a raster interrupt (multiplexing)</sub></td><td><sub>the same trick works, as an exercise</sub></td></tr>
+<tr><td><sub>images</sub></td><td><sub>in the 64 KB the CPU shares</sub></td><td><sub>in block RAM: 8 of 64x64, shared by the sprites</sub></td></tr>
+<tr><td><sub>more than the chip has</sub></td><td><sub>reuse sprites lower on the screen, from a raster interrupt (multiplexing)</sub></td><td><sub>the same trick, in <a href="LAB_5---Multiplex/README.md">part 5</a></sub></td></tr>
 </table>
 
 **Hardware:** a sprite engine beside the frame buffer, on the same pixel clock and the same writer port.

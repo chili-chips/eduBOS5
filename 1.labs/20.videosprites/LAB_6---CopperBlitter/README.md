@@ -82,14 +82,14 @@ Two benches, both self-checking.
 
 ## Results
 
-WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04, xPack RISC-V GCC 15.2:
+WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.42.0, Gowin EDA 1.9.12.04, xPack RISC-V GCC 15.2:
 
 <table>
 <tr><th><sub>Check</sub></th><th><sub>Result</sub></th></tr>
 <tr><td><sub><code>tb_copper_blit</code>, Verilator (22 s)</sub></td><td><sub>✅ 9 frames, every Copper write at its line, in order; 200 blits, 3200 rows, the glyph RAM as the model; 85 980 bus writes, 92 214 reads</sub></td></tr>
 <tr><td><sub><code>tb_copper_blit</code>, JanusHDL <code>--strict --xprop merge</code> (56 s)</sub></td><td><sub>✅ the same as Verilator</sub></td></tr>
 <tr><td><sub><code>tb_lab_20_6</code>, Verilator (77 s, 361 ms simulated)</sub></td><td><sub>✅ <code>sprites_copper: pass</code>; 4 Copper frames of 32 whole balls in 4 colours, no CPU access; 6 bob frames, every tile pixel right, one of them with 12 blits in the picture; no CPU screen write in the picture</sub></td></tr>
-<tr><td><sub>Planted bugs</sub></td><td><sub>✅ each fails a bench: a Copper write one line late (<code>&lt;=</code> as <code>&lt;</code>); a blitter row without its hold clock; port B the blitter's whenever it asks (17 pixels wrong).; port B one clock early (3070 pixels wrong: the last pixel of each text line, a solid glyph)</sub></td></tr>
+<tr><td><sub>Planted bugs</sub></td><td><sub>✅ each fails a bench: a Copper write one line late (<code>&lt;=</code> as <code>&lt;</code>); a blitter row without its hold clock; port B the blitter's whenever it asks (17 pixels wrong); port B one clock early (3070 pixels wrong: the last pixel of each text line, a solid glyph)</sub></td></tr>
 <tr><td><sub>eduBOS5 <code>run-lint.sh</code>; <code>run-format.sh --check</code></sub></td><td><sub>✅ 0 findings of this part in every phase, <code>strobe</code> included (the waived ones with their reason); linted alone, soc_pkg shows 2 unused parameters that eduSOC's other tops use; ✅ formatted</sub></td></tr>
 <tr><td><sub>Gowin (placer 3, as part 4)</sub></td><td><sub>✅ timing met: CPU 108 MHz (Fmax 112.5), pixel clock 74.25 MHz (Fmax 75.4); 12 934 logic of 20 736 (10 173 LUT, 1561 ALU, 200 RAM16), 6718 FF, 40 of 46 BSRAM, 6 DSP; part 4 + 386 logic, 198 FF, 1 BSRAM (the Copper's list); memories mapped as by Yosys (<code>check-gowin-ram.py</code>)</sub></td></tr>
 <tr><td><sub>Apicula</sub></td><td><sub>not yet: eduSOC has no open-tools build so far (<a href="../../../6.build/top_build.Apicula/README.md">top_build.Apicula</a>)</sub></td></tr>
@@ -108,7 +108,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04, xPack 
 
 ## Build and run
 
-Simulation (WSL or Linux; [Verilator](https://verilator.org) 5, [JanusHDL](https://que.no/janushdl) 0.41; the RISC-V GCC builds the program):
+Simulation (WSL or Linux; [Verilator](https://verilator.org) 5, [JanusHDL](https://que.no/janushdl) 0.42; the RISC-V GCC builds the program):
 
 ```sh
 bash 2.sim/run-sim.sh                          # both benches; JanusHDL runs tb_copper_blit only

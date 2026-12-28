@@ -32,11 +32,11 @@ Ten steps, each a page. Step 1 ports opl3_fpga as it is and measures it against 
 <table>
 <tr><th><sub>Lab</sub></th><th><sub>Topic</sub></th><th><sub>What you learn</sub></th><th><sub>upstream, changed</sub></th></tr>
 <tr><td><sub><a href="LAB_1---PortAsIs/README.md">1</a></sub></td><td><sub>the port, as it is</sub></td><td><sub>someone else's core on our board; one clock for the chip's own rate; a golden model; the baseline: every difference, with a first explanation</sub></td><td><sub>none: all 31 files upstream, as is</sub></td></tr>
-<tr><td><sub><a href="LAB_2---HostRegsTimers/README.md">2</a></sub></td><td><sub>the host bus, registers, timers</sub></td><td><sub>the YMF262's two-step writes; two register banks; the timers and their IRQ</sub></td><td><sub>3 (+ 19 as is)</sub></td></tr>
-<tr><td><sub><a href="LAB_3---PhaseGen/README.md">3</a></sub></td><td><sub>the phase generator, vibrato</sub></td><td><sub>F-number, block and multiplier; a phase that adds a step, 36 times a sample</sub></td><td><sub>4 (+ 16 as is)</sub></td></tr>
-<tr><td><sub><a href="LAB_4---LogSineExp/README.md">4</a></sub></td><td><sub>the log-sine and exponent tables</sub></td><td><sub>gain without a multiplier: add in the log domain, then one table; one ROM, shared in time</sub></td><td><sub>4 (+ 14 as is)</sub></td></tr>
-<tr><td><sub><a href="LAB_5---Envelope/README.md">5</a></sub></td><td><sub>the envelope, KSL, KSR, tremolo</sub></td><td><sub>ADSR in decibels; rates that grow with the note</sub></td><td><sub>4 (+ 10 as is)</sub></td></tr>
-<tr><td><sub><a href="LAB_6---Operator/README.md">6</a></sub></td><td><sub>the operator, FM, feedback, 4-op, rhythm</sub></td><td><sub>the operator's pipeline; the connections; five drums from three channels</sub></td><td><sub>2 (+ 8 as is)</sub></td></tr>
+<tr><td><sub><a href="LAB_2---HostRegsTimers/README.md">2</a></sub></td><td><sub>the host bus, registers, timers</sub></td><td><sub>the YMF262's two-step writes; two register banks; the timers and their IRQ</sub></td><td><sub>3 (+ 18 as is)</sub></td></tr>
+<tr><td><sub><a href="LAB_3---PhaseGen/README.md">3</a></sub></td><td><sub>the phase generator, vibrato</sub></td><td><sub>F-number, block and multiplier; a phase that adds a step, 36 times a sample</sub></td><td><sub>4 (+ 15 as is)</sub></td></tr>
+<tr><td><sub><a href="LAB_4---LogSineExp/README.md">4</a></sub></td><td><sub>the log-sine and exponent tables</sub></td><td><sub>gain without a multiplier: add in the log domain, then one table; one ROM, shared in time</sub></td><td><sub>4 (+ 13 as is)</sub></td></tr>
+<tr><td><sub><a href="LAB_5---Envelope/README.md">5</a></sub></td><td><sub>the envelope, KSL, KSR, tremolo</sub></td><td><sub>ADSR in decibels; rates that grow with the note</sub></td><td><sub>4 (+ 9 as is)</sub></td></tr>
+<tr><td><sub><a href="LAB_6---Operator/README.md">6</a></sub></td><td><sub>the operator, FM, feedback, 4-op, rhythm</sub></td><td><sub>the operator's pipeline; the connections; five drums from three channels</sub></td><td><sub>2 (+ 7 as is)</sub></td></tr>
 <tr><td><sub><a href="LAB_7---Mix/README.md">7</a></sub></td><td><sub>the channels, the mix, 49.716 kHz</sub></td><td><sub>registers by slot; four outputs, each clamped; the chip reads each side at its own slot</sub></td><td><sub>none (+ 1 as is)</sub></td></tr>
 <tr><td><sub><a href="LAB_8---eduSOC/README.md">8</a></sub></td><td><sub>eduSOC: a Sound Blaster Pro 2</sub></td><td><sub>the PC's ports on a RISC-V; the DSP, its DMA and rate; a mixer: scaling, clipping; a MIDI player from the microSD card, a VGM player</sub></td><td><sub>none (+ 1 as is)</sub></td></tr>
 <tr><td><sub><a href="LAB_9---TetriSaraj/README.md">9</a></sub></td><td><sub>TetriSaraj with a Sound Blaster</sub></td><td><sub>a game's sound as DOS games did it: FM music a note at a time, recorded effects by DMA, a mixer that ducks the music; no samples for the CPU</sub></td><td><sub>none (+ 1 as is)</sub></td></tr>
@@ -66,7 +66,7 @@ On the board: `openFPGALoader -b tangnano20k LAB_<n>---*/1.gowin/impl/pnr/lab_19
 
 Most fixes here change a sample by one step, or a sample's timing by one. The ear misses them; these catch them:
 
-1. **Count the mismatches.** `bash 2.sim/run-sim.sh` prints each section's count against Nuked-OPL3; `baseline.txt` holds them. A fix lowers a number; anything else fails the bench.
+1. **Count the mismatches.** `bash 2.sim/run-sim.sh` prints each section's count against Nuked-OPL3; `baseline.txt` holds them. A fix lowers a number. Any change fails the bench, a fix too: `BASELINE= bash 2.sim/run-sim.sh` writes the new counts to `output/lab19_<n>.baseline`, for `baseline.txt`.
 2. **Listen to the difference.** `python3 ../0.common/make_listen.py 2.sim/output/lab19_<n>.csv <n> out/` (after `TRACE=1`) writes the RTL − Nuked × 256. A one-step error becomes a loud tick.
 3. **Go to the first mismatch.** The bench prints its sample and side. `WAVES=1 VSAMPLES=<a bit past it>` writes `tb_lab_19_<n>.fst`; open it in [WaveCrux](https://wavecrux.app) at that time (sample × 20.11 µs).
 4. **Trace one operator.** A unit bench checks one block against Nuked's own variables through DPI-C: `tb_opl3_env` every operator's level every sample, `tb_opl3_wave` every input. Its first error names the sample and the slot.
@@ -108,7 +108,7 @@ What this lab adds:
 - the card on its own, on a small board, with our own RISC-V SoC instead of a PC around it;
 - bit-exact against Nuked-OPL3 at every step: part 7 differs in 0 samples, in every section;
 - 13 upstream bugs found (opl3_fpga #56 to #67), each with a test that catches it;
-- built in 8 steps, each explained, measured and drawn; open tools end to end (Apicula next to Gowin).
+- built in 10 steps, each explained, measured and drawn; open tools end to end (Apicula next to Gowin).
 
 **References:** [VGM specification](https://vgmrips.net/wiki/VGM_Specification), [vgmrips.net](https://vgmrips.net) (VGM files); [Nuked-OPL3](https://github.com/nukeykt/Nuked-OPL3); [ao486](https://github.com/alfikpl/ao486), [ao486_MiSTer](https://github.com/RobertPeip/ao486_MiSTer), [MiSTer forum: OPL3 in ao486](https://misterfpga.org/viewtopic.php?p=85835); [opl3_fpga](https://github.com/gtaylormb/opl3_fpga); [opl3-tang20k](https://github.com/carlosbravoa/opl3-tang20k); [JTOPL](https://github.com/jotego/jtopl); [OPL3_20](https://opencores.org/projects/opl3_20); [es688_isa8](https://github.com/hkzlab/es688_isa8); [Sound Blaster on Wikipedia](https://en.wikipedia.org/wiki/Sound_Blaster).
 

@@ -80,7 +80,7 @@ Ours has 13 % fewer Gowin LUTs, a quarter fewer flops and half the block RAMs. I
 <tr><td><sub>nine more: channel registers, envelopes, the I2S FIFO</sub></td><td><sub>8 to 64 words</sub></td><td><sub>LUT RAM, LUT RAM</sub></td><td><sub>LUT RAM</sub></td></tr>
 </table>
 
-The cost: 80 more RAM16 on Gowin (121; Apicula: 122 of 648 sites), and Fmax 53.6 MHz (57.7 with those block RAMs), still well above 35. Two block RAMs of 46 stay in use. The RTL asks for LUT RAM in both tools' words: `(* ram_style = "distributed" *)` for Yosys and `/* synthesis syn_ramstyle = "distributed_ram" */` for Gowin. Without the comment, Gowin takes a block RAM even for a read without a clock.
+The cost: 80 more RAM16 on Gowin (Apicula: 122 of 648 sites), and about 4 MHz of Gowin Fmax (Results: 60.3 MHz), still well above 35. Two block RAMs of 46 stay in use. The RTL asks for LUT RAM in both tools' words: `(* ram_style = "distributed" *)` for Yosys and `/* synthesis syn_ramstyle = "distributed_ram" */` for Gowin. Without the comment, Gowin takes a block RAM even for a read without a clock.
 
 **Measure it fairly:** the input chain shifts only on an enable pin. A plain shift chain flattered Carlos's block: Gowin found its input flops were just the chain's next stage and merged them, 23 flops "free".
 

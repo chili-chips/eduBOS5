@@ -15,12 +15,12 @@ Thirty-two balls, rings, diamonds and boxes start side by side on one row, and h
 Part 1 looked up its sprite for every pixel, in time with the beam. For 32 sprites, that is 32 lookups a pixel. A line buffer turns it around: a pixel row in block RAM, filled while the line before it is on the screen, then read out one entry a clock ([`sprite_engine.sv`](1.gowin/src/sprite_engine.sv)):
 
 <div align="center">
-  <img alt="Three line buffers: one shown, one drawn, one cleared. A table: buffer A is shown in line L, cleared in L + 1, drawn in L + 2; B drawn, shown, cleared; C cleared, drawn, shown. At the end of a line drawn becomes shown, cleared becomes drawn, shown becomes cleared; a buffer is read or written in a line, never both, so each is a simple block RAM. Below, one line of 1360 clocks to scale: 1280 visible pixels and 80 of blanking; under it the fetch: 32 clocks of scan, 16 slots of 65 clocks drawn from 15 down to 0, 286 spare. 16 sprites x 65 = 1040 clocks: why the limit is 16" width="100%" src="../0.doc/lab20-2-linebuf.png">
+  <img alt="Three line buffers: one shown, one drawn, one cleared. A table: buffer A is shown in line L, cleared in L + 1, drawn in L + 2; B drawn, shown, cleared; C cleared, drawn, shown. At the end of a line drawn becomes shown, cleared becomes drawn, shown becomes cleared; a buffer is read or written in a line, never both, so each is a simple block RAM. Below, one line of 1360 clocks to scale: 1280 visible pixels and 80 of blanking; under it the fetch: 32 clocks of scan, 16 slots of 65 clocks drawn from 15 down to 0, 286 spare. 16 sprites x 65 = 1040 clocks, 286 to spare: 20 would fit, 21 not" width="100%" src="../0.doc/lab20-2-linebuf.png">
 </div>
 
 Three ideas to take away:
 - **Three buffers, three jobs.** One is shown, one is drawn, one is cleared. A buffer is never read and written in the same line, so each is a plain block RAM with one write port and one read port.
-- **A budget in clocks.** A line lasts 1360 clocks. The scan takes 32, each sprite 65 (one to load, 64 pixels). 16 sprites take 1074 in all; 20 would not fit. The limit comes from the clock, not from a whim.
+- **A budget in clocks.** A line lasts 1360 clocks. The scan takes 32, each sprite 65 (one to load, 64 pixels). 16 sprites take 1074 in all; 20 would still fit (1334), 21 would not (1399). The clock sets the ceiling; 16 leaves room to spare.
 - **A transparent pixel is not written.** The buffer keeps what is under it: another sprite, or 0, and then the tile shows.
 
 ## Who is in front
@@ -105,7 +105,7 @@ The slowest path in Gowin is still the image painter's squares, used only at pow
 1. Set `LINE_MAX` to 8, the NES's number, and run the bench. Where do the sprites vanish now?
 2. Draw the slots first to last instead. Which sprite is in front now, and which bench check fails?
 3. Flicker, the NES way: in odd frames, give the sprites the numbers in reverse. Each one is drawn at least every other frame.
-4. A 17th slot does not fit in 1360 clocks. Draw 2 pixels a clock (two image reads a clock, a line buffer 2 pixels wide): how many sprites a line then?
+4. A 21st slot does not fit in 1360 clocks. Draw 2 pixels a clock (two image reads a clock, a line buffer 2 pixels wide): how many sprites a line then?
 5. Bold: two line buffers instead of three, cleared right behind the video's read. What does a synthesis tool then need to add, and why?
 
 ## Build and run

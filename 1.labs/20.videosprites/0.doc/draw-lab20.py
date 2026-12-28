@@ -357,7 +357,7 @@ def linebuf2():
     d.box(x0 + 32 + 16 * 65, y1, 1360 - 32 - 16 * 65, 50, "spare: 286", box_style(GRY, 13))
     d.text(x0 + 32, y1 + 55, 1040, 40, "draw: 16 slots × 65 clocks (1 to load, 64 pixels), "
            "the last slot first", 13, "center")
-    d.box(70, 730, 1360, 70, "16 sprites × 65 = 1040 clocks: why the limit is 16. "
+    d.box(70, 730, 1360, 70, "16 sprites × 65 = 1040 clocks, 286 to spare: 20 would fit, 21 not. "
           "Bigger sprites or more of them need more clocks: 2 pixels a clock, or a wider "
           "line buffer", box_style(GRY, 15))
     d.save(OUT)

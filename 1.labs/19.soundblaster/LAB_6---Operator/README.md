@@ -112,7 +112,7 @@ Gowin EDA and Apicula, the whole chip on the Tang Nano 20K:
 <tr><td><sub>Apicula: block RAMs; Fmax at 35 MHz</sub></td><td><sub>5; 38.3 MHz</sub></td><td><sub>2; 41.2 MHz</sub></td><td><sub>2; 42.2 MHz ✅</sub></td></tr>
 </table>
 
-Against part 5: Gowin 129 logic, 17 RAM16 and 44 registers fewer; Apicula 209 LUT4 and 177 flops fewer. Four upstream files go (`operator`, `phase_generator`, `calc_rhythm_phase`, `mem_byte_write`), with their delay lines, and the feedback RAM, 26 bits for each of 36 operators, becomes two 32 × 13 for the 18 that feed back. Against upstream: 196 Gowin registers fewer and 4 block RAMs fewer; more LUTs, because every memory up to 64 words is LUT RAM now (step 2's rule). The critical paths are upstream's still: the sweep in Gowin (`control_operators.sv`), the mix in Apicula (`channels.sv`). Part 7 replaces both.
+Against part 5: Gowin 115 logic, 17 RAM16 and 44 registers fewer; Apicula 209 LUT4 and 177 flops fewer. Four upstream files go (`operator`, `phase_generator`, `calc_rhythm_phase`, `mem_byte_write`), with their delay lines, and the feedback RAM, 26 bits for each of 36 operators, becomes two 32 × 13 for the 18 that feed back. Against upstream: 197 Gowin registers fewer and 4 block RAMs fewer; more LUTs, because every memory up to 64 words is LUT RAM now (step 2's rule). The critical paths are upstream's still: the sweep in Gowin (`control_operators.sv`), the mix in Apicula (`channels.sv`). Part 7 replaces both.
 
 ## Results
 
@@ -133,7 +133,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04, OSS CA
 
 **Status:** simulated; board test pending.
 
-**Upstream's changed files in use** ([what they are](../README.md#the-steps)): `control_operators.sv` (the sweep and the channel and operator register memories; this part's copy) and `channels.sv` (the mix). 8 more upstream files as is.
+**Upstream's changed files in use** ([what they are](../README.md#the-steps)): `control_operators.sv` (the sweep and the channel and operator register memories; this part's copy) and `channels.sv` (the mix). 7 more upstream files as is.
 
 ## Listen
 

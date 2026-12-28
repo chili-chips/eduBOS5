@@ -66,7 +66,7 @@ Carlos's RAM has two banks of 32 words, each with two output stages: 76 flops. O
 
 **Two changes, made in part 4:**
 - **p0 split.** The vibrato add and the octave shift sat in one clock, and nextpnr reached only 89.5 MHz. The shift moved to p1, before the multiply ([`opl3_phase.sv:131`](../0.common/opl3/opl3_phase.sv#L131)). It also saved 35 LUTs and 45 MUXes in Yosys.
-- **LUT RAM.** The accumulators are 64 × 19 bits, a small memory. Gowin put them in a block RAM, Yosys in 20 RAM16. Now both use LUT RAM ([`opl3_phase.sv:147`](../0.common/opl3/opl3_phase.sv#L147)). The rule is in the [lab README](../README.md).
+- **LUT RAM.** The accumulators are 64 × 19 bits, a small memory. Gowin put them in a block RAM, Yosys in 20 RAM16. Now both use LUT RAM ([`opl3_phase.sv:148`](../0.common/opl3/opl3_phase.sv#L148)). The rule is in the [lab README](../README.md).
 
 ## Against Nuked-OPL3: the key-on bug
 
