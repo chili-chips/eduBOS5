@@ -21,7 +21,7 @@
 # JanusHDL runs the short script (FCAPZ_SHORT): from 200 us on, while the
 # firmware boots, the IDCODE, ER1, the cores, and capture 2 with 12 samples
 # before and 4 after. The full one would take it hours: every sample read
-# back is 4 JTAG scans, 88 us, and capture 1 has 497 (eduBOS5 issue #10).
+# back is 2 JTAG scans, 44 us, and capture 1 has 497 (eduBOS5 issue #10).
 #
 # env:  SIMS       the simulators: janushdl (default; 4-state, --strict,
 #                  --xprop merge), verilator (the backup), or both:

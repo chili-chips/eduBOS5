@@ -58,6 +58,7 @@ lint_off -rule UNUSEDPARAM -file "$REPO/6.build/csr_build/generated-files/csr_pk
 EOF
 
 # 1. lint, the block and its bench: any finding fails
+command -v "$VERILATOR" > /dev/null || { echo "LINT FAILED: $VERILATOR not found"; exit 1; }
 echo "== lint: rtc, tb_rtc"
 "$VERILATOR" --lint-only -Wall --top-module rtc lint.vlt "${PKGS[@]}" "$RTC" > lint.log 2>&1 || true
 "$VERILATOR" --lint-only -Wall --timing --top-module tb_rtc lint.vlt "${PKGS[@]}" "$RTC" \

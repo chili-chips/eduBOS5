@@ -84,6 +84,7 @@ EOF
 
 # 1. lint: an open output on purpose, .PIN (/*LINT:OK*/), waives its
 # PINCONNECTEMPTY; any other finding fails
+command -v "$VERILATOR" > /dev/null || { echo "LINT FAILED: $VERILATOR not found"; exit 1; }
 for p in $PARTS; do
   echo "== lint: top, part $p"
   "$VERILATOR" --lint-only -Wall --timing --top-module top -I"$SRC" -GPIPE_CHECK=$((p - 1)) lint.vlt \

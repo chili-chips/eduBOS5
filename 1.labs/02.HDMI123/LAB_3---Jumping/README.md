@@ -7,7 +7,7 @@ A game is a picture that listens to you.
 **What you'll build:** the ball lies on the ground. Press S2 and it jumps: each frame S2 is held sets the top of the jump `JUMP` (100) pixels above the ball, so it climbs while you hold S2 (up to `TOP`). Let go and it finishes the jump, then falls back. From the simulation: a tap, then a long press.
 
 <div align="center">
-  <img alt="Animated, from the frame bench, in real time, one GIF frame every 3 frames: the yellow ball rests on the ground. At frame 20 S2 is tapped for one frame: the ball hops 100 pixels and falls back. From frame 90 S2 is held for 50 frames: the ball climbs all the while, goes on 100 pixels after S2 is let go, to about y = 415, then falls back to the ground by frame 255. Under the screen: the frame number, S1 and S2 (lit while pressed) and the six LEDs, LED0 lit while the ball rises" width="60%" src="0.doc/jump.gif">
+  <img alt="Animated, from the frame bench, in real time, one GIF frame every 3 frames: the yellow ball rests on the ground. At frame 20 S2 is tapped for one frame: the ball hops 100 pixels and falls back. From frame 90 S2 is held for 50 frames: the ball climbs all the while, goes on 100 pixels after S2 is let go, to y = 414, then falls back to the ground by frame 255. Under the screen: the frame number, S1 and S2 (lit while pressed) and the six LEDs, LED0 lit while the ball rises" width="60%" src="0.doc/jump.gif">
 </div>
 
 **Where it lives:** one-button games live on this: Flappy Bird's bird rises only when you tap.
@@ -25,7 +25,7 @@ A game is a picture that listens to you.
 The same run, frame by frame: the tap lifts the ball 100 pixels; the long press keeps lifting the top, and the ball climbs until 100 pixels after you let go.
 
 <div align="center">
-  <img alt="The frame bench's run of lab 3, frame by frame. Top, the ball's centre: on the ground at 660, a hop to 561 after the one-frame tap at frame 20, back on the ground at frame 90; then a climb while S2 is held from frame 90 to 139, on to its top near 415 at frame 174, and a fall back to 660 by frame 255. Middle, S2: a one-frame tap at 20, held from 90 to 139. Bottom, LED0: lit while the ball rises, frames 21 to 55 and 91 to 174" width="100%" src="0.doc/trace.png">
+  <img alt="The frame bench's run of lab 3, frame by frame. Top, the ball's centre: on the ground at 660, a hop to 561 after the one-frame tap at frame 20, back on the ground at frame 90; then a climb while S2 is held from frame 90 to 139, on to its top, 414, at frame 173, and a fall back to 660 by frame 255. Middle, S2: a one-frame tap at 20, held from 90 to 139. Bottom, LED0: lit while the ball rises, frames 21 to 55 and 91 to 173" width="100%" src="0.doc/trace.png">
 </div>
 
 | Button, LED | |

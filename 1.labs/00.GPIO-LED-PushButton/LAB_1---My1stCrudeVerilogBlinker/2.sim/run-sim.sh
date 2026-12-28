@@ -45,6 +45,7 @@ cd "$OUT"
 # 1. lint: an open output on purpose, .PIN (/*LINT:OK*/), waives its
 # PINCONNECTEMPTY, and an NC_ (no-connect) signal its UNUSEDSIGNAL, as in
 # run-lint-waivers.txt; any other finding fails
+command -v "$VERILATOR" > /dev/null || { echo "LINT FAILED: $VERILATOR not found"; exit 1; }
 echo "== lint: $TOP"
 "$VERILATOR" --lint-only -Wall --timing --top-module $TOP "${RTL[@]}" \
   > lint.log 2>&1 || true

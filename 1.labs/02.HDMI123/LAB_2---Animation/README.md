@@ -29,7 +29,7 @@ Every game starts with something that moves.
 Frame by frame, measured on the screen the simulation sends:
 
 <div align="center">
-  <img alt="The frame bench's run of lab 2, frame by frame, measured on the screen it sends. Top, the ball's centre: a triangle from 660 (GROUND) up to 63 at frame 200, 3 pixels a frame, then back down, reaching 660 again at frame 402. Bottom, LED0: lit for frames 0 to 200, while the ball rises, dark while it falls" width="100%" src="0.doc/trace.png">
+  <img alt="The frame bench's run of lab 2, frame by frame, measured on the screen it sends. Top, the ball's centre, sampled every 6 frames: a triangle from 660 (GROUND) up to 66 at frame 198 (the top, 60, comes at frame 200), 3 pixels a frame, then back down, 645 at frame 396, the last sample. Bottom, LED0: lit for frames 0 to 200, while the ball rises, dark while it falls" width="100%" src="0.doc/trace.png">
 </div>
 
 **Buttons.** S1 and S2 are synchronized to the pixel clock (two flops) before the game reads them.

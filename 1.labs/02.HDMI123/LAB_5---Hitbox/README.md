@@ -7,7 +7,7 @@ A game needs a way to lose.
 **What you'll build:** hit the pipe and the game is over: everything stops and the screen turns red, until S1. From the simulation, with the same buttons as lab 4: through the gap on the first pass, into the pipe on the second.
 
 <div align="center">
-  <img alt="Animated, from the frame bench, in real time, one GIF frame every 3 frames: the green pipe with its gap comes in from the right, 6 pixels a frame. S2 is held from frame 52 to 71: the ball rises into the gap, passes the pipe at its top near y = 503 and falls back to the ground. On the second pass the ball stays on the ground; at frame 321 its box meets the lower pipe and the whole screen turns red: game over, nothing moves. Under the screen: the frame number, S1 and S2 (lit while pressed) and the six LEDs, LED0 lit while the ball rises" width="60%" src="0.doc/crash.gif">
+  <img alt="Animated, from the frame bench, in real time, one GIF frame every 3 frames: the green pipe with its gap comes in from the right, 6 pixels a frame. S2 is held from frame 52 to 71: the ball rises into the gap, passes the pipe at its top, y = 504, and falls back to the ground. On the second pass the ball stays on the ground; at frame 319 its box meets the lower pipe, and from frame 320 the whole screen is red: game over, nothing moves. Under the screen: the frame number, S1 and S2 (lit while pressed) and the six LEDs, LED0 lit while the ball rises" width="60%" src="0.doc/crash.gif">
 </div>
 
 **Where it lives:** games test collisions with simple shapes, boxes or circles, called hitboxes, not with the exact outline: cheap, and close enough.
@@ -24,7 +24,7 @@ A game needs a way to lose.
 The run, frame by frame. The ball's box fits the gap only for `ball_y` 500 to 569, so S2 must be timed: held for 20 frames, it gets the ball through only when the hold starts between frames 47 and 67 (the run starts at 52).
 
 <div align="center">
-  <img alt="The frame bench's run of lab 5, frame by frame. Top, the ball's centre against the gap, lines 450 to 620, shaded green: on the ground at 660, then up to about 503 at frame 105 and back to the ground by frame 157. Second, pipe_x: from 1280 down by 6 a frame to minus 34 at frame 220, then from 1280 again; a band marks the ball's columns, 590 to 690. The first pass crosses the band at frames 99 to 121, while the ball is in the gap. The second reaches the band at frame 321 with the ball on the ground: game over, shaded red to the end. Third, S2: held from frame 52 to 71. Bottom, LED0: lit while the ball rises, frames 53 to 105" width="100%" src="0.doc/trace.png">
+  <img alt="The frame bench's run of lab 5, frame by frame. Top, the ball's centre against the gap, lines 450 to 620, shaded green: on the ground at 660, then up to 504 at frame 105 and back to the ground by frame 157. Second, pipe_x: from 1280 down by 6 a frame to minus 34 at frame 219, then from 1280 again; a band marks the ball's columns, 590 to 690. The first pass crosses the band at frames 99 to 121, while the ball is in the gap. The second reaches the band at frame 319 with the ball on the ground: game over from frame 320, shaded red to the end. Third, S2: held from frame 52 to 71. Bottom, LED0: lit while the ball rises, frames 53 to 105" width="100%" src="0.doc/trace.png">
 </div>
 
 | Button, LED | |

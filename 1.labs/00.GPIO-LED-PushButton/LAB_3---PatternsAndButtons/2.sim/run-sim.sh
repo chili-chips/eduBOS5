@@ -50,6 +50,7 @@ cd "$OUT"
 
 # 1. lint: an open output on purpose, .PIN (/*LINT:OK*/), waives its
 # PINCONNECTEMPTY; any other finding fails
+command -v "$VERILATOR" > /dev/null || { echo "LINT FAILED: $VERILATOR not found"; exit 1; }
 echo "== lint: lab_3"
 printf '`verilator_config\nlint_off -file "%s"\n' "$MODELS" > models.vlt
 "$VERILATOR" --lint-only -Wall --timing --top-module lab_3 models.vlt "$MODELS" "${RTL[@]}" \

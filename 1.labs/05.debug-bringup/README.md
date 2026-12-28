@@ -93,7 +93,7 @@ SIMS=verilator PICS=1 bash 2.sim/run-sim.sh     # also draw the pictures of 0.do
 
 The bench is the eduSOC bench ([`tb_soc.sv`](../../5.sim/2.soc-rtl/tb_soc.sv), `APP=fcapz`), built with `FCAPZ=1`. The SoC runs [`main.c`](../../4.sw/main.c). The bench plays the PC: it drives the JTAG pins of a `GW_JTAG` model ([`gw_jtag.sv`](../../5.sim/0.models/gw_jtag.sv)) at 2.5 MHz, as fCAPZ's host would, and reads every answer back.
 
-**Two scripts.** JTAG is slow: every sample read back takes 4 scans, 88 µs at 2.5 MHz, and capture 1 has 497 samples. JanusHDL, the 4-state simulator, would need hours for the full script: in 2 h 20 min it got only 7 ms into main.c ([#10](https://github.com/chili-chips/eduBOS5/issues/10)). So JanusHDL runs the short one (`FCAPZ_SHORT`): while `main.c` boots, the TAP, the cores and capture 2, 12 samples before and 4 after. Verilator runs the full script, every step below. CI runs both. `FULL=1` gives JanusHDL the full one too.
+**Two scripts.** JTAG is slow: every sample read back takes 2 scans, 44 µs at 2.5 MHz, and capture 1 has 497 samples. JanusHDL, the 4-state simulator, would need hours for the full script: in 2 h 20 min it got only 7 ms into main.c ([#10](https://github.com/chili-chips/eduBOS5/issues/10)). So JanusHDL runs the short one (`FCAPZ_SHORT`): while `main.c` boots, the TAP, the cores and capture 2, 12 samples before and 4 after. Verilator runs the full script, every step below. CI runs both. `FULL=1` gives JanusHDL the full one too.
 
 | Step | What must happen |
 |---|---|

@@ -7,7 +7,7 @@ A bird that flies needs something to dodge.
 **What you'll build:** a green pipe comes from the right, 6 pixels per frame, with a gap the ball can fly through. When it has left the screen on the left, it starts again on the right. From the simulation: S2 held for 20 frames takes the ball through the gap; on the next pass the ball stays on the ground, and the pipe slides over it.
 
 <div align="center">
-  <img alt="Animated, from the frame bench, in real time, one GIF frame every 3 frames: the green pipe with its gap comes in from the right, 6 pixels a frame. S2 is held from frame 52 to 71: the ball rises into the gap, passes the pipe at its top near y = 503 and falls back to the ground. The pipe leaves on the left and comes back on the right; on this second pass the ball stays on the ground and the pipe slides over it, painted on top: no collision yet. Under the screen: the frame number, S1 and S2 (lit while pressed) and the six LEDs, LED0 lit while the ball rises" width="60%" src="0.doc/pipe.gif">
+  <img alt="Animated, from the frame bench, in real time, one GIF frame every 3 frames: the green pipe with its gap comes in from the right, 6 pixels a frame. S2 is held from frame 52 to 71: the ball rises into the gap, passes the pipe at its top, y = 504, and falls back to the ground. The pipe leaves on the left and comes back on the right; on this second pass the ball stays on the ground and the pipe slides over it, painted on top: no collision yet. Under the screen: the frame number, S1 and S2 (lit while pressed) and the six LEDs, LED0 lit while the ball rises" width="60%" src="0.doc/pipe.gif">
 </div>
 
 **Where it lives:** painting the far things first and the near ones over them is called the painter's algorithm in computer graphics. Here it is one chain of `if`s, decided again for every pixel.
@@ -25,7 +25,7 @@ A bird that flies needs something to dodge.
 Nothing happens yet when the ball hits the pipe: that is lab 5. The run, frame by frame:
 
 <div align="center">
-  <img alt="The frame bench's run of lab 4, frame by frame. Top, the ball's centre against the gap, lines 450 to 620, shaded green: on the ground at 660, up to about 503 at frame 105, back on the ground by frame 157. Second, pipe_x: from 1280 down by 6 a frame to minus 34 at frame 220, then from 1280 again, crossing the ball's columns, 590 to 690, at frames 99 to 121 and again from about frame 319 on, with nothing happening. Third, S2: held from frame 52 to 71. Bottom, LED0: lit while the ball rises, frames 53 to 105" width="100%" src="0.doc/trace.png">
+  <img alt="The frame bench's run of lab 4, frame by frame. Top, the ball's centre against the gap, lines 450 to 620, shaded green: on the ground at 660, up to 504 at frame 105, back on the ground by frame 157. Second, pipe_x: from 1280 down by 6 a frame to minus 34 at frame 219, then from 1280 again, crossing the ball's columns, 590 to 690, at frames 99 to 121 and again from about frame 319 on, with nothing happening. Third, S2: held from frame 52 to 71. Bottom, LED0: lit while the ball rises, frames 53 to 105" width="100%" src="0.doc/trace.png">
 </div>
 
 | Button, LED | |

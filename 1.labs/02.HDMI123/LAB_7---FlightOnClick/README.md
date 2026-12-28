@@ -62,6 +62,4 @@ The view sits on the end of a frame. `frame_done` pulses after the last visible 
 - [Contact bounce](https://en.wikipedia.org/wiki/Switch#Contact_bounce): why a button press is many presses.
 - [Project F: FPGA Pong](https://projectf.io/posts/fpga-pong/): more game logic, with buttons, in an FPGA.
 
-[Back to **HDMI123**](../README.md)
-
 [Next: 3. Fake frame buffer >](../../03.fake-frame-buffer/README.md)<!-- nav -->

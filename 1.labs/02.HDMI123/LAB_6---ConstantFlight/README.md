@@ -7,7 +7,7 @@ Your board's six LEDs become the bird's wings.
 **What you'll build:** the ball is a swallow. The board's six LEDs beat its wings all the time, until game over: they light from the middle outwards, all six, then go dark from the middle outwards, one phase every 16 frames. From the simulation, the screen and the LEDs (drawn under it), with lab 5's buttons:
 
 <div align="center">
-  <img alt="Animated, from the frame bench, in real time, one GIF frame every 3 frames: lab 5's game with the same buttons, and under the screen the six LEDs beating the swallow's wings: lit from the middle outwards until all six are on, then dark from the middle outwards, a phase every 16 frames. The ball passes the first pipe through its gap; on the second pass it hits the pipe at frame 321, the screen turns red and the LEDs go dark" width="60%" src="0.doc/wings.gif">
+  <img alt="Animated, from the frame bench, in real time, one GIF frame every 3 frames: lab 5's game with the same buttons, and under the screen the six LEDs beating the swallow's wings: lit from the middle outwards until all six are on, then dark from the middle outwards, a phase every 16 frames. The ball passes the first pipe through its gap; on the second pass it hits the pipe at frame 319; from frame 320 the screen is red and the LEDs are dark" width="60%" src="0.doc/wings.gif">
 </div>
 
 **Where it lives:** games animate their sprites the same way: a frame counter picks the next picture of a short table every few frames.
@@ -24,7 +24,7 @@ Your board's six LEDs become the bird's wings.
 The run, frame by frame: the LEDs beat every 128 frames and go dark at game over.
 
 <div align="center">
-  <img alt="The frame bench's run of lab 6, frame by frame. Top, the ball's centre and the gap, second pipe_x, third S2, as in lab 5: through the gap on the first pass, game over at frame 321, shaded red. Bottom, LED0 to LED5, lit in orange: a wing beat every 128 frames, phases of 16 frames: LED2 and LED3 first, then LED1 to LED4, then all six for 48 frames, then the outer four, then only LED0 and LED5, then all dark; two and a half beats, then dark from game over on" width="100%" src="0.doc/trace.png">
+  <img alt="The frame bench's run of lab 6, frame by frame. Top, the ball's centre and the gap, second pipe_x, third S2, as in lab 5: through the gap on the first pass, game over from frame 320, shaded red. Bottom, LED0 to LED5, lit in orange: a wing beat every 128 frames, phases of 16 frames: LED2 and LED3 first, then LED1 to LED4, then all six for 48 frames, then the outer four, then only LED0 and LED5, then all dark; two and a half beats, then dark from game over on" width="100%" src="0.doc/trace.png">
 </div>
 
 | Button, LED | |
