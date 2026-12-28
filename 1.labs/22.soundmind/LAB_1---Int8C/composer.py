@@ -11,6 +11,8 @@
 #   composer.py sweep            sizes against bits a note on unseen songs
 #   composer.py train [H ...]    one size on all songs: composer.pt
 #
+# Its songs: the ones composer-songs.txt names, read by markov.songs().
+#
 # A note goes in as two 1-hot codes. A dense layer on 1-hot inputs only adds
 # up the weight rows of the codes that are 1: 2 x WINDOW rows, no multiply.
 # The chip does the same.
@@ -33,6 +35,12 @@ WINDOW = 4  # notes back: 4 guessed best (composer.py sweep tries 4, 8, 16)
 E = 8  # numbers a note code becomes
 FOLDS = 5  # songs split in 5: each fifth guessed by a model of the rest
 IGNORE = -100  # no length after a tune's last note
+SONGS = os.path.join(HERE, "composer-songs.txt")  # the songs it learns, pinned
+
+
+def songs():
+    """The songs composer-songs.txt names, as markov.songs() reads them"""
+    return markov.songs(SONGS)
 
 
 def examples(data, window=None):
@@ -163,7 +171,7 @@ def main():
     torch.set_num_threads(os.cpu_count() or 1)
     if len(sys.argv) < 2 or sys.argv[1] not in ("sweep", "sweep-embed", "train"):
         sys.exit("composer.py sweep | sweep-embed | train [H ...]")
-    data = markov.songs()
+    data = songs()
     print(f"{len(data)} songs, {sum(len(p) for p, _ in data)} notes, window {WINDOW}")
     if sys.argv[1] == "sweep":
         print("window  hidden      weights   pitch  length  (bits a note, songs never seen)")

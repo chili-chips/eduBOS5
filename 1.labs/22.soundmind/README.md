@@ -120,14 +120,17 @@ The rules keep the form: every tune ends home, and the top comes early. The Mark
 
 ### 0b. Markov chain
 
-[`markov.py`](LAB_0b---MarkovChain/markov.py) (Python, stdlib only) reads the melodies ([`0.data/sevdah-melodies`](0.data/sevdah-melodies)) with our MIDI reader, [`mid2c.py`](../../4.sw/music/mid2c.py), and counts how often each pitch and length follows the last two. The table goes into C ([`markov_table.h`](../../4.sw/examples/markov_table.h)); the composer, [`markov.c`](../../4.sw/examples/markov.c), draws from it. Every network below must sound better than this, or it is not worth its clocks.
+[`markov.py`](LAB_0b---MarkovChain/markov.py) (Python, stdlib only) reads the melodies its list names (from [`0.data/sevdah-melodies`](0.data/sevdah-melodies)) with our MIDI reader, [`mid2c.py`](../../4.sw/music/mid2c.py), and counts how often each pitch and length follows the last two. The table goes into C ([`markov_table.h`](../../4.sw/examples/markov_table.h)); the composer, [`markov.c`](../../4.sw/examples/markov.c), draws from it. Every network below must sound better than this, or it is not worth its clocks.
 
 ```sh
 python3 LAB_0b---MarkovChain/markov.py table      # the C table from the melodies
 python3 LAB_0b---MarkovChain/markov.py tune 3     # what the chip composes from seed 3
 python3 LAB_0b---MarkovChain/markov.py eval       # bits a note, on songs it has not seen
+python3 LAB_0b---MarkovChain/markov.py songs      # each model's song list; library songs in none
 bash LAB_0b---MarkovChain/2.sim/run-sim.sh        # firmware on eduSOC (Verilator) = markov.py, note for note
 ```
+
+**Each model has its song list.** [`markov-songs.txt`](LAB_0b---MarkovChain/markov-songs.txt) names the songs the chain counts, [`composer-songs.txt`](LAB_1---Int8C/composer-songs.txt) those the composer learns, [`libs-songs.txt`](LAB_2---Libraries/libs-songs.txt) those step 2 calibrates and scores on. A new song in the library changes no table. It joins a model when you add it to that list and remake the model's tables.
 
 **Result:** 89 melodies, 3861 notes; the table is 4020 bytes. About 600 clocks a note on eduBOS5. On a song it has not seen, it needs 2.80 bits a pitch and 1.62 a length (a blind guess: 4.39 and 2.81). With one note of memory instead of two, the pitch is 2.77 bits: 89 songs are too few for two notes of memory, the networks' first target.
 
@@ -174,7 +177,7 @@ The composer, [`composer.py`](LAB_1---Int8C/composer.py) (PyTorch) and [`quant.p
 
 ```sh
 python3 LAB_1---Int8C/composer.py sweep-embed  # window and layer sizes, bits a note on songs never seen
-python3 LAB_1---Int8C/composer.py train        # the chosen size on all songs: composer.pt
+python3 LAB_1---Int8C/composer.py train        # the chosen size on its songs: composer.pt
 python3 LAB_1---Int8C/quant.py eval            # bits a note, float and int8
 python3 LAB_1---Int8C/quant.py table           # the C tables
 python3 LAB_1---Int8C/quant.py tune 3          # what the chip composes from seed 3
@@ -269,7 +272,7 @@ No library build fits eduSOC's 16 KB of IMEM, so none runs in the eduSOC bench. 
 
 #### Results
 
-Every program gives the same notes and gains as its twin in Python, bit for bit. Bits a pitch on all 77 songs; dB off the float model over every note and loudness the voice knows.
+Every program gives the same notes and gains as its twin in Python, bit for bit. Bits a pitch on the 77 songs of [`libs-songs.txt`](LAB_2---Libraries/libs-songs.txt); dB off the float model over every note and loudness the voice knows.
 
 <table>
   <tr><th></th><th>🛠️ Ours, int8 C</th><th>📦 emlearn, float</th><th>🏭 TFLite Micro, int8</th></tr>

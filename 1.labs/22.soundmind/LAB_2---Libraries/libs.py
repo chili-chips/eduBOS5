@@ -22,6 +22,9 @@
 #
 # The libraries run the layers only. The rest is the same in all three: the
 # embedding lookup in, the draw (composer) or the gain table (voice) out.
+#
+# The composer's songs: the ones libs-songs.txt names, for the TFLite scales
+# and the bits a note.
 
 import math
 import os
@@ -44,6 +47,7 @@ markov = c.markov
 P, L = c.P, c.L
 LOGIT_K = np.float32(quant.STEPS / math.log(2))  # 1/16 bits a nat
 STEP = np.float32(vquant.STEP)  # the voice's logit in 1/8 steps
+SONGS = os.path.join(HERE, "libs-songs.txt")  # the composer's songs here, pinned
 
 HEADER = """// SPDX-FileCopyrightText: 2026 Chili.CHIPS
 //
@@ -477,7 +481,7 @@ def load(libs, convert=False):
     state = {}
     m, core, pitch, length = build_composer()
     state["composer"] = (m, core, pitch, length)
-    data = markov.songs()
+    data = markov.songs(SONGS)
     x = c.examples(data, m.window)[0].numpy()
     state["composer_q"] = quant.build(m, x)
     vm, ck = voice_model()

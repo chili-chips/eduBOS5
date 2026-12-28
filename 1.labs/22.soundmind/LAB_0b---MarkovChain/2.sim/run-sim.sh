@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 #
 # Lab 22, part 0: the composer on eduSOC, against its twin in Python:
-#   1. markov_table.h is what markov.py makes of the library
+#   1. markov_table.h is what markov.py makes of its songs (markov-songs.txt)
 #   2. the firmware, 4.sw/examples/markov.c (make app APP=markov in 6.build,
 #      when riscv-none-elf-gcc is on PATH; else the image there)
 #   3. eduSOC runs it (5.sim/2.soc-rtl): four tunes on the console
@@ -25,6 +25,7 @@ mkdir -p "$OUT"
 OUT=$(cd "$OUT" && pwd)
 
 python3 "$LAB/markov.py" table --check
+python3 "$LAB/markov.py" songs  # the song lists; library songs in none: information only
 if command -v riscv-none-elf-gcc > /dev/null; then
   make -s -C "$REPO/6.build" app APP=markov > "$OUT/firmware.log" 2>&1 ||
     { cat "$OUT/firmware.log"; exit 1; }

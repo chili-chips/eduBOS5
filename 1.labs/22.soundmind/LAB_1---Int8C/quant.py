@@ -222,7 +222,7 @@ def main():
     m = c.EmbedComposer(ck["hidden"], ck["window"], e=ck["e"])
     m.load_state_dict(ck["state"])
     m.eval()
-    data = markov.songs()
+    data = c.songs()
     x = c.examples(data, ck["window"])[0].numpy()
     q = build(m, x)
     what, args = sys.argv[1], sys.argv[2:]

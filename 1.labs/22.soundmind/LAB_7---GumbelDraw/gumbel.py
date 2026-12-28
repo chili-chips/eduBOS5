@@ -172,7 +172,7 @@ def prove(q, windows=200, draws=100000, gain=1.0, say=True):
     against the model's odds, 2^(logit / 16). gain: the noise scaled, for
     a wrong draw the test must catch"""
     rng = np.random.default_rng(1)
-    x = c.examples(markov.songs(), q["window"])[0].numpy()
+    x = c.examples(c.songs(), q["window"])[0].numpy()
     noise_all = np.round(np.array(T, dtype=np.float64) * gain).astype(np.int64)
     pv = []
     total, dofs = 0.0, 0  # all windows in one chi-square
@@ -322,7 +322,7 @@ def main():
         m = c.EmbedComposer(ck["hidden"], ck["window"], e=ck["e"])
         m.load_state_dict(ck["state"])
         m.eval()
-        data = markov.songs()
+        data = c.songs()
         q = quant.build(m, c.examples(data, ck["window"])[0].numpy())
         if cmd == "tune":
             notes = tune(q, int(sys.argv[2]))

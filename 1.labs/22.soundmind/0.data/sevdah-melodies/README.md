@@ -1,6 +1,6 @@
 # Sevdalinka songs
 
-Bosnian sevdalinkas as MIDI files, transcribed from public-domain prints: the training set of [lab 22](../../README.md). The four songs that labs 19 and 21 play are in [`4.sw/music/library`](../../../../4.sw/music/library), not here, and not used for training.
+Bosnian sevdalinkas as MIDI files, transcribed from public-domain prints: the training set of [lab 22](../../README.md). Each model trains on the songs its [list](../../README.md#0b-markov-chain) names, so a new song here changes no model until a list takes it. The four songs that labs 19 and 21 play are in [`4.sw/music/library`](../../../../4.sw/music/library), not here, and not used for training.
 
 ## What is in it
 

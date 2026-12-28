@@ -3,14 +3,19 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
-# Lab 22, part 0: a composer that only counts. It reads the sevdalinka library
-# (0.data/sevdah-melodies), counts what follows each two notes, and writes the
-# counts as a C table for 4.sw/examples/markov.c. Python 3, stdlib only.
+# Lab 22, part 0: a composer that only counts. It reads the songs that
+# markov-songs.txt names from the sevdalinka library (0.data/sevdah-melodies),
+# counts what follows each two notes, and writes the counts as a C table for
+# 4.sw/examples/markov.c. Python 3, stdlib only.
 #
 #   markov.py table [-o <markov_table.h>] [--check]   the C table
 #   markov.py tune <seed> [<file.mid>]   what the chip composes from that seed
 #   markov.py eval                       how well it guesses a song it has not seen
 #   markov.py copies [<tunes>]           how much of its tunes is copied
+#   markov.py songs                      each model's song list; library songs in none
+#
+# Song lists: each model trains on the songs its list (LAB_*/*-songs.txt)
+# names, so a new song in the library changes no table until a list takes it.
 #
 # Pitches count from a song's last note, so all songs share one key. Lengths
 # are sixteenths; triplets and the few long ones go to the nearest of LENS.
@@ -35,12 +40,23 @@ LENS = [1, 2, 3, 4, 6, 8, 12]  # codes 1 to 7
 LENGTHS = len(LENS) + 1
 BASE = 67  # the tunes end on G4
 MAX_NOTES = 96
+LIB = os.path.join(HERE, "..", "0.data", "sevdah-melodies")
+SONGS = os.path.join(HERE, "markov-songs.txt")  # the songs it counts, pinned
 
 
-def songs():
-    """The library: [(pitch codes, length codes)], a song each."""
+def song_list(path=SONGS):
+    """The file names a song list holds; # starts a comment."""
+    with open(path, encoding="utf-8") as f:
+        names = [line.split("#")[0].strip() for line in f]
+    return [n for n in names if n]
+
+
+def songs(path=SONGS):
+    """A model's songs, as its list names them: [(pitch codes, length
+    codes)], a song each. A song only in the library is not read."""
     out = []
-    for path in sorted(glob.glob(os.path.join(HERE, "..", "0.data", "sevdah-melodies", "*.mid"))):
+    for name in song_list(path):
+        path = os.path.join(LIB, name)
         div, tracks = mid2c.read_midi(path)
         tones = mid2c.melody(div, tracks, path)[0]
         while tones[-1][0] == 0:
@@ -232,9 +248,33 @@ def copies(data, model, tunes):
           f"{runs[-1]} at most")
 
 
+def song_lists():
+    """Each model's list and its count; then the library songs no list
+    names, for information only. A listed song not in the library fails."""
+    lib = {os.path.basename(p) for p in glob.glob(os.path.join(LIB, "*.mid"))}
+    listed, rc = set(), 0
+    for path in sorted(glob.glob(os.path.join(HERE, "..", "LAB_*", "*-songs.txt"))):
+        names = song_list(path)
+        listed |= set(names)
+        where = os.path.relpath(path, os.path.join(HERE, ".."))
+        print(f"{where}: {len(names)} songs")
+        for name in names:
+            if name not in lib:
+                print(f"ERROR: {where}: {name} is not in the library")
+                rc = 1
+    rest = sorted(lib - listed)
+    print(f"library: {len(lib)} songs, {len(rest)} in no list")
+    for name in rest:
+        print(f"  in no list: {name}")
+    return rc
+
+
 def main():
-    if len(sys.argv) < 2 or sys.argv[1] not in ("table", "tune", "eval", "copies"):
-        sys.exit("markov.py table [-o file] [--check] | tune <seed> [file.mid] | eval | copies")
+    if len(sys.argv) < 2 or sys.argv[1] not in ("table", "tune", "eval", "copies", "songs"):
+        sys.exit("markov.py table [-o file] [--check] | tune <seed> [file.mid] | eval | copies"
+                 " | songs")
+    if sys.argv[1] == "songs":
+        sys.exit(song_lists())
     data = songs()
     model = chains(data)
     what, args = sys.argv[1], sys.argv[2:]
