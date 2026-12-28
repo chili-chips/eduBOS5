@@ -9,6 +9,10 @@
 #   3. tb_lab_18_4: the chip, through all four effects
 #
 # env:  SIMS       default janushdl; verilator, or both
+#       FULL       1: the full run (hours in JanusHDL); 0: the short run,
+#                  8500 samples of tb_effects, no fx_check.py, and the
+#                  tune at 50 samples a unit. By default JanusHDL runs
+#                  short, Verilator full
 #       RTL        a changed copy of a file, in its place (a planted bug)
 #       JHDL, VERILATOR   default jhdl, verilator
 # Output in 2.sim/output; exit 0 only when all pass.
@@ -42,17 +46,22 @@ rm -rf "$OUT"
 mkdir -p "$OUT"
 cd "$OUT"
 
-run() {  # run <simulator> <bench> <files...>
-  local s=$1 tb=$2
+run() {  # run <simulator> <bench> <-G parameters...> -- <files...>
+  local s=$1 tb=$2 p=()
   shift 2
+  while [ "$1" != -- ]; do
+    p+=("$1")
+    shift
+  done
+  shift
   if [ "$s" = janushdl ]; then
-    echo "== sim: $tb, JanusHDL ${JHDL_FLAGS[*]}"
-    "$JHDL" --top "$tb" "${JHDL_FLAGS[@]}" --timescale 1ns/1ps --sv-lib ./libmodels.so "$@" \
+    echo "== sim: $tb ${p[*]}, JanusHDL ${JHDL_FLAGS[*]}"
+    "$JHDL" --top "$tb" "${JHDL_FLAGS[@]}" --timescale 1ns/1ps --sv-lib ./libmodels.so "${p[@]/#-G/-g}" "$@" \
       > "$tb.$s.log" 2>&1 || true
   else
-    echo "== sim: $tb, Verilator"
+    echo "== sim: $tb ${p[*]}, Verilator"
     "$VERILATOR" --binary --timing --timescale 1ns/1ps -O2 -Wno-fatal -Wno-lint -Wno-style --top-module "$tb" \
-      --x-assign unique --x-initial unique --Mdir "obj_$tb" -o Vtb "$@" "$M/i2s_wav.cpp" \
+      --x-assign unique --x-initial unique --Mdir "obj_$tb" -o Vtb "${p[@]}" "$@" "$M/i2s_wav.cpp" \
       > "$tb.build.log" 2>&1 || { echo "build failed: $OUT/$tb.build.log"; exit 1; }
     "obj_$tb/Vtb" +verilator+rand+reset+2 +verilator+seed+1 > "$tb.$s.log" 2>&1 || true
   fi
@@ -63,10 +72,22 @@ run() {  # run <simulator> <bench> <files...>
 rc=0
 g++ -shared -fPIC -O2 -o libmodels.so "$M/i2s_wav.cpp"
 for s in $SIMS; do
-  run "$s" tb_effects "${FX[@]}" "$SIM/fx_model.sv" "$M/i2s_wav.sv" "$SIM/tb_effects.sv"
-  python3 -B "$SIM/fx_check.py" effects.txt || rc=1
-  run "$s" tb_lab_18_4 "$M/gowin_prims.sv" "${RTLS[@]}" "$M/i2s_rx.sv" "$M/i2s_wav.sv" "$I2S/2.sim/i2s_check.sv" \
-    "$SIM/fx_model.sv" "$SIM/tb_lab_18_4.sv"
+  full=${FULL:-}
+  [ -n "$full" ] || { [ "$s" = janushdl ] && full=0 || full=1; }
+  if [ "$full" = 1 ]; then
+    fx=()
+    unit=800  # samples a unit of the tune; the board's is 3929
+  else
+    # the noise meets the tone's echo, so it still clips
+    fx=(-GCLICK=500 -GTONE=7500 -GNOISE=500 -GSILENCE=0)
+    unit=50
+  fi
+  run "$s" tb_effects "${fx[@]}" -- "${FX[@]}" "$SIM/fx_model.sv" "$M/i2s_wav.sv" "$SIM/tb_effects.sv"
+  if [ "$full" = 1 ]; then
+    python3 -B "$SIM/fx_check.py" effects.txt || rc=1
+  fi
+  run "$s" tb_lab_18_4 -GUNIT_SAMPLES=$unit -- "$M/gowin_prims.sv" "${RTLS[@]}" "$M/i2s_rx.sv" "$M/i2s_wav.sv" \
+    "$I2S/2.sim/i2s_check.sv" "$SIM/fx_model.sv" "$SIM/tb_lab_18_4.sv"
 done
 
 [ $rc = 0 ] && echo "ALL PASS" || echo "FAILED"

@@ -69,6 +69,7 @@ A room sends back thousands of echoes. [`fx_reverb`](1.gowin/src/fx_reverb.sv) m
 <tr><td><sub><code>tb_effects</code>: every sample against the model</sub></td><td colspan="2"><sub>✅ 225 300 of each effect</sub></td></tr>
 <tr><td><sub>the echo; the chorus; the room</sub></td><td colspan="2"><sub>✅ 300 ms, ½ each time; +13.7 to −13.8 cents; 60 dB in 1.00 s</sub></td></tr>
 <tr><td><sub><code>tb_lab_18_4</code>: the chip</sub></td><td colspan="2"><sub>✅ 30 399 samples</sub></td></tr>
+<tr><td><sub>the short run: <code>tb_effects</code>; <code>tb_lab_18_4</code></sub></td><td><sub>✅ 8500 samples; 1899 samples</sub></td><td><sub>✅ the same, JanusHDL 0.42.0, 38 s</sub></td></tr>
 <tr><td><sub>lint; Gowin: timing at 108 MHz</sub></td><td colspan="2"><sub>✅ 0 findings; ✅ met, 110.4 MHz</sub></td></tr>
 <tr><td><sub>Gowin: size</sub></td><td colspan="2"><sub>2536 logic (12 %), 1318 registers, 18 block RAMs, 4 DSP blocks</sub></td></tr>
 </table>
@@ -78,12 +79,16 @@ A room sends back thousands of echoes. [`fx_reverb`](1.gowin/src/fx_reverb.sv) m
 ## Build and run
 
 ```sh
-bash 2.sim/run-sim.sh                            # JanusHDL, about 2.5 hours; SIMS=verilator: about 3 minutes
+bash 2.sim/run-sim.sh                            # JanusHDL, the short run: under a minute
+SIMS=verilator bash 2.sim/run-sim.sh             # the full run, about 3 minutes
+FULL=1 bash 2.sim/run-sim.sh                     # the full run in JanusHDL too, about 2.5 hours
 aplay 2.sim/output/lab18_4.wav                   # dry, echo, chorus, reverb, chords
 
 cd 1.gowin && gw_sh run-gowin.tcl                # -> impl/pnr/lab_18_4.fs
 openFPGALoader -b tangnano20k impl/pnr/lab_18_4.fs
 ```
+
+The short run checks every sample too, just fewer. `tb_effects` plays 8500 samples: a click, a tone, and noise on the tone's echo, so it still clips. The tune runs at 50 samples a unit, not 800. `fx_check.py` needs the long run and is skipped.
 
 | On the board | |
 |---|---|
