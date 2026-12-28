@@ -1,0 +1,25 @@
+title: Izvor voda izvirala
+first_line: Izvor voda izvirala, izvirala, a vaj, vaj
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 1
+number: 162
+page: 43 (music plates; PDF page 168)
+place: Goražde
+final: B
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-1.pdf
+tempo_text: Alla marcia; no metronome mark (not printed: quarter = 112, a march tempo)
+bpm: 112
+beat: 4
+key: G major
+time: 4/4
+pickup: no
+notes_text: tune only; one sharp, the final B; printed in common time; the repeat of bars 1-5 written out; a 400 dpi render, each head located by shape and its pitch read against its own staff lines at 2x zoom; the accidental in bar 10 printed as a smudged sharp, read as C#5 as in every other statement of the figure
+notes:
+g4:4 b4:4 d5:4 d5:4 | e5:8 d5:8 c#5:8 d5:8 b4:4 b4:4 | e5:8 d5:8 c#5:8 d5:8 b4:4 b4:4 |
+e5:8 d5:8 c#5:8 d5:8 b4:4 c5:4 | b4:1 |
+g4:4 b4:4 d5:4 d5:4 | e5:8 d5:8 c#5:8 d5:8 b4:4 b4:4 | e5:8 d5:8 c#5:8 d5:8 b4:4 b4:4 |
+e5:8 d5:8 c#5:8 d5:8 b4:4 c5:4 | b4:1 |
+f#4:4 g4:4 a4:4 a4:4 | a4:8 g4:8 f#4:8 g4:8 a4:4 a4:4 | a4:8 g4:8 f#4:8 g4:8 a4:4 a4:4 |
+g4:4 b4:4 d5:4 d5:4 | e5:8 d5:8 c#5:8 d5:8 b4:4 b4:4 | e5:8 d5:8 c#5:8 d5:8 b4:4 b4:4 |
+e5:8 d5:8 c#5:8 d5:8 b4:4 a4:4 | b4:1 |
