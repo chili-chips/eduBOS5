@@ -216,7 +216,7 @@ Planted bug, to show the stream test catches it:
 
 ### 2 Mbaud: one parameter
 
-`lab_7`'s **`UART_BAUD`** sets the rate. Its default, `UART_BAUD_DEFAULT` in [`lab_7_pkg`](1.gowin/src/lab_7_pkg.sv), is 115200. The name, the default in the package and the check come from the UART of our Elreg-Phase2 project, which builds at the same rates. 108 MHz / 2,000,000 is **54 clocks a bit, exact**. A rate that is not a whole number of clocks a bit stops the build (115200 is let through, rounded: challenge 2):
+`lab_7`'s **`UART_BAUD`** sets the rate. Its default, `UART_BAUD_DEFAULT` in [`lab_7_pkg`](1.gowin/src/lab_7_pkg.sv), is 115200. The name, the default in the package and the check come from the UART of another of our FPGA projects, which builds at the same rates. 108 MHz / 2,000,000 is **54 clocks a bit, exact**. A rate that is not a whole number of clocks a bit stops the build (115200 is let through, rounded: challenge 2):
 
 <table>
 <tr><th><sub>Rate</sub></th><th><sub>108 MHz / rate</sub></th><th><sub>BIT_CLKS</sub></th><th><sub>Rate error</sub></th><th><sub>1 clock of a bit</sub></th><th><sub>8N1 kB/s</sub></th><th><sub>Builds</sub></th></tr>

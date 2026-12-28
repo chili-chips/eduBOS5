@@ -30,7 +30,7 @@
 # deep one in LUT RAM. GateMate has no LUT RAM: block RAM is fine there. Fix
 # it in the RTL: an asynchronous read for LUT RAM, a registered read for
 # block RAM.
-# The same file in eduBOS5, openPCIE, wireguard-fpga, Elreg-Phase2 and
+# The same file in eduBOS5, openPCIE, wireguard-fpga and
 # openCologne (7.SerDes/3.iclink-sv); openCologne-PCIE's has its own header.
 #
 # usage: run-lint-ram.py <memory_libmap debug log> <netlist.json> [<memories>]

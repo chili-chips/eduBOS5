@@ -16,7 +16,7 @@
 # IDE does the same: open lab_7.gprj, Run All.
 #
 # Another rate: Gowin EDA has no option to set a parameter of the top. So,
-# as Elreg-Phase2's build does for its UART_BAUD, the script makes the
+# as another of our builds does for its UART_BAUD, the script makes the
 # project impl/lab_7_<rate>/lab_7_<rate>.gprj with the files of lab_7.gprj,
 # but lab_7_pkg.sv a copy, impl/lab_7_pkg_<rate>.sv, with UART_BAUD_DEFAULT
 # = <rate>. Output:

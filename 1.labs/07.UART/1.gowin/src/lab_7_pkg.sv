@@ -13,7 +13,7 @@
 //
 //   The bonus, 2 Mbaud: 108 MHz / 2 000 000 = 54 clocks a bit, exact. The
 //   rate is lab_7's UART_BAUD; its default is UART_BAUD_DEFAULT below (the
-//   same parameter as Elreg-Phase2's UART). Any rate other than 115200
+//   same parameter as our other UART designs). Any rate other than 115200
 //   must be a whole number of clocks a bit: 1, 1.5, 2 or 3 Mbaud.
 //
 //   The stream test (the bonus): the PC sends CMD_STREAM, then two bytes,

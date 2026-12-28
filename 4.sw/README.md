@@ -23,7 +23,7 @@ Bare-metal C on eduBOS5: no OS, no interrupts, a superloop. RV32IM with Zicntr, 
 
 ## The global pointer (gp)
 
-A global variable takes two instructions to reach: `lui` (or `auipc`) builds the upper bits of its address, then `lw`, `sw` or `addi` adds the rest. Register `gp` (x3) can do the first one for all of them. It points 2 KB into the small data (`__global_pointer$`, [`link.lds`](link.lds): 0x1000_0800 for nearly every program), and a 12-bit offset reaches ±2 KB from there: all of the 4 KB DMEM. The linker rewrites each global's two instructions into one, relative to `gp` ("gp relaxation"). It is on for all firmware, bare and FreeRTOS (the GCC default; Elreg uses it too).
+A global variable takes two instructions to reach: `lui` (or `auipc`) builds the upper bits of its address, then `lw`, `sw` or `addi` adds the rest. Register `gp` (x3) can do the first one for all of them. It points 2 KB into the small data (`__global_pointer$`, [`link.lds`](link.lds): 0x1000_0800 for nearly every program), and a 12-bit offset reaches ±2 KB from there: all of the 4 KB DMEM. The linker rewrites each global's two instructions into one, relative to `gp` ("gp relaxation"). It is on for all firmware, bare and FreeRTOS (the GCC default).
 
 | | Without | With (eduBOS5) |
 |---|---|---|

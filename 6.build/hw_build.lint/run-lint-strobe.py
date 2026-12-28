@@ -6,7 +6,7 @@
 # The strobe phase of run-lint.sh. Our rule: a tick, strobe or clock enable
 # must be flopped, never logic; tick_1us is the model. A compare in its
 # place (tick = cnt == N-1) puts the compare and its fan-out in one path;
-# Elreg's UART tick did that and became the worst path. A flop is also
+# one of our UART ticks did that and became the worst path. A flop is also
 # glitch-free and safe to cross.
 #
 # usage:  python3 run-lint-strobe.py <netlist.json>
