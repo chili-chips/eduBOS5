@@ -55,8 +55,8 @@ WSL2 Ubuntu 26.04, and CI:
 
 | Check | |
 |---|---|
-| core benches: halt (12 configurations), muldiv, power-up; 3 simulators | ✅ |
-| eduSOC bench: `main` and 9 examples, 4 builds; RTC bench | ✅ |
+| core benches: halt (12 configurations), muldiv, power-up, rtos; 3 simulators | ✅ |
+| eduSOC bench: `main` and 19 examples, 4 builds; `fcapz`; RTC and machine timer benches | ✅ |
 | formal: riscv-formal and the multicycle proof (above) | ✅ |
 | lint, format, LintCrux, LEQ: every configuration and lab top | ✅ 0 findings |
 | eduSOC on Gowin EDA 1.9.12.04: 108 MHz ([`6.build`](../6.build/README.md#bitstream)) | ✅ timing met |

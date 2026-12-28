@@ -18,6 +18,11 @@ SIMS=janushdl APPS=rtc bash run-soc.sh   # in JanusHDL: the same checks, 4-state
 | `rainbow` | the first four colours on the LED, every bit 0.35 or 0.8 us |
 | `gamepad` | analog mode, two button and stick states the bench sets |
 | `melody` | the first note on the speaker: a +-4000 square wave at 659 Hz |
+| `beeps` | the hardware synth ([lab 15](../../1.labs/15.soundbeeps/README.md)): the first note, E4, a sine at 327 to 332 Hz |
+| `sid` | the synth with its filter ([lab 16](../../1.labs/16.soundmath-minus/README.md)): the first note, E4, a saw through the swept low-pass, its pitch from 166 ms in |
+| `organ` | [lab 17](../../1.labs/17.soundmath-plus/README.md)'s partials, drawbars 88 8000 000 on E4: the three drawn sines at gain 24 (within 3%), the other six absent |
+| `synth_clocks` | the synth of [lab 8](../../1.labs/08.TetriSaraj-Bare/README.md), block by block, in CPU clocks a sample: each block printed. Not in the default `APPS`; `make soc-clocks` |
+| `rules`, `markov`, `composer`, `voice` | lab 22's programs run to `done`; the lab's own scripts compare what they print |
 | `sdcard` | the FAT volume (FAT16 in SPI mode, FAT32 on the SD bus): the root, `HELLO.TXT`, the sum of `DATA.BIN`; no bad command |
 | `hspi` | bytes from the BL616, each read back plus one, and an empty read |
 | `video` | the top 320x112 pixels of the screen, pixel by pixel, on the LCD and on HDMI (TMDS decoded) |

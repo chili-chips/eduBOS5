@@ -1,4 +1,3 @@
-| [`sw_build/run-clang-format.sh`](sw_build/run-clang-format.sh) | formats our C and C++ in the style of [`.clang-format`](../.clang-format), skipping the files in [`.clang-format-ignore`](../.clang-format-ignore); `--check` only reports |
 [Back to **README**](../README.md)
 
 # 6.build
@@ -29,6 +28,7 @@ make load APP=edid  # an example instead
 | `eduSOC.video_hdmi.*`, `eduSOC.video_lcd.*` | pins 33-40 and the pixel clocks of each video output; `make filelist VIDEO_OUT=...` appends one pair to `eduSOC.cst` and `.sdc`, into `top_build.GowinEDA/hw_build/eduSOC.*` |
 | [`eduSOC.fcapz.sdc`](eduSOC.fcapz.sdc), [`eduSOC.fcapz.prob`](eduSOC.fcapz.prob) | `FCAPZ=1`: the debug clocks (fCAPZ's 27 MHz side, TCK) as asynchronous groups; the ELA's probe map, for fCAPZ's host ([lab 5](../1.labs/05.debug-bringup/README.md)) |
 | [`top_build.GowinEDA/check-timing.tcl`](top_build.GowinEDA/check-timing.tcl) | after place and route: the multicycle paths hit what they should, timing passes |
+| [`sw_build/run-clang-format.sh`](sw_build/run-clang-format.sh) | formats our C and C++ in the style of [`.clang-format`](../.clang-format), skipping the files in [`.clang-format-ignore`](../.clang-format-ignore); `--check` only reports |
 
 ## CSR map
 

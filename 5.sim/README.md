@@ -11,7 +11,7 @@ JanusHDL is the primary simulator: 4-state, X propagation, the default of every 
 | Folder | What |
 |---|---|
 | [`0.models`](0.models/README.md) | the device models, the screen and speaker monitors, wyvernSemi's VProc and ISS; usable in your own design |
-| [`1.core`](1.core) | the three benches of the core |
+| [`1.core`](1.core) | the four benches of the core |
 | [`2.soc-rtl`](2.soc-rtl/README.md) | the eduSOC bench |
 | [`3.blocks`](3.blocks) | block benches: the RTC, the machine timer (`run-mtimer.sh`: `mtimer.sv`, PLUS_RTOS; JanusHDL, Icarus, Verilator) |
 | [`4.soc-vproc`](4.soc-vproc/README.md) | the eduSOC bench with VProc or the ISS as its CPU |
@@ -21,7 +21,7 @@ JanusHDL is the primary simulator: 4-state, X propagation, the default of every 
 
 ```sh
 cd 5.sim
-make sims                   # the three benches, JanusHDL (and Icarus)
+make sims                   # the four core benches, JanusHDL (and Icarus)
 make soc                    # the eduSOC bench
 make soc-native             # the same, the firmware on VProc; soc-iss: on the rv32 ISS
 make soc-video              # the HDMI screen to PNG files; soc-sound: the melody to a .wav file

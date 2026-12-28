@@ -33,8 +33,8 @@
 #         fails the run
 #   SEED  the random stimulus, and in Verilator the random start values of
 #         the registers (default: a random seed, printed); off: they start at 0
-#   APPS  the programs to run (default: all but fcapz, tetris and synth_clocks,
-#         the slow ones: make soc-fcapz, soc-tetris, soc-clocks; and irq, freertos,
+#   APPS  the programs to run (default: all but fcapz, tetris, tetris_rtos and
+#         synth_clocks, the slow ones: make soc-fcapz, soc-tetris, soc-clocks; and irq, freertos,
 #         freertos_full only with CPU=rtl: VProc takes no interrupts)
 #   CPU   rtl: eduBOS5 (default); native or iss: VProc in its place, the
 #         firmware for the PC or on the rv32 ISS (5.sim/4.soc-vproc)

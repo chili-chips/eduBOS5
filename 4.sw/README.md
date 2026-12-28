@@ -2,7 +2,7 @@
 
 # 4.sw: the eduSOC firmware
 
-Bare-metal C on eduBOS5: no OS, no interrupts, a superloop. RV32IM with Zicntr, built with the xPack `riscv-none-elf-gcc` in [`6.build`](../6.build/README.md#firmware), which also loads it into a running board.
+Bare-metal C on eduBOS5: no OS, a superloop; interrupts and FreeRTOS only where a program asks for them (below). RV32IM with Zicntr, built with the xPack `riscv-none-elf-gcc` in [`6.build`](../6.build/README.md#firmware), which also loads it into a running board.
 
 | File | What |
 |---|---|
@@ -59,6 +59,8 @@ A DMEM over 4 KB works too: the first 4 KB of small data and `.bss` take one ins
 | `sdcard` | `sd`, `fat` | starts the card (SPI mode or the SD bus, the same calls), mounts FAT16 or FAT32, lists the root, prints `HELLO.TXT`, adds up `DATA.BIN` |
 | `hspi` | `hspi` | echoes each byte from the BL616, plus one (needs BL616 firmware: below) |
 | `video` | `video` | a title, the 16 colours, the tiles, a bouncing ball |
+| `beeps`, `sid`, `organ`, `mod_player`, `sb_player`, `sprites_*` | `audio`, `voices`, `wave`, `sb`, `sd`, `fat`, `sprites_soc`, `copper_blit` | the sound and sprite labs' programs: [15](../1.labs/15.soundbeeps/README.md), [16](../1.labs/16.soundmath-minus/README.md), [17](../1.labs/17.soundmath-plus/README.md), [18](../1.labs/18.soundsprites/README.md), [19](../1.labs/19.soundblaster/README.md), [20](../1.labs/20.videosprites/README.md) |
+| `rules`, `markov`, `composer*`, `voice*`, `fir_ring` | `audio`, `voices`, `mac`, `mac_cfu`, `mac_draw`, `mac_ring` | the ML lab's programs ([lab 22](../1.labs/22.soundmind/README.md)) |
 | `tetris` | `video`, `gamepad`, `audio` | the TetriSaraj game ([lab 8](../1.labs/08.TetriSaraj-Bare/README.md)): a superloop around [`tetris_game.h`](examples/tetris_game.h), the game |
 | `tetris_rtos` | FreeRTOS, `video`, `gamepad`, `audio` | the same game as three tasks: game, input, sound ([lab 9](../1.labs/09.TetriSaraj-RTOS/README.md)) |
 | `tetris_sb` | `video`, `gamepad`, `sb`, `sd`, `fat` | the same game with a Sound Blaster; needs that lab's bitstream ([lab 19, part 9](../1.labs/19.soundblaster/LAB_9---TetriSaraj/README.md)) |

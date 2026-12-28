@@ -4,8 +4,8 @@
 #
 # eduBOS5 simulation, formal and lint entry points (README.md, Simulation):
 #
-#   make power-up | muldiv | halt   one core bench (1.core/run-*.sh)
-#   make sims                       all three
+#   make power-up | muldiv | halt | rtos   one core bench (1.core/run-*.sh)
+#   make sims                       all four
 #   make soc                        the eduSOC bench (2.soc-rtl/run-soc.sh)
 #   make soc-native | soc-iss       the same, VProc as the CPU (4.soc-vproc):
 #                                   the firmware for the PC, or on the rv32 ISS
@@ -20,9 +20,9 @@
 #   make soc-sound                  the melody program: the speaker to a .wav
 #                                   file, its notes checked (MELODY_MS, default 700)
 #   make soc-beeps                  beeps, the hardware synth of lab 15: the same
-#                                   (MELODY_MS, default 1000)
+#                                   (BEEPS_MS, default 1000)
 #   make soc-sid                    sid, the synth with lab 16's filter: the same
-#                                   (MELODY_MS, default 1000)
+#                                   (SID_MS, default 1000)
 #   make soc-organ                  organ, lab 17's partials: drawbars and a bell
 #                                   to a .wav file (ORGAN_MS, default 3000)
 #   make songs                      TetriSaraj's songs to .wav files, on the PC
@@ -44,7 +44,8 @@
 #          core and RTC benches); the eduSOC bench: Verilator (JanusHDL takes
 #          about 100 times as long there)
 #   RISCV_FORMAL  a riscv-formal clone, for make regression
-#   APPS   the programs of make soc*: "main rtc ..." (default: all but fcapz and tetris)
+#   APPS   the programs of make soc*: "main rtc ..." (default: all but fcapz,
+#          tetris, tetris_rtos and synth_clocks)
 
 SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c

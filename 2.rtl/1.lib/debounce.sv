@@ -4,11 +4,12 @@
 
 //==========================================================================
 // Description:
-//   Debouncer of a push-button or switch: the output goes active after
-//   three samples in a row see the input active, and inactive at the first
-//   one that does not. A sample is taken at each tick: the caller picks the
-//   rate, a few ms apart for a mechanical contact. The input must already be
-//   synchronous to clk (a synchronizer before it).
+//   Debouncer of a push-button or switch: the output goes active at the
+//   tick after three samples in a row saw the input active, and inactive at
+//   the tick after the first one that did not. A sample is taken at each
+//   tick: the caller picks the rate, a few ms apart for a mechanical
+//   contact. The input must already be synchronous to clk (a synchronizer
+//   before it).
 //==========================================================================
 
 module debounce #(

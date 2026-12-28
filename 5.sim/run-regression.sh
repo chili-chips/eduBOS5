@@ -3,18 +3,18 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
-# Regression, before a push (README.md, Simulation): the three core benches
-# in full, the eduSOC bench, the RTC block bench and the models' example
-# (0.models/example), in JanusHDL (the primary), Icarus (for learning) and
-# Verilator (the backup; the eduSOC bench: Verilator only), with the
-# registers at 0 (SEED=off)
-# and at SEEDS random seeds; the eduSOC bench once with VProc as the CPU
-# (native, ISS), the screen to PNG files and the melody to a .wav file,
-# TetriSaraj (a short game, LCD and HDMI),
+# Regression, before a push (README.md, Simulation): the four core benches
+# in full, the eduSOC bench, the RTC and machine timer block benches and the
+# models' example (0.models/example), in JanusHDL (the primary), Icarus (for
+# learning) and Verilator (the backup; the eduSOC bench: Verilator only),
+# with the registers at 0 (SEED=off) and at SEEDS random seeds; the eduSOC
+# bench once with VProc as the CPU (native, ISS), the screen to PNG files
+# and the melody to a .wav file, TetriSaraj (a short game, LCD and HDMI),
 # and with FCAPZ=1 (the debugger at the JTAG pins); the lab benches, as CI
-# runs them (GPIO labs 0 to 3, HDMI, fake frame buffer, wall clock, debug
-# (fCAPZ), UART, CPU123 labs 1 to 16, TetriSaraj);
-# the multicycle proofs (3-stage, also with
+# runs them (GPIO labs 0 to 3, RTC, HDMI, fake frame buffer, wall clock,
+# debug (fCAPZ), UART, CPU123 labs 1 to 16, TetriSaraj, SPI, I2C, SDRAM,
+# storage, I2S, the synth, filter and partials labs, sound and video
+# sprites); the multicycle proofs (3-stage, also with
 # RF_SYNC_READ and with RV32M; the 2-stage must fail); riscv-formal with legal code on both
 # pipelines, RV32I and RV32IM (needs RISCV_FORMAL, a riscv-formal clone:
 # skipped, said so, without it); the lint in both views, the format check
@@ -92,6 +92,20 @@ run lab.clock         bash $R/1.labs/04.wall-clock/2.sim/run-sim.sh
 run lab.fcapz         bash $R/1.labs/05.debug-bringup/2.sim/run-sim.sh
 run lab.uart          bash $R/1.labs/07.UART/2.sim/run-sim.sh
 run lab.tetris        bash $R/1.labs/08.TetriSaraj-Bare/2.sim/run-sim.sh
+run lab.rtc           bash $R/1.labs/01.poor-student-RTC/2.sim/run-sim.sh
+run lab.spi           bash $R/1.labs/10.SPI_master/2.sim/run-sim.sh
+run lab.i2c           bash $R/1.labs/11.I2C_master/2.sim/run-sim.sh
+run lab.sdram         bash $R/1.labs/12.SDRAM/2.sim/run-sim.sh
+for s in $R/1.labs/13.solid-storage/LAB_[12]---*/2.sim/run-sim.sh \
+         $R/1.labs/20.videosprites/LAB_[1-9]---*/2.sim/run-sim.sh; do
+  l=${s%/2.sim/run-sim.sh}
+  l=${l##*/LAB_}; run "lab.$(basename "${s%%/LAB_*}" | cut -d. -f2 | cut -d- -f1).${l%%---*}" bash "$s"
+done
+run lab.i2s           bash $R/1.labs/14.I2S_master/2.sim/run-sim.sh
+run lab.synth         bash $R/1.labs/15.soundbeeps/2.sim/run-sim.sh
+run lab.filter        bash $R/1.labs/16.soundmath-minus/2.sim/run-sim.sh
+run lab.additive      bash $R/1.labs/17.soundmath-plus/2.sim/run-sim.sh
+run lab.soundsprites  bash $R/1.labs/18.soundsprites/2.sim/run-sim.sh
 
 run mcp.3stg          bash $R/3.formal/run-mcp-formal.sh source 1
 run mcp.3stg-rfsync   env RF_SYNC=1 bash $R/3.formal/run-mcp-formal.sh source 1

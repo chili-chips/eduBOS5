@@ -92,7 +92,7 @@ def main():
                     for i, (n, c) in enumerate(ROWS)],
         'cursor': {'primary': None, 'secondary': None},
         'markers': {},
-        'view': {'ticksPerPixel': float(us // 1300), 'panOffsetTicks': 0.0, 'scrollOffset': 0.0},
+        'view': {'ticksPerPixel': float(max(1, -(-us // 1300))), 'panOffsetTicks': 0.0, 'scrollOffset': 0.0},
         'panels': {'signalTree': False, 'valueColumn': True, 'transactionView': True,
                    'stageView': True, 'statisticsStrip': False, 'cocotbLogPanel': False,
                    'rtlSource': False, 'bottomDockTab': 'transactions', 'rightDockTab': 'values',

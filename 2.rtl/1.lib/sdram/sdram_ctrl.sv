@@ -159,8 +159,8 @@ module sdram_ctrl
   // ESMT allows at most 8 x 15.6 us from one REFRESH to the next: 7 late.
   // With OPEN_PAGE, the REFRESH also closes the rows, which may stay open
   // tRAS max (100 us) only: 6 late. And a row late by them must still come
-  // round in 64 ms: the timer runs 4096 + OWED_MAX times in 64 ms (842
-  // SDRAM clocks, or 841; 0.2 % more REFRESH)
+  // round in 64 ms: the timer runs 4096 + OWED_MAX times in 64 ms (841
+  // SDRAM clocks either way, rounded down; 0.2 % more REFRESH)
   localparam int OWED_MAX = OPEN_PAGE ? min2(
       REF_GAP_MAX - 1, T_RAS_MAX_NS / REFI_NS
   ) : REF_GAP_MAX - 1;  // 6 or 7

@@ -8,10 +8,10 @@
 # learning: not the halt bench) and Verilator (the backup), the eduSOC bench
 # (Verilator: the base firmware and every example; with VProc as the CPU,
 # native and on the ISS: main and rtc; with FCAPZ=1: the debugger at the
-# JTAG pins), the RTC and machine timer block benches and the models' example (0.models/example)
-# in JanusHDL and Verilator, the
-# static multicycle proof, the lint (chip view) and
-# the format check; about 50 minutes (the eduSOC bench half an hour). Prints one line per run, logs in
+# JTAG pins), the RTC and machine timer block benches and the models'
+# example (0.models/example) in JanusHDL and Verilator, the static
+# multicycle proof, the lint (chip view) and the format check; about 50
+# minutes (the eduSOC bench half an hour). Prints one line per run, logs in
 # work/logs/sanity/; exits 1 if any run fails.
 #
 # usage: [SEED=<n>|off] [SIMS="janushdl icarus verilator"] bash run-sanity.sh

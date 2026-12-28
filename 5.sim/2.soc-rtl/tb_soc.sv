@@ -897,7 +897,7 @@ module tb_soc #(
     while (first < u_amp.left.size() && u_amp.left[first] == 0) begin
       first++;
     end
-    // 1500 samples of the first note (400 ms), from its 200th
+    // 1500 samples of the first note (62 ms), from its 200th
     n = first + 1700;
     k = 0;
     a = 0;
@@ -939,7 +939,7 @@ module tb_soc #(
     while (first < u_amp.left.size() && u_amp.left[first] == 0) begin
       first++;
     end
-    // 4000 samples of the first note (400 ms), from its 4000th
+    // 4000 samples of the first note (166 ms), from its 4000th
     n = first + 8000;
     k = 0;
     a = 0;
@@ -1020,7 +1020,7 @@ module tb_soc #(
   endtask
 
   //--------------------------------------------------------
-  // synth_clocks: each block of the synth, in CPU clocks a sample
+  // lab 22: the programs end with "done"; the lab's scripts check the rest
   //--------------------------------------------------------
   // lab 22, part 0a: four tunes by rules; LAB_0a's run-sim.sh compares them
   task automatic check_rules();
@@ -1046,6 +1046,9 @@ module tb_soc #(
     check_says("voice: done");
   endtask
 
+  //--------------------------------------------------------
+  // synth_clocks: each block of the synth, in CPU clocks a sample
+  //--------------------------------------------------------
   task automatic check_synth_clocks();
     string blocks[] = '{
         "seq_next",

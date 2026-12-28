@@ -33,10 +33,11 @@ module ws2812
     output logic             dout       // pin: to the first LED's DIN
 );
 
-  localparam int            CW   = 16;                            // the time counter
-  localparam logic [CW-1:0] T0H  = CW'(T0H_NS * CLK_MHZ / 1000);
-  localparam logic [CW-1:0] T1H  = CW'(T1H_NS * CLK_MHZ / 1000);
-  localparam logic [CW-1:0] TBIT = CW'(BIT_NS * CLK_MHZ / 1000);
+  // the bit times in clocks, rounded to the nearest: 38, 86, 135 at 108 MHz
+  localparam int            CW   = 16;                                    // the time counter
+  localparam logic [CW-1:0] T0H  = CW'((T0H_NS * CLK_MHZ + 500) / 1000);
+  localparam logic [CW-1:0] T1H  = CW'((T1H_NS * CLK_MHZ + 500) / 1000);
+  localparam logic [CW-1:0] TBIT = CW'((BIT_NS * CLK_MHZ + 500) / 1000);
   localparam logic [CW-1:0] TRES = CW'(RES_US * CLK_MHZ);
 
   if (RES_US * CLK_MHZ >= 2 ** CW) begin : g_bad_res
