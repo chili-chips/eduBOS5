@@ -20,8 +20,10 @@ module Gowin_CLKDIV #(
   int   edges = 0;  // hclkin edges since the last clkout edge
   logic hclk_q = 1'b0;  // hclkin's last value: its source starts at 0
 
-  // only real changes count: the port's x-to-0 at time 0 is none
-  always @(hclkin) if (hclkin !== hclk_q) begin
+  // only 0/1 changes count. The logic that connects hclkin starts as x,
+  // and which time-0 port assignment runs first is open (IEEE 1800 4.9.1),
+  // so hclkin may pass through x at time 0: that x is no clock edge
+  always @(hclkin) if (!$isunknown(hclkin) && hclkin !== hclk_q) begin
     hclk_q = hclkin;
     if (resetn !== 1'b1) begin
       clkout = 1'b0;
