@@ -1,0 +1,20 @@
+title: Sadio sam bosiok
+first_line: Sadio sam bosiok, sadio sam, draga mila, bosiok
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 1
+number: 155
+page: 41 (music plates; PDF page 166)
+place: Ljubuški
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-1.pdf
+tempo_text: Allegretto; no metronome mark (not printed: quarter = 96, as the library's other Allegretto)
+bpm: 96
+beat: 4
+key: A minor
+time: 2/4
+pickup: no
+notes_text: tune only; no key signature, the final A; bar 3 in 3/4 as printed; a 150 ppi scan, each filled head located by shape and its pitch read against its own staff lines (two heads in bar 5 corrected for a flag merged into their shape)
+notes:
+f4:4 a4:4 | c5:4 c5:4 | [3/4] b4:8 c5:8 g4:4 r:4 | [2/4] g4:8 a4:8 b4:8 b4:8 |
+c5:8 f5:8 e5:8 d5:8 | c5:4 b4:4 | a4:4 r:4 |
