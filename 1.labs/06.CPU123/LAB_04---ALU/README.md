@@ -85,7 +85,7 @@ bash ../../../0.common/make-rom.sh "CPU123 lab 4" prog.S ROM.sv
 
 ## Run it
 
-Simulation (WSL; [Verilator](https://verilator.org) 5; the assembler is optional):
+Simulation (WSL; [JanusHDL](https://que.no/janushdl/), and [Verilator](https://verilator.org) 5 for the lint and the backup; the assembler is optional):
 
 ```sh
 bash 2.sim/run-sim.sh            # ROM.sv vs prog.S, lint, then the bench; output in 2.sim/output

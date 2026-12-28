@@ -123,7 +123,7 @@ static inline int uart_getc(void) {                      // a byte, or -1 when t
 
 [`4.sw/main.c`](../../4.sw/main.c) ends in a loop that does what lab 7 does in hardware: `c = uart_getc()`, and if there was a byte, `uart_putc(c)`.
 
-`uart.sv` does the same jobs as lab 7, built another way. It times its bits from a 1 µs tick: 8 or 9 µs a bit, 8.68 µs on average. Its FIFOs are bigger (Rx 64, Tx 16 bytes). And it holds a bus master, so a PC can load the program over the same two wires ([`7.test`](../../7.test)). Read it and compare.
+`uart.sv` does the same jobs as lab 7, built another way. It times its bits from a 1 µs tick: 8 or 9 µs a bit, 8.68 µs on average. Its Rx FIFO is bigger: 64 bytes (Tx: 16). And it holds a bus master, so a PC can load the program over the same two wires ([`7.test`](../../7.test)). Read it and compare.
 
 ## The real-life concept
 

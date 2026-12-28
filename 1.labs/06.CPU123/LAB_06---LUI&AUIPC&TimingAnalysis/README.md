@@ -77,7 +77,7 @@ How to read the report (`impl/pnr/cpu123_lab6.tr.html` after a build, or *Timing
 
 ## Run it
 
-Simulation (WSL; [JanusHDL](https://que.no/janushdl) or [Verilator](https://verilator.org) 5; the assembler is optional):
+Simulation (WSL; [JanusHDL](https://que.no/janushdl/), and [Verilator](https://verilator.org) 5 for the lint and the backup; the assembler is optional):
 
 ```sh
 bash 2.sim/run-sim.sh            # ROM.sv vs prog.S, lint, then the bench; output in 2.sim/output

@@ -72,7 +72,7 @@ There is no C library and no operating system. So `start.S` does what a C progra
 
 ## Run it
 
-Simulation (WSL; [JanusHDL](https://que.no/janushdl) or [Verilator](https://verilator.org) 5; a RISC-V GCC is optional):
+Simulation (WSL; [JanusHDL](https://que.no/janushdl/), and [Verilator](https://verilator.org) 5 for the lint and the backup; a RISC-V GCC is optional):
 
 ```sh
 bash 2.sim/run-sim.sh            # builds main.c if a GCC is there, compares, lints, runs the bench
@@ -83,7 +83,7 @@ CROSS=riscv64-unknown-elf- bash 2.sim/run-sim.sh  # Ubuntu's GCC (gcc-riscv64-un
 bash 1.gowin/sw/build.sh         # rebuild 1.gowin/src/prog_pkg.sv after a change to main.c
 ```
 
-The bench, [`tb_cpu123_lab9.sv`](2.sim/tb_cpu123_lab9.sv), runs the chip with a tick every 2 clocks and checks every instruction against [`rv32i_ref_pkg`](../0.common/rv32i_ref_pkg.sv), I/O reads included. The LEDs must show the primes 2 to 61, then the running light, 32 values in all, and the ticks must never go back. Whatever GCC built, the bench checks the code it made.
+The bench, [`tb_cpu123_lab9.sv`](2.sim/tb_cpu123_lab9.sv), runs the chip with a tick every 2 clocks and checks every instruction against [`rv32i_ref_pkg`](../0.common/rv32i_ref_pkg.sv), I/O reads included. The LEDs must show the primes 2 to 61, then the running light and the first primes again, 32 values in all, and the ticks must never go back. Whatever GCC built, the bench checks the code it made.
 
 <div align="center">
   <img alt="Timing diagram from the bench, clocks 2729 to 2747: sw x8,0(x18) writes 2 to the LED register at 0x80000000 (dmem_io high, dmem_we 1111), and led becomes 2; then the call to wait_ms(500): addi, auipc, jalr; inside, lui x15,0x80000 and lw x13,4(x15) reads the tick counter at 0x80000004: rf_wdat 0x55a, the ticks value" width="100%" src="0.doc/lab9-wave.png">

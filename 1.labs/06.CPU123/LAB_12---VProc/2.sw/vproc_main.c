@@ -3,8 +3,8 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 // CPU123 lab 12: where VProc starts the C. VProc calls VUserMain0 (node
-// 0) in its own thread when the simulation starts; each VWrite, VRead,
-// VTick hands the simulator a bus cycle and waits for it to finish.
+// 0) when the simulation starts, as a coroutine (our patch); each VWrite,
+// VRead, VTick hands the simulator a bus cycle and waits for it to finish.
 // On a CPU, start.S would call app_main() instead.
 
 #include "VUser.h"

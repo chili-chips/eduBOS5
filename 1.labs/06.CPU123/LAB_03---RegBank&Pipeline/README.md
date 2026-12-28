@@ -56,7 +56,7 @@ end : _rf_write
 
 - **One write port, two read ports**: an `add` reads two registers and writes one.
 - **x0 is always 0.** The write port never writes it (`rd != 0` in `rf_we`); the read ports return 0 for it. That makes `add x1, x0, x0` a "set to 0", and `addi x0, x0, 0` a NOP.
-- **Who writes?** Every instruction with an rd: not STORE and not a branch. Their bits 11 to 7 are a part of the immediate, not a register. (The old lab wrote rd for every instruction.)
+- **Who writes?** Every instruction with an rd: not STORE and not a branch, whose bits 11 to 7 are a part of the immediate, and not SYSTEM (`ebreak` here). (The old lab wrote rd for every instruction.)
 - **No reset** on the 32 registers: RISC-V says nothing about their value at power-up, and a reset would cost a mux per bit. Your program writes a register before it reads it.
 
 ### Where did the register file go?

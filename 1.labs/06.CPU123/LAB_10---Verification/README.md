@@ -53,7 +53,7 @@ All 39 of `rv32ui` but `fence_i`: `FENCE.I` is in the Zifencei extension, not in
 
 ## Run it
 
-Simulation (WSL; [JanusHDL](https://que.no/janushdl) or [Verilator](https://verilator.org) 5; a RISC-V GCC: xPack `riscv-none-elf-gcc` or Ubuntu's `gcc-riscv64-unknown-elf`):
+Simulation (WSL; [JanusHDL](https://que.no/janushdl/), and [Verilator](https://verilator.org) 5 as the backup; a RISC-V GCC: xPack `riscv-none-elf-gcc` or Ubuntu's `gcc-riscv64-unknown-elf`):
 
 ```sh
 bash 3.sim/run-sim.sh                     # build all 39, run them; output in 3.sim/output

@@ -66,7 +66,7 @@ When S2 and the timer are pending in the same clock, the core takes the external
 
 ## Run it
 
-Simulation (WSL; [JanusHDL](https://que.no/janushdl) or [Verilator](https://verilator.org) 5; a RISC-V GCC for the riscv-tests):
+Simulation (WSL; [JanusHDL](https://que.no/janushdl/), and [Verilator](https://verilator.org) 5 for the lint and the backup; a RISC-V GCC for the riscv-tests):
 
 ```sh
 bash 2.sim/run-sim.sh                     # the program, then the riscv-tests; output in 2.sim/output
@@ -121,7 +121,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, xPack riscv-none-elf-gcc 15
 | Gowin, timing | met: 54 MHz, Fmax 54.1 MHz |
 | Gowin, resources | 2242 logic (1957 LUT, 285 ALU), 592 registers, 6 BSRAM, 1 PLL |
 
-The two 64-bit registers and the compare cost about 260 LUTs and 136 registers. Timing is met with almost no margin (Fmax 54.13 MHz): the 64-bit compare is long. Registering `mtip` keeps it off the CPU's paths.
+The two 64-bit registers and the compare cost about 250 logic (150 LUT, 96 ALU) and 133 registers, against lab 14. Timing is met with almost no margin (Fmax 54.13 MHz): the 64-bit compare is long. Registering `mtip` keeps it off the CPU's paths.
 
 **Status:** simulated; board test pending.
 

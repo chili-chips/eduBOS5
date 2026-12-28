@@ -69,7 +69,7 @@ VProc is a small C library and an HDL module. The simulator calls into the C cod
 
 ## Run it
 
-Simulation (WSL; [JanusHDL](https://que.no/janushdl) or [Verilator](https://verilator.org) 5; gcc):
+Simulation (WSL; [JanusHDL](https://que.no/janushdl/), and [Verilator](https://verilator.org) 5 as the backup; gcc):
 
 ```sh
 bash 2.sim/run-sim.sh                     # JanusHDL; output in 2.sim/output
@@ -99,7 +99,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, gcc 15.2:
 | 11,264 bus writes from C; 4 frames, every pixel | ✅ in JanusHDL and Verilator (2.4 s) |
 | writes only in the blanking, read-back errors | ✅ 0 |
 
-**Status:** simulated. No board build: there is no CPU yet to run the driver; [08.TetriSaraj-Bare](../../08.TetriSaraj-Bare) does it on eduBOS5.
+**Status:** simulated. No board build: this lab's chip has no CPU to run the driver; [08.TetriSaraj-Bare](../../08.TetriSaraj-Bare) does it on eduBOS5.
 
 ## Try it yourself
 

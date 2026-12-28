@@ -73,7 +73,7 @@ Each task's stack must hold the 128-byte frame, plus what its own C code pushes,
 
 ## Run it
 
-Simulation (WSL; [JanusHDL](https://que.no/janushdl) or [Verilator](https://verilator.org) 5; a RISC-V GCC is optional):
+Simulation (WSL; [JanusHDL](https://que.no/janushdl/), and [Verilator](https://verilator.org) 5 as the backup; a RISC-V GCC is optional):
 
 ```sh
 bash 2.sim/run-sim.sh                     # builds the program if a GCC is there, runs the bench

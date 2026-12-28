@@ -62,7 +62,7 @@ Only `xor` and `xori` change, each at its first XOR. The other programs never us
 
 ## Run it
 
-Simulation (WSL; [JanusHDL](https://que.no/janushdl) or [Verilator](https://verilator.org) 5; g++ for the ISS; a RISC-V GCC: xPack `riscv-none-elf-gcc` or Ubuntu's `gcc-riscv64-unknown-elf`):
+Simulation (WSL; [JanusHDL](https://que.no/janushdl/), and [Verilator](https://verilator.org) 5 as the backup; g++ for the ISS; a RISC-V GCC: xPack `riscv-none-elf-gcc` or Ubuntu's `gcc-riscv64-unknown-elf`):
 
 ```sh
 bash 3.sim/run-sim.sh                          # both runs: clean, then the planted bug

@@ -76,7 +76,7 @@ Whether a jump traps is known only when the adder has the target, late in EXECUT
 
 ## Run it
 
-Simulation (WSL; [JanusHDL](https://que.no/janushdl) or [Verilator](https://verilator.org) 5; a RISC-V GCC for the riscv-tests):
+Simulation (WSL; [JanusHDL](https://que.no/janushdl/), and [Verilator](https://verilator.org) 5 for the lint and the backup; a RISC-V GCC for the riscv-tests):
 
 ```sh
 bash 2.sim/run-sim.sh                     # the program, then the riscv-tests; output in 2.sim/output

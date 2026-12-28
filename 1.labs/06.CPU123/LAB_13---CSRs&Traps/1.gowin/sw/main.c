@@ -116,7 +116,7 @@ int main(void) {
   __asm__ volatile(".word 0xc0002073");  // csrr x0, cycle: no counters here
 
   LEDS = 3;
-  sys_putc('h');  // two system calls
+  sys_putc('h');  // four system calls: h, i, the line end
   sys_putc('i');
   sys_putc('\r');
   sys_putc('\n');
