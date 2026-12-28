@@ -481,7 +481,7 @@ Slide a window over a stream and take a dot product at each step: y[n] = Σ h[k]
 | It is called | h comes from | It is for | Where in eduBOS5 |
 |---|---|---|---|
 | 🎚️ an FIR filter | a design: low-pass, band-pass, an echo | shaping a signal | the filters of [lab 16](../16.soundmath-minus/README.md) |
-| 🔍 a correlator, or matched filter | the pulse we look for, reversed (and conjugated, if complex) | finding a known pulse in noise: the best detector there is when the noise is white | sonar: finding the echo of a ping |
+| 🔍 a correlator, or matched filter | the pulse we look for, reversed (and conjugated, if complex) | finding a known pulse in noise: the best detector there is when the noise is white | radar: finding the echo of a pulse |
 | 🧠 a 1D convolution layer | training: many filters, learned from data, then a bias and ReLU | finding patterns no one designed | ML on sound, as here |
 
 One trap and one surprise:

@@ -59,6 +59,7 @@ A red job is fixed at the root before more work goes on top. Tool versions are p
 - **Resets:** a control flop gets an asynchronous reset in the house form (`always_ff @(negedge rst_n or posedge clk)`). When the `init` rule makes you remove an initial value (`= 0`) from third-party code, replace it with an asynchronous reset, never a synchronous one: a synchronous reset leaves the flop X until the first clock edge, and that X spreads under `--xprop merge` (lab 19, #43).
 - **Lint:** `bash 6.build/hw_build.lint/run-lint.sh` must show 0 findings. Fix at the root; a waiver only for a false positive, with its reason, in `run-lint-waivers.txt`.
 - **Cleanups:** prove them with `run-leq.sh` (gold: a copy of `2.rtl` from before).
+- **Rounding: check every cut.** For each `/`, `>>`, narrowing or float-to-int, decide floor, ceiling or round, and say why in a comment. Round to nearest unless a bound needs floor or ceiling (a buffer that must fit, a count that must not fall short). Wrong cuts found so far: WS2812 bit times (floored, now rounded), WaveCrux ticks per pixel (floored, now ceiling).
 - **Simulation:** no `` `timescale `` in sources (the command line gives it), delays with units, no `#0`. A new bench option is a parameter.
 - **Before a commit:** `make sanity` in `5.sim`; before a push, `make regression`. A small change (comment, rename, one line): lint and format only.
 - **New files:** SPDX header, `2026 Chili.CHIPS`, BSD-3-Clause, in the style of the files around them; `reuse lint` must pass.
