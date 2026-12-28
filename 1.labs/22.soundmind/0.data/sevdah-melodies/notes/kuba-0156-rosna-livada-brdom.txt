@@ -1,0 +1,23 @@
+title: Rosna livada brdom
+first_line: Rosna livada brdom, njihala, tuj mi djevojka biser nizala
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 1
+number: 156
+page: 41 (music plates; PDF page 166)
+place: Čajniče
+final: B
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-1.pdf
+tempo_text: Moderato; no metronome mark (not printed: quarter = 80, typical for Moderato)
+bpm: 80
+beat: 4
+key: G major
+time: 2/4
+pickup: no
+notes_text: tune only; one sharp, the final B; a 400 dpi render, each head located by shape and its pitch read against its own staff lines at 2x zoom
+notes:
+g4:4 b4:8 c5:8 | d5:4 e5:4 | e5:8 d5:8 c5:4 | e5:4 e5:8 g5:8 |
+g5:16 e5:16 d5:8 c#5:8 e5:8 | d5:2 | d5:4 g5:4 | d5:4 e5:8 d5:8 |
+c5:8 b4:8 a4:4 | a4:4 d5:4 | e5:8 d5:8 c5:4 | b4:2 |
+d5:4 g5:4 | d5:4 e5:8 d5:8 | c5:8 b4:8 a4:4 | a4:4 e5:4 |
+e5:8 a4:8 d5:8 b4:8 | b4:2 |
