@@ -1,0 +1,21 @@
+title: Šeto sam se gore dole
+first_line: Šeto sam se gore dole po zelenoj bašći, tražio sam koju volim, hoću li je naći
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 1
+number: 147
+page: 39 (music plates; PDF page 164)
+place: Mostar
+final: E
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-1.pdf
+tempo_text: Allegretto; no metronome mark (not printed: quarter = 96, typical for Allegretto)
+bpm: 96
+beat: 4
+key: C major
+time: 4/4
+pickup: no
+notes_text: tune only; no accidentals; a 400 dpi render, each head located by shape and its pitch read against its own staff lines at 3x zoom
+notes:
+e4:4. f4:8 g4:4 g4:4 | g4:8 a4:8 g4:8 f4:8 e4:8 d4:8 e4:4 | e4:8 f4:8 g4:4 a4:4 a4:4 | a4:2 g4:2 |
+c5:4. c5:8 b4:4 a4:4 | g4:8 a4:8 g4:8 f4:8 e4:8 d4:8 e4:4 | g4:4. g4:8 f4:8 e4:8 d4:4 | e4:4 a4:4 a4:2 |
+g4:4. a4:8 g4:4 e4:4 | f4:8 e4:8 f4:8 g4:8 e4:2 |
