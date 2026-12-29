@@ -13,7 +13,7 @@
 //            1. the console until the prompt: hello, "CSR: pass", "SDRAM:
 //               pass"  2. a typed line comes back (the echo)  3. S1 gives
 //               "[S1]"  4. the UART bus master: the CSR id, the scratch
-//               register, the SDRAM, the video frame buffer, an unmapped
+//               register, the SDRAM, DMEM, the video frame buffer, an unmapped
 //               page, a free CSR page, each with its checksum; an IMEM
 //               write (IMWR): the CPU restarts
 //   edid, flash, rainbow, gamepad, melody, beeps, sid, sdcard, hspi, video, rtc, irq, tetris: the
@@ -546,6 +546,12 @@ module tb_soc #(
       check(ok, "UART bus: write SDRAM");
       bus_read(32'h4000_1000, d, ok);
       check(ok && d == 32'hCAFE_F00D, $sformatf("UART bus: read SDRAM = %08h", d));
+      // DMEM port B, while the CPU runs: a word main.c leaves alone (its
+      // .data and .bss are empty, the stack is at the top)
+      bus_write(32'h1000_0800, 32'h5EED_D0E5, ok);
+      check(ok, "UART bus: write DMEM");
+      bus_read(32'h1000_0800, d, ok);
+      check(ok && d == 32'h5EED_D0E5, $sformatf("UART bus: read DMEM = %08h", d));
       bus_write(32'h3000_0008, 32'h0000_F241, ok);
       bus_read(32'h3000_0008, d, ok);
       check(ok && d == 32'h0000_F241, $sformatf("UART bus: a video cell = %08h", d));
@@ -766,6 +772,8 @@ module tb_soc #(
   // freertos_full: FreeRTOS with queues, mutexes, timers, heap_4 and the stack
   // check; the firmware measures what each costs, the bench reports it
   task automatic check_freertos_full();
+    wait_for("freertos_full: FreeRTOS", 5);
+    send(8'h52);  // a console byte: its interrupt must not stop the program
     wait_for("freertos_full: done", 80);
     check_says("freertos_full: FreeRTOS V11.3.3, the options' costs");
     check_says("freertos_full: stacks used, in words: main ");
