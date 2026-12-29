@@ -96,7 +96,7 @@ Not yet seen on a monitor from the Tang Nano 20K: the modes are checked in simul
 
 ## Where it comes from
 
-The HDMI core is Chili.CHIPS IP from 2022, first written for the Tang Nano 9K and the Digilent Cmod A7; the game and the LED swallow are a student project of the same year, on the Tang Nano 9K. Here they are one core instead of five copies, with the mode a parameter, ported to the Tang Nano 20K, with a fix for the pixels running one clock ahead of the syncs and blanking (each line showed x = 1 first, and the off-screen pixel x = 1280 last), the game moved into the pixel clock domain (it ran on the 27 MHz clock and its async button resets), and the LED swallow joined to the game.
+The HDMI core is Chili.CHIPS IP from 2022, first written for the TangNano9K and the Digilent Basys. The game and the LED swallow are student projects of the same year, hereby ported to the TangNano20K.
 
 ## Try it yourself
 
