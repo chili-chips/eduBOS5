@@ -299,6 +299,7 @@ eduBOS5 is made with, and checked by, free and open-source tools. Thanks to thei
   <a href="https://www.drawio.com"><img width="18%" alt="draw.io logo" src="0.doc/artwork/drawio.logo.png"></a>
   <a href="https://www.freertos.org"><img width="14%" alt="FreeRTOS logo" src="0.doc/artwork/FreeRTOS.logo.png"></a>
   <a href="https://riscv.org"><img width="10%" alt="RISC-V logo" src="0.doc/artwork/RISC-V-logo.svg"></a>
+  <a href="https://github.com/BrunoLevy/learn-fpga/tree/master/FemtoRV"><img width="9%" alt="FemtoRV logo" src="0.doc/artwork/FemtoRV.logo.png"></a>
 </div>
 
 <div align="center">
