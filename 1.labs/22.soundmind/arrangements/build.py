@@ -4,14 +4,14 @@
 # SPDX-License-Identifier: BSD-3-Clause
 """Build lab22-sevdah.sf2 from prep.py's samples.
 
-  build.py [CACHE_DIR [OUT.sf2]] [--bouzouki] [--accordion]
+  build.py [CACHE_DIR [OUT.sf2]] [--bouzouki]
       defaults: build/prep, lab22-sevdah.sf2 here; OUT.used.json beside it
 
 Presets, bank 8 (melodic; GM numbers so a part keeps its program, CC0 = 8 picks them):
   8:105 saz (fcerim's baglama), 8:71 clarinet, 8:32 ud (hammondman, hieronyme's C2)
   8:40 violin: two layers on every key, spiccato (the attack) and vibrato sustain (looped)
   8:106 bouzouki (JustMog, 4 layers; only with --bouzouki: a candidate saz)
-  8:21 accordion only with --accordion (the pad it was for is gone; it measured worse than GM)
+  8:21 accordion (Miles_Thompson's Cellini: one note a key, F2 to A5, looped)
   128:100 def kit: 64 dum, 62 tek (ajneye daf), 35 dum low (bendir), 54 jingle (tambourine)."""
 import json, os, sys
 import numpy as np
@@ -45,7 +45,7 @@ def key_ranges(roots):
     return out
 
 
-def build(cache, exclude=(), bouzouki=False, only=None, accordion=True):
+def build(cache, exclude=(), bouzouki=False, only=None):
     man = json.load(open(os.path.join(cache, 'manifest.json')))
     sf = SF2('lab22 sevdah')
     used = []
@@ -58,8 +58,7 @@ def build(cache, exclude=(), bouzouki=False, only=None, accordion=True):
             used.append(s)
 
     for inst, (pname, prog, env, mode) in SPEC.items():
-        if (inst == 'bouzouki' and not bouzouki) or (inst == 'accordion' and not accordion) \
-                or (only and inst not in only):
+        if (inst == 'bouzouki' and not bouzouki) or (only and inst not in only):
             continue
         ss = [s for s in man if s['inst'] == inst and s['name'] not in exclude]
         zones = []
@@ -101,10 +100,9 @@ def main():
     ap.add_argument('cache', nargs='?', default=os.path.join(HERE, 'build', 'prep'))
     ap.add_argument('out', nargs='?', default=os.path.join(HERE, 'lab22-sevdah.sf2'))
     ap.add_argument('--bouzouki', action='store_true')
-    ap.add_argument('--accordion', action='store_true')
     a = ap.parse_args()
     cache, out = a.cache, a.out
-    sf, used = build(cache, bouzouki=a.bouzouki, accordion=a.accordion)
+    sf, used = build(cache, bouzouki=a.bouzouki)
     data = sf.bytes('Lab 22 sevdah ensemble from CC0/CC-BY Freesound samples; see CREDITS.txt')
     open(out, 'wb').write(data)
     r = read(out)

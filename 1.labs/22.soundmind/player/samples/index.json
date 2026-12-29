@@ -1,4 +1,504 @@
 {
+ "accordion": {
+  "author": "Miles_Thompson",
+  "licence": [
+   "CC0 1.0"
+  ],
+  "notes": [
+   {
+    "file": "accordion/accordion-53",
+    "root": 53,
+    "corr": -4,
+    "loop": [
+     0.4332083333333333,
+     0.7681041666666667
+    ],
+    "on": 0.053531,
+    "art": "sus",
+    "id": 560804
+   },
+   {
+    "file": "accordion/accordion-75",
+    "root": 75,
+    "corr": -5,
+    "loop": [
+     0.20570833333333333,
+     0.45575
+    ],
+    "on": 0.000156,
+    "art": "sus",
+    "id": 560805
+   },
+   {
+    "file": "accordion/accordion-41",
+    "root": 41,
+    "corr": -5,
+    "loop": [
+     0.24697916666666667,
+     0.509625
+    ],
+    "on": 0.145875,
+    "art": "sus",
+    "id": 560806
+   },
+   {
+    "file": "accordion/accordion-72",
+    "root": 72,
+    "corr": -7,
+    "loop": [
+     0.31845833333333334,
+     0.5698333333333333
+    ],
+    "on": 0.056688,
+    "art": "sus",
+    "id": 560807
+   },
+   {
+    "file": "accordion/accordion-50",
+    "root": 50,
+    "corr": -7,
+    "loop": [
+     0.3335416666666667,
+     0.5846041666666667
+    ],
+    "on": 0.052031,
+    "art": "sus",
+    "id": 560808
+   },
+   {
+    "file": "accordion/accordion-77",
+    "root": 77,
+    "corr": -6,
+    "loop": [
+     0.3299166666666667,
+     0.61875
+    ],
+    "on": 0.04375,
+    "art": "sus",
+    "id": 560809
+   },
+   {
+    "file": "accordion/accordion-43",
+    "root": 43,
+    "corr": -11,
+    "loop": [
+     0.34602083333333333,
+     0.5995208333333333
+    ],
+    "on": 0.218281,
+    "art": "sus",
+    "id": 560810
+   },
+   {
+    "file": "accordion/accordion-42",
+    "root": 42,
+    "corr": -5,
+    "loop": [
+     0.34039583333333334,
+     0.620625
+    ],
+    "on": 0.115406,
+    "art": "sus",
+    "id": 560811
+   },
+   {
+    "file": "accordion/accordion-55",
+    "root": 55,
+    "corr": -4,
+    "loop": [
+     0.36214583333333333,
+     0.6882291666666667
+    ],
+    "on": 0.12025,
+    "art": "sus",
+    "id": 560812
+   },
+   {
+    "file": "accordion/accordion-59",
+    "root": 59,
+    "corr": -4,
+    "loop": [
+     0.3199166666666667,
+     0.7552708333333333
+    ],
+    "on": 0.057375,
+    "art": "sus",
+    "id": 560813
+   },
+   {
+    "file": "accordion/accordion-58",
+    "root": 58,
+    "corr": -6,
+    "loop": [
+     0.35352083333333334,
+     1.00175
+    ],
+    "on": 0.120875,
+    "art": "sus",
+    "id": 560814
+   },
+   {
+    "file": "accordion/accordion-47",
+    "root": 47,
+    "corr": -6,
+    "loop": [
+     0.22422916666666667,
+     0.5802291666666667
+    ],
+    "on": 0.119625,
+    "art": "sus",
+    "id": 560815
+   },
+   {
+    "file": "accordion/accordion-46",
+    "root": 46,
+    "corr": -6,
+    "loop": [
+     0.426375,
+     0.6915625
+    ],
+    "on": 0.062531,
+    "art": "sus",
+    "id": 560816
+   },
+   {
+    "file": "accordion/accordion-48",
+    "root": 48,
+    "corr": -6,
+    "loop": [
+     0.28820833333333334,
+     0.8860625
+    ],
+    "on": 0.118563,
+    "art": "sus",
+    "id": 560817
+   },
+   {
+    "file": "accordion/accordion-60",
+    "root": 60,
+    "corr": -4,
+    "loop": [
+     0.5466458333333334,
+     0.8619375
+    ],
+    "on": 0.137625,
+    "art": "sus",
+    "id": 560818
+   },
+   {
+    "file": "accordion/accordion-71",
+    "root": 71,
+    "corr": -6,
+    "loop": [
+     0.4590625,
+     0.7092708333333333
+    ],
+    "on": 0.062625,
+    "art": "sus",
+    "id": 560819
+   },
+   {
+    "file": "accordion/accordion-70",
+    "root": 70,
+    "corr": -3,
+    "loop": [
+     0.27739583333333334,
+     0.8729583333333333
+    ],
+    "on": 0.093,
+    "art": "sus",
+    "id": 560820
+   },
+   {
+    "file": "accordion/accordion-66",
+    "root": 66,
+    "corr": -6,
+    "loop": [
+     0.43114583333333334,
+     0.6816458333333333
+    ],
+    "on": 0.057781,
+    "art": "sus",
+    "id": 560824
+   },
+   {
+    "file": "accordion/accordion-65",
+    "root": 65,
+    "corr": -7,
+    "loop": [
+     0.3197291666666667,
+     0.5963333333333334
+    ],
+    "on": 0.030125,
+    "art": "sus",
+    "id": 560827
+   },
+   {
+    "file": "accordion/accordion-54",
+    "root": 54,
+    "corr": -2,
+    "loop": [
+     0.5486666666666666,
+     0.8024166666666667
+    ],
+    "on": 0.01925,
+    "art": "sus",
+    "id": 560829
+   },
+   {
+    "file": "accordion/accordion-67",
+    "root": 67,
+    "corr": -7,
+    "loop": [
+     0.23768707482993198,
+     0.5019727891156462
+    ],
+    "on": 0.034563,
+    "art": "sus",
+    "id": 560831
+   },
+   {
+    "file": "accordion/accordion-44",
+    "root": 44,
+    "corr": -8,
+    "loop": [
+     0.8004583333333334,
+     1.0591875
+    ],
+    "on": 0.134125,
+    "art": "sus",
+    "id": 560834
+   },
+   {
+    "file": "accordion/accordion-45",
+    "root": 45,
+    "corr": -4,
+    "loop": [
+     0.4281041666666667,
+     0.682125
+    ],
+    "on": 0.074656,
+    "art": "sus",
+    "id": 560835
+   },
+   {
+    "file": "accordion/accordion-68",
+    "root": 68,
+    "corr": -2,
+    "loop": [
+     0.4158541666666667,
+     0.7265208333333333
+    ],
+    "on": 0.071219,
+    "art": "sus",
+    "id": 560838
+   },
+   {
+    "file": "accordion/accordion-69",
+    "root": 69,
+    "corr": -5,
+    "loop": [
+     0.20814583333333334,
+     0.7001458333333334
+    ],
+    "on": 0.101594,
+    "art": "sus",
+    "id": 560839
+   },
+   {
+    "file": "accordion/accordion-56",
+    "root": 56,
+    "corr": -7,
+    "loop": [
+     0.18043083900226758,
+     0.43471655328798187
+    ],
+    "on": 0.047344,
+    "art": "sus",
+    "id": 560840
+   },
+   {
+    "file": "accordion/accordion-57",
+    "root": 57,
+    "corr": -3,
+    "loop": [
+     0.70125,
+     0.9554166666666667
+    ],
+    "on": 0.109781,
+    "art": "sus",
+    "id": 560841
+   },
+   {
+    "file": "accordion/accordion-80",
+    "root": 80,
+    "corr": -9,
+    "loop": [
+     0.25577083333333334,
+     0.6442916666666667
+    ],
+    "on": 0.047969,
+    "art": "sus",
+    "id": 560843
+   },
+   {
+    "file": "accordion/accordion-81",
+    "root": 81,
+    "corr": -13,
+    "loop": [
+     0.47891666666666666,
+     0.7692916666666667
+    ],
+    "on": 0.027469,
+    "art": "sus",
+    "id": 560844
+   },
+   {
+    "file": "accordion/accordion-78",
+    "root": 78,
+    "corr": -10,
+    "loop": [
+     0.430375,
+     0.716625
+    ],
+    "on": 0.0395,
+    "art": "sus",
+    "id": 560846
+   },
+   {
+    "file": "accordion/accordion-76",
+    "root": 76,
+    "corr": -4,
+    "loop": [
+     0.1664375,
+     0.8318125
+    ],
+    "on": 0.042438,
+    "art": "sus",
+    "id": 560847
+   },
+   {
+    "file": "accordion/accordion-63",
+    "root": 63,
+    "corr": -3,
+    "loop": [
+     0.32716666666666666,
+     0.5773541666666666
+    ],
+    "on": 0.0,
+    "art": "sus",
+    "id": 560848
+   },
+   {
+    "file": "accordion/accordion-79",
+    "root": 79,
+    "corr": -6,
+    "loop": [
+     0.19772916666666668,
+     0.4595416666666667
+    ],
+    "on": 0.087656,
+    "art": "sus",
+    "id": 560851
+   },
+   {
+    "file": "accordion/accordion-62",
+    "root": 62,
+    "corr": -5,
+    "loop": [
+     0.4662131519274376,
+     0.7175056689342404
+    ],
+    "on": 0.049156,
+    "art": "sus",
+    "id": 560854
+   },
+   {
+    "file": "accordion/accordion-49",
+    "root": 49,
+    "corr": -9,
+    "loop": [
+     0.3832291666666667,
+     0.6416458333333334
+    ],
+    "on": 0.030656,
+    "art": "sus",
+    "id": 560855
+   },
+   {
+    "file": "accordion/accordion-74",
+    "root": 74,
+    "corr": -10,
+    "loop": [
+     0.373469387755102,
+     0.6375510204081632
+    ],
+    "on": 0.014469,
+    "art": "sus",
+    "id": 560856
+   },
+   {
+    "file": "accordion/accordion-61",
+    "root": 61,
+    "corr": -7,
+    "loop": [
+     0.35820833333333335,
+     0.6098125
+    ],
+    "on": 0.007344,
+    "art": "sus",
+    "id": 560857
+   },
+   {
+    "file": "accordion/accordion-52",
+    "root": 52,
+    "corr": -5,
+    "loop": [
+     0.16933333333333334,
+     0.423625
+    ],
+    "on": 3.1e-05,
+    "art": "sus",
+    "id": 560858
+   },
+   {
+    "file": "accordion/accordion-73",
+    "root": 73,
+    "corr": -12,
+    "loop": [
+     0.18077083333333333,
+     0.7445
+    ],
+    "on": 0.038719,
+    "art": "sus",
+    "id": 560859
+   },
+   {
+    "file": "accordion/accordion-64",
+    "root": 64,
+    "corr": -5,
+    "loop": [
+     0.3585833333333333,
+     0.6096666666666667
+    ],
+    "on": 0.03425,
+    "art": "sus",
+    "id": 560860
+   },
+   {
+    "file": "accordion/accordion-51",
+    "root": 51,
+    "corr": -6,
+    "loop": [
+     0.17058333333333334,
+     0.4235
+    ],
+    "on": 3.1e-05,
+    "art": "sus",
+    "id": 560861
+   }
+  ]
+ },
  "clarinet": {
   "author": "sgossner (VSCO 2 CE)",
   "licence": [

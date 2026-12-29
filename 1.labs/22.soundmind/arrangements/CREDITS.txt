@@ -87,6 +87,49 @@ CC BY needs the attribution below, which goes with the SF2 and any recording mad
   373776  solo-violin-vibrato-sustain-f5-llvln_arcovib_g5_fwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373776/; as violin-g5-f
   373765  solo-violin-vibrato-sustain-a5-llvln_arcovib_a5_fwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373765/; as violin-a5-f
 
+== accordion
+  560804  accordion-keyboard-octave-f3                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560804/; as accordion-53
+  560805  accordion-keyboard-octave-e5b                              Miles_Thompson; CC0 1.0; https://freesound.org/s/560805/; as accordion-75
+  560806  accordion-keyboard-octave-f2                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560806/; as accordion-41
+  560807  accordion-keyboard-octave-c5                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560807/; as accordion-72
+  560808  accordion-keyboard-octave-d3                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560808/; as accordion-50
+  560809  accordion-keyboard-octave-f5                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560809/; as accordion-77
+  560810  accordion-keyboard-octave-g2                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560810/; as accordion-43
+  560811  accordion-keyboard-octave-g2b                              Miles_Thompson; CC0 1.0; https://freesound.org/s/560811/; as accordion-42
+  560812  accordion-keyboard-octave-g3                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560812/; as accordion-55
+  560813  accordion-keyboard-octave-b3                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560813/; as accordion-59
+  560814  accordion-keyboard-octave-b3b                              Miles_Thompson; CC0 1.0; https://freesound.org/s/560814/; as accordion-58
+  560815  accordion-keyboard-octave-b2                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560815/; as accordion-47
+  560816  accordion-keyboard-octave-b2b                              Miles_Thompson; CC0 1.0; https://freesound.org/s/560816/; as accordion-46
+  560817  accordion-keyboard-octave-c3                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560817/; as accordion-48
+  560818  accordion-keyboard-octave-c4                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560818/; as accordion-60
+  560819  accordion-keyboard-octave-b4                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560819/; as accordion-71
+  560820  accordion-keyboard-octave-b4b                              Miles_Thompson; CC0 1.0; https://freesound.org/s/560820/; as accordion-70
+  560824  accordion-keyboard-octave-g4b                              Miles_Thompson; CC0 1.0; https://freesound.org/s/560824/; as accordion-66
+  560827  accordion-keyboard-octave-f4                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560827/; as accordion-65
+  560829  accordion-keyboard-octave-g3b                              Miles_Thompson; CC0 1.0; https://freesound.org/s/560829/; as accordion-54
+  560831  accordion-keyboard-octave-g4                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560831/; as accordion-67
+  560834  accordion-keyboard-octave-a2b                              Miles_Thompson; CC0 1.0; https://freesound.org/s/560834/; as accordion-44
+  560835  accordion-keyboard-octave-a2                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560835/; as accordion-45
+  560838  accordion-keyboard-octave-a4b                              Miles_Thompson; CC0 1.0; https://freesound.org/s/560838/; as accordion-68
+  560839  accordion-keyboard-octave-a4                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560839/; as accordion-69
+  560840  accordion-keyboard-octave-a3b                              Miles_Thompson; CC0 1.0; https://freesound.org/s/560840/; as accordion-56
+  560841  accordion-keyboard-octave-a3                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560841/; as accordion-57
+  560843  accordion-keyboard-octave-a5b                              Miles_Thompson; CC0 1.0; https://freesound.org/s/560843/; as accordion-80
+  560844  accordion-keyboard-octave-a5                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560844/; as accordion-81
+  560846  accordion-keyboard-octave-g5b                              Miles_Thompson; CC0 1.0; https://freesound.org/s/560846/; as accordion-78
+  560847  accordion-keyboard-octave-e5                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560847/; as accordion-76
+  560848  accordion-keyboard-octave-e4b                              Miles_Thompson; CC0 1.0; https://freesound.org/s/560848/; as accordion-63
+  560851  accordion-keyboard-octave-g5                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560851/; as accordion-79
+  560854  accordion-keyboard-octave-d4                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560854/; as accordion-62
+  560855  accordion-keyboard-octave-d3b                              Miles_Thompson; CC0 1.0; https://freesound.org/s/560855/; as accordion-49
+  560856  accordion-keyboard-octave-d5                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560856/; as accordion-74
+  560857  accordion-keyboard-octave-d4b                              Miles_Thompson; CC0 1.0; https://freesound.org/s/560857/; as accordion-61
+  560858  accordion-keyboard-octave-e3                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560858/; as accordion-52
+  560859  accordion-keyboard-octave-d5b                              Miles_Thompson; CC0 1.0; https://freesound.org/s/560859/; as accordion-73
+  560860  accordion-keyboard-octave-e4                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560860/; as accordion-64
+  560861  accordion-keyboard-octave-e3b                              Miles_Thompson; CC0 1.0; https://freesound.org/s/560861/; as accordion-51
+
 == ud
   172682  g2                                                         hammondman; CC0 1.0; https://freesound.org/s/172682/; as ud-g2
   172683  a2                                                         hammondman; CC0 1.0; https://freesound.org/s/172683/; as ud-a2

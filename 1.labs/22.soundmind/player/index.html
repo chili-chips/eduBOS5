@@ -114,7 +114,7 @@ can't fetch them.
     <label for="voice">Voice</label>
     <select id="voice">
       <option value="ud">Ud (plucked lute)</option>
-      <option value="reed">Accordion (soft reed)</option>
+      <option value="accordion">Accordion (samples)</option>
       <option value="clarinet">Clarinet (samples)</option>
       <option value="saz">Saz (samples)</option>
       <option value="violin">Violin (samples)</option>
@@ -279,29 +279,6 @@ function pluck(f, t, dur) {
   live.push({ gain: g, stopAt });
 }
 
-// The accordion: two reeds a few cents apart (the "musette" shimmer),
-// softened by a lowpass, with a short swell in and out.
-function reed(f, t, dur) {
-  const g = ctx.createGain();
-  const lp = ctx.createBiquadFilter();
-  lp.type = "lowpass"; lp.frequency.value = 2200; lp.Q.value = 0.7;
-  for (const cents of [-6, 6]) {
-    const o = ctx.createOscillator();
-    o.type = "sawtooth";
-    o.frequency.value = f;
-    o.detune.value = cents;
-    o.connect(lp);
-    o.start(t);
-    o.stop(t + dur + 0.3);
-  }
-  g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(0.22, t + 0.03);
-  g.gain.setValueAtTime(0.22, t + Math.max(0.03, dur - 0.05));
-  g.gain.linearRampToValueAtTime(0, t + dur + 0.06);
-  lp.connect(g); g.connect(master);
-  live.push({ gain: g, stopAt: t + dur + 0.3 });
-}
-
 // ---------- Sampled voices: real recordings, one file a note ----------
 // From lab 22's sample bank (arrangements/player_samples.py). Each note plays
 // the nearest recorded pitch, sped up or slowed down to the note. Held notes
@@ -309,6 +286,7 @@ function reed(f, t, dur) {
 
 // voice: octave shift, gain, attack and release (s)
 const SAMPLED = {
+  accordion: { oct: 0, gain: 0.9, attack: 0.03, release: 0.15 },
   clarinet: { oct: 0, gain: 1.0, attack: 0.012, release: 0.12 },
   violin:   { oct: 0, gain: 1.1, attack: 0.04, release: 0.25 },
   saz:      { oct: -1, gain: 0.6, attack: 0.002, release: 0.25 },
@@ -436,7 +414,6 @@ function sound(f, t, dur) {
   live = live.filter((v) => v.stopAt > ctx.currentTime);   // forget the finished
   const voice = $("voice").value;
   if (voice === "ud") pluck(f / 2, t, dur);
-  else if (voice === "reed") reed(f, t, dur);
   else sampled(voice, f, t, dur);
 }
 

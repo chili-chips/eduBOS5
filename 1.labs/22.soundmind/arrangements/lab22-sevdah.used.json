@@ -2413,6 +2413,1277 @@
   "url": "https://freesound.org/s/373765/"
  },
  {
+  "name": "accordion-53",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 53,
+  "corr": -4,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   20794,
+   36869
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.7694375,
+  "note": "f0 sd 1.5 c, loop 0.433-0.768 s score 0.969 seam hp-peak/p99.5 1.31 jump 0.21",
+  "art": "sus",
+  "file": "accordion/560804__miles-thompson__accordion-keyboard-octave-f3.ogg",
+  "id": 560804,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-f3",
+  "url": "https://freesound.org/s/560804/"
+ },
+ {
+  "name": "accordion-75",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 75,
+  "corr": -5,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   9874,
+   21876
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.45708333333333334,
+  "note": "f0 sd 0.1 c, loop 0.206-0.456 s score 0.296 seam hp-peak/p99.5 1.00 jump 0.88",
+  "art": "sus",
+  "file": "accordion/560805__miles-thompson__accordion-keyboard-octave-e5b.ogg",
+  "id": 560805,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-e5b",
+  "url": "https://freesound.org/s/560805/"
+ },
+ {
+  "name": "accordion-41",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 41,
+  "corr": -5,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   11855,
+   24462
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.5109583333333333,
+  "note": "f0 sd 0.8 c, loop 0.247-0.510 s score 0.474 seam hp-peak/p99.5 0.25 jump 0.11",
+  "art": "sus",
+  "file": "accordion/560806__miles-thompson__accordion-keyboard-octave-f2.ogg",
+  "id": 560806,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-f2",
+  "url": "https://freesound.org/s/560806/"
+ },
+ {
+  "name": "accordion-72",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 72,
+  "corr": -7,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   15286,
+   27352
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.5711666666666667,
+  "note": "f0 sd 0.5 c, loop 0.318-0.570 s score 0.556 seam hp-peak/p99.5 1.35 jump 0.54",
+  "art": "sus",
+  "file": "accordion/560807__miles-thompson__accordion-keyboard-octave-c5.ogg",
+  "id": 560807,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-c5",
+  "url": "https://freesound.org/s/560807/"
+ },
+ {
+  "name": "accordion-50",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 50,
+  "corr": -7,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   16010,
+   28061
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.5859375,
+  "note": "f0 sd 0.7 c, loop 0.334-0.585 s score 0.233 seam hp-peak/p99.5 1.07 jump 0.09",
+  "art": "sus",
+  "file": "accordion/560808__miles-thompson__accordion-keyboard-octave-d3.ogg",
+  "id": 560808,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-d3",
+  "url": "https://freesound.org/s/560808/"
+ },
+ {
+  "name": "accordion-77",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 77,
+  "corr": -6,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   15836,
+   29700
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.6200833333333333,
+  "note": "f0 sd 0.4 c, loop 0.330-0.619 s score 0.453 seam hp-peak/p99.5 0.83 jump 0.81",
+  "art": "sus",
+  "file": "accordion/560809__miles-thompson__accordion-keyboard-octave-f5.ogg",
+  "id": 560809,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-f5",
+  "url": "https://freesound.org/s/560809/"
+ },
+ {
+  "name": "accordion-43",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 43,
+  "corr": -11,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   16609,
+   28777
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.6008541666666667,
+  "note": "f0 sd 2.7 c, loop 0.346-0.600 s score 0.474 seam hp-peak/p99.5 0.51 jump 0.49",
+  "art": "sus",
+  "file": "accordion/560810__miles-thompson__accordion-keyboard-octave-g2.ogg",
+  "id": 560810,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-g2",
+  "url": "https://freesound.org/s/560810/"
+ },
+ {
+  "name": "accordion-42",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 42,
+  "corr": -5,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   16339,
+   29790
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.6219583333333333,
+  "note": "f0 sd 3.4 c, loop 0.340-0.621 s score 0.307 seam hp-peak/p99.5 1.09 jump 0.07",
+  "art": "sus",
+  "file": "accordion/560811__miles-thompson__accordion-keyboard-octave-g2b.ogg",
+  "id": 560811,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-g2b",
+  "url": "https://freesound.org/s/560811/"
+ },
+ {
+  "name": "accordion-55",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 55,
+  "corr": -4,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   17383,
+   33035
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.6895625,
+  "note": "f0 sd 1.5 c, loop 0.362-0.688 s score 0.697 seam hp-peak/p99.5 0.86 jump 0.30",
+  "art": "sus",
+  "file": "accordion/560812__miles-thompson__accordion-keyboard-octave-g3.ogg",
+  "id": 560812,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-g3",
+  "url": "https://freesound.org/s/560812/"
+ },
+ {
+  "name": "accordion-59",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 59,
+  "corr": -4,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   15356,
+   36253
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.7566041666666666,
+  "note": "f0 sd 1.0 c, loop 0.320-0.755 s score 0.035 seam hp-peak/p99.5 0.92 jump 0.39",
+  "art": "sus",
+  "file": "accordion/560813__miles-thompson__accordion-keyboard-octave-b3.ogg",
+  "id": 560813,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-b3",
+  "url": "https://freesound.org/s/560813/"
+ },
+ {
+  "name": "accordion-58",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 58,
+  "corr": -6,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   16969,
+   48084
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 1.0030833333333333,
+  "note": "f0 sd 1.2 c, loop 0.354-1.002 s score 0.406 seam hp-peak/p99.5 0.96 jump 0.48",
+  "art": "sus",
+  "file": "accordion/560814__miles-thompson__accordion-keyboard-octave-b3b.ogg",
+  "id": 560814,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-b3b",
+  "url": "https://freesound.org/s/560814/"
+ },
+ {
+  "name": "accordion-47",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 47,
+  "corr": -6,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   10763,
+   27851
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.5815625,
+  "note": "f0 sd 3.2 c, loop 0.224-0.580 s score 0.832 seam hp-peak/p99.5 0.69 jump 0.05",
+  "art": "sus",
+  "file": "accordion/560815__miles-thompson__accordion-keyboard-octave-b2.ogg",
+  "id": 560815,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-b2",
+  "url": "https://freesound.org/s/560815/"
+ },
+ {
+  "name": "accordion-46",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 46,
+  "corr": -6,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   20466,
+   33195
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.6928958333333334,
+  "note": "f0 sd 0.6 c, loop 0.426-0.692 s score 0.335 seam hp-peak/p99.5 1.11 jump 0.13",
+  "art": "sus",
+  "file": "accordion/560816__miles-thompson__accordion-keyboard-octave-b2b.ogg",
+  "id": 560816,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-b2b",
+  "url": "https://freesound.org/s/560816/"
+ },
+ {
+  "name": "accordion-48",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 48,
+  "corr": -6,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   13834,
+   42531
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.8873958333333334,
+  "note": "f0 sd 0.6 c, loop 0.288-0.886 s score 0.683 seam hp-peak/p99.5 0.80 jump 0.24",
+  "art": "sus",
+  "file": "accordion/560817__miles-thompson__accordion-keyboard-octave-c3.ogg",
+  "id": 560817,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-c3",
+  "url": "https://freesound.org/s/560817/"
+ },
+ {
+  "name": "accordion-60",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 60,
+  "corr": -4,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   26239,
+   41373
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.8632708333333333,
+  "note": "f0 sd 1.8 c, loop 0.547-0.862 s score 0.062 seam hp-peak/p99.5 0.90 jump 0.43",
+  "art": "sus",
+  "file": "accordion/560818__miles-thompson__accordion-keyboard-octave-c4.ogg",
+  "id": 560818,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-c4",
+  "url": "https://freesound.org/s/560818/"
+ },
+ {
+  "name": "accordion-71",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 71,
+  "corr": -6,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   22035,
+   34045
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.7106041666666667,
+  "note": "f0 sd 0.5 c, loop 0.459-0.709 s score 0.531 seam hp-peak/p99.5 1.16 jump 0.43",
+  "art": "sus",
+  "file": "accordion/560819__miles-thompson__accordion-keyboard-octave-b4.ogg",
+  "id": 560819,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-b4",
+  "url": "https://freesound.org/s/560819/"
+ },
+ {
+  "name": "accordion-70",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 70,
+  "corr": -3,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   13315,
+   41902
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.8742916666666667,
+  "note": "f0 sd 1.4 c, loop 0.277-0.873 s score 0.194 seam hp-peak/p99.5 0.73 jump 0.42",
+  "art": "sus",
+  "file": "accordion/560820__miles-thompson__accordion-keyboard-octave-b4b.ogg",
+  "id": 560820,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-b4b",
+  "url": "https://freesound.org/s/560820/"
+ },
+ {
+  "name": "accordion-66",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 66,
+  "corr": -6,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   20695,
+   32719
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.6829791666666667,
+  "note": "f0 sd 0.7 c, loop 0.431-0.682 s score 0.320 seam hp-peak/p99.5 0.93 jump 0.51",
+  "art": "sus",
+  "file": "accordion/560824__miles-thompson__accordion-keyboard-octave-g4b.ogg",
+  "id": 560824,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-g4b",
+  "url": "https://freesound.org/s/560824/"
+ },
+ {
+  "name": "accordion-65",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 65,
+  "corr": -7,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   15347,
+   28624
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.5976666666666667,
+  "note": "f0 sd 0.4 c, loop 0.320-0.596 s score 0.478 seam hp-peak/p99.5 1.18 jump 0.57",
+  "art": "sus",
+  "file": "accordion/560827__miles-thompson__accordion-keyboard-octave-f4.ogg",
+  "id": 560827,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-f4",
+  "url": "https://freesound.org/s/560827/"
+ },
+ {
+  "name": "accordion-54",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 54,
+  "corr": -2,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   26336,
+   38516
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.80375,
+  "note": "f0 sd 0.9 c, loop 0.549-0.802 s score 0.695 seam hp-peak/p99.5 0.66 jump 0.15",
+  "art": "sus",
+  "file": "accordion/560829__miles-thompson__accordion-keyboard-octave-g3b.ogg",
+  "id": 560829,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-g3b",
+  "url": "https://freesound.org/s/560829/"
+ },
+ {
+  "name": "accordion-67",
+  "inst": "accordion",
+  "rate": 44100,
+  "root": 67,
+  "corr": -7,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   10482,
+   22137
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.5034240362811792,
+  "note": "f0 sd 0.7 c, loop 0.238-0.502 s score 0.190 seam hp-peak/p99.5 1.06 jump 0.31",
+  "art": "sus",
+  "file": "accordion/560831__miles-thompson__accordion-keyboard-octave-g4.ogg",
+  "id": 560831,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-g4",
+  "url": "https://freesound.org/s/560831/"
+ },
+ {
+  "name": "accordion-44",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 44,
+  "corr": -8,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   38422,
+   50841
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 1.0605208333333334,
+  "note": "f0 sd 2.8 c, loop 0.800-1.059 s score 0.652 seam hp-peak/p99.5 1.06 jump 0.25",
+  "art": "sus",
+  "file": "accordion/560834__miles-thompson__accordion-keyboard-octave-a2b.ogg",
+  "id": 560834,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-a2b",
+  "url": "https://freesound.org/s/560834/"
+ },
+ {
+  "name": "accordion-45",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 45,
+  "corr": -4,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   20549,
+   32742
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.6834583333333333,
+  "note": "f0 sd 0.8 c, loop 0.428-0.682 s score 0.302 seam hp-peak/p99.5 1.14 jump 0.20",
+  "art": "sus",
+  "file": "accordion/560835__miles-thompson__accordion-keyboard-octave-a2.ogg",
+  "id": 560835,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-a2",
+  "url": "https://freesound.org/s/560835/"
+ },
+ {
+  "name": "accordion-68",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 68,
+  "corr": -2,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   19961,
+   34873
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.7278541666666667,
+  "note": "f0 sd 0.5 c, loop 0.416-0.727 s score 0.034 seam hp-peak/p99.5 0.73 jump 0.14",
+  "art": "sus",
+  "file": "accordion/560838__miles-thompson__accordion-keyboard-octave-a4b.ogg",
+  "id": 560838,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-a4b",
+  "url": "https://freesound.org/s/560838/"
+ },
+ {
+  "name": "accordion-69",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 69,
+  "corr": -5,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   9991,
+   33607
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.7014791666666667,
+  "note": "f0 sd 1.4 c, loop 0.208-0.700 s score 0.202 seam hp-peak/p99.5 1.05 jump 0.31",
+  "art": "sus",
+  "file": "accordion/560839__miles-thompson__accordion-keyboard-octave-a4.ogg",
+  "id": 560839,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-a4",
+  "url": "https://freesound.org/s/560839/"
+ },
+ {
+  "name": "accordion-56",
+  "inst": "accordion",
+  "rate": 44100,
+  "root": 56,
+  "corr": -7,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   7957,
+   19171
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.4361678004535147,
+  "note": "f0 sd 1.1 c, loop 0.180-0.435 s score 0.613 seam hp-peak/p99.5 0.77 jump 0.43",
+  "art": "sus",
+  "file": "accordion/560840__miles-thompson__accordion-keyboard-octave-a3b.ogg",
+  "id": 560840,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-a3b",
+  "url": "https://freesound.org/s/560840/"
+ },
+ {
+  "name": "accordion-57",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 57,
+  "corr": -3,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   33660,
+   45860
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.95675,
+  "note": "f0 sd 2.1 c, loop 0.701-0.955 s score 0.474 seam hp-peak/p99.5 0.79 jump 0.73",
+  "art": "sus",
+  "file": "accordion/560841__miles-thompson__accordion-keyboard-octave-a3.ogg",
+  "id": 560841,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-a3",
+  "url": "https://freesound.org/s/560841/"
+ },
+ {
+  "name": "accordion-80",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 80,
+  "corr": -9,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   12277,
+   30926
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.645625,
+  "note": "f0 sd 0.5 c, loop 0.256-0.644 s score 0.166 seam hp-peak/p99.5 1.01 jump 0.51",
+  "art": "sus",
+  "file": "accordion/560843__miles-thompson__accordion-keyboard-octave-a5b.ogg",
+  "id": 560843,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-a5b",
+  "url": "https://freesound.org/s/560843/"
+ },
+ {
+  "name": "accordion-81",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 81,
+  "corr": -13,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   22988,
+   36926
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.770625,
+  "note": "f0 sd 0.5 c, loop 0.479-0.769 s score 0.033 seam hp-peak/p99.5 0.93 jump 0.29",
+  "art": "sus",
+  "file": "accordion/560844__miles-thompson__accordion-keyboard-octave-a5.ogg",
+  "id": 560844,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-a5",
+  "url": "https://freesound.org/s/560844/"
+ },
+ {
+  "name": "accordion-78",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 78,
+  "corr": -10,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   20658,
+   34398
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.7179583333333334,
+  "note": "f0 sd 0.1 c, loop 0.430-0.717 s score 0.045 seam hp-peak/p99.5 0.94 jump 0.33",
+  "art": "sus",
+  "file": "accordion/560846__miles-thompson__accordion-keyboard-octave-g5b.ogg",
+  "id": 560846,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-g5b",
+  "url": "https://freesound.org/s/560846/"
+ },
+ {
+  "name": "accordion-76",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 76,
+  "corr": -4,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   7989,
+   39927
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.8331458333333334,
+  "note": "f0 sd 0.2 c, loop 0.166-0.832 s score 0.235 seam hp-peak/p99.5 0.98 jump 0.19",
+  "art": "sus",
+  "file": "accordion/560847__miles-thompson__accordion-keyboard-octave-e5.ogg",
+  "id": 560847,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-e5",
+  "url": "https://freesound.org/s/560847/"
+ },
+ {
+  "name": "accordion-63",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 63,
+  "corr": -3,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   15704,
+   27713
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.5786875,
+  "note": "f0 sd 0.3 c, loop 0.327-0.577 s score 0.757 seam hp-peak/p99.5 0.96 jump 0.30",
+  "art": "sus",
+  "file": "accordion/560848__miles-thompson__accordion-keyboard-octave-e4b.ogg",
+  "id": 560848,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-e4b",
+  "url": "https://freesound.org/s/560848/"
+ },
+ {
+  "name": "accordion-79",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 79,
+  "corr": -6,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   9491,
+   22058
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.460875,
+  "note": "f0 sd 0.4 c, loop 0.198-0.460 s score 0.195 seam hp-peak/p99.5 1.26 jump 0.49",
+  "art": "sus",
+  "file": "accordion/560851__miles-thompson__accordion-keyboard-octave-g5.ogg",
+  "id": 560851,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-g5",
+  "url": "https://freesound.org/s/560851/"
+ },
+ {
+  "name": "accordion-62",
+  "inst": "accordion",
+  "rate": 44100,
+  "root": 62,
+  "corr": -5,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   20560,
+   31642
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.7189569160997732,
+  "note": "f0 sd 0.5 c, loop 0.466-0.718 s score 0.374 seam hp-peak/p99.5 0.93 jump 0.29",
+  "art": "sus",
+  "file": "accordion/560854__miles-thompson__accordion-keyboard-octave-d4.ogg",
+  "id": 560854,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-d4",
+  "url": "https://freesound.org/s/560854/"
+ },
+ {
+  "name": "accordion-49",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 49,
+  "corr": -9,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   18395,
+   30799
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.6429791666666667,
+  "note": "f0 sd 1.2 c, loop 0.383-0.642 s score 0.245 seam hp-peak/p99.5 1.03 jump 0.28",
+  "art": "sus",
+  "file": "accordion/560855__miles-thompson__accordion-keyboard-octave-d3b.ogg",
+  "id": 560855,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-d3b",
+  "url": "https://freesound.org/s/560855/"
+ },
+ {
+  "name": "accordion-74",
+  "inst": "accordion",
+  "rate": 44100,
+  "root": 74,
+  "corr": -10,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   16470,
+   28116
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.6390022675736962,
+  "note": "f0 sd 0.2 c, loop 0.373-0.638 s score 0.357 seam hp-peak/p99.5 0.87 jump 0.54",
+  "art": "sus",
+  "file": "accordion/560856__miles-thompson__accordion-keyboard-octave-d5.ogg",
+  "id": 560856,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-d5",
+  "url": "https://freesound.org/s/560856/"
+ },
+ {
+  "name": "accordion-61",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 61,
+  "corr": -7,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   17194,
+   29271
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.6111458333333334,
+  "note": "f0 sd 0.2 c, loop 0.358-0.610 s score 0.476 seam hp-peak/p99.5 1.16 jump 0.46",
+  "art": "sus",
+  "file": "accordion/560857__miles-thompson__accordion-keyboard-octave-d4b.ogg",
+  "id": 560857,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-d4b",
+  "url": "https://freesound.org/s/560857/"
+ },
+ {
+  "name": "accordion-52",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 52,
+  "corr": -5,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   8128,
+   20334
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.4249583333333333,
+  "note": "f0 sd 1.2 c, loop 0.169-0.424 s score 0.372 seam hp-peak/p99.5 0.63 jump 0.40",
+  "art": "sus",
+  "file": "accordion/560858__miles-thompson__accordion-keyboard-octave-e3.ogg",
+  "id": 560858,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-e3",
+  "url": "https://freesound.org/s/560858/"
+ },
+ {
+  "name": "accordion-73",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 73,
+  "corr": -12,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   8677,
+   35736
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.7458333333333333,
+  "note": "f0 sd 0.3 c, loop 0.181-0.745 s score 0.884 seam hp-peak/p99.5 0.62 jump 0.31",
+  "art": "sus",
+  "file": "accordion/560859__miles-thompson__accordion-keyboard-octave-d5b.ogg",
+  "id": 560859,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-d5b",
+  "url": "https://freesound.org/s/560859/"
+ },
+ {
+  "name": "accordion-64",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 64,
+  "corr": -5,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   17212,
+   29264
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.611,
+  "note": "f0 sd 0.5 c, loop 0.359-0.610 s score 0.717 seam hp-peak/p99.5 0.97 jump 0.63",
+  "art": "sus",
+  "file": "accordion/560860__miles-thompson__accordion-keyboard-octave-e4.ogg",
+  "id": 560860,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-e4",
+  "url": "https://freesound.org/s/560860/"
+ },
+ {
+  "name": "accordion-51",
+  "inst": "accordion",
+  "rate": 48000,
+  "root": 51,
+  "corr": -6,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": [
+   8188,
+   20328
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.42483333333333334,
+  "note": "f0 sd 0.8 c, loop 0.171-0.423 s score 1.139 seam hp-peak/p99.5 0.80 jump 0.11",
+  "art": "sus",
+  "file": "accordion/560861__miles-thompson__accordion-keyboard-octave-e3b.ogg",
+  "id": 560861,
+  "user": "miles-thompson",
+  "author": "Miles_Thompson",
+  "licence": "CC0 1.0",
+  "title": "accordion-keyboard-octave-e3b",
+  "url": "https://freesound.org/s/560861/"
+ },
+ {
   "name": "def-dum-soft",
   "inst": "def",
   "rate": 44100,

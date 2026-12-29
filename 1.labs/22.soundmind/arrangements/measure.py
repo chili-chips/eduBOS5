@@ -95,7 +95,7 @@ TESTS = {
                 ('violin-a4-s2', 'violin-a4-', 0.3), ('violin-e5-s1', 'violin-e5-', 0.3),
                 ('violin-c4-s2', 'violin-c4-', 0.3)]),
     'accordion': ('sus', 21, [21], 40, 1.5,
-                  [('ref-accordion-61', None), ('ref-accordion-75', None), ('ref-accordion-54b', 'accordion-54')]),
+                  [('ref-accordion-61', None), ('ref-accordion-75', None), ('ref-accordion-54b', None)]),
     'ud': ('pluck', 32, [32], 70, 1.5, [('ud-a2', 'ud-a2'), ('ud-c3', 'ud-c3')]),
     'def': ('perc', None, [0], None, 0.5,
             [('ref-def-dum0', None), ('ref-def-dum1', None), ('ref-def-tek0', None), ('ref-def-tek1', None),

@@ -8,8 +8,9 @@
       defaults: lab22-sevdah.sf2 here (reads its .used.json beside it), ../player/samples
 
 Per voice one velocity layer (the player has no dynamics), resampled to 32 kHz mono,
-as Ogg Vorbis and as MP3 (Safari before 18.4 has no Ogg). A looped note ends just
-after its loop. OUT_DIR/index.json: per voice and note the root key, tuning, loop
+as Ogg Vorbis and as MP3 (Safari before 18.4 has no Ogg). A looped note ends 50 ms
+after its loop, on the loop start again: Chrome drops up to a few ms at the end of a
+short Ogg. OUT_DIR/index.json: per voice and note the root key, tuning, loop
 points and onset, in seconds. Needs ffmpeg."""
 import json, os, subprocess, sys, tempfile
 import numpy as np
@@ -22,11 +23,12 @@ from sf2 import read_samples
 RATE = 32000
 # voice: bank instrument, the layers it takes (articulation, velocity range), who recorded it
 VOICES = {
+    'accordion': ('accordion', [('sus', [0, 127])], 'Miles_Thompson'),
     'clarinet': ('clarinet', [('sus', [77, 92])], 'sgossner (VSCO 2 CE)'),
     'violin': ('violin', [('sus', [0, 84]), ('short', [0, 84])], 'sgossner (VSCO 2 CE)'),
     'saz': ('saz', [('sus', [0, 127])], 'fcerim'),
 }
-TAIL = 0.05       # s kept after a loop's end
+TAIL = 0.05       # s after a loop's end: the loop's start again
 
 
 def encode(x, rate, base):
@@ -60,7 +62,7 @@ def main():
             loop = None
             if u['loop']:
                 loop = [ls / rate, le / rate]
-                x = x[:min(len(x), le + int(TAIL * rate))]
+                x = np.concatenate([x[:le], x[ls:ls + round(TAIL * rate)]])
             g = np.gcd(RATE, rate)
             y = resample_poly(x, RATE // g, rate // g)
             # onset: the first point at a fifth of the peak (the player finds a codec's delay by it)

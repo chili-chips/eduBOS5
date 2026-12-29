@@ -6,7 +6,7 @@
 
   prep.py [CACHE_DIR]    -> CACHE_DIR/*.npy + manifest.json (default build/prep)
 
-Reads the original recordings in ../0.data (WAV, MP3: not in git).
+Reads the original recordings in ../0.data (WAV, MP3, Ogg: not in git).
 Every sample: source file, Freesound id, author, licence, preset, root key, pitch
 correction, velocity layer, loop points (sustained only)."""
 import json, math, os, re, sys
@@ -19,7 +19,8 @@ AUTHOR = {'fcerim': ('fcerim', 'CC0 1.0'), 'justmog': ('JustMog', 'CC0 1.0'),
           'hammondman': ('hammondman', 'CC0 1.0'), 'ajneye': ('ajneye', 'CC0 1.0'),
           'barisbozkurt': ('barisbozkurt (Eren Ergen, CompMusic)', 'CC0 1.0'),
           'pjcohen': ('pjcohen', 'CC BY 4.0'), 'hieronyme': ('hieronyme', 'CC BY 4.0'),
-          'tomlija': ('Tomlija, played by Boris Todorovic', 'CC BY 3.0')}
+          'tomlija': ('Tomlija, played by Boris Todorovic', 'CC BY 3.0'),
+          'miles-thompson': ('Miles_Thompson', 'CC0 1.0')}
 
 
 def src_info(path):
@@ -52,8 +53,11 @@ def put(cache, inst, tag, x, sr, src, root=None, corr=0, vel=(0, 127), loop=None
 
 
 def tune(f0, at=None):
-    """Root key and pitch correction; at: a given root (a sample between two keys)."""
+    """Root key and pitch correction; at: a given root (a sample between two keys, or
+    the key its name gives). A pitch found an octave off is folded to at's octave."""
     m = midi_of(f0)
+    if at is not None:
+        m -= 12 * round((m - at) / 12)
     r = int(round(m)) if at is None else at
     return r, int(round(-(m - r) * 100))
 
@@ -85,7 +89,7 @@ def plucked(cache, inst, tag, path, t0=None, t1=None, vel=(0, 127), max_s=2.5, f
 
 
 def sustained(cache, inst, tag, path, t0=None, t1=None, vel=(0, 127), lo=0.5, hi=2.6, minl=0.5,
-              maxl=1.6, ref=False, lvl=-14.0, xf_ms=50, skip_db=None):
+              maxl=1.6, ref=False, lvl=-14.0, xf_ms=50, skip_db=None, at=None):
     """skip_db: start where the swell is skip_db below the steady level (a short
     layer plays the attack), with a 15 ms fade in."""
     x, sr = load(path, t0, t1)
@@ -99,7 +103,7 @@ def sustained(cache, inst, tag, path, t0=None, t1=None, vel=(0, 127), lo=0.5, hi
         nf = int(0.015 * sr)
         x[:nf] *= np.sin(np.linspace(0, np.pi / 2, nf)) ** 2
     f0, sd = stable_f0(x, sr, lo, min(hi, len(x) / sr))
-    root, corr = tune(f0)
+    root, corr = tune(f0, at)
     hi = min(hi, len(x) / sr - 0.05)
     y, ls, le, sc = find_loop(x, sr, f0, lo, hi, minl, maxl, xf_ms)
     click, jump = seam_click(y, ls, le, sr)
@@ -200,15 +204,18 @@ def main():
             plucked(cache, 'violin', f'{tagn}-s{v}', f, vel=vr, max_s=1.2, f0_win=(0.03, 0.4),
                     lvl=lv, floor_db=-50, fade_ms=120, art='short', how='rms_peak')
 
-    # ---- accordion (PhonosUPF): held notes cut from the runs
-    acc = [('48', 'accordion/484694*.wav', 0.75, 3.55), ('50', 'accordion/484696*.wav', 5.15, 7.25),
-           ('54', 'accordion/485688*.wav', 4.05, 6.2), ('60', 'accordion/485687*.wav', 3.45, 4.8),
-           ('66', 'accordion/485688*.wav', 8.25, 9.8), ('72', 'accordion/485687*.wav', 5.05, 6.4),
-           ('78', 'accordion/485688*.wav', 9.85, 11.3)]
-    for tagn, pat, a, b in acc:
-        sustained(cache, 'accordion', tagn, find(pat), a, b, lo=0.25, hi=b - a - 0.1, minl=0.3,
-                  maxl=1.2, lvl=-14, xf_ms=40)
-    # accordion references (not in the SF2)
+    # ---- accordion (Miles_Thompson's Cellini): one note a key, F2 to A5, each looped.
+    # The notes are short (0.75 to 1.8 s), so the loop sits in the steady middle.
+    # The root comes from the name ("g2b" = Gb2); the pitch found must agree.
+    pat = 'accordion/*__miles-thompson__accordion-keyboard-octave-*.ogg'
+    for f in sorted(glob.glob(os.path.join(DATA, pat))):
+        nm = re.search(r'octave-([a-g])(\d)(b?)\.ogg$', f)
+        key = 12 * (int(nm.group(2)) + 1) + 'c d ef g a b'.index(nm.group(1)) - (nm.group(3) == 'b')
+        dur = sf.info(f).duration
+        root, corr, _ = sustained(cache, 'accordion', f'{key}', f, lo=0.12, hi=dur - 0.15, minl=0.25,
+                                  maxl=0.8, lvl=-14, xf_ms=40, at=key)
+        assert abs(corr) < 50, (f, corr)
+    # accordion references (not in the SF2): PhonosUPF's accordion, another instrument
     for tagn, pat, a, b in (('61', 'accordion/484693*.wav', 1.55, 2.95), ('75', 'accordion/485615*.wav', 2.0, 4.0),
                             ('54b', 'accordion/485688*.wav', 6.7, 8.05)):
         sustained(cache, 'ref-accordion', tagn, find(pat), a, b, lo=0.25, hi=b - a - 0.1, minl=0.3,
