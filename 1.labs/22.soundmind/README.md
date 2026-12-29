@@ -547,7 +547,7 @@ The ring adds 314 LUTs and ALUs and 130 flip-flops to step 3's array: the row of
 Step 3 made the network fast. Now profile a note again: most of its clocks are in the draw, the part still in C. Speeding up only the network can never beat that floor. This is Amdahl's law: the part you did not speed up sets the limit.
 
 <div align="center">
-  <img alt="The draw: the part we did not speed up. 1. Where step 3's note goes: 5,138 clocks, the network 1,900, the draw 3,102 (60%), the rest 136. Step 3 made the network 23 times faster; the draw stayed C. Make the network free and a note still takes 3,238: Amdahl's law. Step 1's draw adds up 2^(logit/16) for all codes, takes a random number below the sum, then walks the sum. 2. The Gumbel-max trick: each logit times 16, plus noise -ln(-ln u) from one random u per code; the largest wins. Each code wins with odds 2^(logit/16), as step 1's draw: no sum, no walk, one pass. The noise is a 768-entry table; proven with 20 million draws, chi-square p = 0.01. 3. In the MAC's output stage: each output as it leaves the array, plus noise from xorshift32 and the noise ROM (1 block RAM); if 16 y + noise beats the best, keep its row; the CPU reads one number, the pick. Clocks a note: step 3 5,138, Gumbel-max in C 6,174, Gumbel-max in the MAC 1,439: 3.6 times step 3" width="100%" src="0.doc/lab22-gumbel-draw.png">
+  <img alt="The draw: the part we did not speed up. 1. Where step 3's note goes: 5,138 clocks, the network 1,900, the draw 3,102 (60%), the rest 136. Step 3 made the network 23 times faster; the draw stayed C. Make the network free and a note still takes 3,238: Amdahl's law. Step 1's draw adds up 2^(logit/16) for all codes, takes a random number below the sum, then walks the sum. 2. The Gumbel-max trick: each logit times 16, plus noise -ln(-ln u) from one random u per code; the largest wins. Each code wins with odds 2^(logit/16), as step 1's draw: no sum, no walk, one pass. The noise is an 832-entry table; proven with 20 million draws, chi-square p = 0.03. 3. In the MAC's output stage: each output as it leaves the array, plus noise from xorshift32 and the noise ROM (1 block RAM); if 16 y + noise beats the best, keep its row; the CPU reads one number, the pick. Clocks a note: step 3 5,138, Gumbel-max in C 6,269, Gumbel-max in the MAC 1,439: 3.6 times step 3" width="100%" src="0.doc/lab22-gumbel-draw.png">
 </div>
 
 **1. Profile first.** [`composer_gumbel.c`](../../4.sw/examples/composer_gumbel.c) times step 3's composer with `cycles()`, part by part:
@@ -561,10 +561,12 @@ Step 3 made the network fast. Now profile a note again: most of its clocks are i
 Step 1's draw makes three passes over the codes: the weight of each, 2^(logit/16) from a table; a random number below their sum; then a walk until the sum passes it. The build is RV32IM, so the 64-bit scale is one `mulhu`: the clocks are in the loops.
 
 **2. The Gumbel-max trick, in C.** Add random noise to each logit, −ln(−ln u) for a random u, and take the largest. Each code then wins with odds e^logit: the same draw, with no sum and no walk. Our logits count in 1/16 bits (odds 2^(logit/16)), so the noise is divided by ln 2, into bits ([`gumbel.py`](LAB_7---GumbelDraw/gumbel.py)):
-- **The noise table:** 768 int16 entries, in 1/256 bits. Half of all u are below 2^31; those take entry u >> 23. The other half, the large noise, is the tail: its entry comes from the leading zeros of ~u and 4 bits after them. So a 32-bit u needs no logarithm.
-- **The proof** (`gumbel.py prove`): the composer's own logits, 200 windows, 100,000 draws each. Chi-square against 2^(logit/16): p = 0.01 over all 20 million draws, above the test's limit of 0.001; the 200 p-values are uniform (Kolmogorov-Smirnov D = 0.090, limit 0.138). A wrong draw, noise 5% too small, fails (D = 1.0). Step 1's own rounding, its 16-entry table, shows as 4.8 sigma off the exact odds: 20 million draws see it.
+- **The noise table:** 832 int16 entries, in 1/256 bits. Half of all u are below 2^31; those take entry u >> 23. The other half, the large noise, is the tail: its entry comes from the leading zeros of ~u and the bits after them, 5 bits in the first 4 octaves, 4 bits deeper. So a 32-bit u needs no logarithm.
+- **Where the steps matter:** a code wins on large noise, so most winners' noise lies in the tail's first octaves. With 16 steps an octave there, the table's bias lifts the proof's chi-square by 37, about half its spread; with 32, by 17. Exact noise, rounded to 1/256 bits, still adds 11. More entries in the low half change nothing.
+- **The proof** (`gumbel.py prove`): the composer's own logits, 200 windows, 100,000 draws each. Chi-square against 2^(logit/16): p = 0.03 over all 20 million draws, above the test's limit of 0.001; the 200 p-values are uniform (Kolmogorov-Smirnov D = 0.084, limit 0.138). A wrong draw, noise 5% too small, fails (D = 1.0). Step 1's own rounding, its 16-entry table, shows as 4.3 sigma off the exact odds: 20 million draws see it.
+- **p is random too:** for a fair draw it is uniform between 0 and 1, so one low p is no failure. With 10 seeds for the test's random numbers, p runs from 0.03 to 0.92 (median 0.64), and step 1's rounding from 0.3 to 4.3 sigma (1.8 expected).
 
-On the CPU the trick is *slower*: 6,174 clocks a note, a random number and a table read per code. Its win is elsewhere: a draw that is one pass, one compare per code, is a draw hardware can do in passing.
+On the CPU the trick is *slower*: 6,269 clocks a note, a random number and a table read per code. Its win is elsewhere: a draw that is one pass, one compare per code, is a draw hardware can do in passing.
 
 **3. The argmax in the MAC's output stage** ([`mac_draw.sv`](LAB_7---GumbelDraw/1.gowin/src/mac_draw.sv)):
 - **The outputs** leave the array one by one, row 0 first, on their way into R. The draw watches them.
@@ -595,7 +597,7 @@ The same 4 tunes from the C and from the MAC, note for note, and as `gumbel.py`'
 <table>
   <tr><th></th><th>⏱️ A note</th><th>🧮 DSP blocks</th><th>🗃️ Block RAMs</th><th>🔲 LUTs and ALUs</th></tr>
   <tr><td>🔌 step 3: the network on the MAC, step 1's draw in C</td><td>5,138</td><td>5</td><td>4</td><td>1,260</td></tr>
-  <tr><td>🛠️ step 3's network, Gumbel-max in C</td><td>6,174</td><td>5</td><td>4</td><td>1,260</td></tr>
+  <tr><td>🛠️ step 3's network, Gumbel-max in C</td><td>6,269</td><td>5</td><td>4</td><td>1,260</td></tr>
   <tr><td>⚡ <b>Gumbel-max in the MAC</b></td><td><b>1,439: 3.6x</b></td><td><b>5</b></td><td><b>5</b></td><td><b>1,628</b></td></tr>
 </table>
 

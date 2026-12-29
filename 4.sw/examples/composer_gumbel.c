@@ -188,10 +188,14 @@ static inline uint32_t entry(uint32_t u) {
   }
   uint32_t v = ~u;
   if (v == 0) {
-    return 256u + (31u << 4);
+    return 384u + (27u << 4);
   }
   uint32_t z = (uint32_t)__builtin_clz(v);  // 1 to 31
-  return 256u + ((z - 1u) << 4) + (((v << z) >> 27) & 15u);
+  // the first 4 octaves: 5 bits, 32 steps each
+  if (z <= 4u) {
+    return 256u + ((z - 1u) << 5) + (((v << z) >> 26) & 31u);
+  }
+  return 384u + ((z - 5u) << 4) + (((v << z) >> 27) & 15u);
 }
 
 static uint32_t draw_gumbel(const int32_t *logit, uint32_t first, uint32_t n) {
