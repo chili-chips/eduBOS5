@@ -42,7 +42,7 @@
 > ### [23 hands-on labs](#labs)
 > From LED blinkers and HDMI games to a CPU built step by step, its peripherals, sound synthesis, sprites, TetriSaraj game and ML-generated sound. On the Sipeed Tang Nano 20K, with Gowin EDA, JanusHDL and Verilator.
 >
-> **Start here:** no board yet? Try [softfpga](#simulation) in the browser. Then set up the tools in [lab 0, part 0](1.labs/00.GPIO-LED-PushButton/LAB_0---IntroToolsSetup/README.md), and bring eduSOC up on the board with [`7.test`](7.test/README.md).
+> **Start here:** [Getting started](GETTING-STARTED.md): the parts to buy, the tools, a first build on the board, fixes for the usual pitfalls. Then pick your labs on the [lab map](1.labs/README.md): level, hours, what comes first, a semester plan. No board yet? Try [softfpga](#simulation) in the browser.
 
 <table align="center"><tr>
 <td width="67%"><img width="100%" alt="The ray-chasing game on an HDMI monitor: rings in yellow, two cyan bars" src="0.doc/images/HDMI-teaser.jpg"><br><a href="5.sim/0.models/README.md"><img width="100%" alt="TetriSaraj in simulation, decoded at the HDMI pins: the whole 1650x750 raster, porches black, H sync blue, V sync magenta, markers X Y Z W at the measured timing" src="0.doc/images/TetriSaraj.sim-hdmi-raster.png"></a></td>
