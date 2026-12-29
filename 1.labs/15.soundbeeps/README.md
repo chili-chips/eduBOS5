@@ -73,18 +73,18 @@ In eduSOC the CPU is the player. [`synth_audio`](../../2.rtl/1.lib/synth/synth_a
 
 [`voices.h`](../../4.sw/drivers/voices.h) wraps them: `hw_steps_init(rate)` computes the note table from the true rate (A9 from 14 080 Hz, then × 2<sup>±1/12</sup> a semitone); `hw_sound()` sets a sound; `hw_play(voice, step, samples)` plays a note in three writes. [`beeps.c`](../../4.sw/examples/beeps.c) plays this lab's tune and chords.
 
-**What the CPU saves.** Lab 8's software synth spends 359 of 4480 clocks a sample on two voices. [`synth_clocks.c`](../../4.sw/examples/synth_clocks.c) measures again, on the eduSOC bench with the RTL:
+**What the CPU saves.** Lab 8's software synth spends 353 of 4480 clocks a sample on two voices. [`synth_clocks.c`](../../4.sw/examples/synth_clocks.c) measures again, on the eduSOC bench with the RTL:
 
 | Work | Clocks | How often |
 |---|---|---|
-| a voice's sample, software (lab 8's `voice_sample()`) | 135.3 | each sample |
-| a sample, software: 2 voices, `mix()`, `i2s_out()` | 358.9 | each sample |
-| a new note, software: `seq_next()` | 456.5 | each note |
+| a voice's sample, software (lab 8's `voice_sample()`) | 132.3 | each sample |
+| a sample, software: 2 voices, `mix()`, `i2s_out()` | 352.9 | each sample |
+| a new note, software: `seq_next()` | 453.5 | each note |
 | `hw_play()`: a note to the hardware, three writes | 30.0 | each note |
-| a new note, hardware: the step, the length, `hw_play()` | 393.8 | each note |
+| a new note, hardware: the step, the length, `hw_play()` | 388.0 | each note |
 | a sample, hardware | 0 | |
 
-A note of 100 ms on one voice is 2411 samples: in software 2411 × 135.3 + 456.5 = 326 700 clocks, in hardware 394. The rest of the hardware note's clocks are the score's work (the length's division), as in software; the voice itself costs the CPU nothing.
+A note of 100 ms on one voice is 2411 samples: in software 2411 × 132.3 + 453.5 = 319 400 clocks, in hardware 388. The rest of the hardware note's clocks are the score's work (the length's division), as in software; the voice itself costs the CPU nothing.
 
 ```sh
 cd 6.build && make load APP=beeps   # on the board

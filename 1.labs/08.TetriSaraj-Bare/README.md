@@ -210,20 +210,20 @@ A **voice** is a sequencer, an oscillator and an envelope (`voice_t`): the music
 
 The CPU computes every sample; the I2S hardware only plays them. How much of the CPU does that take? [`synth_clocks.c`](../../4.sw/examples/synth_clocks.c) runs each block alone and counts its clocks with `rdcycle` (Zicntr). Measured on the eduSOC bench with eduBOS5's RTL (the 3-stage pipeline, RV32IM, as built for the board): `make soc-clocks` in `5.sim` (12 minutes). The RTL, not the ISS: the ISS would count with a timing model, not the RTL's exact clocks.
 
-<img src="0.doc/lab8-sound-clocks.png" alt="Where a sample's clocks go: a voice's blocks, seq_next 29, osc_step 24, wave_square 9.5, env_step 36.1, vca 18, mix 26, i2s_out 47. Of a sample's 4480 clocks the sound takes 359: two voices of 135, mix 26, i2s_out 47, the rest 16; 4121 free for the game" width="100%">
+<img src="0.doc/lab8-sound-clocks.png" alt="Where a sample's clocks go: a voice's blocks, seq_next 26, osc_step 21, wave_square 9.5, env_step 33.1, vca 15, mix 23, i2s_out 47. Of a sample's 4480 clocks the sound takes 353: two voices of 132, mix 23, i2s_out 47, the rest 18; 4127 free for the game" width="100%">
 
 | Function | Clocks a sample | Of the 4480 | Into hardware in |
 |---|---|---|---|
-| `seq_next()` | 29.0 | 0.6% | [15](../15.soundbeeps): the note's length counted by the hardware, the CPU acts once a note; [21](../21.TetriSaraj-Full): the whole sequencer |
-| `osc_step()` | 24.0 | 0.5% | [15](../15.soundbeeps) |
+| `seq_next()` | 26.0 | 0.5% | [15](../15.soundbeeps): the note's length counted by the hardware, the CPU acts once a note; [21](../21.TetriSaraj-Full): the whole sequencer |
+| `osc_step()` | 21.0 | 0.4% | [15](../15.soundbeeps) |
 | `wave_square()` | 9.5 | 0.2% | [15](../15.soundbeeps) |
-| `env_step()` | 36.1 | 0.8% | [15](../15.soundbeeps) |
-| `vca()` | 18.0 | 0.4% | [15](../15.soundbeeps) |
-| `mix()` | 26.0 | 0.5% | [15](../15.soundbeeps) |
+| `env_step()` | 33.1 | 0.7% | [15](../15.soundbeeps) |
+| `vca()` | 15.0 | 0.3% | [15](../15.soundbeeps) |
+| `mix()` | 23.0 | 0.5% | [15](../15.soundbeeps) |
 | `i2s_out()` (with the room check) | 47.0 | 1.0% | [15](../15.soundbeeps): the synth feeds the I2S block itself |
-| a voice: `voice_sample()` | 135.3 | 3.0% | |
-| a sample: 2 voices, `mix()`, `i2s_out()` | 358.9 | 8.0% | |
-| a new note: `seq_next()` at a note's start | 456.5, once a note | | |
+| a voice: `voice_sample()` | 132.3 | 2.9% | |
+| a sample: 2 voices, `mix()`, `i2s_out()` | 352.9 | 7.8% | |
+| a new note: `seq_next()` at a note's start | 453.5, once a note | | |
 
 Each block alone costs a call more than it does inside `voice_sample()`, where the compiler inlines them. A new note costs more (its divisions), but once in 75 ms or more: under 0.3 clocks a sample. So one square-wave voice takes 3% of the CPU, the game's two 8%: room for more voices, and for the game. Each sound lab moves blocks from this table into hardware and measures again; a sine, a filter or FM in software would cost far more. [Lab 15](../15.soundbeeps/README.md#the-software-side-edusoc) did it for the voices: a note costs the CPU `hw_play()`, 30 clocks, and a sample none.
 
@@ -307,7 +307,7 @@ WSL2 Ubuntu 26.04, JanusHDL 0.41.0, Verilator 5.055, Gowin EDA 1.9.12.04:
 | `make soc-tetris`, HDMI: the title, piece 1 and its fall | ✅ |
 | the same with `CPU=native` (VProc), LCD and HDMI | ✅ |
 | `CPU=femtorv 2.sim/run-sim.sh`: the same on [FemtoRV](#bonus-femtorv), Verilator, HDMI and LCD | ✅ 98 min |
-| Gowin, HDMI and LCD, with `tetris` as IMEM's image | timing met; LUT, FF, BSRAM and Fmax the same as with `main.c` ([`6.build`](../../6.build/README.md#bitstream)): the firmware changes only IMEM's contents |
+| Gowin, HDMI and LCD, with `tetris` as IMEM's image | timing met (HDMI: 109.4 MHz); LUT, FF, BSRAM and Fmax the same as with `main.c` ([`6.build`](../../6.build/README.md#bitstream)): the firmware changes only IMEM's contents |
 | `make soc-clocks`: the table above | ✅ |
 | `run-lint.sh`, `run-format.sh --check`, `reuse lint` | clean |
 
@@ -318,7 +318,7 @@ Not yet played on the board.
 The same game on another RISC-V core: [FemtoRV32](https://github.com/BrunoLevy/learn-fpga/tree/master/FemtoRV) "electron", by Bruno Levy and Matthias Koch. Same SoC, same `tetris.bin`, byte for byte: only `u_cpu` changes. Electron is the FemtoRV that runs our firmware unchanged: RV32IM and `rdcycle`. The smaller ones (quark, RV32I) would need a software multiply.
 
 <div align="center">
-  <img alt="Bonus: one game, two CPUs. eduBOS5 has a fetch port to IMEM port A and a data port to IMEM port B, DMEM port A and the fabric. FemtoRV has one port; the wrapper routes it by address to IMEM port A, DMEM port A or the fabric, holding the one-clock strobe as vld until rdy. Clocks an instruction, eduBOS5 then FemtoRV: add 3 and 3, jump 4 and 3, lw from DMEM 6 and 4, sw to DMEM 3 and 4, mul 6 and 3, div 37 and 36. FemtoRV takes fewer clocks: a sound sample 304.6 clocks, eduBOS5 352.9. eduBOS5 takes a faster clock: 106 MHz, FemtoRV 72 MHz. A sample at each one's Fmax: eduBOS5 3.3 us, FemtoRV 4.2 us" width="100%" src="0.doc/lab8-femtorv.png">
+  <img alt="Bonus: one game, two CPUs. eduBOS5 has a fetch port to IMEM port A and a data port to IMEM port B, DMEM port A and the fabric. FemtoRV has one port; the wrapper routes it by address to IMEM port A, DMEM port A or the fabric, holding the one-clock strobe as vld until rdy. Clocks an instruction, eduBOS5 then FemtoRV: add 3 and 3, jump 4 and 3, lw from DMEM 6 and 4, sw to DMEM 3 and 4, mul 6 and 3, div 37 and 36. FemtoRV takes fewer clocks: a sound sample 304.6 clocks, eduBOS5 352.9. eduBOS5 takes a faster clock: 109 MHz, FemtoRV 72 MHz. A sample at each one's Fmax: eduBOS5 3.2 us, FemtoRV 4.2 us" width="100%" src="0.doc/lab8-femtorv.png">
 </div>
 
 ```sh
@@ -336,11 +336,11 @@ The whole SoC with each core, HDMI build, Gowin EDA 1.9.12.04 (`make hw_all`), a
 | LUT RAM (SSRAM) | 134 | 102 |
 | FF | 5780 | 5272 |
 | BSRAM, DSP | 31, 6 | 33, 6 |
-| Fmax of `clk` (108 MHz needed) | 106.0 MHz | 72.5 MHz |
+| Fmax of `clk` (108 MHz needed) | 109.4 MHz | 72.5 MHz |
 | Apicula (nextpnr) | stops: the unused `jtag_tdo` pin has no location | the same |
 | `tetris.bin` | 10252 bytes | the same |
 | clocks a sound sample (`synth_clocks`) | 352.9 | 304.6 |
-| a sample at its Fmax | 3.3 µs | 4.2 µs |
+| a sample at its Fmax | 3.2 µs | 4.2 µs |
 
 **Why.** FemtoRV is a state machine: fetch, wait, execute, and a wait for a load or store. It reads the register file, multiplies in one 33x33 DSP and writes back, all in one clock: few clocks, but a long path, 13.8 ns (RF, DSP, write-back mux, RF). eduBOS5 is built for the clock: a 3-stage pipeline whose fetch and register file get two clocks, a multiply over 3 clocks, a refetch after a jump. It spends more clocks for a faster clock. FemtoRV is smaller by about 600 LUT and 500 FF; its register file sits in 2 BSRAM instead of LUT RAM. The board build of FemtoRV misses timing (the SoC's clock is 108 MHz, for the video and the UART), so it is for the simulator and the comparison only.
 
