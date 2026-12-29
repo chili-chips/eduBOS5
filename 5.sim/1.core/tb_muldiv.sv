@@ -387,7 +387,7 @@ module tb_muldiv;
       $display("FAIL: a multiply takes %0d clocks, expected %0d", lat_min[0], exp);
       errors++;
     end
-    // a divide or remainder: 36 clocks (3-stage 37), whatever its kind
+    // a divide or remainder: 36 clocks (3-state 37), whatever its kind
     for (int f3 = 4; f3 < 8; f3++) begin
       if (!STORE_WAIT && lat_min[f3] != 36 + EN_WAIT4REGS) begin
         $display("FAIL: funct3 %0d takes %0d clocks, expected %0d", f3, lat_min[f3],

@@ -166,7 +166,7 @@ module lab_22_4
       .cfu_rsp    (cfu_rsp)
   );
 
-  // the MAC, as an instruction: in the CPU's pipeline, no bus
+  // the MAC, as an instruction: inside the CPU, no bus
   mac_cfu u_mac (
       .arst_n (srst_n),
       .clk    (clk),

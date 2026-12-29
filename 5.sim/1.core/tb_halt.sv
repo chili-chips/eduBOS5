@@ -258,7 +258,7 @@ module tb_halt;
   endfunction
 
   // Another next instruction, for both: w. The reference has read it already,
-  // in the clock its last instruction retired, if that was no 3-stage jump
+  // in the clock its last instruction retired, if that was no 3-state jump
   task automatic patch(logic [31:0] w);
     int at, n;
     n = 0;

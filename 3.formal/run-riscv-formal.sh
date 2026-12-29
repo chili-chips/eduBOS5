@@ -18,10 +18,10 @@
 #   COUNTERS=1      EN_COUNTERS=1: counter reads retire (the other checks see them)
 #   MUL=1           USE_HW_MUL=1: RV32IM, with RISCV_FORMAL_ALTOPS (riscv-formal's
 #                   stand-in results for M: decode, timing, write-back, not the
-#                   arithmetic). A divide retires 36 (3-stage 37) clocks after it
+#                   arithmetic). A divide retires 36 (3-state 37) clocks after it
 #                   starts: its insn checks need DEPTH=44 or more
 #   MUL33=1         with MUL=1: MUL_33X33=1, a multiply in 3 clocks fewer
-#   RF_SYNC=1       RF_SYNC_READ=1: the register file reads on a clock (3-stage only)
+#   RF_SYNC=1       RF_SYNC_READ=1: the register file reads on a clock (3-state only)
 #   HALT=1          the halt input is free: the core stops between any two
 #                   instructions, for any number of clocks
 #   CFU=1           EN_CFU=1: custom-0 goes to a unit outside the core, free in
@@ -30,7 +30,7 @@
 #   DEPTH=<n>       bound of the standard checks (default 16 clocks, checks.cfg)
 #   MODE=cover      check that each check's cover statement is reachable, instead
 #                   of proving its asserts; FAIL = never exercised within the bound
-#   EN_WAIT4REGS  0 (default): the 2-stage core; 1: the 3-stage core
+#   EN_WAIT4REGS  0 (default): the 2-state core; 1: the 3-state core
 #   jobs          parallel checks (default: all CPUs)
 #   checks        make targets, e.g. "insn_add_ch0 reg_ch0" (default: all)
 # Results: the work folder, one folder per check, kept and printed at the end

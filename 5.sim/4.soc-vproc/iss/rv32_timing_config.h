@@ -6,7 +6,7 @@
 // The rv32 ISS's timing: the clocks of each kind of instruction, per core.
 // Ported from openPCIE (models/rv32/usercode), which measured eduBOS5 and
 // PicoRV32 on the RTL, fetch included: linear, jump or taken branch, load,
-// store. eduSOC's eduBOS5 (3-stage, MUL_33X33): a multiply 6 clocks, a
+// store. eduSOC's eduBOS5 (3-state, MUL_33X33): a multiply 6 clocks, a
 // divide 37; the ISS has one count for both, the multiply's.
 //==========================================================================
 
@@ -39,8 +39,8 @@ class rv32_timing_config {
   enum class risc_v_core_e {
     DEFAULT,      // rv32's own
     PICORV32,     // PicoRV32
-    EDUBOS5STG2,  // eduBOS5, 2-stage
-    EDUBOS5STG3   // eduBOS5, 3-stage (eduSOC)
+    EDUBOS5STG2,  // eduBOS5, 2-state
+    EDUBOS5STG3   // eduBOS5, 3-state (eduSOC)
   };
 
   int update_timing(rv32 *iss, risc_v_core_e core = risc_v_core_e::DEFAULT) {

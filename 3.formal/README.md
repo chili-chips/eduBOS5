@@ -2,17 +2,17 @@
 
 # 3.formal: eduBOS5 proven, not only simulated
 
-Two proofs. The first proves the 3-stage core's multicycle paths really have 2 clocks. The second, riscv-formal, checks every instruction against the ISA. A simulation tries the cases you thought of; a proof covers every case, within its bound.
+Two proofs. The first proves the 3-state core's multicycle paths really have 2 clocks. The second, riscv-formal, checks every instruction against the ISA. A simulation tries the cases you thought of; a proof covers every case, within its bound.
 
 <img src="../0.doc/images/caught.svg" height="16" alt="caught"> caught: a known bug (planted, or an older version) made the bench fail, as it must.
 
-| Proof | 2-stage | 3-stage | 3-stage, `RF_SYNC_READ` | RV32IM (`MUL=1`) |
+| Proof | 2-state | 3-state | 3-state, `RF_SYNC_READ` | RV32IM (`MUL=1`) |
 |---|---|---|---|---|
 | Multicycle paths (`run-mcp-formal.sh`) | <img src="../0.doc/images/caught.svg" height="16" alt="caught"> fails | ✅ proven | ✅ proven | ✅ proven |
 | riscv-formal, `LEGAL=1`, bound 16 | ✅ 44 of 44 | ✅ 44 of 44 | ✅ 44 of 44 | ✅ 52 of 52 |
 | riscv-formal, the 8 M `insn` checks, `MUL=1 DEPTH=44` | ✅ 8 of 8 | ✅ 8 of 8 | | |
 
-WSL2 Ubuntu 26.04, OSS CAD Suite 2026-12-17. CI runs the multicycle proof (and the 2-stage that must fail it) and riscv-formal per configuration: [`formal.yml`](../.github/workflows/formal.yml).
+WSL2 Ubuntu 26.04, OSS CAD Suite 2026-12-17. CI runs the multicycle proof (and the 2-state core that must fail it) and riscv-formal per configuration: [`formal.yml`](../.github/workflows/formal.yml).
 
 ## Files
 
@@ -26,22 +26,22 @@ WSL2 Ubuntu 26.04, OSS CAD Suite 2026-12-17. CI runs the multicycle proof (and t
 
 ## Multicycle proof
 
-The 3-stage core gives the paths from the instruction port and the register file 2 clocks, and the timing constraints relax them to match. This proves the RTL really does: no value on those paths is used before its second clock.
+The 3-state core gives the paths from the instruction port and the register file 2 clocks, and the timing constraints relax them to match. This proves the RTL really does: no value on those paths is used before its second clock.
 
 ```sh
-bash 3.formal/run-mcp-formal.sh source 1    # 3-stage, seconds
-bash 3.formal/run-mcp-formal.sh source 0    # 2-stage: must fail
+bash 3.formal/run-mcp-formal.sh source 1    # 3-state, seconds
+bash 3.formal/run-mcp-formal.sh source 0    # 2-state: must fail
 ```
 
-About 30 s a configuration. In depth: [3-stage multicycle paths](../2.rtl/2.eduBOS5/README.md#3-stage-multicycle-paths), and the proof built step by step in [Getting started with formal proving](../2.rtl/2.eduBOS5/README.md#getting-started-with-formal-proving-a-worked-example).
+About 30 s a configuration. In depth: [3-state multicycle paths](../2.rtl/2.eduBOS5/README.md#3-state-multicycle-paths), and the proof built step by step in [Getting started with formal proving](../2.rtl/2.eduBOS5/README.md#getting-started-with-formal-proving-a-worked-example).
 
 ## riscv-formal
 
 [riscv-formal](https://github.com/YosysHQ/riscv-formal) checks the core through its RVFI outputs: each instruction, with any operands and any history, must retire as the ISA says. Other checks span instructions: registers, the PC chain, order, causality.
 
 ```sh
-RISCV_FORMAL=<riscv-formal clone> LEGAL=1 bash 3.formal/run-riscv-formal.sh 0         # 2-stage
-RISCV_FORMAL=<riscv-formal clone> LEGAL=1 bash 3.formal/run-riscv-formal.sh 1         # 3-stage
+RISCV_FORMAL=<riscv-formal clone> LEGAL=1 bash 3.formal/run-riscv-formal.sh 0         # 2-state
+RISCV_FORMAL=<riscv-formal clone> LEGAL=1 bash 3.formal/run-riscv-formal.sh 1         # 3-state
 RISCV_FORMAL=<riscv-formal clone> MUL=1 LEGAL=1 bash 3.formal/run-riscv-formal.sh 1   # RV32IM
 ```
 

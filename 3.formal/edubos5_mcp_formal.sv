@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 //==========================================================================
-// Formal harness for the eduBOS5 3-stage MCP proof (run-mcp-formal.sh):
+// Formal harness for the eduBOS5 3-state MCP proof (run-mcp-formal.sh):
 // the core with EN_WAIT4REGS=1 and `define EDUBOS5_MCP_FORMAL. Inputs are
 // free, after a 2-clock reset. One assumption models a synchronous
 // instruction RAM: the read data changes only if the address changed,
@@ -12,8 +12,8 @@
 module edubos5_mcp_formal
   import edubos5_pkg::*;
 #(
-    parameter bit EN_WAIT4REGS = 1,  // 0: the 2-stage core (must fail: the capture side)
-    parameter bit RF_SYNC_READ = 0,  // 1: the register file reads on a clock (3-stage)
+    parameter bit EN_WAIT4REGS = 1,  // 0: the 2-state core (must fail: the capture side)
+    parameter bit RF_SYNC_READ = 0,  // 1: the register file reads on a clock (3-state)
     parameter bit USE_HW_MUL   = 0,  // 1: RV32M, as eduSOC builds it
     parameter bit MUL_33X33    = 0   // 1: with USE_HW_MUL, one 33x33 multiply (eduSOC)
 ) (
@@ -71,7 +71,7 @@ module edubos5_mcp_formal
   );
 
   // Helper invariants, proven with the rest: with them k-induction closes.
-  // Outside the fetch states (0, 5) the fetch address holds. 3-stage: a SYSTEM
+  // Outside the fetch states (0, 5) the fetch address holds. 3-state: a SYSTEM
   // instruction in the decode register is still the one in EXECUTE (4), also
   // while halted, and loads no more
   always @(posedge clk) begin

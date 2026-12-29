@@ -33,7 +33,7 @@ Write firmware for both: registers through `CSR()`, memories by index (`SDRAM[i]
 | Folder | What | Licence |
 |---|---|---|
 | [`0.models/wyvernsemi`](../0.models/wyvernsemi) | VProc `ae80e5b5` (1.13.4), mem_model `c7b9c62` (its C model only), rv32 `774d84fa` (1.3.3), as upstream (LF line ends), and our patches: `vproc-coroutine.patch` (the program runs as a coroutine on the simulator's thread), `vproc-hdl.patch` (no `` `timescale ``, no `#0`), `rv32-fixes.patch` (a store's clocks, the timer check, no disassembly after a reset). `cosim-build.sh` applies them to a copy | GPL-3.0-or-later |
-| `iss/` | the ISS on VProc: from wireguard-fpga and openPCIE (newer: openPCIE's eduBOS5 filter, RV32IM and the counters, its measured 3-stage timing; wireguard's `soc_if` wrapper). Their UART, cache and software interrupt models are left out | BSD-3-Clause |
+| `iss/` | the ISS on VProc: from wireguard-fpga and openPCIE (newer: openPCIE's eduBOS5 filter, RV32IM and the counters, its measured 3-state timing; wireguard's `soc_if` wrapper). Their UART, cache and software interrupt models are left out | BSD-3-Clause |
 | `native/`, `cosim_dpi.cpp`, `soc_cpu.VPROC.sv` | ours | BSD-3-Clause |
 
 ## Numbers

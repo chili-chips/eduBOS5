@@ -5,7 +5,7 @@
 #
 # RV32M test of eduBOS5 (USE_HW_MUL=1, tb_muldiv.sv): all 8 M instructions on
 # corner and random operands against a reference, and a fixed count of clocks
-# per instruction. Both pipelines, and the 3-stage with RF_SYNC_READ, each
+# per instruction. Both cores, and the 3-state core with RF_SYNC_READ, each
 # with STORE_WAITS_RDY 0 and 1 and with both multipliers (MUL_33X33 0 and 1),
 # in RTL (USE_DSP48E1=0): in JanusHDL (the primary; 4-state, --strict,
 # --xprop merge) and in Verilator (the backup), which runs more random

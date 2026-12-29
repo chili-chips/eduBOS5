@@ -4,11 +4,11 @@
 # SPDX-License-Identifier: BSD-3-Clause
 #
 # halt / halted test of eduBOS5 (tb_halt.sv): random programs, the core halted
-# at random, against a core that never is. Both pipelines, and the 3-stage
+# at random, against a core that never is. Both cores, and the 3-state core
 # with RF_SYNC_READ, each with STORE_WAITS_RDY 0 and 1 and MUL_33X33 0 and 1:
 # in JanusHDL (the primary; 4-state, --strict, --xprop merge) and in
 # Verilator (the backup), with more programs (it is about 50 times faster
-# here); on the 3-stage, both with the SVA checks (EDUBOS5_MCP_CHECK). Not in
+# here); on the 3-state core, both with the SVA checks (EDUBOS5_MCP_CHECK). Not in
 # Icarus: it has no queue
 # of structs, and sv2v no queues at all.
 #

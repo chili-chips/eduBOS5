@@ -7,7 +7,7 @@
 #   1. TFLite Micro twice (LAB_2's tflm/build.sh): as it comes, and with
 #      tflm/mac4/fully_connected.cc in place of the reference kernel
 #   2. step 2's two programs (composer_tflm.c, voice_tflm.c) linked with each
-#   3. each on the ISS, wyvernSemi's rv32 with eduBOS5's 3-stage timing and
+#   3. each on the ISS, wyvernSemi's rv32 with eduBOS5's 3-state timing and
 #      step 4's mac4 (LAB_2's iss/iss-clocks.cpp): its clocks
 #   4. its tune or its gains against its twin in Python (libs.py): both
 #      libraries must give the same, note for note and gain for gain

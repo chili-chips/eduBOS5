@@ -37,7 +37,7 @@ JanusHDL runs 4-state with `--xprop merge`: an `if` or `case` on X runs every br
 
 ## The core benches
 
-Four benches of the core ([`1.core`](1.core)), each over both pipelines and the core's options:
+Four benches of the core ([`1.core`](1.core)), each over both cores and the core's options:
 
 | Bench | What | JanusHDL (primary) | Verilator (backup) | Icarus (for learning) |
 |---|---|---|---|---|

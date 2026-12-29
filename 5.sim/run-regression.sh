@@ -14,9 +14,9 @@
 # runs them (GPIO labs 0 to 3, RTC, HDMI, fake frame buffer, wall clock,
 # debug (fCAPZ), UART, CPU123 labs 1 to 16, TetriSaraj, SPI, I2C, SDRAM,
 # storage, I2S, the synth, filter and partials labs, sound and video
-# sprites); the multicycle proofs (3-stage, also with
-# RF_SYNC_READ and with RV32M; the 2-stage must fail); riscv-formal with legal code on both
-# pipelines, RV32I and RV32IM (needs RISCV_FORMAL, a riscv-formal clone:
+# sprites); the multicycle proofs (3-state, also with
+# RF_SYNC_READ and with RV32M; the 2-state core must fail); riscv-formal with legal code on both
+# cores, RV32I and RV32IM (needs RISCV_FORMAL, a riscv-formal clone:
 # skipped, said so, without it); the lint in both views, the format check
 # and LintCrux (when lintcrux is on PATH). A few hours on 16 cores.
 # Prints one line per run, logs in work/logs/regression/; exits 1 if any run
@@ -120,7 +120,7 @@ if [ -n "${RISCV_FORMAL:-}" ]; then
     run rvf.mul-legal.$en env MUL=1 LEGAL=1 bash $R/3.formal/run-riscv-formal.sh $en "$JOBS"
   done
   run rvf.rfsync-legal.1  env RF_SYNC=1 LEGAL=1 bash $R/3.formal/run-riscv-formal.sh 1 "$JOBS"
-  # the divide retires 36 (3-stage 37) clocks after it starts: bound 44 for the M insn checks
+  # the divide retires 36 (3-state 37) clocks after it starts: bound 44 for the M insn checks
   M_INSN=$(printf 'insn_%s_ch0 ' mul mulh mulhsu mulhu div divu rem remu)
   for en in 0 1; do
     run rvf.m-depth44.$en env MUL=1 LEGAL=1 DEPTH=44 bash $R/3.formal/run-riscv-formal.sh $en "$JOBS" "$M_INSN"

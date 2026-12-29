@@ -15,14 +15,14 @@
 #           and nothing loads at the 1st edge after it (go2exec)
 #   miter   edubos5_mcp_miter.sv:  what is captured at the 1st edge is never used
 #           (two cores: slow; use a bounded engine, e.g. "bmc3 -F 12")
-#   EN_WAIT4REGS  1 (default): the 3-stage core, must pass
-#                 0: the 2-stage core; both must fail (clock 6)
+#   EN_WAIT4REGS  1 (default): the 3-state core, must pass
+#                 0: the 2-state core; both must fail (clock 6)
 #   engine  ind (default for source): k-induction in Yosys (sat -tempinduct), an
 #           unbounded proof in seconds; or an ABC engine: pdr (default for miter,
 #           unbounded), "bmc3 -F 40" (40 clocks), or print_stats (model size:
 #           inputs/asserts, flip-flops, AND gates)
 # Exits 0 only on a proof ("bmc3": no assertion fails within the bound;
-# print_stats: the model was built), else 1: also for the 2-stage core.
+# print_stats: the model was built), else 1: also for the 2-state core.
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 C=$HERE/../2.rtl/2.eduBOS5

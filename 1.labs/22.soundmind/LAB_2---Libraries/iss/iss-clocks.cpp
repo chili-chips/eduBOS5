@@ -9,7 +9,7 @@
 //   iss-clocks PROG.bin [STOP] [MAX_CLOCKS]
 //
 // The ISS is wyvernSemi's rv32 (5.sim/0.models/wyvernsemi, GPL-3.0-or-later),
-// with eduBOS5's 3-stage timing (5.sim/4.soc-vproc/iss/rv32_timing_config.h),
+// with eduBOS5's 3-state timing (5.sim/4.soc-vproc/iss/rv32_timing_config.h),
 // the same as CPU=iss in the eduSOC bench. Here there is no SoC around it:
 //   IMEM  the ISS's own memory, 2 MB from 0: the image goes in at 0
 //   DMEM  1 MB at 0x1000_0000

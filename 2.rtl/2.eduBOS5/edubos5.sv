@@ -3,14 +3,14 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 //==========================================================================
-// eduBOS5: a small RV32I / RV32IM RISC-V core, Harvard, 2- or 3-stage
+// eduBOS5: a small RV32I / RV32IM RISC-V core, Harvard, 2- or 3-state
 // (EN_WAIT4REGS). Parameters and options: README.md in this folder
 //==========================================================================
 
 module edubos5
   import edubos5_pkg::*;
 #(
-    parameter int EN_WAIT4REGS    = 0,          // 0 for 2-stage CPU pipeline
+    parameter int EN_WAIT4REGS    = 0,          // 0 for 2-state core
     parameter bit TARGET_IS_ASIC  = 1'b0,       // 1: x0 forced to 0 by a read mux, not RAM init
     // 1: a STORE holds its request until dmem_rdy, stalling the core; for a
     // bus that can make a store wait. 0: a STORE is a one-cycle request
@@ -136,16 +136,16 @@ module edubos5
     LOAD_DATA    = 3'd2,
     WAIT_DATA    = 3'd3,
     EXECUTE      = 3'd4,
-    FETCH_TARGET = 3'd5   // fetch from pc: a jump target (3-stage); waits while halt
+    FETCH_TARGET = 3'd5   // fetch from pc: a jump target (3-state); waits while halt
   } state_t;
 
   state_t       state;
 
-  logic         go2exec;  // pipeline register load enable
+  logic         go2exec;  // execute register load enable
   logic         rf_re;  // RF_SYNC_READ: the register file reads (WAIT4REGS)
 
   // A STORE is on the bus in the cycle after its FETCH_INSTR, the next
-  // instruction's EXECUTE (2-stage) or WAIT4REGS (3-stage). Without ready, the
+  // instruction's EXECUTE (2-state) or WAIT4REGS (3-state). Without ready, the
   // request and that state are held.
   logic         store_stall;
 
@@ -370,7 +370,7 @@ module edubos5
   // 2 RF read ports for reg fetch, address out, data and instr fetch
   //-----------------------------------------------------------------
   //drive instr address
-  // 3-stage: FETCH_INSTR fetches pc + 1, from pc alone. next_pc, from the ALU,
+  // 3-state: FETCH_INSTR fetches pc + 1, from pc alone. next_pc, from the ALU,
   // goes only to pc; after a jump FETCH_TARGET fetches from it. So the RAM
   // address never waits for the ALU (1 more cycle per jump or taken branch).
   always_comb begin : _fetch_regs_instr
@@ -678,11 +678,11 @@ module edubos5
   // which never leaves it; and the store before it is done (dmem_vld).
   // instr_decode_reg holds the instruction from its 2nd EXECUTE clock on. In
   // the 1st:
-  // - 3-stage: the instruction before, never a SYSTEM (the core would have
+  // - 3-state: the instruction before, never a SYSTEM (the core would have
   //   stopped on it), or 0 after reset
-  // - 2-stage: it loads every clock, so also the word read before a halt, which
+  // - 2-state: it loads every clock, so also the word read before a halt, which
   //   may have been a SYSTEM and patched since: the 1st clock must not count
-  logic exec_q;  // the clock before was EXECUTE too (2-stage only)
+  logic exec_q;  // the clock before was EXECUTE too (2-state only)
   always_ff @(negedge arst_n or posedge clk) begin : _exec_q
     if (arst_n == LO) begin
       exec_q <= 1'b0;
@@ -703,8 +703,8 @@ module edubos5
   // trap entry, mret. The instruction then retires in FETCH_INSTR as any
   // other, where a trap or mret jumps, as JAL does. One edge for all keeps a
   // trap precise: the instruction before it is done, the one in EXECUTE does
-  // nothing. 3-stage: the CSRs load only there, the 2nd edge after the fetch,
-  // as the pipeline registers do (EDUBOS5_MCP_CAPTURE): the multicycle paths
+  // nothing. 3-state: the CSRs load only there, the 2nd edge after the fetch,
+  // as the execute registers do (EDUBOS5_MCP_CAPTURE): the multicycle paths
   // hold for them too
   generate
     if (EN_PLUS_RTOS == 1'b1) begin : g_rtos
@@ -880,11 +880,11 @@ module edubos5
   endgenerate
 
   //-------------------------------------------------
-  // Pipeline register load enable
+  // Execute register load enable
   //-------------------------------------------------
   generate
     if (EN_WAIT4REGS == 1) begin : g_ce_3stg
-      // A flop, high in the 1st EXECUTE cycle: the pipeline registers load at
+      // A flop, high in the 1st EXECUTE cycle: the execute registers load at
       // the edge that ends it, the 2nd after the instruction arrives
       // (edubos5.3STG-ONLY.mcp.tcl relies on it). EXECUTE is entered from
       // WAIT4REGS or reset. A SYSTEM instruction stays in EXECUTE (a halt)
@@ -907,7 +907,7 @@ module edubos5
 
   generate
     if (RF_SYNC_READ && EN_WAIT4REGS != 1) begin : g_rf_sync_needs_3stg
-      $error("edubos5: RF_SYNC_READ needs EN_WAIT4REGS = 1 (the 3-stage core)");
+      $error("edubos5: RF_SYNC_READ needs EN_WAIT4REGS = 1 (the 3-state core)");
     end
   endgenerate
 
@@ -934,7 +934,7 @@ module edubos5
   end : _alu_inputs
 
   edubos5_alu #(
-      .SHIFT_PRE_REG (EN_WAIT4REGS == 1)  //3-stage: shift before the register
+      .SHIFT_PRE_REG (EN_WAIT4REGS == 1)  //3-state: shift before the register
   ) u_alu (
       .clk            (clk),                         //i
       .arst_n         (arst_n),                      //i
@@ -1358,7 +1358,7 @@ module edubos5
   //-------------------------------------------------
   // custom-0: a Custom Function Unit (EN_CFU)
   //-------------------------------------------------
-  // The instruction's way, clock by clock (3-stage; 2-stage the same from
+  // The instruction's way, clock by clock (3-state; 2-state the same from
   // EXECUTE on):
   //   WAIT4REGS  rs1, rs2 read
   //   EXECUTE 1  they load into rs1_reg, rs2_reg; the functs into cfu_f*
@@ -1366,7 +1366,7 @@ module edubos5
   //   ...        the unit takes as many clocks as it needs
   //   rdy        its answer into dmem_rdat_reg; EXECUTE ends
   //   FETCH      rd written, as a load's (funct3 forced to LW)
-  // A store before it may hold the bus (STORE_WAITS_RDY, 2-stage): the
+  // A store before it may hold the bus (STORE_WAITS_RDY, 2-state): the
   // request waits for it, so the unit never answers a stalled core. No
   // store can start while the instruction is in EXECUTE.
   // An interrupt (PLUS_RTOS) comes only in EXECUTE 1: it turns the
@@ -1388,7 +1388,7 @@ module edubos5
       end : _cfu_functs
 
       // exec_q: not EXECUTE 1, where instr_decode_reg may still hold the
-      // instruction before (3-stage)
+      // instruction before (3-state)
       assign cfu_req = '{
               vld: (state == EXECUTE) & exec_q & instr_decode_reg.CFU & ~store_stall,
               funct7: cfu_f7,
@@ -1574,7 +1574,7 @@ module edubos5
     if ($past(fv_on) && RF_SYNC_READ) begin
       assert ({rs1, rs2} == $past({rs1, rs2}) || $past(state) == WAIT4REGS);
     end
-    // the load enable: 2-stage always; 3-stage only in EXECUTE, and always
+    // the load enable: 2-state always; 3-state only in EXECUTE, and always
     // on entering it from WAIT4REGS
     if (fv_on) begin
       assert (EN_WAIT4REGS == 1 || go2exec);

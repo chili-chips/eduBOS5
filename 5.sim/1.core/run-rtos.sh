@@ -5,8 +5,8 @@
 #
 # eduBOS5 with PLUS_RTOS (tb_rtos.sv): Zicsr, ecall, mret, wfi and the two
 # interrupts, raised at random, in JanusHDL (the primary, --xprop merge),
-# Icarus Verilog (after sv2v) and Verilator (the backup). Both pipelines, the
-# 3-stage also with RF_SYNC_READ, and each with a bus that holds stores.
+# Icarus Verilog (after sv2v) and Verilator (the backup). Both cores, the
+# 3-state also with RF_SYNC_READ, and each with a bus that holds stores.
 #
 # usage: [SEED=<n>|off] [SIMS="<sims>"] bash run-rtos.sh
 #   SEED  the random interrupt times (default: a random seed, printed);

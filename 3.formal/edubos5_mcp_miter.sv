@@ -12,7 +12,7 @@
 module edubos5_mcp_miter
   import edubos5_pkg::*;
 #(
-    parameter bit EN_WAIT4REGS = 1  // 0: the 2-stage core, which must fail
+    parameter bit EN_WAIT4REGS = 1  // 0: the 2-state core, which must fail
 ) (
     input logic      clk,
     input cpu_data_t imem_word,  // the RAM contents at the address, free

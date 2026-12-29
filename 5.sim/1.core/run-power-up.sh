@@ -5,7 +5,7 @@
 #
 # eduBOS5 before reset acts, in 4-state and 2-state simulators: JanusHDL
 # (the primary, --xprop merge), Icarus Verilog (after sv2v, as Icarus does
-# not read `unique if`) and Verilator (the backup). Both pipelines, and the 3-stage with RF_SYNC_READ; `define
+# not read `unique if`) and Verilator (the backup). Both cores, and the 3-state core with RF_SYNC_READ; `define
 # RISCV_FORMAL (RVFI outputs on). Before the first clock the simulators
 # differ (2.rtl/2.eduBOS5/README.md); after it, reset has acted in all: the
 # last line of each run must show a known state and rvfi_valid=0.

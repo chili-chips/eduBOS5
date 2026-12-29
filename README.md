@@ -34,9 +34,9 @@
 
 **eduBOS5 is a small RISC-V CPU (RV32I, optional M and Zicntr) in plain SystemVerilog, made for teaching and for FPGA SoCs.** It runs on any FPGA: no vendor primitive is needed. It is the default CPU of [openPCIE](https://github.com/chili-chips/openPCIE) and [wireguard-fpga](https://github.com/chili-chips/wireguard-fpga), and runs in [openCologne-PCIE](https://github.com/chili-chips/openCologne-PCIE).
 
-- **Two pipelines:** 2-stage (2 clocks per instruction) or 3-stage, built for Fmax, with a multicycle constraint proven formally.
+- **Multicycle, one instruction at a time:** the 2-state core (2 clocks per instruction) or the 3-state core, built for Fmax, with a multicycle constraint proven formally.
 - **Options by parameter:** RV32M in a fixed clock count, Zicntr counters, the traps and interrupts FreeRTOS needs (`PLUS_RTOS`), `custom-0` instructions to a unit of your own (`EN_CFU`), register file in LUT RAM or block RAM, stores that wait for the bus, halt/halted for a debugger, x0 by RAM init (FPGA) or mux (ASIC).
-- **Checked against the ISA:** riscv-formal passes every instruction and the consistency checks, on both pipelines ([`3.formal`](3.formal/README.md)).
+- **Checked against the ISA:** riscv-formal passes every instruction and the consistency checks, on both cores ([`3.formal`](3.formal/README.md)).
 - **eduSOC:** eduBOS5 with memories, CSR and peripherals, on the [Sipeed Tang Nano 20K](https://wiki.sipeed.com/hardware/en/tang/tang-nano-20k/nano-20k.html) (Gowin GW2AR-18) at 108 MHz. CPU, IMEM, DMEM, SDRAM, UART (console, program loader, bus master for a PC), LEDs and buttons, RTC, and the peripherals of the board: I2C (the monitor's EDID), SPI flash, microSD (SPI mode or the 4-bit SD bus), WS2812, I2S audio, a DS2 gamepad or a 5-way rocker, the BL616 link, and video on HDMI 1280x720p60 or the 5" 800x480 RGB LCD. Each has a driver and an example program; the [TetriSaraj game](1.labs/08.TetriSaraj-Bare/README.md) plays on it, bare metal. Simulated with device models, linted, built with Gowin EDA (both video outputs meet 108 MHz) and, in progress, with the open-source [Apicula](https://github.com/YosysHQ/apicula) flow (Yosys + nextpnr).
 
 > ### [23 hands-on labs](#labs)
@@ -58,14 +58,14 @@
 eduBOS5 is the CPU of these open-source projects:
 
 <table align="center"><tr>
-<td align="center" width="33%"><a href="https://github.com/chili-chips/openPCIE"><img height="96" alt="openPCIE Root Complex project logo" src="0.doc/artwork/pcie2rootc.hex.png"></a><br><b><a href="https://github.com/chili-chips/openPCIE">openPCIE</a></b><br><sub>AMD Artix-7</sub><br>the PCIE Root Complex SoC: 2-stage, 3-stage at x4 Gen2</td>
+<td align="center" width="33%"><a href="https://github.com/chili-chips/openPCIE"><img height="96" alt="openPCIE Root Complex project logo" src="0.doc/artwork/pcie2rootc.hex.png"></a><br><b><a href="https://github.com/chili-chips/openPCIE">openPCIE</a></b><br><sub>AMD Artix-7</sub><br>the PCIE Root Complex SoC: 2-state, 3-state at x4 Gen2</td>
 <td align="center" width="33%"><a href="https://github.com/chili-chips/wireguard-fpga"><img height="96" alt="wireguard-fpga project logo" src="0.doc/artwork/wireguard-fpga.logo.png"></a><br><b><a href="https://github.com/chili-chips/wireguard-fpga">wireguard-fpga</a></b><br><sub>AMD Artix-7</sub><br>the WireGuard control plane, RV32IM</td>
-<td align="center" width="33%"><a href="https://github.com/chili-chips/openCologne-PCIE"><img height="96" alt="openCologne-PCIE project logo" src="0.doc/artwork/openCologne-PCIE.hex.png"></a><br><b><a href="https://github.com/chili-chips/openCologne-PCIE">openCologne-PCIE</a></b><br><sub>Cologne Chip GateMate</sub><br>the SoC: 3-stage, register file in block RAM (<code>RF_SYNC_READ</code>)</td>
+<td align="center" width="33%"><a href="https://github.com/chili-chips/openCologne-PCIE"><img height="96" alt="openCologne-PCIE project logo" src="0.doc/artwork/openCologne-PCIE.hex.png"></a><br><b><a href="https://github.com/chili-chips/openCologne-PCIE">openCologne-PCIE</a></b><br><sub>Cologne Chip GateMate</sub><br>the SoC: 3-state, register file in block RAM (<code>RF_SYNC_READ</code>)</td>
 </tr></table>
 
 ### How is it made?!
 
-**The core.** eduBOS5 fetches from IMEM and loads and stores through DMEM, on two separate buses (Harvard). Decode, the register file and the ALU fill a 2- or a 3-stage pipeline; the options (RV32M, counters, the register file's RAM, halt) are parameters, so the same code serves a classroom and an SoC.
+**The core.** eduBOS5 fetches from IMEM and loads and stores through DMEM, on two separate buses (Harvard). One state machine runs decode, the register file and the ALU, 2 or 3 states per instruction; the options (RV32M, counters, the register file's RAM, halt) are parameters, so the same code serves a classroom and an SoC.
 
 <div align="center">
   <img alt="eduBOS5 block diagram" width="100%" src="0.doc/images/eduBOS5.block-diagram.png">
@@ -241,7 +241,7 @@ The benches, the three CPUs, the simulator flags and WaveCrux: [`5.sim`](5.sim/R
 
 ## Formal
 
-eduBOS5 is proven, not only simulated: riscv-formal checks every instruction against the ISA on both pipelines, and a proof shows the 3-stage core's multicycle paths really have 2 clocks. How to run them, the results of every check (simulation, formal, lint, build), and a worked example to learn formal from: [`3.formal`](3.formal/README.md).
+eduBOS5 is proven, not only simulated: riscv-formal checks every instruction against the ISA on both cores, and a proof shows the 3-state core's multicycle paths really have 2 clocks. How to run them, the results of every check (simulation, formal, lint, build), and a worked example to learn formal from: [`3.formal`](3.formal/README.md).
 
 ## Format, Lint, CDC, LEQ
 
@@ -257,7 +257,7 @@ bash $S/run-leq.sh <gold 2.rtl> 2.rtl    # prove a cleanup keeps the logic
 python3 $S/check-gowin-ram.py [<1.gowin dir>]  # after a Gowin build: each memory where Yosys puts it
 ```
 
-Lint runs every top in `LINT_TOPS` ([`sources.sh`](6.build/hw_build.lint/sources.sh)): eduBOS5 in each configuration (2-stage, 3-stage, block-RAM register file, RV32M with each multiplier, counters, waiting stores, ASIC x0) and eduSOC: `eduSOC_top` (as built; with the RGB LCD, the SD bus and I2C at 400 kHz) and `eduSOC_fcapz_top` (with on-chip debug), whose pins the `iob` phase checks, as for every lab top (`1.labs`). The `ram` phase checks the memory mapping of AMD 7-series, Gowin GW2A and GateMate (eduSOC: Gowin): LUT RAM up to 64 words deep on Gowin, 256 on AMD, block RAM deeper, whatever the width; `check-gowin-ram.py` then holds Gowin EDA to the same mapping (block RAM, LUT RAM or flops), on every finished Gowin build or the one named. The `checkrtl` phase checks clock and reset domain crossings, reset synchronizers and registers that can stay X, and each top against its Gowin timing constraints, with plain-RTL [models](6.build/hw_build.lint/checkrtl_models/README.md) of the Gowin primitives that pass a clock on. LEQ runs the eduBOS5 configurations. LintCrux lints eduBOS5 and each lab top, a project each, the labs also against their pin constraints (`.cst`). Waivers, each with its reason: [`run-lint-waivers.txt`](6.build/hw_build.lint/run-lint-waivers.txt). Format only through `run-format.sh`.
+Lint runs every top in `LINT_TOPS` ([`sources.sh`](6.build/hw_build.lint/sources.sh)): eduBOS5 in each configuration (2-state, 3-state, block-RAM register file, RV32M with each multiplier, counters, waiting stores, ASIC x0) and eduSOC: `eduSOC_top` (as built; with the RGB LCD, the SD bus and I2C at 400 kHz) and `eduSOC_fcapz_top` (with on-chip debug), whose pins the `iob` phase checks, as for every lab top (`1.labs`). The `ram` phase checks the memory mapping of AMD 7-series, Gowin GW2A and GateMate (eduSOC: Gowin): LUT RAM up to 64 words deep on Gowin, 256 on AMD, block RAM deeper, whatever the width; `check-gowin-ram.py` then holds Gowin EDA to the same mapping (block RAM, LUT RAM or flops), on every finished Gowin build or the one named. The `checkrtl` phase checks clock and reset domain crossings, reset synchronizers and registers that can stay X, and each top against its Gowin timing constraints, with plain-RTL [models](6.build/hw_build.lint/checkrtl_models/README.md) of the Gowin primitives that pass a clock on. LEQ runs the eduBOS5 configurations. LintCrux lints eduBOS5 and each lab top, a project each, the labs also against their pin constraints (`.cst`). Waivers, each with its reason: [`run-lint-waivers.txt`](6.build/hw_build.lint/run-lint-waivers.txt). Format only through `run-format.sh`.
 
 ## LiteX Integration
 
@@ -378,7 +378,7 @@ ETFPGA is the FPGA student club at the [Faculty of Electrical Engineering, Unive
 
 ### FPGA Ignite Summer School 2024
 
-eduBOS5 as a poster and a talk: *eduBOS5: RISC-V uController Dev Experience. From Combo to Pipelined, optimising PPA metrics for FPGA*: the 2- and 3-stage pipelines, the options, the simulation flows, and the performance and area against PicoRV32 and others.
+eduBOS5 as a poster and a talk: *eduBOS5: RISC-V uController Dev Experience. From Combo to Pipelined, optimising PPA metrics for FPGA*: the 2- and 3-state cores, the options, the simulation flows, and the performance and area against PicoRV32 and others.
 
 <div align="center">
   <img width="73%" alt="The eduBOS5 poster presented at the FPGA Ignite Summer School 2024" src="0.doc/images/FPGA-Ignite-Summer-School-2024.jpg">

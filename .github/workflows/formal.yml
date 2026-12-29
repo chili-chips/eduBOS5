@@ -4,10 +4,10 @@
 #
 # Formal gate (3.formal):
 #   - the static multicycle proof (run-mcp-formal.sh, Yosys k-induction): the
-#     3-stage core, also with RF_SYNC_READ, must be proven; the 2-stage core
+#     3-state core, also with RF_SYNC_READ, must be proven; the 2-state core
 #     must fail (it has no multicycle paths: the check of the check)
 #   - riscv-formal with legal code (LEGAL=1), bound 16: RV32I and RV32IM
-#     (MUL=1) on both pipelines, and the 3-stage with RF_SYNC_READ; about a
+#     (MUL=1) on both cores, and the 3-state core with RF_SYNC_READ; about a
 #     minute each on 16 cores. At bound 16 a divide does not retire, so its
 #     checks pass unexercised; the 8 M insn checks run again at DEPTH=44
 # Tools: OSS CAD Suite (Yosys with read_slang, ABC, SymbiYosys, Z3) and
@@ -46,34 +46,34 @@ jobs:
       - name: Tool versions
         run: yosys -V
 
-      - name: 3-stage proven
+      - name: 3-state proven
         run: bash 3.formal/run-mcp-formal.sh source 1
 
-      - name: 3-stage with RF_SYNC_READ proven
+      - name: 3-state with RF_SYNC_READ proven
         if: always()
         env:
           RF_SYNC: 1
         run: bash 3.formal/run-mcp-formal.sh source 1
 
-      - name: 3-stage with RV32M (MUL_33X33, as eduSOC) proven
+      - name: 3-state with RV32M (MUL_33X33, as eduSOC) proven
         if: always()
         env:
           MUL: 1
           MUL33: 1
         run: bash 3.formal/run-mcp-formal.sh source 1
 
-      - name: 2-stage fails, as it must
+      - name: 2-state fails, as it must
         if: always()
         shell: bash  # bash -eo pipefail: without it the if sees tee's status, always 0
         run: |
           # a counterexample, not any failure (a parse error, a missing tool);
           # the step's bash has pipefail, so the if sees the script's status
           if bash 3.formal/run-mcp-formal.sh source 0 | tee "$RUNNER_TEMP/mcp0.log"; then
-            echo "::error::the 2-stage core was proven: the check no longer sees a multicycle violation"
+            echo "::error::the 2-state core was proven: the check no longer sees a multicycle violation"
             exit 1
           fi
           grep -q "model found for base case" "$RUNNER_TEMP/mcp0.log" ||
-            { echo "::error::the 2-stage run failed without a counterexample"; exit 1; }
+            { echo "::error::the 2-state core run failed without a counterexample"; exit 1; }
 
   riscv-formal:
     runs-on: ubuntu-24.04
@@ -81,13 +81,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: RV32I 2-stage,          opts: "LEGAL=1",           en: 0 }
-          - { name: RV32I 3-stage,          opts: "LEGAL=1",           en: 1 }
-          - { name: RV32IM 2-stage,         opts: "MUL=1 LEGAL=1",     en: 0 }
-          - { name: RV32IM 3-stage,         opts: "MUL=1 LEGAL=1",     en: 1 }
-          - { name: RV32I 3-stage RF_SYNC,  opts: "RF_SYNC=1 LEGAL=1", en: 1 }
-          - { name: M insn bound 44 2-stage, opts: "MUL=1 LEGAL=1 DEPTH=44", en: 0, checks: "insn_mul_ch0 insn_mulh_ch0 insn_mulhsu_ch0 insn_mulhu_ch0 insn_div_ch0 insn_divu_ch0 insn_rem_ch0 insn_remu_ch0" }
-          - { name: M insn bound 44 3-stage, opts: "MUL=1 LEGAL=1 DEPTH=44", en: 1, checks: "insn_mul_ch0 insn_mulh_ch0 insn_mulhsu_ch0 insn_mulhu_ch0 insn_div_ch0 insn_divu_ch0 insn_rem_ch0 insn_remu_ch0" }
+          - { name: RV32I 2-state,          opts: "LEGAL=1",           en: 0 }
+          - { name: RV32I 3-state,          opts: "LEGAL=1",           en: 1 }
+          - { name: RV32IM 2-state,         opts: "MUL=1 LEGAL=1",     en: 0 }
+          - { name: RV32IM 3-state,         opts: "MUL=1 LEGAL=1",     en: 1 }
+          - { name: RV32I 3-state RF_SYNC,  opts: "RF_SYNC=1 LEGAL=1", en: 1 }
+          - { name: M insn bound 44 2-state, opts: "MUL=1 LEGAL=1 DEPTH=44", en: 0, checks: "insn_mul_ch0 insn_mulh_ch0 insn_mulhsu_ch0 insn_mulhu_ch0 insn_div_ch0 insn_divu_ch0 insn_rem_ch0 insn_remu_ch0" }
+          - { name: M insn bound 44 3-state, opts: "MUL=1 LEGAL=1 DEPTH=44", en: 1, checks: "insn_mul_ch0 insn_mulh_ch0 insn_mulhsu_ch0 insn_mulhu_ch0 insn_div_ch0 insn_divu_ch0 insn_rem_ch0 insn_remu_ch0" }
     name: riscv-formal (${{ matrix.name }})
     steps:
       - uses: actions/checkout@v7

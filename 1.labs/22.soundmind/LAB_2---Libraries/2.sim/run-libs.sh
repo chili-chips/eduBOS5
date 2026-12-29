@@ -9,7 +9,7 @@
 #   2. TFLite Micro built for RV32IM (tflm/build.sh), once
 #   3. each program linked for eduSOC's IMEM (soc_pkg.sv, 32 KB): does it fit?
 #   4. and linked with IMEM_BYTES (default 64 KB), for the ISS: wyvernSemi's
-#      rv32 with eduBOS5's 3-stage timing (iss/iss-clocks.cpp)
+#      rv32 with eduBOS5's 3-state timing (iss/iss-clocks.cpp)
 #   5. its tune or its gains, against its twin in Python, note for note and
 #      gain for gain; its clocks; its bytes (sizes.py)
 #

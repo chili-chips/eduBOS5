@@ -126,7 +126,7 @@ sanity:
 regression:
 	bash run-regression.sh
 
-# The halt bench, 2 programs, the 2-stage core, with WAVES=1, in JanusHDL: the
+# The halt bench, 2 programs, the 2-state core, with WAVES=1, in JanusHDL: the
 # reference core's RVFI (5.wavecrux/soc_cpu_view.sv) to an FST, then a
 # WaveCrux session bound to it. Open 5.wavecrux/tb_halt.RISCV-ISA.wavecrux in
 # WaveCrux.

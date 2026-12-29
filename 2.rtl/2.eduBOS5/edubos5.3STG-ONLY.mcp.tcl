@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
-# eduBOS5 3-stage pipeline (EN_WAIT4REGS=1) only: multicycle paths, Vivado.
+# eduBOS5 3-state core (EN_WAIT4REGS=1) only: multicycle paths, Vivado.
 # Derived from the RTL, for openPCIE's Vivado build: the hierarchy of its
 # soc_top.sv (u_soc/ram_reg*, u_soc/cpu/u_rf). Not used by eduSOC (Gowin).
 #
@@ -13,7 +13,7 @@
 #   - the SOC RAM's instruction port (the data port carries the loads, a
 #     1-cycle path, so it stays single-cycle)
 #   - the register file LUT-RAMs, written in FETCH_INSTR (asynchronous reads)
-# Do not use with the 2-stage pipeline: there these paths are 1 cycle.
+# Do not use with the 2-state core: there these paths are 1 cycle.
 #
 # RF_SYNC_READ (edubos5.sv): the register file reads on the edge that ends
 # WAIT4REGS, the 1st after the launch, into registers or a block RAM. Then it

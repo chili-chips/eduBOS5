@@ -22,12 +22,12 @@ eduBOS5 is Chili.CHIPS' compact RV32I RISC-V core, open source under BSD-3-Claus
 | multiply, divide (RV32M) | `USE_HW_MUL=1`: all 8 M instructions, each in a fixed count of clocks, whatever its operands; `USE_DSP48E1=1` multiplies in one DSP48E1 primitive (Xilinx 7-series); `MUL_33X33=1` in one 33x33 multiply, 3 clocks fewer (Gowin). 0 (default): RV32I, no logic. openPCIE's SOC sets both to 1 (`make MUL=0`: 0; [RV32M](#rv32m-multiply-and-divide-use_hw_mul)) | `ENABLE_MUL`, `ENABLE_DIV`: openPCIE's SOC sets both to 1 (`make MUL=0`: 0) |
 | stopped from outside | `halt` (request) and `halted` (grant), between two instructions ([below](#stopping-the-cpu-halt-halted)). openPCIE's SOC ties `halt` low | none |
 | traps, interrupts (FreeRTOS) | `EN_PLUS_RTOS=1`: Zicsr on the machine CSRs FreeRTOS uses, `ecall`, `mret`, the timer and external interrupts ([below](#plus_rtos-what-freertos-needs)). 0 (default: `PLUS_RTOS` in `edubos5_pkg`): none, no logic | `ENABLE_IRQ`: its own interrupt scheme, not RISC-V's |
-| register file in block RAM | `RF_SYNC_READ=1`, 3-stage only: for an FPGA with no LUT RAM, e.g. GateMate ([below](#register-file-in-block-ram-rf_sync_read)). openPCIE's SOC: `` `define SOC_EDUBOS5_RF_SYNC `` | LUT RAM or flip-flops |
+| register file in block RAM | `RF_SYNC_READ=1`, 3-state only: for an FPGA with no LUT RAM, e.g. GateMate ([below](#register-file-in-block-ram-rf_sync_read)). openPCIE's SOC: `` `define SOC_EDUBOS5_RF_SYNC `` | LUT RAM or flip-flops |
 | custom instructions | `EN_CFU=1`: the `custom-0` opcode goes to a unit outside the core, CFU Playground style: `cfu_req` (`funct7`, `funct3`, `rs1`, `rs2`) is held until `cfu_rsp.rdy`, whose `dat` goes to `rd` ([below](#en_cfu-custom-instructions)). 0 (default): `custom-0` halts, as any unknown opcode; no logic. Lab 22 step 4 uses it for a MAC instruction | `ENABLE_PCPI`: the same idea (PCPI) |
 
 x0 is never written, so it must read 0 from the start: an FPGA RAM has a power-up value (its INIT), an ASIC does not, hence the mux.
 
-**In eduSOC** ([`soc_cpu.sv`](../3.eduSOC/soc_cpu.sv)): the 3-stage pipeline (`EN_WAIT4REGS=1`, for 108 MHz on the GW2AR-18), `STORE_WAITS_RDY=1` (the fabric takes several clocks), RV32M with `MUL_33X33=1` (a Gowin MULT36X36), the counters on (`EN_COUNTERS=1`), the register file in LUT RAM (`RF_SYNC_READ=0`), `TARGET_IS_ASIC=0`. `halt` comes from fCAPZ's EIO (`FCAPZ=1`; else tied low). Firmware: `-march=rv32im_zicsr_zicntr`. DMEM and IMEM port B answer a load a clock after its request, the CSR two clocks after; a store to DMEM is answered in its request clock.
+**In eduSOC** ([`soc_cpu.sv`](../3.eduSOC/soc_cpu.sv)): the 3-state core (`EN_WAIT4REGS=1`, for 108 MHz on the GW2AR-18), `STORE_WAITS_RDY=1` (the fabric takes several clocks), RV32M with `MUL_33X33=1` (a Gowin MULT36X36), the counters on (`EN_COUNTERS=1`), the register file in LUT RAM (`RF_SYNC_READ=0`), `TARGET_IS_ASIC=0`. `halt` comes from fCAPZ's EIO (`FCAPZ=1`; else tied low). Firmware: `-march=rv32im_zicsr_zicntr`. DMEM and IMEM port B answer a load a clock after its request, the CSR two clocks after; a store to DMEM is answered in its request clock.
 
 openPCIE's `soc_top.sv` connects eduBOS5 to the dual-port SOC RAM, no instruction/data mux: fetch on port B (read-only), loads and stores on port A, through the SOC memory bus shared with the CSR. PicoRV32 has one bus for both, on port A.
 
@@ -41,9 +41,11 @@ openPCIE's `soc_top.sv` connects eduBOS5 to the dual-port SOC RAM, no instructio
 | [`5.sim/5.wavecrux/`](../../5.sim/5.wavecrux) | the CPU's RVFI view and its pictures ([WaveCrux](#watching-the-cpu-in-wavecrux)) |
 | [`5.sim/1.core/`](../../5.sim/1.core) | the core before reset acts, in Icarus and Verilator ([below](#a-retirement-before-reset-seen-only-in-simulation)); the RV32M test ([below](#rv32m-multiply-and-divide-use_hw_mul)); the [halt test](#stopping-the-cpu-halt-halted); the [PLUS_RTOS test](#plus_rtos-what-freertos-needs) |
 
-Cycles per instruction (`EN_WAIT4REGS` selects the pipeline):
+eduBOS5 is a multicycle core: one state machine, one instruction in flight, 2 or 3 states per instruction. `EN_WAIT4REGS=1` adds the `WAIT4REGS` state, which shortens the paths for Fmax. A real pipeline would overlap instructions; this core does not. The one overlap: a store's bus cycle runs in the next instruction's first state after its fetch.
 
-| | 2-stage (`EN_WAIT4REGS=0`, default) | 3-stage (`EN_WAIT4REGS=1`) |
+Cycles per instruction (`EN_WAIT4REGS` selects the core):
+
+| | 2-state (`EN_WAIT4REGS=0`, default) | 3-state (`EN_WAIT4REGS=1`) |
 |---|---|---|
 | ALU, store, branch not taken | 2 | 3 |
 | `jal`, `jalr`, branch taken | 2 | 4 |
@@ -54,7 +56,7 @@ Cycles per instruction (`EN_WAIT4REGS` selects the pipeline):
 | the same, reusing the last product ([below](#rv32m-multiply-and-divide-use_hw_mul)) | 3 | 4 |
 | `div`, `divu`, `rem`, `remu` (`USE_HW_MUL=1`) | 36 | 37 |
 
-The 3-stage is built for Fmax: `FETCH_INSTR` fetches `pc + 1`, so the RAM address never waits for the ALU, and a jump refetches from its target (`FETCH_TARGET`, 1 cycle); the ALU registers the shift result, like add and sub. The 2-stage has neither.
+The 3-state core is built for Fmax: `FETCH_INSTR` fetches `pc + 1`, so the RAM address never waits for the ALU, and a jump refetches from its target (`FETCH_TARGET`, 1 cycle); the ALU registers the shift result, like add and sub. The 2-state core has neither.
 
 Both take the `jal`/`jalr` return address from a register (`pc4ret`, 30 flops), not from `pc + 4` in the write clock: no adder before the register file write, no extra clock. A Gowin GW2A design at 108 MHz needed it.
 
@@ -79,10 +81,10 @@ The openPCIE SOC does that: only the CPU writes its RAM, so nothing has to stop 
 
 | Check | Result |
 |---|---|
-| [`5.sim/1.core/run-halt.sh`](../../5.sim/1.core/run-halt.sh): 400 random RV32IM programs per configuration, halted at random, against a core that never is; the bench overwrites the memories while the core is stopped, and changes its next instruction; both pipelines, `RF_SYNC_READ`, `STORE_WAITS_RDY` and `MUL_33X33` 0 and 1 | 0 errors, 12 configurations. With five deliberate faults in the core, it fails |
-| riscv-formal, `HALT=1 LEGAL=1` (`halt` free, the code may change while halted) | 44 pass, both pipelines, also with `STORE_WAIT=1`, `DEPTH=24`, and `RF_SYNC=1` (3-stage); 52 with `MUL=1 COUNTERS=1`; 48 with `EXTRA=1 NO_SYSTEM=1` |
-| `run-mcp-formal.sh`, 3-stage, `halt` free; also that `halted` stays as long as `halt` does | proven, also with `RF_SYNC=1` |
-| `halt` = 0 against the core without `halt`, from reset, any inputs: all outputs and register file writes | proven with a miter of the two cores (ABC `scorr`): both pipelines, with and without RV32M, counters, `STORE_WAITS_RDY` and `RF_SYNC_READ`. `run-leq.sh`, the whole design: PASS, both pipelines (the core without `halt` given the `NC_decode_reg` line of the one with it: that no-connect net is a bit narrower) |
+| [`5.sim/1.core/run-halt.sh`](../../5.sim/1.core/run-halt.sh): 400 random RV32IM programs per configuration, halted at random, against a core that never is; the bench overwrites the memories while the core is stopped, and changes its next instruction; both cores, `RF_SYNC_READ`, `STORE_WAITS_RDY` and `MUL_33X33` 0 and 1 | 0 errors, 12 configurations. With five deliberate faults in the core, it fails |
+| riscv-formal, `HALT=1 LEGAL=1` (`halt` free, the code may change while halted) | 44 pass, both cores, also with `STORE_WAIT=1`, `DEPTH=24`, and `RF_SYNC=1` (3-state); 52 with `MUL=1 COUNTERS=1`; 48 with `EXTRA=1 NO_SYSTEM=1` |
+| `run-mcp-formal.sh`, 3-state, `halt` free; also that `halted` stays as long as `halt` does | proven, also with `RF_SYNC=1` |
+| `halt` = 0 against the core without `halt`, from reset, any inputs: all outputs and register file writes | proven with a miter of the two cores (ABC `scorr`): both cores, with and without RV32M, counters, `STORE_WAITS_RDY` and `RF_SYNC_READ`. `run-leq.sh`, the whole design: PASS, both cores (the core without `halt` given the `NC_decode_reg` line of the one with it: that no-connect net is a bit narrower) |
 
 ## Validation
 
@@ -90,9 +92,9 @@ The tools and their versions, also in CI: [Free and Opensource Tooling](../../RE
 
 ## CPU options compared: the SOC only
 
-**Scope:** openPCIE's `soc_top`: the CPU, the 8 KB RAM and the 10-register CSR (read data registered, `soc_csr.sv`). Built in the x4 Gen2 design, where the SOC runs on the 250 MHz `user_clk`: same RTL and firmware, CPU picked with `CPU=` ([openXC7](https://github.com/chili-chips/openPCIE/blob/main/4.build/hw_build.openXC7/README.md#cpu-options-compared)) or `::cpu` (Vivado). The 3-stage includes its jump refetch and registered shift. The entire design, openXC7 against Vivado: [openXC7 README](https://github.com/chili-chips/openPCIE/blob/main/4.build/hw_build.openXC7/README.md#openxc7-compared-with-vivado-the-entire-design).
+**Scope:** openPCIE's `soc_top`: the CPU, the 8 KB RAM and the 10-register CSR (read data registered, `soc_csr.sv`). Built in the x4 Gen2 design, where the SOC runs on the 250 MHz `user_clk`: same RTL and firmware, CPU picked with `CPU=` ([openXC7](https://github.com/chili-chips/openPCIE/blob/main/4.build/hw_build.openXC7/README.md#cpu-options-compared)) or `::cpu` (Vivado). The 3-state core includes its jump refetch and registered shift. The entire design, openXC7 against Vivado: [openXC7 README](https://github.com/chili-chips/openPCIE/blob/main/4.build/hw_build.openXC7/README.md#openxc7-compared-with-vivado-the-entire-design).
 
-| | PicoRV32 | eduBOS5 2-stage | eduBOS5 3-stage |
+| | PicoRV32 | eduBOS5 2-state | eduBOS5 3-state |
 |---|---|---|---|
 | IPC on this firmware | 0.172 (1x) | **0.345 (2.0x)** | 0.251 (1.5x) |
 | Fmax, Vivado 2026.1 estimate | 246 MHz | 203 MHz | **284 MHz** |
@@ -104,10 +106,10 @@ The tools and their versions, also in CI: [Free and Opensource Tooling](../../RE
 | BRAM / DSP48 | 2 / 0 | 2 / 0 | 2 / 0 |
 | Co-simulation result at, x1, 62.5 MHz | 667.2 µs | **390.2 µs** | 481.2 µs |
 
-- **The 3-stage trades IPC for clock, and breaks even.** 1.40x the 2-stage's Fmax against 0.73x its IPC: 71 against 70 MIPS. It is the only core here that closes timing at x4 Gen2's 250 MHz. Where the clock is free, the 2-stage does the same work with fewer cycles and less latency.
-- **IPC:** retired instructions (RVFI) per `user_clk` cycle, from SOC reset release to the firmware result: `make run CORE=... USRSIMOPTS="--define SOC_IPC"` ([openPCIE 5.sim](https://github.com/chili-chips/openPCIE/blob/main/5.sim/README.md)). The firmware polls the PCIE stack, so each core retires a different count (6367, 6783, 6368). The 3-stage pays 1 more cycle per instruction, 2 more per jump or taken branch.
-- **Vivado Fmax:** the full design at x4 Gen2, `user_clk` over-constrained by 0.8 ns of setup uncertainty (3.2 ns), so that no core meets its target and Vivado keeps optimising. Fmax = 1 / (3.2 ns - WNS). The 3-stage uses [`edubos5.3STG-ONLY.mcp.tcl`](edubos5.3STG-ONLY.mcp.tcl). Area: `report_utilization -hierarchical`.
-- **openXC7 Fmax:** nextpnr's report at the 250 MHz target (`make GEN=2 CPU=...`). It cannot apply the multicycle paths (nextpnr#182), so it times the 3-stage's 2-cycle paths as 1-cycle. It varies between builds by 10-20 MHz.
+- **The 3-state core trades IPC for clock, and breaks even.** 1.40x the 2-state core's Fmax against 0.73x its IPC: 71 against 70 MIPS. It is the only core here that closes timing at x4 Gen2's 250 MHz. Where the clock is free, the 2-state core does the same work with fewer cycles and less latency.
+- **IPC:** retired instructions (RVFI) per `user_clk` cycle, from SOC reset release to the firmware result: `make run CORE=... USRSIMOPTS="--define SOC_IPC"` ([openPCIE 5.sim](https://github.com/chili-chips/openPCIE/blob/main/5.sim/README.md)). The firmware polls the PCIE stack, so each core retires a different count (6367, 6783, 6368). The 3-state core pays 1 more cycle per instruction, 2 more per jump or taken branch.
+- **Vivado Fmax:** the full design at x4 Gen2, `user_clk` over-constrained by 0.8 ns of setup uncertainty (3.2 ns), so that no core meets its target and Vivado keeps optimising. Fmax = 1 / (3.2 ns - WNS). The 3-state core uses [`edubos5.3STG-ONLY.mcp.tcl`](edubos5.3STG-ONLY.mcp.tcl) (3STG: the 3-state configuration). Area: `report_utilization -hierarchical`.
+- **openXC7 Fmax:** nextpnr's report at the 250 MHz target (`make GEN=2 CPU=...`). It cannot apply the multicycle paths (nextpnr#182), so it times the 3-state core's 2-cycle paths as 1-cycle. It varies between builds by 10-20 MHz.
 - **Yosys area:** `synth_xilinx -flatten` of the sv2v-converted design, the CPU kept as its own hierarchy. sv2v inlines the SOC, so it has no SOC row.
 - PicoRV32 with `BARREL_SHIFTER=0`, `ENABLE_COUNTERS=0`, and eduBOS5 with `EN_COUNTERS=0`: measured without the counters (`make COUNTERS=0`). The default build (`COUNTERS=1`) adds the counters to both, and its firmware times the waits with them.
 - Co-simulation: the same firmware ([openPCIE 5.sim](https://github.com/chili-chips/openPCIE/blob/main/5.sim/README.md#what-they-cost)). The result time includes the PCIE link-up, so it improves less than IPC.
@@ -117,7 +119,7 @@ The tools and their versions, also in CI: [Free and Opensource Tooling](../../RE
 
 Does the CSR's output register favour one CPU? By default the CSR registers its read data and ready, so every CSR access takes 1 cycle more. `` `define SOC_CSR_RD_COMB `` (`soc_csr.sv`, `RD_FLOP=0`) answers straight from the read mux (9 inputs in this build), in the request cycle. CPU clock constrained to 220 MHz.
 
-| Flop (default) / comb | PicoRV32 | eduBOS5 2-stage |
+| Flop (default) / comb | PicoRV32 | eduBOS5 2-state |
 |---|---|---|
 | Fmax, openXC7 v1.0.0 | 151.9 / 165.4 MHz | 138.6 / 149.0 MHz |
 | Fmax, Vivado 2026.1 estimate | **238.0 / 231.0 MHz** | 205.7 / 197.2 MHz |
@@ -138,14 +140,14 @@ Does the CSR's output register favour one CPU? By default the CSR registers its 
 
 **Constant time.** Each M instruction takes the same clocks for any operands, so a multiply or divide leaks no secret through timing. On RV32I, libgcc's shift-and-add loops do (X25519, Poly1305). The instruction stays in `EXECUTE` for a fixed count, then retires in `FETCH_INSTR` like an ALU one. Only a store the bus holds (`STORE_WAITS_RDY=1`) adds clocks, as for any instruction.
 
-| Clocks per instruction | 2-stage | 3-stage |
+| Clocks per instruction | 2-state | 3-state |
 |---|---|---|
 | `mul`, `mulh`, `mulhsu`, `mulhu` | 8 | 9 |
 | the same, `MUL_33X33=1` | 5 | 6 |
 | the same, reusing the last product | 3 | 4 |
 | `div`, `divu`, `rem`, `remu` | 36 | 37 |
 
-**Product reuse (mul/mulh fusion).** gcc builds a 32x32->64 multiply as `mul lo, a, b` and `mulh hi, a, b`. Both need the same 64-bit product, so the multiplier keeps it: a multiply with the same `rs1` and `rs2` register numbers as the last full one, neither register written since, takes 3 clocks (3-stage 4), not 8. `mul` and `mulh` both form the signed x signed product (the low word is the same for any signedness), `mulhsu` and `mulhu` their own; a high word reuses only a product of its own kind, a `mul` any. The match is on register numbers and on writes to them, never on values: the clocks depend on the code, not on the data, so constant-time code stays constant time. The cost: 24 flip-flops (the kept product's 2 register numbers, kind and valid bit, the instruction's own 2 register numbers and match bit) and four 5-bit compares. X25519 (wireguard-fpga `x25519.c`, gcc `-Os`): 6.1% fewer clocks.
+**Product reuse (mul/mulh fusion).** gcc builds a 32x32->64 multiply as `mul lo, a, b` and `mulh hi, a, b`. Both need the same 64-bit product, so the multiplier keeps it: a multiply with the same `rs1` and `rs2` register numbers as the last full one, neither register written since, takes 3 clocks (3-state 4), not 8. `mul` and `mulh` both form the signed x signed product (the low word is the same for any signedness), `mulhsu` and `mulhu` their own; a high word reuses only a product of its own kind, a `mul` any. The match is on register numbers and on writes to them, never on values: the clocks depend on the code, not on the data, so constant-time code stays constant time. The cost: 24 flip-flops (the kept product's 2 register numbers, kind and valid bit, the instruction's own 2 register numbers and match bit) and four 5-bit compares. X25519 (wireguard-fpga `x25519.c`, gcc `-Os`): 6.1% fewer clocks.
 
 **Multiply: one DSP48E1, 4 partial products.** One signed 33x33 multiply covers all four: each operand is sign- or zero-extended by `funct3`. Split into 17-bit halves (low unsigned, high signed), the 4 partial products go through one DSP48E1 (25x18), one per clock, and its post-adder sums them: `p1 = al*bl`, `p2 = (p1 >>> 17) + al*bh`, `p3 = p2 + ah*bl`, `p4 = (p3 >>> 17) + ah*bh`. The adder's Z input is 0, P or P >>> 17 (OPMODE Z = `000`, `010`, `110`; ALUMODE `0000`), so the sum needs no fabric adder. The low 17 bits of `p1` and `p3` are kept as they shift out; the product is `{p4[29:0], p3[16:0], p1[16:0]}`. All DSP registers are used: A, B, M, OPMODE and P. Clocks: 1 to load `rs1_reg`/`rs2_reg`, 4 to issue, 2 more for the M and P registers, 1 to retire.
 
@@ -165,16 +167,16 @@ Checks:
 
 | Check | Result |
 |---|---|
-| [`5.sim/1.core/run-muldiv.sh`](../../5.sim/1.core/run-muldiv.sh): 8 instructions on 16x16 corner pairs (0, ±1, ±2, `INT_MIN`, `INT_MAX`, ...) and 20,000 random pairs, against a reference; both pipelines, `STORE_WAITS_RDY` 0 and 1, Verilator | 0 errors; with `STORE_WAITS_RDY=0`, every M instruction takes exactly 8 or 36 (3-stage 9 or 37) clocks |
+| [`5.sim/1.core/run-muldiv.sh`](../../5.sim/1.core/run-muldiv.sh): 8 instructions on 16x16 corner pairs (0, ±1, ±2, `INT_MIN`, `INT_MAX`, ...) and 20,000 random pairs, against a reference; both cores, `STORE_WAITS_RDY` 0 and 1, Verilator | 0 errors; with `STORE_WAITS_RDY=0`, every M instruction takes exactly 8 or 36 (3-state 9 or 37) clocks |
 | the same, Icarus, 500 random pairs, the RTL multiplier and the DSP48E1 primitive (AMD's `unisims/DSP48E1.v`) | 0 errors, same clocks |
-| product reuse, in the same runs: per vector, 10 more multiplies that must reuse (`mul` after `mulh`, after another kind, `rd = x0`) or must not (other kind, `rd = rs1`, `addi` or `lw` to `rs2`), against the reference | 0 errors; each takes exactly the hit (3) or the miss (8) clocks (3-stage 4 or 9) |
-| riscv-formal, `MUL=1 LEGAL=1`, all checks, bound 16, with product reuse | 52 pass, both pipelines |
-| `MUL=1 run-mcp-formal.sh`, 3-stage, with product reuse; the RV32M registers that load from the instruction port in the capture side | proven (k-induction, 24 s); with `MUL33=1` too (25 s) |
-| riscv-formal, `MUL=1 LEGAL=1 DEPTH=44`, the 8 M `insn` checks | 8 pass, both pipelines (2 to 17 s each) |
-| riscv-formal, `LEGAL=1`, `USE_HW_MUL=0` | 44 pass, both pipelines |
-| `run-leq.sh`, `USE_HW_MUL=0` against the RTL without RV32M | PASS, both pipelines: 79,377 (3-stage 79,341) `$equiv` cells proven, the whole design |
-| `MUL_33X33=1`: `5.sim/1.core/run-muldiv.sh`; riscv-formal, `MUL=1 MUL33=1 LEGAL=1`, and the 8 M `insn` checks with `DEPTH=44` | 0 errors, a multiply in exactly 5 (3-stage 6) clocks; 52 and 8 pass, both pipelines |
-| `run-leq.sh`, `MUL_33X33=0` against the RTL without `MUL_33X33` | PASS, both pipelines |
+| product reuse, in the same runs: per vector, 10 more multiplies that must reuse (`mul` after `mulh`, after another kind, `rd = x0`) or must not (other kind, `rd = rs1`, `addi` or `lw` to `rs2`), against the reference | 0 errors; each takes exactly the hit (3) or the miss (8) clocks (3-state 4 or 9) |
+| riscv-formal, `MUL=1 LEGAL=1`, all checks, bound 16, with product reuse | 52 pass, both cores |
+| `MUL=1 run-mcp-formal.sh`, 3-state, with product reuse; the RV32M registers that load from the instruction port in the capture side | proven (k-induction, 24 s); with `MUL33=1` too (25 s) |
+| riscv-formal, `MUL=1 LEGAL=1 DEPTH=44`, the 8 M `insn` checks | 8 pass, both cores (2 to 17 s each) |
+| riscv-formal, `LEGAL=1`, `USE_HW_MUL=0` | 44 pass, both cores |
+| `run-leq.sh`, `USE_HW_MUL=0` against the RTL without RV32M | PASS, both cores: 79,377 (3-state 79,341) `$equiv` cells proven, the whole design |
+| `MUL_33X33=1`: `5.sim/1.core/run-muldiv.sh`; riscv-formal, `MUL=1 MUL33=1 LEGAL=1`, and the 8 M `insn` checks with `DEPTH=44` | 0 errors, a multiply in exactly 5 (3-state 6) clocks; 52 and 8 pass, both cores |
+| `run-leq.sh`, `MUL_33X33=0` against the RTL without `MUL_33X33` | PASS, both cores |
 
 riscv-formal runs with `RISCV_FORMAL_ALTOPS`: for M, the core returns riscv-formal's stand-in results (sum or difference XOR a constant). So it checks decode, operands, timing, write-back and the PC, not the arithmetic: a SAT solver cannot prove a 32-bit multiplier or divider in reasonable time. The arithmetic is the simulation's job. `MODE=cover` shows a multiply retires within bound 16, a divide only within 44: at 16 the divide checks pass without being exercised. A test of the test: a wrong stand-in for `div` or `mulhu` fails its check.
 
@@ -197,7 +199,7 @@ riscv-formal runs with `RISCV_FORMAL_ALTOPS`: for M, the core returns riscv-form
 
 **Not added:** `mtval`, `mscratch`, vectored `mtvec`, traps on an illegal or misaligned instruction, `minstret` that skips trapped instructions. FreeRTOS does not use them. riscv-formal runs without it (its RVFI shows no traps).
 
-Cost in eduSOC (3-stage, RV32M, counters), Gowin EDA 1.9.12, GW2AR-18, `irq_*` driven:
+Cost in eduSOC (3-state, RV32M, counters), Gowin EDA 1.9.12, GW2AR-18, `irq_*` driven:
 
 | eduSOC | LUT | FF | `clk_108` Fmax |
 |---|---|---|---|
@@ -208,7 +210,7 @@ Fmax moves by place-and-route noise. Both meet 108 MHz, with the multicycle path
 
 | Check | Result |
 |---|---|
-| [`5.sim/1.core/run-rtos.sh`](../../5.sim/1.core/run-rtos.sh): every Zicsr form, `ecall`, `wfi`, `mret`, and a loop of adds, multiplies, stores, loads and branches under hundreds of random timer and external interrupts, whose sums must match; both pipelines, `RF_SYNC_READ`, `STORE_WAITS_RDY`; JanusHDL, Verilator, Icarus | PASS |
+| [`5.sim/1.core/run-rtos.sh`](../../5.sim/1.core/run-rtos.sh): every Zicsr form, `ecall`, `wfi`, `mret`, and a loop of adds, multiplies, stores, loads and branches under hundreds of random timer and external interrupts, whose sums must match; both cores, `RF_SYNC_READ`, `STORE_WAITS_RDY`; JanusHDL, Verilator, Icarus | PASS |
 | mutations: `mepc` one instruction on; an interrupt in any `EXECUTE` clock; `mstatus.MIE` not cleared on a trap; `csrrw` written back as an `LH` | each caught |
 | `run-leq.sh`, `EN_PLUS_RTOS=0` against the RTL without `PLUS_RTOS`: every eduBOS5 configuration and `eduSOC_top` | PASS. `PLUS_RTOS` adds 2 bits to `instr_decode_reg`, so the other 12 are paired by hand: `LEQ_EXTRA` with `equiv_add -try \instr_decode_reg_gold \instr_decode_reg_gate[11:0]` |
 
@@ -221,7 +223,7 @@ Fmax moves by place-and-route noise. Both meet 108 MHz, with the multicycle path
 | `cfu_req` (out) | `vld`, `funct7`, `funct3`, `rs1`, `rs2` | from flops only; held, with the core in `EXECUTE`, until `rdy` |
 | `cfu_rsp` (in) | `rdy`, `dat` | one clock: done; `dat` goes to `rd` |
 
-Clock by clock, in the 3-stage pipeline:
+Clock by clock, in the 3-state core:
 1. `WAIT4REGS`: `rs1` and `rs2` are read.
 2. `EXECUTE` 1: they load into `rs1_reg`, `rs2_reg`; `funct7`, `funct3` into the request's own flops.
 3. `EXECUTE` 2 on: `vld`, until the unit says `rdy`. Its `dat` goes into the load data register.
@@ -233,9 +235,9 @@ Retired, a `custom-0` reports `rs1`, `rs2` used and `rd` written on RVFI, as any
 
 | Check | Result |
 |---|---|
-| riscv-formal, `CFU=1 LEGAL=1 STORE_WAIT=1 EXTRA=1 NO_SYSTEM=1`: the unit answers any value after any number of clocks; the wrapper asserts that a retired `custom-0` writes the last answer to `rd` and moves the PC by 4 | 2-stage: 48 pass. 3-stage: liveness and hang pass; with `MUL=1 MUL33=1 COUNTERS=1`, the 54 others pass. Inverted, the `rd` assertion fails: it is reached |
+| riscv-formal, `CFU=1 LEGAL=1 STORE_WAIT=1 EXTRA=1 NO_SYSTEM=1`: the unit answers any value after any number of clocks; the wrapper asserts that a retired `custom-0` writes the last answer to `rd` and moves the PC by 4 | 2-state: 48 pass. 3-state: liveness and hang pass; with `MUL=1 MUL33=1 COUNTERS=1`, the 54 others pass. Inverted, the `rd` assertion fails: it is reached |
 | the lab's benches (`1.labs/22.soundmind/LAB_4---MacInstruction/2.sim/run-sim.sh`): the unit alone, 2,000 random requests; the chip with both programs, every `mac4` against the C | PASS |
-| `run-leq.sh`, `EN_CFU=0` against the RTL without it: the gold gets the new package and the two ports, `cfu_req` tied to 0 | PASS: the 5 core configurations of the lint, the 2- and 3-stage ones among them |
+| `run-leq.sh`, `EN_CFU=0` against the RTL without it: the gold gets the new package and the two ports, `cfu_req` tied to 0 | PASS: the 5 core configurations of the lint, the 2- and 3-state ones among them |
 
 ## Watching the CPU in WaveCrux
 
@@ -309,7 +311,7 @@ It is not the core: reset puts the FSM in `EXECUTE`, which does not retire. But 
 | time 0 to 5 ns, before the first clock | `state` X, `rvfi_valid` X, `rvfi_order` X | X at 0 ns; from 2 ns as after the reset | `state` `FETCH_INSTR`, `rvfi_valid` 1, `rvfi_order` 0 | random: `state` may be no state of the FSM (e.g. `111`), `rvfi_order` any |
 | after the first clock, reset acts | `state` `EXECUTE`, `rvfi_valid` 0 | the same | the same | the same |
 
-Both pipelines behave the same. Hardware does not: an asynchronous reset acts as soon as it is low. To see it (Icarus runs after sv2v, which converts the `unique if` Icarus cannot read):
+Both cores behave the same. Hardware does not: an asynchronous reset acts as soon as it is low. To see it (Icarus runs after sv2v, which converts the `unique if` Icarus cannot read):
 
 ```
 bash 5.sim/1.core/run-power-up.sh
@@ -322,9 +324,9 @@ bash 5.sim/1.core/run-power-up.sh
 [riscv-formal](https://github.com/YosysHQ/riscv-formal) checks a core through its RVFI outputs. For each RV32I instruction, with any operands and any history, the retired record must match the ISA. Other checks span instructions: register values (`reg`), the PC chain (`pc_fwd`, `pc_bwd`), unique order, causality, illegal instructions (`ill`), and a cover that two instructions retire.
 
 ```bash
-RISCV_FORMAL=<riscv-formal clone> bash 3.formal/run-riscv-formal.sh 0          # 2-stage, any code
-RISCV_FORMAL=<riscv-formal clone> LEGAL=1 bash 3.formal/run-riscv-formal.sh 1  # 3-stage, legal code
-RISCV_FORMAL=<riscv-formal clone> ALIGNED=1 bash 3.formal/run-riscv-formal.sh 1  # 3-stage, aligned only
+RISCV_FORMAL=<riscv-formal clone> bash 3.formal/run-riscv-formal.sh 0          # 2-state, any code
+RISCV_FORMAL=<riscv-formal clone> LEGAL=1 bash 3.formal/run-riscv-formal.sh 1  # 3-state, legal code
+RISCV_FORMAL=<riscv-formal clone> ALIGNED=1 bash 3.formal/run-riscv-formal.sh 1  # 3-state, aligned only
 RISCV_FORMAL=<riscv-formal clone> EXTRA=1 NO_SYSTEM=1 LEGAL=1 bash 3.formal/run-riscv-formal.sh 0  # + liveness, hang, memory model
 RISCV_FORMAL=<riscv-formal clone> LEGAL=1 DEPTH=32 bash 3.formal/run-riscv-formal.sh 0  # deeper bound (default 16)
 RISCV_FORMAL=<riscv-formal clone> MODE=cover bash 3.formal/run-riscv-formal.sh 0 "" "ill_ch0 insn_add_ch0"  # is each check exercised?
@@ -348,7 +350,7 @@ Two files set it up:
 
 Results, 44 checks. Each run takes 9 to 14 s, with 12 checks in parallel:
 
-| Code | 2-stage | 3-stage |
+| Code | 2-state | 3-state |
 |---|---|---|
 | any | 31 pass, 13 fail | 29 pass, 15 fail |
 | legal and aligned (`LEGAL=1`) | 44 pass | 44 pass |
@@ -359,25 +361,27 @@ Results, 44 checks. Each run takes 9 to 14 s, with 12 checks in parallel:
 
 The failures are expected:
 - **Misaligned load, store or jump target.** The ISA requires a trap, and eduBOS5 has none. It uses the aligned word, or drops the low PC bits. This fails all 6 branches, `JAL`, `JALR`, `LH`, `LHU`, `LW`, `SH` and `SW`.
-- **3-stage only: all five loads.** A store with an illegal `funct3` retires as a no-op, but makes a bus read. Its `dmem_rdy` reaches the next load's `EXECUTE`, which skips `LOAD_DATA` and loads a stale word. That is [Bonus goodies](#bonus-goodies-from-fv) item 1, found again by another method. With any code it shows on `LB` and `LBU` only: `LH`, `LHU` and `LW` already fail for misalignment. `ALIGNED=1` separates the two causes and shows it on all five. The 2-stage core shows no such load failure, up to a 32-clock bound.
+- **3-state only: all five loads.** A store with an illegal `funct3` retires as a no-op, but makes a bus read. Its `dmem_rdy` reaches the next load's `EXECUTE`, which skips `LOAD_DATA` and loads a stale word. That is [Bonus goodies](#bonus-goodies-from-fv) item 1, found again by another method. With any code it shows on `LB` and `LBU` only: `LH`, `LHU` and `LW` already fail for misalignment. `ALIGNED=1` separates the two causes and shows it on all five. The 2-state core shows no such load failure, up to a 32-clock bound.
 
-`LEGAL=1` assumes the code GCC emits: legal store encodings, natural alignment. With it, every check passes on both pipelines, within the 16-clock bound.
+`LEGAL=1` assumes the code GCC emits: legal store encodings, natural alignment. With it, every check passes on both cores, within the 16-clock bound.
 
 **A test of the test.** An injected XOR bug (bit 0 flips when bit 5 of `rs1` and bit 9 of the 2nd operand are both 1) is caught by `insn_xor` and `insn_xori` in seconds; `insn_add` still passes.
 
-**Liveness, hang and the memory model** (`EXTRA=1`). `liveness` and `hang` fail with any code: a `SYSTEM` instruction or an unknown opcode (an all-zero word included) halts eduBOS5 in `EXECUTE` without `rvfi_halt`. With `NO_SYSTEM=1` both pass on both pipelines. riscv-formal turns on `RISCV_FORMAL_FAIRNESS` for those two checks, and the wrapper then answers every read on the next clock. `causal_mem` and `causal_io` pass with any code, both pipelines.
+**Liveness, hang and the memory model** (`EXTRA=1`). `liveness` and `hang` fail with any code: a `SYSTEM` instruction or an unknown opcode (an all-zero word included) halts eduBOS5 in `EXECUTE` without `rvfi_halt`. With `NO_SYSTEM=1` both pass on both cores. riscv-formal turns on `RISCV_FORMAL_FAIRNESS` for those two checks, and the wrapper then answers every read on the next clock. `causal_mem` and `causal_io` pass with any code, both cores.
 
-**`ill` passes, but is not exercised.** It needs an illegal instruction to retire, and eduBOS5 never retires one: it decodes an unknown opcode as `SYSTEM` and halts. With `MODE=cover`, its cover statement is unreachable within the bound on both pipelines (`ill_ch0` FAIL), while an ordinary check's, such as `insn_add`, is reached (PASS). So `ill`'s PASS says nothing either way.
+**`ill` passes, but is not exercised.** It needs an illegal instruction to retire, and eduBOS5 never retires one: it decodes an unknown opcode as `SYSTEM` and halts. With `MODE=cover`, its cover statement is unreachable within the bound on both cores (`ill_ch0` FAIL), while an ordinary check's, such as `insn_add`, is reached (PASS). So `ill`'s PASS says nothing either way.
 
-**Deeper bounds** (`DEPTH=`). With legal code, all 44 checks also pass at bounds 24 and 32 on both pipelines (bound 32: 78 s for the 2-stage, 415 s for the 3-stage). Ferrite reports all but `reg` and `cover` passing at 48.
+**Deeper bounds** (`DEPTH=`). With legal code, all 44 checks also pass at bounds 24 and 32 on both cores (bound 32: 78 s for the 2-state core, 415 s for the 3-state core). Ferrite reports all but `reg` and `cover` passing at 48.
 
-## 3-stage multicycle paths
+<a id="3-stage-multicycle-paths"></a>
+
+## 3-state multicycle paths
 
 [`edubos5.3STG-ONLY.mcp.tcl`](edubos5.3STG-ONLY.mcp.tcl) gives Vivado 2 cycles from the instruction port and the register file. It finds the instruction port by connectivity (the RAM port on `imem_addr`) and stops the run if that is not exactly one port, so a different RAM mapping cannot relax the data port instead. This is safe only if the RTL really gives those paths 2 cycles: the next section proves it.
 
 ### Register file in block RAM (`RF_SYNC_READ`)
 
-An FPGA with no LUT RAM (GateMate) builds the asynchronous register file from 1,024 flip-flops and two 32-bit 32:1 read muxes. Block RAM reads only on a clock, one cycle late for the 2-stage core. The 3-stage core already has that cycle:
+An FPGA with no LUT RAM (GateMate) builds the asynchronous register file from 1,024 flip-flops and two 32-bit 32:1 read muxes. Block RAM reads only on a clock, one cycle late for the 2-state core. The 3-state core already has that cycle:
 
 1. In `WAIT4REGS` the instruction word is valid. The register file reads there (`rf_re`), and `rs1`, `rs2` are ready for `EXECUTE`. They hold until the next `WAIT4REGS`.
 2. Writes come in `FETCH_INSTR`, one clock before the next read: no bypass, and the RAM's read-during-write mode does not matter.
@@ -385,7 +389,7 @@ An FPGA with no LUT RAM (GateMate) builds the asynchronous register file from 1,
 
 The timing changes with it. The register file is then a 1-cycle source, not a 2-cycle one: it reads at the 1st edge after launch, a 1-cycle path from the instruction port. The Tcl file sees the read registers or block RAM in `u_rf` and keeps those paths 1 cycle. The checks (`EDUBOS5_MCP_CHECK`, `EDUBOS5_MCP_FORMAL`) leave `rs1`, `rs2` out of the sources and assert instead that they change only at the edge that ends `WAIT4REGS`.
 
-GateMate (`synth_gatemate`, the core alone, 3-stage):
+GateMate (`synth_gatemate`, the core alone, 3-state):
 
 | | LUT RAM read (default) | `RF_SYNC_READ=1` |
 |---|---|---|
@@ -398,7 +402,7 @@ Checks:
 
 | Check | Result |
 |---|---|
-| riscv-formal, `RF_SYNC=1 LEGAL=1`, 3-stage | 44 pass |
+| riscv-formal, `RF_SYNC=1 LEGAL=1`, 3-state | 44 pass |
 | `RF_SYNC=1 run-mcp-formal.sh` | proved |
 | the same, `rf_re` always 1 (correct, but reads outside `WAIT4REGS`) | fails at clock 7; riscv-formal passes |
 | the same, `rf_re` in `EXECUTE` (wrong) | fails at clock 8; riscv-formal `reg`, `insn_add` fail |
@@ -412,7 +416,7 @@ How the multicycle constraint above was proven, gotchas included: a first exerci
 
 ### 1. State the claim in plain words
 
-In the 3-stage pipeline, an instruction moves `FETCH_INSTR` → `WAIT4REGS` → `EXECUTE`; after a jump, `FETCH_INSTR` → `FETCH_TARGET` → `WAIT4REGS` → `EXECUTE`. The instruction word (`imem_rdat`) and the register-file reads (`rs1`, `rs2`) change on the edge that ends a fetch state. The last one, into `WAIT4REGS`, is the **launch** edge. The constraint is safe if:
+In the 3-state core, an instruction moves `FETCH_INSTR` → `WAIT4REGS` → `EXECUTE`; after a jump, `FETCH_INSTR` → `FETCH_TARGET` → `WAIT4REGS` → `EXECUTE`. The instruction word (`imem_rdat`) and the register-file reads (`rs1`, `rs2`) change on the edge that ends a fetch state. The last one, into `WAIT4REGS`, is the **launch** edge. The constraint is safe if:
 
 1. **Source side:** they change only on a fetch edge, and hold for 2 clocks from the launch edge.
 2. **Capture side:** whatever a register captures from them on the 1st edge after launch is never used. Only the 2nd edge counts.
@@ -489,17 +493,17 @@ Every assumption narrows the proof. Keep them few, and true for the system the d
 
 ### 5. The capture side: why one DUT is not enough
 
-Before the clock enable of section 7, eduBOS5 loaded its pipeline registers on every clock: at the 1st edge after launch, then overwritten at the 2nd. The claim "the 1st-edge value never matters" compares two runs, good data against junk; no property of a single run can state it.
+Before the clock enable of section 7, eduBOS5 loaded its execute registers on every clock: at the 1st edge after launch, then overwritten at the 2nd. The claim "the 1st-edge value never matters" compares two runs, good data against junk; no property of a single run can state it.
 
 **A miter** feeds two copies of the design the same inputs, except for the one thing under test, and asserts their outputs always match. It answers "does X matter?", the classic equivalence check.
 
-**Here** (`3.formal/edubos5_mcp_miter.sv`), copy B got junk instructions in the cycle after each launch. The 2-stage core failed at clock 6 in 0.1 s, and its counterexamples found the [Bonus goodies](#bonus-goodies-from-fv). On the 3-stage core it crawled, needed bus assumptions and helper invariants that are hard to get right (gotchas 7, 8), and gave no full proof. **Wrong tool for this job:** [section 7](#7-the-lesson-rtl-and-formal-help-each-other) gets the answer from one DUT, after a small RTL change.
+**Here** (`3.formal/edubos5_mcp_miter.sv`), copy B got junk instructions in the cycle after each launch. The 2-state core failed at clock 6 in 0.1 s, and its counterexamples found the [Bonus goodies](#bonus-goodies-from-fv). On the 3-state core it crawled, needed bus assumptions and helper invariants that are hard to get right (gotchas 7, 8), and gave no full proof. **Wrong tool for this job:** [section 7](#7-the-lesson-rtl-and-formal-help-each-other) gets the answer from one DUT, after a small RTL change.
 
 ### 6. Results
 
 <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> caught: a known bug (planted, or an older version) made the bench fail, as it must.
 
-| Check | 3-stage | 2-stage (paths are 1 cycle) |
+| Check | 3-state | 2-state (paths are 1 cycle) |
 |---|---|---|
 | Source side, simulation (one firmware run) | 0 errors | 0 errors |
 | Source side, formal | proved, in one run with the last row | proved |
@@ -508,18 +512,18 @@ Before the clock enable of section 7, eduBOS5 loaded its pipeline registers on e
 
 **The engine: k-induction, seconds.** ABC's `pdr` slows down as the core grows: it reached half an hour. With a helper invariant in the harness (outside the fetch states the fetch address holds), Yosys's `sat -tempinduct` proves the same assertions in seconds ([3.formal](../../3.formal/README.md#multicycle-proof)). It is the default engine of `source`.
 
-The 2-stage column is the **negative test**. It must fail somewhere, and only a capture-side check makes it fail.
+The 2-state column is the **negative test**. It must fail somewhere, and only a capture-side check makes it fail.
 
 ### Gotchas
 
 1. **A proof can pass because nothing happens (vacuity).** The first harness let the instruction RAM change only when its address changed. After reset `pc` stays 0, so the instruction word stayed at its power-up value 0: opcode 0 decodes as `SYSTEM`, which halts the core. Every check "passed" on a core that never ran. **Fix:** leave the RAM free during reset. **Habit:** add an assertion that must fail (here: "no launch ever happens"), and check that it does.
 2. **Reset and `$past`.** In the first clocks, `$past(x)` refers to cycles before reset, and the checks failed on garbage. **Fix:** check only from the clock after reset (`fv_on`). Tools also differ on power-up: Yosys `sat -set-init-zero` starts every flip-flop at 0; the AIGER flow leaves flip-flops without `init` free, the hidden `$past` ones included. The same harness passed in one flow and failed in the other. The script now sets every power-up value to 0 (`setundef -init -zero`).
-3. **Necessary is not sufficient.** The 2-stage core passes the source side too: its sources also hold 2 clocks. Only a negative test shows the property does not prove the claim; the capture side tells the two apart (section 5).
+3. **Necessary is not sufficient.** The 2-state core passes the source side too: its sources also hold 2 clocks. Only a negative test shows the property does not prove the claim; the capture side tells the two apart (section 5).
 4. **Don't mix harnesses.** With the core's own source checks on in the miter, copy B's checks fire on the junk the miter injects on purpose: a false failure.
-5. **Pick an engine that scales.** Yosys's built-in `sat` proved the source side in seconds, but needed 15 minutes for 7 clocks on two cores. ABC's `pdr` and `bmc3` are much faster: BMC found the 2-stage counterexample in 0.1 s.
+5. **Pick an engine that scales.** Yosys's built-in `sat` proved the source side in seconds, but needed 15 minutes for 7 clocks on two cores. ABC's `pdr` and `bmc3` are much faster: BMC found the 2-state core counterexample in 0.1 s.
 6. **Front ends have bugs too.** `read_slang` cannot reach an enum constant through a hierarchical name (`u_a.FETCH_INSTR`); use its value. EBMC 6.3 and its master (`ebmc-6.3-417`, 2026-12-22) stop on `edubos5.sv` line 204, at the `default:` of an assignment pattern (`'{TRAP: HI, default: LO}`, one of four), so they cannot elaborate this core ([hw-cbmc#2854](https://github.com/diffblue/hw-cbmc/issues/2854), [#48](https://github.com/chili-chips/eduBOS5/issues/48)). The import bug before it, hw-cbmc#2662, is fixed on master. Work around them in the harness, never in the RTL.
 
-7. **Read every counterexample.** The 3-stage miter first failed at clock 9:
+7. **Read every counterexample.** The 3-state core miter first failed at clock 9:
    1. `dmem_rdy` was already high in a load's `EXECUTE`, so the core skipped `LOAD_DATA` (the FSM's `EXECUTE` branch in `edubos5.sv`).
    2. It then selected the load's byte lane with a `dmem_addr` built from a 1st-edge value.
 
@@ -533,10 +537,10 @@ The 2-stage column is the **negative test**. It must fail somewhere, and only a 
 
    | Model | Free inputs | State bits | AND gates | Asserts | Run |
    |---|---|---|---|---|---|
-   | One core, 3-stage, with `go2exec` | 66 | 2,022 | 15,411 | 6 | PDR: proved in 235 s |
-   | One core, 2-stage | 66 | 1,868 | 14,212 | 5 | BMC: fails at clock 6 in 1 s |
-   | Miter, two 3-stage cores | 98 | 3,116 | 28,251 | 6 | BMC: 20 min to reach clock 10; 38 min not enough for 14 |
-   | Miter, two 2-stage cores | 98 | 3,048 | 26,065 | 6 | BMC: fails at clock 6 in 0.1 s |
+   | One core, 3-state, with `go2exec` | 66 | 2,022 | 15,411 | 6 | PDR: proved in 235 s |
+   | One core, 2-state | 66 | 1,868 | 14,212 | 5 | BMC: fails at clock 6 in 1 s |
+   | Miter, two 3-state cores | 98 | 3,116 | 28,251 | 6 | BMC: 20 min to reach clock 10; 38 min not enough for 14 |
+   | Miter, two 2-state cores | 98 | 3,048 | 26,065 | 6 | BMC: fails at clock 6 in 0.1 s |
 
    Model size: `bash 3.formal/run-mcp-formal.sh source 1 print_stats`. State bits are flip-flops, the hidden ones behind `$past` included. A short counterexample is quick to find; a full proof must cover every state.
 
@@ -544,13 +548,13 @@ The 2-stage column is the **negative test**. It must fail somewhere, and only a 
 
 ### 7. The lesson: RTL and formal help each other
 
-**RTL helps formal.** The capture side needed two DUTs only because the pipeline registers loaded on every clock, junk included. With a clock enable, the 3-stage pipeline loads them only at the edge that ends `EXECUTE`, so nothing fed by the sources loads at the 1st edge after launch. That is a property of one DUT, as small as the source side:
+**RTL helps formal.** The capture side needed two DUTs only because the execute registers loaded on every clock, junk included. With a clock enable, the 3-state core loads them only at the edge that ends `EXECUTE`, so nothing fed by the sources loads at the 1st edge after launch. That is a property of one DUT, as small as the source side:
 
 ```systemverilog
 state == FETCH_INSTR |-> ##2 $stable({rs1_reg, rs2_reg, instr_decode_reg, ...})   // the 1st edge after launch loads nothing
 ```
 
-It needs only the source-side harness: no miter, no helper invariants, no bus assumptions. **Done:** the enable is `go2exec` ([Bonus goodies](#bonus-goodies-from-fv), item 3). Source and capture side together prove in 235 s, where the miter ran 38 minutes without a proof. The 2-stage core fails it, as it must: there, the 1st edge after launch ends `EXECUTE`. Cost: 2 LUTs, 1 FF, no Fmax loss ([CPU options compared](#cpu-options-compared-the-soc-only)).
+It needs only the source-side harness: no miter, no helper invariants, no bus assumptions. **Done:** the enable is `go2exec` ([Bonus goodies](#bonus-goodies-from-fv), item 3). Source and capture side together prove in 235 s, where the miter ran 38 minutes without a proof. The 2-state core fails it, as it must: there, the 1st edge after launch ends `EXECUTE`. Cost: 2 LUTs, 1 FF, no Fmax loss ([CPU options compared](#cpu-options-compared-the-soc-only)).
 
 **Formal helps RTL.** The miter's counterexamples found two weaknesses no simulation had shown ([Bonus goodies](#bonus-goodies-from-fv)), both with small RTL fixes.
 
@@ -561,8 +565,8 @@ The habit: when a property is hard to prove, ask whether the RTL could make it e
 Formal found two things in eduBOS5 itself, and pointed to a third improvement:
 
 1. **An illegal store goes unnoticed.** A store with `funct3` 3 to 7 issues a bus cycle without write strobes, which the SOC takes for a read. A CSR or FIFO with read side effects loses data, and the returned `dmem_rdy` makes the next load write a stale value. GCC never emits such a store, but a jump into data or corrupted code does. [riscv-formal](#riscv-formal-every-instruction-against-the-isa) finds it too. **Proposal:** an illegal-instruction trap that rejects unknown opcodes and `funct3` values.
-2. **A hidden bus assumption.** In `EXECUTE`, the 3-stage core takes any `dmem_rdy` as the answer to the current load and skips `LOAD_DATA` (the FSM's `EXECUTE` branch in `edubos5.sv`). Right only if `dmem_rdy` is a one-cycle pulse answering a pending read: never high before it, never held after. The openPCIE SOC guarantees this (`load_wait` in `soc_top.sv`); an always-ready memory does not, and then loads return stale data and the multicycle constraint is unsafe. **Proposal:** document this rule at the `dmem_rdy` port and in this README.
-3. **A capture side that is hard to prove.** The 3-stage pipeline registers loaded junk at the 1st edge and relied on the 2nd to overwrite it. **Done:** `go2exec`, a clock-enable flop in the 3-stage build only, loads them only at the edge that ends `EXECUTE` ([section 7](#7-the-lesson-rtl-and-formal-help-each-other)):
+2. **A hidden bus assumption.** In `EXECUTE`, the 3-state core takes any `dmem_rdy` as the answer to the current load and skips `LOAD_DATA` (the FSM's `EXECUTE` branch in `edubos5.sv`). Right only if `dmem_rdy` is a one-cycle pulse answering a pending read: never high before it, never held after. The openPCIE SOC guarantees this (`load_wait` in `soc_top.sv`); an always-ready memory does not, and then loads return stale data and the multicycle constraint is unsafe. **Proposal:** document this rule at the `dmem_rdy` port and in this README.
+3. **A capture side that is hard to prove.** The 3-state core registers loaded junk at the 1st edge and relied on the 2nd to overwrite it. **Done:** `go2exec`, a clock-enable flop in the 3-state build only, loads them only at the edge that ends `EXECUTE` ([section 7](#7-the-lesson-rtl-and-formal-help-each-other)):
    - The constraint is safe by construction: nothing loads an unsettled value. Before, any new logic reading these registers in `EXECUTE` could have broken it, unnoticed.
    - `dmem_addr` is never built from an unsettled value, which removes the multicycle part of finding 2.
    - It does not fix finding 1: an illegal store still makes a bus cycle without write strobes.
@@ -594,7 +598,7 @@ EBMC's sister tools are CBMC (C/C++) and JBMC (Java), for software.
 
 ## Future improvement ideas
 
-- **A 3-stage pipeline that wins on MIPS, not only breaks even** ([CPU options compared](#cpu-options-compared-the-soc-only)): its critical path is load data -> `rf_wdat` -> register-file write.
+- **A 3-state core that wins on MIPS, not only breaks even** ([CPU options compared](#cpu-options-compared-the-soc-only)): its critical path is load data -> `rf_wdat` -> register-file write.
 - **An illegal-instruction trap**, and a documented `dmem_rdy` rule: see [Bonus goodies from FV](#bonus-goodies-from-fv), items 1 and 2.
 - **A misaligned trap**, so that riscv-formal passes without `LEGAL=1`.
 
