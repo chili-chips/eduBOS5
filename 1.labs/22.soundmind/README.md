@@ -147,7 +147,7 @@ Two small networks, trained on the PC and run as plain C on eduBOS5. Four ideas 
 **The composer** looks at the last 4 notes and gives the odds of the next pitch and length; one is drawn by chance, and the window moves on. Each pitch and each length first becomes 8 numbers from a learned table (an *embedding*), the same at every place in the window, so every note teaches all four places. A window, not a memory that loops back (a recurrent network): a dense layer is all the hardware has to do.
 
 <div align="center">
-  <img alt="The composer: the last 4 notes, E4 quarter, F4 eighth, G4 eighth, A4 half, each pitch and length become 8 numbers, 64 in all; 32 neurons; 30 scores, 22 pitches and 8 lengths; the odds of the next pitch, for example D4 40 percent; drawn by chance, this time D4, appended, and the composer runs again. 3310 weights to learn, 4800 int8 weights on the chip, about 46,500 clocks a note, where a note lasts 8 million" width="100%" src="0.doc/lab22-composer.png">
+  <img alt="The composer: the last 4 notes, E4 quarter, F4 eighth, G4 eighth, A4 half, each pitch and length become 8 numbers, 64 in all; 32 neurons; 30 scores, 22 pitches and 8 lengths; the odds of the next pitch, for example D4 40 percent; drawn by chance, this time D4, appended, and the composer runs again. 3310 weights to learn, 4800 int8 weights on the chip, about 45,600 clocks a note, where a note lasts 8 million" width="100%" src="0.doc/lab22-composer.png">
 </div>
 
 **Bits a note** score a composer: its surprise at the note that really came, counted in yes/no questions. Odds of 1/2 cost 1 bit, 1/8 cost 3. Fewer bits, better guesses. On the pitch, a blind guess needs 4.39 bits, the Markov chain of step 0b 2.80.
@@ -155,7 +155,7 @@ Two small networks, trained on the PC and run as plain C on eduBOS5. Four ideas 
 **It learns by guess, check, nudge.** PyTorch shows it a note of a real song, scores its guess in bits, and moves every weight a little, the way that makes the true note likelier; then the next note, and a few hundred passes over all songs. Songs it never saw keep it honest: the songs are split in 5, it learns from 4 and is scored on the 5th, and training stops when that score stops getting better (*early stopping*).
 
 <div align="center">
-  <img alt="How it learns: 1. guess the odds of the next note of a real song; 2. check the note that really came, its surprise in bits; 3. nudge every weight a little; 4. again, for every note, a few hundred passes. Songs it never saw keep it honest: the songs in 5 parts, learn from 4, score the 5th; stop when the unseen score stops getting better; bigger is not better, as 54 songs are too few. Bits a pitch on unseen songs: the Markov chain 3.08, the network 2.94" width="100%" src="0.doc/lab22-training.png">
+  <img alt="How it learns: 1. guess the odds of the next note of a real song; 2. check the note that really came, its surprise in bits; 3. nudge every weight a little; 4. again, for every note, a few hundred passes. Songs it never saw keep it honest: the songs in 5 parts, learn from 4, score the 5th; stop when the unseen score stops getting better; bigger is not better, as 89 songs are too few. Bits a pitch on unseen songs: the Markov chain 2.80, the network 2.76" width="100%" src="0.doc/lab22-training.png">
 </div>
 
 **8-bit integers.** The trained weights are floats. Each set gets a ruler: its largest weight becomes 127, the rest scale with it. On the chip, int8 times int8 adds up in int32, and an integer multiply and a shift turn each sum back into int8 for the next layer: no floats, no division. TFLite, ONNX and most NPUs do the same. A NumPy copy of the int8 model is the reference, equal to the C bit for bit.
@@ -196,7 +196,7 @@ bash LAB_1---Int8C/2.sim/run-voice.sh           # firmware on eduSOC = vquant.py
 
 #### Results
 
-**The composer:** the last 4 notes, each code a vector of 8 numbers, 32 ReLU units: 3310 weights to train; on the chip 4800 int8 weights (the vectors folded into the first layer, so it only adds 8 rows) and 62 int32 biases. On songs it has not seen: 2.94 bits a pitch and 1.74 a length; the Markov chain, on the same 54 songs, needs 3.08 and 1.68. A longer window or more layers guess worse: 54 songs are too few. int8 costs nothing: 2.028 bits a pitch against 2.029 in float, on the songs it learned. On eduBOS5: about 46,500 clocks a note, where the Markov chain needs 600. Most of it is the output layer's 960 multiplies on RV32M; a note lasts 75 ms or more (8 million clocks), so the CPU still has time to spare. These clocks are the "before" of the MAC array (steps 3 and 4).
+**The composer:** the last 4 notes, each code a vector of 8 numbers, 32 ReLU units: 3310 weights to train; on the chip 4800 int8 weights (the vectors folded into the first layer, so it only adds 8 rows) and 62 int32 biases. On songs it has not seen: 2.76 bits a pitch and 1.66 a length; the Markov chain, on the same 89 songs, needs 2.80 and 1.62. A longer window or more layers guess worse: 89 songs are too few. int8 costs next to nothing: 2.245 bits a pitch against 2.244 in float, on the songs it learned. On eduBOS5: about 45,600 clocks a note, where the Markov chain needs 600. Most of it is the output layer's 960 multiplies on RV32M; a note lasts 75 ms or more (8 million clocks), so the CPU still has time to spare. These clocks are the "before" of the MAC array (steps 3 and 4).
 
 **The voice:** a note and its loudness in, the gains of lab 17's 32 partials out, every 4 ms. Off by, in dB, on the harmonics heard, on recordings it has not seen:
 
@@ -213,7 +213,7 @@ The network is the clarinet's: 1664 int8 weights on the chip (the note's sines a
 Three ways to know a style: a musician writes rules (step 0a), a counter counts (0b), a learner trains (1). Steps 0b and 1 also solve the same two jobs both ways, so that choice can be measured, not guessed.
 
 <p align="center">
-  <img alt="Three ways to know a style. A musician writes rules (step 0a): knows that a phrase is an arch, the endings, the mode; on the chip 1814 bytes, 900 clocks a note; good at form and endings; fails at surprise, and each new style needs an expert; judged by its tunes and the ear. A counter counts (step 0b, the Markov chain): knows which note follows which two; 4020 bytes of counts, about 600 clocks a note; good at the songs' local taste; fails at the long form. A learner trains (step 1, the network): knows patterns over the last 4 notes; 4800 int8 weights, about 46,500 clocks a note; good at the smoothest guess; needs data, training and many clocks. Mix them: rules for the form, a table or a network for the notes in between" width="100%" src="0.doc/lab22-three-ways.png">
+  <img alt="Three ways to know a style. A musician writes rules (step 0a): knows that a phrase is an arch, the endings, the mode; on the chip 1814 bytes, 900 clocks a note; good at form and endings; fails at surprise, and each new style needs an expert; judged by its tunes and the ear. A counter counts (step 0b, the Markov chain): knows which note follows which two; 4020 bytes of counts, about 600 clocks a note; good at the songs' local taste; fails at the long form. A learner trains (step 1, the network): knows patterns over the last 4 notes; 4800 int8 weights, about 45,600 clocks a note; good at the smoothest guess; needs data, training and many clocks. Mix them: rules for the form, a table or a network for the notes in between" width="100%" src="0.doc/lab22-three-ways.png">
 </p>
 
 <table>
@@ -225,7 +225,7 @@ Three ways to know a style: a musician writes rules (step 0a), a counter counts 
   <tr><td>🧩 <b>A case never seen</b></td><td>no cases: a rule covers every tune</td><td>an empty cell: no answer</td><td>filled in from its neighbours</td></tr>
   <tr><td>📚 <b>Data</b></td><td>none; an expert instead</td><td>works with little</td><td>needs enough to fill its weights, or it learns the examples by heart</td></tr>
   <tr><td>💾 <b>Size</b></td><td>a few rules: 1814 bytes</td><td>grows with every input: 4 notes back would be (22 × 8)<sup>4</sup>, 960 million cases</td><td>grows with its layers: 4 notes back in 4800 weights</td></tr>
-  <tr><td>⏱️ <b>Clocks</b></td><td>a few decisions: 900 a note</td><td>a lookup: 600 a note</td><td>multiply-adds: 46,500 a note, until hardware helps (steps 3 to 5)</td></tr>
+  <tr><td>⏱️ <b>Clocks</b></td><td>a few decisions: 900 a note</td><td>a lookup: 600 a note</td><td>multiply-adds: 45,600 a note, until hardware helps (steps 3 to 5)</td></tr>
   <tr><td>💪 <b>Strong at</b></td><td>form: two lines, an arch, the final</td><td>the songs' local taste</td><td>the smoothest guess</td></tr>
   <tr><td>🕳️ <b>Weak at</b></td><td>surprise; each new style needs a new expert</td><td>the long form: 7 tunes in 100 end away from home</td><td>needs data, training and clocks</td></tr>
   <tr><td>⚖️ <b>Judged by</b></td><td>its tunes, and the ear: it gives no odds</td><td>bits a note, its tunes, the ear</td><td>bits a note, its tunes, the ear</td></tr>
@@ -239,7 +239,7 @@ Measured here:
 
 | Job | Table | Network | So |
 |---|---|---|---|
-| the composer, bits a pitch (54 songs) | 3.08, 600 clocks | 2.94, 46,500 clocks | the network, barely: 5 % fewer bits for 77 times the clocks |
+| the composer, bits a pitch (89 songs) | 2.80, 600 clocks | 2.76, 45,600 clocks | the network, barely: 1.4 % fewer bits for 76 times the clocks |
 | the clarinet's voice, dB off | 8.6 | **6.0** | the network: the timbre changes smoothly, and it fills in what the recordings leave out |
 | the accordion's voice, dB off | 19.4 | 18.6 | a near tie: a reed a note, so the timbre jumps, and the table follows it as well; the network wins only with its pitch given as sines and cosines at several scales (Fourier features) |
 
@@ -253,7 +253,7 @@ Why write our own C when libraries exist? Here the same two trained models run t
 The libraries run the layers only. The rest is the same in all three: the note vectors in; the draw, or the gain table, out. So any difference comes from the library.
 
 <div align="center">
-  <img alt="Our C, a small library, the industry's runtime: the same trained composer, three ways onto eduBOS5, the bytes of IMEM to scale. Our int8 C (step 1): composer.pt through quant.py, our int8 recipe by hand, to tables and 30 lines of C: 7.0 KB, 5.0 of them weights; 43,547 clocks a note on the ISS, 46,500 on the RTL; 2.249 bits a pitch. emlearn, float: emlearn writes the C, float on a CPU without an FPU: 27.5 KB, 13.0 KB of weights, 7.2 KB of float maths, 4.7 KB of libm and libc; 1,550,679 clocks a note, 36 times ours; 2.249 bits a pitch. TFLite Micro, int8: LiteRT Torch makes composer.tflite, an interpreter reads it: 51.9 KB, 6.8 KB of weights, 25.9 KB of library, 16.6 KB of float maths; 131,585 clocks a note, 3 times ours; 2.247 bits a pitch. A line marks eduSOC's IMEM, 16 KB: only our C fits; another marks 32 KB, the most the chip's block RAM can give" width="100%" src="0.doc/lab22-libraries.png">
+  <img alt="Our C, a small library, the industry's runtime: the same trained composer, three ways onto eduBOS5, the bytes of IMEM to scale. Our int8 C (step 1): composer.pt through quant.py, our int8 recipe by hand, to tables and 30 lines of C: 7.0 KB, 5.0 of them weights; 42,575 clocks a note on the ISS, 45,563 on the RTL; 2.223 bits a pitch. emlearn, float: emlearn writes the C, float on a CPU without an FPU: 27.5 KB, 13.0 KB of weights, 7.2 KB of float maths, 4.7 KB of libm and libc; 1,545,341 clocks a note, 36 times ours; 2.222 bits a pitch. TFLite Micro, int8: LiteRT Torch makes composer.tflite, an interpreter reads it: 51.9 KB, 6.8 KB of weights, 25.9 KB of library, 16.6 KB of float maths; 131,624 clocks a note, 3 times ours; 2.222 bits a pitch. A line marks eduSOC's IMEM, 16 KB: only our C fits; another marks 32 KB, the most the chip's block RAM can give" width="100%" src="0.doc/lab22-libraries.png">
 </div>
 
 #### Run it
@@ -268,7 +268,7 @@ bash LAB_2---Libraries/tflm/build.sh            # TFLite Micro at its pinned com
 bash LAB_2---Libraries/2.sim/run-libs.sh        # all six programs: do they fit? on the ISS = their twins; clocks, bytes
 ```
 
-No library build fits eduSOC's 16 KB of IMEM, so none runs in the eduSOC bench. [`iss-clocks.cpp`](LAB_2---Libraries/iss/iss-clocks.cpp) counts their clocks instead: the rv32 ISS of [CPU123 lab 11](../06.CPU123/LAB_11---ISS/README.md) with eduBOS5's timing, and as much memory as a program needs. On our own C it reads 6 to 8 % under the bench. [`sizes.py`](LAB_2---Libraries/sizes.py) sorts each program's bytes from its linker map.
+No library build fits eduSOC's 16 KB of IMEM, so none runs in the eduSOC bench. [`iss-clocks.cpp`](LAB_2---Libraries/iss/iss-clocks.cpp) counts their clocks instead: the rv32 ISS of [CPU123 lab 11](../06.CPU123/LAB_11---ISS/README.md) with eduBOS5's timing, and as much memory as a program needs. On our own C it reads 7 to 8 % under the bench. [`sizes.py`](LAB_2---Libraries/sizes.py) sorts each program's bytes from its linker map.
 
 #### Results
 
@@ -276,12 +276,12 @@ Every program gives the same notes and gains as its twin in Python, bit for bit.
 
 <table>
   <tr><th></th><th>🛠️ Ours, int8 C</th><th>📦 emlearn, float</th><th>🏭 TFLite Micro, int8</th></tr>
-  <tr><td>⏱️ <b>Clocks a note</b>, composer</td><td>43,547 (bench: 46,500)</td><td>1,550,679</td><td>131,585</td></tr>
+  <tr><td>⏱️ <b>Clocks a note</b>, composer</td><td>42,575 (bench: 45,563)</td><td>1,545,341</td><td>131,624</td></tr>
   <tr><td>⏱️ <b>Clocks a frame</b>, voice</td><td>28,131 (bench: 30,627)</td><td>504,710: over the 432,000 of a 4 ms frame</td><td>61,241</td></tr>
   <tr><td>💾 <b>IMEM</b>, composer</td><td>7.0 KB ✅</td><td>27.5 KB: 11,820 bytes too many ❌</td><td>51.9 KB: 36,720 too many ❌</td></tr>
   <tr><td>💾 <b>IMEM</b>, voice</td><td>3.9 KB ✅</td><td>20.8 KB: 4,932 too many ❌</td><td>50.7 KB: 35,512 too many ❌</td></tr>
   <tr><td>🗃️ <b>DMEM</b>, without the stack</td><td>216 B</td><td>1,172 B</td><td>2,228 B: a 2 KB arena, 1,180 B of it used</td></tr>
-  <tr><td>🎯 <b>Bits a pitch</b>, composer</td><td>2.249</td><td>2.249</td><td>2.247</td></tr>
+  <tr><td>🎯 <b>Bits a pitch</b>, composer</td><td>2.223</td><td>2.222</td><td>2.222</td></tr>
   <tr><td>🎯 <b>dB off the float</b>, voice</td><td>0.62</td><td>0.30</td><td>1.83</td></tr>
   <tr><td>✍️ <b>You write</b></td><td>the int8 recipe, 490 lines of Python; 30 lines of C a network</td><td>15 lines of Python; 15 of C a network</td><td>20 lines of Python, 40 of C++, a build script; 15 of C a network</td></tr>
 </table>
@@ -445,7 +445,7 @@ The 170 LUTs and ALUs: 79 in the unit, 89 more in the core (decode, the stall, t
 Chip vendors do not rewrite TFLite Micro; they replace a few of its kernels with their own, in a folder of optimized kernels the build picks: Arm's CMSIS-NN and Cadence's Xtensa work this way. Here the kernel is `FullyConnected`, and ours runs on step 4's `mac4`. The model, the interpreter and the outputs stay the same, bit for bit; only the clocks change.
 
 <div align="center">
-  <img alt="TFLite Micro on our MAC. 1. One file swapped, as chip vendors do: the model, composer.tflite, int8, goes through TFLite Micro's interpreter, as it comes, to the op resolver's FULLY_CONNECTED; the reference kernel, C loops for any type, is replaced by ours on mac4, int8 only, with build.sh KERNELS=mac4, as CMSIS-NN and Xtensa do. 2. The same sum, regrouped: TFLite's input has a zero point, so acc is bias plus the sum of w times x plus in_off; bias plus in_off times the sum of w is worked out once, in Prepare, as the weights are constants; the sum of w times x runs on mac4, 4 at a time; then the scale, the zero point and the clamp, as the reference does. 3. Clocks on the ISS: a note, TFLite Micro 131,585, with our kernel 53,619, our C 43,547, our C on mac4 19,671; a frame, 61,241, 32,534, 28,131, 10,041" width="100%" src="0.doc/lab22-tflm-mac.png">
+  <img alt="TFLite Micro on our MAC. 1. One file swapped, as chip vendors do: the model, composer.tflite, int8, goes through TFLite Micro's interpreter, as it comes, to the op resolver's FULLY_CONNECTED; the reference kernel, C loops for any type, is replaced by ours on mac4, int8 only, with build.sh KERNELS=mac4, as CMSIS-NN and Xtensa do. 2. The same sum, regrouped: TFLite's input has a zero point, so acc is bias plus the sum of w times x plus in_off; bias plus in_off times the sum of w is worked out once, in Prepare, as the weights are constants; the sum of w times x runs on mac4, 4 at a time; then the scale, the zero point and the clamp, as the reference does. 3. Clocks on the ISS: a note, TFLite Micro 131,624, with our kernel 53,658, our C 42,575, our C on mac4 19,425; a frame, 61,241, 32,534, 28,131, 10,041" width="100%" src="0.doc/lab22-tflm-mac.png">
 </div>
 
 **The kernel** ([`fully_connected.cc`](LAB_5---TfliteOnMac/tflm/mac4/fully_connected.cc), 130 lines, ours) does what the reference does, regrouped. TFLite's int8 inputs carry a zero point, so each sum is `bias + Σ w · (x + in_off)`. That is `(bias + in_off · Σ w) + Σ w · x`. The bracket holds only constants: `Prepare` works it out once per row, as CMSIS-NN does (its "kernel sums"). What is left for each input is a plain int8 dot product, which `mac_row()` runs 4 at a time. Then the scale, the zero point and the clamp, with TFLite's own `MultiplyByQuantizedMultiplier()`.
@@ -468,12 +468,12 @@ Bit for bit as TFLite Micro's reference kernel: the same tune, note for note, an
 
 <table>
   <tr><th></th><th>⏱️ A note, composer</th><th>⏱️ A frame, voice</th><th>💾 Code</th></tr>
-  <tr><td>🏭 TFLite Micro, reference kernel</td><td>131,585</td><td>61,241</td><td>51.9 KB</td></tr>
-  <tr><td>🏭⚡ <b>TFLite Micro, our kernel</b></td><td><b>53,619: 2.5x</b></td><td><b>32,534: 1.9x</b></td><td><b>45.0 KB</b></td></tr>
-  <tr><td>🛠️⚡ our C on <code>mac4</code> (step 4)</td><td>19,671</td><td>10,041</td><td>7.8 KB</td></tr>
+  <tr><td>🏭 TFLite Micro, reference kernel</td><td>131,624</td><td>61,241</td><td>51.9 KB</td></tr>
+  <tr><td>🏭⚡ <b>TFLite Micro, our kernel</b></td><td><b>53,658: 2.5x</b></td><td><b>32,534: 1.9x</b></td><td><b>45.0 KB</b></td></tr>
+  <tr><td>🛠️⚡ our C on <code>mac4</code> (step 4)</td><td>19,425</td><td>10,041</td><td>7.8 KB</td></tr>
 </table>
 
-**Where the clocks go.** The kernel is 7 KB smaller than the reference: int8 only, where the reference carries every type. It is still 2.7 times our own C on the same instruction. TFLite sees the composer's first layer as a plain 64 x 32 layer, 2,048 MACs; our C knows its inputs are note vectors and adds 8 rows of 32 instead (step 1). And each layer goes through the interpreter.
+**Where the clocks go.** The kernel is 7 KB smaller than the reference: int8 only, where the reference carries every type. It is still 2.8 times our own C on the same instruction. TFLite sees the composer's first layer as a plain 64 x 32 layer, 2,048 MACs; our C knows its inputs are note vectors and adds 8 rows of 32 instead (step 1). And each layer goes through the interpreter.
 
 💡 **How to choose:** a runtime buys you any model, from anyone, with no C to write. Its speed comes from its kernels, so that is where a chip vendor works: one file per layer type, and the rest stays the industry's. Write your own network code only when, as here, the chip has no room for the runtime.
 
