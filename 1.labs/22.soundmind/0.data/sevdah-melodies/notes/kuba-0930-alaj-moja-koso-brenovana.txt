@@ -1,0 +1,20 @@
+title: Alaj moja koso brenovana
+first_line: Alaj moja koso brenovana
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1910
+volume: Glasnik XXII (1910), part 2
+number: 930
+page: 232 (music plates)
+place: Ključ
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1910-2.pdf
+tempo_text: Allegro moderato; no metronome mark (not printed: quarter = 108, typical for Allegro moderato)
+bpm: 108
+beat: 4
+key: D minor
+time: 2/4
+notes_text: tune only, Kuba's section "Mol-dominanta ili dur-mol"; one flat and C sharp, ends on A; a 400 dpi render of the 150 ppi scan, each head checked at 2.5x zoom against its own staff lines
+notes:
+g4:8 g4:8 g4:8 a4:16 b4:16 | d5:8 e5:8 d5:4 | c#5:8 b4:8 a4:8 g4:8 | d5:8 e5:8 c#5:8 b4:8 | a4:4 d5:4 |
+c#5:4 b4:8 g4:8 | a4:4 b4:8 a4:8 | g4:2 | d5:8 e5:8 d5:4 | c#5:8 b4:8 a4:8 g4:8 |
+d5:8 e5:16 d5:16 c#5:8 a4:8 | b4:4. d5:8 | a4:2 |

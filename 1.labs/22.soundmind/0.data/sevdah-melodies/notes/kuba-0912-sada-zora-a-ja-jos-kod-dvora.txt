@@ -1,0 +1,21 @@
+title: Sada zora, a ja još kod dvora
+first_line: Sada zora, a ja još kod dvora
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1910
+volume: Glasnik XXII (1910), part 2
+number: 912
+page: 228 (music plates)
+place: Nevesinje
+final: G
+source: https://archive.org/download/gzm-1889-1918/GZM-1910-2.pdf
+tempo_text: Andante; no metronome mark (not printed: quarter = 72, typical for Andante)
+bpm: 72
+beat: 4
+key: C minor
+time: 2/4
+pickup: yes
+notes_text: tune only, Kuba's section "Mol-dominanta ili dur-mol"; three flats and B natural, ends on G; the words from the plate (the text page has "Saba zoru"); a fermata in bar 10; a 400 dpi render of the 150 ppi scan, each head checked at 2.5x zoom against its own staff lines
+notes:
+f4:8 a4:8 | c5:4 c5:16 bn4:16 c5:8 | bn4:16 a4:16 b4:8 g4:8 g4:8 | g4:4 c5:4 |
+bn4:8 a4:8 b4:8 b4:8 | g4:4 g4:4 | g4:4 c5:4 | bn4:8 a4:8 b4:8 b4:8 |
+g4:4 g4:4 | bn4:8. a4:16 g4:16 f4:16 a4:8 | g4:4^ g4:8 r:8 |

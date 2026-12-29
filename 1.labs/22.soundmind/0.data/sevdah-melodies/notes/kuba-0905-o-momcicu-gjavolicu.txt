@@ -1,0 +1,20 @@
+title: O momčiću gjavoliću
+first_line: O momčiću gjavoliću, ne staj pokraj mene
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1910
+volume: Glasnik XXII (1910), part 2
+number: 905
+page: 226 (music plates)
+place: Foča
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1910-2.pdf
+tempo_text: Allegretto; no metronome mark (not printed: quarter = 96, typical for Allegretto)
+bpm: 96
+beat: 4
+key: G minor
+time: 2/4
+pickup: yes
+notes_text: tune only, Kuba's section "Mol-dominanta ili dur-mol"; two flats, C sharp and B natural, ends on A; a 400 dpi render of the 150 ppi scan, each head checked at 2.5x zoom against its own staff lines
+notes:
+g4:8 g4:8 | a4:8 b4:8 d5:4 | d5:4 c#5:8 b4:8 | a4:4 d5:4 |
+c#5:8 bn4:8 a4:8 a4:16 g4:16 | a4:4 b4:4 | c5:8 b4:8 a4:8 g4:8 | a4:4 a4:4 |

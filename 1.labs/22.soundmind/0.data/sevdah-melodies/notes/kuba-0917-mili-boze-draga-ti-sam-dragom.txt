@@ -1,0 +1,21 @@
+title: Mili bože, draga ti sam dragom
+first_line: Mili bože, draga ti sam dragom
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1910
+volume: Glasnik XXII (1910), part 2
+number: 917
+page: 229 (music plates)
+place: Bugojno
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1910-2.pdf
+tempo_text: Sostenuto; no metronome mark (not printed: quarter = 60, typical for Sostenuto)
+bpm: 60
+beat: 4
+key: D minor
+time: 2/4
+pickup: yes
+notes_text: tune only, Kuba's section "Mol-dominanta ili dur-mol"; one flat and C sharp, ends on A; staves 2-3 sing the refrain "Dušek mu sterem, na dušek mi neće"; a 400 dpi render of the 150 ppi scan, each head checked at 2.5x zoom against its own staff lines
+notes:
+g4:8 a4:16 b4:16 | d5:4 d5:4 | d5:8 c#5:8 d5:8 c5:16 b4:16 | a4:4 a4:4 |
+d5:4 d5:8 c#5:16 b4:16 | c#5:4 b4:16 a4:16 g4:8 | c#5:8 b4:8 c5:8 b4:16 g4:16 | a4:8. b4:16 a4:4 |
+d5:4 d5:8 c#5:16 b4:16 | c#5:4 b4:16 a4:16 g4:8 | c#5:8 b4:8 c5:8 b4:16 g4:16 | b4:4 a4:4 |

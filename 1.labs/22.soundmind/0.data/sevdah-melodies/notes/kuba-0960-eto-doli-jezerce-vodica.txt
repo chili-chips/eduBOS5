@@ -1,0 +1,20 @@
+title: Eto doli jezerce vodica
+first_line: Eto doli jezerce vodica
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1910
+volume: Glasnik XXII (1910), part 2
+number: 960
+page: 239 (music plates)
+place: Prozor
+final: G
+source: https://archive.org/download/gzm-1889-1918/GZM-1910-2.pdf
+tempo_text: Andante; no metronome mark (not printed: quarter = 72, typical for Andante)
+bpm: 72
+beat: 4
+key: C minor
+time: 2/4
+pickup: yes
+notes_text: tune only, Kuba's section "Mol-dominanta ili orijentalna ljestvica"; three flats and B natural, ends on G; the plate sings "Eto doli jezerce, eto doli jezerce vodice"; a 400 dpi render of the 150 ppi scan, each head checked at 2.5x zoom against its own staff lines
+notes:
+g4:8 g4:8 | g4:4 g4:4 | c5:4. e5:8 | c5:4 bn4:8 a4:8 | c5:8 c5:8 a4:4 |
+g4:4 r:4 | c5:4. d5:16 e5:16 | c5:4 bn4:8 a4:8 | bn4:4 a4:8 c5:8 | g4:2 |

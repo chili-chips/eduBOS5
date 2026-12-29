@@ -1,0 +1,20 @@
+title: Da mi je znati, bože moj
+first_line: Da mi je znati, bože moj, gdje mi je sada dragi moj
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1910
+volume: Glasnik XXII (1910), part 2
+number: 959
+page: 239 (music plates)
+place: Stari Majdan
+final: E
+source: https://archive.org/download/gzm-1889-1918/GZM-1910-2.pdf
+tempo_text: Andantino; no metronome mark (not printed: quarter = 63, typical for Andantino)
+bpm: 63
+beat: 4
+key: A minor
+time: 2/4
+notes_text: tune only, Kuba's section "Mol-dominanta ili orijentalna ljestvica"; no key signature, G sharp, ends on E; bar 3 prints G sharp, then a plain G that keeps the sharp to the bar line, as printed; a 400 dpi render of the 150 ppi scan, each head checked at 2.5x zoom against its own staff lines
+notes:
+a4:4 g#4:8 a4:8 | b4:8 c5:8 b4:8 a4:8 | g#4:8 a4:8 g4:8 f4:8 | e4:4. g#4:8 |
+a4:8 f4:8 a4:8 f4:8 | e4:4. a4:8 | f4:4 e4:4 | e4:2 |
+b4:8 a4:8 f4:8 a4:8 | e4:4. a4:8 | f4:4 e4:4 | e4:2 |
