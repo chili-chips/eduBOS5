@@ -252,10 +252,17 @@ SPDX-License-Identifier = "CC-BY-4.0"
 # authors' recordings. Most are CC0; pjcohen's tambourine is CC BY 4.0.
 # Full attribution: arrangements/CREDITS.txt
 [[annotations]]
-path = ["1.labs/22.soundmind/arrangements/*.flac", "1.labs/22.soundmind/arrangements/lab22-sevdah.sf2"]
+path = "1.labs/22.soundmind/arrangements/lab22-sevdah.sf2"
 precedence = "override"
 SPDX-FileCopyrightText = ["2026 Chili.CHIPS", "pjcohen (freesound.org)", "CC0 sample authors: see 1.labs/22.soundmind/arrangements/CREDITS.txt"]
 SPDX-License-Identifier = "CC-BY-4.0"
+
+# the renders also hold the cello drone, played on FluidR3_GM (Frank Wen, MIT)
+[[annotations]]
+path = "1.labs/22.soundmind/arrangements/*.flac"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Chili.CHIPS", "pjcohen (freesound.org)", "Frank Wen (FluidR3_GM)", "CC0 sample authors: see 1.labs/22.soundmind/arrangements/CREDITS.txt"]
+SPDX-License-Identifier = "CC-BY-4.0 AND MIT"
 
 # FemtoRV32 electron (Bruno Levy, Matthias Koch), lab 8's bonus core: as
 # upstream, learn-fpga commit f5ada24 (2026-10-30), BSD-3-Clause. The file
