@@ -5,8 +5,9 @@
 """Prev and Next links through all the labs, in order.
 
 The order: the lab folders by number (00, 01, ...), each folder's README.md
-first, then its parts (LAB_0, LAB_1, ... or LAB_01, ...) by number. A folder
-or part without a README.md is skipped. The first line of a page gets
+first, then its parts (LAB_0, LAB_1, ... or LAB_01, ...) by number, then its
+bonus parts (BONUS_1, ...). A folder or part without a README.md is
+skipped. The first line of a page gets
 "[< Prev: ...]" in front of its "Back to" link and "[Next: ... >]" after it;
 the end of the page gets "[Next: ... >]" again, before the End-of-Document
 line. Both carry a <!-- nav --> mark, so a new run replaces them. Old
@@ -27,7 +28,7 @@ END = "-----------\n#### End-of-Document"
 
 
 def number(name):
-    m = re.match(r"(?:LAB_)?(\d+)", name)
+    m = re.match(r"(?:LAB_|BONUS_)?(\d+)", name)
     return int(m.group(1)) if m else None
 
 
@@ -39,8 +40,10 @@ def pages():
             continue
         if os.path.isfile(os.path.join(path, "README.md")):
             out.append((os.path.join(path, "README.md"), number(top), None))
-        parts = [p for p in os.listdir(path) if p.startswith("LAB_") and number(p) is not None]
-        for part in sorted(parts, key=lambda p: (number(p), p)):  # 0a before 0b
+        parts = [p for p in os.listdir(path)
+                 if p.startswith(("LAB_", "BONUS_")) and number(p) is not None]
+        # 0a before 0b; the bonus parts (BONUS_1, ...) after the others
+        for part in sorted(parts, key=lambda p: (p.startswith("BONUS_"), number(p), p)):
             readme = os.path.join(path, part, "README.md")
             if os.path.isfile(readme):
                 out.append((readme, number(top), number(part)))
