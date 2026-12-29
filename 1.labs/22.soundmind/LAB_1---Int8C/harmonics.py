@@ -30,6 +30,9 @@ PARTIALS = 32
 F_LO, F_HI = 60.0, 2000.0  # the pitches looked for
 YIN_LIMIT = 0.15  # a frame with less periodicity has no pitch
 QUIET = -60.0  # dB under full scale: no note
+# a folder's recordings the voice learns from, by a part of their name:
+# accordion/ also holds the player's sample notes (Miles_Thompson)
+ONLY = {"accordion": "__phonosupf__"}
 
 
 def yin(frames):
@@ -116,6 +119,8 @@ def main():
     out = sys.argv[sys.argv.index("-o") + 1] if "-o" in sys.argv else os.path.join(HERE, folder + ".npz")
     files, f0s, louds, amps, which = [], [], [], [], []
     for path in sorted(glob.glob(os.path.join(DATA, folder, "*.flac"))):
+        if ONLY.get(folder, "") not in os.path.basename(path):
+            continue
         f0, loud, amp = analyse(path)
         keep = f0 > 0
         files.append(os.path.basename(path))
