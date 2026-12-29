@@ -47,7 +47,7 @@ To fit more, cut the clocks a word. Reading 2 or 4 words in a burst, one row ope
 
 ## Try it yourself
 
-1. Make the FIFOs 8 samples deep (`FIFO_AW` 3 in [`lab_18`](../1.gowin/src/lab_18.sv)). Does the bench still pass? Does anything wait longer?
+1. Make the FIFOs 8 samples deep (`synth_wavetable`'s `FIFO_AW`, 4 in [`lab_18`](../1.gowin/src/lab_18.sv), to 3). Does the bench still pass? Does anything wait longer?
 2. Count the words a voice at step 1.0 needs a second. How many such voices could the SDRAM feed, at 10 clocks a word?
 3. The fetcher asks for the next voice with room, in turn. What would go wrong if it always asked for the emptiest FIFO first?
 

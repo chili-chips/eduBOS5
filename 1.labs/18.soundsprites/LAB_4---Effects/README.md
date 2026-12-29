@@ -71,7 +71,7 @@ A room sends back thousands of echoes. [`fx_reverb`](1.gowin/src/fx_reverb.sv) m
 <tr><td><sub><code>tb_lab_18_4</code>: the chip</sub></td><td colspan="2"><sub>✅ 30 399 samples</sub></td></tr>
 <tr><td><sub>the short run: <code>tb_effects</code>; <code>tb_lab_18_4</code></sub></td><td><sub>✅ 8500 samples; 1899 samples</sub></td><td><sub>✅ the same, JanusHDL 0.42.0, 38 s</sub></td></tr>
 <tr><td><sub>lint; Gowin: timing at 108 MHz</sub></td><td colspan="2"><sub>✅ 0 findings; ✅ met, 110.4 MHz</sub></td></tr>
-<tr><td><sub>Gowin: size</sub></td><td colspan="2"><sub>2536 logic (12 %), 1318 registers, 18 block RAMs, 4 DSP blocks</sub></td></tr>
+<tr><td><sub>Gowin: size</sub></td><td colspan="2"><sub>2536 logic (13 %), 1318 registers, 18 block RAMs, 4 DSP blocks</sub></td></tr>
 </table>
 
 **Status:** simulated and built; board test pending.

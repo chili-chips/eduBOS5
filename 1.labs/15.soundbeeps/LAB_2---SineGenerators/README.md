@@ -2,9 +2,7 @@
 
 # Soundbeeps lab 2: sine-wave generators
 
-A sine with no harmonics, two ways: look it up, or compute it.
-
-There are two ways to a sine: **look it up** in a memory, or **compute it**.
+A sine has no harmonics, so nothing aliases. There are two ways to one: **look it up** in a memory, or **compute it**.
 
 **A table:** [`sine_rom`](../../../2.rtl/1.lib/synth/sine_rom.sv) holds a quarter period, 256 entries of 15 bits; the other three quarters are the same numbers mirrored and negated. The phase's top 10 bits pick the entry: bit 9 the sign, bit 8 the mirror, bits 7 to 0 the address. The table sits in one block RAM; its script, [`sine_rom.py`](../../../2.rtl/1.lib/synth/sine_rom.py), writes it.
 
@@ -32,7 +30,7 @@ Each turn also stretches the vector a little; X0 = 1 / 1.6468 pays for all 16 in
   <img alt="Compute it: CORDIC turns a vector 16 times, one stage each. The vector starts at (X0, 0) and turns by plus or minus atan(2^-i) toward 60 degrees; after 16 turns its y is the sine, 0.866. Stage i: x and y each shifted by i, which is only wiring, cross over into the other's adder; z's sign picks add or subtract in all three adders. 16 stages in a row, 45, 26.6, 14.0, 7.1 degrees and smaller, after a fold stage and before a rounding stage: 18 clocks from a phase to its sine, and a new sine every clock, 18 phases in flight" width="100%" src="../0.doc/lab15-pipeline.png">
 </div>
 
-Both work. S1 lets you hear both, and to the ear they are the same. Each was the first idea that worked; Labs 3 and 4 show what each costs, and how to do better.
+Both work. S1 lets you hear both, and to the ear they are the same. Each was the first idea that worked; labs 3 and 4 show what each costs, and how to do better.
 
 ## Build and run
 
@@ -42,7 +40,7 @@ This step's chip has the pipelined CORDIC: [`lab_15_2`](1.gowin/src/lab_15_2.sv)
 cd 1.gowin && gw_sh ../../1.gowin/run-gowin.tcl   # -> impl/pnr/lab_15_2.fs; fails if timing is missed
 openFPGALoader -b tangnano20k impl/pnr/lab_15_2.fs
 
-bash 3.apicula/run-apicula.sh                     # open tools: -> 3.apicula/build/lab_15_2.fs
+bash ../3.apicula/run-apicula.sh                  # open tools: -> ../3.apicula/build/lab_15_2.fs
 ```
 
 Gowin: timing met, Fmax 134.7 MHz; 2531 logic (1487 LUT, 1044 ALU: the 16 stages' adders), 2568 registers, 1 block RAM, 2 DSP blocks. Apicula misses 108 MHz at seeds 1 to 5 (105.6 to 107.6 MHz; the script takes 3, the closest): each worst path starts at the reset, which nextpnr times as data ([nextpnr#1864](https://github.com/YosysHQ/nextpnr/issues/1864)); 4456 LUT4, 2228 ALU, 2247 DFF.

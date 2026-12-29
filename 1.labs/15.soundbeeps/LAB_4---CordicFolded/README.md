@@ -140,7 +140,7 @@ These three are timing fixes, one slow path each (Gowin, 108 MHz). With a pass c
 <tr><td><sub>cosine</sub></td><td><sub>(1, 0)</sub></td><td><sub>the phase</sub></td><td><sub>x = cos</sub></td><td><sub>the pan's left</sub></td></tr>
 <tr><td><sub>AM</sub></td><td><sub>(envelope, 0)</sub></td><td><sub>the phase</sub></td><td><sub>y = env × sin</sub></td><td><sub><code>S_SINE</code>, CORDIC voices</sub></td></tr>
 <tr><td><sub>pan</sub></td><td><sub>(sample, 0)</sub></td><td><sub>0° to 90°</sub></td><td><sub>left, right</sub></td><td><sub><code>S_PAN</code>, every voice</sub></td></tr>
-<tr><td><sub>vectoring: length and angle</sub></td><td><sub>(x, y)</sub></td><td><sub>turn y to 0</sub></td><td><sub>x = √(x² + y²), z = atan2</sub></td><td><sub>Try it yourself, 9</sub></td></tr>
+<tr><td><sub>vectoring: length and angle</sub></td><td><sub>(x, y)</sub></td><td><sub>turn y to 0</sub></td><td><sub>x = √(x² + y²), z = atan2</sub></td><td><sub><a href="../README.md#try-it-yourself">Try it yourself</a>, 8</sub></td></tr>
 </table>
 
 **What it costs.** Alone (Yosys): 522 LUT, 186 ALU, 175 MUX and 125 flops, against the rolled sine's 341, 137, 82 and 102. Most of the extra is the second output: x rounded, clipped and negated, where the sine kept only y. Then the gain's five fixed shifts into the step's adder. In return, one block does the sine, the cosine, AM and the pan; each voice takes 54 clocks in place of 24: a sample still has room for 82 voices.
@@ -153,7 +153,7 @@ This step's chip has the rolled CORDIC: [`lab_15_4`](1.gowin/src/lab_15_4.sv) (`
 cd 1.gowin && gw_sh ../../1.gowin/run-gowin.tcl   # -> impl/pnr/lab_15_4.fs; fails if timing is missed
 openFPGALoader -b tangnano20k impl/pnr/lab_15_4.fs
 
-bash 3.apicula/run-apicula.sh                     # open tools: -> 3.apicula/build/lab_15_4.fs
+bash ../3.apicula/run-apicula.sh                  # open tools: -> ../3.apicula/build/lab_15_4.fs
 ```
 
 Gowin: timing met, Fmax 123.6 MHz; 1871 logic (1620 LUT, 251 ALU), 1769 registers, 1 block RAM, 2 DSP blocks. Apicula (seed 1): met, 117.9 MHz; 2194 LUT4, 506 ALU, 1449 DFF. Against lab 2's chip: a quarter of the ALUs, two thirds of the registers.

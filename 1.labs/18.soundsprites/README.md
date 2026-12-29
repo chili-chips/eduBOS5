@@ -10,7 +10,7 @@ A sprite is a small picture the hardware places anywhere on the screen ([20.vide
 - **Loops:** the attack plays once, the loop repeats while the key is down.
 - **Fetch ahead:** each voice reads its recording from the SDRAM into a small FIFO before the samples are due. The SDRAM's time sets how many voices fit.
 
-A player stands in for the CPU. It plays lab 16's tune on a plucked string, with a drum. S1 picks the next of four scenes, S2 switches the recordings between block RAM and the SDRAM.
+A player stands in for the CPU. It plays lab 15's tune, the first line of *Što ću, majko*, on a plucked string, with a drum. S1 picks the next of four scenes, S2 switches the recordings between block RAM and the SDRAM.
 
 ```
 power-up: the recordings copied into the SDRAM, then the tune from block RAM
@@ -103,7 +103,7 @@ Board (Gowin EDA 1.9.12, on a Windows path), or open tools only (Apicula):
 cd 1.gowin && gw_sh run-gowin.tcl                # -> impl/pnr/lab_18.fs; fails if timing is missed
 openFPGALoader -b tangnano20k impl/pnr/lab_18.fs  # or the Gowin Programmer
 
-bash 3.apicula/run-apicula.sh                     # -> 3.apicula/build/lab_18.fs (Yosys, nextpnr, Apicula)
+bash ../3.apicula/run-apicula.sh                  # -> ../3.apicula/build/lab_18.fs (Yosys, nextpnr, Apicula)
 ```
 
 ## Results
@@ -119,7 +119,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04, OSS CA
 | eduBOS5 `run-lint.sh`, all phases; `run-format.sh`; LintCrux; `reuse lint` | 0 findings; clean; clean; compliant |
 | Gowin, timing | met: 108 MHz, Fmax 112.4 MHz |
 | Gowin, resources | 2171 LUT (257 of them ALU), 16 RAM16 (the I2S FIFO), 1389 registers (128 in the I/O blocks), 5 block RAMs (4 for the recordings, 1 for the voices' FIFOs), 5 multipliers (4 MULT18X18, 1 MULTALU36X18) and 1 PADD18: 3 DSP blocks, 1 PLL |
-| Apicula, timing | missed: seed 1 84.1 MHz; seeds 1 to 10 give 81.5 to 95.0 MHz, each worst path starting at the PLL lock reset, timed as data through a register's CLEAR: [nextpnr#1864](https://github.com/YosysHQ/nextpnr/issues/1864). From that register's output on, the seed 1 path takes 8.2 ns with a clock-to-output (121 MHz) |
+| Apicula, timing | ❌ missed: seed 1 84.1 MHz; seeds 1 to 10 give 81.5 to 95.0 MHz, each worst path starting at the PLL lock reset, timed as data through a register's CLEAR: [nextpnr#1864](https://github.com/YosysHQ/nextpnr/issues/1864). From that register's output on, the seed 1 path takes 8.2 ns with a clock-to-output (121 MHz) |
 | Apicula, resources | 2583 LUT (461 of them ALU), 43 RAM16, 1426 registers (95 more in the I/O blocks), 5 block RAMs, 6 multipliers 18×18, 1 PLL |
 
 **Status:** all five steps simulated; board test pending.

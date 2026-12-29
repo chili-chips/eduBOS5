@@ -9,7 +9,7 @@
 - **Drawbars:** a Hammond organ's nine, as partial gains.
 - **An envelope per partial:** the high ones die first. Risset's bell.
 
-A player stands in for the CPU. It plays lab 16's tune with a preset of partials. S1 picks the next of nine presets, S2 adds Hammond's percussion.
+A player stands in for the CPU. It plays lab 15's tune, the first line of *Što ću, majko*, with a preset of partials. S1 picks the next of nine presets, S2 adds Hammond's percussion.
 
 ```
 power-up: drawbars 88 8000 000 (JAZZ), the tune on E4
@@ -64,7 +64,7 @@ Connect a speaker as in [lab 14](../14.I2S_master/README.md#connect-it).
 - **Spectrum and timbre:** a sound is the loudness of each of its partials, over time.
 - **The Fourier transform:** the bench measures each partial's level with one bin of it, at exactly that frequency.
 - **Time-sharing one datapath** over many channels: 32 partials, one multiplier pair, 7 clocks each. The budget is the sample period.
-- **Small memories:** 32 words a partial's settings and state, in LUT RAM.
+- **Small memories:** 32 words each for the partials' settings and state, in LUT RAM.
 - **Fixed point:** ratios × 1024, a detune × 256, a gain of 0 to 255.
 
 ## Run it
@@ -94,7 +94,7 @@ Board (Gowin EDA 1.9.12, on a Windows path), or open tools only (Apicula):
 cd 1.gowin && gw_sh run-gowin.tcl                # -> impl/pnr/lab_17.fs; fails if timing is missed
 openFPGALoader -b tangnano20k impl/pnr/lab_17.fs  # or the Gowin Programmer
 
-bash 3.apicula/run-apicula.sh                     # -> 3.apicula/build/lab_17.fs (Yosys, nextpnr, Apicula)
+bash ../3.apicula/run-apicula.sh                  # -> ../3.apicula/build/lab_17.fs (Yosys, nextpnr, Apicula)
 ```
 
 ## Results

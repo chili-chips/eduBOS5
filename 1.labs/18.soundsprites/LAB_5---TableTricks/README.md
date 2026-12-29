@@ -75,7 +75,7 @@ The cosine is the same table, a quarter of a turn on: a second read, one clock a
 ## Build and run
 
 ```sh
-bash 2.sim/run-sim.sh                            # JanusHDL, about 15 minutes; SIMS=verilator: the full 2^20 phases, 3
+bash 2.sim/run-sim.sh                            # JanusHDL, about 15 minutes; SIMS=verilator: all 2^20 phases, about 3 minutes
 aplay 2.sim/output/lab18_5.wav                   # the four sines, then their four errors
 
 cd 1.gowin && gw_sh run-gowin.tcl                # -> impl/pnr/lab_18_5.fs

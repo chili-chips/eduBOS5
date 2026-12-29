@@ -44,7 +44,7 @@ This step's chip is lab 15's with no CORDIC: [`lab_15_1`](1.gowin/src/lab_15_1.s
 cd 1.gowin && gw_sh ../../1.gowin/run-gowin.tcl   # -> impl/pnr/lab_15_1.fs; fails if timing is missed
 openFPGALoader -b tangnano20k impl/pnr/lab_15_1.fs
 
-bash 3.apicula/run-apicula.sh                     # open tools: -> 3.apicula/build/lab_15_1.fs
+bash ../3.apicula/run-apicula.sh                  # open tools: -> ../3.apicula/build/lab_15_1.fs
 ```
 
 Gowin: timing met, Fmax 127.2 MHz; 1450 logic (1263 LUT, 187 ALU), 1679 registers, 1 block RAM, 2 DSP blocks. Apicula (seed 1): met, 117.9 MHz; 1765 LUT4, 362 ALU, 1341 DFF.
