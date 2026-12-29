@@ -7,16 +7,15 @@
 # instruction set: our int8 C (step 1), emlearn, TFLite Micro.
 #   1. the C headers are what libs.py makes of composer.pt and voice.pt
 #   2. TFLite Micro built for RV32IM (tflm/build.sh), once
-#   3. each program linked for eduSOC's IMEM: does it fit 16 KB?
+#   3. each program linked for eduSOC's IMEM (soc_pkg.sv, 32 KB): does it fit?
 #   4. and linked with IMEM_BYTES (default 64 KB), for the ISS: wyvernSemi's
 #      rv32 with eduBOS5's 3-stage timing (iss/iss-clocks.cpp)
 #   5. its tune or its gains, against its twin in Python, note for note and
 #      gain for gain; its clocks; its bytes (sizes.py)
 #
-# The library builds do not fit eduSOC's 16 KB, so they cannot run in the
-# eduSOC bench: the ISS counts their clocks instead. Our own C fits; the
-# ISS runs it too, to compare its clocks with the bench's (LAB_1's
-# run-sim.sh and run-voice.sh).
+# The eduSOC bench runs only our own C (LAB_1's run-sim.sh and
+# run-voice.sh). The ISS counts every program's clocks, ours too, to
+# compare with the bench. emlearn's fit in 32 KB; TFLite Micro's do not.
 #
 # env:  IMEM_BYTES  IMEM for the ISS builds (default 65536)
 #       OUT         the output folder (default 2.sim/output)
@@ -44,15 +43,15 @@ g++ -O2 -std=c++17 -w -I"$OUT/iss-src" -I"$REPO/5.sim/4.soc-vproc/iss" \
   "$OUT"/iss-src/*.cpp
 
 rc=0
-printf "%-14s %-26s %8s %8s %8s %8s %8s %8s %8s\n" program "16 KB IMEM" weights library \
+printf "%-14s %-26s %8s %8s %8s %8s %8s %8s %8s\n" program "eduSOC IMEM" weights library \
   float libm/c ours IMEM DMEM > "$OUT/sizes.txt"
 for app in composer voice composer_eml voice_eml composer_tflm voice_tflm; do
   # eduSOC as it is
-  if make -s -C "$REPO/6.build" app APP=$app SW_BLD="$OUT/16k" > "$OUT/$app.16k.log" 2>&1; then
+  if make -s -C "$REPO/6.build" app APP=$app SW_BLD="$OUT/soc" > "$OUT/$app.soc.log" 2>&1; then
     fit=fits
   else
-    over=$(grep -o "overflowed by [0-9]* bytes" "$OUT/$app.16k.log" | head -1 | grep -o "[0-9]*") ||
-      { cat "$OUT/$app.16k.log"; exit 1; }
+    over=$(grep -o "overflowed by [0-9]* bytes" "$OUT/$app.soc.log" | head -1 | grep -o "[0-9]*") ||
+      { cat "$OUT/$app.soc.log"; exit 1; }
     fit="$over bytes too many"
   fi
   # for the ISS
@@ -85,7 +84,7 @@ for app in composer voice composer_eml voice_eml composer_tflm voice_tflm; do
   arena=$(grep -ao ", arena [0-9]* bytes" "$OUT/$app.iss.log" || true)
   if [ -n "$got" ] && [ "$got" = "$want" ]; then
     echo "ok: $app on the ISS = its Python twin, $(echo "$got" | wc -l) line(s);" \
-      "$clocks a ${app%%_*} step$arena; $fit in 16 KB"
+      "$clocks a ${app%%_*} step$arena; $fit in eduSOC"
   else
     echo "ERROR: $app: the ISS and its Python twin differ"
     diff <(echo "$want") <(echo "$got") | head -6

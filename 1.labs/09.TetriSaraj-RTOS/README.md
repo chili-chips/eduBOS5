@@ -169,7 +169,7 @@ Each stack is sized from two counts, the larger one rounded up to 8 words:
 | the interrupts' stack | | 320 |
 | **total** | **15308 of 32768** | **3496 of 4096** |
 
-<img src="0.doc/lab9-memory.png" alt="DMEM 4 KB: kernel 484, the well 960, game data 376, three tasks 1356, interrupts' stack 320, spare 600. IMEM 16 KB: kernel 4350, the game 10958, spare 1076" width="100%">
+<img src="0.doc/lab9-memory.png" alt="DMEM 4 KB: kernel 484, the well 960, game data 376, three tasks 1356, interrupts' stack 320, spare 600. IMEM 32 KB: kernel 4350, the game 10958, spare 17460" width="100%">
 
 IMEM has 17 460 bytes spare; DMEM is the tight one. [gp relaxation](../../4.sw/README.md#the-global-pointer-gp) saves 792 bytes of IMEM: one instruction, not two, for each global in DMEM. `configASSERT` out would give about 300 more.
 

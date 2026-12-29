@@ -12,7 +12,7 @@
 #   4. its tune or its gains against its twin in Python (libs.py): both
 #      libraries must give the same, note for note and gain for gain
 #
-# The programs need more than eduSOC's 16 KB of IMEM (step 2), so the ISS
+# The programs need more than eduSOC's 32 KB of IMEM (step 2), so the ISS
 # runs them, not the eduSOC bench.
 #
 # env:  IMEM_BYTES  IMEM for the builds (default 65536)

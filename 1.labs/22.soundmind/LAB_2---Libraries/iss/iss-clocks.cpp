@@ -4,7 +4,7 @@
 
 // Lab 22, part 2: a firmware image on the ISS, with eduBOS5's clocks, and
 // as much IMEM and DMEM as it needs. For a program that does not fit
-// eduSOC's 16 KB of IMEM: how many clocks it would take, if it did.
+// eduSOC's 32 KB of IMEM: how many clocks it would take, if it did.
 //
 //   iss-clocks PROG.bin [STOP] [MAX_CLOCKS]
 //

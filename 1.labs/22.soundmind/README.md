@@ -67,12 +67,12 @@ Our own C first, then hardware, with libraries only to compare against. The mode
 | 0a | a composer that follows rules, written by hand | what a musician's knowledge already does, with no data | ✅ |
 | 0b | a Markov chain composer | what plain note statistics already do | ✅ |
 | 1 | the two networks in our own int8 C | clocks a note and a frame on eduBOS5, in software | ✅ composer; voice for clarinet and accordion |
-| 2 | the same models in [emlearn](https://github.com/emlearn/emlearn) and [TFLite Micro](https://github.com/tensorflow/tflite-micro) | how our C compares with a small library and with the industry's runtime | ✅ on the ISS: neither fits 16 KB |
-| 3 | a MAC array, through the CSR | the speed-up of a coprocessor | ✅ N = 8: composer 9.2x, voice 21x |
+| 2 | the same models in [emlearn](https://github.com/emlearn/emlearn) and [TFLite Micro](https://github.com/tensorflow/tflite-micro) | how our C compares with a small library and with the industry's runtime | ✅ on the ISS: emlearn fits 32 KB, TFLite Micro does not |
+| 3 | a MAC array, through the CSR | the speed-up of a coprocessor | ✅ N = 8: composer 9.1x, voice 21x |
 | 4 | the same MAC as a RISC-V `custom-0` instruction | coprocessor or instruction: which wins, and why | ✅ output layer 4.4x, 170 LUTs; the array 44x |
 | 5 | TFLite Micro on our MAC: its dense-layer kernel swapped for ours | how a chip vendor accelerates the industry's runtime | ✅ TFLite Micro 2.5x faster, bit for bit |
 | 6 | the MAC's inputs X as a ring: a base pointer, one new sample in per step, a dot product over a sliding window; demo: an FIR on the voice, bit for bit against NumPy | a sliding dot product is a convolution: one block for a filter, a 1D convolution layer or a correlator | ✅ an FIR 32x faster than the CPU, bit for bit |
-| 7 | the draw, now about 3,000 clocks of a note's 5,074: profile it (the build is RV32IM, so the 64-bit scale is one `mulhu`: the clocks are in the loops), then the Gumbel-max trick in C (argmax of logit plus table noise), then that argmax in the MAC's output stage | the part we did not speed up sets the floor (Amdahl's law), and how to move it | ✅ the draw in the MAC: a note 3.7x faster, the same odds |
+| 7 | the draw, now about 3,200 clocks of a note's 5,205: profile it (the build is RV32IM, so the 64-bit scale is one `mulhu`: the clocks are in the loops), then the Gumbel-max trick in C (argmax of logit plus table noise), then that argmax in the MAC's output stage | the part we did not speed up sets the floor (Amdahl's law), and how to move it | ✅ the draw in the MAC: a note 3.7x faster, the same odds |
 | 8 | the MAC's outputs Y as a ring with a read pointer: the MAC writes, the CPU reads at the read pointer plus an offset, pops, or frees N; the add, the wrap and the level interrupt in RTL; demo: step 6's FIR drained by interrupt | four ways for a CPU to take a stream (read each output, ping-pong, FIFO, ring with a read pointer): capacity, random access, handshake, clocks a sample | ⬜ planned |
 
 **Tools** (December 2026): Python 3.14, PyTorch 2.16 (CPU), NumPy, mido 1.3.3 (MIDI), soundfile 0.14 (FLAC), ffmpeg (for [`prep.sh`](0.data/prep.sh)), emlearn 0.23.2, TFLite Micro `main` at `0afb6241`, LiteRT Torch 0.12.0 (with the ai-edge-litert 2.5.0 interpreter). [suni](https://senolgulgonul.github.io/suni) (Şenol Gülgönül) is the model for step 0a: rules and dice, not ML; a Turkish makam taksim on a guitar. [CFU Playground](https://github.com/google/CFU-Playground) (Google) is the reference for steps 4 and 5.
@@ -169,7 +169,7 @@ Two small networks, trained on the PC and run as plain C on eduBOS5. Four ideas 
 **Sizes and memories:**
 - each network's size comes from a sweep, 1 to 3 hidden layers of 16 to 128 units, scored on songs or recordings it has not seen;
 - a Python script writes the weights as C arrays, as [`mid2c.py`](../../4.sw/music/mid2c.py) writes the songs;
-- IMEM is 16 KB, DMEM 4 KB: the composer's weights fit in IMEM with the code; the voice's, if larger, go in SDRAM, loaded from the SD card; the activations, a few hundred bytes, in DMEM.
+- IMEM is 32 KB, DMEM 4 KB: the composer's weights fit in IMEM with the code; the voice's, if larger, go in SDRAM, loaded from the SD card; the activations, a few hundred bytes, in DMEM.
 
 #### Run it
 
@@ -253,7 +253,7 @@ Why write our own C when libraries exist? Here the same two trained models run t
 The libraries run the layers only. The rest is the same in all three: the note vectors in; the draw, or the gain table, out. So any difference comes from the library.
 
 <div align="center">
-  <img alt="Our C, a small library, the industry's runtime: the same trained composer, three ways onto eduBOS5, the bytes of IMEM to scale. Our int8 C (step 1): composer.pt through quant.py, our int8 recipe by hand, to tables and 30 lines of C: 7.0 KB, 5.0 of them weights; 42,575 clocks a note on the ISS, 45,563 on the RTL; 2.223 bits a pitch. emlearn, float: emlearn writes the C, float on a CPU without an FPU: 27.5 KB, 13.0 KB of weights, 7.2 KB of float maths, 4.7 KB of libm and libc; 1,545,341 clocks a note, 36 times ours; 2.222 bits a pitch. TFLite Micro, int8: LiteRT Torch makes composer.tflite, an interpreter reads it: 51.9 KB, 6.8 KB of weights, 25.9 KB of library, 16.6 KB of float maths; 131,624 clocks a note, 3 times ours; 2.222 bits a pitch. A line marks eduSOC's IMEM, 16 KB: only our C fits; another marks 32 KB, the most the chip's block RAM can give" width="100%" src="0.doc/lab22-libraries.png">
+  <img alt="Our C, a small library, the industry's runtime: the same trained composer, three ways onto eduBOS5, the bytes of IMEM to scale. Our int8 C (step 1): composer.pt through quant.py, our int8 recipe by hand, to tables and 30 lines of C: 7.0 KB, 5.0 of them weights; 42,575 clocks a note on the ISS, 45,563 on the RTL; 2.223 bits a pitch. emlearn, float: emlearn writes the C, float on a CPU without an FPU: 27.5 KB, 13.0 KB of weights, 7.2 KB of float maths, 4.7 KB of libm and libc; 1,545,341 clocks a note, 36 times ours; 2.222 bits a pitch. TFLite Micro, int8: LiteRT Torch makes composer.tflite, an interpreter reads it: 51.9 KB, 6.8 KB of weights, 25.9 KB of library, 16.6 KB of float maths; 131,624 clocks a note, 3 times ours; 2.222 bits a pitch. A line marks eduSOC's IMEM, 32 KB, the most the chip's block RAM can give: our C and emlearn fit, TFLite Micro does not" width="100%" src="0.doc/lab22-libraries.png">
 </div>
 
 #### Run it
@@ -268,7 +268,7 @@ bash LAB_2---Libraries/tflm/build.sh            # TFLite Micro at its pinned com
 bash LAB_2---Libraries/2.sim/run-libs.sh        # all six programs: do they fit? on the ISS = their twins; clocks, bytes
 ```
 
-No library build fits eduSOC's 16 KB of IMEM, so none runs in the eduSOC bench. [`iss-clocks.cpp`](LAB_2---Libraries/iss/iss-clocks.cpp) counts their clocks instead: the rv32 ISS of [CPU123 lab 11](../06.CPU123/LAB_11---ISS/README.md) with eduBOS5's timing, and as much memory as a program needs. On our own C it reads 7 to 8 % under the bench. [`sizes.py`](LAB_2---Libraries/sizes.py) sorts each program's bytes from its linker map.
+Both emlearn builds fit eduSOC's 32 KB of IMEM, but no eduSOC bench runs them: they fit, not run. TFLite Micro's do not fit. [`iss-clocks.cpp`](LAB_2---Libraries/iss/iss-clocks.cpp) counts the clocks of all six: the rv32 ISS of [CPU123 lab 11](../06.CPU123/LAB_11---ISS/README.md) with eduBOS5's timing, and as much memory as a program needs. On our own C it reads 7 to 8 % under the bench. [`sizes.py`](LAB_2---Libraries/sizes.py) sorts each program's bytes from its linker map.
 
 #### Results
 
@@ -278,8 +278,8 @@ Every program gives the same notes and gains as its twin in Python, bit for bit.
   <tr><th></th><th>🛠️ Ours, int8 C</th><th>📦 emlearn, float</th><th>🏭 TFLite Micro, int8</th></tr>
   <tr><td>⏱️ <b>Clocks a note</b>, composer</td><td>42,575 (bench: 45,563)</td><td>1,545,341</td><td>131,624</td></tr>
   <tr><td>⏱️ <b>Clocks a frame</b>, voice</td><td>28,131 (bench: 30,627)</td><td>504,710: over the 432,000 of a 4 ms frame</td><td>61,241</td></tr>
-  <tr><td>💾 <b>IMEM</b>, composer</td><td>7.0 KB ✅</td><td>27.5 KB: 11,820 bytes too many ❌</td><td>51.9 KB: 36,720 too many ❌</td></tr>
-  <tr><td>💾 <b>IMEM</b>, voice</td><td>3.9 KB ✅</td><td>20.8 KB: 4,932 too many ❌</td><td>50.7 KB: 35,512 too many ❌</td></tr>
+  <tr><td>💾 <b>IMEM</b>, composer</td><td>7.0 KB ✅</td><td>27.5 KB ✅ fits, not run</td><td>51.9 KB: 20,336 too many ❌</td></tr>
+  <tr><td>💾 <b>IMEM</b>, voice</td><td>3.9 KB ✅</td><td>20.8 KB ✅ fits, not run</td><td>50.7 KB: 19,128 too many ❌</td></tr>
   <tr><td>🗃️ <b>DMEM</b>, without the stack</td><td>216 B</td><td>1,172 B</td><td>2,228 B: a 2 KB arena, 1,180 B of it used</td></tr>
   <tr><td>🎯 <b>Bits a pitch</b>, composer</td><td>2.223</td><td>2.222</td><td>2.222</td></tr>
   <tr><td>🎯 <b>dB off the float</b>, voice</td><td>0.62</td><td>0.30</td><td>1.83</td></tr>
@@ -298,7 +298,7 @@ Every program gives the same notes and gains as its twin in Python, bit for bit.
 
 **What int8 costs:** nothing for the composer, in any of the three. The voice: float is best, 0.30 dB, only from rounding its output to 1/8 steps. Ours costs 0.62 dB. TFLite's 1.83 dB come from its generic recipe: 8-bit inputs and one scale for each layer's activations. Ours keeps each note's sines and cosines folded into a row, and sizes its scales on every input the chip can give.
 
-**What it would take to run them on eduSOC:** an IMEM of 32 KB fits both emlearn programs. That is 8 more of the GW2AR-18's 46 block RAMs (eduSOC uses 25); the IMEM size is a constant in `soc_pkg.sv` today, not an option. TFLite Micro needs 64 KB: 49 block RAMs of 46, so it does not fit at all. It needs code in the SDRAM, which means an instruction cache in front of it, or a microcontroller with flash for the code.
+**What it takes to run them on eduSOC:** eduSOC's IMEM is 32 KB, 16 of the GW2AR-18's 46 block RAMs (eduSOC uses 31). That fits both emlearn programs, though the float voice could not keep its 4 ms frame. TFLite Micro needs 64 KB: 47 block RAMs of 46, so it does not fit at all. It needs code in the SDRAM, which means an instruction cache in front of it, or a microcontroller with flash for the code.
 
 <table>
   <tr><th></th><th>🛠️ Your own C</th><th>📦 A small library</th><th>🏭 The industry's runtime</th></tr>
@@ -307,7 +307,7 @@ Every program gives the same notes and gains as its twin in Python, bit for bit.
   <tr><td>💸 <b>It costs you</b></td><td>a recipe to write (scales, shifts), and a twin to check it</td><td>float everywhere: slow without an FPU, 4 bytes a weight</td><td>45 KB before your model, and generic code</td></tr>
 </table>
 
-💡 **How to choose:** start with a library, to learn what the model needs. Write your own when the chip says no. Here it said no twice: neither library fits 16 KB.
+💡 **How to choose:** start with a library, to learn what the model needs. Write your own when the chip says no. Here it said no twice: TFLite Micro does not fit 32 KB, and emlearn fits but is too slow for the voice.
 
 ### 3. MAC array, through the CSR
 
@@ -316,7 +316,7 @@ Step 1 spends almost all of a note's clocks in one line of C: a weight times an 
 **Why the dot product takes the clocks.** The composer's output layer alone is 960 multiply-adds a note. On eduBOS5 each one is two loads, a multiply and an add: about 33 clocks, as the CPU does one thing at a time. On the ISS, 89 % of step 1's clocks go to the two layers' sums. The MAC array does N of them a clock.
 
 <div align="center">
-  <img alt="The MAC array: the dot product in hardware. 1. One layer, a chunk a clock, N = 8: eduBOS5 loads W, the weights in block RAM, once, and puts each note's 16 inputs into X, 8 byte lanes of LUT RAM; 8 multipliers, an adder tree, the row's sum in int32, times mul plus bias, shifted right and rounded, clamped (ReLU, or plus or minus 64 for the voice); out to R, int32, which the CPU reads, or back into X as int8 for the next layer. A layer takes rows times chunks plus 9 clocks. 2. Where a note's clocks go: step 1, 46,500, most of them dot products; step 3, 5,074, of which the MAC is busy 630: 9.2 times faster; the rest is the CPU, the draw and the bytes in and out, the floor now. The voice: 30,627 a frame, now 1,446, 21 times. 3. How many lanes: 4, 8, 16, 32 lanes; clocks a note 5,686, 5,074, 4,784, 4,623; DSP blocks, block RAMs and LUTs grow with N" width="100%" src="0.doc/lab22-mac-array.png">
+  <img alt="The MAC array: the dot product in hardware. 1. One layer, a chunk a clock, N = 8: eduBOS5 loads W, the weights in block RAM, once, and puts each note's 16 inputs into X, 8 byte lanes of LUT RAM; 8 multipliers, an adder tree, the row's sum in int32, times mul plus bias, shifted right and rounded, clamped (ReLU, or plus or minus 64 for the voice); out to R, int32, which the CPU reads, or back into X as int8 for the next layer. A layer takes rows times chunks plus 9 clocks. 2. Where a note's clocks go: step 1, 45,563, most of them dot products; step 3, 4,987, of which the MAC is busy 618: 9.1 times faster; the rest is the CPU, the draw and the bytes in and out, the floor now. The voice: 30,627 a frame, now 1,446, 21 times. 3. How many lanes: 4, 8, 16, 32 lanes; clocks a note 5,587, 4,987, 4,703, 4,545; DSP blocks, block RAMs and LUTs grow with N" width="100%" src="0.doc/lab22-mac-array.png">
 </div>
 
 **The design** ([`mac_array.sv`](LAB_3---MacArray/1.gowin/src/mac_array.sv), its types in [`mac_pkg.sv`](LAB_3---MacArray/1.gowin/src/mac_pkg.sv)):
@@ -362,27 +362,27 @@ Bit for bit as step 1: the same 4 tunes, note for note, and the same gains, at e
 
 <table>
   <tr><th>Lanes N</th><th>⏱️ Clocks a note, composer</th><th>⏱️ Clocks a frame, voice</th><th>🧮 DSP blocks (of 24)</th><th>🗃️ Block RAMs (of 46)</th><th>🔲 LUTs and ALUs</th><th>⚡ Fmax, 108 MHz needed</th></tr>
-  <tr><td>step 1, the CPU</td><td>46,500</td><td>30,627</td><td>0</td><td>0</td><td>0</td><td></td></tr>
-  <tr><td>4</td><td>5,686: 8.2x (the MAC 1,242)</td><td>1,654: 18.5x</td><td>3</td><td>4</td><td>1,186</td><td>113.8 MHz</td></tr>
-  <tr><td><b>8</b></td><td><b>5,074: 9.2x</b> (the MAC 630)</td><td><b>1,446: 21x</b></td><td><b>5</b></td><td><b>4</b></td><td><b>1,260</b></td><td>108.1 MHz</td></tr>
-  <tr><td>16</td><td>4,784: 9.7x (the MAC 340)</td><td>1,360: 22.5x</td><td>9</td><td>4</td><td>1,330</td><td>109.4 MHz</td></tr>
-  <tr><td>32</td><td>4,623: 10.1x (the MAC 179)</td><td>1,328: 23.1x</td><td>17: all but the last</td><td>8</td><td>1,656</td><td>108.1 MHz</td></tr>
+  <tr><td>step 1, the CPU</td><td>45,563</td><td>30,627</td><td>0</td><td>0</td><td>0</td><td></td></tr>
+  <tr><td>4</td><td>5,587: 8.2x (the MAC 1,218)</td><td>1,654: 18.5x</td><td>3</td><td>4</td><td>1,186</td><td>113.8 MHz</td></tr>
+  <tr><td><b>8</b></td><td><b>4,987: 9.1x</b> (the MAC 618)</td><td><b>1,446: 21x</b></td><td><b>5</b></td><td><b>4</b></td><td><b>1,260</b></td><td>108.1 MHz</td></tr>
+  <tr><td>16</td><td>4,703: 9.7x (the MAC 334)</td><td>1,360: 22.5x</td><td>9</td><td>4</td><td>1,330</td><td>109.4 MHz</td></tr>
+  <tr><td>32</td><td>4,545: 10.0x (the MAC 176)</td><td>1,328: 23.1x</td><td>17: all but the last</td><td>8</td><td>1,656</td><td>108.1 MHz</td></tr>
 </table>
 
 The MAC's own resources, from Gowin's synthesis report; besides these, 104 to 144 LUT RAMs hold X, P and R. The DSP blocks grow as N/2 + 1: two products and their sum a block, one more for `mul`. The fmax is eduSOC's: at N = 8 none of the 25 slowest paths is in the MAC. The output stage is two clocks, the add and the shift, for that reason: in one clock it set the chip's fmax and missed 108 MHz at N = 16.
 
-**Where the clocks go now.** At N = 8 the MAC is busy 630 clocks of a note's 5,074. The other 4,444 are the CPU's: the draw alone is about 3,000, and the bytes in and out the rest. Twice the lanes save only half of 630, so N = 32 is 10 % faster than N = 8 and takes 3 times the DSP blocks. This is *Amdahl's law*: speeding up one part never makes the whole faster than the parts you left alone.
+**Where the clocks go now.** At N = 8 the MAC is busy 618 clocks of a note's 4,987. The other 4,369 are the CPU's: the draw alone is about 3,200, and the bytes in and out the rest. Twice the lanes save only half of 618, so N = 32 is 10 % faster than N = 8 and takes 3 times the DSP blocks. This is *Amdahl's law*: speeding up one part never makes the whole faster than the parts you left alone.
 
-**What it costs:** at N = 8, 5 of the chip's 24 DSP blocks, 4 of its 46 block RAMs (eduSOC already uses 25) and about 1,260 LUTs and ALUs. The weights load once, in 2.5 ms at start-up (273,667 clocks). The programs grow, as each carries step 1's C for its test: 8.6 KB and 5.3 KB of IMEM.
+**What it costs:** at N = 8, 5 of the chip's 24 DSP blocks, 4 of its 46 block RAMs (eduSOC already uses 31) and about 1,260 LUTs and ALUs. The weights load once, in 2.5 ms at start-up (273,667 clocks). The programs grow, as each carries step 1's C for its test: 8.6 KB and 5.3 KB of IMEM.
 
-💡 **How to choose N:** count the clocks the CPU keeps for itself first. Here that is 4,444 a note: past N = 8 the MAC is a small part of the note, and each doubling buys less than it costs. N = 8 is the knee. N = 32 would also take all but one of the chip's DSP blocks, and step 4 needs some. A note lasts 8 million clocks, so even N = 4 leaves the CPU 99.9 % free; more lanes pay when the network grows, not here.
+💡 **How to choose N:** count the clocks the CPU keeps for itself first. Here that is 4,369 a note: past N = 8 the MAC is a small part of the note, and each doubling buys less than it costs. N = 8 is the knee. N = 32 would also take all but one of the chip's DSP blocks, and step 4 needs some. A note lasts 8 million clocks, so even N = 4 leaves the CPU 99.9 % free; more lanes pay when the network grows, not here.
 
 ### 4. The same MAC as an instruction
 
 eduBOS5 gets an option, a `custom-0` instruction: 4 int8 products added to a register, in the pipeline, no bus. [CFU Playground](https://github.com/google/CFU-Playground) does this for VexRiscv; here it is eduBOS5's own. Without the option the core halts on `custom-0`, as on any unknown opcode. So this step also shows how a CPU is extended: the decoder, the stall, and what riscv-formal must be told about an opcode the ISA does not define.
 
 <div align="center">
-  <img alt="The MAC as an instruction: mac4. 1. One mac4, clock by clock, in the 3-stage eduSOC: FETCH, WAIT4REGS reads rs1 and rs2, EXECUTE 1 loads them, EXECUTE 2 to 4 hold the request while the unit works: 6 clocks, where an add takes 3. eduBOS5 loads 4 weights and 4 inputs with two lw, then mac4 rd, rs1, rs2: 4 multipliers, one sum, acc plus the sum (mac4z: acc equals the sum), acc into rd. The unit keeps acc itself; no bus, no memory of its own. 2. The output layer, 960 MACs: step 1's C 34,010 clocks, mac4 7,784, 4.4 times faster, the MAC array 775, 44 times. A note: step 1 46,500, step 4 19,781, step 3 5,074; the voice: 30,627, 10,233, 1,446. 3. Why the array wins here: mac4 does 4 MACs a step from 2 registers, with 2 loads and a loop around it, about 30 clocks; the array 8 a clock from its own memories. mac4 costs 2 DSP blocks, no block RAM, 170 LUTs; the array 5, 4 and 1,260" width="100%" src="0.doc/lab22-mac-instruction.png">
+  <img alt="The MAC as an instruction: mac4. 1. One mac4, clock by clock, in the 3-stage eduSOC: FETCH, WAIT4REGS reads rs1 and rs2, EXECUTE 1 loads them, EXECUTE 2 to 4 hold the request while the unit works: 6 clocks, where an add takes 3. eduBOS5 loads 4 weights and 4 inputs with two lw, then mac4 rd, rs1, rs2: 4 multipliers, one sum, acc plus the sum (mac4z: acc equals the sum), acc into rd. The unit keeps acc itself; no bus, no memory of its own. 2. The output layer, 960 MACs: step 1's C 34,010 clocks, mac4 7,784, 4.4 times faster, the MAC array 775, 44 times. A note: step 1 45,563, step 4 19,533, step 3 4,987; the voice: 30,627, 10,233, 1,446. 3. Why the array wins here: mac4 does 4 MACs a step from 2 registers, with 2 loads and a loop around it, about 30 clocks; the array 8 a clock from its own memories. mac4 costs 2 DSP blocks, no block RAM, 170 LUTs; the array 5, 4 and 1,260" width="100%" src="0.doc/lab22-mac-instruction.png">
 </div>
 
 **The instructions** (R-type, opcode `custom-0`, `funct7` = 0):
@@ -422,9 +422,9 @@ Bit for bit as step 1: the same 4 tunes, note for note, and the same gains. Cloc
 
 <table>
   <tr><th></th><th>⏱️ The output layer, 960 MACs</th><th>⏱️ A note, composer</th><th>⏱️ A frame, voice</th><th>🧮 DSP blocks</th><th>🗃️ Block RAMs</th><th>🔲 LUTs and ALUs</th></tr>
-  <tr><td>🛠️ step 1, the CPU</td><td>34,010</td><td>46,500</td><td>30,627</td><td>0</td><td>0</td><td>0</td></tr>
-  <tr><td>⚡ <b>step 4, <code>mac4</code></b></td><td><b>7,784: 4.4x</b></td><td><b>19,781: 2.4x</b></td><td><b>10,233: 3.0x</b></td><td><b>2</b></td><td><b>0</b></td><td><b>170</b></td></tr>
-  <tr><td>🔌 step 3, the MAC array, N = 8</td><td>775: 44x</td><td>5,074: 9.2x</td><td>1,446: 21x</td><td>5</td><td>4</td><td>1,260</td></tr>
+  <tr><td>🛠️ step 1, the CPU</td><td>34,010</td><td>45,563</td><td>30,627</td><td>0</td><td>0</td><td>0</td></tr>
+  <tr><td>⚡ <b>step 4, <code>mac4</code></b></td><td><b>7,784: 4.4x</b></td><td><b>19,533: 2.3x</b></td><td><b>10,233: 3.0x</b></td><td><b>2</b></td><td><b>0</b></td><td><b>170</b></td></tr>
+  <tr><td>🔌 step 3, the MAC array, N = 8</td><td>775: 44x</td><td>4,987: 9.1x</td><td>1,446: 21x</td><td>5</td><td>4</td><td>1,260</td></tr>
 </table>
 
 The 170 LUTs and ALUs: 79 in the unit, 89 more in the core (decode, the stall, the request). No LUT RAM, where the array takes 112. The array's output layer is measured from its start to the last logit read back. eduSOC still meets 108 MHz: 111.9 MHz.
@@ -547,24 +547,24 @@ The ring adds 314 LUTs and ALUs and 130 flip-flops to step 3's array: the row of
 Step 3 made the network fast. Now profile a note again: most of its clocks are in the draw, the part still in C. Speeding up only the network can never beat that floor. This is Amdahl's law: the part you did not speed up sets the limit.
 
 <div align="center">
-  <img alt="The draw: the part we did not speed up. 1. Where step 3's note goes: 5,142 clocks, the network 1,879, the draw 3,129 (60%), the rest 133. Step 3 made the network 23 times faster; the draw stayed C. Make the network free and a note still takes 3,262: Amdahl's law. Step 1's draw adds up 2^(logit/16) for all codes, takes a random number below the sum, then walks the sum. 2. The Gumbel-max trick: each logit times 16, plus noise -ln(-ln u) from one random u per code; the largest wins. Each code wins with odds 2^(logit/16), as step 1's draw: no sum, no walk, one pass. The noise is a 768-entry table; proven with 20 million draws, chi-square p = 0.05. 3. In the MAC's output stage: each output as it leaves the array, plus noise from xorshift32 and the noise ROM (1 block RAM); if 16 y + noise beats the best, keep its row; the CPU reads one number, the pick. Clocks a note: step 3 5,142, Gumbel-max in C 5,940, Gumbel-max in the MAC 1,389: 3.7 times step 3" width="100%" src="0.doc/lab22-gumbel-draw.png">
+  <img alt="The draw: the part we did not speed up. 1. Where step 3's note goes: 5,205 clocks, the network 1,900, the draw 3,168 (61%), the rest 136. Step 3 made the network 23 times faster; the draw stayed C. Make the network free and a note still takes 3,304: Amdahl's law. Step 1's draw adds up 2^(logit/16) for all codes, takes a random number below the sum, then walks the sum. 2. The Gumbel-max trick: each logit times 16, plus noise -ln(-ln u) from one random u per code; the largest wins. Each code wins with odds 2^(logit/16), as step 1's draw: no sum, no walk, one pass. The noise is a 768-entry table; proven with 20 million draws, chi-square p = 0.57. 3. In the MAC's output stage: each output as it leaves the array, plus noise from xorshift32 and the noise ROM (1 block RAM); if 16 y + noise beats the best, keep its row; the CPU reads one number, the pick. Clocks a note: step 3 5,205, Gumbel-max in C 6,059, Gumbel-max in the MAC 1,419: 3.7 times step 3" width="100%" src="0.doc/lab22-gumbel-draw.png">
 </div>
 
 **1. Profile first.** [`composer_gumbel.c`](../../4.sw/examples/composer_gumbel.c) times step 3's composer with `cycles()`, part by part:
 
 | A note, step 3 | Clocks | Share |
 |---|---|---|
-| ⚡ the network, on the MAC array | 1,879 | 37% |
-| 🛠️ the draw, step 1's C | 3,129 | 61% |
-| the rest | 133 | 3% |
+| ⚡ the network, on the MAC array | 1,900 | 37% |
+| 🛠️ the draw, step 1's C | 3,168 | 61% |
+| the rest | 136 | 3% |
 
 Step 1's draw makes three passes over the codes: the weight of each, 2^(logit/16) from a table; a random number below their sum; then a walk until the sum passes it. The build is RV32IM, so the 64-bit scale is one `mulhu`: the clocks are in the loops.
 
 **2. The Gumbel-max trick, in C.** Add random noise to each logit, −ln(−ln u) for a random u, and take the largest. Each code then wins with odds e^logit: the same draw, with no sum and no walk. Our logits count in 1/16 bits (odds 2^(logit/16)), so the noise is divided by ln 2, into bits ([`gumbel.py`](LAB_7---GumbelDraw/gumbel.py)):
 - **The noise table:** 768 int16 entries, in 1/256 bits. Half of all u are below 2^31; those take entry u >> 23. The other half, the large noise, is the tail: its entry comes from the leading zeros of ~u and 4 bits after them. So a 32-bit u needs no logarithm.
-- **The proof** (`gumbel.py prove`): the composer's own logits, 200 windows, 100,000 draws each. Chi-square against 2^(logit/16): p = 0.05 over all 20 million draws; the 200 p-values are uniform (Kolmogorov-Smirnov D = 0.065, limit 0.138). A wrong draw, noise 5% too small, fails (D = 1.0). The test even sees step 1's own rounding: its 16-entry table is 3.7 sigma off the exact odds.
+- **The proof** (`gumbel.py prove`): the composer's own logits, 200 windows, 100,000 draws each. Chi-square against 2^(logit/16): p = 0.57 over all 20 million draws; the 200 p-values are uniform (Kolmogorov-Smirnov D = 0.056, limit 0.138). A wrong draw, noise 5% too small, fails (D = 1.0). Step 1's own rounding, its 16-entry table, shows as 1.9 sigma off the exact odds: at the edge of what 20 million draws can see.
 
-On the CPU the trick is *slower*: 5,940 clocks a note, a random number and a table read per code. Its win is elsewhere: a draw that is one pass, one compare per code, is a draw hardware can do in passing.
+On the CPU the trick is *slower*: 6,059 clocks a note, a random number and a table read per code. Its win is elsewhere: a draw that is one pass, one compare per code, is a draw hardware can do in passing.
 
 **3. The argmax in the MAC's output stage** ([`mac_draw.sv`](LAB_7---GumbelDraw/1.gowin/src/mac_draw.sv)):
 - **The outputs** leave the array one by one, row 0 first, on their way into R. The draw watches them.
@@ -590,18 +590,18 @@ bash LAB_7---GumbelDraw/1.gowin/run-gowin.sh    # the bitstream (Gowin EDA; prep
 
 #### Results
 
-The same 4 tunes from the C and from the MAC, note for note, and as `gumbel.py`'s. Clocks from the chip bench, seed 2 (96 notes); resources from Gowin EDA.
+The same 4 tunes from the C and from the MAC, note for note, and as `gumbel.py`'s. Clocks from the chip bench, seed 2 (42 notes); resources from Gowin EDA.
 
 <table>
   <tr><th></th><th>⏱️ A note</th><th>🧮 DSP blocks</th><th>🗃️ Block RAMs</th><th>🔲 LUTs and ALUs</th></tr>
-  <tr><td>🔌 step 3: the network on the MAC, step 1's draw in C</td><td>5,142</td><td>5</td><td>4</td><td>1,260</td></tr>
-  <tr><td>🛠️ step 3's network, Gumbel-max in C</td><td>5,940</td><td>5</td><td>4</td><td>1,260</td></tr>
-  <tr><td>⚡ <b>Gumbel-max in the MAC</b></td><td><b>1,389: 3.7x</b></td><td><b>5</b></td><td><b>5</b></td><td><b>1,628</b></td></tr>
+  <tr><td>🔌 step 3: the network on the MAC, step 1's draw in C</td><td>5,205</td><td>5</td><td>4</td><td>1,260</td></tr>
+  <tr><td>🛠️ step 3's network, Gumbel-max in C</td><td>6,059</td><td>5</td><td>4</td><td>1,260</td></tr>
+  <tr><td>⚡ <b>Gumbel-max in the MAC</b></td><td><b>1,419: 3.7x</b></td><td><b>5</b></td><td><b>5</b></td><td><b>1,628</b></td></tr>
 </table>
 
 The draw adds 368 LUTs and ALUs, 149 flip-flops and one block RAM, the noise ROM, to step 3's array. No DSP block: 16 × y is a shift. eduSOC still meets 108 MHz: 109.3 MHz.
 
-**Where the clocks went.** The draw in the MAC costs no clocks: it runs while the outputs go into R. The CPU no longer reads 29 logits back either. So a note takes less than the network did alone in step 3 (1,879). What is left is the hidden layer, the window's inputs, and the bus.
+**Where the clocks went.** The draw in the MAC costs no clocks: it runs while the outputs go into R. The CPU no longer reads 29 logits back either. So a note takes less than the network did alone in step 3 (1,900). What is left is the hidden layer, the window's inputs, and the bus.
 
 💡 **How to choose:** profile before you build. A faster block only helps the part it runs; the rest is the floor. Then ask which form of the work suits the hardware. Here a sum-and-walk became an argmax: worse on a CPU, free in a pipeline. The same move is why NPUs fuse ReLU, pooling and top-K into their output stage.
 
