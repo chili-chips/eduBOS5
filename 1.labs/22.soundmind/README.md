@@ -210,6 +210,39 @@ bash LAB_1---Int8C/2.sim/run-voice.sh           # firmware on eduSOC = vquant.py
 
 The network is the clarinet's: 1664 int8 weights on the chip (the note's sines and cosines folded into a row a note) and one 129-byte table that turns each output into a gain. int8 costs 0.62 dB, with a scale for each output (per channel, as TFLite); one scale for a whole layer cost 2.3 dB. On eduBOS5: 30,627 clocks a frame, 0.28 ms of the 4 ms at 108 MHz.
 
+### Where the bits go: rounding
+
+Every shift, divide and narrowing throws bits away, and the model and the chip must throw away the same ones. A floor where the model rounds pulls each output down by half a step. The next layer adds those up, a logit moves, one draw goes the other way, and from that note on it is another tune. So each cut rounds to nearest, unless a bound needs a floor or a ceiling, and the twins check every cut bit for bit.
+
+| Cut | Where | Bits | How | Why |
+|---|---|---|---|---|
+| hidden sums to int8 | [`quant.py`](LAB_1---Int8C/quant.py):77, [`composer.c`](../../4.sw/examples/composer.c):62; [`vquant.py`](LAB_1---Int8C/vquant.py):100, [`voice.c`](../../4.sw/examples/voice.c):41 | int32 >> 2, >> 5 | half up, then 0..127 | nearest; after ReLU, half up is half away from 0 |
+| a sum to its output | `quant.py`:79, `composer.c`:70; `vquant.py`:101-102, `voice.c`:49, 57 | int32 x mul >> 16 | half up, clamped | nearest |
+| the MAC's output stage | [`mac_array.sv`](LAB_3---MacArray/1.gowin/src/mac_array.sv):373-376, [`mac_pkg.sv`](LAB_3---MacArray/1.gowin/src/mac_pkg.sv):140 | 49 bits >>> shift | half up, `lo`..`hi` | the C's, wider: equal while the C's int32 holds (asserted) |
+| `mul` into P | `mac_array.sv`:362 | 32 to 16 bits | cut | every scale is under 2^15 (asserted) |
+| an output into X | `mac_array.sv`:170 | 32 to 8 bits | cut | `lo`..`hi` keep it in int8 |
+| the FIR | [`fir_ring.c`](../../4.sw/examples/fir_ring.c):61-65, [`fir.py`](LAB_6---MacRing/fir.py):61 | int32 >> 8 | half up, int8 | as the MAC |
+| a code's odds | `composer.c`:84, `quant.py`:87 | Q15 >> bits under the top | floor | under 1 of 32,768; step 7's proof sees it |
+| the draw | `composer.c`:87 | 64 bits >> 32 | floor | a bound: below the total, so the walk ends |
+| the Gumbel noise's entry | [`composer_gumbel.c`](../../4.sw/examples/composer_gumbel.c):185-198, [`gumbel.py`](LAB_7---GumbelDraw/gumbel.py):93-100 | u's top bits | cut | a bin; its entry is the bin's mean, rounded |
+| 16 x logit + noise | `composer_gumbel.c`:205, [`mac_draw.sv`](LAB_7---GumbelDraw/1.gowin/src/mac_draw.sv):95 | 1/16 to 1/256 bits | exact | a shift left |
+| TFLite Micro's requantize | [`fully_connected.cc`](LAB_5---TfliteOnMac/tflm/mac4/fully_connected.cc):113 | int32 x Q31 | half away from 0 | TFLite's own; LiteRT's twin runs the same |
+| emlearn's float to a logit | [`composer_eml.c`](../../4.sw/examples/composer_eml.c):46, [`libs.py`](LAB_2---Libraries/libs.py):161 | float to int32 | half away from 0 | the ±0.5f |
+| weights, on the PC | `quant.py`:45, `vquant.py`:46, 52 | float to int8 | half to even | nearest, once: the tables carry it |
+| a layer's shift, on the PC | `quant.py`:61, `vquant.py`:74 | log2 | ceiling | a bound: the largest sum fits 127 |
+
+C, RTL and Python agree on every row. What the rule costs, every cut of the network done three ways (Python, on all songs and every note and loudness):
+
+| Every cut | Composer, bits a pitch | Voice, dB off the float |
+|---|---|---|
+| **half up** (ours) | **2.114** | **0.62** |
+| half to even | 2.114 | 0.61 |
+| floor | 2.119 | 0.98 |
+
+Half to even, the tie rule without bias, gains 0.01 dB: not worth its logic in the MAC. A floor costs the voice 0.36 dB.
+
+🐞 **A planted bug:** `BUGS=1 bash LAB_3---MacArray/2.sim/run-sim.sh` also builds the MAC with `ROUND_BUG=1`, an output stage that floors. The block bench catches it: 4,896 of 10,841 checks off, the first a 10 where the model wants 11.
+
 ### Rules, table or network?
 
 Three ways to know a style: a musician writes rules (step 0a), a counter counts (0b), a learner trains (1). Steps 0b and 1 also solve the same two jobs both ways, so that choice can be measured, not guessed.

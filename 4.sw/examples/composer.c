@@ -80,7 +80,7 @@ static uint32_t draw(const int32_t *logit, uint32_t n, uint32_t skip) {
     top = logit[k] > top ? logit[k] : top;
   }
   for (uint32_t k = 0; k < n; k++) {
-    uint32_t d = (uint32_t)(top - logit[k]);
+    uint32_t d = (uint32_t)(top - logit[k]);  // the shift floors: at most 1 of 32768
     w[k]       = (d >> 4) < 16u && k != skip ? (uint32_t)exp2_q15[d & 15u] >> (d >> 4) : 0u;
     total += w[k];
   }

@@ -18,6 +18,8 @@
 #       TESTS    mac lab (default: both)
 #       NS       the lanes to run (default: 4 8 16 32)
 #       WAVES    1: also the benches' .fst (open them in WaveCrux)
+#       BUGS     1: also the planted bug (ROUND_BUG=1: the output stage floors),
+#                tb_mac, N = 8, Verilator: it must fail
 #       JHDL     default jhdl;  VERILATOR  default verilator
 # Output in 2.sim/output; exit 0 only when all pass.
 
@@ -33,6 +35,7 @@ NS=${NS:-4 8 16 32}
 JHDL=${JHDL:-jhdl}
 VERILATOR=${VERILATOR:-verilator}
 WAVES=${WAVES:-0}
+BUGS=${BUGS:-0}
 has() { case " $1 " in *" $2 "*) ;; *) return 1 ;; esac; }
 has "$SIMS" janushdl || has "$SIMS" verilator || { echo "SIMS: janushdl, verilator or both"; exit 1; }
 . "$REPO/5.sim/jhdl-flags.sh"
@@ -67,6 +70,19 @@ if has "$TESTS" mac; then
       obj_dir.mac$n/Vtb 2>&1 | tee sim.mac$n.log | grep -E '^(tb_mac|PASS|FAIL|ERROR)'
       grep -q '^PASS' sim.mac$n.log || rc=1
     done
+    if [ "$BUGS" = 1 ]; then
+      echo "== sim: tb_mac, N = 8, ROUND_BUG=1 (a floor for the round), Verilator: must fail"
+      "$VERILATOR" --binary --timing --timescale 1ns/1ps -O2 -Wno-fatal --top-module tb_mac \
+        -GN=8 -GROUND_BUG=1 --Mdir obj_dir.bug -o Vtb "${RTL[@]}" > build.bug.log 2>&1 ||
+        { echo "build failed: $OUT/build.bug.log"; exit 1; }
+      obj_dir.bug/Vtb > sim.bug.log 2>&1 || true
+      if grep -q '^FAIL' sim.bug.log; then
+        echo "-- ROUND_BUG=1 caught: $(grep -m1 '^ERROR' sim.bug.log); $(grep -m1 '^FAIL' sim.bug.log)"
+      else
+        echo "-- ROUND_BUG=1 NOT caught"
+        rc=1
+      fi
+    fi
   fi
 fi
 

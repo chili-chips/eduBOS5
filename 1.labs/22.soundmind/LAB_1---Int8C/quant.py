@@ -66,6 +66,7 @@ def build(m, x):
     # composer.c works in int32: the largest output sum, scaled, must fit
     top = o.shape[1] * 127 * 127 * mul + int(np.abs(ob).max()) + (1 << OUT_SHIFT)
     assert top < 2 ** 31, f"an output sum over int32: {top}"
+    assert mul < 2 ** 15, f"OUT_MUL over int16, as step 3's MAC keeps it: {mul}"
     return dict(t=t, b=b, shift=shift, o=o, mul=mul, ob=ob, window=win)
 
 
@@ -80,7 +81,8 @@ def logits(q, x):
 
 def odds(lq):
     """The weight of each code: 2^((logit - top) / 16) in Q15. A length
-    never has code 0 (the edge): its weight is 0"""
+    never has code 0 (the edge): its weight is 0. The shift floors, as the
+    C: at most 1 of 32768, the top code's weight"""
     d = lq.max() - lq
     return [EXP2[k & 15] >> (k >> 4) if k >> 4 < 16 else 0 for k in d.tolist()]
 

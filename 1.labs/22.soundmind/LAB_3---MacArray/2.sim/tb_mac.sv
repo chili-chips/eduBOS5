@@ -31,7 +31,8 @@ module tb_mac
     parameter int N      = 8,
     parameter int SEED   = 1,
     parameter int LAYERS = 300,  // random layers
-    parameter bit WAVES  = 1'b0
+    parameter bit WAVES  = 1'b0,
+    parameter int ROUND_BUG = 0  // mac_array's planted bug (1): it must fail
 );
 
   localparam int W_CHUNKS = W_BYTES / N;
@@ -85,7 +86,8 @@ module tb_mac
   );
 
   mac_soc #(
-      .N (N)
+      .N         (N),
+      .ROUND_BUG (ROUND_BUG)
   ) dut (
       .bus (bus)
   );

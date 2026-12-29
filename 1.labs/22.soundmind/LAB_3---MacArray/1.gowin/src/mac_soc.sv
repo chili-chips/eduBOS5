@@ -17,7 +17,8 @@ module mac_soc
   import mac_pkg::*;
   import mac_csr_pkg::*;
 #(
-    parameter int N = 8  // lanes: 4, 8, 16 or 32
+    parameter int N         = 8,  // lanes: 4, 8, 16 or 32
+    parameter int ROUND_BUG = 0   // the bench: mac_array's planted bug (1)
 ) (
     soc_if.SLV bus  //  the CPU's page 6
 );
@@ -135,7 +136,8 @@ module mac_soc
       };
 
   mac_array #(
-      .N (N)
+      .N         (N),
+      .ROUND_BUG (ROUND_BUG)
   ) u_array (
       .arst_n (bus.arst_n),
       .clk    (bus.clk),

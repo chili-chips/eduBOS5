@@ -87,6 +87,7 @@ def build(m, notes):
     b3 = np.round(m.out.bias.detach().numpy() * STEP * 2 ** SHIFT).astype(np.int64)
     top = a2.shape[-1] * 127 * 127 * max(mul2.max(), mul3.max()) + max(np.abs(b2).max(), np.abs(b3).max())
     assert top < 2 ** 31, f"a sum over int32: {top}"
+    assert max(mul2.max(), mul3.max()) < 2 ** 15, "a mul over int16, as step 3's MAC keeps it"
     gains = [round(TOP * 10 ** (v.FLOOR / (1 + math.exp(-u / STEP)) / 20))
              for u in range(-U_MAX, U_MAX + 1)]
     return dict(rows=rows, col=col, sh1=sh1, w2=w2, mul2=mul2, b2=b2, w3=w3, mul3=mul3,

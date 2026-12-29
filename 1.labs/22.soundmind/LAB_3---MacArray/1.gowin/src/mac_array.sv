@@ -33,13 +33,17 @@
 //   starts at any byte, so each lane reads its own row (a lane before
 //   the first byte reads the next row), and a rotation puts the lanes
 //   back in order. ring.log2 = 0: X as step 3 has it.
+//
+//   ROUND_BUG plants a bug, for the bench only (0: none):
+//     1: the output stage floors: no half step before the shift
 //==========================================================================
 
 module mac_array
   import mac_pkg::*;
 #(
-    parameter int N    = 8,    // lanes: 4, 8, 16 or 32
-    parameter bit RING = 1'b0  // 1: X as a ring (step 6)
+    parameter int N         = 8,     // lanes: 4, 8, 16 or 32
+    parameter bit RING      = 1'b0,  // 1: X as a ring (step 6)
+    parameter int ROUND_BUG = 0      // the bench: a planted bug (1)
 ) (
     input logic arst_n,
     input logic clk,
@@ -163,7 +167,7 @@ module mac_array
     if (wb_x == 1'b1) begin
       x_wa                  = x_row_t'(int'(wb_byte) / N);
       x_we[int'(wb_byte)%N] = 1'b1;
-      x_wd[int'(wb_byte)%N] = y8[7:0];
+      x_wd[int'(wb_byte)%N] = y8[7:0];  // lo..hi keep it in int8
     end
     else if (wr.x == 1'b1) begin
       x_wa = x_row_t'(4 * int'(wr.word) / N);
@@ -355,7 +359,7 @@ module mac_array
 
   always_ff @(posedge clk) begin : _p_mul
     if ((wr.p == 1'b1) && (wr.word[0] == 1'b1)) begin
-      p_mul[wr.word[6:1]] <= wr.data[15:0];
+      p_mul[wr.word[6:1]] <= wr.data[15:0];  // int16: quant.py, vquant.py check it fits
     end
     mul4 <= p_mul[p_ra];
   end : _p_mul
@@ -366,7 +370,7 @@ module mac_array
     end
     dot4  <= acc_next;
     m5    <= dot4 * mul4;  // int32 x int16: a DSP
-    bias5 <= bias_round(bias4, layer.shift);
+    bias5 <= (ROUND_BUG == 1) ? wide_t'(bias4) : bias_round(bias4, layer.shift);
     s6    <= wide_t'(m5) + bias5;
     v7    <= s6 >>> layer.shift;
     y8    <= clamp(v7, layer.lo, layer.hi);
