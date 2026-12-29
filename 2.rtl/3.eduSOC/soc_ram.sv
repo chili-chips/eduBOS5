@@ -30,8 +30,9 @@
 //   (* no_rw_check *) tells Yosys the collision result does not matter, as
 //   in the hardware: DMEM is then 2 DPX9B. One always block for both
 //   ports does not help. Gowin EDA and simulators ignore the attribute.
-//   An idle port never meets the other (addr_a, addr_b below). Not handled
-//   yet: a CPU and a UART request on one word in one clock, one a write.
+//   So the ports never meet on a word when one writes. An idle port reads
+//   away from the other (addr_a, addr_b below). A CPU and a fabric request
+//   on one word, one a write: the fabric waits (hold_b below).
 //==========================================================================
 
 module soc_ram
@@ -47,7 +48,9 @@ module soc_ram
 
   logic [AW-1:0] word_a, word_b;  // the words the requests name
   logic [AW-1:0] addr_a, addr_b;  // the words the ports read or write
-  logic write_a, write_b;  // the request is a write
+  logic hold_b;  // the fabric waits this clock: the CPU is on its word
+  logic go_b;  // port B serves the fabric's request
+  logic write_a, write_b;  // the port writes
   logic rdy_rd_a, rdy_rd_b;  // a read's ready, a clock after its request
   soc_we_t we_a, we_b;
 
@@ -63,10 +66,18 @@ module soc_ram
   // The CPU's address moves every clock, so port A needs it as much as B.
   assign word_a  = cpu.addr[AW+SOC_ADDRL-1:SOC_ADDRL];
   assign word_b  = fabric.addr[AW+SOC_ADDRL-1:SOC_ADDRL];
-  assign addr_a  = cpu.vld    ? word_a : far_word(word_b);
-  assign addr_b  = fabric.vld ? word_b : far_word(word_a);
+
+  // Both requests on one word, one a write: the BEWARE collision again.
+  // The CPU goes first, as it cannot wait. The fabric waits: no write, no
+  // ready, its port reads away as if idle. It keeps vld, so it retries next
+  // clock. A read already done (its ready clock) still answers.
+  assign hold_b  = cpu.vld & fabric.vld & (word_a == word_b) & ((|cpu.we) | (|fabric.we));
+  assign go_b    = fabric.vld & ~hold_b;
+
+  assign addr_a  = cpu.vld ? word_a : far_word(word_b);
+  assign addr_b  = go_b    ? word_b : far_word(word_a);
   assign write_a = cpu.vld & (|cpu.we);
-  assign write_b = fabric.vld & (|fabric.we);
+  assign write_b = go_b & (|fabric.we);
   assign we_a    = write_a ? cpu.we    : '0;
   assign we_b    = write_b ? fabric.we : '0;
 
@@ -77,7 +88,7 @@ module soc_ram
     end
     else begin
       rdy_rd_a <= cpu.vld & ~write_a & ~cpu.rdy;
-      rdy_rd_b <= fabric.vld & ~write_b & ~fabric.rdy;
+      rdy_rd_b <= go_b & ~write_b & ~fabric.rdy;
     end
   end
 
