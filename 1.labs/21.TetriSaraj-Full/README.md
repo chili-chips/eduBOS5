@@ -99,18 +99,19 @@ The controls are lab 8's ([Connect it](../08.TetriSaraj-Bare/README.md#connect-i
 
 ```sh
 bash 2.sim/run-sim.sh                 # Verilator: the sequencer, then a whole game (68 min)
-SIMS=janushdl bash 2.sim/run-sim.sh   # JanusHDL: the sequencer, and the game to its first note
+SIMS=janushdl bash 2.sim/run-sim.sh   # JanusHDL: the sequencer, and the game to its first note (22 min)
 ```
 
 `tb_lab_21` plays on the console until all three lives are lost. Nothing in the chip is shortened: HDMI, SDRAM, card, flash.
 
 ## Results
 
-WSL2 Ubuntu 26.04, Verilator 5.055, Gowin EDA 1.9.12.04, xPack RISC-V GCC 15.2:
+WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.42.0, Gowin EDA 1.9.12.04, xPack RISC-V GCC 15.2:
 
 | Check | Result |
 |---|---|
 | `tb_song_seq`: a song, a pause, a loop, a slow memory | ✅ 260 writes in 27 s of song; 12 after the pause; 302 in the loop; with a slow memory, 5 of 66 late |
+| `tb_song_seq`, JanusHDL `--strict --xprop merge` | ✅ the same, in 17 min (Verilator: 80 s) |
 | `tb_lab_21`, Verilator: 11 s of the board's time, 172 pieces, three lives | ✅ 0 errors, in 68 min |
 | the music | ✅ 78 writes as `seq_ref.py`'s, 18 notes, at most 0 ms late |
 | the effects | ✅ 173 played by DMA, 117 483 bytes to the DAC |
@@ -119,6 +120,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, Gowin EDA 1.9.12.04, xPack RISC-V GCC 15.2:
 | the sprites | ✅ 0 writes outside the vertical blank |
 | the frames | ✅ 628 in play, 0 missed; a frame's work 475 µs mean, 4521 µs at most |
 | the scores | ✅ 209 into the table and the flash: 1 erase, 1 program |
+| `tb_lab_21`, JanusHDL `--strict --xprop merge`: to the music's first note (`SHORT`) | ✅ 0 errors; 125 ms of the board's time in 4.1 min: 30 writes as `seq_ref.py`'s, 6216 OPL3 samples as Nuked's, START by DMA. The whole game at this rate: about 6 h |
 | Gowin, HDMI | ✅ timing met (below) |
 
 **A bug the bench found.** The game took a key from the console at any time. A drop near the vertical blank held back the frame's sprite writes, and one frame showed half a move. The console now waits for the first 13 ms of a frame, as the gamepad does.

@@ -338,8 +338,10 @@ module tb_song_seq #(
     //--- one answer of the memory far too late
     seq(0, 32'h0010_0000, 1'b1, q);
     repeat (2000) @(posedge clk);
-    got.delete();
     seq(0, 32'h0010_0000, 1'b1, q);
+    // a write the old start began still ends: the log starts at the restart
+    wait (dut.restart == 1'b0);
+    got.delete();
     do seq(8, '0, 1'b0, q); while (q[15:0] < 16'd700 || q[24:16] == 9'h0);
     slow = 1'b1;
     do seq(8, '0, 1'b0, q); while (int'(q[15:0]) < 4000);
