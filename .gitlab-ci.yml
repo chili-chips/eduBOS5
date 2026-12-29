@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: 2026 Chili.CHIPS
+#
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# GitLab Pages for the mirror: lab 22's player only, so the site stays a few
+# MB (the repo is over 500 MB). Runs only when the player or this file
+# changes; a shallow clone. The page:
+# https://chili-chips.gitlab.io/eduBOS5/1.labs/22.soundmind/player/
+
+pages:
+  image: alpine:3.21
+  variables:
+    GIT_DEPTH: "1"
+  script:
+    - mkdir -p public/1.labs/22.soundmind
+    - cp -r 1.labs/22.soundmind/player public/1.labs/22.soundmind/
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+      changes:
+        - 1.labs/22.soundmind/player/**/*
+        - .gitlab-ci.yml
