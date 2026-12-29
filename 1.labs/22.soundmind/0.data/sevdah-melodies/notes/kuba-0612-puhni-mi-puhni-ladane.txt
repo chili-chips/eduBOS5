@@ -1,0 +1,20 @@
+title: Puhni mi, puhni, ladane
+first_line: Puhni mi, puhni, ladane
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1908
+volume: Glasnik XX (1908), part 4
+number: 612
+page: 155-156 (music plates)
+place: Foča
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1908-4.pdf
+tempo_text: Allegro; no metronome mark (not printed: quarter = 120, typical for Allegro)
+bpm: 120
+beat: 4
+key: A minor
+time: 4/4
+notes_text: tune only, Kuba's section "Frigička ili hipodorička ljestvica"; no key signature, the final A; the wavy phrase end as a rest; staccato dots in bar 10 not kept; a 400 dpi render, each head measured against its own staff lines, half notes and doubtful heads checked as pixel maps (the scan is slanted)
+notes:
+g4:4 c5:4 c5:8 b4:8 a4:8 g4:8 | a4:2 a4:2 | d5:4. e5:8 c5:4 d5:4 | e5:8 d5:8 c5:8 b4:8 c5:2 |
+g4:8 a4:8 b4:8 c5:8 c5:8 b4:8 a4:8 g4:8 | a4:2 a4:2 | d5:4. e5:8 c5:4 d5:4 | e5:8 d5:8 c5:8 b4:8 c5:2 |
+g4:4 a4:8 b4:8 d5:8 c5:8 b4:8 a4:8 | g4:8 a4:8 b4:8 c5:8 c5:8 b4:8 a4:4 | a4:1 | a4:2 r:2 |

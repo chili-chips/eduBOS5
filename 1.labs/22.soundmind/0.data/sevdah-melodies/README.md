@@ -40,7 +40,7 @@ The melodies are public domain. A work is free in Bosnia and Herzegovina and the
 
 - Franjo Kuhač, *Južno-slovjenske narodne popievke*, vols. I-IV, Zagreb 1878-1881: [vol. I](https://archive.org/details/juzno_slovjenske_narodne_popievke_1_knjiga_1878-fr_s_kuhac), [vol. II](https://archive.org/details/juzno_slovjenske_narodne_popievke_2_knjiga_1879-fr_s_kuhac), [vols. I-III bound](https://archive.org/details/junoslovjenskena00kuha), [vol. IV](https://archive.org/details/juzno_slovjenske_narodne_popievke_4_knjiga_1881-fr_s_kuhac). About 90 of his songs come from Bosnia and Herzegovina ([Ries, HAZU](https://www.info.hazu.hr/wp-content/uploads/2021/03/Ries_Kuhac-i-BiH.pdf)).
 
-- Ludvík Kuba, *Pjesme i napjevi iz Bosne i Hercegovine*, Glasnik Zemaljskog muzeja, Sarajevo 1906-1910 ([scans](https://archive.org/details/gzm-1889-1918); the songs here: [1906, part 3](https://archive.org/download/gzm-1889-1918/GZM-1906-3.pdf), [1906, part 4](https://archive.org/download/gzm-1889-1918/GZM-1906-4.pdf), [1907, part 1](https://archive.org/download/gzm-1889-1918/GZM-1907-1.pdf), [1907, part 2](https://archive.org/download/gzm-1889-1918/GZM-1907-2.pdf), [1907, part 3](https://archive.org/download/gzm-1889-1918/GZM-1907-3.pdf), [1907, part 4](https://archive.org/download/gzm-1889-1918/GZM-1907-4.pdf), [1908, part 1](https://archive.org/download/gzm-1889-1918/GZM-1908-1.pdf), [1908, part 2](https://archive.org/download/gzm-1889-1918/GZM-1908-2.pdf), [1908, part 3](https://archive.org/download/gzm-1889-1918/GZM-1908-3.pdf)). He printed no metronome marks: each tempo here is assumed from the marking (`*`).
+- Ludvík Kuba, *Pjesme i napjevi iz Bosne i Hercegovine*, Glasnik Zemaljskog muzeja, Sarajevo 1906-1910 ([scans](https://archive.org/details/gzm-1889-1918); the songs here: [1906, part 3](https://archive.org/download/gzm-1889-1918/GZM-1906-3.pdf), [1906, part 4](https://archive.org/download/gzm-1889-1918/GZM-1906-4.pdf), [1907, part 1](https://archive.org/download/gzm-1889-1918/GZM-1907-1.pdf), [1907, part 2](https://archive.org/download/gzm-1889-1918/GZM-1907-2.pdf), [1907, part 3](https://archive.org/download/gzm-1889-1918/GZM-1907-3.pdf), [1907, part 4](https://archive.org/download/gzm-1889-1918/GZM-1907-4.pdf), [1908, part 1](https://archive.org/download/gzm-1889-1918/GZM-1908-1.pdf), [1908, part 2](https://archive.org/download/gzm-1889-1918/GZM-1908-2.pdf), [1908, part 3](https://archive.org/download/gzm-1889-1918/GZM-1908-3.pdf), [1908, part 4](https://archive.org/download/gzm-1889-1918/GZM-1908-4.pdf)). He printed no metronome marks: each tempo here is assumed from the marking (`*`).
 
 **With thanks.** Omer Pobrić (Tešanj 1945 - 2010), accordionist, composer and founder of the Sevdah Institute in Mulići near Visoko, recorded nearly a thousand sevdalinke in his books. They are a main reference of this library: the traditional melodies taken from them are their core lines only, without ornaments, and his own compositions are left out. Our thanks and respect.
 
@@ -208,6 +208,12 @@ The source column is volume/number/page.
 | [kuba-0564-sarajevo-dugo-i-siroko.mid](kuba-0564-sarajevo-dugo-i-siroko.mid) | *Sarajevo dugo i široko* | Kuba | GZM 1908/564/p. 143 | Foča | Andante, quarter = 72 * | 2/2 | tune only, Kuba's section "Frigička ili hipodorička ljestvica"; alla breve | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0568-sva-se-gora-s-jednim-listom.mid](kuba-0568-sva-se-gora-s-jednim-listom.mid) | *Sva se gora s jednim listom miluje* | Kuba | GZM 1908/568/p. 144 | Banjaluka | Moderato, quarter = 80 * | 2/4 | tune only, Kuba's section "Frigička ili hipodorička ljestvica"; two fermatas | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0569-ladna-zemljo-i-zelena-travo.mid](kuba-0569-ladna-zemljo-i-zelena-travo.mid) | *Ladna zemljo i zelena travo* | Kuba | GZM 1908/569/p. 144 | Foča | Moderato, quarter = 80 * | 2/4 | tune only, Kuba's section "Frigička ili hipodorička ljestvica"; one flat, ends on G | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0571-drina-vodo-sto-si-se-ponijela.mid](kuba-0571-drina-vodo-sto-si-se-ponijela.mid) | *Drina vodo, što si se ponijela* | Kuba | GZM 1908/571/p. 145 | Jajce | Andante, quarter = 72 * | 4/4 | tune only, Kuba's section "Frigička ili hipodorička ljestvica"; no key signature, ends on C | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0591-sitan-kamen-do-kamena.mid](kuba-0591-sitan-kamen-do-kamena.mid) | *Sitan kamen do kamena* | Kuba | GZM 1908/591/p. 150 | Ljubinje | Allegro moderato, quarter = 108 * | 2/4 | tune only, Kuba's section "Frigička ili hipodorička ljestvica"; two mordents left out | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0592-o-djevojko-u-dukata-zlato.mid](kuba-0592-o-djevojko-u-dukata-zlato.mid) | *O djevojko, u dukata zlato* | Kuba | GZM 1908/592/p. 150 | Mostar | Allegro moderato, quarter = 108 * | 2/4 | tune only, Kuba's section "Frigička ili hipodorička ljestvica"; three fermatas | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0601-ne-cudim-se-mraku-ni-oblaku.mid](kuba-0601-ne-cudim-se-mraku-ni-oblaku.mid) | *Ne čudim se mraku ni oblaku* | Kuba | GZM 1908/601/p. 152-153 | Zenica | Andante, quarter = 72 * | 2/4 | tune only, Kuba's section "Frigička ili hipodorička ljestvica"; the fermata on the last note | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0605-eto-doli-jezerce-vodica.mid](kuba-0605-eto-doli-jezerce-vodica.mid) | *Eto doli jezerce vodica* | Kuba | GZM 1908/605/p. 153 | Jezero | Andante, quarter = 72 * | 2/4 | tune only, Kuba's section "Frigička ili hipodorička ljestvica"; no key signature | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0612-puhni-mi-puhni-ladane.mid](kuba-0612-puhni-mi-puhni-ladane.mid) | *Puhni mi, puhni, ladane* | Kuba | GZM 1908/612/p. 155-156 | Foča | Allegro, quarter = 120 * | 4/4 | tune only, Kuba's section "Frigička ili hipodorička ljestvica"; the wavy phrase end as a rest | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 
 `*` tempo not printed. Volume III is in the [bound copy](https://archive.org/details/junoslovjenskena00kuha) (vols. II-IV). The game's three songs (vol. I nos. 141, 159, 241) are not repeated here.
 
@@ -405,3 +411,32 @@ Bosnian in the print, but not sevdah (Kuhač vol./no.):
 | Kuba 554 (Gacko), 555 (Stolac), 558 (Mostar), 559 (Ljubuški) *Karanfile, kara li te majka* | the Danube, the Morava: not Bosnian rivers |
 | Kuba 562 *Puhni mi, puhni, ladane* (Čajniče) | dotted 16th figures, several heads between line and space: pitches in doubt |
 | Kuba 567 *Dr'ješ li, ščeri* (Trebinje) | first and second endings over the last bar, grace notes in both: which ending to play without the repeat is in doubt |
+| Kuba 570 (Višegrad), 593 (Travnik), 620 (Bihać), 622 (Visoko) | Christian names (Lazar, Milka and a wedding; Ivo; Jovo; Manojlo and a wedding) |
+| Kuba 572 (Jeleč), 598 (Mostar), 602 (Doboj), 609 (Zenica), 611 (Žepče) | wedding songs (svatovska) |
+| Kuba 573 (Jeleč), 574 (Banjaluka), 594 (Jeleč), 624 (Jeleč) | ornate (dotted 32nd and 16th runs, grace notes) |
+| Kuba 575 *Sarajlije, zlatne pamazlije* (Jeleč), 599 (Trebinje) | comic songs (the towns' nicknames; selling the old mother) |
+| Kuba 576 *Koliko se ja zaklinjah* (Trebinje) | one stanza on wine; triplets |
+| Kuba 577 (Doboj) | a shepherd song (Maro, Jovo) |
+| Kuba 578 (Doboj), 581 (Nevesinje), 585 (Krupa), 613 (Konjica) | kolo songs |
+| Kuba 579 *U Agana* (Trnovo) | bar 1 adds up to 7/16 in 2/4: the first note has no dot (bar 5 has it) |
+| Kuba 580 *Poletila dva goluba* (Prozor) | a Turkish refrain (gjuzel karagjuzel); its text is 279's |
+| Kuba 582 (St. Majdan) | the sea, Mara, wedding guests |
+| Kuba 583, 584 (Mostar), 604 (Sarajevo), 626 (Visoko) | one line of text on the text pages |
+| Kuba 586 *Tri divojke smilje posipale* (Prozor) | a village mowing riddle, ikavian, no love motif: in doubt |
+| Kuba 587 (Kalinovik), 600 (Žepče) | lullabies |
+| Kuba 588 (Kalinovik) | religious, Christian (Mare, church, priest) |
+| Kuba 589 *Sanak zaspala Ajka gospoja* (Banjaluka) | a ballad: the slave Kumra casts spells to bring the bey: in doubt |
+| Kuba 590 (Krupa), 623 (Travnik) | epic and war songs (Jovo, Đorđe, executioners; an army at Loznica) |
+| Kuba 595 *Kolika je Jahorina planina* (Višegrad) | bar 17 holds 3/8 in 2/4; a Grave in the middle |
+| Kuba 596 (Maglaj) | a riding song (ravna, kroz šumu): Ali beg brings a girl home past a stepmother; text partly lost |
+| Kuba 597 (Čapljina), 619 (Nevesinje) | the sea (a lemon "kraj mora"; a doe, "preko mora") |
+| Kuba 603 (G. Vakuf), 608 (Nevesinje) | two voices (bars 1-2; the last two bars) |
+| Kuba 606 *Kad se jangin iz mejhane* (Glamoč) | a tavern (mejhana), a "haj demka" refrain, grace notes |
+| Kuba 607, 616, 621 (Plevlje) | Pljevlja is outside BiH |
+| Kuba 610 *Drag me gleda* (Trnovo) | 5/4 and 4/4 printed together, a grace note, a doubled last head; a slanted scan |
+| Kuba 614 *Kolika je Miler bašča* (Trebinje) | Turkish refrain words (of jangina man), 32nd runs, 5/4 and 4/4 |
+| Kuba 615 *Neznaš diko, kako srce gori* (Stolac) | bar 2 holds a dotted half in 2/4; bar 5 a head without a stem |
+| Kuba 617 *A moj dragi jedan lafedžija* (Kalinovik) | the last bar holds 2/8 in 2/4, with no pickup |
+| Kuba 618 *Bosioče moj zeleni* (Čajniče) | bar 15 ends with four 32nds (a written turn): 1/8 short in 2/4 |
+| Kuba 625 *Istrgoh stručak sa zemlje* (Jajce) | 4/4, 3/4 and 2/4 printed once at the start: the bar lengths can't be checked |
+| Kuba 627 *Kad ja pođem na Bendbašu* (Ljubuški) | bars 2 and 7 hold 5/8 in 2/4 |

@@ -1,0 +1,19 @@
+title: Drina vodo
+first_line: Drina vodo, što si se ponijela
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1908
+volume: Glasnik XX (1908), part 4
+number: 571
+page: 145 (music plates)
+place: Jajce
+final: C
+source: https://archive.org/download/gzm-1889-1918/GZM-1908-4.pdf
+tempo_text: Andante; no metronome mark (not printed: quarter = 72, typical for Andante)
+bpm: 72
+beat: 4
+key: C major
+time: 4/4
+notes_text: tune only, Kuba's section "Frigička ili hipodorička ljestvica"; no key signature, ends on C; a 400 dpi render, each head measured against its own staff lines, half notes and doubtful heads checked as pixel maps
+notes:
+c5:4 e5:8 d5:8 d5:2 | e5:8 d5:8 e5:8 d5:8 c5:2 | f5:4 d5:4 d5:4 e5:4 | f5:4. g5:8 e5:8 d5:8 c5:4 |
+d5:4 g5:4 d5:2 | e5:8 d5:8 e5:8 d5:8 c5:2 | f5:8 e5:8 f5:8 e5:8 c5:4 d5:8 c5:8 | c5:1 |

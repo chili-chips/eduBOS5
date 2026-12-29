@@ -1,0 +1,20 @@
+title: Eto doli jezerce vodica
+first_line: Eto doli jezerce vodica
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1908
+volume: Glasnik XX (1908), part 4
+number: 605
+page: 153 (music plates)
+place: Jezero
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1908-4.pdf
+tempo_text: Andante; no metronome mark (not printed: quarter = 72, typical for Andante)
+bpm: 72
+beat: 4
+key: A minor
+time: 2/4
+pickup: yes
+notes_text: tune only, Kuba's section "Frigička ili hipodorička ljestvica"; no key signature, the final A; a 400 dpi render, each head measured against its own staff lines, half notes and doubtful heads checked as pixel maps
+notes:
+g4:8 g4:8 | a4:4 g4:4 | c5:8 d5:8 e5:4 | d5:8 a4:16 b4:16 c5:8 b4:8 | a4:4 g4:4 |
+c5:8. d5:16 e5:4 | d5:8. c5:16 b4:4 | b4:8 d5:8 c5:8 b4:8 | a4:2 |
