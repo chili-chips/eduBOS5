@@ -30,6 +30,8 @@
 //   (* no_rw_check *) tells Yosys the collision result does not matter, as
 //   in the hardware: DMEM is then 2 DPX9B. One always block for both
 //   ports does not help. Gowin EDA and simulators ignore the attribute.
+//   An idle port never meets the other (addr_a, addr_b below). Not handled
+//   yet: a CPU and a UART request on one word in one clock, one a write.
 //==========================================================================
 
 module soc_ram
@@ -43,23 +45,30 @@ module soc_ram
 
   localparam int AW = $clog2(NUM_WORDS);
 
-  logic [AW-1:0] addr_a, addr_b;
-  logic [AW-1:0] addr_idle;  // port B's word with no request
+  logic [AW-1:0] word_a, word_b;  // the words the requests name
+  logic [AW-1:0] addr_a, addr_b;  // the words the ports read or write
   logic write_a, write_b;  // the request is a write
   logic rdy_rd_a, rdy_rd_b;  // a read's ready, a clock after its request
   soc_we_t we_a, we_b;
 
-  assign addr_a    = cpu.addr[AW+SOC_ADDRL-1:SOC_ADDRL];
-  // Port B reads in every clock it does not write, also with no request.
-  // An idle read on the word port A writes is the collision of the BEWARE
-  // note, and such a clash can spoil more than the read data. So, idle,
-  // port B reads the word half the RAM away from port A's: never that one.
-  assign addr_idle = {~addr_a[AW-1], addr_a[AW-2:0]};
-  assign addr_b    = fabric.vld ? fabric.addr[AW+SOC_ADDRL-1:SOC_ADDRL] : addr_idle;
-  assign write_a   = cpu.vld & (|cpu.we);
-  assign write_b   = fabric.vld & (|fabric.we);
-  assign we_a      = write_a ? cpu.we    : '0;
-  assign we_b      = write_b ? fabric.we : '0;
+  // the word half the RAM away: never the one given
+  function automatic logic [AW-1:0] far_word(input logic [AW-1:0] w);
+    return {~w[AW-1], w[AW-2:0]};
+  endfunction
+
+  // A port reads in every clock it does not write, also with no request.
+  // An idle read on the word the other port writes is the collision of the
+  // BEWARE note, and such a clash can spoil more than the read data. So an
+  // idle port reads the word half the RAM away from the other's request.
+  // The CPU's address moves every clock, so port A needs it as much as B.
+  assign word_a  = cpu.addr[AW+SOC_ADDRL-1:SOC_ADDRL];
+  assign word_b  = fabric.addr[AW+SOC_ADDRL-1:SOC_ADDRL];
+  assign addr_a  = cpu.vld    ? word_a : far_word(word_b);
+  assign addr_b  = fabric.vld ? word_b : far_word(word_a);
+  assign write_a = cpu.vld & (|cpu.we);
+  assign write_b = fabric.vld & (|fabric.we);
+  assign we_a    = write_a ? cpu.we    : '0;
+  assign we_b    = write_b ? fabric.we : '0;
 
   always_ff @(negedge cpu.arst_n or posedge cpu.clk) begin
     if (cpu.arst_n == 1'b0) begin
