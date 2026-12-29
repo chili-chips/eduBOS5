@@ -19,6 +19,7 @@
 [![Apicula:WIP](https://badgen.net/badge/Apicula/WIP/orange)](https://github.com/YosysHQ/apicula)
 [![LiteX:WIP](https://badgen.net/badge/LiteX/WIP/orange)](8.litex/README.md)
 [![FreeRTOS:WIP](https://badgen.net/badge/FreeRTOS/WIP/orange)](1.labs/09.TetriSaraj-RTOS/README.md)
+[![FemtoRV:WIP](https://badgen.net/badge/FemtoRV/WIP/orange)](https://github.com/BrunoLevy/learn-fpga/tree/master/FemtoRV)
 [![PyTorch:WIP](https://badgen.net/badge/PyTorch/WIP/orange)](1.labs/22.soundmind/README.md)
 [![emlearn:WIP](https://badgen.net/badge/emlearn/WIP/orange)](1.labs/22.soundmind/README.md#2-emlearn-and-tflite-micro)
 [![TFLite Micro:WIP](https://badgen.net/badge/TFLite%20Micro/WIP/orange)](1.labs/22.soundmind/README.md#2-emlearn-and-tflite-micro)
@@ -538,7 +539,8 @@ Posts' sampler, looking back:
 [13] [openXC7-TetriSaraj](https://github.com/chili-chips/openXC7-TetriSaraj): our Tetris on a RISC-V SoC with HDMI; eduSOC runs it ([lab 8](1.labs/08.TetriSaraj-Bare/README.md))\
 [14] [openeye-CamSI](https://github.com/chili-chips/openeye-CamSI): our open-source camera-to-HDMI video pipeline (MIPI CSI-2 sensors in 720p/1080p on Artix-7)\
 [15] [WaveCrux](https://wavecrux.app) and [LintCrux](https://lintcrux.app), Ferrite Engineering: waveforms with the RISC-V decoder and RVFI inspector; four linters with one baseline\
-[16] [softfpga](https://senolgulgonul.github.io/softfpga): an iCE40 and Gowin FPGA emulator in the browser: Verilog and pin constraints in, synthesis, place and route, then the design runs on a virtual Tang Nano 9K or iCEBreaker, with logic analyzer, UART and VGA views
+[16] [softfpga](https://senolgulgonul.github.io/softfpga): an iCE40 and Gowin FPGA emulator in the browser: Verilog and pin constraints in, synthesis, place and route, then the design runs on a virtual Tang Nano 9K or iCEBreaker, with logic analyzer, UART and VGA views\
+[17] [learn-fpga](https://github.com/BrunoLevy/learn-fpga), Bruno Levy: learning FPGA with Yosys, nextpnr and RISC-V, from a blinker to a RISC-V core step by step; home of [FemtoRV](https://github.com/BrunoLevy/learn-fpga/tree/master/FemtoRV), a minimal RV32 core in a few hundred lines
 
 ## Contributing
 
