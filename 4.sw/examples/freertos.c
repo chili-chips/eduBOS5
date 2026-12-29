@@ -203,7 +203,9 @@ static void print(void *arg) {
   uart_putdec(configMINIMAL_STACK_SIZE);
   uart_puts("; interrupts and main ");
   uart_putdec(irq_stack_used());
-  uart_puts(" of 256\n");  // link.lds reserves 1 KB
+  uart_puts(" of ");
+  uart_putdec(irq_stack_words());
+  uart_putc('\n');
   ok &= (tick_cyc > 0) && (yield_cyc < tick_cyc * 4) && (slice_cyc < tick_cyc * 4);
 
   uart_puts(ok ? "freertos: pass\n" : "freertos: FAIL\n");

@@ -21,6 +21,7 @@
 #define IRQ_STACK_FILL 0xEEEEEEEEu
 
 extern uint32_t _bss_end[], _stack_top[];
+extern char     STACK_SIZE[];  // link.lds: its value is the address
 
 // every trap to the kernel's handler (portASM.S). Vectors off: the
 // handler's address is 256-byte aligned, its low bits 0
@@ -41,6 +42,11 @@ static inline uint32_t irq_stack_used(void) {
     p++;
   }
   return (uint32_t)(_stack_top - p);
+}
+
+// the words link.lds keeps for that stack at the least (STACK_SIZE)
+static inline uint32_t irq_stack_words(void) {
+  return (uint32_t)STACK_SIZE / 4;
 }
 
 #endif  // EDUSOC_RTOS_H
