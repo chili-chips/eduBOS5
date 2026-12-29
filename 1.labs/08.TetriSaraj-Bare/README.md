@@ -107,6 +107,12 @@ A key acts when it goes down. A held direction, on the rocker or the D-pad, repe
 
 Score: 1 for each piece, 40 for one column, 80 for two, 160 for three, 320 for four. Every 50 pieces the fall gets faster (0.75 s a step at first, 0.45 s at the most). Three lives: a piece that cannot enter costs one; then *GAME OVER* with the hearts left, and after the last one *THE END*.
 
+<table align="center"><tr>
+<td width="50%"><img width="100%" alt="The original TetriSaraj on a monitor: pieces in red, blue, purple, green, orange and pink on both sides of the white middle wall, the score SCORE 0072 in big blocks below" src="../../0.doc/images/TetriSaraj.teaser-1.jpg"></td>
+<td width="50%"><img width="100%" alt="The original TetriSaraj on a monitor: three red pixel hearts, the lives, on a pale patterned background" src="../../0.doc/images/TetriSaraj.teaser-2.jpg"></td>
+</tr></table>
+<div align="center"><sub>The original, openXC7-TetriSaraj (2023), on a monitor: the field and the score; the three lives.</sub></div>
+
 ## The screen
 
 TetriSaraj draws a 40 x 30 grid of "mega-characters" (16 of them, 32 x 24 pixels each, on the 9K board). eduSOC's video is a text screen instead: cells of 8 x 16 pixels, each a glyph (256, redrawable) in a foreground and a background colour (16, CGA). No new hardware is needed: a **block** of the field is a few cells.
@@ -153,7 +159,7 @@ int main(void) {
 - **Sound without waiting.** `audio_put()` would wait for room in the FIFO; `sound_feed()` puts samples only while there is room and goes on. A click when a piece lands, a rising arpeggio for a column, a falling one for a lost life, a melody under them ([The sound](#the-sound)).
 - **The console** prints each piece (`piece 3: S L y18`: its shape, its side, its row) and each clear (`lines 1: score 55`).
 
-Sizes: 10.0 KB of the 16 KB IMEM (10252 bytes); 1.2 KB of the 4 KB DMEM (the field and what is shown: 960 bytes), and 1 KB of stack. The game is [`tetris_game.h`](../../4.sw/examples/tetris_game.h); [`tetris.c`](../../4.sw/examples/tetris.c) is the superloop around it.
+Sizes: 10.0 KB of the 32 KB IMEM (10252 bytes); 1.2 KB of the 4 KB DMEM (the field and what is shown: 960 bytes), and 1 KB of stack. The game is [`tetris_game.h`](../../4.sw/examples/tetris_game.h); [`tetris.c`](../../4.sw/examples/tetris.c) is the superloop around it.
 
 The game's steps have names. A piece enters (`spawn()`: `piece_enter()`, `piece_log()`), an action moves it (`act()`: `start_or_pause()`, `move()`), it locks (`lock()`: `columns_mark()`, `columns_flash()`), and the full columns go (`collapse()`).
 
