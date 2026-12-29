@@ -152,10 +152,10 @@ Each stack is sized from two counts, the larger one rounded up to 8 words:
 
 | Stack, in words | Measured | Worst case | Size |
 |---|---|---|---|
-| game | 88 | 84 + 31 = 115 | 120 |
-| input | 60 | 40 + 31 = 71 | 96 |
-| sound | 44 | 12 + 31 = 43 | 72 |
-| idle | 35 | | 48 (`configMINIMAL_STACK_SIZE`) |
+| game | 86 + 24 = 110 | 84 + 31 = 115 | 120 |
+| input | 66 + 24 = 90 | 40 + 31 = 71 | 96 |
+| sound | 46 + 24 = 70 | 12 + 31 = 43 | 72 |
+| idle | 33 | | 48 (`configMINIMAL_STACK_SIZE`) |
 | the interrupts' (main's: `tetris_init()` before the scheduler starts) | 49 | | 80 |
 
 `tetris_rtos`, from the link map (bytes):
