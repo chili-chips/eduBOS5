@@ -1,0 +1,22 @@
+title: Zelen orah
+first_line: Zelen orah, list je žut, što je dika na me ljut?
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1908
+volume: Glasnik XX (1908), part 2
+number: 435
+page: 113 (music plates)
+place: Krupa
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1908-2.pdf
+tempo_text: Allegro moderato; no metronome mark (not printed: quarter = 108, typical for Allegro moderato)
+bpm: 108
+beat: 4
+key: E minor
+time: 2/4
+pickup: yes
+notes_text: tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica"; one sharp, the final A; fermata on the last note; a 400 dpi render, each head measured against its own staff lines (lines removed), half notes and doubtful heads checked at 3x zoom
+notes:
+d5:8 d5:16 c5:16 | d5:4 c5:16 b4:16 a4:16 b4:16 | c5:4 e5:4 | d5:2 |
+c5:8 c5:16 b4:16 a4:8 d5:8 | c5:4 b4:4 | a4:2 | r:4 d5:8 d5:16 c5:16 |
+d5:4 c5:16 b4:16 a4:16 b4:16 | c5:4 e5:4 | d5:2 | c5:16 b4:16 a4:16 d5:16 c5:8 b4:8 |
+c5:4 b4:4 | a4:2^ |

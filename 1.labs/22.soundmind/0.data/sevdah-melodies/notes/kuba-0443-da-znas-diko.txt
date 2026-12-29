@@ -1,0 +1,20 @@
+title: Da znaš, diko
+first_line: Da znaš, diko, kako srce boli
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1908
+volume: Glasnik XX (1908), part 2
+number: 443
+page: 115 (music plates)
+place: Žepče
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1908-2.pdf
+tempo_text: Allegro moderato; no metronome mark (not printed: quarter = 108, typical for Allegro moderato)
+bpm: 108
+beat: 4
+key: A minor
+time: 2/4
+notes_text: tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica"; no key signature, the final A; the first four bars repeated, as printed; 2/4 and 3/4 as printed; a 400 dpi render, each head measured against its own staff lines (lines removed), half notes and doubtful heads checked at 3x zoom
+notes:
+|: e5:4 e5:4 | e5:8. f5:16 e5:8 d5:8 | e5:8 d5:8 c5:16 b4:16 a4:8 | b4:8. c5:16 d5:8 e5:8 :|
+[3/4] e5:16 f5:16 e5:16 d5:16 c5:8. d5:16 e5:4 | [2/4] d5:4 c5:8. d5:16 |
+[3/4] c5:8 b4:8 a4:2 | d5:8 d5:8 c5:8. d5:16 e5:4 | [2/4] d5:4 c5:4 | [3/4] d5:8 b4:8 a4:2 |

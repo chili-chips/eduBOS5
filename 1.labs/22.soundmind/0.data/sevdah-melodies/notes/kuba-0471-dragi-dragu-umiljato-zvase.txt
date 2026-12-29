@@ -1,0 +1,20 @@
+title: Dragi dragu umiljato zvaše
+first_line: A dragi dragu umiljato zvaše
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1908
+volume: Glasnik XX (1908), part 2
+number: 471
+page: 121 (music plates)
+place: Gornji Vakuf
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1908-2.pdf
+tempo_text: Moderato; no metronome mark (not printed: quarter = 80, typical for Moderato)
+bpm: 80
+beat: 4
+key: D minor
+time: 4/4
+notes_text: tune only, Kuba's section "Frigička ili hipodorička ljestvica"; one flat, the final A; a 400 dpi render, each head measured against its own staff lines (lines removed), half notes and doubtful heads checked at 3x zoom
+notes:
+g4:4 g4:8 g4:8 g4:4 c5:4 | c5:4 b4:8 c5:8 b4:8 a4:8 a4:4 | g4:8 a4:8 b4:8 c5:8 d5:8. c5:16 b4:16 a4:16 g4:8 |
+g4:8 a4:8 b4:8 c5:8 b4:4 a4:8 b4:8 | c5:4 b4:8 c5:8 c5:8 a4:4. | b4:4. a4:8 g4:4 g4:4 |
+c5:4 b4:4 g4:4 b4:4 | a4:2 a4:2 |
