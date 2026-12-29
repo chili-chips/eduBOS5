@@ -14,7 +14,7 @@
 # decays, every sample against a model), the wave tables (lab 18: every
 # sample against a model, from block RAM and the SDRAM; parts 3 to 5: the
 # MOD player, the effects, the table tricks), the Sound Blaster (lab 19,
-# all 10 parts: every sample against Nuked-OPL3), the sprites (lab 20,
+# parts 1 to 11: every sample against Nuked-OPL3), the sprites (lab 20,
 # every part: every pixel against a model), the full game (lab 21), the ML
 # lab (22: parts 2 to 7; 2 and 5 on the ISS, with TFLite Micro; NumPy,
 # soundfile and PyTorch from pip), CPU123 labs 1 to 16, TetriSaraj (lab 8:
@@ -260,14 +260,15 @@ jobs:
               for s in 1.labs/19.soundblaster/LAB_[1-4]---*/2.sim/run-sim.sh; do
                 bash "$s" || exit 1
               done ;;
-            lab-opl3-b) # lab 19, parts 5 to 7: 1 min / 27 min
-              for s in 1.labs/19.soundblaster/LAB_[5-7]---*/2.sim/run-sim.sh; do
+            lab-opl3-b) # lab 19, parts 5 to 7 and 11: 1 min / 27 min for 5 to 7
+              for s in 1.labs/19.soundblaster/LAB_{5,6,7,11}---*/2.sim/run-sim.sh; do
                 bash "$s" || exit 1
               done ;;
-            lab-sb)    # lab 19, parts 8 to 10: 7 min / 68 min
+            lab-sb)    # lab 19, parts 8 to 10: 7 min / 68 min; then part 8's card on part 11's chip
               for s in 1.labs/19.soundblaster/LAB_{8,9,10}---*/2.sim/run-sim.sh; do
                 bash "$s" || exit 1
-              done ;;
+              done
+              bash 1.labs/19.soundblaster/LAB_11---SmallChip/2.sim/run-sb.sh ;;
             lab-tetris-full) bash 1.labs/21.TetriSaraj-Full/2.sim/run-sim.sh ;;   # 34 min / 97 min
             lab-soundmind) # lab 22, parts 3, 4, 6, 7 (the chips in Verilator): 1 min / 9 min
               for s in 1.labs/22.soundmind/LAB_[3467]---*/2.sim/run-sim.sh; do
