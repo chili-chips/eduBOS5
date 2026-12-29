@@ -1,0 +1,19 @@
+title: O djevojko, ime slatko
+first_line: O djevojko ime slatko, što je vrjeme tako kratko
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1908
+volume: Glasnik XX (1908), part 1
+number: 376
+page: 100 (music plates)
+place: Višegrad
+final: G
+source: https://archive.org/download/gzm-1889-1918/GZM-1908-1.pdf
+tempo_text: Allegretto; no metronome mark (not printed: quarter = 96, typical for Allegretto)
+bpm: 96
+beat: 4
+key: C major
+time: 3/8
+notes_text: tune only, Kuba's section "Lidijska (dur-) ili hipofrigijska ljestvica"; no key signature, ends on G; 3/8 with one bar of 4/8, as printed; repeat sign at the end not played; a 400 dpi render, each head read against its own staff lines
+notes:
+a4:8 b4:16 c5:16 d5:8 | d5:4. | e5:4 d5:16 e5:16 | d5:16 c5:16 b4:4 |
+e5:8 d5:8 c5:16 b4:16 | a4:4. | [4/8] d5:8. e5:16 d5:16 c5:16 b4:8 | [3/8] a4:16 b4:16 g4:4 |

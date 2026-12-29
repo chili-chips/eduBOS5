@@ -1,0 +1,19 @@
+title: Što no nejma od Drine vedrine
+first_line: Što no nejma od Drine vedrine, i habera od moga dragoga
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1908
+volume: Glasnik XX (1908), part 1
+number: 432
+page: 112 (music plates)
+place: Goražde
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1908-1.pdf
+tempo_text: Andante; no metronome mark (not printed: quarter = 72, typical for Andante)
+bpm: 72
+beat: 4
+key: A minor
+time: 4/4
+notes_text: tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica"; no key signature, ends on A; the fermata and rest at the start of the second line kept; a 400 dpi render, each head measured against its own staff lines (lines removed), the half note checked row by row
+notes:
+b4:4. a4:8 d5:4. e5:8 | d5:4 c5:4 b4:4 a4:4 | b4:4 d5:4 d5:8 c5:8 b4:4 | a4:4. c5:8 b4:4 a4:4 |
+b4:4^ r:4 d5:4. e5:8 | d5:4. c5:8 b4:4 a4:4 | b4:8 c5:8 d5:4 d5:4 a4:4 | d5:8 c5:8 b4:8 a4:8 a4:2 |

@@ -156,10 +156,21 @@ The source column is volume/number/page.
 | [kuba-0344-ja-se-popeh.mid](kuba-0344-ja-se-popeh.mid) | *Ja se popeh na najviše visine* | Kuba | GZM 1907/344/p. 92 | Visoko | Andante, quarter = 72 * | 2/4 | tune only, Kuba's section "orijentalna ljestvica" (oriental scale: E flat, F sharp, B flat, C sharp) | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0347-od-kako-je-sarajevo.mid](kuba-0347-od-kako-je-sarajevo.mid) | *Od kako je Sarajbosna postala, nije ljepša udovica ostala* | Kuba | GZM 1907/347/p. 93 | Stolac | Grave, quarter = 44 * | 2/4 | tune only, Kuba's section "orijentalna ljestvica" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0362-tri-put-mene.mid](kuba-0362-tri-put-mene.mid) | *Tri put mene prevarila draga* | Kuba | GZM 1908/362/p. 97 | Ključ | Allegro, quarter = 120 * | 2/4 | tune only, Kuba's section "Lidijska (dur-) ili hipofrigijska ljestvica" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0373-progji-dragi-sitnijem-sokakom.mid](kuba-0373-progji-dragi-sitnijem-sokakom.mid) | *Prođi, dragi, sitnijem sokakom* | Kuba | GZM 1908/373/p. 99 | Foča | Allegro, quarter = 120 * | 2/4 | tune only, Kuba's section "Lidijska (dur-) ili hipofrigijska ljestvica" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0374-vino-piju.mid](kuba-0374-vino-piju.mid) | *Vino piju dva mila jarana* | Kuba | GZM 1908/374/p. 99 | Sarajevo | Allegretto, quarter = 96 * | 2/4 | tune only, Kuba's section "Lidijska (dur-) ili hipofrigijska ljestvica" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0375-golubice-bijela.mid](kuba-0375-golubice-bijela.mid) | *Golubice b'jela, što mi ne gugučeš?* | Kuba | GZM 1908/375/p. 99-100 | Jeleč | Allegretto, quarter = 96 * | 4/4 | tune only, Kuba's section "Lidijska (dur-) ili hipofrigijska ljestvica" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0376-o-djevojko-ime-slatko.mid](kuba-0376-o-djevojko-ime-slatko.mid) | *O djevojko, ime slatko* | Kuba | GZM 1908/376/p. 100 | Višegrad | Allegretto, quarter = 96 * | 3/8, 4/8 | tune only, Kuba's section "Lidijska (dur-) ili hipofrigijska ljestvica" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0385-o-djevojko-crno-oko.mid](kuba-0385-o-djevojko-crno-oko.mid) | *O djevojko, crno oko* | Kuba | GZM 1908/385/p. 101 | Nevesinje | Allegro moderato, quarter = 108 * | 6/8 | tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica"; a two-bar tune | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0395-zapjevaj-sivi-sokole.mid](kuba-0395-zapjevaj-sivi-sokole.mid) | *Zapjevaj, zapjevaj, sivi sokole* | Kuba | GZM 1908/395/p. 103 | Trnovo | Allegretto, quarter = 96 * | 2/4 | tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0400-oj-moja-ruzo-rumena.mid](kuba-0400-oj-moja-ruzo-rumena.mid) | *Oj moja ružo rumena* | Kuba | GZM 1908/400/p. 104 | Rogatica | Allegro moderato, quarter = 108 * | 4/4 | tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0414-djevojka-je-sinju-maglu-klela.mid](kuba-0414-djevojka-je-sinju-maglu-klela.mid) | *Djevojka je sinju maglu klela* | Kuba | GZM 1908/414/p. 107 | Žepče | Allegro moderato, quarter = 108 * | 2/4, 3/4 | tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0415-setalo-se-zlato.mid](kuba-0415-setalo-se-zlato.mid) | *Šetalo se zlato materino* | Kuba | GZM 1908/415/p. 108 | G. Vakuf | Moderato, quarter = 80 * | 4/4, 6/4 | tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0418-icindija.mid](kuba-0418-icindija.mid) | *Ićindija a za dragom da pođem* | Kuba | GZM 1908/418/p. 108-109 | Jeleč | Adagio, quarter = 56 * | 2/4 | tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0420-sinoc-sam-se-s-dragim-zavadila.mid](kuba-0420-sinoc-sam-se-s-dragim-zavadila.mid) | *Sinoć sam se s dragim zavadila* | Kuba | GZM 1908/420/p. 109 | Doboj | Andante, quarter = 72 * | 2/4 | tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0421-uz-polje-ruza-procvala.mid](kuba-0421-uz-polje-ruza-procvala.mid) | *Uz polje ruža procvala* | Kuba | GZM 1908/421/p. 109 | Doboj | Andante, quarter = 72 * | 2/4 | tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica"; ends on D | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0430-gine-vehne-srce-u-menika.mid](kuba-0430-gine-vehne-srce-u-menika.mid) | *Gine, vehne srce u menika* | Kuba | GZM 1908/430/p. 112 | Doboj | Andante con moto, quarter = 80 * | 2/4 | tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0431-vidis-diko-tu-zelenu-travu.mid](kuba-0431-vidis-diko-tu-zelenu-travu.mid) | *Vidiš, vidiš, diko, tu zelenu travu* | Kuba | GZM 1908/431/p. 112 | Zenica | Allegro, quarter = 120 * | 4/4 | tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0432-sto-no-nejma-od-drine-vedrine.mid](kuba-0432-sto-no-nejma-od-drine-vedrine.mid) | *Što no nejma od Drine vedrine* | Kuba | GZM 1908/432/p. 112 | Goražde | Andante, quarter = 72 * | 4/4 | tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0470-o-ti-goro-biberova.mid](kuba-0470-o-ti-goro-biberova.mid) | *O ti goro biberova* | Kuba | GZM 1908/470/p. 120 | Banjaluka | Moderato, quarter = 80 * | 3/8, 3/4 | tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0476-u-sarajevu-na-babica-basci.mid](kuba-0476-u-sarajevu-na-babica-basci.mid) | *U Saraj'vu, hej, sad je zora (U Sarajevu na Babića bašči)* | Kuba | GZM 1908/476/p. 122 | Zenica | Andante, quarter = 72 * | 2/4, 3/4 | tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0486-ja-imadoh-djevojku.mid](kuba-0486-ja-imadoh-djevojku.mid) | *Ja imadok djevojku jarana* | Kuba | GZM 1908/486/p. 124 | Nevesinje | Andante, quarter = 72 * | 2/4 | tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
@@ -210,7 +221,7 @@ Bosnian in the print, but not sevdah (Kuhač vol./no.):
 | Kuba 326 *Ićindija, ja drijemam* (Foča) | a song of hunger, not love |
 | Kuba 332 *Dunave, Dunave* (Mostar) | the Danube is not a Bosnian river |
 | Kuba 345 *Na prestolu sultan sjedi Harun* (Nevesinje) | Harun al-Rashid, not a Bosnian motif |
-| Kuba 110, 115, 116, 117, 134, 136, 137, 152, 169, 170, 173, 177, 180, 182, 312, 346, 348, 474, 487 | sevdah, but the scan or the ornate rhythm not clear enough |
+| Kuba 110, 115, 116, 117, 134, 136, 137, 152, 169, 170, 173, 177, 180, 182, 312, 346, 348, 413, 474, 487 | sevdah, but the scan or the ornate rhythm not clear enough |
 | Kuba 118 *Ljubi se bijeli golub* (Nevesinje) | two voices in bar 3; postponed |
 | Kuba 165 *Momak mami djevojku* (Čajniče) | two voices (1/2) in bar 1, grace notes |
 | Kuba 160 *Vezak vezla Rosa* (Žepče) | two voices in bar 6, rhythm unclear |
@@ -317,3 +328,24 @@ Bosnian in the print, but not sevdah (Kuhač vol./no.):
 | Kuba 355 *Perje, perje* (Zenica) | a game song, ban Štjepan |
 | Kuba 356 *Kad ja pođem na Mezalin na vodu* (Višegrad) | a Turkish refrain (sen gel aman, ja ruf aman) |
 | Kuba 358 *Raslo jelenče maleno* (Banjaluka) | a deer ballad |
+| Kuba 363 (Trnovo), 364 (Travnik), 370 (Bihać), 384 (Konjic), 388, 389 (Goražde), 394 (Trnovo), 399 (Ljubinje), 404 (Doboj), 406 (Krupa), 426 (Visoko) | kolo songs (364: Ivo; 370: a wedding kolo; 384: Jovo; 404: a barracks) |
+| Kuba 371 (Kiseljak), 372 (Zenica), 386 (Ljubinje), 401 (Prozor), 402 (Nevesinje), 403, 417, 427 (Jajce), 407 (Ključ), 409 (Livno), 419 (Doboj) | Christian names (Stojka; Jovan beg, Marija; Jozo, Marica; Mara, Jovo; Ivo; Jovančić; Maro) |
+| Kuba 365 (Žepče), 396 (Jeleč), 410 (Livno) | one line of text, no love motif |
+| Kuba 366 (Žepče), 392 (Kalinovik) | a death and a church; religious |
+| Kuba 393 (Ljubuški), 398 (Goražde) | lullabies |
+| Kuba 369 (Goražde), 428 (Foča) | the Danube; the Morava: not Bosnian rivers |
+| Kuba 378, 416 (Plevlje) | Pljevlja is outside BiH |
+| Kuba 379 (Zenica), 383 (Krupa), 387 (Prozor) | Tsar Lazar; hajduk songs |
+| Kuba 380 (Jezero), 408 (Mostar) | a murder ballad; a ballad of a wife's marriages |
+| Kuba 381 (Gacko), 411 (Nevesinje), 412 (Jeleč) | a shepherd's song; a song of a fawn |
+| Kuba 390 (Jeleč), 405 (Bugojno) | two voices |
+| Kuba 391 (Lijeska near Višegrad) | rain and a night's lodging, Drago and Mila: in doubt |
+| Kuba 397 (Jeleč) | a firman and clothes; the text partly lost, not love |
+| Kuba 422 (Višegrad), 425 (Žepče) | wedding songs |
+| Kuba 424 (Zenica), 429 (Foča) | travellers meeting a girl; a fairy (vila) |
+| Kuba 423 *S Bogom draga ljubezna* (Foča) | two lines; "ljubezna" is not a Bosnian word: in doubt |
+| Kuba 367 *Visok igbal imaš* (Čajniče) | bar 4 holds 4/8 in 3/8 |
+| Kuba 377 *Evo noćas treća večer* (Foča) | bar 2 holds 7/8 in 6/8 |
+| Kuba 382 *Oj vesela veselice* (G. Vakuf; the text pages: Banjaluka) | 5/8: bars 1 and 5 unclear (dotted or not) |
+| Kuba 368 *Medet Allah, duge noći* (Rogatica) | a "1/2" sign over bar 1, fermata, metre changes: pitch in doubt |
+| Kuba 433 *Vihar ružu* (Foča) | the second line is back in 2/4 with no time signature: bars 5 and 6 hold 2/4 in 3/4 |

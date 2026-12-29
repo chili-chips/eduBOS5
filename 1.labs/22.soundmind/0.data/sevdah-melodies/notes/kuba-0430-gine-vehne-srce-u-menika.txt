@@ -1,0 +1,20 @@
+title: Gine, vehne srce u menika
+first_line: Gine vehne srce u menika, što mi moja ne dolazi dika
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1908
+volume: Glasnik XX (1908), part 1
+number: 430
+page: 112 (music plates)
+place: Doboj
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1908-1.pdf
+tempo_text: Andante con moto; no metronome mark (not printed: quarter = 80, as the library's printed Andante con moto)
+bpm: 80
+beat: 4
+key: A minor
+time: 2/4
+notes_text: tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica"; no key signature, ends on A; a 400 dpi render, each head measured against its own staff lines (lines removed), the half notes checked row by row and as ASCII maps
+notes:
+d5:2 | e5:2 | d5:4 a4:8 b4:8 | c5:2 | d5:2 |
+c5:8 d5:8 b4:4 | a4:4 a4:4 | d5:2 | e5:2 | d5:4 a4:8 b4:8 |
+c5:4. b4:8 | d5:4. b4:8 | c5:8 b4:8 a4:8 b4:8 | c5:4 b4:4 | a4:2 |
