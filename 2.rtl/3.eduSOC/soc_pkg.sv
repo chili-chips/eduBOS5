@@ -21,10 +21,9 @@
 //
 //   The build's video output: VIDEO_OUT_BUILD, HDMI by default. make
 //   hw_all VIDEO_OUT=LCD builds a copy of this file with VIDEO_LCD
-//   (6.build/Makefile); a bench or the lint set eduSOC_top's VIDEO_OUT.
-//   The same for on-chip debug: FCAPZ_BUILD, off by default; make hw_all
-//   FCAPZ=1 builds the copy with 1'b1 (eduSOC_top's FCAPZ). FreeRTOS's
-//   support: PLUS_RTOS_BUILD, on (eduSOC_top's PLUS_RTOS).
+//   (6.build/Makefile); a bench or the lint set eduSOC's VIDEO_OUT.
+//   FreeRTOS's support: PLUS_RTOS_BUILD, on (eduSOC's PLUS_RTOS). On-chip
+//   debug: eduSOC's FCAPZ, set by eduSOC_fcapz_top (make hw_all FCAPZ=1).
 //==========================================================================
 
 package soc_pkg;
@@ -85,16 +84,43 @@ package soc_pkg;
   localparam int              VIDEO_OUT_BUILD = VIDEO_HDMI;
 
   //--------------------------------------
-  // On-chip debug: fCAPZ's logic analyzer and virtual I/O on JTAG (lab 5)
+  // On-chip debug (lab 5): what eduSOC gives soc_fcapz (FCAPZ = 1)
   //--------------------------------------
-  localparam bit              FCAPZ_BUILD     = 1'b0;
+  localparam int              IMEM_PC_W       = $clog2(IMEM_BYTES);      // the PC's bits in IMEM
+
+  // what a debugger watches, on clk: fCAPZ's 64 probe bits, field by field as
+  // 6.build/eduSOC.fcapz.prob names them; the trigger sees bits 31:0
+  typedef struct packed {
+    logic [15:0]          wdat;       // [63:48] the CPU's store data, low half
+    logic [15:0]          addr;       // [47:32] the CPU's bus: the page, the word, 2'b00
+    logic [4:0]           nsec_hi;    // [31:27] the RTC: floored, 33.6 ms steps
+    logic                 cpu_rst_n;  // [26]   the UART loader holds the CPU
+    logic                 s2;         // [25]   the buttons, debounced
+    logic                 s1;         // [24]
+    logic                 led1;       // [23]   the LEDs as the CSR sets them
+    logic                 led0;       // [22]
+    logic                 uart_vld;   // [21]   the UART bus master's request
+    logic                 write;      // [20]   the CPU's bus: any byte enable set
+    logic                 bus_rdy;    // [19]
+    logic                 bus_vld;    // [18]
+    logic                 dmem_vld;   // [17]   DMEM port A: the CPU direct
+    logic                 halted;     // [16]   the CPU stopped
+    logic                 halt;       // [15]   the debugger's request
+    logic [IMEM_PC_W-1:0] pc;         // [14:0] the fetch address in IMEM, a byte address
+  } soc_probe_t;
+
+  // what it drives, on clk; all 0: nothing
+  typedef struct packed {
+    logic [1:0] btn;   // [2:1] S2, S1: 1 presses
+    logic       halt;  // [0]   stop the CPU (from a flop)
+  } soc_dbg_t;
 
   //--------------------------------------
   // FreeRTOS: eduBOS5's PLUS_RTOS (traps, interrupts) and the machine timer
   // (mtimer). On: lab 9 runs FreeRTOS on the same bitstream as the rest,
-  // for about 3% of the LUTs. eduSOC_top's PLUS_RTOS = 0 builds without
+  // for about 3% of the LUTs. eduSOC's PLUS_RTOS = 0 builds without
   //--------------------------------------
-  localparam bit              PLUS_RTOS_BUILD = 1'b1;
+  localparam bit PLUS_RTOS_BUILD = 1'b1;
 
   // verilator lint_off UNUSEDSIGNAL
   function automatic logic is_page(soc_addr_t addr, logic [3:0] page);

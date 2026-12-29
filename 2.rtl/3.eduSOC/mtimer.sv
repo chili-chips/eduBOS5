@@ -4,7 +4,7 @@
 
 //==========================================================================
 // Description:
-//   The RISC-V machine timer (eduSOC_top's PLUS_RTOS): mtime and mtimecmp,
+//   The RISC-V machine timer (eduSOC's PLUS_RTOS): mtime and mtimecmp,
 //   64 bits each, and the timer interrupt, mtime >= mtimecmp, the core's
 //   irq_timer. What FreeRTOS's RISC-V port needs for its tick, no more.
 //

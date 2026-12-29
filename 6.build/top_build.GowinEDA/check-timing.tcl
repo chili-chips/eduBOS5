@@ -14,7 +14,8 @@
 #                 9.259 ns), all ending in the eduBOS5 core (u_cpu/u_cpu_0/),
 #                 and the DOB paths reach its instruction decode
 #                 (only where the project's .sdc has them: CPU=femtorv has
-#                 none, make filelist)
+#                 none, make filelist). soc: where eduSOC sits, u_soc/ in
+#                 its tops; the labs that copy it have its blocks at the top
 #   check_slack   no clock has a failing setup or hold endpoint
 #
 # Either one failing stops gw_sh with a non-zero exit.
@@ -37,15 +38,15 @@ proc report_cells {rpt} {
    return $cells
 }
 
-proc check_mcp {rpt} {
+proc check_mcp {rpt {soc ""}} {
    set cells    [report_cells $rpt]
-   set core     {u_cpu/u_cpu_0/}
+   set core     "${soc}u_cpu/u_cpu_0/"
    set relation {18.518}
    set bad 0
-   foreach {pin need_decode} {
-      {u_cpu/u_imem/mem_mem_0_*_s/DOB*} 1
-      {u_cpu/u_cpu_0/u_rf/*rf_*/DO*}    0
-   } {
+   foreach {pin need_decode} [list \
+      "${soc}u_cpu/u_imem/mem_mem_0_*_s/DOB*" 1 \
+      "${soc}u_cpu/u_cpu_0/u_rf/*rf_*/DO*"    0 \
+   ] {
       # the table of the sdc's report_timing -setup -through this pin
       set i -1
       for {set k 0} {$k < [llength $cells]} {incr k} {

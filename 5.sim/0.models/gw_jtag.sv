@@ -5,7 +5,7 @@
 //==========================================================================
 // Simulation model of the Gowin GW_JTAG primitive: the chip's JTAG TAP
 // (IEEE 1149.1) with its two user data registers, ER1 and ER2, whose
-// shift logic is in the fabric (fCAPZ: eduSOC_top's FCAPZ). Not for
+// shift logic is in the fabric (fCAPZ: soc_fcapz). Not for
 // synthesis: Gowin EDA has the real one. Gowin documents only the ports,
 // so the timing follows fCAPZ's own GW_JTAG bench (fpgacapZero v0.5.2,
 // tb/cocotb/core_test.py), which fits its Gowin TAP wrapper and its

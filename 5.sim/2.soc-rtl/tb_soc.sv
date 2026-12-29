@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 //==========================================================================
-// The eduSOC bench: the whole SoC (eduSOC_top) runs a program, with models
+// The eduSOC bench: the whole SoC (eduSOC) runs a program, with models
 // of the Gowin primitives, the SDRAM and every device on the board
 // (5.sim/0.models). The bench is the PC on the other end of the UART, the
 // finger on the buttons, the monitor, the card, the pad, the BL616.
@@ -143,7 +143,7 @@ module tb_soc #(
     pins_on = 1'b1;
   end
 
-  eduSOC_top #(
+  eduSOC #(
       .KEY_SAMPLE_US (2),          // the bench's button is clean: debounce in 6 us
       .VIDEO_OUT     (VIDEO_OUT),
       .SD_BUS        (SD_BUS),

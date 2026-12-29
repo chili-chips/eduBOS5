@@ -4,7 +4,7 @@
 
 //==========================================================================
 // Description:
-//   The CPU of eduSOC: eduBOS5 (RV32IM, Zicntr, 3-stage) with its program
+//   The CPU of eduSOC: eduBOS5 (RV32IM, Zicntr, 3-state) with its program
 //   memory (IMEM). eduBOS5 is Harvard: it fetches on IMEM port A, which
 //   answers in one clock. Its loads and stores go by address (soc_pkg):
 //    - IMEM space: loads from IMEM port B (constants, the .data image);
@@ -15,8 +15,8 @@
 //   The UART loader writes IMEM (imem_wr) while it holds the CPU in reset
 //   (cpu_rst_n low); the CPU starts at address 0 when it lets go.
 //
-//   eduBOS5 options: the 3-stage pipeline (EN_WAIT4REGS: 108 MHz on the
-//   GW2AR-18; the 2-stage does not make it), RV32M with one 33x33 multiply
+//   eduBOS5 options: the 3-state core (EN_WAIT4REGS: 108 MHz on the
+//   GW2AR-18; the 2-state core does not make it), RV32M with one 33x33 multiply
 //   (a Gowin DSP), the Zicntr counters, stores that wait for their rdy (the
 //   fabric takes several clocks). Firmware: -march=rv32im_zicsr_zicntr.
 //   PLUS_RTOS (eduBOS5's EN_PLUS_RTOS): the machine CSRs, ecall, mret and
@@ -26,7 +26,7 @@
 //   go to a unit outside, on cfu_req and cfu_rsp (lab 22, step 4); without
 //   it they halt the core too.
 //
-//   A debugger (fCAPZ, eduSOC_top's FCAPZ) stops the core with halt and
+//   A debugger (fCAPZ: soc_fcapz) stops the core with halt and
 //   sees halted, and watches fetch_addr, the address of the instruction
 //   being fetched (a byte address). halt tied low: the core runs.
 //==========================================================================
@@ -137,7 +137,7 @@ module soc_cpu
 `endif
 
   edubos5 #(
-      .EN_WAIT4REGS    (1),          // 3-stage: makes 108 MHz
+      .EN_WAIT4REGS    (1),          // 3-state: makes 108 MHz
       .TARGET_IS_ASIC  (1'b0),       // x0 = 0 from the register file RAM's initial value
       .STORE_WAITS_RDY (1'b1),       // the fabric takes several clocks
       .EN_COUNTERS     (1'b1),       // Zicntr: rdcycle, rdtime, rdinstret

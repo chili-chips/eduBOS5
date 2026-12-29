@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 #
 # Lint of our RTL (LINT_TOPS and own_rtl in sources.sh): eduBOS5 in each
-# configuration a user can build, and eduSOC_top, the SoC. Syntax and limited semantic checks with a
+# configuration a user can build, and eduSOC in both its tops (eduSOC_top, eduSOC_fcapz_top). Syntax and limited semantic checks with a
 # set of opensource tools, run in this order:
 #
 #   tags       every /*LINT:OK*/ sits on an output port, every unique and
@@ -26,7 +26,7 @@
 #              shallow memory in block RAM or a deep one in LUT RAM (LUT RAM
 #              up to 64 words on Gowin, 256 on Xilinx; RAM_LUT_MAX_DEPTH_*)
 #   iob        the same netlist as reset, and run-lint-iob.py, on each chip
-#              top (CHIP_TOPS: eduSOC_top): every data pin reaches its flop
+#              top (CHIP_TOPS: both eduSOC tops, the labs): every data pin reaches its flop
 #              directly (input: pin to D; output: Q to pin and nothing else),
 #              so the flop can sit in the I/O block
 #   strobe     the same netlist as reset, and run-lint-strobe.py: every tick,
@@ -340,7 +340,7 @@ for d in "$REPO"/1.labs/06.CPU123/LAB_0[1-9]---*/ "$REPO"/1.labs/06.CPU123/LAB_1
   mkdir -p "$W/1.labs/06.CPU123/$(basename "$d")/1.gowin" &&
     cp -r "$d/1.gowin/src" "$W/1.labs/06.CPU123/$(basename "$d")/1.gowin/" || exit 2
 done || { echo "run-lint.sh: cannot copy the CPU123 labs" >&2; exit 2; }
-# eduSOC_top's generated files: the PeakRDL CSR and the firmware image (INC_DIRS)
+# eduSOC's generated files: the PeakRDL CSR and the firmware image (INC_DIRS)
 rm -rf "$W/6.build" || exit 2
 mkdir -p "$W/6.build/csr_build/generated-files" "$W/6.build/sw_build" &&
   cp "$REPO"/6.build/csr_build/generated-files/{csr_pkg,csr}.sv "$W/6.build/csr_build/generated-files/" &&
@@ -850,8 +850,8 @@ run_checkrtl() {
     sdc=""
     files=$(top_sdc "$REPO" "$t") || { failed checkrtl "top $t: no constraints file (top_sdc)"; return; }
     if [ -n "$files" ]; then
-      # shellcheck disable=SC2086  # a list of files
-      sed -E 's#_s[0-9]+/#/#g' $files > checkrtl.$g.sdc ||
+      # the paths as the build names them (top_sdc_cat)
+      top_sdc_cat "$REPO" "$t" | sed -E 's#_s[0-9]+/#/#g' > checkrtl.$g.sdc ||
         { failed checkrtl "top $t: cannot read $files"; return; }
       sdc="-rule sdc -sdc checkrtl.$g.sdc"
     fi

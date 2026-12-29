@@ -151,7 +151,8 @@ if mem_path:
                 if w[1] != "$mem_v2":
                     msrc = None
             elif w[0] == "parameter" and w[1] == "\\MEMID":
-                memid = w[2].strip('"').lstrip("\\")
+                # an RTLIL string: a backslash in it is written twice
+                memid = w[2].strip('"').replace("\\\\", "\\").lstrip("\\")
             elif w[0] == "parameter" and w[1] == "\\SIZE":
                 depth = num(w[2])
             elif w[0] == "parameter" and w[1] == "\\WIDTH":

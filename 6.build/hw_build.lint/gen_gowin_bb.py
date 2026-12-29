@@ -26,7 +26,7 @@ import sys
 
 # Primitives the Yosys library lacks: their ports, as Gowin EDA's prim_syn.v
 # declares them. GW_JTAG: the user side of the chip's JTAG TAP (fCAPZ,
-# eduSOC_top's FCAPZ); no parameter the RTL sets.
+# eduSOC_fcapz_top); no parameter the RTL sets.
 NOT_IN_YOSYS = {
     "GW_JTAG": """module GW_JTAG (tck_pad_i, tms_pad_i, tdi_pad_i, tdo_pad_o, tck_o, tdi_o,
     test_logic_reset_o, run_test_idle_er1_o, run_test_idle_er2_o, shift_dr_capture_dr_o,

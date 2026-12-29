@@ -9,13 +9,14 @@
 #   make hw_all               (writes hw_build/filelist.f, then runs gw_sh)
 #   gw_sh run-hwbuild.tcl     (in this folder, after make filelist)
 #
-# Sources: hw_build/filelist.f, the RTL files of eduSOC_top in compile order,
+# Sources: hw_build/filelist.f, the RTL files of the top in compile order,
 # from sources.sh (the same list as the lint and the bench). The firmware
 # image sw_build/imem.INIT.vh is IMEM's initial value, sw_build/font.INIT.vh
 # the video glyphs'. Pins and timing: hw_build/eduSOC.cst and .sdc,
 # eduSOC.cst and .sdc with the video output's pins and clocks
-# (eduSOC.video_<hdmi|lcd>.*, by make filelist VIDEO_OUT=...), and with
-# FCAPZ=1 fCAPZ's files and its JTAG clock (eduSOC.fcapz.sdc); timing
+# (eduSOC.video_<hdmi|lcd>.*, by make filelist VIDEO_OUT=...). The top:
+# hw_build/top.txt, eduSOC_top, or with FCAPZ=1 eduSOC_fcapz_top, with
+# fCAPZ's files and its JTAG clock (eduSOC.fcapz.sdc); timing
 # checked by check-timing.tcl. Output: hw_build/impl/pnr/eduSOC.fs (and .bin); the
 # timing report: hw_build/impl/pnr/eduSOC_tr_content.html.
 #==========================================================================
@@ -44,12 +45,16 @@ add_file [file join $GW hw_build eduSOC.cst]
 add_file [file join $GW hw_build eduSOC.sdc]
 
 #--- synthesis
-set_option -top_module            eduSOC_top
+# the top: eduSOC_top, or eduSOC_fcapz_top (make filelist FCAPZ=1)
+set fh [open [file join $GW hw_build top.txt] r]
+set top [string trim [read $fh]]
+close $fh
+set_option -top_module            $top
 set_option -output_base_name      eduSOC
-# the firmware and font images; fCAPZ's version header (FCAPZ=1)
+# the firmware and font images; fCAPZ's version header (eduSOC_fcapz_top)
 set_option -include_path          "[file join $BLD sw_build];[file normalize [file join $BLD .. 2.rtl 1.lib fpgacapZero]]"
 set_option -verilog_std           sysv2017
-set_option -looplimit             8192 ;# FCAPZ=1: fCAPZ's sample RAM clears its 2048 words in a loop (default 2000)
+set_option -looplimit             8192 ;# eduSOC_fcapz_top: fCAPZ's sample RAM clears its 2048 words in a loop (default 2000)
 set_option -print_all_synthesis_warning 1
 set_option -opt_goal              timing
 
@@ -79,12 +84,13 @@ run all
 # the multicycle paths matched what they are meant for, and timing passes
 source [file join $GW check-timing.tcl]
 set rpt [file join $GW hw_build impl pnr eduSOC_tr_content.html]
-# the multicycle paths: eduBOS5's, none with CPU=femtorv (make filelist)
+# the multicycle paths: eduBOS5's, in eduSOC (u_soc); none with
+# CPU=femtorv (make filelist)
 set fh  [open [file join $GW hw_build eduSOC.sdc] r]
 set sdc [read $fh]
 close $fh
 if {[regexp -line {^set_multicycle_path} $sdc]} {
-   check_mcp $rpt
+   check_mcp $rpt u_soc/
 } else {
    puts "MCP check: none, the .sdc has no multicycle paths"
 }
