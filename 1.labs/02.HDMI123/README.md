@@ -99,8 +99,9 @@ Not yet seen on a monitor from the Tang Nano 20K: the modes are checked in simul
 The HDMI core is Chili.CHIPS IP from 2022, first written for the TangNano9K and the Digilent Basys. The game and the LED swallow are student projects of the same year, hereby ported to the TangNano20K.
 
 <div align="center">
-  <a href="https://github.com/user-attachments/assets/c8092e20-7229-4c54-b219-0ddff0bdf0af"><img width="60%" alt="Play the video: the 2022 ray-chasing game on an HDMI monitor, yellow rings and two cyan bars, driven by a Tang Nano board" src="../../0.doc/images/HDMI-teaser.play.jpg"></a>
-  <br><sub>The 2022 game on a monitor: click to play.</sub>
+  <a href="https://github.com/user-attachments/assets/c8092e20-7229-4c54-b219-0ddff0bdf0af"><img width="55%" alt="Play the video: the 2022 ray-chasing game on an HDMI monitor, yellow rings and two cyan bars, driven by a Tang Nano board" src="../../0.doc/images/HDMI-teaser.play.jpg"></a>
+  <img width="40%" alt="An earlier test pattern of the HDMI core on a curved monitor: blue, green and red bars, a column of grey steps, a field of coloured stripes, and five colour gradients along the bottom" src="LAB_0---TestPattern/HDMI-test-image.png">
+  <br><sub>Left: the 2022 game on a monitor, click to play. Right: an earlier test pattern of the core on a monitor; lab 0's pattern is a new one.</sub>
 </div>
 
 ## Try it yourself

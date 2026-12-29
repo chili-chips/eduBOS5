@@ -1,4 +1,4 @@
-[< Prev: GPIO lab 1: my first crude Verilog blinker](../LAB_1---My1stCrudeVerilogBlinker/README.md) · [Back to **GPIO**](../README.md) · [Next: 1. Poor student's RTC >](../../01.poor-student-RTC/README.md)<!-- nav -->
+[< Prev: GPIO lab 1: my first crude Verilog blinker](../LAB_1---My1stCrudeVerilogBlinker/README.md) · [Back to **GPIO**](../README.md) · [Next: GPIO lab 3: LED patterns and buttons >](../LAB_3---PatternsAndButtons/README.md)<!-- nav -->
 
 # GPIO lab 2: blinker buster
 
@@ -102,7 +102,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04:
 - [Clock domain crossing](https://en.wikipedia.org/wiki/Clock_domain_crossing): what the crude way buys you.
 - [Shift register](https://en.wikipedia.org/wiki/Shift_register): the thermometer, again.
 
-[Next: 1. Poor student's RTC >](../../01.poor-student-RTC/README.md)<!-- nav -->
+[Next: GPIO lab 3: LED patterns and buttons >](../LAB_3---PatternsAndButtons/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

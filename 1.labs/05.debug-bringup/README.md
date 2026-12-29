@@ -86,7 +86,7 @@ GW_SH=<Gowin>/IDE/bin/gw_sh.exe make -C 6.build hw_all FCAPZ=1   # HDMI; VIDEO_O
 
 ```sh
 bash 2.sim/run-sim.sh                           # JanusHDL, the short script; output in 2.sim/output
-SIMS=verilator bash 2.sim/run-sim.sh            # Verilator, the full script, about a minute
+SIMS=verilator bash 2.sim/run-sim.sh            # Verilator, the full script, about 2.5 minutes
 SIMS=verilator WAVES=1 bash 2.sim/run-sim.sh    # also each capture as a waveform, and its WaveCrux session
 SIMS=verilator PICS=1 bash 2.sim/run-sim.sh     # also draw the pictures of 0.doc (Python 3, matplotlib)
 ```
@@ -153,7 +153,7 @@ WSL2 Ubuntu 26.04, JanusHDL 0.42.0, Verilator 5.055, Gowin EDA 1.9.12.04. Simula
 
 1. Trigger on an RTC carry ([01.poor-student-RTC](../01.poor-student-RTC): `nsec_hi` back to 0).
 2. Capture 1 kept 480 samples before LED1. Make it 300: what is missing now? Then find the smallest window that still shows S1 rise.
-3. Capture lab 3's frame buffer reads around a tile's first pixel.
+3. Trigger on a store to the fabric (`bus_vld` and `write`, bits 18 and 20). Which stores go to the UART, which to the video? Tell them apart by `addr`.
 4. Bold: a friend plants a bug in a lab. Find it with the logic analyzer, without re-reading the code.
 
 ## Go further

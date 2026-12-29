@@ -2,7 +2,7 @@
 
 # GPIO lab 1: my first crude Verilog blinker
 
-The "hello world" of hardware: a counter and a blinking LED. Thirty lines of SystemVerilog, and each line is a piece of hardware. This lab reads them one by one.
+The "hello world" of hardware: a counter and a blinking LED. Fifty lines of SystemVerilog, and each line is a piece of hardware. This lab reads them one by one.
 
 **What you'll build:** lab 0's blinker, now understood: six LEDs that toggle, or fill up like a thermometer while S2 is held.
 

@@ -1,4 +1,4 @@
-[< Prev: GPIO lab 2: blinker buster](../00.GPIO-LED-PushButton/LAB_2---BlinkerBuster/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: 2. HDMI123: video labs >](../02.HDMI123/README.md)<!-- nav -->
+[< Prev: GPIO lab 3: LED patterns and buttons](../00.GPIO-LED-PushButton/LAB_3---PatternsAndButtons/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: 2. HDMI123: video labs >](../02.HDMI123/README.md)<!-- nav -->
 
 # Poor student's RTC
 
@@ -100,7 +100,7 @@ The same two patterns are everywhere: 64-bit timers and timestamps, Ethernet byt
 
 ## 3. The software
 
-[`rtc.h`](../../4.sw/drivers/rtc.h), the whole driver:
+[`rtc.h`](../../4.sw/drivers/rtc.h), the driver's get and set:
 
 ```c
 static inline void rtc_get(rtc_time_t *t) {

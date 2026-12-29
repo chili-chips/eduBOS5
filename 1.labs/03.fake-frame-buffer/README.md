@@ -10,7 +10,7 @@ A 1280 x 720 picture needs 10.5 Mbit. Your FPGA has 0.8 Mbit of block RAM. Time 
 
 The [HDMI labs](../02.HDMI123/README.md) compute each pixel on the fly, as the screen asks for it: in slang, *chasing the ray* (from "racing the beam" on CRT-era machines). The picture is a formula of `x` and `y`. That is cheap, but every new picture needs new logic.
 
-A **frame buffer** turns this around: the picture sits in memory, and the screen just reads it. Anyone can draw: a state machine now, a CPU later. This lab builds a *light* one, a tile (character) frame buffer, and a small hardware FSM that draws with it. Still no CPU.
+A **frame buffer** turns this around: the picture sits in memory, and the screen just reads it. Anyone can draw: a state machine now, a CPU later. This lab builds a *light* one, a tile (character) frame buffer, and a small hardware FSM that draws with it.
 
 <div align="center">
   <img alt="Fake frame buffer: the screen, its tiles, the map and character set RAMs" width="100%" src="0.doc/ffb-screen.png">
@@ -86,7 +86,7 @@ Today the FSM below drives this port. A CPU could, through a small bus adapter: 
 
 The obvious way to find a pixel's tile: `col = x / 32`, `row = y / 24`, `px = x % 32`, `py = y % 24`. Across, 32 is a power of 2: `col` and `px` are just bits of `x`. Down, 24 is not: `y / 24` and `y % 24` need a divider on the pixel path.
 
-Counters do it instead, like the minutes and hours of [the RTC](../01.poor-student-RTC/README.md):
+Counters do it instead: wheels that carry into the next one, like [the RTC](../01.poor-student-RTC/README.md#1-counters-and-carry)'s odometer:
 
 | Counter | Counts | When it wraps |
 |---|---|---|

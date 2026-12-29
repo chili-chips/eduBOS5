@@ -31,7 +31,7 @@ Its most famous chip is the **SID** (MOS 6581, 1982), the sound of the Commodore
 <table>
 <tr><th>SID</th><th>This lab</th></tr>
 <tr><td>3 voices, each its own oscillator</td><td>4 voices, phase accumulators (lab 15)</td></tr>
-<tr><td>saw, triangle, pulse, noise</td><td>the same, and two sines; noise from an LFSR, a cousin of <a href="../00.GPIO-LED-PushButton">lab 0</a>'s moving one</td></tr>
+<tr><td>saw, triangle, pulse, noise</td><td>the same, and two sines; noise from an LFSR, a shift register as in <a href="../00.GPIO-LED-PushButton/LAB_3---PatternsAndButtons/README.md">lab 0, part 3</a>'s moving light, with feedback</td></tr>
 <tr><td>an ADSR envelope per voice</td><td>the ADSR (lab 15)</td></tr>
 <tr><td>one filter for all voices: low-, band-, high-pass, resonance</td><td>the state-variable filter, and a one-pole</td></tr>
 <tr><td>ring modulation, hard sync</td><td>the same: voice v follows voice v − 1</td></tr>
