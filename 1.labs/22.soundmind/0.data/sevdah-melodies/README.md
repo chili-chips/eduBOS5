@@ -519,3 +519,18 @@ Bosnian in the print, but not sevdah (Kuhač vol./no.):
 | Kuba 794 (Nevesinje) | the plate sings Salka Sarajevka, the text page Savka, Joka and Jovin dućan: Christian names, in doubt |
 | Kuba 817 (Gacko), 818 (Višegrad) | a prisoner's death song |
 | Kuba 824 (Jeleč) | Turkish-like refrain words |
+| Kuba 829 (Lipa) | Zemun, soldiers; sung by two girls' voices |
+| Kuba 830 (Prozor) | bar 4 is blotted in the scan: pitches not settled |
+| Kuba 831, 860 (Žepče), 844, 858 (Jeleč), 879 (Doboj), 887 (Mostar), 893 (Trebinje) | wedding songs (svatovske, svadbeni, a wedding kolo) |
+| Kuba 834 (Žepče), 839 (St. Majdan), 843 (Bugojno), 852 (Čapljina), 854 (Nevesinje), 859 (Kreševo), 861 (Fojnica), 862 (Sarajevo), 864 (Konjica), 868 (Trebinje), 869, 872 (Stolac), 870 (Blagaj), 875 (Mostar), 878 (Fojnica), 891 (Trebinje, also Budim), 896 (Nevesinje), 904 (Ključ), 906 (Kreševo), 910 (St. Majdan), 915 (Nevesinje), 923 (Zenica), 929 (Ključ), 934 (Trebinje), 945, 947 (Foča), 963 (Višegrad), 964, 965 (Čajniče) | Christian names |
+| Kuba 836 (Rogatica), 881 (Glamoč), 890 (Višegrad), 899 (Bihać), 943 (Čajniče) | comic and tavern songs |
+| Kuba 837 (Ribnik), 846 (Gacko), 857 (Nevesinje), 880 (Bugojno), 898 (Prozor), 900 (Ljubuški), 901, 954, 956 (Bilek), 908 (Jezero), 922 (Stolac) | ballads and epic songs (Marko; the Morići; a vila's town; Hasanaga's sister; a killing; incest; a prisoner freed by his sister; a drowning) |
+| Kuba 842 (Prozor), 845 (Bugojno), 865 (Jeleč), 877 (Gučja Gora), 925 (Ljubuški), 926 (Žepče), 940 (Žepče), 942 (Krupa) | places outside BiH or the sea (Srijem; the sea; Biograd; the Morava; Carigrad) |
+| Kuba 847 (Čajniče) | an art poem (Zmaj Jovan) |
+| Kuba 848 (Trnovo), 884 (Nevesinje), 916 (Čapljina) | religious (an altar, saints, Bogorodica) |
+| Kuba 850, 851, 867, 892 (Foča), 853 (Mostar), 863 (Sarajevo), 874 (Žepče), 876 (Stolac), 889, 921 (Jeleč), 894 (Doboj), 897 (Glamoč), 907, 957 (Trebinje), 914a (Čapljina), 919 (Ljubuški), 935 (Goražda), 938 (Gacko), 944, 946 (Nevesinje), 950 (Blagaj) | one to three lines of text on the text pages (863: the rest "in Lira") |
+| Kuba 856 (St. Majdan), 882 (Žepče), 911 (Zenica), 913 (Bilek), 918 (Bihać), 920 (Jeleč), 951 (Blagaj) | kolo, dance and game songs |
+| Kuba 866 (Jeleč), 886 (Travnik), 927 (Ljubinje), 928 (Žepče), 948 (Jeleč) | no love motif (a raven and the sultan; a falcon; a killing, the text lost; an orphan and a swallow; a girl's dress) |
+| Kuba 871 (Trebinje), 955 (Doboj) | prisoner songs |
+| Kuba 885 (Visoko) | Turkish words |
+| Kuba 909, 936 (Ključ), 949 (Foča) | lullabies |
