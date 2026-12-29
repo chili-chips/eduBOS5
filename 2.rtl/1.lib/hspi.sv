@@ -189,7 +189,9 @@ module hspi
 
   always_comb begin : _to_csr
     to_csr.rx.valid.next        = ~rx_empty;
-    to_csr.rx.data.next         = rx_dout;
+    // the data 0 while the FIFO is empty: its RAM has no reset, so a
+    // 4-state simulator reads X there, as in uart.sv
+    to_csr.rx.data.next         = rx_dout & {8{~rx_empty}};
     to_csr.status.tx_full.next  = tx_full;
     to_csr.status.tx_empty.next = tx_empty;
     to_csr.status.rx_oflow.next = rx_oflow;
