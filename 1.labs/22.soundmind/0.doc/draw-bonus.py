@@ -205,10 +205,107 @@ RESULT_TEXT = ("<b>On the 769 test notes</b> (chance: 20 %):<br>correlator <b>45
                "<b>Clocks a note</b>, CPU / MAC: correlator 5,763 / 562;<br>network 23,285 / 683")
 
 
+#--------------------------------------
+# Bonus 2: the spectrogram
+#--------------------------------------
+def shade(v):
+    """0..1 to white..dark blue"""
+    a, b = np.array([255, 255, 255]), np.array([31, 78, 121])
+    r, g, bl = (a + (b - a) * min(max(v, 0.0), 1.0)).round().astype(int)
+    return f"#{r:02X}{g:02X}{bl:02X}"
+
+
+def spectrogram():
+    sys.path.insert(0, os.path.join(LAB, "BONUS_2---Spectrogram"))
+    import spectrogram as sp
+
+    f = Fig("lab22-bonus-spectrogram", 1600, 800, "A spectrogram on the MAC",
+            "a window, a spectrum, a level: features from raw samples, made on the chip")
+
+    # 1. leakage
+    leak = sp.leak()
+    f.head(50, 115, 520, "<b>1. Why a window</b>: a tone between two bins")
+    for j, (name, c, note) in enumerate((
+            ("none", RED, "no window: the frame's edges cut the tone, so it leaks into every bin"),
+            ("Hann", GRN, "Hann: the edges fade to 0; 4 bins away 43 dB down, further 49 and more"))):
+        y = 160 + j * 230
+        f.text(50, y, 500, 22, note, fs=15)
+        f.bars(90, y + 30, 460, 140, np.maximum(leak[name] + 70, 0), 70, c)
+        for t in (0, -35, -70):
+            f.text(40, y + 30 + 140 * (-t) / 70 - 9, 46, 18, f"{t} dB", fs=12, align="right")
+        f.text(90, y + 172, 460, 18, "bins 0 to 31, 375 Hz each; the tone at bin 8.5", fs=12,
+               align="center", color="#666666")
+    f.box(50, 625, 510, 120,
+          "<b>Leakage</b>: a frame is a slice; its hard edges add every frequency. The window "
+          "trades a wider peak for far less leak. On the MAC it costs nothing: it is folded "
+          "into the DFT's weights.", ("#FFFFFF", "#82B366"), fs=15, raw=True,
+          extra="align=left;spacingLeft=12;")
+
+    # 2. two ways to the spectrum
+    f.head(600, 115, 480, "<b>2. Two ways to the spectrum</b>")
+    f.box(600, 160, 470, 150,
+          "<b>The MAC: a DFT as one layer</b><br>64 rows: cos and -sin of 32 bins, times the "
+          "window, int8<br>a push a sample into step 6's ring;<br>every 32 pushes, the 64 rows "
+          f"run<br><b>{SPEC_CLOCKS[0]:,} clocks a frame</b>, the CPU's part included", LAV, fs=15,
+          raw=True)
+    f.box(600, 330, 470, 230,
+          "<b>The CPU: a radix-2 FFT</b>, 6 stages of 32 butterflies<br>its own ring, read in "
+          "<b>bit-reversed</b> order, the window on the way in", YEL, fs=15, raw=True,
+          extra="verticalAlign=top;spacingTop=10;")
+    f.text(600, 518, 470, 30, f"<b>{SPEC_CLOCKS[1]:,} clocks a frame</b>; a DFT in C: "
+           f"{SPEC_CLOCKS[2]:,}", fs=15, align="center", raw=True)
+    for i in range(8):  # the bit reversal of 8 points: the read order
+        x = 640 + i * 46
+        f.box(x, 400, 40, 30, str(i), WHT, fs=14, extra="rounded=0;")
+        f.box(x, 460, 40, 30, str(sp.bitrev(i, 3)), ORA, fs=14, extra="rounded=0;")
+        f.arrow(x + 20, 430, x + 20, 460)
+    f.text(1010, 400, 60, 30, "read i", fs=13)
+    f.text(1010, 460, 60, 30, "sample", fs=13)
+    f.box(600, 580, 470, 165,
+          "<b>Then the level</b>, the same both ways:<br>re² + im², its log2 in 1/8 steps: "
+          "the place of its leading one, and the 3 bits after it. No logarithm, no square "
+          "root.<br>A note's feature: each bin's level, averaged over its 23 frames.",
+          ("#FFFFFF", "#9673A6"), fs=15, raw=True, extra="align=left;spacingLeft=12;")
+
+    # 3. what it buys
+    q, label, test, _, audio = sp.c.notes(with_audio=True)
+    k0 = int(np.nonzero(test & (label == 3))[0][0])  # a violin note
+    s = sp.samples(audio[k0])
+    y = sp.mac_out(sp.frames(s) @ sp.dft_weights().T)
+    lv = sp.level(y[:, :sp.BINS], y[:, sp.BINS:])  # frames x bins
+    f.head(1120, 115, 450, "<b>3. What the models gain</b>")
+    f.text(1120, 155, 450, 22, "a violin note: 23 frames, 32 bins, darker is louder", fs=14)
+    cw, ch = 14, 6
+    for fr in range(lv.shape[0]):
+        for b in range(lv.shape[1]):
+            f.rect(1150 + fr * cw, 185 + (sp.BINS - 1 - b) * ch, cw, ch,
+                   shade((lv[fr, b] - 80) / 130))
+    f.text(1150, 380, 322, 18, "time: 32 ms", fs=12, align="center", color="#666666")
+    f.text(1475, 185, 90, 18, "12 kHz", fs=12, color="#666666")
+    f.text(1475, 360, 90, 18, "0 Hz", fs=12, color="#666666")
+    f.text(1120, 410, 450, 22, "test notes right, network (correlator):", fs=15,
+           extra="fontStyle=1;")
+    for j, (name, net, corr, c) in enumerate(GAIN):
+        yy = 445 + j * 58
+        f.text(1120, yy, 200, 40, name, fs=14)
+        f.rect(1320, yy + 8, 2.2 * net, 24, c[0], c[1])
+        f.text(1325 + 2.2 * net, yy + 4, 80, 32, f"{net:.0f} % ({corr:.0f})", fs=14,
+               extra="fontStyle=1;")
+    f.save()
+
+
+# from spectrogram.py eval and the bench (BONUS_2---Spectrogram/2.sim/run-sim.sh)
+SPEC_CLOCKS = [9218, 54128, 106949]
+GAIN = [("raw samples, 64", 38.8, 26.3, RED),
+        ("spectrum, no window", 52.4, 45.2, ORA),
+        ("spectrum, Hann", 77.0, 61.5, GRN),
+        ("harmonics (bonus 1, PC)", 57.8, 45.5, BLU)]
+
+
 def main():
-    names = sys.argv[1:] or ["correlator"]
+    names = sys.argv[1:] or ["correlator", "spectrogram"]
     for n in names:
-        {"correlator": correlator}[n]()
+        {"correlator": correlator, "spectrogram": spectrogram}[n]()
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-[< Prev: 22. Soundmind: music by machine learning](../README.md) · [Back to **Soundmind**](../README.md)<!-- nav -->
+[< Prev: 22. Soundmind: music by machine learning](../README.md) · [Back to **Soundmind**](../README.md) · [Next: Soundmind bonus 2: a spectrogram on the MAC >](../BONUS_2---Spectrogram/README.md)<!-- nav -->
 
 # Soundmind bonus 1: which instrument? A correlator first
 
@@ -87,6 +87,8 @@ Up to 16 examples, they tie: with so few, a network can only learn the mean, and
 - [Matched filter](https://en.wikipedia.org/wiki/Matched_filter) and [cross-correlation](https://en.wikipedia.org/wiki/Cross-correlation) (Wikipedia).
 - [Nearest centroid classifier](https://en.wikipedia.org/wiki/Nearest_centroid_classifier): the correlator's other name in ML.
 - [Timbre](https://en.wikipedia.org/wiki/Timbre): what tells two instruments apart on the same note.
+
+[Next: Soundmind bonus 2: a spectrogram on the MAC >](../BONUS_2---Spectrogram/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document
