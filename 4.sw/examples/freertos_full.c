@@ -60,6 +60,14 @@ void vApplicationStackOverflowHook(TaskHandle_t task, char *name) {
   __asm__ volatile("ebreak");
 }
 
+// The UART's interrupt: the kernel turns it on with the tick's. Nothing
+// here reads the console, so take every byte, which clears the request,
+// and drop it. The kernel's own handler would stop the CPU for good.
+void freertos_risc_v_application_interrupt_handler(void) {
+  while (uart_getc() >= 0) {
+  }
+}
+
 // the tick, no switch: as in freertos.c, a task alone spins on cycles()
 static uint32_t tick_cost(void) {
   uint32_t   prev = cycles(), shortest = ~0u, longest = 0;
