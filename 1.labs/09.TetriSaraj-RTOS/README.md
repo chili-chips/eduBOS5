@@ -123,14 +123,14 @@ Sizes: `freertos.c` built with one option on. Clocks: measured by [`freertos_ful
 | input | 2 | the console, the rocker or the gamepad, the volume buttons: each action to the game | a byte (the UART's interrupt), or the next tick (1 ms) |
 | sound | 1 | samples into the I2S FIFO while it has room; a new frame to the game | runs whenever the other two wait |
 
-- **The game draws too.** Four tasks were the plan: game, video, input, sound. Game and video are one: the drawing reads the field the game writes, and lab 8's order (draw in the blanking, then step) needs no lock when one task does both.
+- **The game draws too.** No video task: the drawing reads the field the game writes, and lab 8's order (draw in the blanking, then step) needs no lock when one task does both.
 - **The game has the highest priority.** Its drawing must end in the vertical blank; a gamepad poll (0.45 ms) must not delay it.
 - **No queue.** Data goes from task to task in small rings with one writer each (the console's bytes, the actions); a task notification wakes the reader.
 - **The same game.** `input()` is the only change in the game's code: lab 8 acts at once, lab 9 hands the action to the game task. The bench runs lab 8's checks on it, unchanged.
 
 One frame, as the bench saw it (the task switches, read off the bus), against lab 8's loop:
 
-<img src="0.doc/lab9-timeline.png" alt="One 16 ms frame. Lab 8: draw and step for 3.7 ms, then the loop round and round. Lab 9, measured: game draws 3.7 ms; input runs 13 us each 1 ms tick and 0.47 ms each 5 ms for the gamepad; sound fills the FIFO the rest of the time; idle never runs" width="100%">
+<img src="0.doc/lab9-timeline.png" alt="One 16 ms frame. Lab 8: draw and step for 3.7 ms, then the loop round and round. Lab 9, measured: game draws 3.7 ms; input runs 13 us each 1 ms tick and 0.47 ms every 4 or 5 ms for the gamepad; sound fills the FIFO the rest of the time; idle never runs" width="100%">
 
 ### Fitting it into 4 KB of DMEM
 
@@ -181,6 +181,8 @@ cd ../1.labs/09.TetriSaraj-RTOS && bash 2.sim/run-sim.sh                 # Janus
 SIMS=verilator bash 2.sim/run-sim.sh                                     # Verilator: freertos, the whole game
 cd ../../5.sim && APPS=freertos_full bash 2.soc-rtl/run-soc.sh           # the options' costs
 ```
+
+On the board: the same setup as [lab 8](../08.TetriSaraj-Bare/README.md) (an eduSOC bitstream, the rocker, the speaker), then `make load APP=tetris_rtos` in `6.build`.
 
 The bench (`check_freertos` in [`tb_soc.sv`](../../5.sim/2.soc-rtl/tb_soc.sv)) watches LED0 at its pin: 6 changes, each 2 ms (±10 us) after the one before. It sends a byte and checks the firmware got it, then reads the costs and the stacks from the console. For the game it runs lab 8's script and checks ([lab 8, Simulate it](../08.TetriSaraj-Bare/README.md)) on `tetris_rtos`: the same pieces, screens, score and sound.
 

@@ -4,7 +4,7 @@
 
 This memory forgets. Each bit is a tiny charge in a capacitor that leaks away, so every row must be read and written back about every 64 ms, forever, or your data fades.
 
-**What you'll build:** a controller for the 64 Mbit SDRAM in the chip package, 80 times more than the 828 Kbit of block RAM on the GW2AR-18. More room, but it needs a controller, and it makes you wait. The wave tables of [18.soundsprites](../18.soundsprites), the sound samples of [19.soundblaster](../19.soundblaster), the sprite images of [20.videosprites](../20.videosprites) and the RTOS's task stacks all want it.
+**What you'll build:** a controller for the 64 Mbit SDRAM in the chip package, 80 times more than the 828 Kbit of block RAM on the GW2AR-18. More room, but it needs a controller, and it makes you wait. The wave tables of [18.soundsprites](../18.soundsprites) and the recordings of [19.soundblaster](../19.soundblaster) live in it.
 
 **Where it lives:** the RAM in your PC, phone and game console is DRAM too, built on the one-transistor cell Robert Dennard invented at IBM in 1966. Its descendants (DDR, LPDDR, GDDR) still open rows, wait and refresh.
 
@@ -341,7 +341,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04, OSS CA
 | eduBOS5 `run-lint.sh`, all phases incl. IOB and CDC (`checkrtl`); `run-format.sh`; LintCrux; `reuse lint` | 0 findings (IOB: no waiver for the SDRAM); clean; 0 findings; compliant |
 | Gowin, timing | met: 108 MHz, Fmax 142.4 MHz (126.4 MHz with all three part 2 parameters, 137.4 MHz with all four); eduSOC (all four): met, Fmax 109.1 MHz, its worst paths outside the SDRAM |
 | Gowin, resources | 642 LUT (608 + 34 ALU), 375 registers (122 in the I/O blocks), 1 PLL; with all three part 2 parameters 794 LUT, 460 registers (all four: 793 LUT, 460); eduSOC (all four): 6467 LUT (5742 + 725 ALU), 3047 registers (150 in the I/O blocks) |
-| Apicula, timing; resources | met at seeds 1, 2 (the script's default), 3: Fmax 114.0, 115.3, 119.5 MHz; with open page and interleave 113.8 MHz; with all three part 2 parameters (eduSOC's setting) only seed 3 meets it (111.5 MHz; seeds 1, 2: 107.6, 104.4). 839 LUT4, 228 ALU, 263 DFF; IOLOGICI 33, IOLOGICO 56: all 117 SDRAM pin flops in the I/O blocks |
+| Apicula, timing; resources | met at seeds 1, 2 (the script's default), 3: Fmax 114.0, 115.3, 119.5 MHz; with open page and interleave 113.8 MHz; with all three part 2 parameters only seed 3 meets it (111.5 MHz; seeds 1, 2: 107.6, 104.4). 839 LUT4, 228 ALU, 263 DFF; IOLOGICI 33, IOLOGICO 56: all 117 SDRAM pin flops in the I/O blocks |
 
 **Status:** simulated; board test pending.
 

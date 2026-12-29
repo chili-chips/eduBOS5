@@ -85,7 +85,7 @@ Each pin has its own flop, at the pin (an IOB flop). SCK, MOSI and CS_n leave th
 | [`lab_10`](1.gowin/src/lab_10.sv) | the chip: PLL, S1, when to read, the LEDs |
 | [`lab_10_pkg`](1.gowin/src/lab_10_pkg.sv) | the commands, the byte counts, the clocks per UART bit |
 
-One clock runs it all: 108 MHz from [`fpga_pll`](../../2.rtl/1.lib/0.vendor/GOWIN/fpga_pll.sv). S1 uses `button_press` of [GPIO lab 3](../00.GPIO-LED-PushButton/README.md#how-it-works-lab-3).
+One clock runs it all: 108 MHz from [`fpga_pll`](../../2.rtl/1.lib/0.vendor/GOWIN/fpga_pll.sv). S1 uses `button_press` of [GPIO lab 3](../00.GPIO-LED-PushButton/LAB_3---PatternsAndButtons/README.md).
 
 | On the board | What it does |
 |---|---|

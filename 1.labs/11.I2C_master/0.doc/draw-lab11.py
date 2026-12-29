@@ -479,7 +479,7 @@ def draw_blocks():
     d.line([(820, 345), (1190, 345)], wire_style(arrow=True))
     d.box(1300, 300, 280, 90, "<b>PC</b><br>over the BL616, USB-C", box_style(BLU, 15))
     d.line([(1230, 345), (1300, 345)], wire_style(arrow=True))
-    d.box(880, 280, 230, 60, "LED0 answer · LED1 checksum", box_style(GRN, 13))
+    d.box(880, 280, 230, 60, "LED0 answer · LED1 checksum<br>LED5 bus busy", box_style(GRN, 13))
     d.line([(400, 230), (400, 260), (995, 260), (995, 280)], wire_style(arrow=True))
     # the state machine, as a row
     y = 490

@@ -22,7 +22,7 @@ partition 1: type 0c, start LBA 00002000, CRC16 1a2b = 1a2b
 | [**2. The microSD card**](#2-the-microsd-card) | start the card in SPI mode, read block 0 | a start-up handshake, CRCs, blocks under a file system |
 
 <div align="center">
-  <img alt="Two chips, no CPU. Part 1, lab_13_1: S1 or power-up starts flash_store (read, erase, program, read back), which sends bytes through spi_master at 13.5 MHz to the 8 MB SPI flash on the board; the bytes it got go to text_printer and uart_tx to the PC, and the count to the LEDs. Part 2, lab_13_2: the same with sd_reader (start the card, read block 0), sd_spi at 400 kHz then 18 MHz, and the microSD card in the slot; LEDs show pass or fail" width="100%" src="0.doc/lab13-blocks.png">
+  <img alt="Two chips, no CPU. Part 1, lab_13_1: S1 or power-up starts flash_store (read, erase, program, read back), which sends bytes through spi_master at 13.5 MHz to the 8 MB SPI flash on the board; the bytes it got go to text_printer and uart_tx to the PC, and the count to the LEDs. Part 2, lab_13_2: the same with sd_reader (start the card, read block 0), sd_spi at 360 kHz then 18 MHz, and the microSD card in the slot; LEDs show pass or fail" width="100%" src="0.doc/lab13-blocks.png">
 </div>
 
 Both chips are built as labs 10 to 12: a state machine talks to the storage through eduSOC's SPI engine, and a text printer ([`text_printer`](0.common/text_printer.sv), lab 10's line printer made general) turns the bytes it got into hex text for [lab 7](../07.UART/README.md)'s UART.
@@ -182,7 +182,7 @@ Board (Gowin EDA 1.9.12, on a Windows path), or open tools only (Apicula), in ea
 ```sh
 cd 1.gowin
 gw_sh run-gowin.tcl                                   # -> impl/pnr/lab_13_<n>.fs; fails if timing is missed
-openFPGALoader -b tangnano20k impl/pnr/lab_13_1.fs    # or the Gowin Programmer
+openFPGALoader -b tangnano20k impl/pnr/lab_13_<n>.fs  # or the Gowin Programmer
 
 bash 3.apicula/run-apicula.sh                         # -> 3.apicula/build/lab_13_<n>.fs
 ```

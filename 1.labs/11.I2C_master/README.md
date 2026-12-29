@@ -95,7 +95,7 @@ At 100 kHz that is 131 bytes, about 12 ms. Printing the line takes 4 ms more.
 ### The chip: lab_11
 
 <div align="center">
-  <img alt="Block diagram. S1 on pin 88 starts edid_reader. edid_reader gives go and op to i2c_engine and gets done and the byte back; i2c_engine drives SCL on pin 53 and SDA on pin 52, to the monitor over the HDMI cable. edid_reader passes the edid to edid_printer, which sends text to uart_tx (lab 7), pin 69, to the PC. LED0 shows the answer, LED1 the checksum. Below, edid_reader's states: S_START, S_ADDR_W (a0), S_OFFSET (00), S_RESTART, S_ADDR_R (a1), S_READ, S_ANSWER (ACK or NACK), S_STOP; S_ANSWER goes back to S_READ 128 times; no ACK to a0, 00 or a1 goes to S_STOP" width="100%" src="0.doc/lab11-blocks.png">
+  <img alt="Block diagram. S1 on pin 88 starts edid_reader. edid_reader gives go and op to i2c_engine and gets done and the byte back; i2c_engine drives SCL on pin 53 and SDA on pin 52, to the monitor over the HDMI cable. edid_reader passes the edid to edid_printer, which sends text to uart_tx (lab 7), pin 69, to the PC. LED0 shows the answer, LED1 the checksum, LED5 a busy bus. Below, edid_reader's states: S_START, S_ADDR_W (a0), S_OFFSET (00), S_RESTART, S_ADDR_R (a1), S_READ, S_ANSWER (ACK or NACK), S_STOP; S_ANSWER goes back to S_READ 128 times; no ACK to a0, 00 or a1 goes to S_STOP" width="100%" src="0.doc/lab11-blocks.png">
 </div>
 
 | Block | Its job |

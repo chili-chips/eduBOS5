@@ -108,7 +108,7 @@ f and R are in tenths of a Hz, so 261.6 Hz is a whole number (2616) too. eduSOC'
 | [`lab_14`](1.gowin/src/lab_14.sv) | the chip: PLL, S1 and S2, the note and the loudness, PA_EN, the LEDs |
 | [`lab_14_pkg`](1.gowin/src/lab_14_pkg.sv) | the rate, `sample_t` (left, right), the note table, the loudness steps |
 
-One clock runs it all: 108 MHz from [`fpga_pll`](../../2.rtl/1.lib/0.vendor/GOWIN/fpga_pll.sv). The buttons use `button_press` of [GPIO lab 3](../00.GPIO-LED-PushButton/README.md#how-it-works-lab-3).
+One clock runs it all: 108 MHz from [`fpga_pll`](../../2.rtl/1.lib/0.vendor/GOWIN/fpga_pll.sv). The buttons use `button_press` of [GPIO lab 3](../00.GPIO-LED-PushButton/LAB_3---PatternsAndButtons/README.md).
 
 | On the board | What it does |
 |---|---|
@@ -212,7 +212,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04, OSS CA
 | eduBOS5 `run-lint.sh`, all phases incl. IOB and CDC; `run-format.sh --check`; LintCrux; `reuse lint` | 0 findings; clean; clean; compliant |
 | Gowin, timing | met: 108 MHz, Fmax 167.1 MHz |
 | Gowin, resources | 220 LUT (45 of them ALU), 140 registers (11 in the I/O blocks), the FIFO in LUT RAM (8 RAM16), 1 PLL |
-| Apicula, timing; resources | met at seed 2: Fmax 109.3 MHz (seeds 1 and 3: 105.7, 103.9); 451 LUT4, 130 ALU, 234 DFF; 11 pin flops in the I/O blocks |
+| Apicula (OSS CAD Suite 2026-12-17), timing; resources | met at seed 2 (the script's default): Fmax 119.5 MHz; 456 LUT4, 130 ALU, 235 DFF; 11 pin flops in the I/O blocks |
 
 Planted bugs, one at a time, each must fail:
 
