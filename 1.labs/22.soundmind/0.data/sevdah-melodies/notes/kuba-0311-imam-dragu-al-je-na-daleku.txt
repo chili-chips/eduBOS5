@@ -1,0 +1,20 @@
+title: Imam dragu, al' je na daleku
+first_line: Imam dragu, al' je na daleku, mutna voda, ne more mu prići
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 4
+number: 311
+page: 84 (music plates; PDF page 225)
+place: Žepče
+final: B
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-4.pdf
+tempo_text: Moderato; no metronome mark (not printed: quarter = 80, typical for Moderato)
+bpm: 80
+beat: 4
+key: A minor
+time: 3/8
+pickup: no
+notes_text: tune only, Kuba's section "dur-mol"; no key signature, D sharp and G sharp as accidentals, ends on B; repeat sign at the end not played; a 400 dpi render, each head read against its own staff lines
+notes:
+a4:8 b4:8. a4:16 | c5:8 a4:4 | c5:8 e5:4 | e5:8 d#5:4 | c5:8 b4:4 |
+c5:8 b4:8. c5:16 | b4:16 g#4:16 a4:4 | c5:8 e5:4 | e5:8 d#5:8. c5:16 | c5:16 a4:16 b4:4 |

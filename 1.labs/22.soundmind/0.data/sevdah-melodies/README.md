@@ -134,10 +134,21 @@ The source column is volume/number/page.
 | [kuba-0263-kraj-potoka-bistra-voda.mid](kuba-0263-kraj-potoka-bistra-voda.mid) | *Kraj potoka bistra voda, šuma zelena* | Kuba | GZM 1907/263/p. 71 | Višegrad | quarter = 80 * (no tempo word) | 3/4 | tune only; one sharp, ends on F# | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0279-polecela-dva-goluba.mid](kuba-0279-polecela-dva-goluba.mid) | *Polećela dva goluba iznad dvora moga* | Kuba | GZM 1907/279/p. 76 | Stolac | Andante, quarter = 72 * | 4/4 | tune only; one flat, C sharp, the final A | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0285-vihar-ruzu-uz-polje-nosase.mid](kuba-0285-vihar-ruzu-uz-polje-nosase.mid) | *Vihar ružu, ludo li mlado, uz polje nosaše* | Kuba | GZM 1907/285/p. 77 | Višegrad | Moderato, quarter = 80 * | 2/4 | tune only; two flats, B natural, the final G; a two-eighth pickup | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0252-ja-posetah-sefteli-sokakom.mid](kuba-0252-ja-posetah-sefteli-sokakom.mid) | *Ja pošetah šefteli-sokakom* | Kuba | GZM 1907/252/p. 68 | Jeleč | Allegretto, quarter = 96 * | 2/4, 3/4 | tune only; no key signature, the final A; the "doj, doj na vodu" refrain | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0253-alaj-imam-lice.mid](kuba-0253-alaj-imam-lice.mid) | *Alaj, imam lice, dva đula rumena* | Kuba | GZM 1907/253/p. 68 | Višegrad | Allegro, quarter = 120 * | 2/4 | tune only; no key signature, the final A; one fermata | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0274-o-djevojko-moja-razbludnice.mid](kuba-0274-o-djevojko-moja-razbludnice.mid) | *O djevojko, moja razbludnice* | Kuba | GZM 1907/274/p. 74 | Stolac | Allegretto, quarter = 96 * | 2/4 | tune only; no key signature, G sharp, ends on B; the text of Kuba 64, another tune | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0284-procmiljela-lastavica.mid](kuba-0284-procmiljela-lastavica.mid) | *Procmiljela lastavica, u kafezu zatvorena* | Kuba | GZM 1907/284/p. 77 | Stolac | Andante grave, quarter = 72 * | 5/4 | tune only; no key signature, G sharp, the final E | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0288-nema-takve-lule.mid](kuba-0288-nema-takve-lule.mid) | *Nema takve lule, nema takve bule u cara* | Kuba | GZM 1907/288/p. 78 | Mostar | Allegro moderato, quarter = 108 * | 2/4, 3/4 | tune only; one sharp, D sharp, ends on B; the text of Kuhač III/861, another tune | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0293-kako-mores-jadan-dragi.mid](kuba-0293-kako-mores-jadan-dragi.mid) | *Kako moreš jadan dragi jedan čas bit bez mene?* | Kuba | GZM 1907/293/p. 79 | Čajniče | Grave, quarter = 44 * | 2/4 | tune only, Kuba's section "mol-dominanta" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0296-o-travnice-mali-carigrade.mid](kuba-0296-o-travnice-mali-carigrade.mid) | *O Travniče, mali Carigrade* | Kuba | GZM 1907/296/p. 80 | Banja Luka (Banjaluka) | Allegro, quarter = 120 * | 2/4 | tune only, Kuba's section "mol-dominanta" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0302-telal-vice.mid](kuba-0302-telal-vice.mid) | *Telal viče od jutra do podne* | Kuba | GZM 1907/302/p. 82 | Čajniče | Sostenuto, quarter = 60 * | 2/4 | tune only, Kuba's section "mol-dominanta" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0304-bolan-mi-lezi-kara-mustafa.mid](kuba-0304-bolan-mi-lezi-kara-mustafa.mid) | *Bolan mi leži Kara-Mustafa* | Kuba | GZM 1907/304/p. 82 | Stolac | Grave, quarter = 44 * | 3/4 | tune only, Kuba's section "mol-dominanta" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0305-mileno-mileno-cvijece.mid](kuba-0305-mileno-mileno-cvijece.mid) | *Mileno, mileno cv'jeće šareno* | Kuba | GZM 1907/305/p. 82 | Čapljina | Allegretto, quarter = 96 * | 2/4 | tune only, Kuba's section "dur-mol"; two flats, E natural, B natural, A flat; the text of Kuba 331, another tune | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0311-imam-dragu-al-je-na-daleku.mid](kuba-0311-imam-dragu-al-je-na-daleku.mid) | *Imam dragu, al' je na daleku* | Kuba | GZM 1907/311/p. 84 | Žepče | Moderato, quarter = 80 * | 3/8 | tune only, Kuba's section "dur-mol"; D sharp, G sharp, ends on B | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0315-lijep-meho-pokraj-vode.mid](kuba-0315-lijep-meho-pokraj-vode.mid) | *Lijep Meho pokraj vode sjeđaše* | Kuba | GZM 1907/315/p. 85 | Rogatica | Andante, quarter = 72 * | 2/4 | tune only, Kuba's section "mol-dur"; G sharp, ends on G sharp; one 32nd run | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0321-dvoje-su-se-zavoljeli-mladi.mid](kuba-0321-dvoje-su-se-zavoljeli-mladi.mid) | *Dvoje su se zavoljeli mladi, Omer momče, Mejra djevojče* | Kuba | GZM 1907/321/p. 86 | Mostar | quarter = 80 * (no tempo word) | 3/4, 2/4 | tune only, Kuba's section "mol-dur"; E flat, ends on B | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0325-ja-izgubih-zlatan-prsten.mid](kuba-0325-ja-izgubih-zlatan-prsten.mid) | *Ja izgubih zlatan prsten* | Kuba | GZM 1907/325/p. 87 | Žepče | Moderato, quarter = 80 * | 4/4, 2/4 | tune only, Kuba's section "mol-dur"; E flat, ends on B; a three-beat pickup | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0327-nit-ja-spavam-nit-ja-drjemam.mid](kuba-0327-nit-ja-spavam-nit-ja-drjemam.mid) | *Nit' ja spavam, nit' ja drjemam* | Kuba | GZM 1907/327/p. 88 | Jeleč | quarter = 80 * (no tempo word) | 4/4 | tune only, Kuba's section "mol-dur"; E flat, ends on B | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0328-lijepo-ti-je-aman.mid](kuba-0328-lijepo-ti-je-aman.mid) | *Lijepo ti je, aman aman, lijepo ti je pod noć pogledati* | Kuba | GZM 1907/328/p. 88 | Banja Luka (Banjaluka) | Allegretto, quarter = 96 * | 2/4 | tune only, Kuba's section "mol-dur" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0331-mileno-mileno-cvijece.mid](kuba-0331-mileno-mileno-cvijece.mid) | *Mileno, mileno cvijeće šareno* | Kuba | GZM 1907/331/p. 89 | Mostar | Moderato, quarter = 80 * | 2/4 | tune only, Kuba's section "mol-dur" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0335-sta-se-sjaji-na-sred-sarajeva.mid](kuba-0335-sta-se-sjaji-na-sred-sarajeva.mid) | *Šta se sjaji, šta se sjaji nasred Sarajeva?* | Kuba | GZM 1907/335/p. 89-90 | Foča | Moderato, quarter = 80 * | 2/4 | tune only, Kuba's section "mol-dur" | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
@@ -275,3 +286,34 @@ Bosnian in the print, but not sevdah (Kuhač vol./no.):
 | Kuba 276 *Da naložim suho drvo* (Čajniče), 277 *Što m' se ona sinja magla* (Banjaluka) | no love motif in the printed lines: in doubt |
 | Kuba 282 *Oj djevojko moja* (Prozor) | a traveller's song (putnička) |
 | Kuba 286 *Više grada Šibenika* (Foča) | Šibenik is not Bosnian |
+| Kuba 251 *U polju ruža procvala* (Čajniče) | two lines, no love motif; the key signature (a sharp and a natural) unclear: in doubt |
+| Kuba 268 *O jabuko crveniko* (Petrovac) | a girl holds Alibeg's horse: no love motif in the printed lines, in doubt |
+| Kuba 269 *Crna zemljo i zelena travo* (Mostar) | smudged scan; bar 3 opens with a whole note or a C sign: the bar does not add up as a note |
+| Kuba 290 *Oganj gori uz Neretvu* (Ljubinje) | bar 2 holds 7/8 in 2/4; pashas, viziers and cannons: in doubt |
+| Kuba 294 *Dolinom se šetala* (Doboj) | a shepherd lad, a literary text: in doubt |
+| Kuba 295 *Ja poznadem, kad se dragi srdi* (Bugojno) | an ikavian village text (diko, vira): sevdah in doubt |
+| Kuba 297 *Rosa pade na livade* (Gacko) | the text of 188 (Mara, Sava) |
+| Kuba 298 *Djevo, što mi ljubav kratiš* (Ljubuški), 299 *Sitna knjiga* (Čajniče) | literary texts (from the "Lira"; a poem by Prince Nikola of Montenegro) |
+| Kuba 300 *Mehemeda mila majka* (Goražde) | two voices (1/2) in bar 2, fermatas |
+| Kuba 301 (Nevesinje), 314 (Foča), 316 (Ključ), 318 (Višegrad), 324 (Kiseljak), 340 (G. Vakuf), 359 (Zenica) | Christian names (Jovo, Ana; car Stefan, Stevo; Sima Popović; Damjan, Nikola; Ilko, Milinko, Simo; Ivo; Mandalina, Kalina) |
+| Kuba 303 *O djevojko milena* (Žepče) | a crowded run in bar 6, rhythm unclear; a literary text |
+| Kuba 306 (Gučja Gora), 339 (Žepče), 349 (Trnovo) | wedding songs and ballads |
+| Kuba 307 *Lugom legla trava djetelina* (Kiseljak), 351 *Ječam žele tuzlanske djevojke* (Čapljina), 360 *Sunce hiti* (Banjaluka) | no love motif (mowers; reapers; a bride and her mother-in-law) |
+| Kuba 308 (Kalinovik), 320 (Trnovo), 333 (Jeleč), 343 (Stolac), 353 (Trnovo), 357 (Bihać) | kolo songs |
+| Kuba 309 *Svi su dani srebrom okovani* (Nevesinje), 329 *Svu noć sam se premolila majci* (Petrovac) | ornate (16th runs, fermatas) |
+| Kuba 310 *O moj dragi, u dukatu zlato* (Petrovac) | bar 4 holds 5/8 in 2/4 |
+| Kuba 313 *Niti jedem, niti pijem* (Stolac) | an orphan's lament, the sung verse another (Svaka tica lastavica): in doubt |
+| Kuba 317 *Doklen ćemo, pobratime* (Glamoč) | a tavern song |
+| Kuba 319 *Sinoć meni karahaber dođe* (Foča) | bar 7 holds 9/8 in the printed 5/4 |
+| Kuba 322 *Poletila dva bijela goluba* (Čajniče) | no love motif in the printed lines: in doubt |
+| Kuba 323 *Trebeviću* (Jajce) | a view of Sarajevo, no love motif; first and second endings: in doubt |
+| Kuba 330 *Moj dilbere, pogledaj i mene* (Petrovac) | a grace note and dotted 16th figures: rhythm in doubt |
+| Kuba 334 *Po potoku sitna riba* (Jeleč) | bar 2 holds 7/8 in 3/4 |
+| Kuba 336 *Ali beg se s ljubom zavadio* | a marital quarrel (as 125): in doubt |
+| Kuba 337, 338 (Lipa), 352 (Maglaj) | village two-voice songs (Ive, Mara, Ivan; Ana) |
+| Kuba 342 *Sindžirići zveče* (Mostar), 361 *Mila mati, ženi mene mlada* (Trnovo) | comic songs |
+| Kuba 350 *Konju kuje Primorac Nikola* (Prozor) | Nikola, Anđe: a ballad |
+| Kuba 354 *Kad puhnuše sabazorski vjetri* (Plevlje) | Pljevlja is outside BiH |
+| Kuba 355 *Perje, perje* (Zenica) | a game song, ban Štjepan |
+| Kuba 356 *Kad ja pođem na Mezalin na vodu* (Višegrad) | a Turkish refrain (sen gel aman, ja ruf aman) |
+| Kuba 358 *Raslo jelenče maleno* (Banjaluka) | a deer ballad |

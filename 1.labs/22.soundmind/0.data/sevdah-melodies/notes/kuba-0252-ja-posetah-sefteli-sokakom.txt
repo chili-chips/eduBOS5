@@ -1,0 +1,21 @@
+title: Ja pošetah šefteli-sokakom
+first_line: Ja pošetah šefteli-sokakom, kad djevojke beru šeftelije
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 3
+number: 252
+page: 68 (music plates; PDF page 103)
+place: Jeleč
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-3.pdf
+tempo_text: Allegretto; no metronome mark (not printed: quarter = 96, typical for Allegretto)
+bpm: 96
+beat: 4
+key: A minor
+time: 2/4
+pickup: no
+notes_text: tune only; no key signature, the final A; 2/4 and 3/4 as printed; the "doj, doj na vodu" refrain as sung; the first line's repeat played; a 400 dpi render, each head read against its own staff lines
+notes:
+|: g4:4 a4:4 | a4:8. b4:16 a4:8 g4:8 | g4:8 c5:8 c5:16 b4:16 a4:8 | g4:16 a4:16 g4:16 f4:16 e4:4 :|
+[3/4] g4:4 a4:4. g4:8 | [2/4] c5:8 c5:16 b4:16 a4:8 g4:8 | c5:8 c5:16 b4:16 a4:8 a4:8 | g4:4 g4:8 r:8 |
+[3/4] g4:4 a4:4. g4:8 | [2/4] c5:8 c5:16 b4:16 a4:8 g4:8 | a4:16 b4:16 c5:16 b4:16 a4:8 g4:8 | a4:4 a4:4 |

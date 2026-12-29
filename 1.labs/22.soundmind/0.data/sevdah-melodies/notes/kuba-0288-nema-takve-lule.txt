@@ -1,0 +1,21 @@
+title: Nema takve lule
+first_line: Nema takve lule, nema takve bule u cara
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 3
+number: 288
+page: 78 (music plates; PDF page 114)
+place: Mostar
+final: B
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-3.pdf
+tempo_text: Allegro moderato; no metronome mark (not printed: quarter = 108, typical for Allegro moderato)
+bpm: 108
+beat: 4
+key: E minor
+time: 2/4
+pickup: no
+notes_text: tune only; one sharp, D sharp as an accidental, ends on B; 2/4 and 3/4 as printed; the text of Kuhač III/861, another tune; the first line's repeat played, the repeat sign at the end not played; a 400 dpi render, each head read against its own staff lines, the half notes checked row by row
+notes:
+|: a4:4. e4:8 | a4:4 b4:4 | c5:16 b4:16 c5:16 e5:16 d#5:8 c5:8 | b4:2 :|
+[3/4] e5:8 e5:8 e5:4 f#5:8 g5:8 | [2/4] f#5:4 e5:4 | [3/4] d#5:8 c5:8 b4:4 e5:4 | [2/4] d#5:4 b4:4 |
+[3/4] d#5:8 cn5:8 b4:2 |

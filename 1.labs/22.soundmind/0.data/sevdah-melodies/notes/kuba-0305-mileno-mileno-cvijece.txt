@@ -1,0 +1,20 @@
+title: Mileno, mileno cvijeće
+first_line: Mileno, mileno cv'jeće šareno, brala ga Sojka djevojka
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 4
+number: 305
+page: 82 (music plates; PDF page 223)
+place: Čapljina
+final: G
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-4.pdf
+tempo_text: Allegretto; no metronome mark (not printed: quarter = 96, typical for Allegretto)
+bpm: 96
+beat: 4
+key: G minor
+time: 2/4
+pickup: no
+notes_text: tune only, Kuba's section "dur-mol"; two flats, E natural, B natural and A flat as accidentals, the final G; the text of Kuba 331, another tune; repeat sign at the end not played; a 400 dpi render, each head read against its own staff lines
+notes:
+c5:4 en5:8 d5:8 | c5:8 a4:8 g4:4 | c5:4 bn4:8 bn4:16 a4:16 | g4:8 g4:8 g4:4 |
+c5:4 en5:8 d5:16 c5:16 | c5:8 bn4:16 ab4:16 g4:4 | g4:8 c5:4 bn4:16 ab4:16 | g4:16 f4:16 g4:16 f4:16 g4:8 r:8 |

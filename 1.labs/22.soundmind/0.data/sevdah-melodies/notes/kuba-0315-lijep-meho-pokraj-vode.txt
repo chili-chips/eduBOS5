@@ -1,0 +1,20 @@
+title: Lijep Meho pokraj vode sjeđaše
+first_line: Lijep Meho pokraj vode sjeđaše, svoju dragu na krilu držaše
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 4
+number: 315
+page: 85 (music plates; PDF page 226)
+place: Rogatica
+final: G#
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-4.pdf
+tempo_text: Andante; no metronome mark (not printed: quarter = 72, typical for Andante)
+bpm: 72
+beat: 4
+key: A minor
+time: 2/4
+pickup: no
+notes_text: tune only, Kuba's section "mol-dur"; no key signature, G sharp as an accidental, ends on G sharp; the sung line reads "pokraj sofre"; one four-note run in 32nds; repeat sign at the end not played; a 400 dpi render, each head read against its own staff lines, the half notes checked row by row
+notes:
+g#4:8 a4:8 b4:8 c5:16 a4:16 | b4:2 | b4:8 c5:8 b4:8 b4:32 a4:32 b4:32 c5:32 |
+b4:2 | c5:8 b4:16 a4:16 g#4:4 |

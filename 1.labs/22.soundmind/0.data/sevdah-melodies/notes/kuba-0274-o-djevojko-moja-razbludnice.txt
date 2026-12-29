@@ -1,0 +1,22 @@
+title: O djevojko, moja razbludnice
+first_line: O djevojko, moja razbludnice, dobro li te bijah razbludio
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 3
+number: 274
+page: 74 (music plates; PDF page 109)
+place: Stolac
+final: B
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-3.pdf
+tempo_text: Allegretto; no metronome mark (not printed: quarter = 96, typical for Allegretto)
+bpm: 96
+beat: 4
+key: A minor
+time: 2/4
+pickup: yes
+notes_text: tune only; no key signature, G sharp as an accidental, ends on B; the text of Kuba 64, another tune; a one-beat pickup; the tie over the line break kept; repeat sign at the end not played; a 400 dpi render, each head read against its own staff lines, the half notes checked row by row
+notes:
+a4:8. b4:16 | c5:8. b4:16 c5:8 d5:8 | e5:4. d5:16 c5:16 |
+d5:4 c5:16 b4:16 a4:8 | c5:8. d5:16 c5:16 b4:16 a4:16 g#4:16 | a4:2 |
+~:4 a4:8. b4:16 | c5:8. b4:16 c5:8 d5:8 | e5:4. d5:16 c5:16 |
+d5:4 c5:16 b4:16 a4:8 | c5:8. d5:16 c5:16 b4:16 a4:8 | b4:2 |

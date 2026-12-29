@@ -1,0 +1,21 @@
+title: Procmiljela lastavica
+first_line: Procmiljela lastavica, u kafezu zatvorena
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 3
+number: 284
+page: 77 (music plates; PDF page 112)
+place: Stolac
+final: E
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-3.pdf
+tempo_text: Andante grave; no metronome mark (not printed: quarter = 72, typical for Andante)
+bpm: 72
+beat: 4
+key: A minor
+time: 5/4
+pickup: no
+notes_text: tune only; no key signature, G sharp as an accidental, the final E; 5/4 throughout, as printed; the repeat of the last two bars played; the tie in the last bar kept; a 400 dpi render, each head read against its own staff lines, the half notes checked row by row
+notes:
+e4:4 a4:4. g#4:8 a4:2 | g#4:8 a4:8 b4:4. c5:8 b4:8 a4:8 g4:8 f4:8 | e4:4 a4:4. g#4:8 a4:2 |
+g#4:8 a4:8 b4:4. c5:8 b4:8 a4:8 g4:8 f4:8 |
+|: e4:4 b4:4. g#4:8 a4:8 g4:8 f4:16 e4:16 d4:8 | e4:8 f4:8 a4:8 g#4:8 f4:8 e4:4. ~:4 :|

@@ -1,0 +1,20 @@
+title: Dvoje su se zavoljeli mladi
+first_line: Dvoje su se zavoljeli mladi, Omer momče, Mejra djevojče
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1907
+volume: Glasnik XIX (1907), part 4
+number: 321
+page: 86 (music plates; PDF page 227)
+place: Mostar
+final: B
+source: https://archive.org/download/gzm-1889-1918/GZM-1907-4.pdf
+tempo_text: no tempo word or metronome mark printed (quarter = 80 taken)
+bpm: 80
+beat: 4
+key: A minor
+time: 3/4
+pickup: yes
+notes_text: tune only, Kuba's section "mol-dur"; no key signature, E flat as an accidental, ends on B; the opening "Ej!" a one-beat pickup; 3/4 and 2/4 as printed; repeat sign at the end not played; a 400 dpi render, each head read against its own staff lines
+notes:
+d5:4 | eb5:8 d5:8 eb5:8 c5:8 d5:8 c5:8 | [2/4] b4:4. c5:8 | a4:4 b4:4 |
+[3/4] c5:8 c5:8 d5:8 c5:8 b4:8 c5:8 | [2/4] a4:4. b4:8 | b4:4 b4:4 |
