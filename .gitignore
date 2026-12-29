@@ -85,3 +85,5 @@ __pycache__/
 1.labs/22.soundmind/0.data/**/*.aiff
 1.labs/22.soundmind/0.data/**/*.mp3
 1.labs/22.soundmind/0.data/**/*.ogg
+# Gowin run logs (gw_sh output)
+1.labs/**/gw-run.log
