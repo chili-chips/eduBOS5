@@ -10,7 +10,8 @@
 //      idle clocks; addresses in a few words, so the ports meet often,
 //      and with random bits above DMEM's, which it must ignore
 // One rule from the block RAM: the two ports never touch one word in the
-// same clock when one of them writes (soc_ram.sv, BEWARE).
+// same clock when one of them writes (soc_ram.sv, BEWARE); port B with no
+// request reads too, and never the word port A writes.
 // Checks: a write is ready in its clock, a read a clock later; each read
 // word equals the model's. PASS or FAIL at the end.
 //==========================================================================
@@ -224,6 +225,14 @@ module tb_soc_ram #(
   initial begin
     done[0] = 1'b1;
     done[1] = 1'b1;
+  end
+
+  // port B with no request still reads: never the word port A writes
+  always @(negedge clk) begin
+    if (arst_n && dut.write_a && !port[1].vld) begin
+      check(dut.addr_b != dut.addr_a,
+            $sformatf("idle port B reads word %0d, which port A writes", dut.addr_a));
+    end
   end
 
 endmodule : tb_soc_ram
