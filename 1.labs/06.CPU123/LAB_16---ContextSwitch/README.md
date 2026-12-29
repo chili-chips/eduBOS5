@@ -1,4 +1,4 @@
-[< Prev: CPU123 lab 15: the timer](../LAB_15---Timer/README.md) · [Back to **eduBOS5**](../../../README.md) · [Next: 7. UART >](../../07.UART/README.md)<!-- nav -->
+[< Prev: CPU123 lab 15: the timer](../LAB_15---Timer/README.md) · [Back to **eduBOS5**](../../../README.md) · [Next: CPU123 lab 17: an instruction cache >](../LAB_17---ICache/README.md)<!-- nav -->
 
 # CPU123 lab 16: a context switch
 
@@ -138,7 +138,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, xPack riscv-none-elf-gcc 15
 - [Context switch](https://en.wikipedia.org/wiki/Context_switch).
 - [Apollo Guidance Computer](https://en.wikipedia.org/wiki/Apollo_Guidance_Computer): its scheduler, and the 1202 alarm of the first Moon landing.
 
-[Next: 7. UART >](../../07.UART/README.md)<!-- nav -->
+[Next: CPU123 lab 17: an instruction cache >](../LAB_17---ICache/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document
