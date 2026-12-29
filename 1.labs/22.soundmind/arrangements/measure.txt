@@ -20,10 +20,13 @@ clarinet  ref clarinet-d4-v2     note 62 vel 84: real t 1.027 cen 3.45; custom t
 clarinet  ref clarinet-e5-v1     note 77 vel 38: real t 0.109 cen 2.43; custom t 0.095 cen 2.13 d 0.95; GM clarinet t 0.014 cen 2.82 d 3.20
 clarinet  ref clarinet-a4-v3     note 70 vel 105: real t 0.368 cen 3.54; custom t 0.069 cen 3.36 d 2.63; GM clarinet t 0.049 cen 3.49 d 2.93
 == clarinet: mean distance custom 1.80, GM clarinet 3.67
-violin    ref violin-c5-p        note 72 vel 42: real t 1.122 cen 3.81; custom t 0.987 cen 6.33 d 2.36; GM violin t 0.382 cen 6.46 d 2.57
-violin    ref violin-e4-f        note 64 vel 97: real t 0.233 cen 8.88; custom t 0.919 cen 8.08 d 2.07; GM violin t 0.569 cen 6.76 d 1.73
-violin    ref violin-f5-p        note 79 vel 42: real t 2.448 cen 4.20; custom t 1.131 cen 2.88 d 2.83; GM violin t 0.358 cen 5.57 d 2.80
-== violin: mean distance custom 2.42, GM violin 2.37
+violin    ref ref-violin-c5-p    note 72 vel 42: real t 1.122 cen 3.81; custom t 1.441 cen 5.90 d 2.03; GM violin t 0.382 cen 6.46 d 2.57
+violin    ref ref-violin-e4-f    note 64 vel 97: real t 0.233 cen 8.88; custom t 0.061 cen 7.97 d 1.99; GM violin t 0.569 cen 6.76 d 1.73
+violin    ref ref-violin-g5-p    note 79 vel 42: real t 2.448 cen 4.20; custom t 0.082 cen 3.37 d 4.71; GM violin t 0.358 cen 5.57 d 2.80
+violin    ref violin-a4-s2       note 69 vel 97: real t 0.079 cen 6.87; custom t 0.047 cen 7.52 d 2.30; GM violin t 0.147 cen 5.48 d 1.56
+violin    ref violin-e5-s1       note 76 vel 42: real t 0.022 cen 8.17; custom t 0.035 cen 4.55 d 3.35; GM violin t 0.249 cen 5.60 d 4.91
+violin    ref violin-c4-s2       note 60 vel 97: real t 0.063 cen 9.08; custom t 0.023 cen 13.66 d 4.06; GM violin t 0.284 cen 9.76 d 3.35
+== violin: mean distance custom 3.07, GM violin 2.82
 accordion ref ref-accordion-61   note 61 vel 40: real t 0.058 cen 7.93; custom t 0.053 cen 4.25 d 2.84; GM accordion t 0.293 cen 7.04 d 4.14
 accordion ref ref-accordion-75   note 75 vel 40: real t 1.468 cen 5.14; custom t 0.037 cen 2.31 d 6.75; GM accordion t 0.130 cen 5.55 d 3.27
 accordion ref ref-accordion-54b  note 54 vel 40: real t 0.082 cen 8.04; custom t 0.030 cen 16.54 d 5.42; GM accordion t 0.127 cen 9.90 d 1.52
@@ -38,4 +41,4 @@ def       ref ref-def-tek1       note 62 vel 54: real t 0.354 cen 1.55; custom t
 def       ref ref-def-jingle06   note 54 vel 25: real t 0.128 cen 9.12; custom t 0.125 cen 8.55 d 0.26; GM kit (conga 64/62, tambourine 54) t 0.162 cen 10.68 d 1.07
 def       ref ref-def-jingle09   note 54 vel 25: real t 0.116 cen 9.10; custom t 0.125 cen 8.55 d 0.33; GM kit (conga 64/62, tambourine 54) t 0.162 cen 10.68 d 1.22
 == def: mean distance custom 0.32, GM kit (conga 64/62, tambourine 54) 2.41
-== loop seams (hp > 6 kHz peak at the seam / its 99.5th percentile between seams; 1 = no click): accordion-48 1.48 (4 seams), violin-a3-f 1.44 (1 seams), accordion-60 1.39 (8 seams), clarinet-a4-v1 1.36 (2 seams), clarinet-d4-v1 1.35 (2 seams), violin-e4-f 1.35 (1 seams); all 46 looped samples <= 1.48
+== loop seams (hp > 6 kHz peak at the seam / its 99.5th percentile between seams; 1 = no click): violin-e4-p 1.53 (1 seams), accordion-48 1.48 (4 seams), violin-g5-f 1.48 (2 seams), violin-a3-f 1.44 (1 seams), violin-a3-p 1.40 (1 seams), violin-c4-f 1.40 (1 seams); all 46 looped samples <= 1.53

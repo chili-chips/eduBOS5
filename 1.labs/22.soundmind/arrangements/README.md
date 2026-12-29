@@ -19,7 +19,7 @@ The lead plays the tune note for note. Only timing (a few ms), loudness, legato 
 | `measure.txt` | each instrument against real recordings, and against General MIDI; loop clicks |
 | `prep-log.txt` | per sample: pitch found, loop points, seam check |
 
-FLAC: 24 bits, 48 kHz, peak at -1 dBFS.
+FLAC: 24 bits, 48 kHz, peak at -1 dBFS. RMS -14 to -16 dBFS with the clarinet lead, -17 to -18 with the violin: its short-bow attacks set the peak.
 
 **The bank's presets:**
 

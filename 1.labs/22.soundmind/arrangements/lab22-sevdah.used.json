@@ -18,6 +18,7 @@
   ],
   "len": 1.994467120181406,
   "note": "f0 sd 2.2 c",
+  "art": "sus",
   "file": "saz/717204__fcerim__baglama_gl.mp3",
   "id": 717204,
   "user": "fcerim",
@@ -45,6 +46,7 @@
   ],
   "len": 2.00108843537415,
   "note": "f0 sd 1.8 c",
+  "art": "sus",
   "file": "saz/717179__fcerim__baglama_abl.mp3",
   "id": 717179,
   "user": "fcerim",
@@ -72,6 +74,7 @@
   ],
   "len": 2.001519274376417,
   "note": "f0 sd 1.1 c",
+  "art": "sus",
   "file": "saz/717175__fcerim__baglama_a.mp3",
   "id": 717175,
   "user": "fcerim",
@@ -99,6 +102,7 @@
   ],
   "len": 1.9853061224489796,
   "note": "f0 sd 0.3 c",
+  "art": "sus",
   "file": "saz/717195__fcerim__baglama_e.mp3",
   "id": 717195,
   "user": "fcerim",
@@ -126,6 +130,7 @@
   ],
   "len": 1.9969160997732427,
   "note": "f0 sd 0.8 c",
+  "art": "sus",
   "file": "saz/717200__fcerim__baglama_f.mp3",
   "id": 717200,
   "user": "fcerim",
@@ -153,6 +158,7 @@
   ],
   "len": 1.9940589569160998,
   "note": "f0 sd 0.5 c",
+  "art": "sus",
   "file": "saz/717201__fcerim__baglama_fsharp.mp3",
   "id": 717201,
   "user": "fcerim",
@@ -180,6 +186,7 @@
   ],
   "len": 1.9968934240362812,
   "note": "f0 sd 0.7 c",
+  "art": "sus",
   "file": "saz/717203__fcerim__baglama_g.mp3",
   "id": 717203,
   "user": "fcerim",
@@ -207,6 +214,7 @@
   ],
   "len": 1.9969160997732427,
   "note": "f0 sd 0.8 c",
+  "art": "sus",
   "file": "saz/717176__fcerim__baglama_ab.mp3",
   "id": 717176,
   "user": "fcerim",
@@ -234,6 +242,7 @@
   ],
   "len": 1.9853061224489796,
   "note": "f0 sd 0.9 c",
+  "art": "sus",
   "file": "saz/717180__fcerim__baglama_ah.mp3",
   "id": 717180,
   "user": "fcerim",
@@ -261,6 +270,7 @@
   ],
   "len": 1.9932426303854875,
   "note": "f0 sd 0.6 c",
+  "art": "sus",
   "file": "saz/717185__fcerim__baglama_bbh.mp3",
   "id": 717185,
   "user": "fcerim",
@@ -288,6 +298,7 @@
   ],
   "len": 2.0283673469387753,
   "note": "f0 sd 0.9 c",
+  "art": "sus",
   "file": "saz/717181__fcerim__baglama_b.mp3",
   "id": 717181,
   "user": "fcerim",
@@ -315,6 +326,7 @@
   ],
   "len": 1.9720861678004535,
   "note": "f0 sd 0.9 c",
+  "art": "sus",
   "file": "saz/717187__fcerim__baglama_c.mp3",
   "id": 717187,
   "user": "fcerim",
@@ -342,6 +354,7 @@
   ],
   "len": 1.9959637188208617,
   "note": "f0 sd 0.9 c",
+  "art": "sus",
   "file": "saz/717189__fcerim__baglama_cs.mp3",
   "id": 717189,
   "user": "fcerim",
@@ -369,6 +382,7 @@
   ],
   "len": 2.0007709750566893,
   "note": "f0 sd 1.1 c",
+  "art": "sus",
   "file": "saz/719281__fcerim__baglama_d1n.mp3",
   "id": 719281,
   "user": "fcerim",
@@ -396,6 +410,7 @@
   ],
   "len": 1.996235827664399,
   "note": "f0 sd 0.6 c",
+  "art": "sus",
   "file": "saz/717196__fcerim__baglama_eb.mp3",
   "id": 717196,
   "user": "fcerim",
@@ -423,6 +438,7 @@
   ],
   "len": 1.9995918367346939,
   "note": "f0 sd 1.1 c",
+  "art": "sus",
   "file": "saz/717199__fcerim__baglama_eh.mp3",
   "id": 717199,
   "user": "fcerim",
@@ -430,6 +446,34 @@
   "licence": "CC0 1.0",
   "title": "baglama_eh",
   "url": "https://freesound.org/s/717199/"
+ },
+ {
+  "name": "saz-51",
+  "inst": "saz",
+  "rate": 44100,
+  "root": 51,
+  "corr": -55,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": null,
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 2.0085260770975055,
+  "note": "f0 sd 0.3 c",
+  "art": "sus",
+  "file": "saz/717197__fcerim__baglama_eb2.mp3",
+  "id": 717197,
+  "user": "fcerim",
+  "author": "fcerim",
+  "licence": "CC0 1.0",
+  "title": "baglama_eb2",
+  "url": "https://freesound.org/s/717197/"
  },
  {
   "name": "ud-g2",
@@ -450,6 +494,7 @@
   ],
   "len": 1.5,
   "note": "f0 sd 5.0 c",
+  "art": "sus",
   "file": "ud/172682__hammondman__g2.wav",
   "id": 172682,
   "user": "hammondman",
@@ -477,6 +522,7 @@
   ],
   "len": 0.5,
   "note": "f0 sd 1.5 c",
+  "art": "sus",
   "file": "ud/172683__hammondman__a2.wav",
   "id": 172683,
   "user": "hammondman",
@@ -504,6 +550,7 @@
   ],
   "len": 0.8,
   "note": "f0 sd 1.5 c",
+  "art": "sus",
   "file": "ud/172684__hammondman__c3.wav",
   "id": 172684,
   "user": "hammondman",
@@ -511,6 +558,34 @@
   "licence": "CC0 1.0",
   "title": "c3",
   "url": "https://freesound.org/s/172684/"
+ },
+ {
+  "name": "ud-c2",
+  "inst": "ud",
+  "rate": 44100,
+  "root": 36,
+  "corr": -18,
+  "vel": [
+   0,
+   127
+  ],
+  "loop": null,
+  "keys": null,
+  "ref": false,
+  "cut": [
+   18.094,
+   19.074
+  ],
+  "len": 0.98,
+  "note": "f0 sd 3.4 c",
+  "art": "sus",
+  "file": "ud/162410__hieronyme__fez-ud_tuning.ogg",
+  "id": 162410,
+  "user": "hieronyme",
+  "author": "hieronyme",
+  "licence": "CC BY 4.0",
+  "title": "fez-ud_tuning",
+  "url": "https://freesound.org/s/162410/"
  },
  {
   "name": "clarinet-a3-v1",
@@ -534,6 +609,7 @@
   ],
   "len": 2.0187528344671204,
   "note": "f0 sd 2.7 c, loop 0.686-2.017 s score -0.013 seam hp-peak/p99.5 0.81 jump 0.98",
+  "art": "sus",
   "file": "clarinet/372921__sgossner__clarinet-long-sustain-a3-dcclar_suslong_a2_v1_rr1_sumwav.wav",
   "id": 372921,
   "user": "sgossner",
@@ -564,6 +640,7 @@
   ],
   "len": 2.689387755102041,
   "note": "f0 sd 1.3 c, loop 2.026-2.688 s score 0.013 seam hp-peak/p99.5 1.36 jump 0.75",
+  "art": "sus",
   "file": "clarinet/372925__sgossner__clarinet-long-sustain-d4-dcclar_suslong_d3_v1_rr1_sumwav.wav",
   "id": 372925,
   "user": "sgossner",
@@ -594,6 +671,7 @@
   ],
   "len": 2.460907029478458,
   "note": "f0 sd 1.0 c, loop 1.308-2.459 s score -0.042 seam hp-peak/p99.5 1.08 jump 0.74",
+  "art": "sus",
   "file": "clarinet/372930__sgossner__clarinet-long-sustain-e4-dcclar_suslong_f3_v1_rr1_sumwav.wav",
   "id": 372930,
   "user": "sgossner",
@@ -624,6 +702,7 @@
   ],
   "len": 2.387641723356009,
   "note": "f0 sd 1.6 c, loop 0.929-2.386 s score -0.012 seam hp-peak/p99.5 1.03 jump 0.77",
+  "art": "sus",
   "file": "clarinet/372922__sgossner__clarinet-long-sustain-a4-dcclar_suslong_a3_v1_rr1_sumwav.wav",
   "id": 372922,
   "user": "sgossner",
@@ -654,6 +733,7 @@
   ],
   "len": 1.5510430839002267,
   "note": "f0 sd 0.7 c, loop 0.873-1.550 s score 0.017 seam hp-peak/p99.5 1.20 jump 0.85",
+  "art": "sus",
   "file": "clarinet/372926__sgossner__clarinet-long-sustain-d5-dcclar_suslong_d4_v1_rr1_sumwav.wav",
   "id": 372926,
   "user": "sgossner",
@@ -684,6 +764,7 @@
   ],
   "len": 2.7923809523809524,
   "note": "f0 sd 0.4 c, loop 2.184-2.791 s score 0.154 seam hp-peak/p99.5 1.28 jump 0.37",
+  "art": "sus",
   "file": "clarinet/372931__sgossner__clarinet-long-sustain-e5-dcclar_suslong_f4_v1_rr1_sumwav.wav",
   "id": 372931,
   "user": "sgossner",
@@ -714,6 +795,7 @@
   ],
   "len": 2.1795691609977323,
   "note": "f0 sd 1.9 c, loop 1.417-2.178 s score 0.112 seam hp-peak/p99.5 0.77 jump 0.66",
+  "art": "sus",
   "file": "clarinet/372923__sgossner__clarinet-long-sustain-a5-dcclar_suslong_a4_v1_rr1_sumwav.wav",
   "id": 372923,
   "user": "sgossner",
@@ -744,6 +826,7 @@
   ],
   "len": 2.3424489795918366,
   "note": "f0 sd 0.8 c, loop 1.664-2.341 s score 0.050 seam hp-peak/p99.5 1.09 jump 0.31",
+  "art": "sus",
   "file": "clarinet/372932__sgossner__clarinet-long-sustain-a3-dcclar_suslong_a2_v2_rr1_sumwav.wav",
   "id": 372932,
   "user": "sgossner",
@@ -774,6 +857,7 @@
   ],
   "len": 2.638231292517007,
   "note": "f0 sd 1.5 c, loop 1.243-2.637 s score -0.025 seam hp-peak/p99.5 1.64 jump 0.46",
+  "art": "sus",
   "file": "clarinet/372936__sgossner__clarinet-long-sustain-d4-dcclar_suslong_d3_v2_rr1_sumwav.wav",
   "id": 372936,
   "user": "sgossner",
@@ -804,6 +888,7 @@
   ],
   "len": 2.616077097505669,
   "note": "f0 sd 2.1 c, loop 1.022-2.615 s score -0.025 seam hp-peak/p99.5 0.60 jump 0.63",
+  "art": "sus",
   "file": "clarinet/372941__sgossner__clarinet-long-sustain-e4-dcclar_suslong_f3_v2_rr1_sumwav.wav",
   "id": 372941,
   "user": "sgossner",
@@ -834,6 +919,7 @@
   ],
   "len": 1.389795918367347,
   "note": "f0 sd 0.9 c, loop 0.741-1.388 s score 0.052 seam hp-peak/p99.5 1.08 jump 0.66",
+  "art": "sus",
   "file": "clarinet/372933__sgossner__clarinet-long-sustain-a4-dcclar_suslong_a3_v2_rr1_sumwav.wav",
   "id": 372933,
   "user": "sgossner",
@@ -864,6 +950,7 @@
   ],
   "len": 2.4551020408163264,
   "note": "f0 sd 1.0 c, loop 1.853-2.454 s score 0.069 seam hp-peak/p99.5 1.22 jump 0.58",
+  "art": "sus",
   "file": "clarinet/372937__sgossner__clarinet-long-sustain-d5-dcclar_suslong_d4_v2_rr1_sumwav.wav",
   "id": 372937,
   "user": "sgossner",
@@ -894,6 +981,7 @@
   ],
   "len": 1.8252380952380953,
   "note": "f0 sd 1.7 c, loop 1.199-1.824 s score 0.101 seam hp-peak/p99.5 1.08 jump 0.71",
+  "art": "sus",
   "file": "clarinet/372942__sgossner__clarinet-long-sustain-e5-dcclar_suslong_f4_v2_rr1_sumwav.wav",
   "id": 372942,
   "user": "sgossner",
@@ -924,6 +1012,7 @@
   ],
   "len": 2.5569160997732427,
   "note": "f0 sd 1.5 c, loop 1.270-2.555 s score 0.123 seam hp-peak/p99.5 0.91 jump 0.76",
+  "art": "sus",
   "file": "clarinet/372934__sgossner__clarinet-long-sustain-a5-dcclar_suslong_a4_v2_rr1_sumwav.wav",
   "id": 372934,
   "user": "sgossner",
@@ -954,6 +1043,7 @@
   ],
   "len": 2.77562358276644,
   "note": "f0 sd 1.0 c, loop 1.997-2.774 s score 0.026 seam hp-peak/p99.5 0.62 jump 0.26",
+  "art": "sus",
   "file": "clarinet/372943__sgossner__clarinet-long-sustain-a3-dcclar_suslong_a2_v3_rr1_sumwav.wav",
   "id": 372943,
   "user": "sgossner",
@@ -984,6 +1074,7 @@
   ],
   "len": 2.7888208616780044,
   "note": "f0 sd 1.8 c, loop 1.496-2.787 s score -0.023 seam hp-peak/p99.5 1.21 jump 0.51",
+  "art": "sus",
   "file": "clarinet/372947__sgossner__clarinet-long-sustain-d4-dcclar_suslong_d3_v3_rr1_sumwav.wav",
   "id": 372947,
   "user": "sgossner",
@@ -1014,6 +1105,7 @@
   ],
   "len": 1.9953968253968255,
   "note": "f0 sd 1.6 c, loop 1.129-1.994 s score 0.029 seam hp-peak/p99.5 0.96 jump 0.75",
+  "art": "sus",
   "file": "clarinet/372952__sgossner__clarinet-long-sustain-e4-dcclar_suslong_f3_v3_rr1_sumwav.wav",
   "id": 372952,
   "user": "sgossner",
@@ -1044,6 +1136,7 @@
   ],
   "len": 2.644172335600907,
   "note": "f0 sd 0.7 c, loop 1.946-2.643 s score 0.033 seam hp-peak/p99.5 1.09 jump 0.72",
+  "art": "sus",
   "file": "clarinet/372944__sgossner__clarinet-long-sustain-a4-dcclar_suslong_a3_v3_rr1_sumwav.wav",
   "id": 372944,
   "user": "sgossner",
@@ -1074,6 +1167,7 @@
   ],
   "len": 2.560702947845805,
   "note": "f0 sd 1.5 c, loop 1.938-2.559 s score 0.051 seam hp-peak/p99.5 1.11 jump 0.51",
+  "art": "sus",
   "file": "clarinet/372948__sgossner__clarinet-long-sustain-d5-dcclar_suslong_d4_v3_rr1_sumwav.wav",
   "id": 372948,
   "user": "sgossner",
@@ -1104,6 +1198,7 @@
   ],
   "len": 1.4364172335600907,
   "note": "f0 sd 0.8 c, loop 0.818-1.435 s score 0.078 seam hp-peak/p99.5 0.93 jump 0.79",
+  "art": "sus",
   "file": "clarinet/372953__sgossner__clarinet-long-sustain-e5-dcclar_suslong_f4_v3_rr1_sumwav.wav",
   "id": 372953,
   "user": "sgossner",
@@ -1134,6 +1229,7 @@
   ],
   "len": 2.507755102040816,
   "note": "f0 sd 1.4 c, loop 1.869-2.506 s score 0.025 seam hp-peak/p99.5 1.08 jump 0.64",
+  "art": "sus",
   "file": "clarinet/372945__sgossner__clarinet-long-sustain-a5-dcclar_suslong_a4_v3_rr1_sumwav.wav",
   "id": 372945,
   "user": "sgossner",
@@ -1141,6 +1237,622 @@
   "licence": "CC0 1.0",
   "title": "clarinet-long-sustain-a5-dcclar_suslong_a4_v3_rr1_sumwav",
   "url": "https://freesound.org/s/372945/"
+ },
+ {
+  "name": "violin-g3-s1",
+  "inst": "violin",
+  "rate": 44100,
+  "root": 55,
+  "corr": 1,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": null,
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.693718820861678,
+  "note": "f0 sd 3.2 c",
+  "art": "short",
+  "file": "violin/373816__sgossner__solo-violin-spiccato-f3-llvln_spic_g2_v1_rr1wav.wav",
+  "id": 373816,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "solo-violin-spiccato-f3-llvln_spic_g2_v1_rr1wav",
+  "url": "https://freesound.org/s/373816/"
+ },
+ {
+  "name": "violin-a3-s1",
+  "inst": "violin",
+  "rate": 44100,
+  "root": 57,
+  "corr": 3,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": null,
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 1.2,
+  "note": "f0 sd 4.0 c",
+  "art": "short",
+  "file": "violin/373805__sgossner__solo-violin-spiccato-a3-llvln_spic_a2_v1_rr1wav.wav",
+  "id": 373805,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "solo-violin-spiccato-a3-llvln_spic_a2_v1_rr1wav",
+  "url": "https://freesound.org/s/373805/"
+ },
+ {
+  "name": "violin-c4-s1",
+  "inst": "violin",
+  "rate": 44100,
+  "root": 60,
+  "corr": 3,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": null,
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.6020861678004535,
+  "note": "f0 sd 3.2 c",
+  "art": "short",
+  "file": "violin/373809__sgossner__solo-violin-spiccato-c4-llvln_spic_c3_v1_rr1wav.wav",
+  "id": 373809,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "solo-violin-spiccato-c4-llvln_spic_c3_v1_rr1wav",
+  "url": "https://freesound.org/s/373809/"
+ },
+ {
+  "name": "violin-e4-s1",
+  "inst": "violin",
+  "rate": 44100,
+  "root": 64,
+  "corr": 0,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": null,
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.94859410430839,
+  "note": "f0 sd 1.5 c",
+  "art": "short",
+  "file": "violin/373813__sgossner__solo-violin-spiccato-e4-llvln_spic_e3_v1_rr1wav.wav",
+  "id": 373813,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "solo-violin-spiccato-e4-llvln_spic_e3_v1_rr1wav",
+  "url": "https://freesound.org/s/373813/"
+ },
+ {
+  "name": "violin-g4-s1",
+  "inst": "violin",
+  "rate": 44100,
+  "root": 67,
+  "corr": 1,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": null,
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 1.0877777777777777,
+  "note": "f0 sd 3.9 c",
+  "art": "short",
+  "file": "violin/373817__sgossner__solo-violin-spiccato-f4-llvln_spic_g3_v1_rr1wav.wav",
+  "id": 373817,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "solo-violin-spiccato-f4-llvln_spic_g3_v1_rr1wav",
+  "url": "https://freesound.org/s/373817/"
+ },
+ {
+  "name": "violin-a4-s1",
+  "inst": "violin",
+  "rate": 44100,
+  "root": 69,
+  "corr": -1,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": null,
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.7139682539682539,
+  "note": "f0 sd 4.2 c",
+  "art": "short",
+  "file": "violin/373806__sgossner__solo-violin-spiccato-a4-llvln_spic_a3_v1_rr1wav.wav",
+  "id": 373806,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "solo-violin-spiccato-a4-llvln_spic_a3_v1_rr1wav",
+  "url": "https://freesound.org/s/373806/"
+ },
+ {
+  "name": "violin-c5-s1",
+  "inst": "violin",
+  "rate": 44100,
+  "root": 72,
+  "corr": 1,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": null,
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.4716780045351474,
+  "note": "f0 sd 4.1 c",
+  "art": "short",
+  "file": "violin/373810__sgossner__solo-violin-spiccato-c5-llvln_spic_c4_v1_rr1wav.wav",
+  "id": 373810,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "solo-violin-spiccato-c5-llvln_spic_c4_v1_rr1wav",
+  "url": "https://freesound.org/s/373810/"
+ },
+ {
+  "name": "violin-e5-s1",
+  "inst": "violin",
+  "rate": 44100,
+  "root": 76,
+  "corr": 5,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": null,
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 1.2,
+  "note": "f0 sd 4.6 c",
+  "art": "short",
+  "file": "violin/373814__sgossner__solo-violin-spiccato-e5-llvln_spic_e4_v1_rr1wav.wav",
+  "id": 373814,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "solo-violin-spiccato-e5-llvln_spic_e4_v1_rr1wav",
+  "url": "https://freesound.org/s/373814/"
+ },
+ {
+  "name": "violin-g5-s1",
+  "inst": "violin",
+  "rate": 44100,
+  "root": 79,
+  "corr": 1,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": null,
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.5318367346938776,
+  "note": "f0 sd 1.7 c",
+  "art": "short",
+  "file": "violin/373818__sgossner__solo-violin-spiccato-f5-llvln_spic_g4_v1_rr1wav.wav",
+  "id": 373818,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "solo-violin-spiccato-f5-llvln_spic_g4_v1_rr1wav",
+  "url": "https://freesound.org/s/373818/"
+ },
+ {
+  "name": "violin-a5-s1",
+  "inst": "violin",
+  "rate": 44100,
+  "root": 81,
+  "corr": 3,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": null,
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.6460317460317461,
+  "note": "f0 sd 2.3 c",
+  "art": "short",
+  "file": "violin/373807__sgossner__solo-violin-spiccato-a5-llvln_spic_a4_v1_rr1wav.wav",
+  "id": 373807,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "solo-violin-spiccato-a5-llvln_spic_a4_v1_rr1wav",
+  "url": "https://freesound.org/s/373807/"
+ },
+ {
+  "name": "violin-c6-s1",
+  "inst": "violin",
+  "rate": 44100,
+  "root": 84,
+  "corr": -2,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": null,
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.3898185941043084,
+  "note": "f0 sd 5.7 c",
+  "art": "short",
+  "file": "violin/373811__sgossner__solo-violin-spiccato-c6-llvln_spic_c5_v1_rr1wav.wav",
+  "id": 373811,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "solo-violin-spiccato-c6-llvln_spic_c5_v1_rr1wav",
+  "url": "https://freesound.org/s/373811/"
+ },
+ {
+  "name": "violin-g3-s2",
+  "inst": "violin",
+  "rate": 44100,
+  "root": 55,
+  "corr": -9,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": null,
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 1.2,
+  "note": "f0 sd 2.1 c",
+  "art": "short",
+  "file": "violin/373831__sgossner__solo-violin-spiccato-f3-llvln_spic_g2_v2_rr1wav.wav",
+  "id": 373831,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "solo-violin-spiccato-f3-llvln_spic_g2_v2_rr1wav",
+  "url": "https://freesound.org/s/373831/"
+ },
+ {
+  "name": "violin-a3-s2",
+  "inst": "violin",
+  "rate": 44100,
+  "root": 57,
+  "corr": 1,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": null,
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 1.2,
+  "note": "f0 sd 3.2 c",
+  "art": "short",
+  "file": "violin/373820__sgossner__solo-violin-spiccato-a3-llvln_spic_a2_v2_rr1wav.wav",
+  "id": 373820,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "solo-violin-spiccato-a3-llvln_spic_a2_v2_rr1wav",
+  "url": "https://freesound.org/s/373820/"
+ },
+ {
+  "name": "violin-c4-s2",
+  "inst": "violin",
+  "rate": 44100,
+  "root": 60,
+  "corr": 2,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": null,
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.5412698412698412,
+  "note": "f0 sd 2.9 c",
+  "art": "short",
+  "file": "violin/373824__sgossner__solo-violin-spiccato-c4-llvln_spic_c3_v2_rr1wav.wav",
+  "id": 373824,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "solo-violin-spiccato-c4-llvln_spic_c3_v2_rr1wav",
+  "url": "https://freesound.org/s/373824/"
+ },
+ {
+  "name": "violin-e4-s2",
+  "inst": "violin",
+  "rate": 44100,
+  "root": 64,
+  "corr": 3,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": null,
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 1.0398866213151927,
+  "note": "f0 sd 3.8 c",
+  "art": "short",
+  "file": "violin/373828__sgossner__solo-violin-spiccato-e4-llvln_spic_e3_v2_rr1wav.wav",
+  "id": 373828,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "solo-violin-spiccato-e4-llvln_spic_e3_v2_rr1wav",
+  "url": "https://freesound.org/s/373828/"
+ },
+ {
+  "name": "violin-g4-s2",
+  "inst": "violin",
+  "rate": 44100,
+  "root": 67,
+  "corr": 1,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": null,
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 1.1757142857142857,
+  "note": "f0 sd 1.8 c",
+  "art": "short",
+  "file": "violin/373832__sgossner__solo-violin-spiccato-f4-llvln_spic_g3_v2_rr1wav.wav",
+  "id": 373832,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "solo-violin-spiccato-f4-llvln_spic_g3_v2_rr1wav",
+  "url": "https://freesound.org/s/373832/"
+ },
+ {
+  "name": "violin-a4-s2",
+  "inst": "violin",
+  "rate": 44100,
+  "root": 69,
+  "corr": 1,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": null,
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.66562358276644,
+  "note": "f0 sd 1.6 c",
+  "art": "short",
+  "file": "violin/373821__sgossner__solo-violin-spiccato-a4-llvln_spic_a3_v2_rr1wav.wav",
+  "id": 373821,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "solo-violin-spiccato-a4-llvln_spic_a3_v2_rr1wav",
+  "url": "https://freesound.org/s/373821/"
+ },
+ {
+  "name": "violin-c5-s2",
+  "inst": "violin",
+  "rate": 44100,
+  "root": 72,
+  "corr": -2,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": null,
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.5572335600907029,
+  "note": "f0 sd 2.6 c",
+  "art": "short",
+  "file": "violin/373825__sgossner__solo-violin-spiccato-c5-llvln_spic_c4_v2_rr1wav.wav",
+  "id": 373825,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "solo-violin-spiccato-c5-llvln_spic_c4_v2_rr1wav",
+  "url": "https://freesound.org/s/373825/"
+ },
+ {
+  "name": "violin-e5-s2",
+  "inst": "violin",
+  "rate": 44100,
+  "root": 76,
+  "corr": -2,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": null,
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 1.0148526077097506,
+  "note": "f0 sd 2.7 c",
+  "art": "short",
+  "file": "violin/373829__sgossner__solo-violin-spiccato-e5-llvln_spic_e4_v2_rr1wav.wav",
+  "id": 373829,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "solo-violin-spiccato-e5-llvln_spic_e4_v2_rr1wav",
+  "url": "https://freesound.org/s/373829/"
+ },
+ {
+  "name": "violin-g5-s2",
+  "inst": "violin",
+  "rate": 44100,
+  "root": 79,
+  "corr": -2,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": null,
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.5092063492063492,
+  "note": "f0 sd 2.1 c",
+  "art": "short",
+  "file": "violin/373833__sgossner__solo-violin-spiccato-f5-llvln_spic_g4_v2_rr1wav.wav",
+  "id": 373833,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "solo-violin-spiccato-f5-llvln_spic_g4_v2_rr1wav",
+  "url": "https://freesound.org/s/373833/"
+ },
+ {
+  "name": "violin-a5-s2",
+  "inst": "violin",
+  "rate": 44100,
+  "root": 81,
+  "corr": 4,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": null,
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.8329478458049887,
+  "note": "f0 sd 3.1 c",
+  "art": "short",
+  "file": "violin/373822__sgossner__solo-violin-spiccato-a5-llvln_spic_a4_v2_rr1wav.wav",
+  "id": 373822,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "solo-violin-spiccato-a5-llvln_spic_a4_v2_rr1wav",
+  "url": "https://freesound.org/s/373822/"
+ },
+ {
+  "name": "violin-c6-s2",
+  "inst": "violin",
+  "rate": 44100,
+  "root": 84,
+  "corr": -1,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": null,
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.4030612244897959,
+  "note": "f0 sd 4.9 c",
+  "art": "short",
+  "file": "violin/373826__sgossner__solo-violin-spiccato-c6-llvln_spic_c5_v2_rr1wav.wav",
+  "id": 373826,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "solo-violin-spiccato-c6-llvln_spic_c5_v2_rr1wav",
+  "url": "https://freesound.org/s/373826/"
  },
  {
   "name": "violin-a3-p",
@@ -1153,8 +1865,8 @@
    84
   ],
   "loop": [
-   46378,
-   144446
+   73897,
+   140945
   ],
   "keys": null,
   "ref": false,
@@ -1162,8 +1874,9 @@
    null,
    null
   ],
-  "len": 3.2768707482993196,
-  "note": "f0 sd 3.5 c, loop 1.052-3.275 s score 0.211 seam hp-peak/p99.5 0.90 jump 0.71",
+  "len": 3.197482993197279,
+  "note": "f0 sd 3.5 c, loop 1.676-3.196 s score 0.288 seam hp-peak/p99.5 0.82 jump 0.57",
+  "art": "sus",
   "file": "violin/373748__sgossner__solo-violin-vibrato-sustain-a3-llvln_arcovib_a3_pwav.wav",
   "id": 373748,
   "user": "sgossner",
@@ -1177,14 +1890,14 @@
   "inst": "violin",
   "rate": 44100,
   "root": 60,
-  "corr": -23,
+  "corr": -21,
   "vel": [
    0,
    84
   ],
   "loop": [
-   95227,
-   154185
+   71010,
+   129471
   ],
   "keys": null,
   "ref": false,
@@ -1192,8 +1905,9 @@
    null,
    null
   ],
-  "len": 3.4977097505668935,
-  "note": "f0 sd 5.7 c, loop 2.159-3.496 s score 0.052 seam hp-peak/p99.5 0.64 jump 0.56",
+  "len": 2.937301587301587,
+  "note": "f0 sd 6.1 c, loop 1.610-2.936 s score 0.051 seam hp-peak/p99.5 0.84 jump 0.52",
+  "art": "sus",
   "file": "violin/373752__sgossner__solo-violin-vibrato-sustain-c4-llvln_arcovib_c4_pwav.wav",
   "id": 373752,
   "user": "sgossner",
@@ -1207,14 +1921,14 @@
   "inst": "violin",
   "rate": 44100,
   "root": 64,
-  "corr": -4,
+  "corr": -3,
   "vel": [
    0,
    84
   ],
   "loop": [
-   84465,
-   133223
+   80219,
+   129111
   ],
   "keys": null,
   "ref": false,
@@ -1222,8 +1936,9 @@
    null,
    null
   ],
-  "len": 3.0223809523809524,
-  "note": "f0 sd 3.2 c, loop 1.915-3.021 s score 0.157 seam hp-peak/p99.5 1.26 jump 0.29",
+  "len": 2.929138321995465,
+  "note": "f0 sd 3.3 c, loop 1.819-2.928 s score 0.113 seam hp-peak/p99.5 1.31 jump 0.35",
+  "art": "sus",
   "file": "violin/373756__sgossner__solo-violin-vibrato-sustain-e4-llvln_arcovib_e4_pwav.wav",
   "id": 373756,
   "user": "sgossner",
@@ -1233,7 +1948,7 @@
   "url": "https://freesound.org/s/373756/"
  },
  {
-  "name": "violin-f4-p",
+  "name": "violin-g4-p",
   "inst": "violin",
   "rate": 44100,
   "root": 67,
@@ -1243,8 +1958,8 @@
    84
   ],
   "loop": [
-   92207,
-   149243
+   59245,
+   126875
   ],
   "keys": null,
   "ref": false,
@@ -1252,8 +1967,9 @@
    null,
    null
   ],
-  "len": 3.3856462585034013,
-  "note": "f0 sd 5.3 c, loop 2.091-3.384 s score 0.250 seam hp-peak/p99.5 0.58 jump 0.32",
+  "len": 2.8784353741496598,
+  "note": "f0 sd 4.9 c, loop 1.343-2.877 s score 0.241 seam hp-peak/p99.5 0.78 jump 0.22",
+  "art": "sus",
   "file": "violin/373760__sgossner__solo-violin-vibrato-sustain-f4-llvln_arcovib_g4_pwav.wav",
   "id": 373760,
   "user": "sgossner",
@@ -1267,14 +1983,14 @@
   "inst": "violin",
   "rate": 44100,
   "root": 69,
-  "corr": -2,
+  "corr": -1,
   "vel": [
    0,
    84
   ],
   "loop": [
-   53262,
-   103799
+   46310,
+   124421
   ],
   "keys": null,
   "ref": false,
@@ -1282,8 +1998,9 @@
    null,
    null
   ],
-  "len": 2.3551700680272107,
-  "note": "f0 sd 7.8 c, loop 1.208-2.354 s score 0.234 seam hp-peak/p99.5 0.90 jump 0.45",
+  "len": 2.8227891156462586,
+  "note": "f0 sd 7.6 c, loop 1.050-2.821 s score 0.161 seam hp-peak/p99.5 0.83 jump 0.45",
+  "art": "sus",
   "file": "violin/373749__sgossner__solo-violin-vibrato-sustain-a4-llvln_arcovib_a4_pwav.wav",
   "id": 373749,
   "user": "sgossner",
@@ -1297,14 +2014,14 @@
   "inst": "violin",
   "rate": 44100,
   "root": 72,
-  "corr": 2,
+  "corr": 3,
   "vel": [
    0,
    84
   ],
   "loop": [
-   73061,
-   156429
+   38660,
+   123122
   ],
   "keys": null,
   "ref": false,
@@ -1312,8 +2029,9 @@
    null,
    null
   ],
-  "len": 3.54859410430839,
-  "note": "f0 sd 6.2 c, loop 1.657-3.547 s score -0.015 seam hp-peak/p99.5 1.12 jump 0.29",
+  "len": 2.7933333333333334,
+  "note": "f0 sd 6.3 c, loop 0.877-2.792 s score -0.005 seam hp-peak/p99.5 0.75 jump 0.28",
+  "art": "sus",
   "file": "violin/373753__sgossner__solo-violin-vibrato-sustain-c5-llvln_arcovib_c5_pwav.wav",
   "id": 373753,
   "user": "sgossner",
@@ -1327,14 +2045,14 @@
   "inst": "violin",
   "rate": 44100,
   "root": 76,
-  "corr": -6,
+  "corr": -7,
   "vel": [
    0,
    84
   ],
   "loop": [
-   53278,
-   133534
+   46990,
+   101235
   ],
   "keys": null,
   "ref": false,
@@ -1342,8 +2060,9 @@
    null,
    null
   ],
-  "len": 3.0294331065759637,
-  "note": "f0 sd 5.2 c, loop 1.208-3.028 s score 0.260 seam hp-peak/p99.5 0.53 jump 0.24",
+  "len": 2.29702947845805,
+  "note": "f0 sd 4.9 c, loop 1.066-2.296 s score 0.377 seam hp-peak/p99.5 0.67 jump 0.48",
+  "art": "sus",
   "file": "violin/373757__sgossner__solo-violin-vibrato-sustain-e5-llvln_arcovib_e5_pwav.wav",
   "id": 373757,
   "user": "sgossner",
@@ -1353,18 +2072,18 @@
   "url": "https://freesound.org/s/373757/"
  },
  {
-  "name": "violin-f5-p",
+  "name": "violin-g5-p",
   "inst": "violin",
   "rate": 44100,
   "root": 79,
-  "corr": -3,
+  "corr": -5,
   "vel": [
    0,
    84
   ],
   "loop": [
-   109241,
-   154739
+   76417,
+   134992
   ],
   "keys": null,
   "ref": false,
@@ -1372,8 +2091,9 @@
    null,
    null
   ],
-  "len": 3.5102721088435374,
-  "note": "f0 sd 4.7 c, loop 2.477-3.509 s score 0.571 seam hp-peak/p99.5 0.99 jump 0.54",
+  "len": 3.0624943310657597,
+  "note": "f0 sd 5.0 c, loop 1.733-3.061 s score 0.369 seam hp-peak/p99.5 0.79 jump 0.51",
+  "art": "sus",
   "file": "violin/373761__sgossner__solo-violin-vibrato-sustain-f5-llvln_arcovib_g5_pwav.wav",
   "id": 373761,
   "user": "sgossner",
@@ -1387,14 +2107,14 @@
   "inst": "violin",
   "rate": 44100,
   "root": 81,
-  "corr": -5,
+  "corr": -6,
   "vel": [
    0,
    84
   ],
   "loop": [
-   93356,
-   140321
+   83403,
+   138862
   ],
   "keys": null,
   "ref": false,
@@ -1402,8 +2122,9 @@
    null,
    null
   ],
-  "len": 3.183333333333333,
-  "note": "f0 sd 5.6 c, loop 2.117-3.182 s score 0.224 seam hp-peak/p99.5 0.64 jump 0.32",
+  "len": 3.150249433106576,
+  "note": "f0 sd 5.6 c, loop 1.891-3.149 s score 0.236 seam hp-peak/p99.5 0.59 jump 0.36",
+  "art": "sus",
   "file": "violin/373750__sgossner__solo-violin-vibrato-sustain-a5-llvln_arcovib_a5_pwav.wav",
   "id": 373750,
   "user": "sgossner",
@@ -1434,6 +2155,7 @@
   ],
   "len": 3.287641723356009,
   "note": "f0 sd 5.5 c, loop 1.157-3.286 s score 0.220 seam hp-peak/p99.5 1.37 jump 0.22",
+  "art": "sus",
   "file": "violin/373763__sgossner__solo-violin-vibrato-sustain-a3-llvln_arcovib_a3_fwav.wav",
   "id": 373763,
   "user": "sgossner",
@@ -1453,8 +2175,8 @@
    127
   ],
   "loop": [
-   66599,
-   114475
+   41954,
+   120162
   ],
   "keys": null,
   "ref": false,
@@ -1462,8 +2184,9 @@
    null,
    null
   ],
-  "len": 2.5972562358276643,
-  "note": "f0 sd 13.4 c, loop 1.510-2.596 s score 0.098 seam hp-peak/p99.5 1.11 jump 0.43",
+  "len": 2.7262131519274377,
+  "note": "f0 sd 13.1 c, loop 0.951-2.725 s score 0.151 seam hp-peak/p99.5 1.13 jump 0.42",
+  "art": "sus",
   "file": "violin/373767__sgossner__solo-violin-vibrato-sustain-c4-llvln_arcovib_c4_fwav.wav",
   "id": 373767,
   "user": "sgossner",
@@ -1483,8 +2206,8 @@
    127
   ],
   "loop": [
-   36553,
-   110651
+   47295,
+   112584
   ],
   "keys": null,
   "ref": false,
@@ -1492,8 +2215,9 @@
    null,
    null
   ],
-  "len": 2.510544217687075,
-  "note": "f0 sd 8.0 c, loop 0.829-2.509 s score 0.243 seam hp-peak/p99.5 0.96 jump 0.34",
+  "len": 2.55437641723356,
+  "note": "f0 sd 8.0 c, loop 1.072-2.553 s score 0.169 seam hp-peak/p99.5 1.07 jump 0.23",
+  "art": "sus",
   "file": "violin/373771__sgossner__solo-violin-vibrato-sustain-e4-llvln_arcovib_e4_fwav.wav",
   "id": 373771,
   "user": "sgossner",
@@ -1503,7 +2227,7 @@
   "url": "https://freesound.org/s/373771/"
  },
  {
-  "name": "violin-f4-f",
+  "name": "violin-g4-f",
   "inst": "violin",
   "rate": 44100,
   "root": 67,
@@ -1513,8 +2237,8 @@
    127
   ],
   "loop": [
-   58032,
-   132331
+   58668,
+   131851
   ],
   "keys": null,
   "ref": false,
@@ -1522,8 +2246,9 @@
    null,
    null
   ],
-  "len": 3.0021541950113377,
-  "note": "f0 sd 9.7 c, loop 1.316-3.001 s score 0.269 seam hp-peak/p99.5 1.19 jump 0.52",
+  "len": 2.9912698412698413,
+  "note": "f0 sd 9.7 c, loop 1.330-2.990 s score 0.287 seam hp-peak/p99.5 1.42 jump 0.31",
+  "art": "sus",
   "file": "violin/373775__sgossner__solo-violin-vibrato-sustain-f4-llvln_arcovib_g4_fwav.wav",
   "id": 373775,
   "user": "sgossner",
@@ -1537,14 +2262,14 @@
   "inst": "violin",
   "rate": 44100,
   "root": 69,
-  "corr": -11,
+  "corr": -12,
   "vel": [
    85,
    127
   ],
   "loop": [
-   65888,
-   118245
+   57036,
+   117046
   ],
   "keys": null,
   "ref": false,
@@ -1552,8 +2277,9 @@
    null,
    null
   ],
-  "len": 2.6827437641723355,
-  "note": "f0 sd 8.4 c, loop 1.494-2.681 s score 0.202 seam hp-peak/p99.5 1.40 jump 0.37",
+  "len": 2.6555555555555554,
+  "note": "f0 sd 8.5 c, loop 1.293-2.654 s score 0.216 seam hp-peak/p99.5 1.12 jump 0.22",
+  "art": "sus",
   "file": "violin/373764__sgossner__solo-violin-vibrato-sustain-a4-llvln_arcovib_a4_fwav.wav",
   "id": 373764,
   "user": "sgossner",
@@ -1573,8 +2299,8 @@
    127
   ],
   "loop": [
-   36377,
-   87612
+   90633,
+   145980
   ],
   "keys": null,
   "ref": false,
@@ -1582,8 +2308,9 @@
    null,
    null
   ],
-  "len": 1.9881179138321996,
-  "note": "f0 sd 7.3 c, loop 0.825-1.987 s score 0.088 seam hp-peak/p99.5 0.70 jump 0.07",
+  "len": 3.311655328798186,
+  "note": "f0 sd 7.3 c, loop 2.055-3.310 s score 0.071 seam hp-peak/p99.5 0.97 jump 0.49",
+  "art": "sus",
   "file": "violin/373768__sgossner__solo-violin-vibrato-sustain-c5-llvln_arcovib_c5_fwav.wav",
   "id": 373768,
   "user": "sgossner",
@@ -1603,8 +2330,8 @@
    127
   ],
   "loop": [
-   57989,
-   110515
+   50523,
+   95131
   ],
   "keys": null,
   "ref": false,
@@ -1612,8 +2339,9 @@
    null,
    null
   ],
-  "len": 2.5074603174603176,
-  "note": "f0 sd 10.1 c, loop 1.315-2.506 s score 0.311 seam hp-peak/p99.5 0.81 jump 0.48",
+  "len": 2.1586167800453513,
+  "note": "f0 sd 10.1 c, loop 1.146-2.157 s score 0.354 seam hp-peak/p99.5 0.83 jump 0.82",
+  "art": "sus",
   "file": "violin/373772__sgossner__solo-violin-vibrato-sustain-e5-llvln_arcovib_e5_fwav.wav",
   "id": 373772,
   "user": "sgossner",
@@ -1623,7 +2351,7 @@
   "url": "https://freesound.org/s/373772/"
  },
  {
-  "name": "violin-f5-f",
+  "name": "violin-g5-f",
   "inst": "violin",
   "rate": 44100,
   "root": 79,
@@ -1633,8 +2361,8 @@
    127
   ],
   "loop": [
-   88295,
-   151777
+   39326,
+   84104
   ],
   "keys": null,
   "ref": false,
@@ -1642,8 +2370,9 @@
    null,
    null
   ],
-  "len": 3.4431065759637187,
-  "note": "f0 sd 5.2 c, loop 2.002-3.442 s score 0.339 seam hp-peak/p99.5 0.46 jump 0.40",
+  "len": 1.9085714285714286,
+  "note": "f0 sd 5.2 c, loop 0.892-1.907 s score 0.389 seam hp-peak/p99.5 1.26 jump 0.68",
+  "art": "sus",
   "file": "violin/373776__sgossner__solo-violin-vibrato-sustain-f5-llvln_arcovib_g5_fwav.wav",
   "id": 373776,
   "user": "sgossner",
@@ -1657,14 +2386,14 @@
   "inst": "violin",
   "rate": 44100,
   "root": 81,
-  "corr": -2,
+  "corr": -3,
   "vel": [
    85,
    127
   ],
   "loop": [
-   42592,
-   132037
+   57868,
+   131872
   ],
   "keys": null,
   "ref": false,
@@ -1672,8 +2401,9 @@
    null,
    null
   ],
-  "len": 2.9954875283446714,
-  "note": "f0 sd 11.3 c, loop 0.966-2.994 s score 0.219 seam hp-peak/p99.5 1.17 jump 0.46",
+  "len": 2.9917460317460316,
+  "note": "f0 sd 11.3 c, loop 1.312-2.990 s score 0.150 seam hp-peak/p99.5 0.77 jump 0.77",
+  "art": "sus",
   "file": "violin/373765__sgossner__solo-violin-vibrato-sustain-a5-llvln_arcovib_a5_fwav.wav",
   "id": 373765,
   "user": "sgossner",
@@ -1701,6 +2431,7 @@
   ],
   "len": 0.4,
   "note": "",
+  "art": "sus",
   "file": "def/17884__ajneye__5_8-lent-70.wav",
   "id": 17884,
   "user": "ajneye",
@@ -1728,6 +2459,7 @@
   ],
   "len": 0.4,
   "note": "",
+  "art": "sus",
   "file": "def/17884__ajneye__5_8-lent-70.wav",
   "id": 17884,
   "user": "ajneye",
@@ -1755,6 +2487,7 @@
   ],
   "len": 0.4,
   "note": "",
+  "art": "sus",
   "file": "def/17884__ajneye__5_8-lent-70.wav",
   "id": 17884,
   "user": "ajneye",
@@ -1782,6 +2515,7 @@
   ],
   "len": 0.4,
   "note": "",
+  "art": "sus",
   "file": "def/17884__ajneye__5_8-lent-70.wav",
   "id": 17884,
   "user": "ajneye",
@@ -1809,6 +2543,7 @@
   ],
   "len": 0.5487981859410431,
   "note": "",
+  "art": "sus",
   "file": "def/140291__barisbozkurt__bendir_basicstrokes.wav",
   "id": 140291,
   "user": "barisbozkurt",
@@ -1836,6 +2571,7 @@
   ],
   "len": 0.31909297052154195,
   "note": "",
+  "art": "sus",
   "file": "def/382833__pjcohen__tambourine_hit_02.wav",
   "id": 382833,
   "user": "pjcohen",
@@ -1863,6 +2599,7 @@
   ],
   "len": 0.31569160997732426,
   "note": "",
+  "art": "sus",
   "file": "def/382831__pjcohen__tambourine_hit_04.wav",
   "id": 382831,
   "user": "pjcohen",
@@ -1890,6 +2627,7 @@
   ],
   "len": 0.3112244897959184,
   "note": "",
+  "art": "sus",
   "file": "def/382836__pjcohen__tambourine_hit_07.wav",
   "id": 382836,
   "user": "pjcohen",
@@ -1917,6 +2655,7 @@
   ],
   "len": 0.3187074829931973,
   "note": "",
+  "art": "sus",
   "file": "def/382839__pjcohen__tambourine_hit_10.wav",
   "id": 382839,
   "user": "pjcohen",
