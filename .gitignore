@@ -22,6 +22,7 @@ impl/
 # lab 19, part 8: run-gowin.sh and run-gowin.tcl build here
 1.labs/19.soundblaster/LAB_8---eduSOC/1.gowin/build/
 1.labs/19.soundblaster/LAB_10---ExactClock/1.gowin/build/
+1.labs/19.soundblaster/LAB_11---SmallChip/1.gowin-sb/build/
 1.labs/18.soundsprites/LAB_3---ModPlayer/1.gowin/build/
 1.labs/21.TetriSaraj-Full/1.gowin/build/
 1.labs/20.videosprites/LAB_6---CopperBlitter/1.gowin/build/

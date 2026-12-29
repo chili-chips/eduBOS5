@@ -136,6 +136,8 @@ gw_sh run-gowin.tcl                                   # -> impl/pnr/lab_19_11.fs
 openFPGALoader -b tangnano20k impl/pnr/lab_19_11.fs
 
 bash 3.apicula/run-apicula.sh                         # -> 3.apicula/build/lab_19_11.fs
+
+bash 1.gowin-sb/run-gowin.sh prep; cd 1.gowin-sb; gw_sh run-gowin.tcl   # part 8 with the small chip; fails if timing or the multicycle check fails
 ```
 
 **Licenses:** [`opl3s_regs.sv`](../0.common/opl3-small/opl3s_regs.sv), [`opl3s_op.sv`](../0.common/opl3-small/opl3s_op.sv), [`opl3s_mix.sv`](../0.common/opl3-small/opl3s_mix.sv) and the chip's top derive from opl3_fpga by way of part 7: LGPL-3.0-or-later. [`opl3s_pkg.sv`](../0.common/opl3-small/opl3s_pkg.sv), [`opl3s_sdp.sv`](../0.common/opl3-small/opl3s_sdp.sv), the board's top, benches and scripts: BSD-3-Clause.
