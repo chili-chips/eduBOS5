@@ -373,6 +373,10 @@ checkrtl ^1\.labs/19\.soundblaster/0\.common/opl3/opl3_env\.sv:[0-9]+: '[^']*u_e
 # S_DECODE, a clock after S_READ reads pc; the reset leaves it in S_SAMPLE
 reset ^1\.labs/19\.soundblaster/0\.common/vgm_player\.sv:[0-9]+: 'u_player\.word' has no reset
 checkrtl ^1\.labs/19\.soundblaster/0\.common/vgm_player\.sv:[0-9]+: 'u_player\.word \[[0-9:]+\]' xctrl/unreset_control:
+# reset: lab 19 part 11, the small OPL3's block RAMs, their read
+# registers (no reset). The sweep reads a word a step and takes it a step
+# later, only for a slot that is there (its stage's en, reset)
+reset ^1\.labs/19\.soundblaster/0\.common/opl3-small/opl3s_sdp\.sv:[0-9]+: '[^']*\.rdata' has no reset
 
 # strobe: the core's mul_ce, div_ce and dmem_strobe are decoded from the
 # instruction in EXECUTE, not flopped. Timing is met; accepted by the
