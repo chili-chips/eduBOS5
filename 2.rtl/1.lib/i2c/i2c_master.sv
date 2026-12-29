@@ -302,8 +302,13 @@ module i2c_master
 
   //--------------------------------------
   // The CSR side: a command and a tx byte wait here until taken; a byte
-  // read waits in rx until the firmware reads it (rx.data.swacc)
+  // read waits in rx until the firmware reads it (rx.data.swacc).
+  // The read clears rx_valid a clock later, off the CSR decode path
+  // (timing); a byte that came in the clock of the read stays.
   //--------------------------------------
+  logic rx_read;  // rx was read a clock ago
+  logic rx_new;  // a byte came in then, after the read
+
   always_ff @(negedge arst_n or posedge clk) begin : _csr
     if (arst_n == 1'b0) begin
       cmd_valid  <= 1'b0;
@@ -312,8 +317,13 @@ module i2c_master
       rx_last    <= 1'b0;
       rx_byte    <= '0;
       missed_ack <= 1'b0;
+      rx_read    <= 1'b0;
+      rx_new     <= 1'b0;
     end
     else begin
+      rx_read <= from_csr.i2c.rx.data.swacc;
+      rx_new  <= (state == M_READ) & eng_done;
+
       if (from_csr.i2c.cmd_trigger.write.value == 1'b1) begin
         cmd_valid <= 1'b1;
       end
@@ -334,7 +344,7 @@ module i2c_master
         rx_last  <= cmd.stop;
         rx_byte  <= eng_rx;
       end
-      else if (from_csr.i2c.rx.data.swacc == 1'b1) begin
+      else if ((rx_read == 1'b1) && (rx_new == 1'b0)) begin
         rx_valid <= 1'b0;
       end
 

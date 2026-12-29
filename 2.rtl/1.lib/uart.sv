@@ -258,6 +258,30 @@ module uart
     rx_fifo_wr    = ~r.session & rx_fifo_we & (rx_shift != C_SOP);
   end
 
+  // A read of csr.uart.rx acts a clock later, off the CSR decode path
+  // (timing). The read returned the state of its own clock, so act on that:
+  // pop only a byte it saw, keep a loss it did not report. The next CSR
+  // read comes 5 clocks later at least (soc_fabric), long after the pop.
+  logic rx_read;  // csr.uart.rx was read a clock ago
+  logic rx_had_byte;  // the FIFO held a byte then
+  logic rx_lost_new;  // a byte was lost then, after the read saw oflow
+  logic rx_pop;
+
+  always_ff @(negedge arst_n or posedge clk) begin : _rx_read
+    if (arst_n == 1'b0) begin
+      rx_read     <= 1'b0;
+      rx_had_byte <= 1'b0;
+      rx_lost_new <= 1'b0;
+    end
+    else begin
+      rx_read     <= from_csr.uart.rx.data.swacc;
+      rx_had_byte <= ~rx_fifo_empty;
+      rx_lost_new <= rx_fifo_wr & rx_fifo_full;
+    end
+  end : _rx_read
+
+  assign rx_pop = rx_read & rx_had_byte;
+
   always_ff @(negedge arst_n or posedge clk) begin
     if (arst_n == 1'b0) begin
       rx_state  <= IDLE;
@@ -280,9 +304,9 @@ module uart
         rx_oflow <= 1'b1;
       end
       // SW Clear-on-Read is async to UART traffic
-      //  and with lower priority to HW Set: a loss in the clock of a read
-      //  stays for the next read
-      else if (from_csr.uart.rx.data.swacc == 1'b1) begin
+      //  and with lower priority to HW Set: a loss in the clock of a read,
+      //  or the clock after, stays for the next read
+      else if ((rx_read == 1'b1) && (rx_lost_new == 1'b0)) begin
         rx_oflow <= 1'b0;
       end
 
@@ -371,8 +395,7 @@ module uart
 
       .din (rx_shift),
       .we  (rx_fifo_wr),
-      //.re        (from_csr.uart.rx_trigger.read.value), // FIFO internal logic prevents underflow
-      .re  (from_csr.uart.rx.data.swacc), // FIFO internal logic prevents underflow
+      .re  (rx_pop),      // a clock after the read
 
       // Outputs
       .empty (rx_fifo_empty),

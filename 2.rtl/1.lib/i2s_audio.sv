@@ -90,11 +90,15 @@ module i2s_audio
   logic          have;  // re took a sample (else silence)
   logic          enable;
   logic          underrun;
+  logic          dry;  // a frame goes out silent: the FIFO is empty
+  logic          st_read;  // status was read a clock ago
+  logic          dry_new;  // a frame went out silent then, after the read
 
   assign enable = from_csr.i2s.ctrl.enable.value;
   assign fall   = (cnt == '0) & ~bclk_int;  // bclk_int has just fallen
   // the next sample, at the frame's last falling edge: in rd_data by pos 0
   assign re     = fall & (pos == 5'd31) & enable & (level != '0);
+  assign dry    = fall & (pos == 5'd31) & enable & (level == '0);
 
   // the frame's word: the FIFO's sample (or silence) plus the synth's, clipped
   logic [31:0] word;
@@ -129,6 +133,8 @@ module i2s_audio
       rd_ptr   <= '0;
       level    <= '0;
       underrun <= 1'b0;
+      st_read  <= 1'b0;
+      dry_new  <= 1'b0;
       tick     <= 1'b1;  // the first frame starts at once
     end
     else begin
@@ -175,12 +181,16 @@ module i2s_audio
       if (re == 1'b1) begin
         rd_ptr <= rd_ptr + 8'd1;
       end
-      level <= level + 9'(we) - 9'(re);
+      level   <= level + 9'(we) - 9'(re);
 
-      if ((fall == 1'b1) && (pos == 5'd31) && (enable == 1'b1) && (level == '0)) begin
+      // A read of status clears underrun a clock later, off the CSR decode
+      // path (timing); a silent frame in the clock of the read stays
+      st_read <= from_csr.i2s.status.count.swacc;
+      dry_new <= dry;
+      if (dry == 1'b1) begin
         underrun <= 1'b1;
       end
-      else if (from_csr.i2s.status.count.swacc == 1'b1) begin
+      else if ((st_read == 1'b1) && (dry_new == 1'b0)) begin
         underrun <= 1'b0;
       end
     end
