@@ -208,7 +208,7 @@ A **voice** is a sequencer, an oscillator and an envelope (`voice_t`): the music
 
 ## The sound in clocks
 
-The CPU computes every sample; the I2S hardware only plays them. How much of the CPU does that take? [`synth_clocks.c`](../../4.sw/examples/synth_clocks.c) runs each block alone and counts its clocks with `rdcycle` (Zicntr). Measured on the eduSOC bench with eduBOS5's RTL (the 3-stage pipeline, RV32IM, as built for the board): `make soc-clocks` in `5.sim` (12 minutes). The RTL, not the ISS: the ISS would count with a timing model, not the RTL's exact clocks.
+The CPU computes every sample; the I2S hardware only plays them. How much of the CPU does that take? [`synth_clocks.c`](../../4.sw/examples/synth_clocks.c) runs each block alone and counts its clocks with `rdcycle` (Zicntr). Measured on the eduSOC bench with eduBOS5's RTL (the 3-state core, RV32IM, as built for the board): `make soc-clocks` in `5.sim` (12 minutes). The RTL, not the ISS: the ISS would count with a timing model, not the RTL's exact clocks.
 
 <img src="0.doc/lab8-sound-clocks.png" alt="Where a sample's clocks go: a voice's blocks, seq_next 26, osc_step 21, wave_square 9.5, env_step 33.1, vca 15, mix 23, i2s_out 47. Of a sample's 4480 clocks the sound takes 353: two voices of 132, mix 23, i2s_out 47, the rest 18; 4127 free for the game" width="100%">
 
@@ -342,7 +342,7 @@ The whole SoC with each core, HDMI build, Gowin EDA 1.9.12.04 (`make hw_all`), a
 | clocks a sound sample (`synth_clocks`) | 352.9 | 304.6 |
 | a sample at its Fmax | 3.2 µs | 4.2 µs |
 
-**Why.** FemtoRV is a state machine: fetch, wait, execute, and a wait for a load or store. It reads the register file, multiplies in one 33x33 DSP and writes back, all in one clock: few clocks, but a long path, 13.8 ns (RF, DSP, write-back mux, RF). eduBOS5 is built for the clock: a 3-stage pipeline whose fetch and register file get two clocks, a multiply over 3 clocks, a refetch after a jump. It spends more clocks for a faster clock. FemtoRV is smaller by about 600 LUT and 500 FF; its register file sits in 2 BSRAM instead of LUT RAM. The board build of FemtoRV misses timing (the SoC's clock is 108 MHz, for the video and the UART), so it is for the simulator and the comparison only.
+**Why.** FemtoRV is a state machine: fetch, wait, execute, and a wait for a load or store. It reads the register file, multiplies in one 33x33 DSP and writes back, all in one clock: few clocks, but a long path, 13.8 ns (RF, DSP, write-back mux, RF). eduBOS5 is built for the clock: a multicycle core, 3 states an instruction, whose fetch and register file get two clocks, a multiply over 3 clocks, a refetch after a jump. It spends more clocks for a faster clock. FemtoRV is smaller by about 600 LUT and 500 FF; its register file sits in 2 BSRAM instead of LUT RAM. The board build of FemtoRV misses timing (the SoC's clock is 108 MHz, for the video and the UART), so it is for the simulator and the comparison only.
 
 FemtoRV uses some signals before it declares them, which the SystemVerilog standard forbids (IEEE 1800-2023 6.5). Verilator, slang, Yosys and Gowin EDA take it with an option or as is; JanusHDL refuses it, so the FemtoRV bench runs on Verilator only.
 
