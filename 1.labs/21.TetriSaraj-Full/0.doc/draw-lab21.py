@@ -205,12 +205,12 @@ def draw():
         "✗ the CPU's 3F lands in B0: a wrong note, and 43 keeps its old level", RED),
         ("with it", 895, [
             ("number <b>43</b>", cpu), ("number <b>B0</b>", seq), ("data <b>31</b>", seq),
-            ("number <b>43</b>", seq), ("data <b>3F</b>", cpu)],
+            ("number <b>43</b>", seq, "opl_share"), ("data <b>3F</b>", cpu)],
          "✓ the CPU's number again: its 3F lands in 43", GRN)]
     for name, y, steps, verdict, col in rows:
         d.text(20, y, 160, 60, f"<b>{name}</b>", 16)
-        for i, (t, c) in enumerate(steps):
-            who = "the CPU" if c is cpu else "song_seq"
+        for i, (t, c, *by) in enumerate(steps):
+            who = by[0] if by else ("the CPU" if c is cpu else "song_seq")
             d.box(190 + i * 165, y, 150, 60, f"{who}<br>{t}", box_style(c, 15))
         d.box(1040, y, 640, 60, verdict, box_style(col, 16))
     d.text(20, 975, 1660, 40, "time runs to the right; numbers and data in hex: register 43 is an "

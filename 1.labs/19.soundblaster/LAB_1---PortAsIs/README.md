@@ -19,7 +19,7 @@ The YMF262 made a sample every 288 clocks of 14.31818 MHz: 49 715.909 Hz. opl3_f
 <tr><td><sub>108 or 54 MHz</sub></td><td><sub>2176 or 1088</sub></td><td><sub>49 632 Hz</sub></td><td><sub>❌ 0.17 % flat</sub></td></tr>
 </table>
 
-The PLL makes 105 MHz; its CLKOUTD3 output divides it by 3. The whole design runs on that one clock, the I2S too. The labs' shared `fpga_pll` has no 35 MHz (27 × 35 / 27 needs a divider of 27; the rPLL stops at 9), so this step has its own `opl3_pll`. Step 2 onwards aims at 105 MHz. Upstream ran at 12.727 MHz, 256 clocks a sample, on a Zybo board.
+The PLL makes 105 MHz; its CLKOUTD3 output divides it by 3. The whole design runs on that one clock, the I2S too. The labs' shared `fpga_pll` has no 35 MHz (27 × 35 / 27 needs a divider of 27; the rPLL stops at 9), so this step has its own `opl3_pll`. Steps 2 to 7 stay at 35 MHz; step 8 runs the chip on eduSOC's 108 MHz with a clock enable, step 10 on the board's clock chip. Upstream ran at 12.727 MHz, 256 clocks a sample, on a Zybo board.
 
 ## What we added around it
 
@@ -105,13 +105,13 @@ WSL2 Ubuntu 26.04, Verilator 5.055, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-0
 <tr><td><sub><code>tb_lab_19_1</code>, Verilator, all 9.5 s</sub></td><td><sub>✅ 472 530 samples, 603 register writes; every section as the baseline; 472 528 frames at the pins, 0 errors; 115 clipped in the mono sum; <code>lab19_1.wav</code></sub></td></tr>
 <tr><td><sub>eduBOS5 <code>run-lint.sh</code>, <code>run-format.sh --check</code>, <code>reuse lint</code></sub></td><td><sub>0 findings (part 1, upstream as is, is not in their scope); clean; compliant</sub></td></tr>
 <tr><td><sub>Gowin, timing</sub></td><td><sub>met: 35 MHz, Fmax 61.1 MHz. At 105 MHz: ❌ Fmax 66.7 MHz, 18 logic levels</sub></td></tr>
-<tr><td><sub>Gowin, resources</sub></td><td><sub>1931 LUT (333 of them ALU, 57 RAM16), 931 registers (14 of them latches, see below; 9 in the I/O blocks), 6 block RAMs, 1 DSP block, 1 PLL</sub></td></tr>
+<tr><td><sub>Gowin, resources</sub></td><td><sub>1931 logic: 1256 LUT, 333 ALU, 57 RAM16; 931 registers (14 of them latches, see below; 9 in the I/O blocks), 6 block RAMs, 1 DSP block, 1 PLL</sub></td></tr>
 <tr><td><sub>Apicula, timing; resources</sub></td><td><sub>met: 35 MHz, Fmax 38.3 MHz (seed 1); the critical path is the mix in <code>channels.sv</code>. 3185 LUT4, 616 ALU, 1411 DFF, 82 RAM16SDP4, 5 block RAMs, 1 multiplier 18×18</sub></td></tr>
 </table>
 
 **Status:** simulated; board test pending.
 
-**Upstream's changed files in use** ([what they are](../README.md#the-steps)): none yet: this part runs upstream's 31 files as is.
+**Upstream's changed files in use** ([what they are](../README.md#the-steps)): none yet: this part runs upstream's 31 files as is, but for `opl3_pkg.sv`'s two clock constants (above).
 
 ## Porting lessons: from Xilinx to Gowin and Apicula
 

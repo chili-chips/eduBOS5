@@ -71,8 +71,8 @@ Our own C first, then hardware, with libraries only to compare against. The mode
 | 3 | a MAC array, through the CSR | the speed-up of a coprocessor | ✅ N = 8: composer 9.2x, voice 21x |
 | 4 | the same MAC as a RISC-V `custom-0` instruction | coprocessor or instruction: which wins, and why | ✅ output layer 4.4x, 170 LUTs; the array 44x |
 | 5 | TFLite Micro on our MAC: its dense-layer kernel swapped for ours | how a chip vendor accelerates the industry's runtime | ✅ TFLite Micro 2.5x faster, bit for bit |
-| 6 | the MAC's inputs X as a ring: a base pointer, one new sample in per step, a dot product over a sliding window; demo: an FIR on the voice, bit for bit against NumPy | a sliding dot product is a convolution: one block for a filter, a 1D convolution layer or a correlator | ✅ an FIR 32x faster than the CPU, bit for bit |
-| 7 | the draw, now about 3,100 clocks of a note's 5,138: profile it (the build is RV32IM, so the 64-bit scale is one `mulhu`: the clocks are in the loops), then the Gumbel-max trick in C (argmax of logit plus table noise), then that argmax in the MAC's output stage | the part we did not speed up sets the floor (Amdahl's law), and how to move it | ✅ the draw in the MAC: a note 3.6x faster, the same odds |
+| 6 | the MAC's inputs X as a ring: one sample in, one dot product over a sliding window out; demo: an FIR on a clarinet recording | a sliding dot product is a convolution: one block for a filter, a 1D convolution layer or a correlator | ✅ an FIR 32x faster than the CPU, bit for bit |
+| 7 | the draw, 60 % of a note after step 3: profile it, the Gumbel-max trick in C, then its argmax in the MAC's output stage | the part we did not speed up sets the floor (Amdahl's law), and how to move it | ✅ the draw in the MAC: a note 3.6x faster, the same odds |
 | 8 | the MAC's outputs Y as a ring with a read pointer: the MAC writes, the CPU reads at the read pointer plus an offset, pops, or frees N; the add, the wrap and the level interrupt in RTL; demo: step 6's FIR drained by interrupt | four ways for a CPU to take a stream (read each output, ping-pong, FIFO, ring with a read pointer): capacity, random access, handshake, clocks a sample | ⬜ planned |
 
 **Tools** (December 2026): Python 3.14, PyTorch 2.16 (CPU), NumPy, mido 1.3.3 (MIDI), soundfile 0.14 (FLAC), ffmpeg (for [`prep.sh`](0.data/prep.sh)), emlearn 0.23.2, TFLite Micro `main` at `0afb6241`, LiteRT Torch 0.12.0 (with the ai-edge-litert 2.5.0 interpreter). [suni](https://senolgulgonul.github.io/suni) (Şenol Gülgönül) is the model for step 0a: rules and dice, not ML; a Turkish makam taksim on a guitar. [CFU Playground](https://github.com/google/CFU-Playground) (Google) is the reference for steps 4 and 5.
@@ -601,7 +601,7 @@ The same 4 tunes from the C and from the MAC, note for note, and as `gumbel.py`'
 
 The draw adds 368 LUTs and ALUs, 149 flip-flops and one block RAM, the noise ROM, to step 3's array. No DSP block: 16 × y is a shift. eduSOC still meets 108 MHz: 109.3 MHz.
 
-**Where the clocks went.** The draw in the MAC costs no clocks: it runs while the outputs go into R. The CPU no longer reads 29 logits back either. So a note takes less than the network did alone in step 3 (1,900). What is left is the hidden layer, the window's inputs, and the bus.
+**Where the clocks went.** The draw in the MAC costs no clocks: it runs while the outputs go into R. The CPU no longer reads the 30 logits back either, only the two picks. So a note takes less than the network did alone in step 3 (1,900). What is left is the hidden layer, the window's inputs, and the bus.
 
 💡 **How to choose:** profile before you build. A faster block only helps the part it runs; the rest is the floor. Then ask which form of the work suits the hardware. Here a sum-and-walk became an argmax: worse on a CPU, free in a pipeline. The same move is why NPUs fuse ReLU, pooling and top-K into their output stage.
 
@@ -624,9 +624,9 @@ Step 6 streams samples in; each output still comes back by the CPU reading R and
 ### Verification, at every step
 
 1. **Bit for bit:** NumPy's int8 model, the C on the PC (`CPU=native`) and the C in the bench give the same outputs for the same inputs.
-2. **Clocks** from `CPU=rtl` (exact) and `CPU=iss` (eduBOS5's timing model, faster); `CPU=native` runs on the PC, so it has no clocks of eduBOS5.
+2. **Clocks** from the eduSOC bench, [`run-soc.sh`](../../5.sim/2.soc-rtl/run-soc.sh): `CPU=rtl` (exact) and `CPU=iss` (eduBOS5's timing model, faster); `CPU=native` runs on the PC, so it has no clocks of eduBOS5.
 3. **Hear it:** `tune <seed> <file.mid>` of `rules.py`, `markov.py` and `quant.py` writes a tune as MIDI; the composers on eduSOC print their notes on the console.
-4. **The board:** the same clocks, measured with `cycles()`.
+4. **The board:** the same clocks, measured with `cycles()` (not done yet: board tests pending).
 
 -----------
 #### End-of-Document

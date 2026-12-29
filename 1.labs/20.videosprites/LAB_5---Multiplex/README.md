@@ -40,9 +40,9 @@ WSL2 Ubuntu 26.04, Verilator 5.055, Gowin EDA 1.9.12.04, xPack RISC-V GCC 15.2:
 <table>
 <tr><th><sub>Check</sub></th><th><sub>Result</sub></th></tr>
 <tr><td><sub><code>tb_lab_20_5</code>, Verilator (60 s, 306 ms simulated)</sub></td><td><sub>✅ <code>sprites_multiplex: pass</code>; 8 frames of 64 whole balls from 32 sprites, 0 late moves; 9 flicker frames of 16 of 24 balls, the right 16 each, overflow in each</sub></td></tr>
-<tr><td><sub>Planted bug: moves 330 lines late</sub></td><td><sub>✅ the bench fails: 32 balls cut short a frame</sub></td></tr>
+<tr><td><sub>Planted bug: moves 330 lines late</sub></td><td><sub><img src="../../../0.doc/images/caught.svg" height="16" alt="caught"> the bench fails: 32 balls cut short a frame</sub></td></tr>
 <tr><td><sub>Hardware: part 4's, JanusHDL included</sub></td><td><sub>see <a href="../LAB_4---eduSOC/README.md#results">part 4</a></sub></td></tr>
-<tr><td><sub>Gowin</sub></td><td><sub>✅ timing met, as part 4: 108.9 and 82.0 MHz; the same size</sub></td></tr>
+<tr><td><sub>Gowin</sub></td><td><sub>✅ timing met: 108.9 and 82.0 MHz; part 4's RTL, the same size, this program in IMEM</sub></td></tr>
 <tr><td><sub>Firmware</sub></td><td><sub>2548 of 32 768 bytes of IMEM</sub></td></tr>
 </table>
 

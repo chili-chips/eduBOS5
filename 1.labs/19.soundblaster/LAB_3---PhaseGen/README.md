@@ -49,7 +49,7 @@ Upstream spread the phase over three files. `opl3_phase` does it all, in our sty
 
 The registers it reads come in as one struct, `pitch_t`; the operator as `op_id_t`. Both live in [`opl3_regs_pkg.sv`](../0.common/opl3/opl3_regs_pkg.sv). The rest of upstream's `phase_generator` (rhythm, modulation, waveform, tables) stays for steps 4 and 6. Its copy, `phase_generator.sv`, and `operator.sv` change a few lines, marked in their headers.
 
-**The pace stays upstream's for now:** the sweep starts an operator every 2 clocks. At 105 MHz a slot has 58 clocks, and one adder could do all of this in turn. That needs a sweep that spreads over the whole sample, so it waits for step 7. Until then, register writes land between two sweeps, as Nuked-OPL3 expects them.
+**The pace stays upstream's:** the sweep starts an operator every 2 clocks. At 105 MHz a slot would have 58 clocks, and one adder could do all of this in turn. Step 7 keeps the 2 clocks: FM needs the slots back to back. So register writes still land between two sweeps, as Nuked-OPL3 expects them.
 
 **The block alone, against Carlos's.** Upstream targets Xilinx LUT6, so its sizes are no fair yardstick here. [opl3-tang20k](https://github.com/carlosbravoa/opl3-tang20k/tree/5688d10) targets this board. Its phase path is Carlos's own `calc_phase_inc.sv` (the vibrato on F-number, as Nuked-OPL3) and the accumulator of opl3_fpga [491a4dc](https://github.com/gtaylormb/opl3_fpga/tree/491a4dc). Both blocks are fed by the same 27-flop input chain (not counted below). It shifts only on an enable pin. Gowin and nextpnr run at 105 MHz; Yosys `synth_gowin` takes the block by itself:
 
@@ -114,7 +114,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-0
 <tr><td><sub><code>tb_opl3_phase</code>, Verilator</sub></td><td><sub>✅ 20 000 samples, 720 000 phases, 0 errors</sub></td></tr>
 <tr><td><sub><code>tb_lab_19_3</code>, Verilator, all 9.5 s</sub></td><td><sub>✅ 472 530 samples, 603 register writes; every section as <code>baseline.txt</code>; 472 528 frames at the pins, 0 errors; <code>lab19_3.wav</code></sub></td></tr>
 <tr><td><sub>Gowin, timing</sub></td><td><sub>met: 35 MHz, Fmax 54.3 MHz (part 2: 56.7)</sub></td></tr>
-<tr><td><sub>Gowin, resources</sub></td><td><sub>2477 LUT, 313 of them ALU, 129 RAM16 (part 2: 2078, 316, 81); 837 registers (806), no latches; 3 block RAMs, as Apicula; half a DSP block, MULT18X18 (part 2: one, MULTALU36X18) (with part 4's shared fixes: no initial values, no latches, small memories in LUT RAM). The whole chip's LUTs move by a few dozen from one small change to the next: the block alone, above, is the fair measure</sub></td></tr>
+<tr><td><sub>Gowin, resources</sub></td><td><sub>2477 logic, 313 of them ALU, 129 RAM16 (part 2: 2078, 316, 81); 837 registers (806), no latches; 3 block RAMs, as Apicula; half a DSP block, MULT18X18 (part 2: one, MULTALU36X18) (with part 4's shared fixes: no initial values, no latches, small memories in LUT RAM). The whole chip's LUTs move by a few dozen from one small change to the next: the block alone, above, is the fair measure</sub></td></tr>
 <tr><td><sub>Apicula, timing; resources</sub></td><td><sub>met: 35 MHz, Fmax 39.7 MHz (part 2: 41.7, seed 1). 3658 LUT4 (3281), 642 ALU (644), 1664 DFF (1551), 122 RAM16SDP4 (94), 3 block RAMs, 1 multiplier 18×18</sub></td></tr>
 </table>
 

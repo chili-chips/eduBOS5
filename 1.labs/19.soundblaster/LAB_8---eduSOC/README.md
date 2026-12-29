@@ -125,7 +125,7 @@ Gowin EDA, the whole chip on the Tang Nano 20K, against part 7 (the OPL3 alone, 
 <tr><th><sub>Gowin</sub></th><th><sub>Part 7</sub></th><th><sub>eduSOC</sub></th><th><sub>Part 8</sub></th><th><sub>Part 8 − eduSOC</sub></th></tr>
 <tr><td><sub>logic (LUT, ALU)</sub></td><td><sub>2305 (1348, 237)</sub></td><td><sub>11 155 (8918, 1433)</sub></td><td><sub>14 636 (11 452, 1708)</sub></td><td><sub>+3481 (+2534, +275)</sub></td></tr>
 <tr><td><sub>RAM16, registers</sub></td><td><sub>120, 675</sub></td><td><sub>134, 5932</sub></td><td><sub>246, 7097</sub></td><td><sub>+112, +1165</sub></td></tr>
-<tr><td><sub>block RAMs, DSP blocks</sub></td><td><sub>2, 0</sub></td><td><sub>25, 6</sub></td><td><sub>26, 7</sub></td><td><sub>+1, +1</sub></td></tr>
+<tr><td><sub>block RAMs, DSP blocks</sub></td><td><sub>2, ½</sub></td><td><sub>25, 6</sub></td><td><sub>26, 7</sub></td><td><sub>+1, +1</sub></td></tr>
 <tr><td><sub>Fmax</sub></td><td><sub>58.6 MHz at 35</sub></td><td><sub>110.0 MHz at 108</sub></td><td><sub>116.2 MHz at 108 ✅</sub></td><td><sub></sub></td></tr>
 </table>
 

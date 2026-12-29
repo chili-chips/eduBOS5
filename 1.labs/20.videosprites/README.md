@@ -21,8 +21,8 @@ The C64's video chip, the **VIC-II** (MOS 6567/6569, 1982), made sprites famous 
 
 <table>
 <tr><th><sub></sub></th><th><sub>VIC-II</sub></th><th><sub>This lab</sub></th></tr>
-<tr><td><sub>how many</sub></td><td><sub>8</sub></td><td><sub>32 or more: a parameter</sub></td></tr>
-<tr><td><sub>size</sub></td><td><sub>24x21 pixels</sub></td><td><sub>up to 64x64, at 1280x720</sub></td></tr>
+<tr><td><sub>how many</sub></td><td><sub>8</sub></td><td><sub>32 (the register map has room for 32)</sub></td></tr>
+<tr><td><sub>size</sub></td><td><sub>24x21 pixels</sub></td><td><sub>64x64, stretched up to 256x256, at 1280x720</sub></td></tr>
 <tr><td><sub>colours</sub></td><td><sub>1, or 3 in multicolour mode (pixels twice as wide)</sub></td><td><sub>15 per sprite from an RGB444 palette, plus transparent</sub></td></tr>
 <tr><td><sub>stretch</sub></td><td><sub>x2 wide, x2 tall</sub></td><td><sub>x1, x2, x4, each way</sub></td></tr>
 <tr><td><sub>mirror</sub></td><td><sub>no</sub></td><td><sub>horizontal and vertical</sub></td></tr>
@@ -37,6 +37,10 @@ The C64's video chip, the **VIC-II** (MOS 6567/6569, 1982), made sprites famous 
 - per line, in the blanking before it: find the sprites that cross the next line and draw them into a line buffer; a line buffer, not a check per pixel, is what lets many sprites fit; how many per line is the limit, and the reason old consoles flickered;
 - per pixel: the line buffer's pixel over the tile, unless it is transparent or the tile has priority;
 - collision flags the CPU can read, and a raster interrupt at a chosen line.
+
+<div align="center">
+  <img alt="Three line buffers, one shown, one drawn, one cleared: each line they move on a job. One line of part 2, 1360 clocks to scale: 1280 visible pixels and the blank; the scan takes 32 clocks, then up to 16 sprites are drawn, 65 clocks each, the last slot first, and 286 clocks are spare" width="100%" src="0.doc/lab20-2-linebuf.png">
+</div>
 
 **Software:** smooth motion: move a sprite one pixel per frame, in the blanking; animation by switching its image; then more sprites than the hardware has, by multiplexing, as C64 games did.
 

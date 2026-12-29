@@ -16,18 +16,22 @@ It brings the sound labs before it together:
   - gain without multipliers: a log-sine table and an exponent table, as Yamaha did;
   - the original's odd sample rate: 14.31818 MHz / 288 = 49.716 kHz. The MAX98357A takes 8 to 96 kHz and needs no master clock;
   - the chip's register interface on eduSOC's bus;
-- **sampled sound:** recordings streamed from the [SDRAM](../12.SDRAM) or the [microSD card](../13.solid-storage) through a FIFO. This was the Sound Blaster's "DSP" channel;
-- **mixer:** the FM's two stereo halves summed (the MAX98357A is mono), plus the samples, clipped as in [16.soundmath-minus](../16.soundmath-minus); out over I2S.
+- **sampled sound:** recordings from the [microSD card](../13.solid-storage), kept in the [SDRAM](../12.SDRAM), brought to a small FIFO by DMA, as a PC's 8237 did. This was the Sound Blaster's "DSP" channel;
+- **mixer:** the card's CT1345: FM, the samples and the PC speaker, each scaled, then clipped as in [16.soundmath-minus](../16.soundmath-minus); out over I2S. (Parts 1 to 7 play the FM alone, its two sides summed to mono.)
 
 **Software:** a MIDI player from the microSD card, on a free patch bank; a player for VGM files, register writes with their timing. Sampled effects. And [TetriSaraj with a Sound Blaster](LAB_9---TetriSaraj/README.md): the game of [lab 8](../08.TetriSaraj-Bare), its music on the OPL3, its effects through the DSP.
 
+<div align="center">
+  <img alt="Where the steps lead, part 8: eduBOS5 runs the player; io_split gives the card page 5. sb_card holds sb_fm (the OPL3 of part 7), sb_dsp (DSP 3.02 and its DAC), isa_dma (the 8237, reading the SDRAM) and sb_mixer (the CT1345), with ports 20 (IRQ 5) and 80 (POST). i2s_audio sends the mix to the MAX98357A at 49 632 Hz. The bench checks the OPL3 against Nuked-OPL3, the writes against a Python twin, the DMA bytes and every I2S frame" width="100%" src="0.doc/lab19-soc.png">
+</div>
+
 ## The steps
 
-Ten steps, each a page. Step 1 ports opl3_fpga as it is and measures it against the real chip. Steps 2 to 7 rebuild it block by block, in the house style, each checked against the same model. Step 8 puts it on eduSOC. Step 9 plays TetriSaraj on it. Step 10 gives it its own clock.
+Ten steps, each a page. Step 1 ports opl3_fpga as it is and measures it against Nuked-OPL3, a C model of the real chip. Steps 2 to 7 rebuild it block by block, in the house style, each checked against the same model. Step 8 puts it on eduSOC. Step 9 plays TetriSaraj on it. Step 10 gives it its own clock.
 
 **Two rules for our RTL, from step 2 on.** A flop gets its start value from its reset, never from an initial value. One reset everywhere: `srst_n`, active low, asynchronous in every flop. It works with no clock, and `opl3_pll` releases it in step with the clock. A memory up to 64 words deep goes to LUT RAM, however wide; a deeper one to block RAM, in both Gowin and Yosys. Part 4 shows [the memories](LAB_4---LogSineExp/README.md).
 
-**Upstream's changed files** keep upstream's name (`channels.sv`) and list each change, dated, in their header; "as is" counts upstream's files used unchanged, in [`opl3_fpga/`](opl3_fpga). A changed file follows our rules: the lint checks it in full, and it takes `srst_n`. Upstream's blocks used as is keep their synchronous reset; a flop makes it from `srst_n`. Each part replaces some with blocks of ours; none is left by part 7.
+**Upstream's changed files** keep upstream's name (`channels.sv`) and list each change, dated, in their header; "as is" counts upstream's files used unchanged, in [`opl3_fpga/`](opl3_fpga). A changed file follows our rules: the lint checks it in full, and it takes `srst_n`. Upstream's blocks used as is keep their synchronous reset; a flop makes it from `srst_n`. Each part replaces some with blocks of ours; by part 7 only the package, `opl3_pkg.sv`, is left.
 
 <table>
 <tr><th><sub>Lab</sub></th><th><sub>Topic</sub></th><th><sub>What you learn</sub></th><th><sub>upstream, changed</sub></th></tr>
@@ -60,7 +64,7 @@ Each part's bench writes the RTL's sound and Nuked-OPL3's for the same test tune
 <tr><td><sub>8 → 9</sub></td><td><sub>TetriSaraj: FM music, effects by DMA</sub></td><td><sub>0</sub></td><td><sub>✅ the game's sound, the music ducked under each effect</sub></td><td><sub><a href="LAB_9---TetriSaraj/README.md#listen">I2S</a></sub></td></tr>
 </table>
 
-On the board: `openFPGALoader -b tangnano20k LAB_<n>---*/1.gowin/impl/pnr/lab_19_<n>.fs`, one part after another.
+On the board, one part after another: `openFPGALoader -b tangnano20k LAB_<n>---*/1.gowin/impl/pnr/lab_19_<n>.fs` for parts 1 to 7; parts 8 and 10 build into `1.gowin/build/lab_19_<n>/impl/pnr/`; part 9 runs on part 8's bitstream.
 
 ## Tips: measuring fixes you can't hear
 
@@ -108,7 +112,7 @@ What this lab adds:
 - the card on its own, on a small board, with our own RISC-V SoC instead of a PC around it;
 - bit-exact against Nuked-OPL3 at every step: part 7 differs in 0 samples, in every section;
 - 13 upstream bugs found (opl3_fpga #56 to #67), each with a test that catches it;
-- built in 10 steps, each explained, measured and drawn; open tools end to end (Apicula next to Gowin).
+- built in 10 steps, each explained, measured and drawn; open tools end to end (Apicula next to Gowin for parts 1 to 7).
 
 **References:** [VGM specification](https://vgmrips.net/wiki/VGM_Specification), [vgmrips.net](https://vgmrips.net) (VGM files); [Nuked-OPL3](https://github.com/nukeykt/Nuked-OPL3); [ao486](https://github.com/alfikpl/ao486), [ao486_MiSTer](https://github.com/RobertPeip/ao486_MiSTer), [MiSTer forum: OPL3 in ao486](https://misterfpga.org/viewtopic.php?p=85835); [opl3_fpga](https://github.com/gtaylormb/opl3_fpga); [opl3-tang20k](https://github.com/carlosbravoa/opl3-tang20k); [JTOPL](https://github.com/jotego/jtopl); [OPL3_20](https://opencores.org/projects/opl3_20); [es688_isa8](https://github.com/hkzlab/es688_isa8); [Sound Blaster on Wikipedia](https://en.wikipedia.org/wiki/Sound_Blaster).
 

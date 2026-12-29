@@ -69,10 +69,10 @@ Nuked-OPL3 has no timers, so a second bench, `tb_opl3_host`, checks them against
 <table>
 <tr><th><sub>Clock</sub></th><th><sub>A sample</sub></th><th><sub>A slot</sub></th><th><sub>Spare</sub></th></tr>
 <tr><td><sub>35 MHz, now</sub></td><td><sub>704 clocks</sub></td><td><sub>19 clocks</sub></td><td><sub>20</sub></td></tr>
-<tr><td><sub>105 MHz, the goal</sub></td><td><sub>2112 clocks</sub></td><td><sub>58 clocks</sub></td><td><sub>24</sub></td></tr>
+<tr><td><sub>105 MHz, an option</sub></td><td><sub>2112 clocks</sub></td><td><sub>58 clocks</sub></td><td><sub>24</sub></td></tr>
 </table>
 
-Upstream's operator is a deep pipeline that takes a new slot every 2 clocks. With 58 clocks a slot, steps 3 to 7 can share one adder across many clocks instead. The slot strobe is unused in this step; the timers and the sweep take the sample strobe.
+Upstream's operator is a deep pipeline that takes a new slot every 2 clocks. With 58 clocks a slot, one adder could serve many clocks instead. Step 7 keeps the 2 clocks: the operator's FM input is the slot 3 before, 6 clocks earlier ([part 7](../LAB_7---Mix/README.md)). The slot strobe is unused in this step; the timers and the sweep take the sample strobe.
 
 ## Against Nuked-OPL3
 
@@ -109,7 +109,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-0
 <tr><td><sub><code>reuse lint</code></sub></td><td><sub>compliant. eduBOS5's <code>run-lint.sh</code> and <code>run-format.sh</code> cover parts 2 to 7, 8 and 10 (part 7's Results)</sub></td></tr>
 <tr><td><sub>Gowin, timing</sub></td><td><sub>met: 35 MHz, Fmax 56.7 MHz (part 1: 61.1)</sub></td></tr>
 <tr><td><sub>Gowin, our blocks at 105 MHz</sub></td><td><sub>✅ <code>opl3_regs</code> 130 MHz, <code>opl3_host_if</code> 247 MHz, <code>opl3_strobes</code> 400 MHz, <code>opl3_timers</code> 288 MHz (worst paths, from <code>report_timing</code>)</sub></td></tr>
-<tr><td><sub>Gowin, resources</sub></td><td><sub>2078 LUT, 316 of them ALU, 81 RAM16 (part 1: 1931, 333, 57); 806 registers (931), no latches; 5 block RAMs, 1 DSP block (with part 4's shared fixes: no initial values, no latches, small memories in LUT RAM)</sub></td></tr>
+<tr><td><sub>Gowin, resources</sub></td><td><sub>2078 logic, 316 of them ALU, 81 RAM16 (part 1: 1931, 333, 57); 806 registers (931), no latches; 5 block RAMs, 1 DSP block (with part 4's shared fixes: no initial values, no latches, small memories in LUT RAM)</sub></td></tr>
 <tr><td><sub>Apicula, timing; resources</sub></td><td><sub>met: 35 MHz, Fmax 41.7 MHz (part 1: 38.3, seed 1). 3281 LUT4 (3185), 644 ALU (616), 1551 DFF (1411), 94 RAM16SDP4 (82), 4 block RAMs, 1 multiplier 18×18. Gowin has one block RAM more: upstream's phase accumulators, still in this part</sub></td></tr>
 </table>
 

@@ -120,6 +120,8 @@ TRACE=1 bash 2.sim/run-sim.sh         # also lab19_9.csv: every sample of the ch
 - **the mix:** each I2S frame is the bench's own CT1345 of the chip and the DSP, with FM down while an effect plays; the pins carry those words
 - **the frames:** none missed; the CPU's waits on the card at most 7 µs
 
+**Status:** simulated; board test pending.
+
 ## Listen
 
 The game at the I2S pins, stereo, 49 632 Hz: the start, 15 pieces, a column, then drops to a new level and a lost life. The music ducks under each effect. The OPL3 is bit-exact with Nuked, so no difference to hear.

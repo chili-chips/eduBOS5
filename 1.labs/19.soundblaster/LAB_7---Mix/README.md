@@ -130,7 +130,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.42.0, Gowin EDA 1.9.12.04, OSS CA
 
 **Status:** simulated; board test pending.
 
-**Upstream's changed files left:** none. One upstream file stays as it is: `opl3_pkg.sv`, the package. Our host bus takes its write type, and parts 2 to 6 share that bus.
+**Upstream's changed files left:** none. One upstream file stays: `opl3_pkg.sv`, the package, with part 1's two clock constants. Our host bus takes its write type, and parts 2 to 6 share that bus.
 
 ## Listen
 
