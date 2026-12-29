@@ -29,27 +29,27 @@ The simulation passed, the bitstream is in, and the board does nothing. Now what
 | EIO | in: `halted`, LED0, LED1, S1, S2. Out: `halt` (stops the CPU), S1, S2 (virtual buttons) |
 | JTAG | the FPGA's own TAP (`GW_JTAG`), user chain ER1 (IR `0x42`). The EIO sits at register `0x8000` of the same chain |
 | clocks | the samples on `clk` (108 MHz); fCAPZ's JTAG side on `clk_dbg`, 108 / 4 = 27 MHz |
-| cost | Gowin 1.9.12.04 (the table in [6.build](../../6.build/README.md#bitstream)): +1345 to +1556 LUT, +1238 FF, +7 BSRAM (30 of 46); timing met at 108 MHz |
+| cost | Gowin 1.9.12.04 (the table in [6.build](../../6.build/README.md#bitstream)): +1254 to +1278 LUT, +1184 FF, +7 BSRAM (38 of 46); timing met at 108 MHz (HDMI: Fmax 113.3 MHz) |
 
 ### The probes
 
 <div align="center">
-  <img alt="The 64 probe bits, in two rows of 32. Bits 63 to 48: wdat, the store data. 47 to 32: addr, the data address. 31 to 26: nsec_hi from the RTC. 25: cpu_rst_n. 24 to 21: s2, s1, led1, led0. 20: uart_vld. 19: write. 18: bus_rdy. 17: bus_vld. 16: dmem_vld. 15: halted. 14: halt. 13 to 0: pc. The trigger compares bits 31 to 0" width="100%" src="0.doc/lab5-probes.png">
+  <img alt="The 64 probe bits, in two rows of 32. Bits 63 to 48: wdat, the store data. 47 to 32: addr, the data address. 31 to 27: nsec_hi from the RTC. 26: cpu_rst_n. 25 to 22: s2, s1, led1, led0. 21: uart_vld. 20: write. 19: bus_rdy. 18: bus_vld. 17: dmem_vld. 16: halted. 15: halt. 14 to 0: pc. The trigger compares bits 31 to 0" width="100%" src="0.doc/lab5-probes.png">
 </div>
 
 The probe map, [`6.build/eduSOC.fcapz.prob`](../../6.build/eduSOC.fcapz.prob) (fCAPZ's format, for its host tools; the picture is drawn from it):
 
 | Bits | Name | What |
 |---|---|---|
-| 13:0 | `pc` | the address the CPU fetches, its low 14 bits: IMEM is 32 KB, and code above 16 KB shows 16 KB lower |
-| 14, 15 | `halt`, `halted` | the EIO's request; the CPU stopped |
-| 16 | `dmem_vld` | a CPU load or store to DMEM |
-| 17, 18 | `bus_vld`, `bus_rdy` | a CPU load or store to the fabric (CSR, video, SDRAM); its answer |
-| 19 | `write` | that access is a store |
-| 20 | `uart_vld` | the UART bus master (a PC on the console) |
-| 21 to 24 | `led0`, `led1`, `s1`, `s2` | the LEDs as the CSR drives them; the buttons, debounced |
-| 25 | `cpu_rst_n` | 0 while the UART loader holds the CPU |
-| 31:26 | `nsec_hi` | the RTC's `nsec[29:24]`: 0 in the first 16.8 ms of each second |
+| 14:0 | `pc` | the address the CPU fetches, all of IMEM (32 KB); bits 1:0 are 0 |
+| 15, 16 | `halt`, `halted` | the EIO's request; the CPU stopped |
+| 17 | `dmem_vld` | a CPU load or store to DMEM |
+| 18, 19 | `bus_vld`, `bus_rdy` | a CPU load or store to the fabric (CSR, video, SDRAM); its answer |
+| 20 | `write` | that access is a store |
+| 21 | `uart_vld` | the UART bus master (a PC on the console) |
+| 22 to 25 | `led0`, `led1`, `s1`, `s2` | the LEDs as the CSR drives them; the buttons, debounced |
+| 26 | `cpu_rst_n` | 0 while the UART loader holds the CPU |
+| 31:27 | `nsec_hi` | the RTC's `nsec[29:25]`: steps of 33.6 ms, 0 to 29 in each second, back to 0 at the carry |
 | 47:32 | `addr` | the CPU's data address: its page (47:44), the low 12 bits of the offset as a word address (43:34; 33:32 are 0). In a page, addresses 4 KB apart look the same |
 | 63:48 | `wdat` | the store data, low half |
 
@@ -99,25 +99,25 @@ The bench is the eduSOC bench ([`tb_soc.sv`](../../5.sim/2.soc-rtl/tb_soc.sv), `
 |---|---|
 | the TAP | IDCODE `0x0000081B` (GW2AR-18); IR `0x42` selects ER1 |
 | the cores | ELA version `0x00054C41` ("LA", 0.5), 64 bits x 2048 samples; EIO `0x0005494F` ("IO", 0.5), 5 inputs, 3 outputs; `halted` is 0 |
-| capture 1 (full script) | armed on LED1 (bit 22), 480 samples before, 16 after; S1 pressed through the EIO. In this order: S1 rises, the CPU stores `[`, `S`, `1`, `]` to the UART, then LED1's bit to the LED register (`0x2000_0200`), then LED1 rises at sample 0. The pc moves |
-| capture 2 | armed on `halted` (bit 15), 16 before, 16 after (the short script: 12 and 4); `halt` raised through the EIO. `halt` comes first (or in the same sample), then `halted`; from sample 0 on, the same pc and no load or store |
+| capture 1 (full script) | armed on LED1 (bit 23), 480 samples before, 16 after; S1 pressed through the EIO. In this order: S1 rises, the CPU stores `[`, `S`, `1`, `]` to the UART, then LED1's bit to the LED register (`0x2000_0200`), then LED1 rises at sample 0. The pc moves |
+| capture 2 | armed on `halted` (bit 16), 16 before, 16 after (the short script: 12 and 4); `halt` raised through the EIO. `halt` comes first (or in the same sample), then `halted`; from sample 0 on, the same pc and no load or store |
 | the console (full script) | `[S1]` arrives; a key sent while halted gets no echo, until `halt` goes; then it comes back |
 
 ### Capture 1: a button, seen from inside
 
 <div align="center">
-  <img alt="Capture 1 from the simulation, 497 samples. S1 rises at sample -371. Then the CPU stores four characters to the UART, one store each: [, S, 1, ]. Then it stores LED1's bit to 0x2000_0200, and LED1 rises at sample 0, the trigger. Below, up close from sample -24: the store to address 2..200 with data 2 starts at sample -2, LED1 follows" width="100%" src="0.doc/lab5-capture-1.png">
+  <img alt="Capture 1 from the simulation, 497 samples. S1 rises at sample -374. Then the CPU stores four characters to the UART, one store each: [, S, 1, ]. Then it stores LED1's bit to 0x2000_0200, and LED1 rises at sample 0, the trigger. Below, up close from sample -24: the store to address 2..200 with data 2 starts at sample -2, LED1 follows" width="100%" src="0.doc/lab5-capture-1.png">
 </div>
 
-S1 rose 371 samples (3.4 µs) before LED1. Where did the time go? The firmware saw the new press and printed `[S1]` first: four stores to the UART. Only then did it write the LEDs. The capture shows the code's order, not the code: you read it straight from the bus.
+S1 rose 374 samples (3.5 µs) before LED1. Where did the time go? The firmware saw the new press and printed `[S1]` first: four stores to the UART. Only then did it write the LEDs. The capture shows the code's order, not the code: you read it straight from the bus.
 
 ### Capture 2: stop the CPU
 
 <div align="center">
-  <img alt="Capture 2 from the simulation, 33 samples. halt and halted rise together at sample 0: the CPU was between two instructions. From there, pc stays at the same value in every sample, and neither dmem_vld nor bus_vld comes again" width="100%" src="0.doc/lab5-capture-2.png">
+  <img alt="Capture 2 from the simulation, 33 samples. halt rises at sample -3, halted at sample 0: the CPU finished its instruction first. From there, pc stays at the same value in every sample, and neither dmem_vld nor bus_vld comes again" width="100%" src="0.doc/lab5-capture-2.png">
 </div>
 
-`halt` stops the CPU before its next instruction. Here it was between two, so `halted` came in the same sample. In the middle of a load or store it would finish that access first: run it with another `SEED`, or change the time of the press, and look.
+`halt` stops the CPU before its next instruction. Here it came in the middle of one, so `halted` followed 3 samples later. Between two instructions, both would rise in the same sample: run it with another `SEED`, or change the time of the press, and look.
 
 **Waves.** `WAVES=1` writes each capture as fCAPZ's host would save it, a VCD with the probes by name, and turns it into `2.sim/output/capture-1.fst` and `capture-2.fst`. Open `2.sim/capture-1.wavecrux` or `capture-2.wavecrux` in [WaveCrux](https://wavecrux.app) (File > Open): the probes in groups of colour, the whole capture in view, sample 0 at the trigger.
 
@@ -137,14 +137,14 @@ S1 rose 371 samples (3.4 µs) before LED1. Where did the time go? The firmware s
 
 ## Results
 
-WSL2 Ubuntu 26.04, JanusHDL 0.41.0, Verilator 5.055, Gowin EDA 1.9.12.04. Simulated; the board is still to do.
+WSL2 Ubuntu 26.04, JanusHDL 0.42.0, Verilator 5.055, Gowin EDA 1.9.12.04. Simulated; the board is still to do.
 
 <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> caught: a known bug (planted, or an older version) made the bench fail, as it must.
 
 | Check | Result |
 |---|---|
 | `run-sim.sh`, JanusHDL `--strict --xprop merge`: the short script | ✅ |
-| `SIMS=verilator run-sim.sh`: the full script, every check above | ✅ 69 s |
+| `SIMS=verilator run-sim.sh`: the full script, every check above | ✅ 145 s |
 | a planted bug: the EIO's `halted` input wired to LED0 | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> on both: "EIO reads halted" |
 | Gowin, `FCAPZ=1`, HDMI and LCD | timing met at 108 MHz ([6.build](../../6.build/README.md#bitstream)) |
 | on the board | not yet ([To check first](#to-check-first-on-the-board)) |

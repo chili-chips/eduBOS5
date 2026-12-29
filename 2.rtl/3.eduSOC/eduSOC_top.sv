@@ -462,8 +462,7 @@ module eduSOC_top
     logic [ EIO_IN_W-1:0] eio_in;
     logic [EIO_OUT_W-1:0] eio_out;  // on clk_dbg
     logic [EIO_OUT_W-1:0] eio_out_s1, eio_out_s2;  // on clk: two flops
-    logic             dbg_rst;  // fCAPZ's reset, high: the SoC's, a clock longer
-    logic [PC_W-1:14] NC_pc_hi;  // the 64 probe bits are full: pc above 16 KB not seen
+    logic dbg_rst;  // fCAPZ's reset, high: the SoC's, a clock longer
 
     fpga_clkdiv #(
         .DIV_MODE ("4")
@@ -502,20 +501,20 @@ module eduSOC_top
       bus_cpu.addr[31:28],  // 47:44 addr: the page
       bus_cpu.addr[11:2],  // 43:34 addr: the offset
       2'b00,  // 33:32 addr: the byte
-      to_csr.rtc.nsec.nsec.next[29:24],  // 31:26 nsec_hi
-      cpu_rst_n,  // 25
-      to_csr.gpio.btn.s2.next,  // 24 s2
-      to_csr.gpio.btn.s1.next,  // 23 s1
-      from_csr.gpio.led.led1.value,  // 22 led1
-      from_csr.gpio.led.led0.value,  // 21 led0
-      bus_uart.vld,  // 20 uart_vld
-      |bus_cpu.we,  // 19 write
-      bus_cpu.rdy,  // 18 bus_rdy
-      bus_cpu.vld,  // 17 bus_vld
-      bus_dmem_cpu.vld,  // 16 dmem_vld
-      cpu_halted,  // 15 halted
-      cpu_halt,  // 14 halt
-      cpu_pc[13:2],  // 13:2 pc: its low 14 bits, the first 16 KB
+      to_csr.rtc.nsec.nsec.next[29:25],  // 31:27 nsec_hi: floored, 33.6 ms steps
+      cpu_rst_n,  // 26
+      to_csr.gpio.btn.s2.next,  // 25 s2
+      to_csr.gpio.btn.s1.next,  // 24 s1
+      from_csr.gpio.led.led1.value,  // 23 led1
+      from_csr.gpio.led.led0.value,  // 22 led0
+      bus_uart.vld,  // 21 uart_vld
+      |bus_cpu.we,  // 20 write
+      bus_cpu.rdy,  // 19 bus_rdy
+      bus_cpu.vld,  // 18 bus_vld
+      bus_dmem_cpu.vld,  // 17 dmem_vld
+      cpu_halted,  // 16 halted
+      cpu_halt,  // 15 halt
+      cpu_pc[14:2],  // 14:2 pc: all of IMEM's 32 KB
       2'b00  // 1:0 pc: the byte
     };
 
@@ -537,7 +536,6 @@ module eduSOC_top
       end
     end : _eio_in
 
-    assign NC_pc_hi = cpu_pc[PC_W-1:14];
     assign cpu_halt = eio_out_s2[0];
     assign btn_dbg  = eio_out_s2[2:1];
 

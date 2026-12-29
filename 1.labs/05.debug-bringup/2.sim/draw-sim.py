@@ -103,12 +103,12 @@ def draw_probes(prob, png):
     ax.add_patch(plt.Rectangle((-0.5, -1.75), 32, 1.5, facecolor="none", edgecolor=RED, lw=1.2, ls="--"))
     ax.text(15.5, -2.15, "the trigger compares these 32 bits: a value under a mask, or an edge",
             ha="center", va="center", fontsize=11, color=RED)
-    notes = ("pc: the fetch address, low 14 bits     addr: the data address: its page (47:44), the word "
+    notes = ("pc: the fetch address, all of IMEM     addr: the data address: its page (47:44), the word "
              "offset (43:34)     wdat: the store data, low half\n"
              "halt: the EIO's request, halted: the CPU stopped     bus_vld, bus_rdy, write: a CPU access "
              "to the fabric     dmem_vld: to DMEM\n"
              "led0, led1: as the CSR drives them     s1, s2: the buttons, debounced     nsec_hi: the RTC's "
-             "nsec[29:24]     uart_vld: the UART bus master")
+             "nsec[29:25]     uart_vld: the UART bus master")
     ax.text(15.5, -3.0, notes, ha="center", va="center", fontsize=9.5, color="#444444", linespacing=1.6)
     fig.suptitle("The 64 probe bits of the ELA (6.build/eduSOC.fcapz.prob)", fontsize=15, color=INK,
                  x=0.02, ha="left", y=0.97)

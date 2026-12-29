@@ -511,7 +511,7 @@ module tb_soc #(
   // main.c: the base system
   //--------------------------------------------------------
   task automatic check_main();
-    wait (has(text, {"echoes.", 8'h0d, 8'h0a}));
+    wait (has(text, "echoes.\015\n"));
     check(has(text, "eduSOC: hello from eduBOS5"), "hello");
     check(has(text, "id 65534f43, version 0.1.0, 108 MHz"), "id, version, clock");
     check(has(text, "CSR: pass"), "CSR scratch register");
@@ -1735,8 +1735,8 @@ module tb_soc #(
                           ELA_TRIG_VALUE = 16'h0024, ELA_TRIG_MASK = 16'h0028,
                           ELA_DATA = 16'h0100, EIO = 16'h8000;
   // the probe bits (eduSOC.fcapz.prob)
-  localparam int P_HALT = 14, P_HALTED = 15, P_DMEM_VLD = 16, P_BUS_VLD = 17, P_WRITE = 19,
-                 P_LED1 = 22, P_S1 = 23;
+  localparam int P_HALT = 15, P_HALTED = 16, P_DMEM_VLD = 17, P_BUS_VLD = 18, P_WRITE = 20,
+                 P_LED1 = 23, P_S1 = 24;
   int ela_pre, ela_post;  // the window of the capture armed last
 
   // one TCK: TMS and TDI change while TCK is low, TDO is read before it rises
@@ -1854,7 +1854,7 @@ module tb_soc #(
       #200us;  // the CPU boots main.c: it printed its first byte at 173 us
     end
     else begin
-      wait (has(text, {"echoes.", 8'h0d, 8'h0a}));
+      wait (has(text, "echoes.\015\n"));
       check(has(text, "SDRAM: pass"), "main.c is up");
     end
 
@@ -1933,7 +1933,7 @@ module tb_soc #(
           ela_pre - n));
     ok = 1'b0;
     for (int i = 1; i <= ela_pre + ela_post; i++) begin
-      ok |= (s[i][13:0] != s[0][13:0]);
+      ok |= (s[i][14:0] != s[0][14:0]);
     end
     check(ok, "fcapz: the pc moves, the CPU runs");
     fc_read(EIO + 16'h0010, d);
@@ -1979,10 +1979,10 @@ module tb_soc #(
           "fcapz: halt, then halted %0d sample(s) later", ela_pre - r_halt));
     ok = 1'b1;
     for (int i = ela_pre; i <= ela_pre + ela_post; i++) begin
-      ok &= s[i][P_HALTED] && s[i][13:0] == s[ela_pre][13:0] && !s[i][P_BUS_VLD]
+      ok &= s[i][P_HALTED] && s[i][14:0] == s[ela_pre][14:0] && !s[i][P_BUS_VLD]
             && !s[i][P_DMEM_VLD];
     end
-    check(ok, $sformatf("fcapz: stopped at pc %04h, no access", s[ela_pre][13:0]));
+    check(ok, $sformatf("fcapz: stopped at pc %04h, no access", s[ela_pre][14:0]));
     fc_read(EIO + 16'h0010, d);
     check(d[0] == 1'b1, "fcapz: EIO reads halted");
   endtask

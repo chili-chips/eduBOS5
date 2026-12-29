@@ -94,12 +94,12 @@ GW_SH=<Gowin>/IDE/bin/gw_sh.exe make hw_all VIDEO_OUT=LCD   # the RGB LCD
 |---|---|---|---|---|---|---|
 | HDMI 1280x720 | 111.3 MHz | 168.8 MHz (74.25 needed) | 8874 (43%) | 5935 | 31 | 4 MULT18X18, 1 MULT36X36, 2 MULTALU36X18 |
 | LCD 800x480 | 120.8 MHz | 155.0 MHz (33.75 needed) | 8639 (42%) | 5915 | 31 | 4 MULT18X18, 1 MULT36X36, 2 MULTALU36X18 |
-| HDMI, `FCAPZ=1` | 108.7 MHz | 145.7 MHz | 10128 (49%) | 7119 | 38 | 4 MULT18X18, 1 MULT36X36, 2 MULTALU36X18 |
+| HDMI, `FCAPZ=1` | 113.3 MHz | 146.9 MHz | 10128 (49%) | 7119 | 38 | 4 MULT18X18, 1 MULT36X36, 2 MULTALU36X18 |
 | LCD, `FCAPZ=1` | 113.8 MHz | 181.4 MHz | 9917 (48%) | 7099 | 38 | 4 MULT18X18, 1 MULT36X36, 2 MULTALU36X18 |
 
 Block RAM: IMEM 16 (32 KB), DMEM 2 (4 KB: a 16-bit DPB takes a write enable per byte), the video 10, the I2S FIFO 1, the sine tables 2.
 
-`FCAPZ=1` (fCAPZ: a 64-bit x 2048-sample ELA, an EIO, the TAP): 1254 to 1278 LUT, 1184 FF and 7 BSRAM more (the rows above, the builds' reports). The sample RAM alone is 128 Kbit, more than 7 BSRAM of 18 Kbit hold: Gowin must put part of it elsewhere; the next build's report is to show where. Its JTAG side runs on `clk_dbg` (108 / 4 = 27 MHz; Fmax 79.3 MHz HDMI, 77.8 MHz LCD). Place and route moves `clk_108` by a few MHz from one build to the next.
+`FCAPZ=1` (fCAPZ: a 64-bit x 2048-sample ELA, an EIO, the TAP): 1254 to 1278 LUT, 1184 FF and 7 BSRAM more (the rows above, the builds' reports). The sample RAM alone is 128 Kbit, more than 7 BSRAM of 18 Kbit hold: Gowin must put part of it elsewhere; the next build's report is to show where. Its JTAG side runs on `clk_dbg` (108 / 4 = 27 MHz; Fmax 80.3 MHz HDMI, 77.8 MHz LCD). Place and route moves `clk_108` by a few MHz from one build to the next.
 
 Phase A (the base, no peripherals): Fmax 111.6 MHz, 4120 LUT, 1580 FF, 12 BSRAM.
 
