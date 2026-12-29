@@ -19,7 +19,7 @@
 #       accumulators in phase_generator. The feedback RAM is our own, in
 #       LUT RAM (was mem_multi_bank)
 #   21 Dec 2026   Chili.CHIPS
-#       Renamed from operator.ORIG.sv. srst_n in, not reset: our blocks
+#       From opl3_fpga/operator/src/operator.sv. srst_n in, not reset: our blocks
 #       take it as it is. Upstream's envelope_generator gets a
 #       synchronous reset from a flop. The feedback sum is sized: the
 #       same value

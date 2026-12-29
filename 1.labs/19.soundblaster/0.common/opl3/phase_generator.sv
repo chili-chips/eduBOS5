@@ -24,7 +24,7 @@
 #       opl3_wave takes the place of the waveforms, both tables and the
 #       gain, p3 to p6; reset in, for it
 #   21 Dec 2026   Chili.CHIPS
-#       Renamed from phase_generator.ORIG.sv. srst_n in, not reset:
+#       From opl3_fpga/operator/src/phase_generator.sv. srst_n in, not reset:
 #       opl3_wave takes it as it is
 #
 #   Copyright (C) 2014 Greg Taylor <gtaylor@sonic.net>

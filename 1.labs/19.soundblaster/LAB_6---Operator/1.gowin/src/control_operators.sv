@@ -37,7 +37,7 @@
 #   21 Dec 2026   Chili.CHIPS
 #       op_sample_clk_en is a flop, set one clock early: the same timing.
 #       A strobe from a flop, as our rules ask.
-#       Renamed from control_operators.ORIG.sv. One reset style: srst_n
+#       From opl3_fpga/channels/src/control_operators.sv. One reset style: srst_n
 #       is only an asynchronous reset. Upstream's kon RAM takes a
 #       synchronous one, from a flop. The operator registers' read starts
 #       from srst_n too

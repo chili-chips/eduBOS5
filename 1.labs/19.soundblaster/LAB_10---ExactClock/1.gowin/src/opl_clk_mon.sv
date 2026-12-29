@@ -44,6 +44,11 @@ module opl_clk_mon #(
   localparam int STEP_KHZ  = 16 / MEAS_MS;
   localparam int UW        = $clog2(WINDOW_US);
 
+  // STEP_KHZ must be exact: MEAS_MS divides 16
+  if ((MEAS_MS < 1) || (16 % MEAS_MS != 0)) begin : g_bad_meas
+    $error("opl_clk_mon: MEAS_MS = %0d; 1, 2, 4, 8 or 16", MEAS_MS);
+  end
+
   //--------------------------------------
   // On clk_opl: the divider, with a reset of its own. It must run while
   // the rest of the domain is held

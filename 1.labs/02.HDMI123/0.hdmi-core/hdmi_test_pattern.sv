@@ -38,7 +38,8 @@ module hdmi_test_pattern
   localparam int     BAR_W    = HA / 8;
   localparam int     SQ       = 64;                // the square's side
   localparam int     STEP     = 2;                 // its speed, pixels per frame
-  // grey = x * 256 / HA, as (x * GREY_MUL) / 65536: no divider in hardware
+  // grey = x * 256 / HA, as (x * GREY_MUL) / 65536: no divider in hardware.
+  // Both cuts floor, so the last column stays below 256
   localparam int     GREY_MUL = 65536 * 256 / HA;
 
   //--------------------------------------

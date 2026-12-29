@@ -68,8 +68,8 @@ module spr_bridge
       else if ((bus.vld == 1'b1) && (busy == 1'b0) && (bus.rdy == 1'b0)) begin
         busy    <= 1'b1;
         we_c    <= (bus.we != '0);
-        addr_c  <= bus.addr[16:2];
-        wdata_c <= bus.wdat[11:0];
+        addr_c  <= bus.addr[SPR_AW+1:2];
+        wdata_c <= spr_data_t'(bus.wdat);
         req_t   <= ~req_t;
       end
     end

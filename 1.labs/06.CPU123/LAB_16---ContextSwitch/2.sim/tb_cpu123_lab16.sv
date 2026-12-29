@@ -226,9 +226,16 @@ module tb_cpu123_lab16
                      ref_cpu.bad_reads, ref_cpu.bad_loads));
     end
 
-    $display("lab 16: %0d instructions checked; %0d switches, round robin (%0d by the tick,",
+    // every tick and yield enters the scheduler; the first one leaves
+    // main() for A, which is not a switch between tasks
+    if (n_switch != n_tick + n_yield - 1) begin
+      fail($sformatf("%0d switches, want %0d ticks + %0d yields - 1 (main to A)", n_switch,
+                     n_tick, n_yield));
+    end
+
+    $display("lab 16: %0d instructions checked; %0d switches, round robin (%0d ticks and",
              commits, n_switch, n_tick);
-    $display("  %0d by yield); A ran %0d times, B %0d, C %0d; %0d times a task came back with",
+    $display("  %0d yields, the first from main to A); A ran %0d times, B %0d, C %0d; %0d times a task came back with",
              n_yield, runs[0], runs[1], runs[2], n_back);
     $display("  all 31 registers and its PC as it left them; 3 console lines, 0 errors");
     $display("  the first switches: %s", sched);

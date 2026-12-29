@@ -22,7 +22,7 @@
 #       phase_p2 in, phase_inc_p2 and pg_reset_p2 out, phase_acc_mem gone.
 #       No initial values on the p4..p6 pipeline: each clock writes them
 #   21 Dec 2026   Chili.CHIPS
-#       Renamed from phase_generator.ORIG.sv. The waveform case has a
+#       From opl3_fpga/operator/src/phase_generator.sv. The waveform case has a
 #       default; the gain and level sums are sized: the same values.
 #       srst_n in: the envelope's p4 register starts from it, as it
 #       steers the level's clamp

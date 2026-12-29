@@ -24,7 +24,7 @@
 #       opl3_env takes the place of envelope_generator, with its shift,
 #       KSL table and tremolo
 #   21 Dec 2026   Chili.CHIPS
-#       Renamed from operator.ORIG.sv. srst_n in, not reset: our blocks
+#       From opl3_fpga/operator/src/operator.sv. srst_n in, not reset: our blocks
 #       and phase_generator take it as it is. The feedback sum is sized:
 #       the same value
 #

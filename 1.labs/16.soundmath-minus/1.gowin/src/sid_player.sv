@@ -46,7 +46,8 @@ module sid_player
 
   localparam int          CNT_W         = 24;
   // the sweep: SWEEP_LO to SWEEP_HI in half of SWEEP_UNITS of the board's
-  // units, a step a sample; a bench's shorter units leave it as slow
+  // units, a step a sample; a bench's shorter units leave it as slow.
+  // The step is floored: the sweep runs a little long, never past the ends
   localparam int          SWEEP_SAMPLES = SWEEP_UNITS * UNIT / 2;
   localparam int          SWEEP_D       = (int'(SWEEP_HI) - int'(SWEEP_LO)) / SWEEP_SAMPLES;
   localparam logic [15:0] SWEEP_STEP    = 16'((SWEEP_D > 0) ? SWEEP_D : 1);

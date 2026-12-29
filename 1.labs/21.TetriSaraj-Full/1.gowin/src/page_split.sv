@@ -23,11 +23,15 @@ module page_split
     soc_if.MST seq      //  page 7
 );
 
+  localparam logic [3:0] CARD_PAGE = 4'h5;
+  localparam logic [3:0] SPR_PAGE  = 4'h6;
+  localparam logic [3:0] SEQ_PAGE  = 4'h7;
+
   logic is_card, is_spr, is_seq;
 
-  assign is_card     = is_page(cpu.addr, 4'h5);
-  assign is_spr      = is_page(cpu.addr, 4'h6);
-  assign is_seq      = is_page(cpu.addr, 4'h7);
+  assign is_card     = is_page(cpu.addr, CARD_PAGE);
+  assign is_spr      = is_page(cpu.addr, SPR_PAGE);
+  assign is_seq      = is_page(cpu.addr, SEQ_PAGE);
 
   assign card.vld    = cpu.vld & is_card;
   assign spr.vld     = cpu.vld & is_spr;

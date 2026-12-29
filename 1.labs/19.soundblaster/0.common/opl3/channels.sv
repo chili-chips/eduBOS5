@@ -23,7 +23,7 @@
 #       reset, srst_n, known from time 0; the sums are cleared at each
 #       sample
 #   21 Dec 2026   Chili.CHIPS
-#       Renamed from channels.ORIG.sv. The sums start from srst_n too:
+#       From opl3_fpga/channels/src/channels.sv. The sums start from srst_n too:
 #       the clamp compares them, so they steer logic
 #
 #   Copyright (C) 2014 Greg Taylor <gtaylor@sonic.net>
