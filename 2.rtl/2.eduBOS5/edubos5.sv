@@ -428,8 +428,8 @@ module edubos5
     //setting up the address to read/write
     ls_offset      = instr_decode.LOAD ? cpu_addr_t'(imm_iload) : cpu_addr_t'(imm_store);
 
-    //strobe the memory
-    // TBD: strobe that's not flopped
+    // strobe the memory. A decode, not a flop: timing is met, and the
+    // strobe lint waives it (run-lint-waivers.txt)
     dmem_strobe    = instr_decode_reg.LOAD | instr_decode_reg.STORE;
 
     //drive the write-enable signal
@@ -1068,7 +1068,7 @@ module edubos5
       logic mul_ce;
       logic a_sx, b_sx;  // 33rd operand bit: the sign, or 0
 
-      // TBD: strobe that's not flopped
+      // decoded in EXECUTE, not flopped: waived, as dmem_strobe
       assign mul_ce = md_step & ~md_f3[2] & (md_cnt != '0) & ~md_hit;
       assign a_sx   = rs1_reg[31] & (md_f3[1:0] != 2'b11);  // MUL, MULH, MULHSU
       assign b_sx   = rs2_reg[31] & ~md_f3[1];  // MUL, MULH: the same product
@@ -1282,7 +1282,7 @@ module edubos5
       logic [32:0] r_sh;  // the remainder shifted, with the next dividend bit
       logic [33:0] r_dif;  // r_sh - dvs: negative when dvs does not fit
 
-      // TBD: strobe that's not flopped
+      // decoded in EXECUTE, not flopped: waived, as dmem_strobe
       assign div_ce  = md_step & md_f3[2];
       assign n_sx    = rs1_reg[31] & ~md_f3[0];
       assign d_sx    = rs2_reg[31] & ~md_f3[0];

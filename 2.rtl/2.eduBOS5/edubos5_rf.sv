@@ -53,7 +53,7 @@ module edubos5_rf
       // both anyway (rf_we in FETCH_INSTR, rf_re in WAIT4REGS). Without the
       // else, the read would be read-first, which GateMate block RAM lacks:
       // Yosys would build it in fabric (72 DFF, 76 LUT)
-      always @(posedge clk) begin : rf_ports
+      always @(posedge clk) begin : _rf_ports
         if (rf_we == HI) begin
           rf[rd_addr] <= rf_wdat;  // one write port
         end
@@ -61,7 +61,7 @@ module edubos5_rf
           rs1 <= (TARGET_IS_ASIC & rs1_addr == '0) ? '0 : rf[rs1_addr];
           rs2 <= (TARGET_IS_ASIC & rs2_addr == '0) ? '0 : rf[rs2_addr];
         end
-      end : rf_ports
+      end : _rf_ports
     end
     else begin : g_async_read
       cpu_data_t rf       [32]  /* synthesis syn_ramstyle = "distributed_ram" */;
@@ -79,11 +79,11 @@ module edubos5_rf
       assign rs1      = (TARGET_IS_ASIC & rs1_addr == '0) ? '0 : rf[rs1_addr];
       assign rs2      = (TARGET_IS_ASIC & rs2_addr == '0) ? '0 : rf[rs2_addr];
 
-      always @(posedge clk) begin : rf_writeback
+      always @(posedge clk) begin : _rf_writeback
         if (rf_we == HI) begin
           rf[rd_addr] <= rf_wdat;  // one write port
         end
-      end : rf_writeback
+      end : _rf_writeback
     end
   endgenerate
 
