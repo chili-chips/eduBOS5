@@ -338,7 +338,7 @@ The whole SoC with each core, HDMI build, Gowin EDA 1.9.12.04 (`make hw_all`), a
 | BSRAM, DSP | 31, 6 | 33, 6 |
 | Fmax of `clk` (108 MHz needed) | 109.7 MHz | 72.5 MHz |
 | Board | ✅ 108 MHz | ❌ simulation only: misses 108 MHz |
-| Apicula (nextpnr), seed 1 | ❌ 67.6 MHz: nextpnr times the two-clock paths in one ([top_build.Apicula](../../6.build/top_build.Apicula/README.md#edusoc)) | ❌ 72.1 MHz |
+| Apicula (nextpnr), seed 1 | ❌ 67.6 MHz: nextpnr has no multicycle paths, so it times the two-clock paths in one ([nextpnr#1910](https://github.com/YosysHQ/nextpnr/issues/1910), [top_build.Apicula](../../6.build/top_build.Apicula/README.md#edusoc)) | ❌ 72.1 MHz |
 | `tetris.bin` | 10252 bytes | the same |
 | clocks a sound sample (`synth_clocks`) | 352.9 | 304.6 |
 | a sample at its Fmax | 3.2 µs | 4.2 µs |
