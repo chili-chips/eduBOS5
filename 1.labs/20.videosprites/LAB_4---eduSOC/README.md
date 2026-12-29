@@ -67,8 +67,8 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.42.0, Gowin EDA 1.9.12.04, xPack 
 <tr><td><sub><code>tb_spr_soc</code>, JanusHDL <code>--strict --xprop merge</code> (43 s)</sub></td><td><sub>✅ the same as Verilator</sub></td></tr>
 <tr><td><sub><code>tb_lab_20_4</code>, Verilator (15 s, 75 ms simulated)</sub></td><td><sub>✅ <code>sprites_bounce: pass</code> (frame 2: COLL_SS <code>0x3</code>, COLL_ST <code>0x44</code>, pair 0 over 1); 7 raster interrupts, each at its line and cleared within 87 pixel clocks; 21 colour writes at their line; balls 0 and 1 flash</sub></td></tr>
 <tr><td><sub>eduBOS5 <code>run-lint.sh</code>; <code>run-format.sh --check</code></sub></td><td><sub>✅ 0 findings of this part in every phase (the waived ones with their reason); linted alone, soc_pkg shows 2 unused parameters that eduSOC's other tops use; ✅ formatted</sub></td></tr>
-<tr><td><sub>Gowin (placer 3: <a href="1.gowin/run-gowin.tcl">why</a>)</sub></td><td><sub>✅ timing met: CPU 108 MHz (Fmax 110.2), pixel clock 74.25 MHz (Fmax 82.7); 12 532 logic of 20 736 (9790 LUT, 1542 ALU, 200 RAM16), 6521 FF, 45 of 46 BSRAM, 6 DSP; memories mapped as by Yosys (<code>check-gowin-ram.py</code>)</sub></td></tr>
-<tr><td><sub>Apicula</sub></td><td><sub>not yet: eduSOC has no open-tools build so far (<a href="../../../6.build/top_build.Apicula/README.md">top_build.Apicula</a>)</sub></td></tr>
+<tr><td><sub>Gowin (placer 3: <a href="1.gowin/run-gowin.tcl">why</a>)</sub></td><td><sub>✅ timing met: CPU 108 MHz (Fmax 112.2), pixel clock 74.25 MHz (Fmax 82.6); 12 491 logic of 20 736 (9735 LUT, 1556 ALU, 200 RAM16), 6533 FF, 45 of 46 BSRAM, 6 DSP; eduSOC + 1407 logic, 586 FF, 14 BSRAM; memories mapped as by Yosys (<code>check-gowin-ram.py</code>)</sub></td></tr>
+<tr><td><sub>Apicula (Yosys, nextpnr-himbaechel), seed 1</sub></td><td><sub>places and routes; ❌ CPU 56.1 MHz (108 needed), ❌ pixel clock 55.4 MHz (74.25 needed): the worst path of each is the reset as data (<a href="../../../6.build/top_build.Apicula/README.md#the-labs">top_build.Apicula</a>), and nextpnr has no multicycle paths for the CPU (<a href="https://github.com/YosysHQ/nextpnr/issues/1910">nextpnr#1910</a>); 13 719 LUT4, 3056 ALU, 8028 DFF, 200 RAM16SDP4, 45 BSRAM, 1 MULT36X36, 7 MULT18X18, 2 MULT9X9</sub></td></tr>
 <tr><td><sub>Firmware</sub></td><td><sub>2360 of 32 768 bytes of IMEM</sub></td></tr>
 </table>
 
@@ -100,6 +100,8 @@ Board (Gowin EDA 1.9.12):
 bash 1.gowin/run-gowin.sh prep                 # WSL: the program, the constraints
 cd 1.gowin && gw_sh run-gowin.tcl              # Windows: -> build/lab_20_4/impl/pnr/lab_20_4.fs
 openFPGALoader -b tangnano20k build/lab_20_4/impl/pnr/lab_20_4.fs
+
+bash 3.apicula/run-apicula.sh                 # open tools only: misses timing (Results)
 ```
 
 After a change to `spr.rdl`: `bash 1.gowin/make-csr.sh`.

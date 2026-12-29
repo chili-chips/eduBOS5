@@ -26,7 +26,7 @@ Two more things it does:
 
 ## The labs
 
-The 33 lab projects of labs 0 to 13 build (the wall clock in both its parts); 32 meet timing. Labs 14 to 20 have their `run-apicula.sh` too (18 more projects); their results are not in this table yet. The HDMI labs use `TLVDS_OBUF`: `gowin_pack` refuses `ELVDS_OBUF` on the Tang Nano 20K's true-LVDS pins.
+The 33 lab projects of labs 0 to 13 build (the wall clock in both its parts); 32 meet timing. Labs 14 to 20 have their `run-apicula.sh` too (21 more projects); their results are not in this table yet. The HDMI labs use `TLVDS_OBUF`: `gowin_pack` refuses `ELVDS_OBUF` on the Tang Nano 20K's true-LVDS pins.
 
 | Lab | Builds, meets timing |
 |---|---|
