@@ -98,23 +98,45 @@ The controls are lab 8's ([Connect it](../08.TetriSaraj-Bare/README.md#connect-i
 ## Simulate it
 
 ```sh
-bash 2.sim/run-sim.sh                 # Verilator: the sequencer, then a whole game (@VT@)
+bash 2.sim/run-sim.sh                 # Verilator: the sequencer, then a whole game (68 min)
 SIMS=janushdl bash 2.sim/run-sim.sh   # JanusHDL: the sequencer, and the game to its first note
 ```
 
 `tb_lab_21` plays on the console until all three lives are lost. Nothing in the chip is shortened: HDMI, SDRAM, card, flash.
 
-@RESULTS@
+## Results
 
-@BUGS@
+WSL2 Ubuntu 26.04, Verilator 5.055, Gowin EDA 1.9.12.04, xPack RISC-V GCC 15.2:
+
+| Check | Result |
+|---|---|
+| `tb_song_seq`: a song, a pause, a loop, a slow memory | ✅ 260 writes in 27 s of song; 12 after the pause; 302 in the loop; with a slow memory, 5 of 66 late |
+| `tb_lab_21`, Verilator: 11 s of the board's time, 172 pieces, three lives | ✅ 0 errors, in 68 min |
+| the music | ✅ 78 writes as `seq_ref.py`'s, 18 notes, at most 0 ms late |
+| the effects | ✅ 173 played by DMA, 117 483 bytes to the DAC |
+| the sound | ✅ 531 817 OPL3 samples, 0 differ from Nuked-OPL3; the mix and the I2S pins right |
+| the picture | ✅ 41 frames, 37 785 600 pixels, 0 wrong; 56 ghost blocks where the pieces landed |
+| the sprites | ✅ 0 writes outside the vertical blank |
+| the frames | ✅ 628 in play, 0 missed; a frame's work 475 µs mean, 4521 µs at most |
+| the scores | ✅ 209 into the table and the flash: 1 erase, 1 program |
+| Gowin, HDMI | ✅ timing met (below) |
+
+**A bug the bench found.** The game took a key from the console at any time. A drop near the vertical blank held back the frame's sprite writes, and one frame showed half a move. The console now waits for the first 13 ms of a frame, as the gamepad does.
 
 ## Size
 
 Gowin EDA 1.9.12, Tang Nano 20K:
 
-@SIZE@
+<table>
+<tr><th><sub>Gowin</sub></th><th><sub>Lab 21</sub></th><th><sub>Of the chip</sub></th></tr>
+<tr><td><sub>logic (LUT, ALU)</sub></td><td><sub>16 220 (12 774, 1778)</sub></td><td><sub>79 % of 20 736</sub></td></tr>
+<tr><td><sub>RAM16, registers</sub></td><td><sub>278, 7595</sub></td><td><sub>registers 48 % of 15 915</sub></td></tr>
+<tr><td><sub>block RAMs, DSP blocks</sub></td><td><sub>40, 7</sub></td><td><sub>87 % of 46, 30 % of 24</sub></td></tr>
+<tr><td><sub>Fmax, CPU</sub></td><td><sub>108.3 MHz at 108 ✅</sub></td><td><sub></sub></td></tr>
+<tr><td><sub>Fmax, pixel clock</sub></td><td><sub>86.8 MHz at 74.25 ✅</sub></td><td><sub></sub></td></tr>
+</table>
 
-The game takes 16 260 of IMEM's 16 384 bytes.
+The game takes 16 280 of IMEM's 32 768 bytes.
 
 **Status:** simulated and built; board test pending.
 
@@ -124,7 +146,7 @@ The game takes 16 260 of IMEM's 16 384 bytes.
 2. Put your own song on the card. More than 9 voices need the OPL3's second bank: which bits of an event name it?
 3. Take `BACK` out of `opl_share` and run the sequencer's bench. How many of the CPU's writes go wrong?
 4. Let a new high score play its own song: one address, one line of C.
-5. **Bold:** run it as FreeRTOS tasks, as [lab 9](../09.TetriSaraj-RTOS/README.md) does. IMEM is full: what will you leave out?
+5. **Bold:** run it as FreeRTOS tasks, as [lab 9](../09.TetriSaraj-RTOS/README.md) does. How much of IMEM's 32 KB do the kernel and its tasks take?
 
 **Licenses:** ours, BSD-3-Clause; the OPL3: LGPL-3.0-or-later ([lab 19, part 8](../19.soundblaster/LAB_8---eduSOC/README.md)); the instruments: Freedoom, BSD-3-Clause.
 

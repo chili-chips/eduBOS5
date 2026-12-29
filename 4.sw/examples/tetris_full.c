@@ -29,10 +29,16 @@ static void input(int a) {
   act(a);
 }
 
-// each byte from the console
+// each byte from the console, but not near the blanking, as the gamepad.
+// A drop's work and its log would hold back the frame's sprite writes.
+// Meanwhile the Rx FIFO keeps the keys: 64 bytes
+static int console_quiet(void) {
+  return cycles() - frame_t0 <= PAD_QUIET_MS * 1000u * CLK_MHZ;
+}
+
 static void console_poll(void) {
   int c;
-  while ((c = uart_getc()) >= 0) {
+  while (console_quiet() && (c = uart_getc()) >= 0) {
     console_key(c);
   }
 }
@@ -46,7 +52,7 @@ int main(void) {
     if (frame != f) {
       outb(0x80, POST_FRAME);
     }
-    console_poll();  // each key an action
+    console_poll();  // each key an action, not near the blanking
     buttons_poll();  // S1, S2: the volume
     pad_poll();      // the rocker; the DS2 every 4 ms, not near the blanking
     sound_feed();    // an effect's end, the volume, the pause

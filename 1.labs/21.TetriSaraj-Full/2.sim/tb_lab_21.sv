@@ -665,9 +665,14 @@ module tb_lab_21 #(
     end
     wait_for($sformatf("lines 1: score %0d", T_N + 40), 200);
     snap("sparks", 12);
-    // then drops: each new piece at once, until the last life is lost
+    // then drops: each new piece at once, until the last life is lost.
+    // Drop first: the next piece may have come during the snapshot.
     seen = n_lines;
     while (!has(all, "game over: lives 0")) begin
+      if (has(line_last, "piece ")) begin
+        #(1ms);
+        send(" ");
+      end
       fork
         wait (n_lines > seen);
         #(3s);
@@ -678,10 +683,6 @@ module tb_lab_21 #(
         break;
       end
       seen = n_lines;
-      if (has(line_last, "piece ")) begin
-        #(1ms);
-        send(" ");
-      end
     end
     wait_for("tetris: high score saved", 100);
     snap("end", 4);
@@ -804,6 +805,10 @@ module tb_lab_21 #(
     end
   endfunction
 
+  // The cells as the RTL reads them, 3 clocks before the pixel: the CPU
+  // may write a cell in between. cell_q[2] is the pixel's, its address too
+  int cell_q[3], addr_q[3];
+
   always @(posedge dut.clk_pix) begin : _picture
     int c, g, want_px;
     if (dut.rst_pix_n === 1'b1 && !stop) begin
@@ -815,7 +820,10 @@ module tb_lab_21 #(
         sprites_line(y3);
       end
       if (pix_on && dut.u_video.de3 === 1'b1) begin
-        c       = cell_at(x3 / 8, y3 / 16);
+        c = cell_q[2];
+        if (addr_q[2] != (y3 / 16) * 160 + x3 / 8) begin
+          check(0, $sformatf("the picture: pixel %0d, %0d from cell %0d", x3, y3, addr_q[2]));
+        end
         g       = int'(dut.u_video.glyph_mem[(c&'hFF)*16+y3%16]);
         want_px = int'(video_pkg::PALETTE[4'(((g >> (7 - x3 % 8)) & 1) != 0 ? c >> 8 : c >> 12)]);
         if (over_on[x3]) begin
@@ -831,8 +839,37 @@ module tb_lab_21 #(
       end
       x3 = int'(dut.pix_x);  // rgb3 is one clock after pix_x
       y3 = int'(dut.pix_y);
+      cell_q[2] = cell_q[1];
+      cell_q[1] = cell_q[0];
+      addr_q[2] = addr_q[1];
+      addr_q[1] = addr_q[0];
+      addr_q[0] = int'(dut.u_video.cell_b);
+      cell_q[0] = int'({dut.u_video.g_cell_ram[1].mem[addr_q[0]],
+                        dut.u_video.g_cell_ram[0].mem[addr_q[0]]});
     end
   end : _picture
+
+  // The sprites: every write in the vertical blank, so no frame shows half
+  // of a move. A late one names where the CPU was when the blank began
+  int          spr_late = 0;
+  logic        vb_q = 1'b0;
+  logic [31:0] pc_blank = '0;
+
+  always @(posedge dut.clk_pix) begin : _spr_writes
+    if (dut.rst_pix_n === 1'b1 && !stop) begin
+      if (dut.u_sprites.vblank === 1'b1 && !vb_q) begin
+        pc_blank = {dut.u_cpu.u_cpu.pc, 2'b00};
+      end
+      vb_q = (dut.u_sprites.vblank === 1'b1);
+      if (playing && dut.spr_req === 1'b1 && dut.spr_we === 1'b1 && !vb_q) begin
+        spr_late++;
+        if (spr_late <= 3) begin
+          $display("tb_lab_21: a sprite write on line %0d; at the blank the CPU was at %08x",
+                   dut.pix_y, pc_blank);
+        end
+      end
+    end
+  end : _spr_writes
 
   // a frame as a PNG: the n-th from now on
   logic [3:0] png_en = '0;
@@ -983,6 +1020,8 @@ module tb_lab_21 #(
 
     $display("tb_lab_21: the picture: %0d frames, %0d pixels, %0d of sprites, %0d wrong; %0d ghost blocks",
              pix_frames, pix_n, pix_spr, pix_bad, n_ghost);
+    $display("tb_lab_21: %0d sprite writes outside the vertical blank", spr_late);
+    check(spr_late == 0, $sformatf("%0d sprite writes outside the vertical blank", spr_late));
     check(missed == 0, $sformatf("%0d frames missed", missed));
     // the game's time: each video frame's work, the frames missed, the card's waits
     $display("tb_lab_21: %0d frames in play, %0d missed; a frame's work %0d us mean, %0d max",
