@@ -98,6 +98,7 @@ module tb_song_seq #(
   logic [31:0] song[8192];
   int mem_left = 0;
   bit slow = 1'b0;  // the next answer takes SLOW_MS
+  bit slow_now = 1'b0;  // ... this one: set at its start
   int slow_end = 0;  // ... the song's ms when it came
   localparam int SLOW_MS = 600;
 
@@ -106,14 +107,18 @@ module tb_song_seq #(
     if ((b_mem.vld === 1'b1) && (b_mem.rdy !== 1'b1)) begin
       if (mem_left == 0) begin
         mem_left <= slow ? SLOW_MS * 1000 * US_CLKS : $urandom_range(3, 30);
+        slow_now <= slow;
+        if (slow) begin
+          slow <= 1'b0;
+        end
       end
       else if (mem_left == 1) begin
         mem_left  <= 0;
         b_mem.rdy <= 1'b1;
         check(b_mem.we === 4'h0, "the sequencer writes the SDRAM");
         b_mem.rdat <= song[b_mem.addr[14:2]];
-        if (slow) begin
-          slow     <= 1'b0;
+        if (slow_now) begin
+          slow_now <= 1'b0;
           slow_end <= int'(dut.now);
         end
       end
@@ -240,6 +245,9 @@ module tb_song_seq #(
     end
   endtask
 
+  // song_seq's state between two events: no write of its own in flight
+  localparam logic [2:0] SEQ_REST = 3'd0;
+
   function automatic int keys_now();
     int k = 0;
     foreach (got[i]) begin
@@ -292,7 +300,10 @@ module tb_song_seq #(
     seq(0, 32'h0010_0000, 1'b1, q);
     do seq(8, '0, 1'b0, q); while (q[15:0] < 16'd700 || q[24:16] == 9'h0);
     seq(4, 32'h0, 1'b1, q);
-    repeat (1000) @(posedge clk);
+    // the write in flight ends, then a key-off per key on
+    for (int i = 0; i < 20_000 && !(dut.state == SEQ_REST && dut.keys == '0); i++) begin
+      @(posedge clk);
+    end
     seq(8, '0, 1'b0, q);
     t_pause = int'(q[15:0]);
     n = got.size();
@@ -313,10 +324,13 @@ module tb_song_seq #(
     compare(n, got.size() - 2, "after the pause");
     $display("tb_song_seq: a pause at %0d ms, then %0d writes", t_pause, got.size());
 
-    got.delete();
     seq(0, 32'h0010_0000, 1'b1, q);
+    // the old song's write in flight ends first: the log starts after it
+    wait (dut.state == SEQ_REST);
+    got.delete();
+    // the old song's keys go up, then the new song starts
+    wait (dut.restart == 1'b0);
     n = 0;
-    repeat (2000) @(posedge clk);
     while (got.size() > 0 && got[0].r >= 'hB0 && got[0].r <= 'hB8) begin
       check((got[0].d & 'h20) == 0, "a new song: not a key off first");
       void'(got.pop_front());
