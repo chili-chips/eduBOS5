@@ -401,7 +401,7 @@ Bit for bit as step 1: the same 4 tunes, note for note, and the same gains, at e
   <tr><th>Lanes N</th><th>⏱️ Clocks a note, composer</th><th>⏱️ Clocks a frame, voice</th><th>🧮 DSP blocks (of 24)</th><th>🗃️ Block RAMs (of 46)</th><th>🔲 LUTs and ALUs</th><th>⚡ Fmax, 108 MHz needed</th></tr>
   <tr><td>step 1, the CPU</td><td>46,473</td><td>30,627</td><td>0</td><td>0</td><td>0</td><td></td></tr>
   <tr><td>4</td><td>5,672: 8.2x (the MAC 1,243)</td><td>1,654: 18.5x</td><td>3</td><td>4</td><td>1,186</td><td>113.8 MHz</td></tr>
-  <tr><td><b>8</b></td><td><b>5,060: 9.2x</b> (the MAC 630)</td><td><b>1,446: 21x</b></td><td><b>5</b></td><td><b>4</b></td><td><b>1,260</b></td><td>108.1 MHz</td></tr>
+  <tr><td><b>8</b></td><td><b>5,060: 9.2x</b> (the MAC 630)</td><td><b>1,446: 21x</b></td><td><b>5</b></td><td><b>4</b></td><td><b>1,268</b></td><td>108.9 MHz</td></tr>
   <tr><td>16</td><td>4,770: 9.7x (the MAC 340)</td><td>1,360: 22.5x</td><td>9</td><td>4</td><td>1,330</td><td>109.4 MHz</td></tr>
   <tr><td>32</td><td>4,609: 10.1x (the MAC 179)</td><td>1,328: 23.1x</td><td>17: all but the last</td><td>8</td><td>1,656</td><td>108.1 MHz</td></tr>
 </table>
@@ -410,7 +410,7 @@ The MAC's own resources, from Gowin's synthesis report; besides these, 104 to 14
 
 **Where the clocks go now.** At N = 8 the MAC is busy 630 clocks of a note's 5,060. The other 4,430 are the CPU's: the draw alone is about 3,100, and the bytes in and out the rest. Twice the lanes save only half of 630, so N = 32 is 10 % faster than N = 8 and takes 3 times the DSP blocks. This is *Amdahl's law*: speeding up one part never makes the whole faster than the parts you left alone.
 
-**What it costs:** at N = 8, 5 of the chip's 24 DSP blocks, 4 of its 46 block RAMs (eduSOC already uses 31) and about 1,260 LUTs and ALUs. The weights load once, in 2.5 ms at start-up (273,667 clocks). The programs grow, as each carries step 1's C for its test: 8.6 KB and 5.3 KB of IMEM.
+**What it costs:** at N = 8, 5 of the chip's 24 DSP blocks, 4 of its 46 block RAMs (eduSOC already uses 31) and about 1,270 LUTs and ALUs. The weights load once, in 2.5 ms at start-up (273,667 clocks). The programs grow, as each carries step 1's C for its test: 8.6 KB and 5.3 KB of IMEM.
 
 💡 **How to choose N:** count the clocks the CPU keeps for itself first. Here that is 4,430 a note: past N = 8 the MAC is a small part of the note, and each doubling buys less than it costs. N = 8 is the knee. N = 32 would also take all but one of the chip's DSP blocks, and step 4 needs some. A note lasts 8 million clocks, so even N = 4 leaves the CPU 99.9 % free; more lanes pay when the network grows, not here.
 
@@ -419,7 +419,7 @@ The MAC's own resources, from Gowin's synthesis report; besides these, 104 to 14
 eduBOS5 gets an option, a `custom-0` instruction: 4 int8 products added to a register, inside the core, no bus. [CFU Playground](https://github.com/google/CFU-Playground) does this for VexRiscv; here it is eduBOS5's own. Without the option the core halts on `custom-0`, as on any unknown opcode. So this step also shows how a CPU is extended: the decoder, the stall, and what riscv-formal must be told about an opcode the ISA does not define.
 
 <div align="center">
-  <img alt="The MAC as an instruction: mac4. 1. One mac4, clock by clock, in the 3-state eduSOC: FETCH, WAIT4REGS reads rs1 and rs2, EXECUTE 1 loads them, EXECUTE 2 to 4 hold the request while the unit works: 6 clocks, where an add takes 3. eduBOS5 loads 4 weights and 4 inputs with two lw, then mac4 rd, rs1, rs2: 4 multipliers, one sum, acc plus the sum (mac4z: acc equals the sum), acc into rd. The unit keeps acc itself; no bus, no memory of its own. 2. The output layer, 960 MACs: step 1's C 34,010 clocks, mac4 7,784, 4.4 times faster, the MAC array 775, 44 times. A note: step 1 46,473, step 4 19,899, step 3 5,060; the voice: 30,627, 10,233, 1,446. 3. Why the array wins here: mac4 does 4 MACs a step from 2 registers, with 2 loads and a loop around it, about 30 clocks; the array 8 a clock from its own memories. mac4 costs 2 DSP blocks, no block RAM, 168 LUTs; the array 5, 4 and 1,260" width="100%" src="0.doc/lab22-mac-instruction.png">
+  <img alt="The MAC as an instruction: mac4. 1. One mac4, clock by clock, in eduBOS5's 3-state core: FETCH, WAIT4REGS reads rs1 and rs2, EXECUTE 1 loads them, EXECUTE 2 to 4 hold the request while the unit works: 6 clocks, where an add takes 3. eduBOS5 loads 4 weights and 4 inputs with two lw, then mac4 rd, rs1, rs2: 4 multipliers, one sum, acc plus the sum (mac4z: acc equals the sum), acc into rd. The unit keeps acc itself; no bus, no memory of its own. 2. The output layer, 960 MACs: step 1's C 34,010 clocks, mac4 7,784, 4.4 times faster, the MAC array 775, 44 times. A note: step 1 46,473, step 4 19,899, step 3 5,060; the voice: 30,627, 10,233, 1,446. 3. Why the array wins here: mac4 does 4 MACs a step from 2 registers, with 2 loads and a loop around it, about 30 clocks; the array 8 a clock from its own memories. mac4 costs 2 DSP blocks, no block RAM, 168 LUTs; the array 5, 4 and 1,268" width="100%" src="0.doc/lab22-mac-instruction.png">
 </div>
 
 **The instructions** (R-type, opcode `custom-0`, `funct7` = 0):
@@ -461,7 +461,7 @@ Bit for bit as step 1: the same 4 tunes, note for note, and the same gains. Cloc
   <tr><th></th><th>⏱️ The output layer, 960 MACs</th><th>⏱️ A note, composer</th><th>⏱️ A frame, voice</th><th>🧮 DSP blocks</th><th>🗃️ Block RAMs</th><th>🔲 LUTs and ALUs</th></tr>
   <tr><td>🛠️ step 1, the CPU</td><td>34,010</td><td>46,473</td><td>30,627</td><td>0</td><td>0</td><td>0</td></tr>
   <tr><td>⚡ <b>step 4, <code>mac4</code></b></td><td><b>7,784: 4.4x</b></td><td><b>19,899: 2.3x</b></td><td><b>10,233: 3.0x</b></td><td><b>2</b></td><td><b>0</b></td><td><b>168</b></td></tr>
-  <tr><td>🔌 step 3, the MAC array, N = 8</td><td>775: 44x</td><td>5,060: 9.2x</td><td>1,446: 21x</td><td>5</td><td>4</td><td>1,260</td></tr>
+  <tr><td>🔌 step 3, the MAC array, N = 8</td><td>775: 44x</td><td>5,060: 9.2x</td><td>1,446: 21x</td><td>5</td><td>4</td><td>1,268</td></tr>
 </table>
 
 The 168 LUTs and ALUs: 105 in the unit, 63 more in the core (decode, the stall, the request). No LUT RAM, where the array takes 112. The array's output layer is measured from its start to the last logit read back. eduSOC still meets 108 MHz: 116.7 MHz.
