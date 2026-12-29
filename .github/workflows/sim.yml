@@ -2,7 +2,8 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
-# Simulation gate: the four core benches of 5.sim/1.core and the lab
+# Simulation gate: the four core benches of 5.sim/1.core, the block
+# benches of 5.sim/3.blocks (the RTC, mtimer, DMEM) and the lab
 # benches (1.labs, each self-checking: GPIO labs 0 to 3, the RTC, the eight
 # HDMI labs, the fake frame buffer, the wall clock, the debugger (lab 5:
 # fCAPZ in eduSOC, the bench at the JTAG pins), the UART, SPI, I2C, SDRAM,
@@ -59,7 +60,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        bench: [power-up, muldiv, halt, rtos, soc, mtimer, soc-ram, lab-gpio, lab-rtc, lab-hdmi, lab-ffb,
+        bench: [power-up, muldiv, halt, rtos, soc, rtc, mtimer, soc-ram, lab-gpio, lab-rtc, lab-hdmi,
+                lab-ffb,
                 lab-clock, lab-fcapz, lab-uart, lab-spi, lab-i2c, lab-sdram, lab-storage, lab-i2s,
                 lab-synth, lab-filter, lab-additive, lab-soundsprites, lab-sprites, lab-cpu123,
                 lab-tetris]
@@ -174,6 +176,7 @@ jobs:
         run: |
           case "${{ matrix.bench }}" in
             soc)       bash 5.sim/2.soc-rtl/run-soc.sh ;;
+            rtc)       bash 5.sim/3.blocks/run-rtc.sh ;;
             mtimer)    bash 5.sim/3.blocks/run-mtimer.sh ;;
             soc-ram)   bash 5.sim/3.blocks/run-soc-ram.sh ;;
             lab-gpio)
