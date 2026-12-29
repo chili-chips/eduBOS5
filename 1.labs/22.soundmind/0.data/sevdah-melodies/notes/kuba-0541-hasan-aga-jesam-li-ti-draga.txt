@@ -13,7 +13,7 @@ bpm: 80
 beat: 4
 key: E minor
 time: 2/4
-notes_text: tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica"; no grace notes (one small note in bar 11 left out); bar 5 has 3 eighths with a fermata, as printed; fermata on the last note
+notes_text: tune only, Kuba's section "Frigička ili hipodorička ljestvica"; no grace notes (one small note in bar 11 left out); bar 5 has 3 eighths with a fermata, as printed; fermata on the last note
 notes:
 g4:4 a4:4 | g4:4 a4:8 b4:8 | c5:4. d5:8 | c5:4 b4:8 g4:8 | [3/8] a4:8 g4:8 d5:8^ |
 [2/4] c5:4 b4:8 g4:8 | a4:8. g4:16 a4:8 b4:8 | g4:2 | g4:4 a4:4 | g4:4 a4:8 b4:8 |

@@ -13,7 +13,7 @@ bpm: 80
 beat: 4
 key: E minor
 time: 3/8
-notes_text: tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica"; 3/8 and 3/4 by turns, as printed
+notes_text: tune only, Kuba's section "Frigička ili hipodorička ljestvica"; 3/8 and 3/4 by turns, as printed
 notes:
 g4:4 a4:16 b4:16 | [3/4] c5:8 a4:8 b4:2 | [3/8] c5:8 b4:8 a4:8 | [3/4] a4:8 b4:8 a4:4. b4:8 |
 [3/8] g4:4 a4:16 b4:16 | [3/4] c5:8 a4:8 b4:4. g4:8 | [3/8] c5:8 b4:8 a4:8 | [3/4] a4:8 b4:8 a4:4 r:4 |

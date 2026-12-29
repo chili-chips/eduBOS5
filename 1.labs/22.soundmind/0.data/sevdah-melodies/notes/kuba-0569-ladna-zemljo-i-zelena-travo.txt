@@ -13,7 +13,7 @@ bpm: 80
 beat: 4
 key: D minor
 time: 2/4
-notes_text: tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica"; one flat; two small grace notes in bar 11 left out
+notes_text: tune only, Kuba's section "Frigička ili hipodorička ljestvica"; one flat; two small grace notes in bar 11 left out
 notes:
 a4:4 a4:8 a4:8 | b4:4 b4:8 g4:8 | a4:4 b4:8 g4:8 | g4:4 f4:8 r:8 |
 a4:4 a4:8 a4:8 | b4:4 c5:8 a4:8 | a4:4 b4:8 g4:8 | g4:2 |

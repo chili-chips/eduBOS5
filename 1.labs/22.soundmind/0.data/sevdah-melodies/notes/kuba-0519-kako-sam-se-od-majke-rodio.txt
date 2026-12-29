@@ -14,7 +14,7 @@ beat: 4
 key: E minor
 time: 2/4
 pickup: yes
-notes_text: tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica"; an accented half note (ej) opens the refrain
+notes_text: tune only, Kuba's section "Frigička ili hipodorička ljestvica"; an accented half note (ej) opens the refrain
 notes:
 g4:8 g4:8 | c5:4 b4:8 g4:8 | e5:8 d5:8 c5:8 b4:8 | c5:8. d5:16 b4:8 g4:8 |
 d5:2 | c5:8 b4:8 a4:8 g4:8 | c5:8 b4:8 a4:8 g4:8 | a4:4 a4:4 |

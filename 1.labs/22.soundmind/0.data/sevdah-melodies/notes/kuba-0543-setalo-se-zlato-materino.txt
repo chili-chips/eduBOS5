@@ -13,7 +13,7 @@ bpm: 72
 beat: 4
 key: E minor
 time: 2/4
-notes_text: tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica"; a wedding song (svatovska); no grace notes; fermatas in bar 7 and on the last note
+notes_text: tune only, Kuba's section "Frigička ili hipodorička ljestvica"; a wedding song (svatovska); no grace notes; fermatas in bar 7 and on the last note
 notes:
 g4:8 a4:8 b4:8 a4:8 | b4:4. a4:16 b4:16 | c5:4. b4:8 | c5:8 b4:8 a4:8 g4:8 |
 a4:8 b4:8 c5:4 | d5:4 c5:4 | b4:8 a4:8 a4:4^ | g4:16 a4:8. b4:16 c5:8. |

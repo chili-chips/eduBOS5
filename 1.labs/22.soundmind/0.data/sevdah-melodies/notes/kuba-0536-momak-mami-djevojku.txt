@@ -14,7 +14,7 @@ beat: 4
 key: E minor
 time: 2/4
 pickup: yes
-notes_text: tune only, Kuba's section "Frigička ili hipodorička ili mol-ljestvica"; fermata on the last note
+notes_text: tune only, Kuba's section "Frigička ili hipodorička ljestvica"; fermata on the last note
 notes:
 g4:8 g4:8 | a4:4 a4:8 r:8 | d5:4. b4:8 | c5:8 b4:8 a4:4 |
 c5:8 b4:8 a4:8 g4:8 | a4:4 d5:4 | c5:8 b4:8 a4:4 | a4:8 r:8 r:4 |
