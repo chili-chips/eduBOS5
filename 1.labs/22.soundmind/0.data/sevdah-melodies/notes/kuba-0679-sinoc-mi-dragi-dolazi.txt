@@ -1,0 +1,19 @@
+title: Sinoć mi dragi dolazi
+first_line: Sinoć mi dragi dolazi, na prozor ruku nasloni
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1909
+volume: Glasnik XXI (1909), part 1
+number: 679
+page: 174 (music plates)
+place: Blagaj
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1909-1.pdf
+tempo_text: Allegro; no metronome mark (not printed: quarter = 120, typical for Allegro)
+bpm: 120
+beat: 4
+key: G major
+time: 4/4
+notes_text: tune only, Kuba's section "Dur-ljestvica sa kadencom na sekundi"; one sharp, ends on A, the second degree; fermatas in bars 4 and 7; the end repeat not played; a 400 dpi render, each head measured against its own staff lines, half notes and doubtful heads checked as pixel maps
+notes:
+d5:4 c5:8 d5:8 b4:2 | d5:4 c5:8 d5:8 b4:2 | e5:4 d5:4 c5:8 b4:8 a4:4 | d5:8 d5:8 d5:4 (3 b4:8 a4:8 d5:8 ) b4:4^ |
+g4:4 e5:4 c5:4 b4:4 | a4:4 a4:4 a4:2 | e5:4 c5:8 b4:8 c5:8 b4:8 a4:4^ |

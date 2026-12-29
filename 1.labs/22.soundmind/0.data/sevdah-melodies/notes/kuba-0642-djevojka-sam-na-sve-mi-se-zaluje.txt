@@ -1,0 +1,20 @@
+title: Djevojka sam, na sve mi se žaluje
+first_line: Djevojka sam, na sve mi se žaluje, gdje moj dragi danas danak danuje
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1909
+volume: Glasnik XXI (1909), part 1
+number: 642
+page: 165 (music plates)
+place: Prozor
+final: G
+source: https://archive.org/download/gzm-1889-1918/GZM-1909-1.pdf
+tempo_text: Allegro; no metronome mark (not printed: quarter = 120, typical for Allegro)
+bpm: 120
+beat: 4
+key: D minor
+time: 2/4
+notes_text: tune only, Kuba's section "Frigička ili hipodorička ljestvica"; one flat, ends on G; the plate sings "Djevojka sam, djevojka sam, na svem mi se žaluje"; the wavy phrase end of the last bar as a rest; a 400 dpi render, each head measured against its own staff lines, half notes and doubtful heads checked as pixel maps
+notes:
+f4:8 f4:8 f4:8 f4:8 | c5:4. a4:8 | b4:4 g4:4 | c5:8 c5:8 c5:8 c5:8 | c5:4. f4:16 g4:16 |
+b4:4 d5:4 | c5:4. a4:8 | b4:4 g4:4 | c5:8 c5:8 c5:8 a4:8 |
+b4:8 a4:8 a4:8 c5:8 | g4:2 | ~:4 r:4 |

@@ -1,0 +1,19 @@
+title: Crna zemljo i zelena travo
+first_line: Crna zemljo i zelena travo, što me nisi prekrila od davno
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1909
+volume: Glasnik XXI (1909), part 1
+number: 685
+page: 175 (music plates)
+place: Foča
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1909-1.pdf
+tempo_text: Grave; no metronome mark (not printed: quarter = 44, typical for Grave)
+bpm: 44
+beat: 4
+key: G major
+time: 2/4
+notes_text: tune only, Kuba's section "Dur-ljestvica sa kadencom na sekundi"; one sharp, ends on A, the second degree; a 400 dpi render, each head measured against its own staff lines, half notes and doubtful heads checked as pixel maps
+notes:
+b4:4 b4:8 b4:8 | c5:4 c5:16 b4:16 a4:16 g4:16 | b4:4 c5:8 b4:8 | a4:4 a4:4 |
+c5:4 e5:8 d5:8 | c5:8 b4:16 a4:16 c5:16 b4:16 a4:16 g4:16 | b4:8. a4:16 c5:8 a4:8 | a4:2 |

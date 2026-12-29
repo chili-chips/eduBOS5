@@ -1,0 +1,19 @@
+title: Razumi me, mila majko
+first_line: Razumi me, mila majko, šta si bila mlada
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1909
+volume: Glasnik XXI (1909), part 1
+number: 669
+page: 171-172 (music plates)
+place: Foča
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1909-1.pdf
+tempo_text: Allegretto; no metronome mark (not printed: quarter = 96, typical for Allegretto)
+bpm: 96
+beat: 4
+key: G major
+time: 2/4
+notes_text: tune only, Kuba's section "Dur-ljestvica sa kadencom na sekundi"; one sharp, ends on A, the second degree; the plate sings "mila mati"; a 400 dpi render, each head measured against its own staff lines, half notes and doubtful heads checked as pixel maps
+notes:
+g4:8 d5:8 d5:8 c5:16 b4:16 | c5:8 d5:8 b4:16 a4:16 g4:8 | b4:8 d5:8 d5:8 c5:16 b4:16 | c5:4 c5:8 r:8 |
+e5:8 d5:8 c5:16 b4:16 c5:8 | d5:8 c5:8 b4:16 a4:16 g4:8 | b4:8 d5:8 d5:8 c5:16 b4:16 | c5:16 b4:16 a4:16 b4:16 a4:4 |
