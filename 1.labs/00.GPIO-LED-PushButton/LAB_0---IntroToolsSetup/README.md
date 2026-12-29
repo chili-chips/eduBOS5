@@ -120,6 +120,19 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04:
 - [WSL documentation](https://learn.microsoft.com/en-us/windows/wsl/): how Windows and Linux share files.
 - [Tang Nano 20K](https://wiki.sipeed.com/hardware/en/tang/tang-nano-20k/nano-20k.html): the board, its schematic and pins.
 
+### 🎁 Bonus: Gowin's own documents
+
+For those who want to know the chip itself. Copies are in [`0.doc/Gowin`](../../../0.doc/Gowin):
+
+| Document | What you learn | Where it helps |
+|---|---|---|
+| [DS226: GW2AR data sheet](../../../0.doc/Gowin/DS226-2.7.1E_GW2AR%20series%20of%20FPGA%20Products%20Data%20Sheet.pdf) | the FPGA on the board: its LUTs, block RAMs, multipliers, PLLs, packages | every lab |
+| [UG289: Programmable IO](../../../0.doc/Gowin/UG289-2.3E_Gowin%20Programmable%20IO%20%28GPIO%29%20User%20Guide.pdf) | pins, IO standards, pull-ups, DDR and serializers | this lab, HDMI (OSER10, TLVDS) |
+| [UG286: Clocks](../../../0.doc/Gowin/UG286-2.1E_Gowin%20Clock%20User%20Guide.pdf) | PLLs, clock dividers, clock networks | HDMI, the CPU labs |
+| [UG285: BSRAM and SSRAM](../../../0.doc/Gowin/UG285-1.5E_Gowin%20BSRAM%20%26%20SSRAM%20User%20Guide.pdf) | block RAM and LUT RAM: sizes, modes, byte enables | the CPU's IMEM and DMEM, frame buffers |
+| [UG287: DSP](../../../0.doc/Gowin/UG287-1.4E_Gowin%20Digital%20Signal%20Processing%20%28DSP%29%20User%20Guide.pdf) | the multipliers: MULT18X18, MULTALU, MULTADDALU, one macro unit = two 18×18 | sound and ML labs |
+| [SUG283: Primitives](../../../0.doc/Gowin/SUG283-3.6.1E_Gowin%20Primitives%20User%20Guide.pdf) | every primitive synthesis can use, with its ports | when you read a synthesis report |
+
 [Next: GPIO lab 1: my first crude Verilog blinker >](../LAB_1---My1stCrudeVerilogBlinker/README.md)<!-- nav -->
 
 -----------
