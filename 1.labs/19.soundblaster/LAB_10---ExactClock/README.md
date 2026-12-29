@@ -1,4 +1,4 @@
-[< Prev: Soundblaster lab 9: TetriSaraj with a Sound Blaster](../LAB_9---TetriSaraj/README.md) · [Back to **Soundblaster**](../README.md) · [Next: 20. Videosprites >](../../20.videosprites/README.md)<!-- nav -->
+[< Prev: Soundblaster lab 9: TetriSaraj with a Sound Blaster](../LAB_9---TetriSaraj/README.md) · [Back to **Soundblaster**](../README.md) · [Next: Soundblaster lab 11: the small OPL3 >](../LAB_11---SmallChip/README.md)<!-- nav -->
 
 # Soundblaster lab 10: the exact clock
 
@@ -149,7 +149,7 @@ The microSD card is [part 8's](../LAB_8---eduSOC/README.md#build-and-run).
 
 **References:** Clifford E. Cummings, [Simulation and Synthesis Techniques for Asynchronous FIFO Design](http://www.sunburst-design.com/papers/CummingsSNUG2002SJ_FIFO1.pdf); the [MS5351M data sheet](https://www.qrp-labs.com/images/synth/ms5351m.pdf); Skyworks [AN619](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/application-notes/AN619.pdf), the dividers a + b/c.
 
-[Next: 20. Videosprites >](../../20.videosprites/README.md)<!-- nav -->
+[Next: Soundblaster lab 11: the small OPL3 >](../LAB_11---SmallChip/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document

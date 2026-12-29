@@ -27,7 +27,7 @@ It brings the sound labs before it together:
 
 ## The steps
 
-Ten steps, each a page. Step 1 ports opl3_fpga as it is and measures it against Nuked-OPL3, a C model of the real chip. Steps 2 to 7 rebuild it block by block, in the house style, each checked against the same model. Step 8 puts it on eduSOC. Step 9 plays TetriSaraj on it. Step 10 gives it its own clock.
+Twelve steps, each a page. Step 1 ports opl3_fpga as it is and measures it against Nuked-OPL3, a C model of the real chip. Steps 2 to 7 rebuild it block by block, in the house style, each checked against the same model. Step 8 puts it on eduSOC. Step 9 plays TetriSaraj on it. Step 10 gives it its own clock. Steps 11 and 12 make it small: one datapath for all 36 operators, then serial arithmetic.
 
 **Two rules for our RTL, from step 2 on.** A flop gets its start value from its reset, never from an initial value. One reset everywhere: `srst_n`, active low, asynchronous in every flop. It works with no clock, and `opl3_pll` releases it in step with the clock. A memory up to 64 words deep goes to LUT RAM, however wide; a deeper one to block RAM, in both Gowin and Yosys. Part 4 shows [the memories](LAB_4---LogSineExp/README.md).
 
@@ -45,6 +45,8 @@ Ten steps, each a page. Step 1 ports opl3_fpga as it is and measures it against 
 <tr><td><sub><a href="LAB_8---eduSOC/README.md">8</a></sub></td><td><sub>eduSOC: a Sound Blaster Pro 2</sub></td><td><sub>the PC's ports on a RISC-V; the DSP, its DMA and rate; a mixer: scaling, clipping; a MIDI player from the microSD card, a VGM player</sub></td><td><sub>none (+ 1 as is)</sub></td></tr>
 <tr><td><sub><a href="LAB_9---TetriSaraj/README.md">9</a></sub></td><td><sub>TetriSaraj with a Sound Blaster</sub></td><td><sub>a game's sound as DOS games did it: FM music a note at a time, recorded effects by DMA, a mixer that ducks the music; no samples for the CPU</sub></td><td><sub>none (+ 1 as is)</sub></td></tr>
 <tr><td><sub><a href="LAB_10---ExactClock/README.md">10</a></sub></td><td><sub>the exact clock</sub></td><td><sub>the board's MS5351M at the chip's own clock: exactly 49 716 Hz; a fractional PLL; a clock-domain crossing</sub></td><td><sub>none (+ 1 as is)</sub></td></tr>
+<tr><td><sub><a href="LAB_11---SmallChip/README.md">11</a></sub></td><td><sub>the small OPL3</sub></td><td><sub>one datapath, 4 steps a slot; registers and state in block RAM; one adder, one table port, one multiplier; still bit-exact</sub></td><td><sub>none (+ 1 as is)</sub></td></tr>
+<tr><td><sub><a href="LAB_12---SmallestChip/README.md">12</a></sub></td><td><sub>the smallest OPL3 (planned)</sub></td><td><sub>⚪ byte-serial arithmetic: a clock budget per width; the whole sample for the sweep, a write log</sub></td><td><sub>none (+ 1 as is)</sub></td></tr>
 </table>
 
 ## Listen: part by part
@@ -62,9 +64,10 @@ Each part's bench writes the RTL's sound and Nuked-OPL3's for the same test tune
 <tr><td><sub>6 → 7</sub></td><td><sub>the channels, the mix</sub></td><td><sub>0</sub></td><td><sub>✅ the right side of the drums, the outputs section: bit-exact</sub></td><td><sub><a href="LAB_7---Mix/README.md#listen">RTL, Nuked, diff</a></sub></td></tr>
 <tr><td><sub>7 → 8</sub></td><td><sub>on eduSOC: a MIDI song, a VGM file, an effect</sub></td><td><sub>0</sub></td><td><sub>✅ the firmware drives the chip: still bit-exact</sub></td><td><sub><a href="LAB_8---eduSOC/README.md#listen">RTL, Nuked, diff, I2S</a></sub></td></tr>
 <tr><td><sub>8 → 9</sub></td><td><sub>TetriSaraj: FM music, effects by DMA</sub></td><td><sub>0</sub></td><td><sub>✅ the game's sound, the music ducked under each effect</sub></td><td><sub><a href="LAB_9---TetriSaraj/README.md#listen">I2S</a></sub></td></tr>
+<tr><td><sub>7 → 11</sub></td><td><sub>the small chip: one datapath</sub></td><td><sub>0</sub></td><td><sub>❌ none, by design: the same samples</sub></td><td><sub><a href="LAB_11---SmallChip/README.md#results">bench</a></sub></td></tr>
 </table>
 
-On the board, one part after another: `openFPGALoader -b tangnano20k LAB_<n>---*/1.gowin/impl/pnr/lab_19_<n>.fs` for parts 1 to 7; parts 8 and 10 build into `1.gowin/build/lab_19_<n>/impl/pnr/`; part 9 runs on part 8's bitstream.
+On the board, one part after another: `openFPGALoader -b tangnano20k LAB_<n>---*/1.gowin/impl/pnr/lab_19_<n>.fs` for parts 1 to 7 and 11; parts 8 and 10 build into `1.gowin/build/lab_19_<n>/impl/pnr/`; part 9 runs on part 8's bitstream.
 
 ## Tips: measuring fixes you can't hear
 
@@ -112,7 +115,8 @@ What this lab adds:
 - the card on its own, on a small board, with our own RISC-V SoC instead of a PC around it;
 - bit-exact against Nuked-OPL3 at every step: part 7 differs in 0 samples, in every section;
 - 13 upstream bugs found (opl3_fpga #56 to #67), each with a test that catches it;
-- built in 10 steps, each explained, measured and drawn; open tools end to end (Apicula next to Gowin for parts 1 to 7).
+- built in 12 steps, each explained, measured and drawn; open tools end to end (Apicula next to Gowin for parts 1 to 7 and 11);
+- a small build: part 11 runs the 36 operators on one datapath, bit-exact still.
 
 **References:** [VGM specification](https://vgmrips.net/wiki/VGM_Specification), [vgmrips.net](https://vgmrips.net) (VGM files); [Nuked-OPL3](https://github.com/nukeykt/Nuked-OPL3); [ao486](https://github.com/alfikpl/ao486), [ao486_MiSTer](https://github.com/RobertPeip/ao486_MiSTer), [MiSTer forum: OPL3 in ao486](https://misterfpga.org/viewtopic.php?p=85835); [opl3_fpga](https://github.com/gtaylormb/opl3_fpga); [opl3-tang20k](https://github.com/carlosbravoa/opl3-tang20k); [JTOPL](https://github.com/jotego/jtopl); [OPL3_20](https://opencores.org/projects/opl3_20); [es688_isa8](https://github.com/hkzlab/es688_isa8); [Sound Blaster on Wikipedia](https://en.wikipedia.org/wiki/Sound_Blaster).
 
@@ -156,6 +160,7 @@ The same three steps check the CPU against the ISS. They will check any block th
 <tr><th><sub>What</sub></th><th><sub>Where</sub></th><th><sub>License</sub></th></tr>
 <tr><td><sub>opl3_fpga, upstream commit <a href="https://github.com/gtaylormb/opl3_fpga/tree/93f8bcb">93f8bcb</a></sub></td><td><sub><a href="opl3_fpga"><code>opl3_fpga/</code></a></sub></td><td><sub>LGPL-3.0-or-later</sub></td></tr>
 <tr><td><sub>Nuked-OPL3 1.8, commit <a href="https://github.com/nukeykt/Nuked-OPL3/tree/267ec68">267ec68</a>, the bench only</sub></td><td><sub><a href="0.common/nuked-opl3"><code>0.common/nuked-opl3/</code></a></sub></td><td><sub>LGPL-2.1-or-later</sub></td></tr>
+<tr><td><sub>part 11's chip, from opl3_fpga's design (its package and new files from scratch: BSD-3-Clause)</sub></td><td><sub><a href="0.common/opl3-small"><code>0.common/opl3-small/</code></a></sub></td><td><sub>LGPL-3.0-or-later</sub></td></tr>
 <tr><td><sub>our glue, bench, scripts and music</sub></td><td><sub>everything else</sub></td><td><sub>BSD-3-Clause</sub></td></tr>
 </table>
 

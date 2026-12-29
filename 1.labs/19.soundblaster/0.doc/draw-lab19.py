@@ -932,6 +932,82 @@ def tetris():
     d.save(OUT)
 
 
+def small():
+    """Part 11: the small OPL3; its blocks, one slot's 4 steps, a sample's sweep."""
+    d = Drawing("lab19-small", 1500, 1060)
+    d.banner("lab_19_11: the small OPL3",
+             "part 7's chip, folded: the state in block RAM, one adder for the attenuation, "
+             "one for the mix; the same samples")
+
+    # the blocks
+    y = 130
+    d.text(40, y - 5, 1400, 26, "<b>The chip</b>: part 7's bus, chip-wide registers and "
+           "timers; the rest new", 15)
+    y += 40
+    d.box(40, y, 190, 80, "<b>opl3_host_if</b><br>opl3_regs, opl3_timers<br>(part 2)",
+          box_style(YEL, 13))
+    d.box(290, y, 250, 80, "<b>opl3s_regs</b>: 20..F5, A0..C8<br>one block RAM, 4 bytes "
+          "a word;<br>the keys, NTS in flops", box_style(YEL, 13))
+    d.box(600, y, 330, 170, "<b>opl3s_op</b>: one datapath, 4 steps a slot<br>"
+          "- state RAM, one block RAM: phase, envelope;<br>&nbsp;&nbsp;the last two outputs "
+          "(feedback, late side)<br>- one 15-bit adder: the attenuation<br>- one table port: "
+          "log-sine, then 2<sup>x</sup><br>- one multiplier (DSP): the phase step",
+          box_style(YEL, 13, "align=left;spacingLeft=10;"))
+    d.box(990, y, 220, 170, "<b>opl3s_mix</b><br>a ring of 4 sums,<br>one 20-bit adder:<br>"
+          "A, B, C, D<br>a step each", box_style(YEL, 13))
+    d.box(1270, y, 190, 170, "<b>A, B, C, D</b><br>16 bits each,<br>after slot 37",
+          box_style(GRN, 13))
+    d.line([(230, y + 40), (290, y + 40)], wire_style())
+    d.line([(540, y + 40), (600, y + 40)], wire_style(), "a word a step")
+    d.line([(930, y + 85), (990, y + 85)], wire_style(), "out, last")
+    d.line([(1210, y + 85), (1270, y + 85)], wire_style())
+    d.box(40, y + 110, 500, 60, "<b>the sweep</b>: sample_en, then 38 slots of 4 steps; "
+          "slot s: R reads op s, C computes s - 1, M mixes s - 2", box_style(ORA, 13))
+
+    # one slot
+    sy = 420
+    d.text(40, sy - 10, 1400, 26, "<b>One operator</b>, three slots: R its reads, C its sums "
+           "and tables, M the mix. Each unit takes one step a slot", 15)
+    sy += 30
+    steps = ["step 0", "step 1", "step 2", "step 3"]
+    rows = [
+        ("R", BLU, ["read: the operator's word,<br>its state",
+                    "read: channel X, the feedback;<br>take the word, the state",
+                    "read: channel Y; env rate, KSL;<br>f, MULT; att = level + TL",
+                    "read: E0; env step; f × M (DSP);<br>the phase, FM; att + KSL"]),
+        ("C", YEL, ["env level, new phase;<br>att + tremolo; read log-sine",
+                    "write the state;<br>att + log-sine",
+                    "read 2<sup>x</sup>; read the<br>output a sample ago",
+                    "the output: 2<sup>-att</sup>,<br>its sign"]),
+        ("M", GRN, ["add to A", "add to B", "add to C;<br>"
+                    "write this output and the last", "add to D"]),
+    ]
+    cw = 330
+    for i, s in enumerate(steps):
+        d.text(120 + i * cw, sy, cw - 10, 24, f"<b>{s}</b>", 14, "center")
+    for r, (name, c, cells) in enumerate(rows):
+        yy = sy + 30 + r * 80
+        d.box(40, yy, 70, 70, f"<b>{name}</b>", box_style(c, 16))
+        for i, t in enumerate(cells):
+            d.box(120 + i * cw, yy, cw - 10, 70, t, box_style(c, 13, "shadow=0;"))
+
+    # a sample
+    ty = sy + 300
+    d.text(40, ty - 10, 1400, 26, "<b>A sample</b>, 544 steps in part 8: the sweep in the "
+           "first 152; host writes go in after it", 15)
+    ty += 25
+    x0, sw = 40, 36
+    for s in range(38):
+        c = BLU if s < 36 else GRY
+        d.box(x0 + s * sw, ty, sw - 4, 40, f"{s}", box_style(c, 11, "shadow=0;arcSize=20;"))
+    d.box(40, ty + 60, 1360, 70, "<b>Why 4 steps, not more</b>: Nuked-OPL3 takes each write "
+          "between two samples. Part 8's card starts a data write only in the 380 steps after "
+          "the chip's sample, so the sweep must end within 544 - 380 steps. A longer sweep needs "
+          "a write log and a sample of delay: part 12",
+          box_style(ORA, 13, "align=left;spacingLeft=10;"))
+    d.save(OUT)
+
+
 if __name__ == "__main__":
     port()
     host()
@@ -944,7 +1020,8 @@ if __name__ == "__main__":
     dsp()
     tetris()
     clock()
+    small()
     print(f"draw-lab19.py: {OUT}/lab19-port.drawio, lab19-host.drawio, lab19-phase.drawio, "
           "lab19-tables.drawio, lab19-envelope.drawio, lab19-operator.drawio, lab19-mix.drawio, "
           "lab19-soc.drawio, lab19-dsp.drawio, lab19-tetris.drawio, "
-          "lab19-clock.drawio")
+          "lab19-clock.drawio, lab19-small.drawio")
