@@ -675,6 +675,7 @@ Side trips on the same MAC, each on a page of its own.
 |---|---|---|---|
 | [1](BONUS_1---Correlator/README.md) | which instrument plays a note: a correlator (one template each) against a trained network, in C and on step 3's MAC | what a template does before you train: 45.5 % against 59.0 %, from one pass instead of 400 | ✅ bit for bit; MAC 10x and 34x |
 | [2](BONUS_2---Spectrogram/README.md) | a spectrogram made on the chip: a Hann-windowed DFT as one MAC layer, against a radix-2 FFT in C that reads its ring in bit-reversed order | what features buy: raw samples 38.8 %, the spectrum without a window 52.4 %, with Hann 77.0 % | ✅ bit for bit; the MAC 5.9x the FFT |
+| [3](BONUS_3---RingCounters/README.md) | the MAC's results in a queue with hardware counters (entries, free) and a sticky overflow flag; the FIR filter drained in bursts | flow control between the CPU and an accelerator: back-pressure, a drop, write 1 to clear; a planted off-by-one at the wrap | ✅ the bench catches the bug; 15 results of slack |
 
 [Next: Soundmind bonus 1: which instrument? A correlator first >](BONUS_1---Correlator/README.md)<!-- nav -->
 

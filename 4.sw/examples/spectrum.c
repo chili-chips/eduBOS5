@@ -52,7 +52,7 @@ static int32_t clamp16(int32_t v) {
 // the mean level of each bin, halved: 0 to 123
 static void feature(uint8_t *f) {
   for (uint32_t k = 0; k < S_BINS; k++) {
-    f[k] = (uint8_t)((lv[k] + S_FRAMES / 2u) / S_FRAMES / 2u);  // rounded mean, halved (floor)
+    f[k]  = (uint8_t)((lv[k] + S_FRAMES / 2u) / S_FRAMES / 2u);  // rounded mean, halved (floor)
     lv[k] = 0;
   }
 }
@@ -67,7 +67,7 @@ static void mac_load_dft(void) {
     c = mac_load_row(c, s_dft[r], S_FFT);
     mac_load_post(r, 0, 1);
   }
-  l_dft  = mac_layer(0, 2u * S_BINS, S_FFT, 0, 0, 0, 0, S_SH, -32767, 32767);
+  l_dft        = mac_layer(0, 2u * S_BINS, S_FFT, 0, 0, 0, 0, S_SH, -32767, 32767);
   l_idle       = l_dft;  // between frames: one chunk, its output unread
   l_idle.shape = mac_layer(0, 1, 1, 0, 0, 0, 0, 0, 0, 0).shape;
   mac_ring_layer(&l_idle);
@@ -150,9 +150,9 @@ static void spectrum_fft(const int8_t *x, uint8_t *f) {
 // Bonus 1's models on the features, on the MAC
 //--------------------------------------
 static void mac_load_models(void) {
-  mac_ring(0);  // X as step 3's again
+  mac_ring(0);                                          // X as step 3's again
   uint32_t c = 2u * S_BINS * mac_chunks(S_FFT), p = 0;  // after the DFT's rows
-  l_net1     = mac_layer(c, S_HIDDEN, S_BINS, 0, 1, X_HIDDEN, p, S_SH1, 0, 127);
+  l_net1 = mac_layer(c, S_HIDDEN, S_BINS, 0, 1, X_HIDDEN, p, S_SH1, 0, 127);
   for (uint32_t j = 0; j < S_HIDDEN; j++) {
     c = mac_load_row(c, s_w1[j], S_BINS);
     mac_load_post(p++, s_b1[j], s_mul1[j]);

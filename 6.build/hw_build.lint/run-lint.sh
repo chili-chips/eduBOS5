@@ -333,6 +333,11 @@ mkdir -p "$W/1.labs/22.soundmind/LAB_7---GumbelDraw/1.gowin" &&
   cp -r "$REPO/1.labs/22.soundmind/LAB_7---GumbelDraw/1.gowin/src" \
     "$W/1.labs/22.soundmind/LAB_7---GumbelDraw/1.gowin/" ||
   { echo "run-lint.sh: cannot copy lab 22 (the draw)" >&2; exit 2; }
+# lab 22, bonus 3: the result queue (its registers generated)
+mkdir -p "$W/1.labs/22.soundmind/BONUS_3---RingCounters/1.gowin" &&
+  cp -r "$REPO/1.labs/22.soundmind/BONUS_3---RingCounters/1.gowin/src" \
+    "$W/1.labs/22.soundmind/BONUS_3---RingCounters/1.gowin/" ||
+  { echo "run-lint.sh: cannot copy lab 22 (the result queue)" >&2; exit 2; }
 # the CPU123 labs: each lab's RTL (labs 1 to 9 and 13 to 15; labs 10 to 12
 # own), and the RTL they share (0.common)
 mkdir -p "$W/1.labs/06.CPU123/0.common" &&

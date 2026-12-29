@@ -161,6 +161,11 @@ verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/\.\./1\.labs/22\.soundmind/LAB_6---MacR
 # lab 22, step 7: its copy with the draw's registers
 verilator ^%Warning-UNUSEDPARAM: 2\.rtl/\.\./1\.labs/22\.soundmind/LAB_7---GumbelDraw/1\.gowin/src/generated/mac7_csr_pkg\.sv:[0-9:]+ .*'MAC7_CSR_(DATA_WIDTH|SIZE)'$
 verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/\.\./1\.labs/22\.soundmind/LAB_7---GumbelDraw/1\.gowin/src/generated/mac7_csr\.sv:[0-9:]+ .*'(decoded_err|is_valid_addr|is_valid_rw|decoded_reg_strb|decoded_wr_data|decoded_wr_biten)'(\[[0-9:,]+\])?$
+# lab 22, bonus 3: its copy with the queue's registers
+verilator ^%Warning-UNUSEDPARAM: 2\.rtl/\.\./1\.labs/22\.soundmind/BONUS_3---RingCounters/1\.gowin/src/generated/macq_csr_pkg\.sv:[0-9:]+ .*'MACQ_CSR_(DATA_WIDTH|SIZE)'$
+verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/\.\./1\.labs/22\.soundmind/BONUS_3---RingCounters/1\.gowin/src/generated/macq_csr\.sv:[0-9:]+ .*'(decoded_err|is_valid_addr|is_valid_rw|decoded_reg_strb|decoded_wr_data|decoded_wr_biten)'(\[[0-9:,]+\])?$
+# lab 22, bonus 3: the queue keeps an output's value, not its row
+verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/\.\./1\.labs/22\.soundmind/BONUS_3---RingCounters/1\.gowin/src/macq_soc\.sv:[0-9:]+ Bits of signal are not used: 'out'\[37:32\]$
 # the MAC array without RING (steps 3, 7) reads no ring: its port is tied to 0
 verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/\.\./1\.labs/22\.soundmind/LAB_3---MacArray/1\.gowin/src/mac_array\.sv:[0-9:]+ Bits of signal are not used: 'ring'\[12:8\]$
 # soc_cpu (and its FemtoRV copy) and lab 22 step 4 import edubos5_pkg for the
@@ -184,6 +189,7 @@ verible ^2\.rtl/\.\./1\.labs/22\.soundmind/LAB_3---MacArray/1\.gowin/src/lab_22_
 verible ^2\.rtl/\.\./1\.labs/22\.soundmind/LAB_4---MacInstruction/1\.gowin/src/lab_22_4\.sv:[0-9]+:[0-9-]+: Signal name does not match .* \[signal-name-style\]$
 verible ^2\.rtl/\.\./1\.labs/22\.soundmind/LAB_6---MacRing/1\.gowin/src/lab_22_6\.sv:[0-9]+:[0-9-]+: Signal name does not match .* \[signal-name-style\]$
 verible ^2\.rtl/\.\./1\.labs/22\.soundmind/LAB_7---GumbelDraw/1\.gowin/src/lab_22_7\.sv:[0-9]+:[0-9-]+: Signal name does not match .* \[signal-name-style\]$
+verible ^2\.rtl/\.\./1\.labs/22\.soundmind/BONUS_3---RingCounters/1\.gowin/src/lab_22_b3\.sv:[0-9]+:[0-9-]+: Signal name does not match .* \[signal-name-style\]$
 
 # iob: eduSOC_fcapz_top: jtag_* are the FPGA's dedicated JTAG pins;
 # GW_JTAG, the chip's TAP, takes them; no fabric flop or IOBUF can

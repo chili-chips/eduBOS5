@@ -302,10 +302,95 @@ GAIN = [("raw samples, 64", 38.8, 26.3, RED),
         ("harmonics (bonus 1, PC)", 57.8, 45.5, BLU)]
 
 
+#--------------------------------------
+# Bonus 3: the result queue's counters
+#--------------------------------------
+def slots(f, cx, cy, r, n, full, first, bad=-1):
+    """n slots in a circle, full of them from first on; bad: written over"""
+    for i in range(n):
+        a = 2 * math.pi * i / n - math.pi / 2
+        x, y = cx + r * math.cos(a), cy + r * math.sin(a)
+        used = (i - first) % n < full
+        c = RED if i == bad else (LAV if used else GRY)
+        f.box(x - 20, y - 15, 40, 30, str(i), c, fs=13, extra="rounded=0;")
+
+
+def counters():
+    f = Fig("lab22-bonus-counters", 1600, 800, "Ring counters in hardware",
+            "the MAC's results in a queue: how many wait, how much room, and what got lost")
+
+    # 1. the queue
+    f.head(50, 115, 520, "<b>1. The queue</b>: 16 slots, two pointers, two counters")
+    slots(f, 300, 380, 150, 16, 10, 3)
+    f.text(230, 350, 140, 60, "<b>entries 10<br>free 6</b>", fs=18, align="center", raw=True)
+    f.text(440, 190, 170, 40, "<b>rp</b>: the oldest,<br>the CPU pops it", fs=14, raw=True)
+    f.arrow(470, 232, 448, 302)
+    f.text(50, 190, 230, 40, "<b>wp</b>: the next free slot,<br>the array writes it", fs=14,
+           raw=True)
+    f.arrow(120, 232, 150, 302)
+    f.box(50, 620, 510, 125,
+          "<b>Why counters</b>: wp = rp says empty <i>and</i> full. The two counters say "
+          "which, and the CPU reads both in one register: no pointers in the firmware, no "
+          "subtraction round the end. Each moves a step a clock: up on a write, down on a "
+          "pop, still on both.", ("#FFFFFF", "#9673A6"), fs=15, raw=True,
+          extra="align=left;spacingLeft=12;")
+
+    # 2. flow control
+    f.head(600, 115, 480, "<b>2. Flow control</b>: the CPU and the MAC")
+    f.box(600, 160, 470, 175,
+          "<b>Back-pressure, by the counters</b><br>room = free - 1 (one push may be on its "
+          "way)<br>push that many samples<br>pop as many as <b>entries</b> says<br>"
+          f"<b>{Q_RUN[0]} samples in {Q_RUN[1]} bursts, {Q_RUN[2]} clocks a sample</b>",
+          YEL, fs=15, raw=True)
+    f.box(600, 355, 470, 200,
+          "<b>Overflow</b>: the array has no stall, so a result with no room is "
+          "<b>dropped</b>, not waited for.<br>The drop sets <b>flags.overflow</b>: sticky, "
+          "it stays up until the CPU writes 1 to it (a 0 leaves it). So no loss goes "
+          "unseen, however late the CPU looks.", RED, fs=15, raw=True)
+    for i, (t, c) in enumerate((("full", LAV), ("drop", RED), ("flag = 1", RED),
+                                ("...", WHT), ("write 1", YEL), ("flag = 0", GRN))):
+        x = 600 + i * 79
+        f.box(x, 580, 72, 34, t, c, fs=13)
+        if i:
+            f.arrow(x - 7, 597, x, 597)
+    f.box(600, 640, 470, 105,
+          "The firmware's own test: 19 pushes into 16 slots, no pops. The flag is up, the "
+          "first 16 results are kept, in order; then entries 0, free 16, and an empty pop "
+          "reads 0.", ("#FFFFFF", "#B85450"), fs=15, raw=True,
+          extra="align=left;spacingLeft=12;")
+
+    # 3. the planted bug
+    f.head(1120, 115, 450, "<b>3. The planted bug</b>: a wrap one slot early")
+    slots(f, 1245, 280, 110, 16, 15, 0, bad=0)
+    f.text(1380, 190, 190, 180,
+           "BUG = 1: the pointers wrap after slot 14. 15 slots, but the counters count to "
+           "16: the 16th result lands on slot 0, over the oldest.", fs=14)
+    f.text(1120, 432, 450, 22, "the bench, tb_queue: random bursts against a model", fs=15,
+           extra="fontStyle=1;")
+    for j, (name, err, c) in enumerate((("BUG = 0", 0, GRN), ("BUG = 1", Q_BUG, RED))):
+        yy = 467 + j * 50
+        f.text(1120, yy, 110, 36, name, fs=15)
+        f.box(1230, yy + 3, 330, 30, f"{err} errors in {Q_CHECKS:,} checks", c, fs=14)
+    f.box(1120, 575, 440, 170,
+          "<b>Why only a full queue shows it</b>: below 15 results, both pointers wrap "
+          "alike and all is well. The bug needs the queue full <i>and</i> wrapped, so the "
+          "bench's bursts push past the room again and again "
+          f"({Q_OVF} overflows).", ("#FFFFFF", "#B85450"), fs=15, raw=True,
+          extra="align=left;spacingLeft=12;")
+    f.save()
+
+
+# from the benches (BONUS_3---RingCounters/2.sim/run-sim.sh, N = 8)
+Q_RUN = [512, 37, 60]  # samples, bursts, clocks a sample
+Q_BUG = 325
+Q_CHECKS = 19670
+Q_OVF = 506
+
+
 def main():
-    names = sys.argv[1:] or ["correlator", "spectrogram"]
+    names = sys.argv[1:] or ["correlator", "spectrogram", "counters"]
     for n in names:
-        {"correlator": correlator, "spectrogram": spectrogram}[n]()
+        {"correlator": correlator, "spectrogram": spectrogram, "counters": counters}[n]()
 
 
 if __name__ == "__main__":

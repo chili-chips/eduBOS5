@@ -1,4 +1,4 @@
-[< Prev: Soundmind bonus 1: which instrument? A correlator first](../BONUS_1---Correlator/README.md) · [Back to **Soundmind**](../README.md)<!-- nav -->
+[< Prev: Soundmind bonus 1: which instrument? A correlator first](../BONUS_1---Correlator/README.md) · [Back to **Soundmind**](../README.md) · [Next: Soundmind bonus 3: ring counters in hardware >](../BONUS_3---RingCounters/README.md)<!-- nav -->
 
 # Soundmind bonus 2: a spectrogram on the MAC
 
@@ -82,6 +82,8 @@ On the chip, of the 5 notes (one an instrument), the network names 4 and the cor
 - [Spectrogram](https://en.wikipedia.org/wiki/Spectrogram) and [window function](https://en.wikipedia.org/wiki/Window_function) (Wikipedia), with the leakage pictures.
 - [Cooley-Tukey FFT](https://en.wikipedia.org/wiki/Cooley%E2%80%93Tukey_FFT_algorithm), and its [bit-reversal permutation](https://en.wikipedia.org/wiki/Bit-reversal_permutation).
 - [Mel-frequency cepstrum](https://en.wikipedia.org/wiki/Mel-frequency_cepstrum): the features most speech and music models start from.
+
+[Next: Soundmind bonus 3: ring counters in hardware >](../BONUS_3---RingCounters/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document
