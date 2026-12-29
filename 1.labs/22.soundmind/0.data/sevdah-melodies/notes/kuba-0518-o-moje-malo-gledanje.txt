@@ -1,0 +1,20 @@
+title: O moje malo gledanje
+first_line: O moje malo gledanje
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1908
+volume: Glasnik XX (1908), part 3
+number: 518
+page: 132 (music plates)
+place: Čajniče
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1908-3.pdf
+tempo_text: Andante; no metronome mark (not printed: quarter = 72, typical for Andante)
+bpm: 72
+beat: 4
+key: A minor
+time: 2/4
+notes_text: tune only, Kuba's section "Frigička ili hipodorička ljestvica"; no key signature, the final A; 2/4 and 3/4 as printed (both signatures at the start); a quarter rest in bar 5; a 400 dpi render, each head measured against its own staff lines, half notes and doubtful heads checked as pixel maps
+notes:
+g4:4 a4:8 d5:8 | d5:8 c5:16 d5:16 a4:16 b4:16 g4:8 | b4:8 d5:8 d5:8 c5:16 b4:16 |
+[3/4] c5:8 b4:8 a4:8. c5:16 b4:8 a4:16 b4:16 | g4:4 r:4 g4:8 d5:8 |
+[2/4] d5:8 c5:16 d5:16 b4:16 a4:16 g4:8 | b4:8 d5:8 d5:16 c5:16 b4:8 | c5:16 b4:16 b4:16 d5:16 a4:4 |

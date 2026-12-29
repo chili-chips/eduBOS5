@@ -1,0 +1,21 @@
+title: Tri su seke zbor zborile
+first_line: Tri su seke zbor zborile, što bi koja najvoljela
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1908
+volume: Glasnik XX (1908), part 3
+number: 548
+page: 139-140 (music plates)
+place: Jajce
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1908-3.pdf
+tempo_text: Allegro moderato; no metronome mark (not printed: quarter = 108, typical for Allegro moderato)
+bpm: 108
+beat: 4
+key: E minor
+time: 4/4
+notes_text: tune only, Kuba's section "Frigička ili hipodorička ljestvica"; one sharp, the final A; the plate sings "Kamen Mostar ne ljuljaj se" in its third line; a 400 dpi render, each head measured against its own staff lines, half notes and doubtful heads checked as pixel maps
+notes:
+g4:4. g4:8 g4:4 a4:8 b4:8 | c5:4. d5:8 b4:4 a4:4 | g4:4. g4:8 g4:4 a4:8 b4:8 | c5:4. d5:8 b4:4 a4:4 |
+a4:4 a4:4 a4:4 a4:8 b4:8 | c5:4. d5:8 b4:4 a4:4 | c5:4. d5:8 b4:4 a4:4 | a4:4. g4:8 a4:4 a4:4 |
+a4:4. a4:8 a4:4 b4:4 | c5:4. d5:8 c5:8 b4:8 a4:4 | c5:4. d5:8 b4:4 a4:4 | a4:4 a4:8 g4:8 a4:4 a4:4 |
+a4:2 a4:4 b4:4 | c5:4 d5:4 b4:4 a4:4 | c5:4 c5:8 b4:8 c5:4 a4:4 | a4:1 |

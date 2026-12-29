@@ -1,0 +1,20 @@
+title: I ja sam dragog imala
+first_line: I ja sam dragog imala
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1908
+volume: Glasnik XX (1908), part 3
+number: 517
+page: 132 (music plates)
+place: Goražde
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1908-3.pdf
+tempo_text: Adagio; no metronome mark (not printed: quarter = 56, typical for Adagio)
+bpm: 56
+beat: 4
+key: D minor
+time: 2/4
+notes_text: tune only, Kuba's section "Frigička ili hipodorička ljestvica"; one flat, C sharp as printed in bars 2, 4, 7 and 8, the final A; fermata on the last note; a 400 dpi render, each head measured against its own staff lines, half notes and doubtful heads checked as pixel maps
+notes:
+g4:4 a4:8 d5:8 | d5:8 c#5:16 d5:16 b4:16 a4:16 g4:8 | g4:8 d5:8 d5:4 |
+c#5:8. d5:16 b4:16 a4:16 g4:8 | a4:8. cn5:16 b4:16 a4:16 g4:8 | g4:4 d5:4 |
+c#5:8. d5:16 b4:16 a4:16 g4:8 | b4:16 c#5:16 b4:8 a4:16 g4:16 a4:8^ |

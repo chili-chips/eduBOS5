@@ -1,0 +1,21 @@
+title: Da ja znadem, bože moj
+first_line: Da ja znadem, bože moj, u kom je gradu dragi moj
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1908
+volume: Glasnik XX (1908), part 3
+number: 538
+page: 137 (music plates)
+place: Ljubinje
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1908-3.pdf
+tempo_text: Andante; no metronome mark (not printed: quarter = 72, typical for Andante)
+bpm: 72
+beat: 4
+key: E minor
+time: 2/4
+pickup: yes
+notes_text: tune only, Kuba's section "Frigička ili hipodorička ljestvica"; one sharp, the final A; fermatas in bar 5 and on the last note; the grace note in the last bar left out; a 400 dpi render, each head measured against its own staff lines, half notes and doubtful heads checked as pixel maps
+notes:
+g4:8 g4:8 | a4:4. a4:8 | a4:8 b4:8 c5:8 b4:8 | a4:4 d5:8 c5:8 | c5:8 b4:8 a4:4 |
+a4:8 b4:8 c5:4^ | b4:8 g4:8 a4:4 | ~:8 r:8 c5:8 b4:8 | c5:8 a4:8 a4:4 | g4:4 a4:8 b4:8 |
+c5:2 | d5:4 c5:8 b4:8 | c5:8 b4:8 a4:4 | a4:8 b4:8 c5:4 | b4:8 g4:8 a4:4^ |

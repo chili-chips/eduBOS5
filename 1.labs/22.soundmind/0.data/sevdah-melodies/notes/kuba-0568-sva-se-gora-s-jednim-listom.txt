@@ -1,0 +1,20 @@
+title: Sva se gora s jednim listom miluje
+first_line: Sva se gora s jednim listom miluje
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1908
+volume: Glasnik XX (1908), part 3
+number: 568
+page: 144 (music plates)
+place: Banjaluka
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1908-3.pdf
+tempo_text: Moderato; no metronome mark (not printed: quarter = 80, typical for Moderato)
+bpm: 80
+beat: 4
+key: E minor
+time: 2/4
+notes_text: tune only, Kuba's section "Frigička ili hipodorička ljestvica"; one sharp, the final A; fermatas in bars 2 and 4; a 400 dpi render, each head measured against its own staff lines, half notes and doubtful heads checked as pixel maps
+notes:
+d5:4 b4:4 | d5:8 c5:8 d5:16 c5:16 b4:8^ | d5:4 b4:4 | d5:8 c5:8 b4:8 a4:8^ |
+b4:8 a4:8 g4:8 b4:8 | a4:2 | d5:4 b4:4 | d5:8 c5:8 d5:16 c5:16 b4:8 |
+d5:4 b4:4 | d5:8 c5:8 b4:8 a4:8 | c5:8 b4:8 a4:8 b4:8 | a4:2 |

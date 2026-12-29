@@ -1,0 +1,19 @@
+title: Krajem Drine
+first_line: Krajem Drine, krajem Drine stojim ja
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1908
+volume: Glasnik XX (1908), part 3
+number: 563
+page: 143 (music plates)
+place: Foča
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1908-3.pdf
+tempo_text: Moderato; no metronome mark (not printed: quarter = 80, typical for Moderato)
+bpm: 80
+beat: 4
+key: E minor
+time: 2/4
+notes_text: tune only, Kuba's section "Frigička ili hipodorička ljestvica"; one sharp, the final A; 2/4 and 3/4 as printed; the falling ends (wavy lines) of bars 2 and 6 as rests; fermata on the last note; a 400 dpi render, each head measured against its own staff lines, half notes and doubtful heads checked as pixel maps
+notes:
+b4:8 b4:8 a4:4 | g4:4 r:4 | [3/4] b4:8 d5:8 c5:4 d5:4 | [2/4] b4:8 b4:8 a4:4 |
+b4:8 b4:8 a4:4 | g4:4 r:4 | [3/4] b4:8 d5:8 c5:4 d5:4 | [2/4] b4:8 b4:8 a4:4^ |

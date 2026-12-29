@@ -1,0 +1,19 @@
+title: Sarajevo dugo i široko
+first_line: Sarajevo dugo i široko
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1908
+volume: Glasnik XX (1908), part 3
+number: 564
+page: 143 (music plates)
+place: Foča
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1908-3.pdf
+tempo_text: Andante; no metronome mark (not printed: quarter = 72, typical for Andante)
+bpm: 72
+beat: 4
+key: E minor
+time: 2/2
+notes_text: tune only, Kuba's section "Frigička ili hipodorička ljestvica"; one sharp, the final A; alla breve as printed (quarter = 72 kept); the falling end (wavy line) of the last bar as a rest; a 400 dpi render, each head measured against its own staff lines, half notes and doubtful heads checked as pixel maps
+notes:
+g4:4 b4:4 d5:2 | c5:4. d5:8 b4:4 g4:4 | c5:4 c5:4 b4:4 g4:4 | a4:2 b4:4 g4:4 |
+g4:2 b4:4 d5:4 | c5:4. d5:8 b4:4 g4:4 | c5:4 b4:4 a4:8 b4:8 g4:4 | a4:2 a4:4 r:4 |
