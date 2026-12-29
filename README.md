@@ -206,7 +206,7 @@ The tools setup and the first blinkers are in [0. GPIO-LED-PushButton](1.labs/00
 </tr>
 </table>
 
-Each lab: `README.md`, `0.doc` (the drawings and pictures; the old `.docx` notes, not kept up to date), `1.gowin` (Gowin EDA project, constraints, RTL, `run-gowin.tcl` for a batch build), `2.sim` (a self-checking bench: `run-sim.sh` prints PASS or FAIL; `WAVES=1` writes an FST and a WaveCrux session), `3.apicula` (`run-apicula.sh`: the same build with Yosys, nextpnr and Apicula). Labs 1 to 9 and 13 to 16 build for the Tang Nano 20K, and the benches of labs 1 to 16 pass in CI; the board test is still to come. Labs 10 to 12 have no board build: lab 10's `2.sw` holds the riscv-tests, and `3.sim/run-sim.sh` builds and runs them on lab 9's CPU; lab 11 runs them on the ISS too (`2.iss`, `3.sim`); lab 12 has only C (`2.sw`) and a bench. Lab 16 is a program for lab 15's chip.
+Each lab: `README.md`, `0.doc` (the drawings and pictures; the old `.docx` notes, not kept up to date), `1.gowin` (Gowin EDA project, constraints, RTL, `run-gowin.tcl` for a batch build), `2.sim` (a self-checking bench: `run-sim.sh` prints PASS or FAIL; `WAVES=1` writes an FST and a WaveCrux session), `3.apicula` (`run-apicula.sh`: the same build with Yosys, nextpnr and Apicula). CPU123 labs 1 to 9 and 13 to 16 build for the Tang Nano 20K, and the benches of labs 1 to 16 pass in CI; the board test is still to come. Labs 10 to 12 have no board build: lab 10's `2.sw` holds the riscv-tests, and `3.sim/run-sim.sh` builds and runs them on lab 9's CPU; lab 11 runs them on the ISS too (`2.iss`, `3.sim`); lab 12 has only C (`2.sw`) and a bench. Lab 16 is a program for lab 15's chip.
 
 ## Simulation
 

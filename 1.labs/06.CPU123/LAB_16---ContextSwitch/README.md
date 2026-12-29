@@ -109,6 +109,8 @@ gw_sh run-gowin.tcl                                      # -> impl/pnr/cpu123_la
 openFPGALoader -b tangnano20k impl/pnr/cpu123_lab16.fs   # or the Gowin Programmer
 ```
 
+Open tools, in WSL: `bash 3.apicula/run-apicula.sh` builds the same project with Yosys, nextpnr and Apicula, into `3.apicula/build/cpu123_lab15.fs`.
+
 ## Results
 
 WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, xPack riscv-none-elf-gcc 15.2.0, Gowin EDA 1.9.12.04:
@@ -120,7 +122,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, xPack riscv-none-elf-gcc 15
 | the register tests' own count | 0 errors in A and B |
 | mutation: `trap_entry` does not restore x31; a yield returns to the `ecall` | both caught by the bench |
 | Gowin, timing (lab 15's chip) | met: 54 MHz, Fmax 54.1 MHz |
-| Gowin, resources | 2258 logic (1932 LUT, 326 ALU), 595 registers, 6 BSRAM, 1 PLL |
+| Gowin, resources (lab 15's chip) | 2242 logic (1957 LUT, 285 ALU), 592 registers, 6 BSRAM, 1 PLL |
 
 **Status:** simulated; board test pending.
 

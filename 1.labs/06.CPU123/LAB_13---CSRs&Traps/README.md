@@ -117,6 +117,8 @@ gw_sh run-gowin.tcl                                      # -> impl/pnr/cpu123_la
 openFPGALoader -b tangnano20k impl/pnr/cpu123_lab13.fs   # or the Gowin Programmer
 ```
 
+Open tools, in WSL: `bash 3.apicula/run-apicula.sh` builds the same project with Yosys, nextpnr and Apicula, into `3.apicula/build/cpu123_lab13.fs`.
+
 ### Which riscv-tests
 
 The 39 `rv32ui` tests of [lab 10](../LAB_10---Verification/README.md), and 12 of the 16 `rv32mi` tests, which check CSRs and traps:

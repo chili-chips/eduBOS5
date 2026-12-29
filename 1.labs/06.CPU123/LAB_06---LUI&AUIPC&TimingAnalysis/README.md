@@ -102,7 +102,7 @@ gw_sh run-gowin.tcl                                     # -> impl/pnr/cpu123_lab
 openFPGALoader -b tangnano20k impl/pnr/cpu123_lab6.fs   # or the Gowin Programmer
 ```
 
-Serial console: none in this lab.
+Open tools, in WSL: `bash 3.apicula/run-apicula.sh` builds the same project with Yosys, nextpnr and Apicula, into `3.apicula/build/cpu123_lab6.fs`.
 
 ## Results
 

@@ -43,7 +43,7 @@ A **PLL** (phase-locked loop) makes a new clock from the oscillator: multiply, d
 
 A **CLKDIV** divides a clock by 2, 3.5, 4, 5 or (on some Gowin chips) 8, on the clock network. On the GW2AR-18C, 8 is not allowed: the IP Core Generator still makes it, and only the build warns. Read the warnings!
 
-Both run on the FPGA's clock network. Never make a clock from a counter bit (`pc[9]`, as the old lab did): it is late, it can glitch, and timing analysis can't see it.
+Both run on the FPGA's clock network. Never make a clock from a counter bit (such as `pc[9]`): it is late, it can glitch, and timing analysis can't see it.
 
 ### The IP Core Generator
 
@@ -105,6 +105,8 @@ gw_sh run-gowin.tcl                                     # -> impl/pnr/cpu123_lab
 openFPGALoader -b tangnano20k impl/pnr/cpu123_lab1.fs   # or the Gowin Programmer
 ```
 
+Open tools, in WSL: `bash 3.apicula/run-apicula.sh` builds the same project with Yosys, nextpnr and Apicula, into `3.apicula/build/cpu123_lab1.fs`.
+
 ## Results
 
 WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04:
@@ -123,7 +125,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04:
 
 1. Make the patterns change twice as fast. Two ways: in the RTL, or in the IP. Which is better, and why?
 2. Open `gowin_rpll` in the IP Core Generator and ask for CLKOUT = 3 MHz. What does it say, and why?
-3. Replace the patterns with a running light: 000001, 000010, ... Write them by script, as the old lab did.
+3. Replace the patterns with a running light: 000001, 000010, ... Write them by script.
 4. **Bold:** use `gowin_prom` (a block-RAM ROM) instead of `ROM.sv`: add the patterns as its `INIT_RAM_00` parameter, and compare the Gowin resources.
 
 ## Go further

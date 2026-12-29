@@ -91,6 +91,8 @@ gw_sh run-gowin.tcl                                     # -> impl/pnr/cpu123_lab
 openFPGALoader -b tangnano20k impl/pnr/cpu123_lab7.fs   # or the Gowin Programmer
 ```
 
+Open tools, in WSL: `bash 3.apicula/run-apicula.sh` builds the same project with Yosys, nextpnr and Apicula, into `3.apicula/build/cpu123_lab7.fs`.
+
 The whole Fibonacci run takes about 4 minutes at one step every 0.31 s; then LED3 stays on.
 
 ## Results

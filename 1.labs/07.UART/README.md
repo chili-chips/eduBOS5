@@ -27,7 +27,7 @@ Two wires, no clock between them, and still every bit lands in the right place. 
 | [`lab_7_pkg`](1.gowin/src/lab_7_pkg.sv) | 108 MHz, 115200 baud, and the clocks per bit |
 | [`uart_stream`](1.gowin/src/uart_stream.sv) | the [bonus](#bonus-2-mbaud-and-the-fastest-way-to-the-pc): packets to the PC, as fast as it takes them |
 
-One clock runs it all: 108 MHz from [`fpga_pll`](../../2.rtl/1.lib/0.vendor/GOWIN/fpga_pll.sv). The buttons use `button_press` of [GPIO lab 3](../00.GPIO-LED-PushButton/README.md).
+One clock runs it all: 108 MHz from [`fpga_pll`](../../2.rtl/1.lib/0.vendor/GOWIN/fpga_pll.sv). The buttons use `button_press` of [GPIO lab 3](../00.GPIO-LED-PushButton/LAB_3---PatternsAndButtons/README.md).
 
 | On the board | What it does |
 |---|---|
@@ -216,7 +216,7 @@ Planted bug, to show the stream test catches it:
 
 ### 2 Mbaud: one parameter
 
-`lab_7`'s **`UART_BAUD`** sets the rate. Its default, `UART_BAUD_DEFAULT` in [`lab_7_pkg`](1.gowin/src/lab_7_pkg.sv), is 115200. The name, the default in the package and the check come from the UART of another of our FPGA projects, which builds at the same rates. 108 MHz / 2,000,000 is **54 clocks a bit, exact**. A rate that is not a whole number of clocks a bit stops the build (115200 is let through, rounded: challenge 2):
+`lab_7`'s **`UART_BAUD`** sets the rate. Its default, `UART_BAUD_DEFAULT` in [`lab_7_pkg`](1.gowin/src/lab_7_pkg.sv), is 115200. 108 MHz / 2,000,000 is **54 clocks a bit, exact**. A rate that is not a whole number of clocks a bit stops the build (115200 is let through, rounded: challenge 2):
 
 <table>
 <tr><th><sub>Rate</sub></th><th><sub>108 MHz / rate</sub></th><th><sub>BIT_CLKS</sub></th><th><sub>Rate error</sub></th><th><sub>1 clock of a bit</sub></th><th><sub>8N1 kB/s</sub></th><th><sub>Builds</sub></th></tr>

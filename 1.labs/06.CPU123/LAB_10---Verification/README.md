@@ -42,7 +42,7 @@ Does the bench catch a real bug? A copy of lab 9 with a wrong unsigned compare (
 
 ### Which tests
 
-All 39 of `rv32ui` but `fence_i`: `FENCE.I` is in the Zifencei extension, not in RV32I, and this CPU does not have it (it has one memory, and FENCE is a NOP). `ma_data` checks misaligned loads and stores. RISC-V allows a CPU to trap on those instead; lab 8 built them in hardware, so here it runs and passes. The old lab's notes said it failed, and that this was no worry for C, as the compiler keeps data aligned. True for normal C, but not for packed structures or byte buffers cast to words.
+All of `rv32ui` but `fence_i`, 39 tests: `FENCE.I` is in the Zifencei extension, not in RV32I, and this CPU does not have it (it has one memory, and FENCE is a NOP). `ma_data` checks misaligned loads and stores. RISC-V allows a CPU to trap on those instead; lab 8 built them in hardware, so here it runs and passes. "C keeps data aligned" is true for normal C, but not for packed structures or byte buffers cast to words.
 
 ## The real-life concept
 

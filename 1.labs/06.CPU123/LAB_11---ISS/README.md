@@ -51,7 +51,7 @@ Only `xor` and `xori` change, each at its first XOR. The other programs never us
 
 ### The one expected difference
 
-`ma_data` reads a word from an address that is not a multiple of 4. RISC-V allows two answers: do it (lab 8 does, in hardware) or trap. wyvernSemi's ISS traps, so this trace ends at instruction 5 with `trap` where the RTL loaded the value. `run-sim.sh` knows this and checks that it is exactly that: a load the ISS traps on.
+`ma_data` reads a word from an address that is not a multiple of 4. RISC-V allows two answers: do it (lab 8 does, in hardware) or trap. wyvernSemi's ISS traps, so its trace differs at instruction 5: `trap` where the RTL loaded the value. The ISS then loops through its trap address until `iss-trace` stops it at 20,000 instructions. `run-sim.sh` knows this and checks that it is exactly that: a load the ISS traps on.
 
 ## The real-life concept
 
@@ -91,7 +91,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, xPack riscv-none-elf-gcc 15
 
 | Check | Result |
 |---|---|
-| 39 programs on the ISS | 30,456 instructions, about 2 million a second |
+| 39 programs on the ISS | 30,456 instructions (20,000 of them `ma_data` looping on its trap), about 2 million a second |
 | the same on lab 9's RTL, JanusHDL and Verilator | 38 of 39 traces the same; `ma_data` differs as expected |
 | the planted XOR bug | `xor` and `xori` differ at their first XOR; 36 of 39 the same |
 

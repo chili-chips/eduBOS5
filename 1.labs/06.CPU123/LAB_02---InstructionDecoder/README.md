@@ -62,7 +62,7 @@ No logic at all: each immediate is wires from the instruction, with bit 31 (the 
 
 ### Clock and step
 
-The old lab clocked the CPU from a bit of a counter. That makes a clock out of logic: skewed, glitchy, and invisible to timing analysis. Here one clock, 54 MHz, runs everything. A counter gives a one-clock pulse, `step`, every 16,777,216 clocks (0.31 s); the CPU moves only on a step. The bench sets `STEP_CLKS = 1`: a step every clock.
+Clocking the CPU from a counter bit makes a clock out of logic: skewed, glitchy, and invisible to timing analysis. Here one clock, 54 MHz, runs everything. A counter gives a one-clock pulse, `step`, every 16,777,216 clocks (0.31 s); the CPU moves only on a step. The bench sets `STEP_CLKS = 1`: a step every clock.
 
 ## The real-life concept
 
@@ -103,6 +103,8 @@ openFPGALoader -b tangnano20k impl/pnr/cpu123_lab2.fs   # or the Gowin Programme
 ```
 
 The IDE does the same: open `cpu123_lab2.gprj`, *Run All*. openFPGALoader runs in WSL once the board is passed to it with usbipd-win ([Console](../../../6.build/README.md#console)).
+
+Open tools, in WSL: `bash 3.apicula/run-apicula.sh` builds the same project with Yosys, nextpnr and Apicula, into `3.apicula/build/cpu123_lab2.fs`.
 
 ## Results
 

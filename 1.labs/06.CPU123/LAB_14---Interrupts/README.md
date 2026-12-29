@@ -114,6 +114,8 @@ gw_sh run-gowin.tcl                                      # -> impl/pnr/cpu123_la
 openFPGALoader -b tangnano20k impl/pnr/cpu123_lab14.fs   # or the Gowin Programmer
 ```
 
+Open tools, in WSL: `bash 3.apicula/run-apicula.sh` builds the same project with Yosys, nextpnr and Apicula, into `3.apicula/build/cpu123_lab14.fs`.
+
 ## Results
 
 WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, xPack riscv-none-elf-gcc 15.2.0, Gowin EDA 1.9.12.04:

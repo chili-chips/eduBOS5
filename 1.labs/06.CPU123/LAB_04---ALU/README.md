@@ -117,6 +117,8 @@ gw_sh run-gowin.tcl                                     # -> impl/pnr/cpu123_lab
 openFPGALoader -b tangnano20k impl/pnr/cpu123_lab4.fs   # or the Gowin Programmer
 ```
 
+Open tools, in WSL: `bash 3.apicula/run-apicula.sh` builds the same project with Yosys, nextpnr and Apicula, into `3.apicula/build/cpu123_lab4.fs`.
+
 ## Results
 
 WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04:
@@ -132,7 +134,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04:
 
 **Status:** simulated; board test pending.
 
-The ALU is why the clock is 54 MHz, not eduSOC's 108: one step reads a register, goes through the ALU and writes the result, and that takes 14 ns. At 108 MHz, labs 4 and 5 miss timing (Fmax 83 and 77 MHz); at 54 MHz they meet it. Lab 6 is about such paths.
+The ALU is why the clock is 54 MHz, not eduSOC's 108: one step reads a register, goes through the ALU and writes the result, and that takes 14 ns. Built for 108 MHz, labs 4 and 5 miss it (Fmax 83 and 77 MHz); at 54 MHz they meet timing. Lab 6 is about such paths.
 
 ## Try it yourself
 

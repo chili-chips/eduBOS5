@@ -57,7 +57,7 @@ The instruction ends (it "retires") in its last state: only then do `pc` and rd 
 
 ### Misaligned: hardware, a trap, or nothing
 
-RISC-V lets a CPU choose. A misaligned access may work (as here), or trap, so that firmware does it byte by byte (Zicsr and a trap handler: small hardware, slow when it happens), or not be supported at all. The old lab's notes weighed the same three. The hardware way costs a 32-bit register (`ld_lo`), the 64-bit shifts, and one extra step; compilers almost never make a misaligned access, but packed network headers do. Lab 10's `ma_data` test checks this hardware.
+RISC-V lets a CPU choose. A misaligned access may work (as here), or trap, so that firmware does it byte by byte (Zicsr and a trap handler: small hardware, slow when it happens), or not be supported at all. The hardware way costs a 32-bit register (`ld_lo`), the 64-bit shifts, and one extra step; compilers almost never make a misaligned access, but packed network headers do. Lab 10's `ma_data` test checks this hardware.
 
 **Two ports, one word.** If port I reads the word that port D writes in the same clock (a store into the very next instruction), the block RAM gives the old bytes or the new: not said which. `cpu123_mem` says so in its RTL (`'x`), so that a simulation shows it and the synthesis need not add logic to choose.
 
@@ -94,6 +94,8 @@ cd 1.gowin
 gw_sh run-gowin.tcl                                     # -> impl/pnr/cpu123_lab8.fs
 openFPGALoader -b tangnano20k impl/pnr/cpu123_lab8.fs   # or the Gowin Programmer
 ```
+
+Open tools, in WSL: `bash 3.apicula/run-apicula.sh` builds the same project with Yosys, nextpnr and Apicula, into `3.apicula/build/cpu123_lab8.fs`.
 
 ## Results
 

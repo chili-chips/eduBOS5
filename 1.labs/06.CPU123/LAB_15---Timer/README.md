@@ -106,6 +106,8 @@ gw_sh run-gowin.tcl                                      # -> impl/pnr/cpu123_la
 openFPGALoader -b tangnano20k impl/pnr/cpu123_lab15.fs   # or the Gowin Programmer
 ```
 
+Open tools, in WSL: `bash 3.apicula/run-apicula.sh` builds the same project with Yosys, nextpnr and Apicula, into `3.apicula/build/cpu123_lab15.fs`.
+
 ## Results
 
 WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, xPack riscv-none-elf-gcc 15.2.0, Gowin EDA 1.9.12.04:
@@ -121,7 +123,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, xPack riscv-none-elf-gcc 15
 | Gowin, timing | met: 54 MHz, Fmax 54.1 MHz |
 | Gowin, resources | 2242 logic (1957 LUT, 285 ALU), 592 registers, 6 BSRAM, 1 PLL |
 
-The two 64-bit registers and the compare cost about 250 logic (150 LUT, 96 ALU) and 133 registers, against lab 14. Timing is met with almost no margin (Fmax 54.13 MHz): the 64-bit compare is long. Registering `mtip` keeps it off the CPU's paths.
+The two 64-bit registers and the compare cost about 250 logic (150 LUT, 96 ALU) and 133 registers, against lab 14. Timing is met with almost no margin (Fmax 54.07 MHz): the 64-bit compare is long. Registering `mtip` keeps it off the CPU's paths.
 
 **Status:** simulated; board test pending.
 

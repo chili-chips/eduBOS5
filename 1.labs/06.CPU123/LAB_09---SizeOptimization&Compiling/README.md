@@ -2,7 +2,7 @@
 
 # CPU123 lab 9: a smaller core, and C on it
 
-Write `c = a + b` and later `d = e + f`, and the synthesis builds two adders. Lab 8's core adds `rs1 + something` in four places and compares in nine. One adder could do all of it: only one instruction runs at a time. And once the core is small and fast, it is time to stop writing assembly.
+Write `c = a + b` and later `d = e + f`, and the synthesis builds two adders. Lab 8's core adds `rs1 + something` in four places and compares in eight. One adder could do all of it: only one instruction runs at a time. And once the core is small and fast, it is time to stop writing assembly.
 
 **What you'll build:** lab 8's core with each kind of math done once: one adder-subtractor, one shifter, one `pc + imm` adder. The step counter goes: the CPU runs at 54 million steps a second. A program in C, built with GCC, finds the primes below 64 and shows them on the LEDs, timed by a millisecond counter.
 
@@ -45,7 +45,7 @@ Gowin's synthesis, the core alone:
 | lab 8 | 251 | 1164 | 157 |
 | lab 9 | **112** | 1167 | 157 |
 
-139 adder bits went. The LUTs stayed: every shared unit needs a multiplexer at its inputs, and multiplexers are LUTs. Sharing the shifter alone saves 31 LUTs (a build with two shifters: 1276). Area results are not additive: the old lab's notes found that sharing the compares saved nothing in LUTs, and that grouping JAL with the branches cost 40 more. Measure each step. Sharing can also cost speed, as the shared unit sits at the end of a longer path; here Fmax is the same (54.7 MHz, lab 8 54.1).
+139 adder bits went. The LUTs stayed: every shared unit needs a multiplexer at its inputs, and multiplexers are LUTs. Sharing the shifter alone saves 31 LUTs (a build with two shifters: 1276). Area results are not additive: sharing one more unit can save nothing in LUTs, or even cost some. Measure each step. Sharing can also cost speed, as the shared unit sits at the end of a longer path; here Fmax is the same (54.7 MHz, lab 8 54.1).
 
 ### From C to the chip
 
@@ -98,6 +98,8 @@ cd 1.gowin
 gw_sh run-gowin.tcl                                     # -> impl/pnr/cpu123_lab9.fs
 openFPGALoader -b tangnano20k impl/pnr/cpu123_lab9.fs   # or the Gowin Programmer
 ```
+
+Open tools, in WSL: `bash 3.apicula/run-apicula.sh` builds the same project with Yosys, nextpnr and Apicula, into `3.apicula/build/cpu123_lab9.fs`.
 
 ## Results
 
