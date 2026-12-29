@@ -26,7 +26,7 @@ Two more things it does:
 
 ## The labs
 
-All 33 lab projects build (the wall clock in both its parts); 32 meet timing. The HDMI labs use `TLVDS_OBUF`: `gowin_pack` refuses `ELVDS_OBUF` on the Tang Nano 20K's true-LVDS pins.
+The 33 lab projects of labs 0 to 13 build (the wall clock in both its parts); 32 meet timing. Labs 14 to 20 have their `run-apicula.sh` too (18 more projects); their results are not in this table yet. The HDMI labs use `TLVDS_OBUF`: `gowin_pack` refuses `ELVDS_OBUF` on the Tang Nano 20K's true-LVDS pins.
 
 | Lab | Builds, meets timing |
 |---|---|
@@ -37,7 +37,7 @@ All 33 lab projects build (the wall clock in both its parts); 32 meet timing. Th
 | 7, UART; 10, SPI; 11, I2C; 12, SDRAM | yes |
 | 13, solid storage, LAB_1 and LAB_2 | yes, at seed 3 (seed 1: 101.6 and 107.8 MHz at 108; the reset as data, below) |
 
-The pin flops in the I/O blocks move Fmax by a few MHz either way (seed 1, all 31 labs): it gives each pin the same delay, but the flop sits at the edge, away from its logic.
+The pin flops in the I/O blocks move Fmax by a few MHz either way (seed 1, every lab above): it gives each pin the same delay, but the flop sits at the edge, away from its logic.
 
 **The reset as data:** nextpnr times a flop's asynchronous clear to its output (`CLEAR` to `Q`, 1.15 ns) as a data path. So a path can start at the reset flop, go through the clear of a flop, and on through its logic: about 3.4 ns more than from a clock edge. Gowin EDA checks the clear apart (recovery, removal). The wall clock's worst path is one: 12.3 ns, of which 9 ns is the RTC's. With the reset tied to 1 (an experiment, seeds 1 to 3, both parts) it reaches 99 to 110 MHz. nextpnr reads `set_false_path` but does nothing with it yet.
 

@@ -34,7 +34,7 @@ Three sevdalinkas, traditional love songs of Bosnia and Herzegovina, from Franjo
 | `banjaluka.mid` | *Toga još nije bilo* (*Od kako je Banjaluka postala*) | vol. I, no. 159 | 125 | Banja Luka | a quarter at 100; 4/4, D minor |
 | `ja-posetah.mid` | *Moja je šeftelija bolja* (*Ja pošetah šefteli sokakom*) | vol. I, no. 241 | 196 | Travnik (the singer, Marija Čurić) | an eighth at 92; bars of 2/4 and 3/4, one flat |
 
-**Licence:** the tunes are traditional, and Kuhač's print (1878; he died in 1911) is in the public domain. The `.mid` files, our transcriptions, are BSD-3-Clause ([REUSE.toml](../../REUSE.toml)). A quarter at 92 is kept as 652 ms (92.02), so a sixteenth is 163 ms exactly, as in the firmware before the MIDI files.
+**Licence:** the tunes are traditional, and Kuhač's print (1878; he died in 1911) is in the public domain. The `.mid` files, our transcriptions, are BSD-3-Clause ([REUSE.toml](../../REUSE.toml)). A quarter at 92 is kept as 652 ms (92.02), so a sixteenth is 163 ms exactly.
 
 ## The effects
 

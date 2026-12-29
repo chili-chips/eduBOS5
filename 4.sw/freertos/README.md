@@ -8,7 +8,7 @@ SPDX-License-Identifier: BSD-3-Clause
 
 The [FreeRTOS kernel](https://github.com/FreeRTOS/FreeRTOS-Kernel) for eduSOC with `PLUS_RTOS`, MIT ([`kernel/LICENSE.md`](kernel/LICENSE.md), [`LICENSES/MIT.txt`](../../LICENSES/MIT.txt)).
 
-- **Version:** tag `V11.3.3` (the latest release), commit `89592801dd8b` (2026-10-30).
+- **Version:** tag `V11.3.3`, commit `89592801dd8b` (2026-10-30).
 - **Files:** in [`kernel/`](kernel), as upstream lays them out, unmodified, and only those the programs build:
   - the minimal kernel ([`freertos.c`](../examples/freertos.c)): `tasks.c`, `list.c`, the headers they include, and the RISC-V port, `portable/GCC/RISC-V/` (`port.c`, `portASM.S`, `portContext.h`, `portmacro.h`) with `chip_specific_extensions/RISCV_MTIME_CLINT_no_extensions` (no registers beyond RV32's);
   - the same set for [`tetris_rtos.c`](../examples/tetris_rtos.c), the game of lab 8 as three tasks;

@@ -101,8 +101,6 @@ Block RAM: IMEM 16 (32 KB), DMEM 2 (4 KB: a 16-bit DPB takes a write enable per 
 
 `FCAPZ=1` (fCAPZ: a 64-bit x 2048-sample ELA, an EIO, the TAP): 1254 to 1278 LUT, 1184 FF and 7 BSRAM more (the rows above, the builds' reports). The sample RAM alone is 128 Kbit, more than 7 BSRAM of 18 Kbit hold: Gowin must put part of it elsewhere; the next build's report is to show where. Its JTAG side runs on `clk_dbg` (108 / 4 = 27 MHz; Fmax 80.3 MHz HDMI, 77.8 MHz LCD). Place and route moves `clk_108` by a few MHz from one build to the next.
 
-Phase A (the base, no peripherals): Fmax 111.6 MHz, 4120 LUT, 1580 FF, 12 BSRAM.
-
 `FCAPZ=1` builds also need `-looplimit 8192`: fCAPZ's sample RAM clears its 2048 words in a loop, over Gowin's default limit of 2000. The JTAG pins (5 to 8) need no `IO_LOC`: `GW_JTAG` takes them; without `FCAPZ`, Gowin drops the `jtag_*` ports.
 
 Options: the MSPI and SSPI pins are user I/O (`-use_mspi_as_gpio`, `-use_sspi_as_gpio`), for the SPI flash (`spi_master`) and the HDMI DDC lines (`i2c_master`). Program `top_build.GowinEDA/hw_build/impl/pnr/eduSOC.fs` with openFPGALoader (`-b tangnano20k`) or the Gowin Programmer.

@@ -72,7 +72,7 @@ The rv32 ISS models both (`-V EDUBOS5STG2`, `-V EDUBOS5STG3`, see [openPCIE 5.si
 - **Drive `halt` from a flop:** it goes combinationally to `halted`.
 - **One requester.** Several need an arbiter with a grant for each. With an OR of the requests alone, a second one would see the first one's `halted` and go at once.
 - No limit on how long `halt` stays high. The cycle counter (`rdcycle`, `rdtime`) runs on.
-- `halted` is also high after a `SYSTEM` instruction (other than a counter read) or an unknown opcode, until reset.
+- `halted` is also high after an unknown opcode or a `SYSTEM` instruction the core does not run, until reset. It runs counter reads (`EN_COUNTERS`) and, with `PLUS_RTOS`, the CSRs, `ecall`, `mret` and `wfi`; `ebreak` always halts.
 - Not used: tie `halt` to 0 and leave `halted` open. The core is then the one without them (below).
 
 The openPCIE SOC does that: only the CPU writes its RAM, so nothing has to stop it.
@@ -204,7 +204,7 @@ Cost in eduSOC (3-stage, RV32M, counters), Gowin EDA 1.9.12, GW2AR-18, `irq_*` d
 | `PLUS_RTOS=0` | 5094 | 2512 | 111.5 MHz |
 | `PLUS_RTOS=1` | 5249 (+155) | 2588 (+76) | 116.7 MHz |
 
-Fmax moves by place-and-route noise. Both meet 108 MHz, with the multicycle paths checked.
+Fmax moves by place-and-route noise. Both meet 108 MHz, with the multicycle paths checked. This is the core's share; with the machine timer and its CSR: [6.build, Interrupts](../../6.build/README.md#interrupts-plus_rtos).
 
 | Check | Result |
 |---|---|
@@ -594,7 +594,7 @@ EBMC's sister tools are CBMC (C/C++) and JBMC (Java), for software.
 
 ## Future improvement ideas
 
-- **A 3-stage pipeline that pays off.** Done for clock, October 2026: fetch from `pc + 1` with a refetch after a jump, and a registered shift. It now breaks even on MIPS ([CPU options compared](#cpu-options-compared-the-soc-only)). Its critical path is now load data -> `rf_wdat` -> register-file write.
+- **A 3-stage pipeline that wins on MIPS, not only breaks even** ([CPU options compared](#cpu-options-compared-the-soc-only)): its critical path is load data -> `rf_wdat` -> register-file write.
 - **An illegal-instruction trap**, and a documented `dmem_rdy` rule: see [Bonus goodies from FV](#bonus-goodies-from-fv), items 1 and 2.
 - **A misaligned trap**, so that riscv-formal passes without `LEGAL=1`.
 

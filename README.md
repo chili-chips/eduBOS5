@@ -35,12 +35,14 @@
 **eduBOS5 is a small RISC-V CPU (RV32I, optional M and Zicntr) in plain SystemVerilog, made for teaching and for FPGA SoCs.** It runs on any FPGA: no vendor primitive is needed. It is the default CPU of [openPCIE](https://github.com/chili-chips/openPCIE) and [wireguard-fpga](https://github.com/chili-chips/wireguard-fpga), and runs in [openCologne-PCIE](https://github.com/chili-chips/openCologne-PCIE).
 
 - **Two pipelines:** 2-stage (2 clocks per instruction) or 3-stage, built for Fmax, with a multicycle constraint proven formally.
-- **Options by parameter:** RV32M in a fixed clock count, Zicntr counters, register file in LUT RAM or block RAM, stores that wait for the bus, halt/halted for a debugger, x0 by RAM init (FPGA) or mux (ASIC).
+- **Options by parameter:** RV32M in a fixed clock count, Zicntr counters, the traps and interrupts FreeRTOS needs (`PLUS_RTOS`), `custom-0` instructions to a unit of your own (`EN_CFU`), register file in LUT RAM or block RAM, stores that wait for the bus, halt/halted for a debugger, x0 by RAM init (FPGA) or mux (ASIC).
 - **Checked against the ISA:** riscv-formal passes every instruction and the consistency checks, on both pipelines ([`3.formal`](3.formal/README.md)).
 - **eduSOC:** eduBOS5 with memories, CSR and peripherals, on the [Sipeed Tang Nano 20K](https://wiki.sipeed.com/hardware/en/tang/tang-nano-20k/nano-20k.html) (Gowin GW2AR-18) at 108 MHz. CPU, IMEM, DMEM, SDRAM, UART (console, program loader, bus master for a PC), LEDs and buttons, RTC, and the peripherals of the board: I2C (the monitor's EDID), SPI flash, microSD (SPI mode or the 4-bit SD bus), WS2812, I2S audio, a DS2 gamepad or a 5-way rocker, the BL616 link, and video on HDMI 1280x720p60 or the 5" 800x480 RGB LCD. Each has a driver and an example program; the [TetriSaraj game](1.labs/08.TetriSaraj-Bare/README.md) plays on it, bare metal. Simulated with device models, linted, built with Gowin EDA (both video outputs meet 108 MHz) and, in progress, with the open-source [Apicula](https://github.com/YosysHQ/apicula) flow (Yosys + nextpnr).
 
 > ### [23 hands-on labs](#labs)
 > From LED blinkers and HDMI games to a CPU built step by step, its peripherals, sound synthesis, sprites, TetriSaraj game and ML-generated sound. On the Sipeed Tang Nano 20K, with Gowin EDA, JanusHDL and Verilator.
+>
+> **Start here:** no board yet? Try [softfpga](#simulation) in the browser. Then set up the tools in [lab 0, part 0](1.labs/00.GPIO-LED-PushButton/LAB_0---IntroToolsSetup/README.md), and bring eduSOC up on the board with [`7.test`](7.test/README.md).
 
 <table align="center"><tr>
 <td width="67%"><img width="100%" alt="The ray-chasing game on an HDMI monitor: rings in yellow, two cyan bars" src="0.doc/images/HDMI-teaser.jpg"><br><a href="5.sim/0.models/README.md"><img width="100%" alt="TetriSaraj in simulation, decoded at the HDMI pins: the whole 1650x750 raster, porches black, H sync blue, V sync magenta, markers X Y Z W at the measured timing" src="0.doc/images/TetriSaraj.sim-hdmi-raster.png"></a></td>

@@ -54,7 +54,7 @@ Your own design can use the same models (screen, speaker, devices) and VProc: [U
 
 The bench takes three CPUs, swapped by one file ([`soc_cpu.VPROC.sv`](4.soc-vproc/soc_cpu.VPROC.sv) for the RTL's `soc_cpu.sv`); the SoC around it stays RTL, and every check stays the same:
 
-| `CPU=` | Runs | Tests | All 13 runs, wall time |
+| `CPU=` | Runs | Tests | 13 programs, wall time |
 |---|---|---|---|
 | `rtl` (default) | eduBOS5's RTL | the CPU and the SoC | 1378 s |
 | `iss` | the rv32 ISS, the RISC-V binary | the binary on the real SoC; a reference for eduBOS5 | 717 s |
