@@ -1,4 +1,4 @@
-[< Prev: 21. TetriSaraj, the full game](../21.TetriSaraj-Full/README.md) · [Back to **eduBOS5**](../../README.md)<!-- nav -->
+[< Prev: 21. TetriSaraj, the full game](../21.TetriSaraj-Full/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: Soundmind bonus 1: which instrument? A correlator first >](BONUS_1---Correlator/README.md)<!-- nav -->
 
 # Soundmind: music by machine learning
 
@@ -631,6 +631,16 @@ Step 6 streams samples in; each output still comes back by the CPU reading R and
 2. **Clocks** from the eduSOC bench, [`run-soc.sh`](../../5.sim/2.soc-rtl/run-soc.sh): `CPU=rtl` (exact) and `CPU=iss` (eduBOS5's timing model, faster); `CPU=native` runs on the PC, so it has no clocks of eduBOS5.
 3. **Hear it:** `tune <seed> <file.mid>` of `rules.py`, `markov.py` and `quant.py` writes a tune as MIDI; the composers on eduSOC print their notes on the console.
 4. **The board:** the same clocks, measured with `cycles()` (not done yet: board tests pending).
+
+## Bonus labs
+
+Side trips on the same MAC, each on a page of its own.
+
+| Bonus | What | Answers | State |
+|---|---|---|---|
+| [1](BONUS_1---Correlator/README.md) | which instrument plays a note: a correlator (one template each) against a trained network, in C and on step 3's MAC | what a template does before you train: 45.5 % against 59.0 %, from one pass instead of 400 | ✅ bit for bit; MAC 10x and 34x |
+
+[Next: Soundmind bonus 1: which instrument? A correlator first >](BONUS_1---Correlator/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document
