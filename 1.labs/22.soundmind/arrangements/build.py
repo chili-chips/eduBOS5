@@ -8,7 +8,8 @@
       defaults: build/prep, lab22-sevdah.sf2 here; OUT.used.json beside it
 
 Presets, bank 8 (melodic; GM numbers so a part keeps its program, CC0 = 8 picks them):
-  8:105 saz (fcerim's baglama), 8:71 clarinet, 8:40 violin, 8:32 ud
+  8:105 saz (fcerim's baglama), 8:71 clarinet, 8:32 ud (hammondman, hieronyme's C2)
+  8:40 violin: two layers on every key, spiccato (the attack) and vibrato sustain (looped)
   8:106 bouzouki (JustMog, 4 layers; only with --bouzouki: a candidate saz)
   8:21 accordion only with --accordion (the pad it was for is gone; it measured worse than GM)
   128:100 def kit: 64 dum, 62 tek (ajneye daf), 35 dum low (bendir), 54 jingle (tambourine)."""
@@ -29,10 +30,8 @@ SPEC = {
     'violin':    ('Violin', 40, dict(attackVolEnv=tc(0.04), releaseVolEnv=tc(0.25)), 1),
     'accordion': ('Accordion', 21, dict(attackVolEnv=tc(0.03), releaseVolEnv=tc(0.15)), 1),
 }
-# violin samples carry their own vibrato: halve what the pitch wheel adds on top
-# (pitch wheel -> fine tune at half the default amount: FluidSynth 2.4.8 then bends
-# half as far, measured with pwtest.py)
-PW_HALF = (0x020E, 52, 6350, 0x0010, 0)
+# the short layer of an instrument with two articulations: its own envelope, no loop
+SHORT_ENV = {'violin': dict(releaseVolEnv=tc(0.2))}
 DEF_EXTRA = {36: 'dumlow', 63: 'tek'}
 
 
@@ -64,17 +63,20 @@ def build(cache, exclude=(), bouzouki=False, only=None, accordion=True):
             continue
         ss = [s for s in man if s['inst'] == inst and s['name'] not in exclude]
         zones = []
-        for vel in sorted({tuple(s['vel']) for s in ss}):
-            layer = [s for s in ss if tuple(s['vel']) == vel]
+        # a layer: one articulation, one velocity range; key ranges split per layer
+        for art, vel in sorted({(s.get('art', 'sus'), tuple(s['vel'])) for s in ss}):
+            layer = [s for s in ss if (s.get('art', 'sus'), tuple(s['vel'])) == (art, vel)]
             kr = key_ranges([s['root'] for s in layer])
             for s in layer:
                 load(s)
-                g = dict(keyRange=kr[s['root']], velRange=vel, **env)
-                if mode:
-                    g['sampleModes'] = mode
+                if art == 'short':
+                    g = dict(keyRange=kr[s['root']], velRange=vel, **SHORT_ENV[inst])
+                else:
+                    g = dict(keyRange=kr[s['root']], velRange=vel, **env)
+                    if mode:
+                        g['sampleModes'] = mode
                 zones.append(dict(sample=s['name'], gens=g))
-        mods = [PW_HALF] if inst == 'violin' else []
-        ii = sf.add_instrument(pname, zones, mods=mods)
+        ii = sf.add_instrument(pname, zones)
         sf.add_preset(pname, BANK, prog, ii)
 
     if not only or 'def' in only:

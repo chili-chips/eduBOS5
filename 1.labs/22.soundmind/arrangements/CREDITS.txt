@@ -20,6 +20,7 @@ CC BY needs the attribution below, which goes with the SF2 and any recording mad
   719281  baglama_d1n                                                fcerim; CC0 1.0; https://freesound.org/s/719281/; as saz-62
   717196  baglama_eb                                                 fcerim; CC0 1.0; https://freesound.org/s/717196/; as saz-63
   717199  baglama_eh                                                 fcerim; CC0 1.0; https://freesound.org/s/717199/; as saz-64
+  717197  baglama_eb2                                                fcerim; CC0 1.0; https://freesound.org/s/717197/; as saz-51
 
 == clarinet
   372921  clarinet-long-sustain-a3-dcclar_suslong_a2_v1_rr1_sumwav   sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/372921/; as clarinet-a3-v1
@@ -45,29 +46,52 @@ CC BY needs the attribution below, which goes with the SF2 and any recording mad
   372945  clarinet-long-sustain-a5-dcclar_suslong_a4_v3_rr1_sumwav   sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/372945/; as clarinet-a5-v3
 
 == violin
+  373816  solo-violin-spiccato-f3-llvln_spic_g2_v1_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373816/; as violin-g3-s1
+  373805  solo-violin-spiccato-a3-llvln_spic_a2_v1_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373805/; as violin-a3-s1
+  373809  solo-violin-spiccato-c4-llvln_spic_c3_v1_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373809/; as violin-c4-s1
+  373813  solo-violin-spiccato-e4-llvln_spic_e3_v1_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373813/; as violin-e4-s1
+  373817  solo-violin-spiccato-f4-llvln_spic_g3_v1_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373817/; as violin-g4-s1
+  373806  solo-violin-spiccato-a4-llvln_spic_a3_v1_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373806/; as violin-a4-s1
+  373810  solo-violin-spiccato-c5-llvln_spic_c4_v1_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373810/; as violin-c5-s1
+  373814  solo-violin-spiccato-e5-llvln_spic_e4_v1_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373814/; as violin-e5-s1
+  373818  solo-violin-spiccato-f5-llvln_spic_g4_v1_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373818/; as violin-g5-s1
+  373807  solo-violin-spiccato-a5-llvln_spic_a4_v1_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373807/; as violin-a5-s1
+  373811  solo-violin-spiccato-c6-llvln_spic_c5_v1_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373811/; as violin-c6-s1
+  373831  solo-violin-spiccato-f3-llvln_spic_g2_v2_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373831/; as violin-g3-s2
+  373820  solo-violin-spiccato-a3-llvln_spic_a2_v2_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373820/; as violin-a3-s2
+  373824  solo-violin-spiccato-c4-llvln_spic_c3_v2_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373824/; as violin-c4-s2
+  373828  solo-violin-spiccato-e4-llvln_spic_e3_v2_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373828/; as violin-e4-s2
+  373832  solo-violin-spiccato-f4-llvln_spic_g3_v2_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373832/; as violin-g4-s2
+  373821  solo-violin-spiccato-a4-llvln_spic_a3_v2_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373821/; as violin-a4-s2
+  373825  solo-violin-spiccato-c5-llvln_spic_c4_v2_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373825/; as violin-c5-s2
+  373829  solo-violin-spiccato-e5-llvln_spic_e4_v2_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373829/; as violin-e5-s2
+  373833  solo-violin-spiccato-f5-llvln_spic_g4_v2_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373833/; as violin-g5-s2
+  373822  solo-violin-spiccato-a5-llvln_spic_a4_v2_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373822/; as violin-a5-s2
+  373826  solo-violin-spiccato-c6-llvln_spic_c5_v2_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373826/; as violin-c6-s2
   373748  solo-violin-vibrato-sustain-a3-llvln_arcovib_a3_pwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373748/; as violin-a3-p
   373752  solo-violin-vibrato-sustain-c4-llvln_arcovib_c4_pwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373752/; as violin-c4-p
   373756  solo-violin-vibrato-sustain-e4-llvln_arcovib_e4_pwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373756/; as violin-e4-p
-  373760  solo-violin-vibrato-sustain-f4-llvln_arcovib_g4_pwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373760/; as violin-f4-p
+  373760  solo-violin-vibrato-sustain-f4-llvln_arcovib_g4_pwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373760/; as violin-g4-p
   373749  solo-violin-vibrato-sustain-a4-llvln_arcovib_a4_pwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373749/; as violin-a4-p
   373753  solo-violin-vibrato-sustain-c5-llvln_arcovib_c5_pwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373753/; as violin-c5-p
   373757  solo-violin-vibrato-sustain-e5-llvln_arcovib_e5_pwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373757/; as violin-e5-p
-  373761  solo-violin-vibrato-sustain-f5-llvln_arcovib_g5_pwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373761/; as violin-f5-p
+  373761  solo-violin-vibrato-sustain-f5-llvln_arcovib_g5_pwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373761/; as violin-g5-p
   373750  solo-violin-vibrato-sustain-a5-llvln_arcovib_a5_pwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373750/; as violin-a5-p
   373763  solo-violin-vibrato-sustain-a3-llvln_arcovib_a3_fwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373763/; as violin-a3-f
   373767  solo-violin-vibrato-sustain-c4-llvln_arcovib_c4_fwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373767/; as violin-c4-f
   373771  solo-violin-vibrato-sustain-e4-llvln_arcovib_e4_fwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373771/; as violin-e4-f
-  373775  solo-violin-vibrato-sustain-f4-llvln_arcovib_g4_fwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373775/; as violin-f4-f
+  373775  solo-violin-vibrato-sustain-f4-llvln_arcovib_g4_fwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373775/; as violin-g4-f
   373764  solo-violin-vibrato-sustain-a4-llvln_arcovib_a4_fwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373764/; as violin-a4-f
   373768  solo-violin-vibrato-sustain-c5-llvln_arcovib_c5_fwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373768/; as violin-c5-f
   373772  solo-violin-vibrato-sustain-e5-llvln_arcovib_e5_fwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373772/; as violin-e5-f
-  373776  solo-violin-vibrato-sustain-f5-llvln_arcovib_g5_fwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373776/; as violin-f5-f
+  373776  solo-violin-vibrato-sustain-f5-llvln_arcovib_g5_fwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373776/; as violin-g5-f
   373765  solo-violin-vibrato-sustain-a5-llvln_arcovib_a5_fwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373765/; as violin-a5-f
 
 == ud
   172682  g2                                                         hammondman; CC0 1.0; https://freesound.org/s/172682/; as ud-g2
   172683  a2                                                         hammondman; CC0 1.0; https://freesound.org/s/172683/; as ud-a2
   172684  c3                                                         hammondman; CC0 1.0; https://freesound.org/s/172684/; as ud-c3
+  162410  fez-ud_tuning                                              hieronyme; CC BY 4.0; https://freesound.org/s/162410/; as ud-c2
 
 == def
    17884  5_8-lent-70                                                ajneye; CC0 1.0; https://freesound.org/s/17884/; as def-dum-soft, def-dum-hard, def-tek-soft, def-tek-hard
@@ -83,6 +107,7 @@ CC BY needs the attribution below, which goes with the SF2 and any recording mad
 
 == CC BY attribution text
 
+  "fez-ud_tuning" by hieronyme, https://freesound.org/s/162410/, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut and level-matched.
   "tambourine_hit_02" by pjcohen, https://freesound.org/s/382833/, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut and level-matched.
   "tambourine_hit_04" by pjcohen, https://freesound.org/s/382831/, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut and level-matched.
   "tambourine_hit_07" by pjcohen, https://freesound.org/s/382836/, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut and level-matched.
@@ -91,6 +116,9 @@ CC BY needs the attribution below, which goes with the SF2 and any recording mad
 == Used for measurement only (not in the SF2)
   110334  traditional-eastern-instrument-sargija-improvisation-playe Tomlija, played by Boris Todorovic; CC BY 3.0; https://freesound.org/s/110334/
   110333  traditional-eastern-instrument-macedonian-tambura-improvis Tomlija, played by Boris Todorovic; CC BY 3.0; https://freesound.org/s/110333/
+  373771  solo-violin-vibrato-sustain-e4-llvln_arcovib_e4_fwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373771/
+  373753  solo-violin-vibrato-sustain-c5-llvln_arcovib_c5_pwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373753/
+  373761  solo-violin-vibrato-sustain-f5-llvln_arcovib_g5_pwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373761/
   484693  accordion-high-pitch-1                                     PhonosUPF; CC0 1.0; https://freesound.org/s/484693/
   485615  accordion-4                                                PhonosUPF; CC0 1.0; https://freesound.org/s/485615/
   485688  accordion-pitches-2                                        PhonosUPF; CC0 1.0; https://freesound.org/s/485688/

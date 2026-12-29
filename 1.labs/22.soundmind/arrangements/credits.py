@@ -4,14 +4,15 @@
 # SPDX-License-Identifier: BSD-3-Clause
 """Write CREDITS.txt: author, Freesound id and licence of every sample in lab22-sevdah.sf2.
 
-  credits.py [MANIFEST]   default: build/prep/manifest.json (prep.py); reads lab22-sevdah.used.json"""
+  credits.py [MANIFEST [USED]]   defaults: build/prep/manifest.json (prep.py), lab22-sevdah.used.json"""
 import argparse, collections, json, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 ap.add_argument('manifest', nargs='?', default=os.path.join(HERE, 'build', 'prep', 'manifest.json'))
+ap.add_argument('used', nargs='?', default=os.path.join(HERE, 'lab22-sevdah.used.json'))
 a = ap.parse_args()
-u = json.load(open(os.path.join(HERE, 'lab22-sevdah.used.json')))
+u = json.load(open(a.used))
 m = {s['name']: s for s in json.load(open(a.manifest))}
 refs = [s for s in m.values() if s['ref']]
 L = ['lab22-sevdah.sf2: samples and their sources', '',
@@ -32,7 +33,8 @@ L += ['== cello drone (not in the SF2)', '',
 L += ['== CC BY attribution text', '']
 for (au, lic, fid, title, url), names in by.items():
     if 'BY' in lic:
-        L.append(f'  "{title}" by {au.split(",")[0]}, {url}, licensed under {lic} (https://creativecommons.org/licenses/by/4.0/); cut and level-matched.')
+        ver = lic.split()[-1]
+        L.append(f'  "{title}" by {au.split(",")[0]}, {url}, licensed under {lic} (https://creativecommons.org/licenses/by/{ver}/); cut and level-matched.')
 L += ['', '== Used for measurement only (not in the SF2)']
 seen = set()
 for s in refs:

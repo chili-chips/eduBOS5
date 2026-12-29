@@ -241,6 +241,32 @@ precedence = "override"
 SPDX-FileCopyrightText = "Tomlija (freesound.org), played by Boris Todorović"
 SPDX-License-Identifier = "CC-BY-3.0"
 
+# Lab 22 ud: Freesound, each licence checked on the sound's page
+[[annotations]]
+path = "1.labs/22.soundmind/0.data/ud/*__hammondman__*"
+precedence = "override"
+SPDX-FileCopyrightText = "hammondman (freesound.org)"
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = "1.labs/22.soundmind/0.data/ud/*__hieronyme__*"
+precedence = "override"
+SPDX-FileCopyrightText = "hieronyme (freesound.org)"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = "1.labs/22.soundmind/0.data/ud/*__xserra__*"
+precedence = "override"
+SPDX-FileCopyrightText = "Xavier Serra, CompMusic (freesound.org)"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# Lab 22 player: notes cut from the sample bank's clarinet, violin and saz, all CC0
+[[annotations]]
+path = ["1.labs/22.soundmind/player/samples/**/*.ogg", "1.labs/22.soundmind/player/samples/**/*.mp3"]
+precedence = "override"
+SPDX-FileCopyrightText = ["sgossner (VSCO 2 Community Edition)", "fcerim (freesound.org)"]
+SPDX-License-Identifier = "CC0-1.0"
+
 # Lab 22 voice: VocalSet (Zenodo 1203819), singers f5 and m5, as 24 kHz FLAC
 [[annotations]]
 path = "1.labs/22.soundmind/0.data/voice/*.flac"
@@ -249,19 +275,19 @@ SPDX-FileCopyrightText = "VocalSet: Julia Wilkins, Prem Seetharaman, Alison Wahl
 SPDX-License-Identifier = "CC-BY-4.0"
 
 # Lab 22 listening test: the sample bank and its renders hold the sample
-# authors' recordings. Most are CC0; pjcohen's tambourine is CC BY 4.0.
+# authors' recordings. Most are CC0; pjcohen's tambourine and hieronyme's ud C2 are CC BY 4.0.
 # Full attribution: arrangements/CREDITS.txt
 [[annotations]]
 path = "1.labs/22.soundmind/arrangements/lab22-sevdah.sf2"
 precedence = "override"
-SPDX-FileCopyrightText = ["2026 Chili.CHIPS", "pjcohen (freesound.org)", "CC0 sample authors: see 1.labs/22.soundmind/arrangements/CREDITS.txt"]
+SPDX-FileCopyrightText = ["2026 Chili.CHIPS", "pjcohen (freesound.org)", "hieronyme (freesound.org)", "CC0 sample authors: see 1.labs/22.soundmind/arrangements/CREDITS.txt"]
 SPDX-License-Identifier = "CC-BY-4.0"
 
 # the renders also hold the cello drone, played on FluidR3_GM (Frank Wen, MIT)
 [[annotations]]
 path = "1.labs/22.soundmind/arrangements/*.flac"
 precedence = "override"
-SPDX-FileCopyrightText = ["2026 Chili.CHIPS", "pjcohen (freesound.org)", "Frank Wen (FluidR3_GM)", "CC0 sample authors: see 1.labs/22.soundmind/arrangements/CREDITS.txt"]
+SPDX-FileCopyrightText = ["2026 Chili.CHIPS", "pjcohen (freesound.org)", "hieronyme (freesound.org)", "Frank Wen (FluidR3_GM)", "CC0 sample authors: see 1.labs/22.soundmind/arrangements/CREDITS.txt"]
 SPDX-License-Identifier = "CC-BY-4.0 AND MIT"
 
 # FemtoRV32 electron (Bruno Levy, Matthias Koch), lab 8's bonus core: as

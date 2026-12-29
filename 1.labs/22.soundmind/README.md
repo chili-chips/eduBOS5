@@ -25,11 +25,12 @@ The sound labs so far made the sound; the notes came from MIDI files people wrot
 | [`voice`](0.data/voice) | a mezzo-soprano and a baritone: long vowels, slow scales | the voice |
 | [`def`](0.data/def) | frame drum hits and rhythms | later: noise, not harmonics |
 
-**Hear them first.** Before a model learns the songs, listen to them. The [sevdah player](player/index.html) plays all 183 in the browser, bar by bar, on an ud (a plucked lute) or an accordion: pick by place or title, shuffle, or "Same mode" for another song of the same colour. Click a bar to play from there.
+**Hear them first.** Before a model learns the songs, listen to them. The [sevdah player](player/index.html) plays all 183 in the browser, bar by bar: on a synthesised ud (a plucked lute) or accordion, or on real clarinet, saz and violin recordings from the [sample bank](arrangements) (they load on first use). Pick by place or title, shuffle, or "Same mode" for another song of the same colour. Click a bar to play from there.
 
 - **Online:** https://chili-chips.github.io/eduBOS5/1.labs/22.soundmind/player/
 - **Locally:** `python3 -m http.server` in the repo root, then open http://localhost:8000/1.labs/22.soundmind/player/ (opened as a file, the page can't load its song list).
 - **The song list:** `python3 player/make_list.py` rebuilds `melodies.json` from the note files, with the library's own parser.
+- **The sampled voices:** `python3 arrangements/player_samples.py` cuts `player/samples/` from the sample bank: one Ogg and one MP3 a note, 1.5 MB in all.
 - **The models' tunes, arranged:** [`arrangements`](arrangements/README.md): 18 FLACs on lab 22's own instrument samples, the listening test.
 
 Each song's mode comes from its notes above the final. These are makam families squeezed onto 12 steps, so each is only "-like"; step 0a's rules count Kürdi as minor.

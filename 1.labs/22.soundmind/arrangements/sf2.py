@@ -120,8 +120,8 @@ class SF2:
         return b'RIFF' + struct.pack('<I', len(body)) + body
 
 
-def read(path):
-    """Own reader: walks the RIFF tree, checks counts and indices; returns a summary."""
+def chunks(path):
+    """The SF2's leaf chunks: id -> bytes."""
     d = open(path, 'rb').read()
     assert d[:4] == b'RIFF' and d[8:12] == b'sfbk'
     assert struct.unpack('<I', d[4:8])[0] + 8 == len(d)
@@ -135,6 +135,23 @@ def read(path):
                 ch[cid] = d[p + 8:p + 8 + n]
             p += 8 + n + (n & 1)
     walk(12, len(d))
+    return d, ch
+
+
+def read_samples(path):
+    """The samples: name -> (int16 array, rate, root, corr, (loop start, loop end) in the sample)."""
+    _, ch = chunks(path)
+    pts = np.frombuffer(ch[b'smpl'], '<i2')
+    out = {}
+    for i in range(0, len(ch[b'shdr']) - 46, 46):
+        nm, st, en, ls, le, rate, root, corr, _, _ = struct.unpack('<20sIIIIIBbHH', ch[b'shdr'][i:i + 46])
+        out[nm.split(b'\0')[0].decode()] = (pts[st:en].copy(), rate, root, corr, (ls - st, le - st))
+    return out
+
+
+def read(path):
+    """Own reader: walks the RIFF tree, checks counts and indices; returns a summary."""
+    d, ch = chunks(path)
     rec = {b'phdr': 38, b'pbag': 4, b'pmod': 10, b'pgen': 4, b'inst': 22, b'ibag': 4,
            b'imod': 10, b'igen': 4, b'shdr': 46}
     for k, n in rec.items():

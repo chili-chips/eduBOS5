@@ -185,3 +185,102 @@ Sounds in this Pack
     * license: Creative Commons 0
 
 
+
+
+Added from a second pack (the WAVs are the same files as in VSCO-2-CE on GitHub)
+----------------------------------------
+
+"VSCO 2 CE  - Strings - Solo Violin - spiccato" by sgossner ( https://freesound.org/people/sgossner/ )
+Pack: https://freesound.org/people/sgossner/packs/21040/
+Licence of every sound below, as on its page: Creative Commons 0
+
+  * 373805__sgossner__solo-violin-spiccato-a3-llvln_spic_a2_v1_rr1wav.wav
+    * url: https://freesound.org/s/373805/
+    * license: Creative Commons 0
+  * 373806__sgossner__solo-violin-spiccato-a4-llvln_spic_a3_v1_rr1wav.wav
+    * url: https://freesound.org/s/373806/
+    * license: Creative Commons 0
+  * 373807__sgossner__solo-violin-spiccato-a5-llvln_spic_a4_v1_rr1wav.wav
+    * url: https://freesound.org/s/373807/
+    * license: Creative Commons 0
+  * 373808__sgossner__solo-violin-spiccato-a6-llvln_spic_a5_v1_rr1wav.wav
+    * url: https://freesound.org/s/373808/
+    * license: Creative Commons 0
+  * 373809__sgossner__solo-violin-spiccato-c4-llvln_spic_c3_v1_rr1wav.wav
+    * url: https://freesound.org/s/373809/
+    * license: Creative Commons 0
+  * 373810__sgossner__solo-violin-spiccato-c5-llvln_spic_c4_v1_rr1wav.wav
+    * url: https://freesound.org/s/373810/
+    * license: Creative Commons 0
+  * 373811__sgossner__solo-violin-spiccato-c6-llvln_spic_c5_v1_rr1wav.wav
+    * url: https://freesound.org/s/373811/
+    * license: Creative Commons 0
+  * 373812__sgossner__solo-violin-spiccato-c7-llvln_spic_c6_v1_rr1wav.wav
+    * url: https://freesound.org/s/373812/
+    * license: Creative Commons 0
+  * 373813__sgossner__solo-violin-spiccato-e4-llvln_spic_e3_v1_rr1wav.wav
+    * url: https://freesound.org/s/373813/
+    * license: Creative Commons 0
+  * 373814__sgossner__solo-violin-spiccato-e5-llvln_spic_e4_v1_rr1wav.wav
+    * url: https://freesound.org/s/373814/
+    * license: Creative Commons 0
+  * 373815__sgossner__solo-violin-spiccato-e6-llvln_spic_e5_v1_rr1wav.wav
+    * url: https://freesound.org/s/373815/
+    * license: Creative Commons 0
+  * 373816__sgossner__solo-violin-spiccato-f3-llvln_spic_g2_v1_rr1wav.wav
+    * url: https://freesound.org/s/373816/
+    * license: Creative Commons 0
+  * 373817__sgossner__solo-violin-spiccato-f4-llvln_spic_g3_v1_rr1wav.wav
+    * url: https://freesound.org/s/373817/
+    * license: Creative Commons 0
+  * 373818__sgossner__solo-violin-spiccato-f5-llvln_spic_g4_v1_rr1wav.wav
+    * url: https://freesound.org/s/373818/
+    * license: Creative Commons 0
+  * 373819__sgossner__solo-violin-spiccato-f6-llvln_spic_g5_v1_rr1wav.wav
+    * url: https://freesound.org/s/373819/
+    * license: Creative Commons 0
+  * 373820__sgossner__solo-violin-spiccato-a3-llvln_spic_a2_v2_rr1wav.wav
+    * url: https://freesound.org/s/373820/
+    * license: Creative Commons 0
+  * 373821__sgossner__solo-violin-spiccato-a4-llvln_spic_a3_v2_rr1wav.wav
+    * url: https://freesound.org/s/373821/
+    * license: Creative Commons 0
+  * 373822__sgossner__solo-violin-spiccato-a5-llvln_spic_a4_v2_rr1wav.wav
+    * url: https://freesound.org/s/373822/
+    * license: Creative Commons 0
+  * 373823__sgossner__solo-violin-spiccato-a6-llvln_spic_a5_v2_rr1wav.wav
+    * url: https://freesound.org/s/373823/
+    * license: Creative Commons 0
+  * 373824__sgossner__solo-violin-spiccato-c4-llvln_spic_c3_v2_rr1wav.wav
+    * url: https://freesound.org/s/373824/
+    * license: Creative Commons 0
+  * 373825__sgossner__solo-violin-spiccato-c5-llvln_spic_c4_v2_rr1wav.wav
+    * url: https://freesound.org/s/373825/
+    * license: Creative Commons 0
+  * 373826__sgossner__solo-violin-spiccato-c6-llvln_spic_c5_v2_rr1wav.wav
+    * url: https://freesound.org/s/373826/
+    * license: Creative Commons 0
+  * 373827__sgossner__solo-violin-spiccato-c7-llvln_spic_c6_v2_rr1wav.wav
+    * url: https://freesound.org/s/373827/
+    * license: Creative Commons 0
+  * 373828__sgossner__solo-violin-spiccato-e4-llvln_spic_e3_v2_rr1wav.wav
+    * url: https://freesound.org/s/373828/
+    * license: Creative Commons 0
+  * 373829__sgossner__solo-violin-spiccato-e5-llvln_spic_e4_v2_rr1wav.wav
+    * url: https://freesound.org/s/373829/
+    * license: Creative Commons 0
+  * 373830__sgossner__solo-violin-spiccato-e6-llvln_spic_e5_v2_rr1wav.wav
+    * url: https://freesound.org/s/373830/
+    * license: Creative Commons 0
+  * 373831__sgossner__solo-violin-spiccato-f3-llvln_spic_g2_v2_rr1wav.wav
+    * url: https://freesound.org/s/373831/
+    * license: Creative Commons 0
+  * 373832__sgossner__solo-violin-spiccato-f4-llvln_spic_g3_v2_rr1wav.wav
+    * url: https://freesound.org/s/373832/
+    * license: Creative Commons 0
+  * 373833__sgossner__solo-violin-spiccato-f5-llvln_spic_g4_v2_rr1wav.wav
+    * url: https://freesound.org/s/373833/
+    * license: Creative Commons 0
+  * 373834__sgossner__solo-violin-spiccato-f6-llvln_spic_g5_v2_rr1wav.wav
+    * url: https://freesound.org/s/373834/
+    * license: Creative Commons 0

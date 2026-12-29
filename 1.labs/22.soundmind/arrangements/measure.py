@@ -78,7 +78,8 @@ def render(sf2s, bank, prog, note, vel, dur, path, drum=False):
     return x, sr
 
 
-# instrument: kind, our program, GM programs, velocity, note length, refs (name, exclude prefix)
+# instrument: kind, our program, GM programs, velocity, note length,
+# refs (name, exclude prefix[, note length: a short-bow ref is played short])
 TESTS = {
     'saz': ('pluck', 105, [105, 104], 60, 2.0,
             [('ref-saz-sargija0', None), ('ref-saz-sargija1', None), ('ref-saz-sargija2', None),
@@ -89,7 +90,10 @@ TESTS = {
                  [('clarinet-d4-v2', 'clarinet-d4-'), ('clarinet-e5-v1', 'clarinet-e5-'),
                   ('clarinet-a4-v3', 'clarinet-a4-')]),
     'violin': ('sus', 40, [40], None, 1.5,
-               [('violin-c5-p', 'violin-c5-'), ('violin-e4-f', 'violin-e4-'), ('violin-f5-p', 'violin-f5-')]),
+               [('ref-violin-c5-p', 'violin-c5-'), ('ref-violin-e4-f', 'violin-e4-'),
+                ('ref-violin-g5-p', 'violin-g5-'),
+                ('violin-a4-s2', 'violin-a4-', 0.3), ('violin-e5-s1', 'violin-e5-', 0.3),
+                ('violin-c4-s2', 'violin-c4-', 0.3)]),
     'accordion': ('sus', 21, [21], 40, 1.5,
                   [('ref-accordion-61', None), ('ref-accordion-75', None), ('ref-accordion-54b', 'accordion-54')]),
     'ud': ('pluck', 32, [32], 70, 1.5, [('ud-a2', 'ud-a2'), ('ud-c3', 'ud-c3')]),
@@ -123,7 +127,9 @@ def main():
         rows = {'custom': []}
         for g in gms:
             rows[GM_NAME[g]] = []
-        for rname, excl in refs:
+        for ref in refs:
+            rname, excl = ref[:2]
+            rdur = ref[2] if len(ref) > 2 else dur
             r = man[rname]
             x = np.load(os.path.join(cache, 'prep', rname + '.npy')).astype(np.float64)
             note = r['root']
@@ -140,7 +146,7 @@ def main():
             if kind == 'perc':
                 y, sr = render([sfp], KIT[0], KIT[1], note, v, dur, os.path.join(tmp, 'c'), drum=True)
             else:
-                y, sr = render([sfp], BANK, prog, note, v, dur, os.path.join(tmp, 'c'))
+                y, sr = render([sfp], BANK, prog, note, v, rdur, os.path.join(tmp, 'c'))
             fc = feats(y, sr, 440 * 2 ** ((note - 69) / 12), kind)
             d = dist(fc, fr)
             rows['custom'].append(d)
@@ -150,7 +156,7 @@ def main():
                 if kind == 'perc':
                     y, sr = render([GM], 128, 0, note, v, dur, os.path.join(tmp, 'g'), drum=True)
                 else:
-                    y, sr = render([GM], 0, g, note, v, dur, os.path.join(tmp, 'g'))
+                    y, sr = render([GM], 0, g, note, v, rdur, os.path.join(tmp, 'g'))
                 fg = feats(y, sr, 440 * 2 ** ((note - 69) / 12), kind)
                 dg = dist(fg, fr)
                 rows[GM_NAME[g]].append(dg)
@@ -168,7 +174,7 @@ def main():
     worst = []
     for inst in ('clarinet', 'violin', 'accordion'):
         prog = SPEC[inst][1]
-        for s in [m for m in man.values() if m['inst'] == inst]:
+        for s in [m for m in man.values() if m['inst'] == inst and m['loop']]:
             v = mid_vel(s)
             y, sr = render([sfp], BANK, prog, s['root'], v, 4.0, os.path.join(tmp, 'l'))
             y = y.mean(axis=1)

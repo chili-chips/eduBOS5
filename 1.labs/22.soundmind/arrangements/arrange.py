@@ -278,6 +278,8 @@ def lead(tr, tune, t0, rng, hold_end=None):
         tr.note(start, length, p, v)
         # vibrato: violin on notes >= a quarter, clarinet light on longer ones
         dmin, depth, rate, delay = (4, 28, 5.6, .22) if violin else (6, 10, 5.0, .35)
+        if violin and 'violin' in SB_ROLES:
+            depth = 14          # the bank's violin samples carry their own vibrato
         if d >= dmin or (last and hold_end):
             spt = tune.tempo / TPB / 1e6           # seconds a tick
             t = start + delay / spt

@@ -6,8 +6,9 @@ SPDX-License-Identifier: BSD-3-Clause
 
 The sevdah player of eduBOS5 lab 22: hear the training songs before a
 model learns them. One page, plain JS, Web Audio; the songs come from
-melodies.json (make_list.py). Serve it over http: a file:// page can't
-fetch the json.
+melodies.json (make_list.py), the sampled voices from samples/
+(../arrangements/player_samples.py). Serve it over http: a file:// page
+can't fetch them.
 -->
 <html lang="en">
 <head>
@@ -114,6 +115,9 @@ fetch the json.
     <select id="voice">
       <option value="ud">Ud (plucked lute)</option>
       <option value="reed">Accordion (soft reed)</option>
+      <option value="clarinet">Clarinet (samples)</option>
+      <option value="saz">Saz (samples)</option>
+      <option value="violin">Violin (samples)</option>
     </select>
     <label for="tempo">Tempo</label>
     <input id="tempo" type="range" min="50" max="150" step="5" value="100">
@@ -179,6 +183,12 @@ fetch the json.
     <a href="https://archive.org/details/junoslovjenskena00kuha">vols. I-III bound</a>).
     Each song names its own print above.</p>
   <p><b>Licence.</b> The melodies are public domain. A work is free in Bosnia and Herzegovina and the EU 70 years after its author's death (from 1 January of the next year), in the US when published before 1931. Kuhač died in 1911: free everywhere. Kuba died in 1956: his notations are free in the US now (published 1906-1910) and in Bosnia and Herzegovina and the EU from 1 January 2027; the melodies themselves are traditional. The transcriptions and this player are BSD-3-Clause, 2026 Chili.CHIPS.</p>
+  <p><b>Samples.</b> Clarinet and violin: sgossner (Versilian Studios),<a href="https://github.com/sgossner/VSCO-2-CE">VSCO 2 Community Edition</a>
+    (<a href="https://freesound.org/people/sgossner/packs/21013/">clarinet</a>,
+    <a href="https://freesound.org/people/sgossner/packs/21038/">violin</a>,
+    <a href="https://freesound.org/people/sgossner/packs/21040/">violin short bow</a>).
+    Saz: fcerim's <a href="https://freesound.org/people/fcerim/packs/40093/">bağlama notes</a>.
+    All CC0 (public domain), cut from lab 22's <a href="https://github.com/chili-chips/eduBOS5/tree/main/1.labs/22.soundmind/arrangements">sample bank</a>.</p>
   <p>Part of <a href="https://github.com/chili-chips/eduBOS5/tree/main/1.labs/22.soundmind">eduBOS5 lab 22</a>.
     The idea of a song player with "same makam" comes from Şenol Gülgönül's <a href="https://senolgulgonul.github.io/udcalar/">udçalar</a>.</p>
 </footer>
@@ -292,12 +302,142 @@ function reed(f, t, dur) {
   live.push({ gain: g, stopAt: t + dur + 0.3 });
 }
 
+// ---------- Sampled voices: real recordings, one file a note ----------
+// From lab 22's sample bank (arrangements/player_samples.py). Each note plays
+// the nearest recorded pitch, sped up or slowed down to the note. Held notes
+// loop the sample's steady part. A voice loads on first use.
+
+// voice: octave shift, gain, attack and release (s)
+const SAMPLED = {
+  clarinet: { oct: 0, gain: 1.0, attack: 0.012, release: 0.12 },
+  violin:   { oct: 0, gain: 1.1, attack: 0.04, release: 0.25 },
+  saz:      { oct: -1, gain: 0.6, attack: 0.002, release: 0.25 },
+};
+let INDEX = null;                 // samples/index.json
+const banks = {};                 // voice -> Promise of its notes, each with its buffer
+
+function fetchIndex() {
+  if (!INDEX) INDEX = fetch("samples/index.json").then((r) => r.json());
+  return INDEX;
+}
+
+// Ogg Vorbis where the browser plays it, else MP3 (older Safari)
+function sampleExt() {
+  const a = document.createElement("audio");
+  return a.canPlayType('audio/ogg; codecs="vorbis"') ? ".ogg" : ".mp3";
+}
+
+// Safari's older decodeAudioData takes callbacks only
+function decode(data) {
+  return new Promise((ok, fail) => ctx.decodeAudioData(data, ok, fail));
+}
+
+// An MP3 decoder may keep the encoder's silence in front: 1105 points at
+// 32 kHz (LAME), or about one frame. Find it by the note's onset, the first
+// point at a fifth of its peak, then snap to the nearest known delay: the
+// onset itself moves a few ms in a lossy file. Ogg Vorbis starts exactly.
+const MP3_DELAYS = [0, 529, 576, 1105, 1152, 1681].map((n) => n / 32000);
+
+function codecDelay(buf, on, ext) {
+  if (ext !== ".mp3") return 0;
+  const x = buf.getChannelData(0);
+  let peak = 0;
+  for (let i = 0; i < x.length; i++) peak = Math.max(peak, Math.abs(x[i]));
+  let i = 0;
+  while (i < x.length && Math.abs(x[i]) < 0.2 * peak) i++;
+  const d = i / buf.sampleRate - on;
+  let best = 0;
+  for (const c of MP3_DELAYS) if (Math.abs(c - d) < Math.abs(best - d)) best = c;
+  return Math.abs(best - d) < 0.004 ? best : 0;
+}
+
+function loadVoice(voice) {
+  if (!banks[voice]) {
+    const ext = sampleExt();
+    banks[voice] = fetchIndex().then((idx) => Promise.all(idx[voice].notes.map((n) =>
+      fetch("samples/" + n.file + ext)
+        .then((r) => { if (!r.ok) throw new Error(n.file); return r.arrayBuffer(); })
+        .then(decode)
+        .then((buf) => Object.assign({ buf, delay: codecDelay(buf, n.on, ext) }, n)))));
+    banks[voice].catch(() => { delete banks[voice]; });   // let a retry load it again
+  }
+  return banks[voice];
+}
+
+// Load the chosen voice; "loading" shows meanwhile
+function ready() {
+  const v = $("voice").value;
+  if (!SAMPLED[v]) return Promise.resolve();
+  audio();
+  const shown = setTimeout(() => { $("msg").textContent = "Loading the " + v + " samples…"; }, 150);
+  return loadVoice(v).then((notes) => {
+    clearTimeout(shown);
+    $("msg").textContent = "";
+    SAMPLED[v].notes = notes;
+  }).catch(() => {
+    clearTimeout(shown);
+    $("msg").textContent = "Could not load the " + v + " samples.";
+    throw new Error("samples");
+  });
+}
+
+// The recorded pitch of a sample, in MIDI steps: its root less its tuning
+function pitchOf(n) { return n.root - n.corr / 100; }
+
+function nearest(notes, m) {
+  let best = notes[0];
+  for (const n of notes) if (Math.abs(pitchOf(n) - m) < Math.abs(pitchOf(best) - m)) best = n;
+  return best;
+}
+
+function playSample(n, m, t, dur, v, gain) {
+  const src = ctx.createBufferSource();
+  src.buffer = n.buf;
+  src.playbackRate.value = Math.pow(2, (m - pitchOf(n)) / 12);
+  const g = ctx.createGain();
+  let stopAt;
+  if (n.loop) {
+    src.loop = true;
+    src.loopStart = n.loop[0] + n.delay;
+    src.loopEnd = Math.min(n.loop[1] + n.delay, n.buf.duration);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(gain, t + v.attack);
+    g.gain.setValueAtTime(gain, t + Math.max(v.attack, dur));
+    g.gain.setTargetAtTime(0, t + Math.max(v.attack, dur), v.release / 3);
+    stopAt = t + Math.max(v.attack, dur) + v.release * 2;
+  } else {                                     // plucked or short bow: it dies by itself
+    g.gain.setValueAtTime(gain, t);
+    g.gain.setTargetAtTime(0, t + dur, v.release / 3);
+    stopAt = Math.min(t + dur + v.release * 2, t + n.buf.duration / src.playbackRate.value);
+  }
+  src.connect(g);
+  g.connect(master);
+  src.start(t, n.delay);
+  src.stop(stopAt);
+  live.push({ gain: g, stopAt });
+}
+
+// A sampled note: each articulation's nearest sample; the violin sounds two
+// together, a short bow for the attack and a held bow that carries the note
+function sampled(voice, f, t, dur) {
+  const v = SAMPLED[voice];
+  if (!v.notes) return;                        // still loading
+  const m = 69 + 12 * Math.log2(f / 440) + 12 * v.oct;
+  for (const art of ["sus", "short"]) {
+    const list = v.notes.filter((n) => n.art === art);
+    if (list.length) playSample(nearest(list, m), m, t, dur, v, v.gain);
+  }
+}
+
 // One note in the chosen voice. The ud plays an octave below the print,
-// in its own range (ud music is written an octave higher than it sounds).
+// in its own range (ud music is written an octave higher than it sounds);
+// so does the saz.
 function sound(f, t, dur) {
   live = live.filter((v) => v.stopAt > ctx.currentTime);   // forget the finished
-  if ($("voice").value === "ud") pluck(f / 2, t, dur);
-  else reed(f, t, dur);
+  const voice = $("voice").value;
+  if (voice === "ud") pluck(f / 2, t, dur);
+  else if (voice === "reed") reed(f, t, dur);
+  else sampled(voice, f, t, dur);
 }
 
 function silence() {
@@ -341,13 +481,17 @@ function scheduler() {
 function start(fromBar) {
   stop();
   audio();
-  play.i = play.start = flat.findIndex((e) => e.bar === fromBar);
-  play.next = ctx.currentTime + 0.08;
-  play.marks = [];
   play.on = true;
   $("play").textContent = "Stop";
-  scheduler();
-  requestAnimationFrame(follow);
+  const token = play.token = (play.token || 0) + 1;
+  ready().then(() => {
+    if (!play.on || token !== play.token) return;   // stopped while loading
+    play.i = play.start = flat.findIndex((e) => e.bar === fromBar);
+    play.next = ctx.currentTime + 0.08;
+    play.marks = [];
+    scheduler();
+    requestAnimationFrame(follow);
+  }).catch(stop);
 }
 
 function stop() {
@@ -545,13 +689,15 @@ function modeTable() {
 function demo(cents) {
   stop();
   audio();
-  const low = freqOf(62);                       // D4
-  const high = low * Math.pow(2, cents / 1200);
-  const t = ctx.currentTime + 0.05;
-  sound(low, t, 0.8);
-  sound(high, t + 0.9, 0.8);
-  sound(low, t + 1.9, 1.6);
-  sound(high, t + 1.9, 1.6);
+  ready().then(() => {
+    const low = freqOf(62);                     // D4
+    const high = low * Math.pow(2, cents / 1200);
+    const t = ctx.currentTime + 0.05;
+    sound(low, t, 0.8);
+    sound(high, t + 0.9, 0.8);
+    sound(low, t + 1.9, 1.6);
+    sound(high, t + 1.9, 1.6);
+  }).catch(() => {});
 }
 
 // ---------- Start ----------
@@ -574,6 +720,7 @@ function init() {
   $("same").addEventListener("click", () =>
     pick(DATA.songs.filter((s) => s !== song && s.mode === song.mode)));
   $("tempo").addEventListener("input", updateTempo);
+  $("voice").addEventListener("change", () => { ready().catch(() => {}); });   // load it now
   document.querySelectorAll("[data-cents]").forEach((b) =>
     b.addEventListener("click", () => demo(Number(b.dataset.cents))));
   modeTable();
