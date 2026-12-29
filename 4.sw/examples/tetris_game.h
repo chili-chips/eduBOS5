@@ -884,7 +884,9 @@ static void buttons_poll(void) {
   }
   uart_puts("tetris: volume ");
   uart_putdec((uint32_t)volume);
-  uart_puts(" of 8\n");
+  uart_puts(" of ");
+  uart_putdec(VOL_MAX);
+  uart_puts("\n");
 }
 
 // The gamepad port: the rocker's keys and the DS2's buttons give the same

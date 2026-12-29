@@ -8,8 +8,10 @@
 #   2. copy the initial values of .data from IMEM (after the code and the
 #      constants: link.lds) to DMEM
 #   3. clear .bss, call main; if it returns, wait
-# eduBOS5 starts at address 0 with every register 0, so this file must be
-# first in IMEM (link.lds puts .text.boot first).
+# eduBOS5 starts at address 0, so this file must be first in IMEM (link.lds
+# puts .text.boot first). Its registers are 0 only at power-up: after the
+# UART loader's reset they keep their old values, so this code sets each
+# one it uses.
 #==========================================================================
 
 .section .text.boot
