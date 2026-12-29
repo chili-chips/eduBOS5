@@ -67,9 +67,9 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.42.0, Gowin EDA 1.9.12.04, xPack 
 <tr><td><sub><code>tb_spr_soc</code>, JanusHDL <code>--strict --xprop merge</code> (43 s)</sub></td><td><sub>✅ the same as Verilator</sub></td></tr>
 <tr><td><sub><code>tb_lab_20_4</code>, Verilator (15 s, 75 ms simulated)</sub></td><td><sub>✅ <code>sprites_bounce: pass</code> (frame 2: COLL_SS <code>0x3</code>, COLL_ST <code>0x44</code>, pair 0 over 1); 7 raster interrupts, each at its line and cleared within 87 pixel clocks; 21 colour writes at their line; balls 0 and 1 flash</sub></td></tr>
 <tr><td><sub>eduBOS5 <code>run-lint.sh</code>; <code>run-format.sh --check</code></sub></td><td><sub>✅ 0 findings of this part in every phase (the waived ones with their reason); linted alone, soc_pkg shows 2 unused parameters that eduSOC's other tops use; ✅ formatted</sub></td></tr>
-<tr><td><sub>Gowin (placer 3: <a href="1.gowin/run-gowin.tcl">why</a>)</sub></td><td><sub>✅ timing met: CPU 108 MHz (Fmax 108.9), pixel clock 74.25 MHz (Fmax 82.0); 12 548 logic of 20 736 (9804 LUT, 1544 ALU, 200 RAM16), 6520 FF, 39 of 46 BSRAM, 6 DSP; memories mapped as by Yosys (<code>check-gowin-ram.py</code>)</sub></td></tr>
+<tr><td><sub>Gowin (placer 3: <a href="1.gowin/run-gowin.tcl">why</a>)</sub></td><td><sub>✅ timing met: CPU 108 MHz (Fmax 110.2), pixel clock 74.25 MHz (Fmax 82.7); 12 532 logic of 20 736 (9790 LUT, 1542 ALU, 200 RAM16), 6521 FF, 45 of 46 BSRAM, 6 DSP; memories mapped as by Yosys (<code>check-gowin-ram.py</code>)</sub></td></tr>
 <tr><td><sub>Apicula</sub></td><td><sub>not yet: eduSOC has no open-tools build so far (<a href="../../../6.build/top_build.Apicula/README.md">top_build.Apicula</a>)</sub></td></tr>
-<tr><td><sub>Firmware</sub></td><td><sub>2360 of 16 384 bytes of IMEM</sub></td></tr>
+<tr><td><sub>Firmware</sub></td><td><sub>2360 of 32 768 bytes of IMEM</sub></td></tr>
 </table>
 
 **Status:** simulated and built; board test pending.

@@ -10,7 +10,7 @@
 #   first; the FPGA answers each word with ACK, and at the end with the sum
 #   of every byte after IMPR (8 bits). EOP ends the session.
 #
-# usage: python3 imem.UART.py [--port /dev/ttyUSB1] [--imem-bytes 16384] [sw_build/main.bin]
+# usage: python3 imem.UART.py [--port /dev/ttyUSB1] [--imem-bytes 32768] [sw_build/main.bin]
 # Needs pyserial. The Tang Nano 20K's BL616 shows two serial ports: use the
 # UART one (on Linux, usually the second: /dev/ttyUSB1).
 
@@ -24,7 +24,7 @@ C_SOP, C_EOP, C_IMPR, C_ACK, C_TOUT = 0x12, 0x14, 0x05, 0x06, 0x07
 
 ap = argparse.ArgumentParser(description='Load a program into eduSOC IMEM over the UART')
 ap.add_argument('--port', default='/dev/ttyUSB1', help='serial port (Windows: COMn)')
-ap.add_argument('--imem-bytes', type=int, default=16384, help='IMEM size (soc_pkg.sv IMEM_BYTES)')
+ap.add_argument('--imem-bytes', type=int, default=32768, help='IMEM size (soc_pkg.sv IMEM_BYTES)')
 ap.add_argument('bin', nargs='?', default='sw_build/main.bin', help='the image (objcopy -O binary)')
 a = ap.parse_args()
 

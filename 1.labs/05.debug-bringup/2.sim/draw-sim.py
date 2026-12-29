@@ -103,7 +103,7 @@ def draw_probes(prob, png):
     ax.add_patch(plt.Rectangle((-0.5, -1.75), 32, 1.5, facecolor="none", edgecolor=RED, lw=1.2, ls="--"))
     ax.text(15.5, -2.15, "the trigger compares these 32 bits: a value under a mask, or an edge",
             ha="center", va="center", fontsize=11, color=RED)
-    notes = ("pc: the fetch address (IMEM, 16 KB)     addr: the data address: its page (47:44), the word "
+    notes = ("pc: the fetch address, low 14 bits     addr: the data address: its page (47:44), the word "
              "offset (43:34)     wdat: the store data, low half\n"
              "halt: the EIO's request, halted: the CPU stopped     bus_vld, bus_rdy, write: a CPU access "
              "to the fabric     dmem_vld: to DMEM\n"

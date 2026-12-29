@@ -331,7 +331,7 @@ eduBOS5 is made with, and checked by, free and open-source tools. Thanks to thei
 <table>
 <tr><td><sub><a href="https://pytorch.org">PyTorch</a> (CPU)</sub></td><td><sub>2.16.0</sub></td><td><sub>training on the PC, in float</sub></td></tr>
 <tr><td><sub><a href="https://github.com/emlearn/emlearn">emlearn</a></sub></td><td><sub>0.23.2</sub></td><td><sub>a small C inference library, compared with our own int8 C</sub></td></tr>
-<tr><td><sub><a href="https://github.com/tensorflow/tflite-micro">TFLite Micro</a> (<a href="https://ai.google.dev/edge/litert">LiteRT</a> for Microcontrollers)</sub></td><td><sub><code>main</code> at <code>0afb6241</code></sub></td><td><sub>the industry's int8 runtime: does it fit eduSOC's 16 KB IMEM?</sub></td></tr>
+<tr><td><sub><a href="https://github.com/tensorflow/tflite-micro">TFLite Micro</a> (<a href="https://ai.google.dev/edge/litert">LiteRT</a> for Microcontrollers)</sub></td><td><sub><code>main</code> at <code>0afb6241</code></sub></td><td><sub>the industry's int8 runtime: does it fit eduSOC's 32 KB IMEM?</sub></td></tr>
 <tr><td><sub><a href="https://numpy.org">NumPy</a></sub></td><td><sub>2.3.5</sub></td><td><sub>the int8 reference model, equal to the C bit for bit</sub></td></tr>
 <tr><td><sub><a href="https://github.com/mido/mido">mido</a></sub></td><td><sub>1.3.3</sub></td><td><sub>reads the sevdalinka MIDI library to train on</sub></td></tr>
 </table>

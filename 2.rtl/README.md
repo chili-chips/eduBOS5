@@ -15,7 +15,7 @@ The lint, format and LEQ scripts are in [`6.build/hw_build.lint`](../6.build/hw_
 | Block | What |
 |---|---|
 | `clk_rst_gen` | 27 MHz x 4 = 108 MHz (Gowin rPLL), the reset, `strobe_54` (SDRAM), `tick_1us` |
-| `soc_cpu` | eduBOS5 (RV32IM, Zicntr, 3-stage) and IMEM, 16 KB; loads and stores by address: IMEM, DMEM direct, the rest to the fabric |
+| `soc_cpu` | eduBOS5 (RV32IM, Zicntr, 3-stage) and IMEM, 32 KB; loads and stores by address: IMEM, DMEM direct, the rest to the fabric |
 | `soc_ram` | DMEM, 4 KB, dual port: A the CPU, B the fabric |
 | `soc_fabric` | masters: the UART (first), the CPU; slaves: DMEM, CSR, the video frame buffer, SDRAM; one request at a time, registered; any other address answers `0xDEAD_BEEF` |
 | `soc_csr` | the PeakRDL register file ([`csr.rdl`](../6.build/csr_build/csr.rdl)) |

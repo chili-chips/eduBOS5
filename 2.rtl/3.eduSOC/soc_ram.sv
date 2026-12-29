@@ -9,9 +9,12 @@
 //    - port B: the fabric (soc_fabric), for the UART bus master
 //   On each port a write is ready in its clock, a read a clock later.
 //
-//   One 8-bit RAM per byte lane, each with its own write enable: the
-//   byte-write form of a 32-bit RAM does not map to Gowin block RAM in every
-//   design. Each port writes, or else reads (the GW2A dual port has no
+//   One 32-bit RAM with a write enable per byte. Gowin's block RAM has them:
+//   a DPB of 1024 x 16 takes two (ADA[1:0], ADB[1:0]). So 4 KB fits in 2
+//   DPB, where a RAM per byte lane takes 4, each half empty.
+//   Write each byte as a part-select, mem[a][i*8+:8], as here: Gowin EDA
+//   builds a packed array of bytes, mem[a][i], from flops.
+//   Each port writes, or else reads (the GW2A dual port has no
 //   read-before-write); its read data are not looked at after a write.
 //
 //   A plain always per port, not always_ff: both write mem, and IEEE 1800
@@ -25,7 +28,7 @@
 //   so without help synth_gowin (Apicula) builds DMEM from 32 Kbit of flops
 //   (yosys#6687).
 //   (* no_rw_check *) tells Yosys the collision result does not matter, as
-//   in the hardware: each lane is then one DPX9B. One always block for both
+//   in the hardware: DMEM is then 2 DPX9B. One always block for both
 //   ports does not help. Gowin EDA and simulators ignore the attribute.
 //==========================================================================
 
@@ -66,34 +69,40 @@ module soc_ram
   assign cpu.rdy    = write_a | rdy_rd_a;
   assign fabric.rdy = write_b | rdy_rd_b;
 
-  for (genvar i = 0; i < SOC_BYTES; i++) begin : g_lane
-    // BEWARE (header): without no_rw_check, Yosys builds it from flops
-    (* no_rw_check *)
-    logic [7:0] mem    [NUM_WORDS];
-    logic [7:0] rdat_a;
-    logic [7:0] rdat_b;
+  // BEWARE (header): without no_rw_check, Yosys builds it from flops
+  (* no_rw_check *)
+  soc_data_t mem[NUM_WORDS];
+  soc_data_t rdat_a, rdat_b;
 
-    always @(posedge cpu.clk) begin : _port_a
-      if (we_a[i] == 1'b1) begin
-        mem[addr_a] <= cpu.wdat[i*8+:8];
+  // a write: the bytes of we, as part-selects (header); else a read
+  always @(posedge cpu.clk) begin : _port_a
+    if (write_a == 1'b1) begin
+      for (int i = 0; i < SOC_BYTES; i++) begin
+        if (we_a[i] == 1'b1) begin
+          mem[addr_a][i*8+:8] <= cpu.wdat[i*8+:8];
+        end
       end
-      else begin
-        rdat_a <= mem[addr_a];
-      end
-    end : _port_a
+    end
+    else begin
+      rdat_a <= mem[addr_a];
+    end
+  end : _port_a
 
-    always @(posedge cpu.clk) begin : _port_b
-      if (we_b[i] == 1'b1) begin
-        mem[addr_b] <= fabric.wdat[i*8+:8];
+  always @(posedge cpu.clk) begin : _port_b
+    if (write_b == 1'b1) begin
+      for (int i = 0; i < SOC_BYTES; i++) begin
+        if (we_b[i] == 1'b1) begin
+          mem[addr_b][i*8+:8] <= fabric.wdat[i*8+:8];
+        end
       end
-      else begin
-        rdat_b <= mem[addr_b];
-      end
-    end : _port_b
+    end
+    else begin
+      rdat_b <= mem[addr_b];
+    end
+  end : _port_b
 
-    assign cpu.rdat[i*8+:8]    = rdat_a;
-    assign fabric.rdat[i*8+:8] = rdat_b;
-  end : g_lane
+  assign cpu.rdat    = rdat_a;
+  assign fabric.rdat = rdat_b;
 
 endmodule : soc_ram
 

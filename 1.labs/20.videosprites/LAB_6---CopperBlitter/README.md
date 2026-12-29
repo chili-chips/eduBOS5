@@ -61,7 +61,7 @@ CPU clocks a frame to move one smiley (108 MHz: 1.8 million clocks a frame), mea
 <table>
 <tr><th><sub>Moves one 16 x 16 smiley</sub></th><th><sub>CPU clocks a frame</sub></th><th><sub>Hardware</sub></th></tr>
 <tr><td><sub>bob in C, <code>blit_soft</code></sub></td><td><sub>25 820</sub></td><td><sub>none</sub></td></tr>
-<tr><td><sub>bob by the blitter</sub></td><td><sub>4748</sub></td><td><sub>blitter + Copper: 386 logic, 198 FF, 1 BSRAM (the Copper's list)</sub></td></tr>
+<tr><td><sub>bob by the blitter</sub></td><td><sub>4748</sub></td><td><sub>blitter + Copper: 431 logic, 198 FF, 1 BSRAM (the Copper's list)</sub></td></tr>
 <tr><td><sub>hardware sprite</sub></td><td><sub>41</sub></td><td><sub>part 4's engine</sub></td></tr>
 <tr><td><sub>32 balls by the Copper</sub></td><td><sub>0 (2593 once, for the list)</sub></td><td><sub>(above)</sub></td></tr>
 </table>
@@ -91,9 +91,9 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.42.0, Gowin EDA 1.9.12.04, xPack 
 <tr><td><sub><code>tb_lab_20_6</code>, Verilator (77 s, 361 ms simulated)</sub></td><td><sub>✅ <code>sprites_copper: pass</code>; 4 Copper frames of 32 whole balls in 4 colours, no CPU access; 6 bob frames, every tile pixel right, one of them with 12 blits in the picture; no CPU screen write in the picture</sub></td></tr>
 <tr><td><sub>Planted bugs</sub></td><td><sub>✅ each fails a bench: a Copper write one line late (<code>&lt;=</code> as <code>&lt;</code>); a blitter row without its hold clock; port B the blitter's whenever it asks (17 pixels wrong); port B one clock early (3070 pixels wrong: the last pixel of each text line, a solid glyph)</sub></td></tr>
 <tr><td><sub>eduBOS5 <code>run-lint.sh</code>; <code>run-format.sh --check</code></sub></td><td><sub>✅ 0 findings of this part in every phase, <code>strobe</code> included (the waived ones with their reason); linted alone, soc_pkg shows 2 unused parameters that eduSOC's other tops use; ✅ formatted</sub></td></tr>
-<tr><td><sub>Gowin (placer 3, as part 4)</sub></td><td><sub>✅ timing met: CPU 108 MHz (Fmax 112.5), pixel clock 74.25 MHz (Fmax 75.4); 12 934 logic of 20 736 (10 173 LUT, 1561 ALU, 200 RAM16), 6718 FF, 40 of 46 BSRAM, 6 DSP; part 4 + 386 logic, 198 FF, 1 BSRAM (the Copper's list); memories mapped as by Yosys (<code>check-gowin-ram.py</code>)</sub></td></tr>
+<tr><td><sub>Gowin (placer 3, as part 4)</sub></td><td><sub>✅ timing met: CPU 108 MHz (Fmax 108.0), pixel clock 74.25 MHz (Fmax 86.3); 12 963 logic of 20 736 (10 204 LUT, 1559 ALU, 200 RAM16), 6719 FF, 46 of 46 BSRAM, 6 DSP; part 4 + 431 logic, 198 FF, 1 BSRAM (the Copper's list); memories mapped as by Yosys (<code>check-gowin-ram.py</code>)</sub></td></tr>
 <tr><td><sub>Apicula</sub></td><td><sub>not yet: eduSOC has no open-tools build so far (<a href="../../../6.build/top_build.Apicula/README.md">top_build.Apicula</a>)</sub></td></tr>
-<tr><td><sub>Firmware</sub></td><td><sub>4268 of 16 384 bytes of IMEM</sub></td></tr>
+<tr><td><sub>Firmware</sub></td><td><sub>4268 of 32 768 bytes of IMEM</sub></td></tr>
 </table>
 
 **Status:** simulated and built; board test pending.

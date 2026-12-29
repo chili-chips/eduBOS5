@@ -66,6 +66,7 @@ for s in $seeds; do
   run soc.$s      env SEED=$s SIMS=verilator bash 2.soc-rtl/run-soc.sh
   run rtc.$s      env SEED=$s bash 3.blocks/run-rtc.sh
   run mtimer.$s   env SEED=$s SIMS="janushdl icarus verilator" bash 3.blocks/run-mtimer.sh
+  run soc-ram.$s  env SEED=$s SIMS="janushdl icarus verilator" bash 3.blocks/run-soc-ram.sh
   run models.$s   env SEED=$s bash 0.models/example/run-example.sh
 done
 

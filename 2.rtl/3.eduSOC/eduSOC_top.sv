@@ -7,7 +7,7 @@
 //   eduSOC on the Sipeed Tang Nano 20K (GW2AR-18).
 //
 //     clk_rst_gen  27 MHz -> 108 MHz, the reset, strobe_54, tick_1us
-//     soc_cpu      eduBOS5 (RV32IM, Zicntr, 3-stage) and IMEM (16 KB)
+//     soc_cpu      eduBOS5 (RV32IM, Zicntr, 3-stage) and IMEM (32 KB)
 //     soc_ram      DMEM (4 KB): port A the CPU, port B the fabric
 //     soc_fabric   masters: the UART (first), the CPU;
 //                  slaves: DMEM, the CSR, the video frame buffer, the SDRAM
@@ -462,7 +462,8 @@ module eduSOC_top
     logic [ EIO_IN_W-1:0] eio_in;
     logic [EIO_OUT_W-1:0] eio_out;  // on clk_dbg
     logic [EIO_OUT_W-1:0] eio_out_s1, eio_out_s2;  // on clk: two flops
-    logic dbg_rst;  // fCAPZ's reset, high: the SoC's, a clock longer
+    logic             dbg_rst;  // fCAPZ's reset, high: the SoC's, a clock longer
+    logic [PC_W-1:14] NC_pc_hi;  // the 64 probe bits are full: pc above 16 KB not seen
 
     fpga_clkdiv #(
         .DIV_MODE ("4")
@@ -514,7 +515,7 @@ module eduSOC_top
       bus_dmem_cpu.vld,  // 16 dmem_vld
       cpu_halted,  // 15 halted
       cpu_halt,  // 14 halt
-      cpu_pc,  // 13:2 pc
+      cpu_pc[13:2],  // 13:2 pc: its low 14 bits, the first 16 KB
       2'b00  // 1:0 pc: the byte
     };
 
@@ -536,6 +537,7 @@ module eduSOC_top
       end
     end : _eio_in
 
+    assign NC_pc_hi = cpu_pc[PC_W-1:14];
     assign cpu_halt = eio_out_s2[0];
     assign btn_dbg  = eio_out_s2[2:1];
 

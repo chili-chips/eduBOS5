@@ -43,7 +43,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, Gowin EDA 1.9.12.04, xPack RISC-V GCC 15.2:
 <tr><td><sub>Planted bug: moves 330 lines late</sub></td><td><sub>✅ the bench fails: 32 balls cut short a frame</sub></td></tr>
 <tr><td><sub>Hardware: part 4's, JanusHDL included</sub></td><td><sub>see <a href="../LAB_4---eduSOC/README.md#results">part 4</a></sub></td></tr>
 <tr><td><sub>Gowin</sub></td><td><sub>✅ timing met, as part 4: 108.9 and 82.0 MHz; the same size</sub></td></tr>
-<tr><td><sub>Firmware</sub></td><td><sub>2548 of 16 384 bytes of IMEM</sub></td></tr>
+<tr><td><sub>Firmware</sub></td><td><sub>2548 of 32 768 bytes of IMEM</sub></td></tr>
 </table>
 
 **Status:** simulated and built; board test pending.

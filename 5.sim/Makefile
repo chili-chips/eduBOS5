@@ -32,6 +32,7 @@
 #   make waves                      the halt bench with its RVFI view (JanusHDL),
 #                                   and a WaveCrux session for it, in 5.wavecrux/
 #   make mtimer                     the machine timer bench (3.blocks/run-mtimer.sh)
+#   make soc-ram                    the DMEM bench (3.blocks/run-soc-ram.sh)
 #   make rtc-waves                  the RTC bench with its view (JanusHDL), and
 #                                   a WaveCrux session for it, in lab 1's 2.sim/
 #   make clean                      removes work/ and the waveform
@@ -52,7 +53,7 @@ SHELL := /bin/bash
 export SEED SIMS RISCV_FORMAL APPS
 
 .PHONY: power-up muldiv halt rtos sims soc soc-native soc-iss soc-video soc-tetris soc-clocks soc-sound soc-beeps soc-sid soc-organ soc-fcapz songs \
-	mtimer sanity regression waves rtc-waves clean
+	mtimer soc-ram sanity regression waves rtc-waves clean
 
 power-up:
 	bash 1.core/run-power-up.sh
@@ -89,6 +90,9 @@ soc-clocks:
 
 mtimer:
 	bash 3.blocks/run-mtimer.sh
+
+soc-ram:
+	bash 3.blocks/run-soc-ram.sh
 
 soc-fcapz:
 	APPS=fcapz bash 2.soc-rtl/run-soc.sh

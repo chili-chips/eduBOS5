@@ -41,7 +41,7 @@ The probe map, [`6.build/eduSOC.fcapz.prob`](../../6.build/eduSOC.fcapz.prob) (f
 
 | Bits | Name | What |
 |---|---|---|
-| 13:0 | `pc` | the address the CPU fetches (IMEM: 16 KB) |
+| 13:0 | `pc` | the address the CPU fetches, its low 14 bits: IMEM is 32 KB, and code above 16 KB shows 16 KB lower |
 | 14, 15 | `halt`, `halted` | the EIO's request; the CPU stopped |
 | 16 | `dmem_vld` | a CPU load or store to DMEM |
 | 17, 18 | `bus_vld`, `bus_rdy` | a CPU load or store to the fabric (CSR, video, SDRAM); its answer |

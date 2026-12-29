@@ -73,7 +73,7 @@ freertos: pass
 
 ## Minimal or full
 
-The minimal kernel is what lab 9 runs; `RTOS_FULL=1` ([`FreeRTOSConfig.h`](../../4.sw/freertos/FreeRTOSConfig.h)) switches the rest on. Against eduSOC's 16 KB IMEM and 4 KB DMEM:
+The minimal kernel is what lab 9 runs; `RTOS_FULL=1` ([`FreeRTOSConfig.h`](../../4.sw/freertos/FreeRTOSConfig.h)) switches the rest on. Against eduSOC's 32 KB IMEM and 4 KB DMEM:
 
 | | Minimal (`freertos`) | Full (`freertos_full`) |
 |---|---|---|
@@ -167,11 +167,11 @@ Each stack is sized from two counts, the larger one rounded up to 8 words:
 | three tasks: TCBs (3 × 68) and stacks (288 words) | | 1356 |
 | start-up, `.data`'s first values; DMEM: alignment | 116 | 8 |
 | the interrupts' stack | | 320 |
-| **total** | **15308 of 16384** | **3496 of 4096** |
+| **total** | **15308 of 32768** | **3496 of 4096** |
 
 <img src="0.doc/lab9-memory.png" alt="DMEM 4 KB: kernel 484, the well 960, game data 376, three tasks 1356, interrupts' stack 320, spare 600. IMEM 16 KB: kernel 4350, the game 10958, spare 1076" width="100%">
 
-IMEM has 1076 bytes spare, 792 of them from [gp relaxation](../../4.sw/README.md#the-global-pointer-gp): one instruction, not two, for each global in DMEM. `configASSERT` out would give about 300 more.
+IMEM has 17 460 bytes spare; DMEM is the tight one. [gp relaxation](../../4.sw/README.md#the-global-pointer-gp) saves 792 bytes of IMEM: one instruction, not two, for each global in DMEM. `configASSERT` out would give about 300 more.
 
 ## Simulate it
 

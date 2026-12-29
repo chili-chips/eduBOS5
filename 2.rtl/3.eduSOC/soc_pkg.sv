@@ -61,7 +61,7 @@ package soc_pkg;
   //--------------------------------------
   // Memories: block RAM (GW2AR-18: 46 x 2 KB). Multiples of 2 KB
   //--------------------------------------
-  localparam int              IMEM_BYTES      = 16 * 1024;
+  localparam int              IMEM_BYTES      = 32 * 1024;
   localparam int              DMEM_BYTES      = 4 * 1024;
   localparam int              IMEM_WORDS      = IMEM_BYTES / SOC_BYTES;
   localparam int              DMEM_WORDS      = DMEM_BYTES / SOC_BYTES;

@@ -97,9 +97,10 @@ endif
 # Lab 22, part 2: the same networks through two libraries. emlearn: its
 # headers from its Python package, and libm for the activations it links.
 # TFLite Micro: libtflm.a, from LAB_2's tflm/build.sh (TFLM_LIB=libtflm_mac4:
-# step 5's, its dense layers on mac4). None of them fits 16 KB of IMEM, so
-# make apps skips them; those steps link them with more (IMEM_BYTES=...,
-# SW_BLD=...) and run them on the ISS
+# step 5's, its dense layers on mac4). TFLite Micro does not fit IMEM's 32 KB;
+# emlearn does (28.2 and 21.3 KB). Lab 22 runs all four on the ISS, so make
+# apps skips them; those steps link them with more (IMEM_BYTES=...,
+# SW_BLD=...)
 LIB22     := ../1.labs/22.soundmind/LAB_2---Libraries
 EML_APPS  := composer_eml voice_eml
 TFLM_APPS := composer_tflm voice_tflm
@@ -208,7 +209,7 @@ gowin_ram:
 	$(PYTHON) hw_build.lint/check-gowin-ram.py $(GW)/hw_build
 
 load: $(OUT).bin
-	$(PYTHON) imem.UART.py --port $(PORT) $<
+	$(PYTHON) imem.UART.py --port $(PORT) --imem-bytes $(IMEM_BYTES) $<
 
 clean:
 	rm -f $(SW_BLD)/main.*

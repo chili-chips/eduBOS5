@@ -55,7 +55,7 @@ The controls are lab 8's ([Connect it](../../08.TetriSaraj-Bare/README.md#connec
 
 `sound_play()` starts one: it masks the 8237 (the effect playing stops), gives the DSP command 14 (a block, single-cycle), sets the 8237's page, address and count, and unmasks it. A new effect cuts the old one short. At the block's end, IRQ 5.
 
-**Why not in memory?** Together the effects are 58 KB. IMEM holds 16 KB, the game and its sound take 15.1 KB of it; and the DMA reads only the SDRAM. So the card holds them, as a DOS game's disk did.
+**Why not in memory?** Together the effects are 58 KB. IMEM holds 32 KB, the game and its sound take 15.1 KB of it; and the DMA reads only the SDRAM. So the card holds them, as a DOS game's disk did.
 
 **The mixer** sets the levels once, then ducks: FM down while an effect plays, back up at its IRQ.
 
@@ -97,7 +97,7 @@ The bitstream is part 8's: the firmware changes only IMEM's contents. Gowin EDA 
 | block RAMs, DSP blocks | 26, 7 |
 | Fmax | 116.2 MHz at 108 ✅; the OPL3's 200 multicycle paths all at 4 clocks |
 
-| Firmware | IMEM (of 16 384 bytes) | DMEM (of 4096) |
+| Firmware | IMEM (of 32 768 bytes) | DMEM (of 4096) |
 |---|---|---|
 | `tetris` (lab 8) | 10 252 | 1.2 KB + 1 KB stack |
 | `tetris_sb` | 15 100 | 1.8 KB + 1 KB stack |
