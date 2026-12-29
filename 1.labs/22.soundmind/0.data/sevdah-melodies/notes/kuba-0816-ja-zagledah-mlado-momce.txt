@@ -1,0 +1,21 @@
+title: Ja zagledah mlado momče
+first_line: Ja zagledah, mlado momče
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1909
+volume: Glasnik XXI (1909), part 3
+number: 816
+page: 206 (music plates)
+place: Mostar
+final: B
+source: https://archive.org/download/gzm-1889-1918/GZM-1909-3.pdf
+tempo_text: Moderato; no metronome mark (not printed: quarter = 80, typical for Moderato)
+bpm: 80
+beat: 4
+key: C major
+time: 4/4
+pickup: yes
+notes_text: tune only, Kuba's section "Dorička ili miksolidička ljestvica"; no sharps or flats, ends on B; the wavy phrase end as a rest; the plate says Mostar, the text page Maglaj; a 400 dpi render, each head measured against its own staff lines, half notes and doubtful heads checked as pixel maps
+notes:
+a4:8 a4:8 a4:4 c5:8 e5:8 | d5:4 d5:4 b4:8 a4:8 b4:8 c5:8 | d5:2 b4:8 a4:8 b4:8 c5:8 |
+c5:4 a4:8 b4:8 b4:4. a4:8 | d5:4 a4:8 a4:8 a4:4 c5:8 e5:8 | d5:4 e5:4 b4:8 a4:8 b4:4 |
+a4:4 c5:8 e5:8 d5:4 b4:8 a4:8 | c5:4. d5:8 c5:8 b4:8 a4:8 b4:8 | b4:2. r:4 |

@@ -1,0 +1,21 @@
+title: Raslo drvo bademovo
+first_line: Raslo drvo bademovo, tanko, visoko
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1909
+volume: Glasnik XXI (1909), part 3
+number: 726
+page: 185-186 (music plates)
+place: Trnovo
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1909-3.pdf
+tempo_text: Allegretto; no metronome mark (not printed: quarter = 96, typical for Allegretto)
+bpm: 96
+beat: 4
+key: G major
+time: 2/4
+notes_text: tune only, Kuba's section "Dur-ljestvica sa kadencom na sekundi"; one sharp, ends on A, the second degree; marked Djevojačka (a girls' song); a 400 dpi render, each head measured against its own staff lines, half notes and doubtful heads checked as pixel maps
+notes:
+b4:4. c5:8 | d5:4 d5:4 | e5:4 e5:4 | d5:8 c5:8 b4:4 |
+b4:4. c5:8 | d5:4 d5:4 | e5:4 e5:4 | d5:8 c5:8 b4:8 a4:8 |
+d5:4 d5:4 | c5:4. d5:8 | c5:4. g4:8 | a4:2 |
+d5:4 d5:4 | c5:4. d5:8 | b4:4. g4:8 | a4:2^ |

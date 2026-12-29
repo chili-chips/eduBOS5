@@ -1,0 +1,19 @@
+title: Ravno polje, žao mi je na te
+first_line: Ravno polje, žao mi je na te
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1909
+volume: Glasnik XXI (1909), part 3
+number: 722
+page: 184 (music plates)
+place: Višegrad
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1909-3.pdf
+tempo_text: Lento; no metronome mark (not printed: quarter = 52, typical for Lento)
+bpm: 52
+beat: 4
+key: G major
+time: 3/4
+notes_text: tune only, Kuba's section "Dur-ljestvica sa kadencom na sekundi"; one sharp, ends on A, the second degree; the end repeat not played; a 400 dpi render, each head measured against its own staff lines, half notes and doubtful heads checked as pixel maps
+notes:
+g4:4 a4:4. g4:8 | b4:4 g4:2 | b4:4 d5:2 | e5:8 b4:8 c5:4 a4:4 |
+g4:4 c5:4. b4:8 | c5:8 b4:8 a4:4. g4:8 | b4:4 a4:2 | a4:4 r:4 r:4 |

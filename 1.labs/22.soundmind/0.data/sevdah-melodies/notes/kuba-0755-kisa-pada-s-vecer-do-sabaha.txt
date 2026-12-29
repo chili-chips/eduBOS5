@@ -1,0 +1,21 @@
+title: Kiša pada s večer do sabaha
+first_line: Kiša pada s večer do sabaha
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1909
+volume: Glasnik XXI (1909), part 3
+number: 755
+page: 193 (music plates)
+place: Kreševo
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1909-3.pdf
+tempo_text: Andante moderato; no metronome mark (not printed: quarter = 72, typical for Andante moderato)
+bpm: 72
+beat: 4
+key: G major
+time: 2/4
+pickup: yes
+notes_text: tune only, Kuba's section "Dur-ljestvica sa kadencom na sekundi"; one sharp, ends on A, the second degree; fermatas as printed; a 400 dpi render, each head measured against its own staff lines, half notes and doubtful heads checked as pixel maps
+notes:
+g4:8 g4:8 | g4:4 d4:4 | b4:8 c5:8 d5:4 | e5:4 d5:4 |
+b4:4 g4:4 | d5:4 c5:8 b4:8 | a4:4 g4:4^ | b4:8 c5:8 d5:4 |
+e5:4 d5:4 | c5:4 b4:8 g4:8 | a4:2^ |

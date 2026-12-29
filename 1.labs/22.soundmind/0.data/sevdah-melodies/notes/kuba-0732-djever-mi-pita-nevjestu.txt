@@ -1,0 +1,19 @@
+title: Djever mi pita nevjestu
+first_line: Djever mi pita nevjestu
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1909
+volume: Glasnik XXI (1909), part 3
+number: 732
+page: 187 (music plates)
+place: Čajniče
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1909-3.pdf
+tempo_text: Allegro moderato; no metronome mark (not printed: quarter = 108, typical for Allegro moderato)
+bpm: 108
+beat: 4
+key: G major
+time: 4/4
+notes_text: tune only, Kuba's section "Dur-ljestvica sa kadencom na sekundi"; one sharp, ends on A, the second degree; a fermata on the rest in bar 5; a 400 dpi render, each head measured against its own staff lines, half notes and doubtful heads checked as pixel maps
+notes:
+a4:4 e5:4 e5:4 d5:8 e5:8 | d5:4 c5:8 d5:8 b4:4 g4:4 | d5:4 d5:8 c5:8 b4:4 d5:8 d5:8 | c5:4 b4:4 a4:2 |
+a4:8 r:8^ e5:4 e5:4 d5:8 e5:8 | d5:4 c5:8 d5:8 b4:4 g4:4 | d5:4 d5:8 c5:8 b4:4 d5:8 d5:8 | c5:4 b4:4 a4:2 |

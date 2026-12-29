@@ -1,0 +1,20 @@
+title: Spavala, drjemala mlada gospoja
+first_line: Spavala, drjemala, mlada gospoja
+collector: Ludvík Kuba
+collection: Pjesme i napjevi iz Bosne i Hercegovine, Glasnik Zemaljskog muzeja, Sarajevo 1909
+volume: Glasnik XXI (1909), part 3
+number: 788
+page: 199 (music plates)
+place: Rogatica
+final: A
+source: https://archive.org/download/gzm-1889-1918/GZM-1909-3.pdf
+tempo_text: Allegretto; no metronome mark (not printed: quarter = 96, typical for Allegretto)
+bpm: 96
+beat: 4
+key: F major
+time: 2/4
+notes_text: tune only, Kuba's section "Dorička ili miksolidička ljestvica"; one flat, ends on A; a whole-bar rest as printed; a 400 dpi render, each head measured against its own staff lines, half notes and doubtful heads checked as pixel maps
+notes:
+g4:4 a4:8 b4:8 | g4:8 a4:8 a4:8 g4:8 | a4:8 b4:8 d5:8 c5:8 | c5:4. d5:8 | c5:8 a4:8 a4:4 |
+c5:8 a4:8 b4:8 g4:8 | a4:4 a4:8 a4:8 | r:2 | b4:4 d5:4 | c5:4. d5:8 |
+c5:8 a4:8 a4:4 | c5:8 a4:8 b4:8 a4:8 | a4:4 a4:4^ |
