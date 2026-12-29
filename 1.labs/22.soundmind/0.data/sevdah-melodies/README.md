@@ -216,10 +216,8 @@ The source column is volume/number/page.
 | [kuba-0612-puhni-mi-puhni-ladane.mid](kuba-0612-puhni-mi-puhni-ladane.mid) | *Puhni mi, puhni, ladane* | Kuba | GZM 1908/612/p. 155-156 | Foča | Allegro, quarter = 120 * | 4/4 | tune only, Kuba's section "Frigička ili hipodorička ljestvica"; the wavy phrase end as a rest | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0642-djevojka-sam-na-sve-mi-se-zaluje.mid](kuba-0642-djevojka-sam-na-sve-mi-se-zaluje.mid) | *Djevojka sam, na sve mi se žaluje* | Kuba | GZM 1909/642/p. 165 | Prozor | Allegro, quarter = 120 * | 2/4 | tune only, Kuba's section "Frigička ili hipodorička ljestvica"; the wavy phrase end as a rest | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0654-o-javore-zelen-bore.mid](kuba-0654-o-javore-zelen-bore.mid) | *O javore, zelen bore* | Kuba | GZM 1909/654/p. 168 | Žepče | Moderato, quarter = 80 * | 2/4 | tune only, Kuba's section "Dur-ljestvica sa kadencom na sekundi"; ends on the second degree | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
-| [kuba-0657-kod-rodila-vis-visnjica.mid](kuba-0657-kod-rodila-vis-visnjica.mid) | *Kod rodila viš-višnjica* | Kuba | GZM 1909/657/p. 169 | Zenica | Allegretto, quarter = 96 * | 2/4 | tune only, Kuba's section "Dur-ljestvica sa kadencom na sekundi"; the first line's repeat played, the end repeat not | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0658-tatine-su-tarabe.mid](kuba-0658-tatine-su-tarabe.mid) | *Tatine su tarabe* | Kuba | GZM 1909/658/p. 169 | Doboj | Allegretto, quarter = 96 * | 4/4 | tune only, Kuba's section "Dur-ljestvica sa kadencom na sekundi"; the end repeat not played | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0669-razumi-me-mila-majko.mid](kuba-0669-razumi-me-mila-majko.mid) | *Razumi me, mila majko* | Kuba | GZM 1909/669/p. 171-172 | Foča | Allegretto, quarter = 96 * | 2/4 | tune only, Kuba's section "Dur-ljestvica sa kadencom na sekundi"; ends on the second degree | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
-| [kuba-0674-pjevaj-mi-sivi-sokole.mid](kuba-0674-pjevaj-mi-sivi-sokole.mid) | *Pjevaj mi, sivi sokole* | Kuba | GZM 1909/674/p. 173 | Zenica | Moderato, quarter = 80 * | 2/4 | tune only, Kuba's section "Dur-ljestvica sa kadencom na sekundi"; fermatas; the place from the plate | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0676-zaim-se-majci-moljase.mid](kuba-0676-zaim-se-majci-moljase.mid) | *Zaim se majci moljaše* | Kuba | GZM 1909/676/p. 173 | Stolac | Andante, quarter = 72 * | 4/4 | tune only, Kuba's section "Dur-ljestvica sa kadencom na sekundi"; three fermatas | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0677-ljub-vidile-crne-oci.mid](kuba-0677-ljub-vidile-crne-oci.mid) | *Ljub vidile crne oči* | Kuba | GZM 1909/677/p. 173 | Čapljina | Moderato, quarter = 80 * | 2/4 | tune only, Kuba's section "Dur-ljestvica sa kadencom na sekundi"; a whole-bar rest in bar 9 | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0679-sinoc-mi-dragi-dolazi.mid](kuba-0679-sinoc-mi-dragi-dolazi.mid) | *Sinoć mi dragi dolazi* | Kuba | GZM 1909/679/p. 174 | Blagaj | Allegro, quarter = 120 * | 4/4 | tune only, Kuba's section "Dur-ljestvica sa kadencom na sekundi"; a triplet; the end repeat not played | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
@@ -464,11 +462,13 @@ Bosnian in the print, but not sevdah (Kuhač vol./no.):
 | Kuba 651 (Čajniče), 661, 662 (Stolac), 663 (Stolac, Igračica), 666 (Doboj) | kolo and dance songs |
 | Kuba 652 (Bihać), 673 (Žepče), 689 *Karanfile* (Stolac) | one line of text on the text pages (689's text is 558's: the Danube, the Morava) |
 | Kuba 656 *Palo inje na voće* (Konjica) | the plate sings "Milko, Milčice": a Christian name, in doubt |
+| Kuba 657 *Kod rodila viš-višnjica* (Zenica) | the plate sings a harvest call ("žetvan je … ustaj ne spavaj"): a work song; only the text page is a love dialogue |
 | Kuba 664 (Čapljina) | Christian names (Janja, Nike) and a refrain the text page marks unclear |
 | Kuba 665 *Evo ima devet godin dana* (Ljubuški) | a wife's curse on her in-laws, no love motif |
 | Kuba 667 *Anka šeta kroz sred Sarajeva* (Fojnica) | Anka: a Christian name, in doubt |
 | Kuba 668 *Pošetale stambulske hanume* (Ljubuški) | Turkish refrain words on the plate; Istanbul |
 | Kuba 670 *Oj Savice* (St. Majdan) | the Sava, soldiers, Milče |
+| Kuba 674 *Pjevaj mi, sivi sokole* (Zenica) | bar 6's pitches could not be settled |
 | Kuba 680 *Majka Fatu na daleko dala* (Stolac) | a wedding journey ballad (two deveri killed) |
 | Kuba 682 *Dok se spremi i sunce ogrija* (Čajniče) | a ballad: Zalim falls asleep and loses horse, falcon and girl; dotted figures throughout: in doubt |
 | Kuba 683 *Posla majka Rajka* (Čajniče) | a tavern (a young krčmarica), Rajko |
