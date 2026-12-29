@@ -517,7 +517,7 @@ for f in files:
 # (no tool checks it: Verible's case-missing-default skips unique, Verilator
 # and slang only flag values no item covers); unique0 has none
 # (CASE_RTL: our own RTL, also the files no top reads)
-third_party = re.compile(r"csr_build/|fpgacapZero/|opl3_fpga/")  # opl3_fpga: upstream kept as-is
+third_party = re.compile(r"csr_build/|fpgacapZero/|femtorv/|opl3_fpga/")  # opl3_fpga: upstream kept as-is
 tok = re.compile(r'\b(?:(unique0|unique|priority)\s+)?(case[zx]?|endcase|default)\b|([{}])')
 blank = re.compile(r'"(?:\\.|[^"\\\n])*"|//[^\n]*|/\*.*?\*/', re.S)
 for f in dict.fromkeys(files + os.environ.get('CASE_RTL', '').split()):
@@ -557,6 +557,7 @@ run_verilator() {
   cat > waive.vlt <<'VLT'
 `verilator_config
 lint_off -file "*bb.sv"
+lint_off -rule USEBEFOREDECL -file "*/1.lib/femtorv/*"
 VLT
   # --timescale: none of the RTL sets one (no delays)
   local t g rc=0
@@ -582,9 +583,17 @@ VLT
   exit_check verilator $rc
 }
 
+# FemtoRV (2.rtl/1.lib/femtorv, third-party, unmodified) uses signals above
+# their declarations, which IEEE 1800-2023 6.5 forbids. slang takes it only
+# with --allow-use-before-declare: for the tops that read FemtoRV, no others.
+# Verilator: a lint_off for its file (waive.vlt)
+sl_compat() {
+  case " $(top_sv "$1") " in *" 2.rtl/1.lib/femtorv/"*) echo "--allow-use-before-declare" ;; esac
+}
+
 # read_slang of one top: its module, parameters and files
 slang_read() {  # $1 top
-  echo "read_slang --allow-toplevel-iface-ports $SL_DEFS $(sl_par "$1") --top $(t_mod "$1") $SL_INC \
+  echo "read_slang --allow-toplevel-iface-ports $SL_DEFS $(sl_compat "$1") $(sl_par "$1") --top $(t_mod "$1") $SL_INC \
         bb.sv $(top_sv "$1")"
 }
 
@@ -882,7 +891,7 @@ run_slang() {
     # --timescale: our RTL sets none, third-party RTL (fCAPZ) does, and slang
     # wants one for all or none (as the Verilator phase)
     for t in $TOPS; do
-      "$SLANG" -q --timescale 1ns/1ns --allow-toplevel-iface-ports $SL_DEFS $(sl_par "$t") \
+      "$SLANG" -q --timescale 1ns/1ns --allow-toplevel-iface-ports $SL_DEFS $(sl_compat "$t") $(sl_par "$t") \
         --top "$(t_mod "$t")" $SL_INC -Wextra \
         bb.sv $(top_sv "$t") > slang.$(t_tag "$t").log 2>&1 || rc=$?
     done

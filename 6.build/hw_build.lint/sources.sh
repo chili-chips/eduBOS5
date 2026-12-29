@@ -18,7 +18,9 @@
 #               microSD in SPI mode, I2C at 100 kHz, PLUS_RTOS), and with the
 #               other choices (the RGB LCD, the SD bus, 400 kHz, no
 #               PLUS_RTOS), and with on-chip
-#               debug (FCAPZ=1, label edusoc_fcapz: its files); the eight HDMI
+#               debug (FCAPZ=1, label edusoc_fcapz: its files), and with
+#               FemtoRV in eduBOS5's place (label edusoc_femtorv: lab 8's
+#               bonus, CPU=femtorv); the eight HDMI
 #               labs (1.labs/02.HDMI123), each its top with the shared HDMI core;
 #               the fake frame buffer lab (1.labs/03.fake-frame-buffer, ffb_lab3);
 #               the GPIO blinkers and LED patterns labs
@@ -96,7 +98,10 @@
 #               by their top module
 #   top_rtl <2.rtl> <top>   the files of a top, in compile order; eduSOC_top
 #               also takes the PeakRDL CSR (6.build/csr_build/generated-files);
-#               edusoc_fcapz: eduSOC_top's files and fCAPZ's (FCAPZ=1)
+#               edusoc_fcapz: eduSOC_top's files and fCAPZ's (FCAPZ=1);
+#               edusoc_femtorv: eduSOC_top's files, FemtoRV
+#               (2.rtl/1.lib/femtorv, third-party, unmodified) and
+#               soc_cpu.FEMTORV.sv in soc_cpu.sv's place (CPU=femtorv)
 #   fcapz_rtl <2.rtl>       fCAPZ's ELA and EIO for Gowin (2.rtl/1.lib/fpgacapZero,
 #               third-party, unmodified: not in own_rtl); its RTL includes
 #               fcapz_version.vh and fcapz_build_id.vh from its own folder
@@ -147,6 +152,7 @@ LINT_TOPS=${LINT_TOPS:-"edubos5
   eduSOC_top
   eduSOC_top@VIDEO_OUT=0,SD_BUS=1,I2C_KHZ=400,PLUS_RTOS=0
   edusoc_fcapz:eduSOC_top@FCAPZ=1
+  edusoc_femtorv:eduSOC_top
   hdmi_lab0:top hdmi_lab1:top hdmi_lab2:top hdmi_lab3:top
   hdmi_lab4:top hdmi_lab5:top hdmi_lab6:top hdmi_lab7:top
   ffb_lab3:top
@@ -175,7 +181,7 @@ LINT_TOPS=${LINT_TOPS:-"edubos5
   cpu123_lab14 cpu123_lab15"}
 HDMI_LABS="hdmi_lab0:top hdmi_lab1:top hdmi_lab2:top hdmi_lab3:top
   hdmi_lab4:top hdmi_lab5:top hdmi_lab6:top hdmi_lab7:top"
-CHIP_TOPS="eduSOC_top edusoc_fcapz:eduSOC_top@FCAPZ=1 $HDMI_LABS ffb_lab3:top sprite_lab20_1:top sprite_lab20_2:top sprite_lab20_3:top sprite_lab20_4:lab_20_4 sprite_lab20_6:lab_20_6 game_lab21:lab_21 mac_lab22_3:lab_22_3 mac_lab22_4:lab_22_4 mac_lab22_6:lab_22_6 mac_lab22_7:lab_22_7 gpio_lab0:lab_0
+CHIP_TOPS="eduSOC_top edusoc_fcapz:eduSOC_top@FCAPZ=1 edusoc_femtorv:eduSOC_top $HDMI_LABS ffb_lab3:top sprite_lab20_1:top sprite_lab20_2:top sprite_lab20_3:top sprite_lab20_4:lab_20_4 sprite_lab20_6:lab_20_6 game_lab21:lab_21 mac_lab22_3:lab_22_3 mac_lab22_4:lab_22_4 mac_lab22_6:lab_22_6 mac_lab22_7:lab_22_7 gpio_lab0:lab_0
   gpio_lab1:lab_1 gpio_lab2:lab_2 gpio_lab3:lab_3 clock_lab4:top uart_lab7:lab_7 spi_lab10:lab_10 i2c_lab11:lab_11 sdram_lab12:lab_12 flash_lab13_1:lab_13_1 sd_lab13_2:lab_13_2 i2s_lab14:lab_14 synth_lab15:lab_15 synth_lab16:lab_16 synth_lab16b:lab_16_bonus synth_lab17:lab_17 synth_lab18:lab_18 opl3_lab2:lab_19_2 opl3_lab3:lab_19_3 opl3_lab4:lab_19_4 opl3_lab5:lab_19_5 opl3_lab6:lab_19_6 opl3_lab7:lab_19_7 sb_lab8:lab_19_8 sb_lab10:lab_19_10 mod_lab18:lab_18_3 fx_lab18:lab_18_4 tricks_lab18:lab_18_5 cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4
   cpu123_lab5 cpu123_lab6 cpu123_lab7 cpu123_lab8 cpu123_lab9 cpu123_lab13 cpu123_lab14
   cpu123_lab15"
@@ -770,6 +776,9 @@ top_rtl() {
            "$(edusoc_rtl "$1") $(csr_rtl "$1")" ;;
     edusoc_fcapz)
       echo "$(top_rtl "$1" eduSOC_top) $1/1.lib/0.vendor/GOWIN/fpga_clkdiv.sv $(fcapz_rtl "$1")" ;;
+    edusoc_femtorv)  # eduBOS5's package stays: soc_cpu's ports use its CFU types
+      top_rtl "$1" eduSOC_top | sed "s| [^ ]*/edubos5_rf\.sv||; s| [^ ]*/edubos5_alu\.sv||; s| [^ ]*/edubos5\.sv||" |
+        sed "s| [^ ]*/soc_cpu\.sv | $1/1.lib/femtorv/femtorv32_electron.v $1/3.eduSOC/soc_cpu.FEMTORV.sv |" ;;
     hdmi_lab[0-7]) hdmi_lab_rtl "$1" "${2#hdmi_lab}" ;;
     ffb_lab3) ffb_lab_rtl "$1" ;;
     gpio_lab[0-2]) gpio_lab_n "$1" "${2#gpio_lab}" ;;
@@ -822,7 +831,7 @@ own_rtl() {
   c=$(hdmi_core "$1")
   {
     echo "$(edubos5_rtl "$1") $(edusoc_pkg_rtl "$1") $(edusoc_rtl "$1")"
-    echo "$1/1.lib/0.vendor/GOWIN/fpga_clkdiv.sv"
+    echo "$1/1.lib/0.vendor/GOWIN/fpga_clkdiv.sv $1/3.eduSOC/soc_cpu.FEMTORV.sv"
     echo "$c/hdmi_backend.sv $c/hdmi_test_pattern.sv"
     for n in 0 1 2 3 4 5 6 7; do ls -d "$1"/../1.labs/02.HDMI123/LAB_$n---*/1.gowin/src/top.sv; done
     ffb_lab_rtl "$1"

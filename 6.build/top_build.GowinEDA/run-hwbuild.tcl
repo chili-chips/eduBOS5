@@ -79,7 +79,15 @@ run all
 # the multicycle paths matched what they are meant for, and timing passes
 source [file join $GW check-timing.tcl]
 set rpt [file join $GW hw_build impl pnr eduSOC_tr_content.html]
-check_mcp   $rpt
+# the multicycle paths: eduBOS5's, none with CPU=femtorv (make filelist)
+set fh  [open [file join $GW hw_build eduSOC.sdc] r]
+set sdc [read $fh]
+close $fh
+if {[regexp -line {^set_multicycle_path} $sdc]} {
+   check_mcp $rpt
+} else {
+   puts "MCP check: none, the .sdc has no multicycle paths"
+}
 check_slack $rpt
 
 #==========================================================================

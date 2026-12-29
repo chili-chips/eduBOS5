@@ -19,7 +19,7 @@
 [![Apicula:WIP](https://badgen.net/badge/Apicula/WIP/orange)](https://github.com/YosysHQ/apicula)
 [![LiteX:WIP](https://badgen.net/badge/LiteX/WIP/orange)](8.litex/README.md)
 [![FreeRTOS:WIP](https://badgen.net/badge/FreeRTOS/WIP/orange)](1.labs/09.TetriSaraj-RTOS/README.md)
-[![FemtoRV:WIP](https://badgen.net/badge/FemtoRV/WIP/orange)](https://github.com/BrunoLevy/learn-fpga/tree/master/FemtoRV)
+[![FemtoRV:Pass](https://badgen.net/badge/FemtoRV/Pass/green)](1.labs/08.TetriSaraj-Bare/README.md#bonus-femtorv)
 [![PyTorch:WIP](https://badgen.net/badge/PyTorch/WIP/orange)](1.labs/22.soundmind/README.md)
 [![emlearn:WIP](https://badgen.net/badge/emlearn/WIP/orange)](1.labs/22.soundmind/README.md#2-emlearn-and-tflite-micro)
 [![TFLite Micro:WIP](https://badgen.net/badge/TFLite%20Micro/WIP/orange)](1.labs/22.soundmind/README.md#2-emlearn-and-tflite-micro)

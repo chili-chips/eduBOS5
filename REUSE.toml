@@ -247,3 +247,12 @@ path = "1.labs/22.soundmind/0.data/voice/*.flac"
 precedence = "override"
 SPDX-FileCopyrightText = "VocalSet: Julia Wilkins, Prem Seetharaman, Alison Wahl, Bryan Pardo (2018)"
 SPDX-License-Identifier = "CC-BY-4.0"
+
+# FemtoRV32 electron (Bruno Levy, Matthias Koch), lab 8's bonus core: as
+# upstream, learn-fpga commit f5ada24 (2026-10-30), BSD-3-Clause. The file
+# has no header of its own
+[[annotations]]
+path = "2.rtl/1.lib/femtorv/femtorv32_electron.v"
+precedence = "override"
+SPDX-FileCopyrightText = ["2020-2021 Bruno Levy", "2020-2021 Matthias Koch"]
+SPDX-License-Identifier = "BSD-3-Clause"

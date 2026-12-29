@@ -163,9 +163,10 @@ verilator ^%Warning-UNUSEDPARAM: 2\.rtl/\.\./1\.labs/22\.soundmind/LAB_7---Gumbe
 verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/\.\./1\.labs/22\.soundmind/LAB_7---GumbelDraw/1\.gowin/src/generated/mac7_csr\.sv:[0-9:]+ .*'(decoded_err|is_valid_addr|is_valid_rw|decoded_reg_strb|decoded_wr_data|decoded_wr_biten)'(\[[0-9:,]+\])?$
 # the MAC array without RING (steps 3, 7) reads no ring: its port is tied to 0
 verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/\.\./1\.labs/22\.soundmind/LAB_3---MacArray/1\.gowin/src/mac_array\.sv:[0-9:]+ Bits of signal are not used: 'ring'\[12:8\]$
-# soc_cpu and lab 22 step 4 import edubos5_pkg for the custom-0 port types;
-# their PLUS_RTOS parameter hides its PLUS_RTOS: the same setting, the SoC's
-verilator ^%Warning-VARHIDDEN: 2\.rtl/3\.eduSOC/soc_cpu\.sv:[0-9:]+ .*'PLUS_RTOS'$
+# soc_cpu (and its FemtoRV copy) and lab 22 step 4 import edubos5_pkg for the
+# custom-0 port types; their PLUS_RTOS parameter hides its PLUS_RTOS: the
+# same setting, the SoC's
+verilator ^%Warning-VARHIDDEN: 2\.rtl/3\.eduSOC/soc_cpu(\.FEMTORV)?\.sv:[0-9:]+ .*'PLUS_RTOS'$
 verilator ^%Warning-VARHIDDEN: 2\.rtl/\.\./1\.labs/22\.soundmind/LAB_4---MacInstruction/1\.gowin/src/lab_22_4\.sv:[0-9:]+ .*'PLUS_RTOS'$
 
 # verible: eduSOC_top's SDRAM ports keep the names Gowin requires for the
@@ -386,6 +387,26 @@ strobe ^2\.rtl/2\.eduBOS5/edubos5\.sv:[0-9]+: '(mul_ce|div_ce|dmem_strobe)' (clo
 # of its last two flops, and the OR with the start-up arm flop. One gate
 # after flops, in code we do not change
 strobe ^2\.rtl/1\.lib/fpgacapZero/fcapz_ela\.v:[0-9]+: '(arm_pulse|any_arm_pulse|reset_pulse)' tick or strobe: driven by
+
+# FemtoRV32 electron (2.rtl/1.lib/femtorv, lab 8's bonus core, CPU=femtorv):
+# third-party RTL, vendored unmodified (its README.md). Its style is not
+# ours: a module named apart from its file, no resets on its datapath
+# registers (the instruction, the operands, the divider), one cut to 32 bits
+# by design. They stay until a newer FemtoRV changes the file. Line numbers
+# only where the tool names no signal
+verilator ^%Warning-DECLFILENAME: 2\.rtl/1\.lib/femtorv/femtorv32_electron\.v:[0-9:]+ Filename 'femtorv32_electron' does not match MODULE name: 'FemtoRV32'$
+reset ^2\.rtl/1\.lib/femtorv/femtorv32_electron\.v:[0-9]+: '([a-z0-9_]+\.)*u_cpu\.u_cpu\.(dividend|divisor|quotient_msk|aluIn1|instr|rs1|rs2)' has no reset
+checkrtl ^2\.rtl/1\.lib/femtorv/femtorv32_electron\.v:[0-9]+: 'u_cpu\.u_cpu\.(dividend|divisor|quotient_msk|instr|rs1|rs2) \[[0-9:]+\]' xctrl/unreset_(control|self):
+slang ^2\.rtl/1\.lib/femtorv/femtorv32_electron\.v:131:[0-9]+: warning: implicit conversion truncates from 33 to 32 bits \[-Wwidth-trunc\]$
+# soc_cpu.FEMTORV.sv: soc_cpu.sv's ports and parameters, for eduSOC_top,
+# where FemtoRV has nothing to take: no interrupts, halt or custom-0
+verilator ^%Warning-UNUSEDPARAM: 2\.rtl/3\.eduSOC/soc_cpu\.FEMTORV\.sv:[0-9:]+ .*'PLUS_RTOS'$
+verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/3\.eduSOC/soc_cpu\.FEMTORV\.sv:[0-9:]+ .*'(irq_timer|irq_ext|halt|cfu_rsp)'$
+# gowin-ram: FemtoRV reads its register file in a clocked block (rs1, rs2),
+# and Gowin EDA builds that in 2 BSRAM; Yosys takes LUT RAM, as our rule for
+# 32 words wants. Only an attribute in FemtoRV's file would move Gowin
+# EDA, and the file stays as upstream has it
+gowin-ram ^2\.rtl/1\.lib/femtorv/femtorv32_electron\.v:[0-9]+: memory u_cpu\.u_cpu\.registerFile \(32x32\): Gowin BSRAM, Yosys LUTRAM
 
 # -----------------------------------------------------------------------------
 # Project:     eduBOS5

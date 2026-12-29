@@ -40,7 +40,10 @@
 #              full game
 #       JHDL   default jhdl
 #       APP    default tetris; tetris_rtos: the same game on FreeRTOS (lab 9)
-#       OUT    default 2.sim/output
+#       CPU    default rtl, eduBOS5; femtorv: FemtoRV in its place (the
+#              bonus; Verilator only, so SIMS defaults to verilator: JanusHDL
+#              refuses FemtoRV's signals used before they are declared)
+#       OUT    default 2.sim/output; CPU=femtorv: 2.sim/output.femtorv
 # Output in 2.sim/output; exit 0 only when all pass.
 
 set -eu
@@ -48,7 +51,10 @@ cd "$(dirname "$0")"
 SIM=$(pwd)
 LAB=$(cd .. && pwd)
 REPO=$(cd ../../.. && pwd)
-SIMS=${SIMS:-janushdl}
+CPU=${CPU:-rtl}
+case $CPU in rtl) SIMS=${SIMS:-janushdl} ;; femtorv) SIMS=${SIMS:-verilator} ;;
+  *) echo "CPU: rtl or femtorv"; exit 1 ;;
+esac
 SEED=${SEED:-1}
 FULL=${FULL:-0}
 PICS=${PICS:-0}
@@ -56,7 +62,7 @@ has() { case " $SIMS " in *" $1 "*) ;; *) return 1 ;; esac; }
 has janushdl || has verilator || { echo "SIMS: janushdl, verilator or both"; exit 1; }
 
 APP=${APP:-tetris}
-OUT=${OUT:-$SIM/output}
+OUT=${OUT:-$SIM/output$([ $CPU = rtl ] || echo ".$CPU")}
 rm -rf "$OUT"
 mkdir -p "$OUT"
 
@@ -72,10 +78,10 @@ for s in janushdl verilator; do
   # whole game); the short game: the LCD only
   builds="hdmi lcd"
   [ $short = 1 ] && builds=lcd
-  echo "== sim: tb_soc APP=$APP, $s, $([ $short = 1 ] && echo "the LCD, the short game" ||
+  echo "== sim: tb_soc APP=$APP CPU=$CPU, $s, $([ $short = 1 ] && echo "the LCD, the short game" ||
     echo "HDMI: piece 1; the LCD: the whole game")"
   t0=$SECONDS
-  WORK=$OUT/$s SIMS=$s SEED=$SEED APPS=$APP BUILDS="$builds" CPU=rtl PNG=$png \
+  WORK=$OUT/$s SIMS=$s SEED=$SEED APPS=$APP BUILDS="$builds" CPU=$CPU PNG=$png \
     TB_PARAMS="-GTETRIS_SHORT=$short" bash "$REPO/5.sim/2.soc-rtl/run-soc.sh" > "$OUT/$s.log" 2>&1 ||
     true
   echo "   $((SECONDS - t0)) s"

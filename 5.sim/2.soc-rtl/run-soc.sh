@@ -35,9 +35,11 @@
 #         the registers (default: a random seed, printed); off: they start at 0
 #   APPS  the programs to run (default: all but fcapz, tetris, tetris_rtos and
 #         synth_clocks, the slow ones: make soc-fcapz, soc-tetris, soc-clocks; and irq, freertos,
-#         freertos_full only with CPU=rtl: VProc takes no interrupts)
-#   CPU   rtl: eduBOS5 (default); native or iss: VProc in its place, the
-#         firmware for the PC or on the rv32 ISS (5.sim/4.soc-vproc)
+#         freertos_full only with CPU=rtl: VProc and FemtoRV take no interrupts)
+#   CPU   rtl: eduBOS5 (default); femtorv: FemtoRV in its place (lab 8's
+#         bonus: sources.sh's edusoc_femtorv, FemtoRV's BENCH view); native
+#         or iss: VProc in its place, the firmware for the PC or on the rv32
+#         ISS (5.sim/4.soc-vproc)
 #   PNG   video: that many frames of the screen to PNG files, in the work
 #         folder's png/<build>/ (OVERSCAN=0: without the blanking;
 #         MARKERS=1: the timing's edges marked and labelled, the porches
@@ -98,18 +100,27 @@ trap 'echo; echo "run-soc: stopped"; exit 130' INT TERM
 cd "$R"
 fails=0
 
-# the CPU: eduBOS5's RTL, or VProc (5.sim/4.soc-vproc) in its place, with
-# the C side built first. JanusHDL: the C/C++ as one shared library
-# (--sv-lib): the models' (rtl), or cosim-build.sh's (native, iss)
+# the CPU: eduBOS5's RTL or FemtoRV's, or VProc (5.sim/4.soc-vproc) in its
+# place, with the C side built first. JanusHDL: the C/C++ as one shared library
+# (--sv-lib): the models' (rtl, femtorv), or cosim-build.sh's (native, iss)
 COSIM=()
 JCOSIM=()
 case $CPU in
-  rtl)
+  rtl | femtorv)
     if has janushdl; then
       g++ -shared -fPIC -O2 -o "$W/libmodels.so" 5.sim/0.models/video_png.cpp \
         5.sim/0.models/i2s_wav.cpp -lz > "$W/libmodels.log" 2>&1 ||
         { cat "$W/libmodels.log"; exit 1; }
       JCOSIM=(--sv-lib "$W/libmodels.so")
+    fi
+    # FemtoRV: its BENCH view starts x0 and its cycle counter at 0, as the
+    # FPGA's configuration does (2.rtl/3.eduSOC/soc_cpu.FEMTORV.sv). It
+    # uses signals above their declarations (IEEE 1800-2023 6.5 forbids it):
+    # Verilator takes it without USEBEFOREDECL; JanusHDL refuses it
+    if [ $CPU = femtorv ]; then
+      SRC=($(top_rtl 2.rtl edusoc_femtorv && ls 5.sim/0.models/*.sv) 5.sim/2.soc-rtl/tb_soc.sv)
+      COSIM=(-DBENCH -Wno-USEBEFOREDECL)
+      JCOSIM+=(+define+BENCH)
     fi
     ;;
   native | iss)
@@ -120,7 +131,7 @@ case $CPU in
       [ "${SRC[$i]}" != 2.rtl/3.eduSOC/soc_cpu.sv ] || SRC[$i]=5.sim/4.soc-vproc/soc_cpu.VPROC.sv
     done
     ;;
-  *) echo "run-soc: CPU=rtl, native or iss, not $CPU"; exit 1 ;;
+  *) echo "run-soc: CPU=rtl, femtorv, native or iss, not $CPU"; exit 1 ;;
 esac
 # the speaker to .wav files (<program>.wav in $W/wav); the melody's notes
 # then checked (wav_notes.py), after MELODY_MS more of it

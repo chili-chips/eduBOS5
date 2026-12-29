@@ -13,6 +13,8 @@
 #                 each matches paths, all with the 2-cycle relation (2 x
 #                 9.259 ns), all ending in the eduBOS5 core (u_cpu/u_cpu_0/),
 #                 and the DOB paths reach its instruction decode
+#                 (only where the project's .sdc has them: CPU=femtorv has
+#                 none, make filelist)
 #   check_slack   no clock has a failing setup or hold endpoint
 #
 # Either one failing stops gw_sh with a non-zero exit.

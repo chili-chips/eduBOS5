@@ -23,7 +23,9 @@
 #                  or LCD), one file each (Gowin takes one .cst a project, and
 #                  reads several .sdc in an order of its own). FCAPZ=1: with
 #                  on-chip debug, fCAPZ's files and eduSOC.fcapz.sdc (the
-#                  JTAG clock) too
+#                  JTAG clock) too.
+#                  CPU=femtorv: FemtoRV in eduBOS5's place (lab 8's bonus;
+#                  edusoc_femtorv in sources.sh); not with FCAPZ=1
 #   make hw_all    the bitstream, Gowin EDA in batch mode ($(GW)/run-hwbuild.tcl);
 #                  GW_SH: its gw_sh (gw_sh.exe on Windows). VIDEO_OUT=LCD:
 #                  the RGB LCD instead of HDMI. FCAPZ=1: with fCAPZ, the logic
@@ -46,6 +48,7 @@ PORT      ?= /dev/ttyUSB1
 APP       ?= main
 VIDEO_OUT ?= HDMI
 FCAPZ     ?= 0
+CPU       ?= edubos5
 FONT      ?= /usr/share/consolefonts/Lat15-VGA16.psf.gz
 
 SW      := ../4.sw
@@ -173,15 +176,20 @@ font:
 
 # VIDEO_OUT=LCD: soc_pkg.sv's VIDEO_OUT_BUILD becomes VIDEO_LCD, FCAPZ=1:
 # FCAPZ_BUILD becomes 1'b1, in a copy in $(GW)/hw_build/ that the file list names
-# instead. FCAPZ=1 lists fCAPZ's files too (edusoc_fcapz in sources.sh)
+# instead. FCAPZ=1 lists fCAPZ's files too (edusoc_fcapz in sources.sh),
+# CPU=femtorv FemtoRV's for eduBOS5's (edusoc_femtorv), and its .sdc
+# has no multicycle paths: they are eduBOS5's (the lines on u_cpu/), and
+# FemtoRV takes each word a clock after its read
 filelist:
 	@[ "$(VIDEO_OUT)" = HDMI ] || [ "$(VIDEO_OUT)" = LCD ] || \
 	  { echo "make filelist: VIDEO_OUT=HDMI or LCD"; exit 1; }
 	@[ "$(FCAPZ)" = 0 ] || [ "$(FCAPZ)" = 1 ] || \
 	  { echo "make filelist: FCAPZ=0 or 1"; exit 1; }
+	@[ "$(CPU)" = edubos5 ] || { [ "$(CPU)" = femtorv ] && [ "$(FCAPZ)" = 0 ]; } || \
+	  { echo "make filelist: CPU=edubos5 or femtorv (femtorv: FCAPZ=0)"; exit 1; }
 	@mkdir -p $(GW)/hw_build
 	cd .. && . 6.build/hw_build.lint/sources.sh && \
-	  for f in $$(top_rtl 2.rtl $(if $(filter 1,$(FCAPZ)),edusoc_fcapz,eduSOC_top)); do \
+	  for f in $$(top_rtl 2.rtl $(if $(filter 1,$(FCAPZ)),edusoc_fcapz,$(if $(filter femtorv,$(CPU)),edusoc_femtorv,eduSOC_top))); do \
 	    echo "../$$f"; done > 6.build/$(GW)/hw_build/filelist.f
 	if [ "$(VIDEO_OUT)" = LCD ] || [ "$(FCAPZ)" = 1 ]; then \
 	  cp $(SOC_PKG) $(GW)/hw_build/soc_pkg.sv; \
@@ -198,7 +206,8 @@ filelist:
 	fi
 	cat eduSOC.cst eduSOC.video_$(shell echo $(VIDEO_OUT) | tr A-Z a-z).cst > $(GW)/hw_build/eduSOC.cst
 	cat eduSOC.sdc eduSOC.video_$(shell echo $(VIDEO_OUT) | tr A-Z a-z).sdc \
-	  $(if $(filter 1,$(FCAPZ)),eduSOC.fcapz.sdc) > $(GW)/hw_build/eduSOC.sdc
+	  $(if $(filter 1,$(FCAPZ)),eduSOC.fcapz.sdc) | \
+	  $(if $(filter femtorv,$(CPU)),sed '/u_cpu\//d',cat) > $(GW)/hw_build/eduSOC.sdc
 
 hw_all: filelist
 	$(MAKE) APP=main $(SW_BLD)/imem.INIT.vh

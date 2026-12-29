@@ -29,6 +29,7 @@ impl/
 # Verilator and other simulator output
 obj_dir/
 output/
+output.femtorv/
 temp/
 work/
 *.vcd

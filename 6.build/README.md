@@ -11,6 +11,7 @@ make sw_all         # ../4.sw/main.c -> sw_build/main.elf, .bin, .dump; sw_build
 make apps           # ../4.sw/examples/*.c -> sw_build/<name>/: .elf, .bin, .dump; imem.hex (the bench); not BIG_APPS, too big for IMEM
 make hw_all         # Gowin EDA, batch: top_build.GowinEDA/hw_build/impl/pnr/eduSOC.fs (HDMI; VIDEO_OUT=LCD: the LCD)
 make hw_all FCAPZ=1 # the same, with on-chip debug: fCAPZ's logic analyzer and virtual I/O on JTAG
+make hw_all CPU=femtorv  # FemtoRV in eduBOS5's place: lab 8's bonus (it misses 108 MHz)
 make load           # sw_build/main.bin into a running board, over the UART
 make load APP=edid  # an example instead
 ```
@@ -88,7 +89,7 @@ GW_SH=<Gowin>/IDE/bin/gw_sh.exe make hw_all                 # HDMI
 GW_SH=<Gowin>/IDE/bin/gw_sh.exe make hw_all VIDEO_OUT=LCD   # the RGB LCD
 ```
 
-`make filelist` writes `top_build.GowinEDA/hw_build/eduSOC.cst` and `.sdc`: `eduSOC.cst`, `.sdc` and those of the video output in one file each (Gowin takes one `.cst` a project). `check-timing.tcl` fails the build unless the 3-stage multicycle paths of `eduSOC.sdc` match the core's paths and every clock meets timing. Gowin EDA 1.9.12.04:
+`make filelist` writes `top_build.GowinEDA/hw_build/eduSOC.cst` and `.sdc`: `eduSOC.cst`, `.sdc` and those of the video output in one file each (Gowin takes one `.cst` a project). `check-timing.tcl` fails the build unless the 3-stage multicycle paths of `eduSOC.sdc` match the core's paths (`CPU=femtorv`: no such paths, no check) and every clock meets timing. Gowin EDA 1.9.12.04:
 
 | Build | clk_108 Fmax (108 needed) | Pixel clock Fmax | LUT | FF | BSRAM (of 46) | DSP |
 |---|---|---|---|---|---|---|

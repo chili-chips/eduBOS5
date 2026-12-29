@@ -304,9 +304,13 @@ def check_build(gprj, work):
     has_slang = "read_slang [" in subprocess.run([YOSYS, "-p", "help read_slang"],
                                                  capture_output=True, text=True).stdout
     cells = " ".join(f"t:{c}" for c in sorted(BSRAM | LUTRAM | LOGIC))
+    # FemtoRV (third-party, lab 8's CPU=femtorv) uses signals above their
+    # declarations (IEEE 1800-2023 6.5): slang takes it with this option only
+    compat = (" --allow-use-before-declare"
+              if any("/1.lib/femtorv/" in str(f) for f in files) else "")
     # assertions: no memory in them, and third-party ones slang may not take
     script = ("read_slang --allow-toplevel-iface-ports --ignore-assertions -D SYNTHESIS"
-              f" --top {top} " + " ".join(f"-I {rel(i)}" for i in inc) + f" {bb} "
+              f"{compat} --top {top} " + " ".join(f"-I {rel(i)}" for i in inc) + f" {bb} "
               + " ".join(rel(f) for f in files)
               + f"; hierarchy -check -top {top}; proc; flatten;"
               f" tee -q -o {w}/prims.txt select -list {cells};"
