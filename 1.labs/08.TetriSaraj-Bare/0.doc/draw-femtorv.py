@@ -43,7 +43,7 @@ CPI = [  # instruction, eduBOS5, FemtoRV
 
 # measured, eduBOS5 then FemtoRV: Gowin EDA's Fmax of clk (MHz), the clocks a
 # sound sample takes (synth_clocks), and that time at each one's Fmax (us)
-FMAX = (109, 72)
+FMAX = (109.7, 72.5)
 SAMPLE = (352.9, 304.6)
 TIME = tuple(f"{c / f:.1f}" for c, f in zip(SAMPLE, FMAX))
 

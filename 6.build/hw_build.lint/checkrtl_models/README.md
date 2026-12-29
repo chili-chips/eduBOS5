@@ -24,7 +24,7 @@ It loads `<module>.sv` from `-dir` for each black box of that name, and makes a 
 | `OSER10` (Gowin) | [`OSER10.sv`](OSER10.sv) | `PCLK` samples `D0`-`D9`: data from another clock; `RESET` an asynchronous reset: logic on it |
 | `ODDR` (Gowin), `DSP48E1` (AMD, `USE_DSP48E1`) | clocked shell, [`one-clock.txt`](one-clock.txt) | any input from another clock |
 
-Black boxes on purpose: `rPLL` (it makes clocks; the plugin's `-clock-generators` has it), `IOBUF`, `OBUF`, `TLVDS_OBUF` (pads, no clock), `GW_JTAG` (the chip's JTAG TAP, `FCAPZ=1`; not in the Yosys Gowin library).
+Black boxes on purpose: `rPLL` (it makes clocks; the plugin's `-clock-generators` has it), `IOBUF`, `OBUF`, `TLVDS_OBUF` (pads, no clock), `GW_JTAG` (the chip's JTAG TAP, `eduSOC_fcapz_top`; not in the Yosys Gowin library).
 
 ## With and without
 
@@ -34,7 +34,7 @@ Findings before waivers:
 |---|---|---|
 | HDMI labs, lab 3: the pixel clock | a clock of its own, not in the constraints (9 findings) | the serial clock divided: clean |
 | `eduSOC_top`: the `OSER10` data pins | not checked; `clk_ser` clocks no flop (2 findings) | checked |
-| `eduSOC_top` `FCAPZ=1`: `clk_dbg` (`clk_108` / 4) | a clock of its own: fCAPZ's crossings checked (8 findings, and 1 on the generated clock's source) | `clk_108` divided: crossings not checked, against the constraints' asynchronous groups (a waiver in `run-lint-waivers.txt` says why) |
+| `eduSOC_fcapz_top`: `clk_dbg` (`clk_108` / 4) | a clock of its own: fCAPZ's crossings checked (8 findings, and 1 on the generated clock's source) | `clk_108` divided: crossings not checked, against the constraints' asynchronous groups (a waiver in `run-lint-waivers.txt` says why) |
 
 `NO_CHECKRTL_MODELS=1 bash run-lint.sh checkrtl` runs without them.
 

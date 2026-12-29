@@ -307,7 +307,7 @@ WSL2 Ubuntu 26.04, JanusHDL 0.41.0, Verilator 5.055, Gowin EDA 1.9.12.04:
 | `make soc-tetris`, HDMI: the title, piece 1 and its fall | ✅ |
 | the same with `CPU=native` (VProc), LCD and HDMI | ✅ |
 | `CPU=femtorv 2.sim/run-sim.sh`: the same on [FemtoRV](#bonus-femtorv), Verilator, HDMI and LCD | ✅ 98 min |
-| Gowin, HDMI and LCD, with `tetris` as IMEM's image | timing met (HDMI: 109.4 MHz); LUT, FF, BSRAM and Fmax the same as with `main.c` ([`6.build`](../../6.build/README.md#bitstream)): the firmware changes only IMEM's contents |
+| Gowin, HDMI and LCD, with `tetris` as IMEM's image | timing met (HDMI: 109.7 MHz); LUT, FF, BSRAM and Fmax the same as with `main.c` ([`6.build`](../../6.build/README.md#bitstream)): the firmware changes only IMEM's contents |
 | `make soc-clocks`: the table above | ✅ |
 | `run-lint.sh`, `run-format.sh --check`, `reuse lint` | clean |
 
@@ -318,31 +318,32 @@ Not yet played on the board.
 The same game on another RISC-V core: [FemtoRV32](https://github.com/BrunoLevy/learn-fpga/tree/master/FemtoRV) "electron", by Bruno Levy and Matthias Koch. Same SoC, same `tetris.bin`, byte for byte: only `u_cpu` changes. Electron is the FemtoRV that runs our firmware unchanged: RV32IM and `rdcycle`. The smaller ones (quark, RV32I) would need a software multiply.
 
 <div align="center">
-  <img alt="Bonus: one game, two CPUs. eduBOS5 has a fetch port to IMEM port A and a data port to IMEM port B, DMEM port A and the fabric. FemtoRV has one port; the wrapper routes it by address to IMEM port A, DMEM port A or the fabric, holding the one-clock strobe as vld until rdy. Clocks an instruction, eduBOS5 then FemtoRV: add 3 and 3, jump 4 and 3, lw from DMEM 6 and 4, sw to DMEM 3 and 4, mul 6 and 3, div 37 and 36. FemtoRV takes fewer clocks: a sound sample 304.6 clocks, eduBOS5 352.9. eduBOS5 takes a faster clock: 109 MHz, FemtoRV 72 MHz. A sample at each one's Fmax: eduBOS5 3.2 us, FemtoRV 4.2 us" width="100%" src="0.doc/lab8-femtorv.png">
+  <img alt="Bonus: one game, two CPUs. eduBOS5 has a fetch port to IMEM port A and a data port to IMEM port B, DMEM port A and the fabric. FemtoRV has one port; the wrapper routes it by address to IMEM port A, DMEM port A or the fabric, holding the one-clock strobe as vld until rdy. Clocks an instruction, eduBOS5 then FemtoRV: add 3 and 3, jump 4 and 3, lw from DMEM 6 and 4, sw to DMEM 3 and 4, mul 6 and 3, div 37 and 36. FemtoRV takes fewer clocks: a sound sample 304.6 clocks, eduBOS5 352.9. eduBOS5 takes a faster clock: 109.7 MHz, FemtoRV 72.5 MHz. A sample at each one's Fmax: eduBOS5 3.2 us, FemtoRV 4.2 us" width="100%" src="0.doc/lab8-femtorv.png">
 </div>
 
 ```sh
 CPU=femtorv bash 2.sim/run-sim.sh                 # the bench above, on Verilator: 2.sim/output.femtorv
-cd ../../6.build && make hw_all CPU=femtorv       # Gowin EDA: it misses 108 MHz, see below
+cd ../../6.build && make hw_all CPU=femtorv       # Gowin EDA, for the comparison below; not for the board
 ```
 
-[`soc_cpu.FEMTORV.sv`](../../2.rtl/3.eduSOC/soc_cpu.FEMTORV.sv) is `soc_cpu` with FemtoRV inside: the same ports, so `eduSOC_top` is untouched. FemtoRV has one memory port and a one-clock strobe per access; the wrapper routes it by address and holds it as `vld` until `rdy`, the handshake of IMEM, DMEM and the fabric. It has no interrupts or traps, so lab 9 (FreeRTOS) stays on eduBOS5. The core file is upstream's, unchanged ([`2.rtl/1.lib/femtorv`](../../2.rtl/1.lib/femtorv/README.md)).
+[`soc_cpu.FEMTORV.sv`](../../2.rtl/3.eduSOC/soc_cpu.FEMTORV.sv) is `soc_cpu` with FemtoRV inside: the same ports, so `eduSOC` is untouched. FemtoRV has one memory port and a one-clock strobe per access; the wrapper routes it by address and holds it as `vld` until `rdy`, the handshake of IMEM, DMEM and the fabric. It has no interrupts or traps, so lab 9 (FreeRTOS) stays on eduBOS5. The core file is upstream's, unchanged ([`2.rtl/1.lib/femtorv`](../../2.rtl/1.lib/femtorv/README.md)).
 
 The whole SoC with each core, HDMI build, Gowin EDA 1.9.12.04 (`make hw_all`), and the bench:
 
 | | eduBOS5 | FemtoRV |
 |---|---|---|
-| LUT, ALU | 8898, 1434 | 8277, 1254 |
+| LUT, ALU | 8835, 1445 | 8277, 1254 |
 | LUT RAM (SSRAM) | 134 | 102 |
-| FF | 5780 | 5272 |
+| FF | 5947 | 5272 |
 | BSRAM, DSP | 31, 6 | 33, 6 |
-| Fmax of `clk` (108 MHz needed) | 109.4 MHz | 72.5 MHz |
-| Apicula (nextpnr) | stops: the unused `jtag_tdo` pin has no location | the same |
+| Fmax of `clk` (108 MHz needed) | 109.7 MHz | 72.5 MHz |
+| Board | ✅ 108 MHz | ❌ simulation only: misses 108 MHz |
+| Apicula (nextpnr), seed 1 | ❌ 67.6 MHz: nextpnr times the two-clock paths in one ([top_build.Apicula](../../6.build/top_build.Apicula/README.md#edusoc)) | ❌ 72.1 MHz |
 | `tetris.bin` | 10252 bytes | the same |
 | clocks a sound sample (`synth_clocks`) | 352.9 | 304.6 |
 | a sample at its Fmax | 3.2 µs | 4.2 µs |
 
-**Why.** FemtoRV is a state machine: fetch, wait, execute, and a wait for a load or store. It reads the register file, multiplies in one 33x33 DSP and writes back, all in one clock: few clocks, but a long path, 13.8 ns (RF, DSP, write-back mux, RF). eduBOS5 is built for the clock: a multicycle core, 3 states an instruction, whose fetch and register file get two clocks, a multiply over 3 clocks, a refetch after a jump. It spends more clocks for a faster clock. FemtoRV is smaller by about 600 LUT and 500 FF; its register file sits in 2 BSRAM instead of LUT RAM. The board build of FemtoRV misses timing (the SoC's clock is 108 MHz, for the video and the UART), so it is for the simulator and the comparison only.
+**Why.** FemtoRV is a state machine: fetch, wait, execute, and a wait for a load or store. It reads the register file, multiplies in one 33x33 DSP and writes back, all in one clock: few clocks, but a long path, 13.8 ns (RF, DSP, write-back mux, RF). eduBOS5 is built for the clock: a multicycle core, 3 states an instruction, whose fetch and register file get two clocks, a multiply over 3 clocks, a refetch after a jump. It spends more clocks for a faster clock. FemtoRV is smaller by about 550 LUT and 700 FF; its register file sits in 2 BSRAM instead of LUT RAM. The board build of FemtoRV misses timing (the SoC's clock is 108 MHz, for the video and the UART), so it is for the simulator and the comparison only. Our ideas upstream, an Fmax option and FreeRTOS support: [learn-fpga#186](https://github.com/BrunoLevy/learn-fpga/issues/186) (tracker [#59](https://github.com/chili-chips/eduBOS5/issues/59)).
 
 FemtoRV uses some signals before it declares them, which the SystemVerilog standard forbids (IEEE 1800-2023 6.5). Verilator, slang, Yosys and Gowin EDA take it with an option or as is; JanusHDL refuses it, so the FemtoRV bench runs on Verilator only.
 

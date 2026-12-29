@@ -43,7 +43,16 @@ The pin flops in the I/O blocks move Fmax by a few MHz either way (seed 1, every
 
 `SYNTH_OPTS=-nowidelut` is no default: it takes the wall clock to 88.5 MHz but HDMI LAB_1 down to 69.6. nextpnr's own options (`--tmg-ripup`, router1, the criticality exponent, the timing weight) do not help the wall clock; `--placer sa` runs on Gowin ([nextpnr#1989](https://github.com/YosysHQ/nextpnr/issues/1989)).
 
-To come: eduSOC itself (the same file list, pins and timing as [`top_build.GowinEDA`](../top_build.GowinEDA/README.md)) and a `make` target next to `hw_all`.
+## eduSOC
+
+`eduSOC_top` (HDMI) builds with lab 8's [`3.apicula/run-apicula.sh`](../../1.labs/08.TetriSaraj-Bare/3.apicula/run-apicula.sh): the same file list, pins and timing as [`top_build.GowinEDA`](../top_build.GowinEDA/README.md) (`make filelist`). Seed 1:
+
+| CPU | Places and routes | `clk` (108 needed) | Pixel clock (74.25 needed) | LUT4, ALU, DFF, BSRAM |
+|---|---|---|---|---|
+| eduBOS5 | yes | ❌ 67.6 MHz | 109.6 MHz | 12322, 2868, 7044, 31 |
+| FemtoRV (`CPU=femtorv`) | yes | ❌ 72.1 MHz | 112.1 MHz | 11542, 2732, 6404, 31 |
+
+eduBOS5's worst path runs from IMEM to the load data: a two-clock path of the 3-state core, which `eduSOC.sdc` declares with `set_multicycle_path`, but nextpnr times it in one clock. FemtoRV's is the reset as data (above), from `pll_lock`. To come: a `make` target next to `hw_all`.
 
 -----------
 #### End-of-Document

@@ -17,11 +17,11 @@ The simulation passed, the bitstream is in, and the board does nothing. Now what
 - **EIO**, virtual I/O: read internal signals and drive inputs from the PC, buttons and LEDs without wires;
 - the bus bridge, later: read and write eduSOC's memory map from the PC, no CPU needed.
 
-**Status:** eduSOC has fCAPZ built in (`FCAPZ=1`). It builds, meets timing and passes in simulation: the lab's bench runs in CI, in Verilator and, a shorter script, in JanusHDL. The board part is still planned: nothing here has run on a Tang Nano 20K yet ([To check first](#to-check-first-on-the-board)).
+**Status:** eduSOC has fCAPZ built in (`eduSOC_fcapz_top`, `make hw_all FCAPZ=1`). It builds and passes in simulation (the HDMI build misses 108 MHz by 0.1 ns, outside fCAPZ: [6.build](../../6.build/README.md#bitstream)): the lab's bench runs in CI, in Verilator and, a shorter script, in JanusHDL. The board part is still planned: nothing here has run on a Tang Nano 20K yet ([To check first](#to-check-first-on-the-board)).
 
 ## What is in eduSOC
 
-`eduSOC_top` has a parameter, `FCAPZ` (0 by default: no debug logic, the build as before). With `FCAPZ=1`:
+The debugger has a top of its own, [`eduSOC_fcapz_top`](../../2.rtl/3.eduSOC/eduSOC_fcapz_top.sv): `eduSOC_top`'s pins plus the JTAG pins, and eduSOC with `FCAPZ = 1`: [`soc_fcapz`](../../2.rtl/3.eduSOC/soc_fcapz.sv) inside, fed by the probe struct `soc_probe_t` and driving `soc_dbg_t` (halt, S1, S2). `eduSOC_top` has `FCAPZ = 0`: no debug logic, no JTAG pins. The debugger:
 
 | Part | What |
 |---|---|
@@ -29,7 +29,7 @@ The simulation passed, the bitstream is in, and the board does nothing. Now what
 | EIO | in: `halted`, LED0, LED1, S1, S2. Out: `halt` (stops the CPU), S1, S2 (virtual buttons) |
 | JTAG | the FPGA's own TAP (`GW_JTAG`), user chain ER1 (IR `0x42`). The EIO sits at register `0x8000` of the same chain |
 | clocks | the samples on `clk` (108 MHz); fCAPZ's JTAG side on `clk_dbg`, 108 / 4 = 27 MHz |
-| cost | Gowin 1.9.12.04 (the table in [6.build](../../6.build/README.md#bitstream)): +1254 to +1278 LUT, +1184 FF, +7 BSRAM (38 of 46); timing met at 108 MHz (HDMI: Fmax 113.3 MHz) |
+| cost | Gowin 1.9.12.04 (the table in [6.build](../../6.build/README.md#bitstream)): about +1300 LUT, +1184 FF, +7 BSRAM (38 of 46); HDMI: Fmax 107.0 MHz, 0.1 ns short of 108, in the fabric and DMEM read path |
 
 ### The probes
 
@@ -80,7 +80,7 @@ make -C 6.build sw_all filelist FCAPZ=1                          # in WSL
 GW_SH=<Gowin>/IDE/bin/gw_sh.exe make -C 6.build hw_all FCAPZ=1   # HDMI; VIDEO_OUT=LCD for the LCD
 ```
 
-`make filelist FCAPZ=1` adds fCAPZ's files ([`2.rtl/1.lib/fpgacapZero`](../../2.rtl/1.lib/fpgacapZero/README.md), `main` at `f7ad9bf`, unmodified) and the debug clocks (`eduSOC.fcapz.sdc`). The JTAG pins need no constraint: `GW_JTAG` takes the FPGA's dedicated pins 5 to 8.
+`make filelist FCAPZ=1` picks `eduSOC_fcapz_top` and adds fCAPZ's files ([`2.rtl/1.lib/fpgacapZero`](../../2.rtl/1.lib/fpgacapZero/README.md), `main` at `f7ad9bf`, unmodified) and the debug clocks (`eduSOC.fcapz.sdc`). The JTAG pins need no constraint: `GW_JTAG` takes the FPGA's dedicated pins 5 to 8.
 
 ## Simulate it
 
@@ -91,7 +91,7 @@ SIMS=verilator WAVES=1 bash 2.sim/run-sim.sh    # also each capture as a wavefor
 SIMS=verilator PICS=1 bash 2.sim/run-sim.sh     # also draw the pictures of 0.doc (Python 3, matplotlib)
 ```
 
-The bench is the eduSOC bench ([`tb_soc.sv`](../../5.sim/2.soc-rtl/tb_soc.sv), `APP=fcapz`), built with `FCAPZ=1`. The SoC runs [`main.c`](../../4.sw/main.c). The bench plays the PC: it drives the JTAG pins of a `GW_JTAG` model ([`gw_jtag.sv`](../../5.sim/0.models/gw_jtag.sv)) at 2.5 MHz, as fCAPZ's host would, and reads every answer back.
+The bench is the eduSOC bench ([`tb_soc.sv`](../../5.sim/2.soc-rtl/tb_soc.sv), `APP=fcapz`), built with `FCAPZ=1`, eduSOC as `eduSOC_fcapz_top` has it. The SoC runs [`main.c`](../../4.sw/main.c). The bench plays the PC: it drives the JTAG pins of a `GW_JTAG` model ([`gw_jtag.sv`](../../5.sim/0.models/gw_jtag.sv)) at 2.5 MHz, as fCAPZ's host would, and reads every answer back.
 
 **Two scripts.** JTAG is slow: every sample read back takes 2 scans, 44 µs at 2.5 MHz, and capture 1 has 497 samples. JanusHDL, the 4-state simulator, would need hours for the full script: in 2 h 20 min it got only 7 ms into main.c ([#10](https://github.com/chili-chips/eduBOS5/issues/10)). So JanusHDL runs the short one (`FCAPZ_SHORT`): while `main.c` boots, the TAP, the cores and capture 2, 12 samples before and 4 after. Verilator runs the full script, every step below. CI runs both. `FULL=1` gives JanusHDL the full one too.
 
@@ -146,7 +146,7 @@ WSL2 Ubuntu 26.04, JanusHDL 0.42.0, Verilator 5.055, Gowin EDA 1.9.12.04. Simula
 | `run-sim.sh`, JanusHDL `--strict --xprop merge`: the short script | ✅ |
 | `SIMS=verilator run-sim.sh`: the full script, every check above | ✅ 145 s |
 | a planted bug: the EIO's `halted` input wired to LED0 | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> on both: "EIO reads halted" |
-| Gowin, `FCAPZ=1`, HDMI and LCD | timing met at 108 MHz ([6.build](../../6.build/README.md#bitstream)) |
+| Gowin, `eduSOC_fcapz_top`, HDMI and LCD | ❌ HDMI 107.0 MHz (108 needed), LCD met ([6.build](../../6.build/README.md#bitstream)) |
 | on the board | not yet ([To check first](#to-check-first-on-the-board)) |
 
 ## Try it yourself
