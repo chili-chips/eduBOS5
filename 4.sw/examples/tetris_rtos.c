@@ -12,17 +12,17 @@
 //                        an action or a new frame. The highest: the drawing
 //                        must end in the vertical blank
 //   input  (priority 2)  the console, the rocker, the gamepad, the volume
-//                        buttons: each action
-//                        to the game. Wakes on a byte from the UART (its
-//                        interrupt) or on the next tick (1 ms)
+//                        buttons: each action to the game. Wakes on a byte
+//                        from the UART (its interrupt) or on the next tick
+//                        (1 ms)
 //   sound  (priority 1)  samples into the I2S FIFO while it has room; and
 //                        a new frame (csr.video.frame) to the game. Runs
 //                        whenever the other two wait
 //
 // The game and its drawing (the video) are one task, not two: the drawing
 // reads the field the game writes, and the superloop's order (draw, then
-// step) stays, with no lock. The data between tasks: rings with one writer each, and a task
-// notification to wake the reader.
+// step) stays, with no lock. The data between tasks: rings with one writer
+// each, and a task notification to wake the reader.
 //
 // make load APP=tetris_rtos (in 6.build).
 //==========================================================================
@@ -36,12 +36,14 @@
 #include "video.h"
 #include "tetris_game.h"
 
-// The stacks, in words. Each is the larger of two counts, rounded up to 8:
-//   worst case: the deepest call path (gcc -fcallgraph-info=su), plus the
-//     31 words an interrupt saves on the task's stack. Game 84 + 31, input
-//     40 + 31, sound 12 + 31 words
-//   measured: the high-water mark in the bench, plus 24 words
-// The game's worst path is a game over: lock, spawn, draw_word.
+// The stacks, in words. Each is the larger of two counts, rounded up to 8.
+// Worst case: the deepest call path (gcc -fcallgraph-info=su), plus the 31
+// words an interrupt saves on the task's stack:
+//   game 84 + 31 = 115, input 40 + 31 = 71, sound 12 + 31 = 43
+// Measured: the high-water mark of the bench's whole game, plus 24 words:
+//   game 86 + 24 = 110, input 66 + 24 = 90, sound 46 + 24 = 70
+// The game's worst path is a game over (lock, spawn, draw_word): the bench
+// never runs it.
 #define GAME_WORDS  120u
 #define INPUT_WORDS 96u
 #define SOUND_WORDS 72u
@@ -57,13 +59,18 @@ static TaskHandle_t game_task, input_task, sound_task;
 
 static volatile uint8_t  rx_ring[RX_N], act_ring[ACT_N];
 static volatile uint32_t rx_wr, rx_rd, act_wr, act_rd;
+static volatile uint32_t rx_drops;  // bytes that found the ring full
 
 // the UART's interrupt: every byte into the ring, which clears the request;
-// then wake input
+// then wake input. A full ring drops the new byte and counts it
 void freertos_risc_v_application_interrupt_handler(void) {
   BaseType_t woken = pdFALSE;
   int        c;
   while ((c = uart_getc()) >= 0) {
+    if (rx_wr - rx_rd >= RX_N) {
+      rx_drops++;
+      continue;
+    }
     rx_ring[rx_wr % RX_N] = (uint8_t)c;
     rx_wr++;
   }
@@ -123,6 +130,8 @@ static void stacks_report(void) {
   uart_putdec(configMINIMAL_STACK_SIZE - uxTaskGetStackHighWaterMark(xTaskGetIdleTaskHandle()));
   uart_puts("; interrupts and main ");
   uart_putdec(irq_stack_used());
+  uart_puts("; console bytes dropped ");
+  uart_putdec(rx_drops);
   uart_putc('\n');
 }
 
