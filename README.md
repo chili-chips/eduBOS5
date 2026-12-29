@@ -545,7 +545,8 @@ Posts' sampler, looking back:
 [14] [openeye-CamSI](https://github.com/chili-chips/openeye-CamSI): our open-source camera-to-HDMI video pipeline (MIPI CSI-2 sensors in 720p/1080p on Artix-7)\
 [15] [WaveCrux](https://wavecrux.app) and [LintCrux](https://lintcrux.app), Ferrite Engineering: waveforms with the RISC-V decoder and RVFI inspector; four linters with one baseline\
 [16] [softfpga](https://senolgulgonul.github.io/softfpga): an iCE40 and Gowin FPGA emulator in the browser: Verilog and pin constraints in, synthesis, place and route, then the design runs on a virtual Tang Nano 9K or iCEBreaker, with logic analyzer, UART and VGA views\
-[17] [learn-fpga](https://github.com/BrunoLevy/learn-fpga), Bruno Levy: learning FPGA with Yosys, nextpnr and RISC-V, from a blinker to a RISC-V core step by step; home of [FemtoRV](https://github.com/BrunoLevy/learn-fpga/tree/master/FemtoRV), a minimal RV32 core in a few hundred lines
+[17] [learn-fpga](https://github.com/BrunoLevy/learn-fpga), Bruno Levy: learning FPGA with Yosys, nextpnr and RISC-V, from a blinker to a RISC-V core step by step; home of [FemtoRV](https://github.com/BrunoLevy/learn-fpga/tree/master/FemtoRV), a minimal RV32 core in a few hundred lines\
+[18] [icepi-zero-dac-adc](https://github.com/gallicchio/icepi-zero-dac-adc), Jason Gallicchio: a physics-lab FPGA course on an ECP5 board with a 25 MS/s ADC and DAC: waveforms, a lock-in amplifier and network analyzer, an FFT spectrum analyzer, an AM radio, then a RISC-V computer running C and Linux; open tools throughout
 
 ## Contributing
 
