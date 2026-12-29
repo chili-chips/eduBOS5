@@ -215,7 +215,12 @@ static int bus_init(void) {
   if (bus_cmd(7, rca << 16, R_48, 1, 0)) {  // select the card (R1b)
     return -1;
   }
+  // R1b: the card holds DAT0 low while busy. 250 ms at most, the write bound (4.6.2.2)
+  uint32_t t0 = cycles();
   while (!(CSR(csr.sd.status) & CSR__SD__STATUS__DAT0_bm)) {
+    if (cycles() - t0 > 250000u * CLK_MHZ) {
+      return -1;
+    }
   }
   if (bus_acmd(6, 2, R_48, 1)) {  // 4 data lines
     return -1;

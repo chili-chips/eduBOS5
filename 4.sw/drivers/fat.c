@@ -130,6 +130,9 @@ static void walk_root(int (*f)(const fat_entry_t *e, void *arg), void *arg) {
         for (int j = 0; j < 8 && d[j] != ' '; j++) {
           e.name[k++] = (char)d[j];
         }
+        if (d[0] == 0x05) {
+          e.name[0] = (char)0xe5;  // 0x05 stands for a real first byte 0xe5
+        }
         if (d[8] != ' ') {
           e.name[k++] = '.';
           for (int j = 8; j < 11 && d[j] != ' '; j++) {
@@ -143,7 +146,9 @@ static void walk_root(int (*f)(const fat_entry_t *e, void *arg), void *arg) {
         if (f(&e, arg)) {
           return;
         }
-        read_sec(lba + s);  // f may have read other sectors
+        if (read_sec(lba + s)) {  // f may have read other sectors
+          return;
+        }
       }
     }
     if (!fat32 || (clus = next_cluster(clus)) == 0) {
