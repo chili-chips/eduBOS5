@@ -78,7 +78,7 @@ The core in depth (options, cycles per instruction, halt, RV32M, multicycle path
 <table>
 <tr>
 <td width="33%">📚 <b><a href="0.doc"><code>0.doc</code></a></b><br><sub>diagrams (draw.io and PNG), logos</sub></td>
-<td width="33%">🧪 <b><a href="1.labs"><code>1.labs</code></a></b><br><sub>the labs: projects, RTL, benches, notes</sub></td>
+<td width="33%">🧪 <b><a href="1.labs/README.md"><code>1.labs</code></a></b><br><sub>the labs: projects, RTL, benches, notes; the lab map</sub></td>
 <td width="33%">🧠 <b><a href="2.rtl/README.md"><code>2.rtl</code></a></b><br><sub>the CPU, the SoC, its peripherals</sub></td>
 </tr>
 <tr>
@@ -120,7 +120,7 @@ The SoC in depth: [`2.rtl`](2.rtl/README.md), the firmware and its drivers: [`4.
 
 ### Labs
 
-The labs, in order ([`1.labs`](1.labs)):
+The labs, in order; each one's level, hours, prerequisites and parts, and a semester plan: [the lab map](1.labs/README.md).
 
 <table>
 <tr>
