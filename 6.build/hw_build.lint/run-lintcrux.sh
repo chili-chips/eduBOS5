@@ -34,8 +34,7 @@
 # empty and serves every project: the design has no findings, so with
 # --fail-on-new-violations any finding fails the run (exit 2). Fix it, or
 # waive it with its reason in lintcrux.vlt, lintcrux.slang.toml or
-# .svlint.toml; do not baseline it. (Writing a baseline takes LintCrux Pro,
-# which CI cannot run; the free lintcrux only reads one.)
+# .svlint.toml; do not baseline it.
 #
 # usage:  bash run-lintcrux.sh [lintcrux options]
 #           (no options)                      the tables, exit 0
@@ -157,16 +156,14 @@ bb() {
 }
 bb "$GEN/bb.sv" "$XILINX_PRIMS" "$LINTCRUX_GOWIN_PRIMS"
 
-# ---- what LintCrux 1.2 cannot take from the project file yet ------------------
-# (https://github.com/Ferrite-Engineering/lintcrux/issues/55 and
-# https://github.com/Ferrite-Engineering/lintcrux/issues/56)
-# slang: absolute paths in its findings: slang runs in the folder of the
-# first source, and a finding it reports as ../<file> would be dropped; and
-# its waivers (lintcrux.slang.toml), which the project file cannot name
+# ---- engine options through wrappers ------------------------------------------
+# slang: its waivers (lintcrux.slang.toml). No --diag-abs-paths here: LintCrux
+# 2.0 adds it itself when a source lies outside the project folder (the lab
+# projects), and slang takes it only once
 cat > "$GEN/bin/slang" <<EOF
 #!/bin/sh
 [ "\$1" = --version ] && exec "$SLANG" "\$@"
-exec "$SLANG" --diag-abs-paths --waiver-file "$HERE/lintcrux.slang.toml" "\$@"
+exec "$SLANG" --waiver-file "$HERE/lintcrux.slang.toml" "\$@"
 EOF
 # svlint: the include paths (INC_DIRS: the wall clock's pieces ROM) by their
 # absolute path: svlint too runs in the folder of the first source, where a
@@ -313,7 +310,7 @@ for t in $TOPS; do
 done
 
 if [ -n "$SARIF" ]; then
-  # LintCrux 1.2's constraints engine writes its file paths relative to the
+  # LintCrux 1.2's constraints engine wrote its file paths relative to the
   # project file (../../../1.labs/...), the other engines relative to the
   # repository: all relative to the repository, as code scanning needs them
   "$PYTHON" - "$SARIF" "${GEN#"$REPO/"}" "${sarifs[@]}" <<'EOF'
