@@ -248,6 +248,15 @@ precedence = "override"
 SPDX-FileCopyrightText = "VocalSet: Julia Wilkins, Prem Seetharaman, Alison Wahl, Bryan Pardo (2018)"
 SPDX-License-Identifier = "CC-BY-4.0"
 
+# Lab 22 listening test: the sample bank and its renders hold the sample
+# authors' recordings. Most are CC0; pjcohen's tambourine is CC BY 4.0.
+# Full attribution: arrangements/CREDITS.txt
+[[annotations]]
+path = ["1.labs/22.soundmind/arrangements/*.flac", "1.labs/22.soundmind/arrangements/lab22-sevdah.sf2"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Chili.CHIPS", "pjcohen (freesound.org)", "CC0 sample authors: see 1.labs/22.soundmind/arrangements/CREDITS.txt"]
+SPDX-License-Identifier = "CC-BY-4.0"
+
 # FemtoRV32 electron (Bruno Levy, Matthias Koch), lab 8's bonus core: as
 # upstream, learn-fpga commit f5ada24 (2026-10-30), BSD-3-Clause. The file
 # has no header of its own

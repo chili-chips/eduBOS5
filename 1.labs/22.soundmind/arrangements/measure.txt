@@ -1,0 +1,41 @@
+saz       ref ref-saz-sargija0   note 44 vel 60: real t 1.146 cen 27.64; custom t 1.194 cen 17.14 d 1.39; GM banjo t 0.378 cen 5.80 d 3.44; GM sitar t 1.442 cen 13.36 d 1.36
+saz       ref ref-saz-sargija1   note 44 vel 60: real t 1.124 cen 20.38; custom t 1.194 cen 17.14 d 1.21; GM banjo t 0.378 cen 5.80 d 3.22; GM sitar t 1.442 cen 13.36 d 1.21
+saz       ref ref-saz-sargija2   note 44 vel 60: real t 1.130 cen 24.50; custom t 1.194 cen 17.14 d 1.36; GM banjo t 0.378 cen 5.80 d 3.37; GM sitar t 1.442 cen 13.36 d 1.13
+saz       ref ref-saz-tambura0   note 57 vel 60: real t 1.039 cen 11.12; custom t 0.629 cen 10.09 d 1.42; GM banjo t 0.497 cen 8.90 d 1.56; GM sitar t 0.848 cen 15.88 d 1.32
+saz       ref ref-saz-tambura1   note 60 vel 60: real t 1.014 cen 6.68; custom t 0.492 cen 4.63 d 2.12; GM banjo t 0.485 cen 7.32 d 2.17; GM sitar t 0.882 cen 14.01 d 2.16
+saz       ref saz-55             note 55 vel 60: real t 0.289 cen 13.73; custom t 0.245 cen 12.55 d 0.96; GM banjo t 0.555 cen 8.98 d 2.22; GM sitar t 0.921 cen 15.86 d 2.48
+saz       ref saz-60             note 60 vel 60: real t 0.491 cen 4.61; custom t 0.652 cen 6.89 d 1.51; GM banjo t 0.485 cen 7.32 d 2.09; GM sitar t 0.882 cen 14.01 d 3.06
+saz       ref saz-63             note 63 vel 60: real t 0.507 cen 7.50; custom t 0.881 cen 7.58 d 1.50; GM banjo t 0.350 cen 4.25 d 2.09; GM sitar t 1.522 cen 13.73 d 2.94
+== saz: mean distance custom 1.43, GM banjo 2.52, GM sitar 1.96
+bouzouki  ref ref-saz-sargija0   note 44 vel 60: real t 1.146 cen 27.64; custom t 0.937 cen 12.77 d 2.02
+bouzouki  ref ref-saz-sargija1   note 44 vel 60: real t 1.124 cen 20.38; custom t 0.937 cen 12.77 d 1.79
+bouzouki  ref ref-saz-sargija2   note 44 vel 60: real t 1.130 cen 24.50; custom t 0.937 cen 12.77 d 1.98
+bouzouki  ref ref-saz-tambura0   note 57 vel 60: real t 1.039 cen 11.12; custom t 0.544 cen 9.09 d 1.90
+bouzouki  ref ref-saz-tambura1   note 60 vel 60: real t 1.014 cen 6.68; custom t 1.342 cen 5.27 d 1.59
+bouzouki  ref saz-55             note 55 vel 60: real t 0.289 cen 13.73; custom t 0.087 cen 5.82 d 4.08
+bouzouki  ref saz-60             note 60 vel 60: real t 0.491 cen 4.61; custom t 1.342 cen 5.27 d 2.04
+bouzouki  ref saz-63             note 63 vel 60: real t 0.507 cen 7.50; custom t 1.224 cen 4.49 d 2.79
+== bouzouki: mean distance custom 2.27
+clarinet  ref clarinet-d4-v2     note 62 vel 84: real t 1.027 cen 3.45; custom t 0.673 cen 2.44 d 1.81; GM clarinet t 0.127 cen 6.79 d 4.88
+clarinet  ref clarinet-e5-v1     note 77 vel 38: real t 0.109 cen 2.43; custom t 0.095 cen 2.13 d 0.95; GM clarinet t 0.014 cen 2.82 d 3.20
+clarinet  ref clarinet-a4-v3     note 70 vel 105: real t 0.368 cen 3.54; custom t 0.069 cen 3.36 d 2.63; GM clarinet t 0.049 cen 3.49 d 2.93
+== clarinet: mean distance custom 1.80, GM clarinet 3.67
+violin    ref violin-c5-p        note 72 vel 42: real t 1.122 cen 3.81; custom t 0.987 cen 6.33 d 2.36; GM violin t 0.382 cen 6.46 d 2.57
+violin    ref violin-e4-f        note 64 vel 97: real t 0.233 cen 8.88; custom t 0.919 cen 8.08 d 2.07; GM violin t 0.569 cen 6.76 d 1.73
+violin    ref violin-f5-p        note 79 vel 42: real t 2.448 cen 4.20; custom t 1.131 cen 2.88 d 2.83; GM violin t 0.358 cen 5.57 d 2.80
+== violin: mean distance custom 2.42, GM violin 2.37
+accordion ref ref-accordion-61   note 61 vel 40: real t 0.058 cen 7.93; custom t 0.053 cen 4.25 d 2.84; GM accordion t 0.293 cen 7.04 d 4.14
+accordion ref ref-accordion-75   note 75 vel 40: real t 1.468 cen 5.14; custom t 0.037 cen 2.31 d 6.75; GM accordion t 0.130 cen 5.55 d 3.27
+accordion ref ref-accordion-54b  note 54 vel 40: real t 0.082 cen 8.04; custom t 0.030 cen 16.54 d 5.42; GM accordion t 0.127 cen 9.90 d 1.52
+== accordion: mean distance custom 5.00, GM accordion 2.98
+ud        ref ud-a2              note 45 vel 70: real t 0.424 cen 4.33; custom t 0.603 cen 3.69 d 1.94; GM acoustic bass t 0.730 cen 2.42 d 2.85
+ud        ref ud-c3              note 48 vel 70: real t 0.699 cen 3.87; custom t 0.353 cen 4.23 d 1.63; GM acoustic bass t 0.658 cen 3.16 d 1.30
+== ud: mean distance custom 1.78, GM acoustic bass 2.07
+def       ref ref-def-dum0       note 64 vel 74: real t 0.308 cen 1.68; custom t 0.304 cen 1.31 d 0.41; GM kit (conga 64/62, tambourine 54) t 0.093 cen 0.91 d 2.90
+def       ref ref-def-dum1       note 64 vel 74: real t 0.270 cen 1.40; custom t 0.304 cen 1.31 d 0.30; GM kit (conga 64/62, tambourine 54) t 0.093 cen 0.91 d 2.49
+def       ref ref-def-tek0       note 62 vel 54: real t 0.350 cen 1.56; custom t 0.322 cen 1.52 d 0.25; GM kit (conga 64/62, tambourine 54) t 0.042 cen 2.45 d 3.31
+def       ref ref-def-tek1       note 62 vel 54: real t 0.354 cen 1.55; custom t 0.322 cen 1.52 d 0.34; GM kit (conga 64/62, tambourine 54) t 0.042 cen 2.45 d 3.47
+def       ref ref-def-jingle06   note 54 vel 25: real t 0.128 cen 9.12; custom t 0.125 cen 8.55 d 0.26; GM kit (conga 64/62, tambourine 54) t 0.162 cen 10.68 d 1.07
+def       ref ref-def-jingle09   note 54 vel 25: real t 0.116 cen 9.10; custom t 0.125 cen 8.55 d 0.33; GM kit (conga 64/62, tambourine 54) t 0.162 cen 10.68 d 1.22
+== def: mean distance custom 0.32, GM kit (conga 64/62, tambourine 54) 2.41
+== loop seams (hp > 6 kHz peak at the seam / its 99.5th percentile between seams; 1 = no click): accordion-48 1.48 (4 seams), violin-a3-f 1.44 (1 seams), accordion-60 1.39 (8 seams), clarinet-a4-v1 1.36 (2 seams), clarinet-d4-v1 1.35 (2 seams), violin-e4-f 1.35 (1 seams); all 46 looped samples <= 1.48

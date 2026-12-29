@@ -1,0 +1,698 @@
+#!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Chili.CHIPS
+#
+# SPDX-License-Identifier: BSD-3-Clause
+"""Lab 22 listening test: a one-line tune for a small sevdah ensemble.
+
+  arrange.py midi   IN_DIR OUT_DIR [--saz PROG] [--sb ROLES]  3 arrangements a tune; notes on stdout
+  arrange.py render OUT_DIR SF2 [SF2..]           FluidSynth per part, mixed by MIX -> FLAC, levels.txt
+  arrange.py saztest OUT_DIR SF2 SAZ_SAMPLE       compare GM plucked sounds with a real saz
+
+Work files go to build/ beside this script.
+
+The lead plays the tune's notes as given; only timing (a few ms), loudness,
+legato and vibrato are added. Programs are 0-based (mido), GM 1-based in comments.
+"""
+import argparse, glob, math, os, random, subprocess, sys, zlib
+
+import mido
+
+BUILD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'build')
+
+SIX = 120                  # ticks a sixteenth
+TPB = 4 * SIX
+NAMES = 'C C# D Eb E F F# G Ab A Bb B'.split()
+DEG = ['1', 'b2', '2', 'b3', '3', '4', '#4', '5', 'b6', '6', 'b7', '7']
+
+# role: channel, program, CC7 volume, CC10 pan, CC91 reverb, CC93 chorus
+ROLES = {
+    'clarinet': (0, 71, 112, 64, 50, 0),    # GM 72 Clarinet
+    'violin':   (1, 40, 112, 64, 56, 6),    # GM 41 Violin
+    'saz':      (2, 104, 70, 44, 34, 0),    # GM 105 Sitar (set by --saz)
+    'drone':    (3, 42, 64, 76, 44, 0),     # GM 43 Cello
+    'bass':     (4, 32, 82, 60, 20, 0),     # GM 33 Acoustic Bass
+    'pad':      (5, 21, 50, 86, 52, 24),    # GM 22 Accordion
+    'drums':    (9, 0, 76, 56, 30, 0),      # GM kit, channel 10
+    'def2':     (9, 0, 76, 56, 30, 0),      # a second def player, same channel and setup
+}
+GM_NAME = {71: 'clarinet (GM 72)', 40: 'violin (GM 41)', 104: 'sitar (GM 105)',
+           24: 'nylon guitar (GM 25)', 25: 'steel guitar (GM 26)', 105: 'banjo (GM 106)',
+           106: 'shamisen (GM 107)', 42: 'cello (GM 43)', 32: 'acoustic bass (GM 33)',
+           21: 'accordion (GM 22)'}
+
+# def: dum = low conga + a soft kick for weight, tek = muted high conga + a breath of tambourine
+DUM, DUM_LOW, TEK, JINGLE = 64, 35, 62, 54
+
+# lab22-sevdah.sf2 (build.py): role -> (bank, program). Bank 8 keeps the GM program
+# numbers; the def kit is drum bank 128, program 100, keyed to DUM, DUM_LOW, TEK, JINGLE.
+SB = {'clarinet': (8, 71), 'violin': (8, 40), 'saz': (8, 105), 'pad': (8, 21),
+      'bass': (8, 32), 'drums': (0, 100), 'def2': (0, 100)}
+SB_ROLES = set()            # set by --sb
+SB_NAME = {'clarinet': 'clarinet (sgossner)', 'violin': 'violin (sgossner)',
+           'saz': 'saz (fcerim baglama)', 'pad': 'accordion (PhonosUPF)', 'bass': 'ud (hammondman)',
+           'drums': 'def kit (ajneye daf, bendir, pjcohen tambourine)', 'def2': 'def kit, second player'}
+
+# mix: each part's RMS against the lead's, dB (render)
+MIX = {'clarinet': 0, 'violin': 0, 'saz': -5, 'drums': -7, 'bass': -10, 'drone': -15, 'pad': -16.5}
+# parts mixed as one group: member -> (group, dB against the group's first part)
+GROUP = {'def2': ('drums', -3)}
+
+MODES = {(1, 4): 'hijaz-like', (1, 3): 'Phrygian-like (Kurdi)',
+         (2, 3): 'minor-like (Bayati/Nihavend)', (2, 4): 'major-like (Rast)'}
+
+# meter: bar in sixteenths, accent of a position, prior (the library is mostly 2/4)
+METERS = {'2/4': (8, {0: 1, 4: .5}, .12),
+          '3/4': (12, {0: 1, 4: .5, 8: .5}, 0),
+          '4/4': (16, {0: 1, 8: .7, 4: .45, 12: .45}, .03),
+          '7/8': (14, {0: 1, 4: .5, 8: .5}, -.05)}   # aksak 2+2+3 eighths
+
+
+# ---------------------------------------------------------------- analysis
+def load(path):
+    m = mido.MidiFile(path)
+    q = m.ticks_per_beat // 4
+    t, on, notes, tempo = 0, {}, [], 500000
+    for msg in mido.merge_tracks(m.tracks):
+        t += msg.time
+        if msg.type == 'set_tempo':
+            tempo = msg.tempo
+        elif msg.type == 'note_on' and msg.velocity:
+            on[msg.note] = t
+        elif msg.type in ('note_on', 'note_off') and msg.note in on:
+            s = on.pop(msg.note)
+            assert s % q == 0 and (t - s) % q == 0, 'not on the sixteenth grid'
+            notes.append((s // q, (t - s) // q, msg.note))
+    notes.sort()
+    return notes, tempo
+
+
+def find_mode(notes):
+    fin = notes[-1][2] % 12
+    h = [0] * 12
+    for s, d, p in notes:
+        h[(p - fin) % 12] += d
+    sec = 1 if h[1] > h[2] else 2
+    thi = 3 if h[3] > h[4] else 4
+    name = MODES[(sec, thi)] if h[3] + h[4] else 'few tones'
+    fourth = 5 if h[5] >= h[6] else 6
+    sixth = (9 if h[9] > h[8] else 8) if h[8] + h[9] else (9 if thi == 4 and sec == 2 else 8)
+    sev = (11 if h[11] > h[10] else 10) if h[10] + h[11] else 10
+    scale = [0, sec, thi, fourth, 7, sixth, sev]
+    if (sec, thi) == (2, 3):
+        name = 'minor-like, Dorian 6th' if sixth == 9 else 'minor-like (Nihavend), b6'
+    hist = ' '.join(f'{DEG[i]}:{h[i]}' for i in range(12) if h[i])
+    return dict(final=fin, name=name, scale=scale, hist=hist)
+
+
+def accent(w, pos):
+    return w.get(pos, .15 if pos % 2 == 0 else 0)
+
+
+def find_meter(notes):
+    end = notes[-1][0] + notes[-1][1]
+    tot = sum(d for s, d, p in notes)
+    best = None
+    for name, (bar, w, prior) in METERS.items():
+        for off in range(bar):
+            sc = sum(d * accent(w, (s + off) % bar) for s, d, p in notes) / tot
+            fs = (notes[-1][0] + off) % bar
+            sc += .25 if fs == 0 else .1 if accent(w, fs) >= .5 else 0
+            sc += .1 if (end + off) % bar == 0 else 0
+            sc += prior
+            if best is None or sc > best[0] + 1e-9:
+                best = (sc, name, bar, off)
+    return dict(name=best[1], bar=best[2], off=best[3], score=round(best[0], 3))
+
+
+def chords_of(scale):
+    """Triads stacked from the mode's own notes, perfect fifth only."""
+    out = []
+    for deg in (0, 3, 6, 4, 1, 5):      # 1, 4, 7, 5, 2, 6
+        r, t, f = scale[deg], scale[(deg + 2) % 7], scale[(deg + 4) % 7]
+        if (f - r) % 12 == 7 and (t - r) % 12 in (3, 4):
+            out.append((r, (t - r) % 12))
+    return out
+
+
+def phrases(notes):
+    """Phrase id per note: a line ends on a long note (>= 6 sixteenths)."""
+    ids, k = [], 0
+    for i, (s, d, p) in enumerate(notes):
+        ids.append(k)
+        if d >= 6 and i < len(notes) - 1:
+            k += 1
+    return ids
+
+
+class Tune:
+    def __init__(self, path):
+        self.name = os.path.splitext(os.path.basename(path))[0]
+        self.notes, self.tempo = load(path)
+        self.mode = find_mode(self.notes)
+        self.meter = find_meter(self.notes)
+        self.bar = self.meter['bar']
+        self.off = self.meter['off']
+        end = self.notes[-1][0] + self.notes[-1][1]
+        self.bars = -(-(end + self.off) // self.bar)
+        self.chords = chords_of(self.mode['scale'])
+        self.harm = self.harmony()
+
+    def harmony(self):
+        """A chord a bar, from the melody notes in it; tonic at the end."""
+        bar, out, prev = self.bar, [], (0, self.mode['scale'][2])
+        fin_bar = (self.notes[-1][0] + self.off) // bar
+        long_end = set()
+        for s, d, p in self.notes[:-1]:
+            if d >= 6:
+                long_end.add((s + self.off) // bar)
+        for b in range(self.bars):
+            lo, hi = b * bar, (b + 1) * bar
+            if b == fin_bar:
+                out.append(((0, self.mode['scale'][2]), False))
+                continue
+            best = None
+            for ch in self.chords:
+                pcs = {ch[0], (ch[0] + ch[1]) % 12, (ch[0] + 7) % 12}
+                sc = 0
+                for s, d, p in self.notes:
+                    a, e = s + self.off, s + self.off + d
+                    ov = min(e, hi) - max(a, lo)
+                    if ov <= 0:
+                        continue
+                    wgt = ov * (1.5 if a % bar == 0 or a < lo else 1)
+                    rel = (p - self.mode['final']) % 12
+                    sc += wgt if rel in pcs else -.6 * wgt
+                sc += 1.5 if ch[0] == 0 else 0
+                sc += .4 if ch == prev else 0
+                if best is None or sc > best[0]:
+                    best = (sc, ch)
+            prev = best[1]
+            cad = b in long_end or b == fin_bar - 1
+            out.append((prev, cad))
+        return out
+
+
+# ---------------------------------------------------------------- events
+class Track:
+    def __init__(self, role, prog=None):
+        self.role = role
+        ch, p, vol, pan, rev, cho = ROLES[role]
+        self.ch = ch
+        self.prog = prog if prog is not None else p
+        bank = 0
+        if role in SB_ROLES:
+            bank, self.prog = SB[role]
+        self.ev = []
+        self.setup = [mido.Message('control_change', channel=ch, control=c, value=v)
+                      for c, v in ((0, bank), (7, vol), (10, pan), (91, rev), (93, cho), (11, 100),
+                                   (101, 0), (100, 0), (6, 2), (38, 0))]
+        self.setup.append(mido.Message('program_change', channel=ch, program=self.prog))
+
+    def note(self, t, dur, pitch, vel):
+        t = max(0, int(t))
+        dur = max(20, int(dur))
+        vel = max(1, min(127, int(vel)))
+        self.ev.append((t, 1, mido.Message('note_on', channel=self.ch, note=pitch, velocity=vel)))
+        self.ev.append((t + dur, 0, mido.Message('note_off', channel=self.ch, note=pitch, velocity=0)))
+
+    def cc(self, t, c, v):
+        self.ev.append((max(0, int(t)), 0, mido.Message('control_change', channel=self.ch,
+                                                        control=c, value=max(0, min(127, int(v))))))
+
+    def bend(self, t, v):
+        self.ev.append((max(0, int(t)), 0, mido.Message('pitchwheel', channel=self.ch,
+                                                        pitch=max(-8192, min(8191, int(v))))))
+
+
+def hum(rng, sd=2.4, lim=5):
+    """A few ms of timing play: sd 2.4 ticks = 4 ms, clamp 5 ticks = 9 ms."""
+    return max(-lim, min(lim, rng.gauss(0, sd)))
+
+
+def ms(x, tempo):
+    return x * 1000 * TPB / tempo
+
+
+def lead(tr, tune, t0, rng, hold_end=None):
+    """The tune as given, with phrase/beat loudness, legato, CC11 swells and vibrato."""
+    notes, bar, off = tune.notes, tune.bar, tune.off
+    w = METERS[tune.meter['name']][1]
+    ph = phrases(notes)
+    plen = {k: ph.count(k) for k in set(ph)}
+    pidx = {}
+    med = sorted(p for s, d, p in notes)[len(notes) // 2]
+    violin = tr.role == 'violin'
+    base = 78 if violin else 80
+    on = [t0 + (s + off) * SIX + (hum(rng) if i else 0) for i, (s, d, p) in enumerate(notes)]
+    for i, (s, d, p) in enumerate(notes):
+        k = ph[i]
+        j = pidx.get(k, 0)
+        pidx[k] = j + 1
+        pos = (s + off) % bar
+        v = base + 12 * math.sin(math.pi * (j + .5) / plen[k])
+        v += 7 if pos == 0 else 3 if accent(w, pos) >= .5 else -4 if pos % 2 else 0
+        v += .6 * (p - med) + (3 if d >= 4 else 0) + rng.uniform(-3, 3)
+        last = i == len(notes) - 1
+        if last:
+            v -= 3
+        start = on[i]
+        nominal = t0 + (s + off + d) * SIX
+        if last and hold_end:
+            end = hold_end
+        elif not last and notes[i + 1][0] == s + d:
+            end = on[i + 1] + (16 if notes[i + 1][2] != p else -24)   # legato / re-tongue
+        else:
+            end = nominal - 12
+        # loudness inside the note: swell on long notes, steady on short
+        length = end - start
+        if d >= 4 or (last and hold_end):
+            n = max(2, int(length // 40))
+            for q in range(n + 1):
+                x = q / n
+                e = 92 + 20 * math.sin(math.pi * min(1, x / .9)) if not (last and hold_end) \
+                    else 104 - 34 * x
+                tr.cc(start + x * length - (1 if q == 0 else 0), 11, e)
+        else:
+            tr.cc(start - 1, 11, 104)
+        tr.bend(start - 1, 0)
+        tr.note(start, length, p, v)
+        # vibrato: violin on notes >= a quarter, clarinet light on longer ones
+        dmin, depth, rate, delay = (4, 28, 5.6, .22) if violin else (6, 10, 5.0, .35)
+        if d >= dmin or (last and hold_end):
+            spt = tune.tempo / TPB / 1e6           # seconds a tick
+            t = start + delay / spt
+            stop = (end if last else on[i + 1]) - 6
+            ph0 = 0
+            while t < stop:
+                age = (t - start) * spt - delay
+                amp = depth * min(1, age / .35)
+                tr.bend(t, amp / 200 * 8191 * math.sin(2 * math.pi * rate * age + ph0))
+                t += 10
+            tr.bend(stop, 0)
+
+
+def saz(tr, tune, t0, rng, soft=0, hold_end=None):
+    """The tune an octave down, light; tremolo sixteenths on notes of a quarter or longer."""
+    w = METERS[tune.meter['name']][1]
+    for i, (s, d, p) in enumerate(tune.notes):
+        a = t0 + (s + tune.off) * SIX
+        last = i == len(tune.notes) - 1
+        if d >= 4 and not (last and hold_end):
+            for k in range(d):
+                pos = (s + tune.off + k) % tune.bar
+                v = (60 if k == 0 else 50 if k % 2 == 0 else 43) + (5 if pos == 0 else 0)
+                tr.note(a + k * SIX + hum(rng, 3, 6), SIX - 14, p - 12, v - soft + rng.uniform(-3, 3))
+        else:
+            pos = (s + tune.off) % tune.bar
+            v = 54 + (6 if pos == 0 else 2 if accent(w, pos) >= .5 else 0)
+            dur = (hold_end - a) if (last and hold_end) else d * SIX - 14
+            tr.note(a + hum(rng, 3, 6), dur, p - 12, v - soft + rng.uniform(-3, 3))
+
+
+def drums(tr, meter, b0, kind, rng):
+    """One bar of def at bar start b0. kind: beat, fill, end."""
+    bar = METERS[meter][0]
+    def hit(pos, key, v, dur=SIX):
+        tr.note(b0 + pos * SIX + hum(rng, 2, 4), dur, key, v + rng.uniform(-4, 4))
+    def dum(pos, v):
+        hit(pos, DUM, v)
+        hit(pos, DUM_LOW, v * .35)
+    def tek(pos, v):
+        hit(pos, TEK, v)
+        hit(pos, JINGLE, v * .38)
+    if kind == 'end':
+        dum(0, 80)
+        hit(0, JINGLE, 34)
+        return
+    if kind == 'fill':
+        dum(0, 74)
+        start = bar // 2
+        for k in range(start, bar):
+            tek(k, 40 + 30 * (k - start) / max(1, bar - start - 1))
+        return
+    pat = {'2/4': [(0, 'd', 74), (4, 't', 56), (6, 't', 42)],
+           '3/4': [(0, 'd', 74), (4, 't', 54), (8, 't', 50), (10, 't', 34)],
+           '4/4': [(0, 'd', 74), (4, 't', 54), (8, 't', 48), (12, 't', 54), (14, 't', 36)],
+           '7/8': [(0, 'd', 74), (4, 't', 54), (8, 't', 52), (11, 't', 36)]}[meter]
+    for pos, kd, v in pat:
+        (dum if kd == 'd' else tek)(pos, v)
+
+
+def def2(tr, meter, total_bars, harm, rng):
+    """The second def player, from the tune's entry to the fill: a soft dum under the first
+    player's, jingle strokes on the off-beat eighths, and a short tek roll into some
+    phrase ends (a cadence bar, at most one every 4 bars)."""
+    bar = METERS[meter][0]
+    def hit(b0, pos, key, v):
+        tr.note(b0 + pos * SIX + hum(rng, 2, 4), SIX, key, v + rng.uniform(-4, 4))
+    last_roll = -9
+    for b in range(INTRO, total_bars - 2):
+        b0 = b * bar * SIX
+        cad = harm[b][1] if b < len(harm) else False
+        hit(b0, 0, DUM, 50)
+        for pos in range(2, bar, 4):                     # off-beat eighths
+            hit(b0, pos, JINGLE, 46 if pos == 2 else 40)
+        if cad and b - last_roll >= 4 and b < total_bars - 3:
+            last_roll = b
+            for k, pos in enumerate(range(bar // 2, bar)):
+                hit(b0, pos, TEK, 34 + 30 * k / max(1, bar // 2 - 1))
+                hit(b0, pos, JINGLE, 26 + 14 * k / max(1, bar // 2 - 1))
+
+
+def low_pitch(rel, final, lo, hi):
+    pc = (final + rel) % 12
+    p = lo + (pc - lo) % 12
+    return p if p <= hi else p - 12
+
+
+def drone(tr, tune, t0, nbars, harm, rng, tonic_only=False, vel=50):
+    """Cello drone, root + fifth, re-bowed every 2 bars; moves to the chord root at cadences."""
+    bt = tune.bar * SIX
+    fin = tune.mode['final']
+    seq = []
+    for b in range(nbars):
+        (r, _), cad = harm[b] if b < len(harm) else ((0, 0), False)
+        seq.append(r if cad and not tonic_only else 0)
+    b = 0
+    while b < nbars:
+        r = seq[b]
+        n = 1
+        while b + n < nbars and seq[b + n] == r and n < 2:
+            n += 1
+        root = low_pitch(r, fin, 41, 52)
+        for p in (root, root + 7):
+            tr.note(t0 + b * bt + hum(rng), n * bt - 30, p, vel + rng.uniform(-3, 3))
+        b += n
+
+
+def pad(tr, tune, t0, harm, end_t):
+    """Accordion, soft held close chords from the mode's notes, re-struck on a change."""
+    bt = tune.bar * SIX
+    fin = tune.mode['final']
+    tr.cc(t0 - 2, 11, 84)
+    b, n = 0, len(harm)
+    while b < n:
+        ch = harm[b][0]
+        k = 1
+        while b + k < n and harm[b + k][0] == ch:
+            k += 1
+        root = low_pitch(ch[0], fin, 50, 61)
+        stop = t0 + (b + k) * bt - 20 if b + k < n else end_t
+        for p in (root, root + ch[1], root + 7):
+            tr.note(t0 + b * bt, stop - t0 - b * bt, p, 40)
+        b += k
+
+
+def bass(tr, tune, t0, harm, rng):
+    bt = tune.bar * SIX
+    fin = tune.mode['final']
+    pat = {'2/4': [(0, 0), (4, 7)], '3/4': [(0, 0), (4, 7), (8, 7)],
+           '4/4': [(0, 0), (8, 7)], '7/8': [(0, 0), (4, 7), (8, 0)]}[tune.meter['name']]
+    for b, ((r, _), cad) in enumerate(harm):
+        root = low_pitch(r, fin, 36, 47)
+        for pos, iv in pat:
+            p = root + iv if root + iv <= 50 else root + iv - 12
+            tr.note(t0 + b * bt + pos * SIX + hum(rng), 3.5 * SIX, p, (72 if pos == 0 else 58) + rng.uniform(-3, 3))
+
+
+# ---------------------------------------------------------------- arrangement
+VERSIONS = {1: ('clarinet', 'clarinet lead + cello drone + def'),
+            2: ('violin', 'violin lead + cello drone + def'),
+            3: ('ensemble', 'clarinet then violin lead, saz, two def players, acoustic bass, cello drone')}
+INTRO = 2
+
+
+def arrange(tune, version, saz_prog, seed):
+    rng = random.Random(seed)
+    bar, bt = tune.bar, tune.bar * SIX
+    passes = ['clarinet'] if version == 1 else ['violin'] if version == 2 else ['clarinet', 'violin']
+    tracks = {r: Track(r) for r in passes}
+    tracks['drone'] = Track('drone')
+    tracks['drums'] = Track('drums')
+    if version == 3:
+        tracks['saz'] = Track('saz', saz_prog)
+        tracks['bass'] = Track('bass')
+        tracks['def2'] = Track('def2')
+    nb = tune.bars
+    total_bars = INTRO + nb * len(passes) + 1          # + the held ending bar
+    end_t = total_bars * bt - 30
+    harm_all = [((0, tune.mode['scale'][2]), False)] * INTRO
+    for k, inst in enumerate(passes):
+        t0 = (INTRO + k * nb) * bt
+        last = k == len(passes) - 1
+        hold = end_t if last else None
+        lead(tracks[inst], tune, t0, rng, hold)
+        if version == 3:
+            saz(tracks['saz'], tune, t0, rng, soft=6 if inst == 'violin' else 0, hold_end=hold)
+            bass(tracks['bass'], tune, t0, tune.harm, rng)
+        harm_all += tune.harm
+    harm_all.append(((0, tune.mode['scale'][2]), False))
+    # ending bar: bass root held
+    if version == 3:
+        tracks['bass'].note((total_bars - 1) * bt, bt - 30, low_pitch(0, tune.mode['final'], 36, 47), 70)
+    drone(tracks['drone'], tune, 0, total_bars, harm_all, rng, vel=46 if version == 3 else 52)
+    for b in range(total_bars):
+        kind = 'end' if b == total_bars - 1 else 'fill' if b == total_bars - 2 else 'beat'
+        drums(tracks['drums'], tune.meter['name'], b * bt, kind, rng)
+    if version == 3:
+        def2(tracks['def2'], tune.meter['name'], total_bars, harm_all, random.Random(seed + 1))
+    return write_midi(tune, tracks, end_t + 2400)   # 2400 ticks = 4 s for the reverb tail
+
+
+def write_midi(tune, tracks, end_tick):
+    num, den = map(int, tune.meter['name'].split('/'))
+    mf = mido.MidiFile(type=1, ticks_per_beat=TPB)
+    meta = mido.MidiTrack()
+    meta += [mido.MetaMessage('track_name', name=tune.name, time=0),
+             mido.MetaMessage('set_tempo', tempo=tune.tempo, time=0),
+             mido.MetaMessage('time_signature', numerator=num, denominator=den, time=0),
+             mido.MetaMessage('end_of_track', time=end_tick)]
+    mf.tracks.append(meta)
+    for role, tr in tracks.items():
+        mt = mido.MidiTrack()
+        mt.append(mido.MetaMessage('track_name', name=role, time=0))
+        mt += tr.setup
+        now = 0
+        for t, order, msg in sorted(tr.ev, key=lambda e: (e[0], e[1])):
+            mt.append(msg.copy(time=t - now))
+            now = t
+        mt.append(mido.MetaMessage('end_of_track', time=max(0, end_tick - now)))
+        mf.tracks.append(mt)
+    return mf
+
+
+def chord_name(tune, ch):
+    r, third = ch
+    return NAMES[(tune.mode['final'] + r) % 12] + ('m' if third == 3 else '')
+
+
+def cmd_midi(a):
+    SB_ROLES.update(r for r in a.sb.split(',') if r)
+    os.makedirs(a.out, exist_ok=True)
+    lines = []
+    for path in sorted(glob.glob(os.path.join(a.inp, '*.mid'))):
+        tune = Tune(path)
+        m, me = tune.mode, tune.meter
+        harm = ' '.join(chord_name(tune, h[0]) + ('*' if h[1] else '') for h in tune.harm)
+        print(f'{tune.name}: final {NAMES[m["final"]]}, {m["name"]}, scale '
+              f'{" ".join(NAMES[(m["final"] + x) % 12] for x in m["scale"])} [{m["hist"]}]; '
+              f'{me["name"]} pickup {me["off"]} sixteenths (score {me["score"]}), {tune.bars} bars; '
+              f'chords {harm}')
+        for v, (tag, desc) in VERSIONS.items():
+            mf = arrange(tune, v, a.saz, seed=zlib.crc32(f"{tune.name}-{v}".encode()))
+            fn = f'{tune.name}-{v}-{tag}'
+            mf.save(os.path.join(a.out, fn + '.mid'))
+            if v == 3:
+                desc = desc.replace('saz', 'saz = ' + GM_NAME.get(a.saz, str(a.saz)))
+            lines.append(f'{fn}.flac  {tune.name}, version {v}: {desc}; mode {m["name"]} on '
+                         f'{NAMES[m["final"]]} ({" ".join(NAMES[(m["final"] + x) % 12] for x in m["scale"])}); '
+                         f'meter {me["name"]}, pickup {me["off"]}/16; {mf.length:.1f} s')
+    hdr = ['Lab 22 listening test: each tune arranged for a small sevdah ensemble (arrange.py).',
+           'Lead plays the tune note for note (only timing of a few ms, loudness, legato, vibrato and a held last note added).',
+           'Intro: 2 bars of def + cello drone. Version 3 plays the tune twice: clarinet, then violin.',
+           'Rendered with FluidSynth 0.6 gain, FluidR3_GM, its reverb and chorus, 48 kHz, normalised to -1 dBFS peak.',
+           'Programs: clarinet GM 72, violin GM 41, cello GM 43 (drone), acoustic bass GM 33, accordion GM 22 (pad), '
+           f'saz = {GM_NAME.get(a.saz, a.saz)}; def = low conga + soft kick (dum), muted high conga + soft tambourine (tek).', '']
+    print('\n'.join(hdr + lines))
+
+
+# ---------------------------------------------------------------- render
+def fluid(sf2s, mid, wav):
+    """sf2s: GM first, then the sample bank; FluidSynth looks in the last one loaded first."""
+    subprocess.run(['fluidsynth', '-ni', '-q', '-g', '0.6', '-r', '48000', '-R', '1', '-C', '1',
+                    '-o', 'synth.reverb.room-size=0.55', '-o', 'synth.reverb.damp=0.35',
+                    '-o', 'synth.reverb.width=0.8', '-o', 'synth.reverb.level=0.55',
+                    '-o', 'synth.chorus.level=1.2', '-o', 'synth.chorus.depth=6',
+                    '-o', 'audio.file.format=float', '-F', wav, *sf2s, mid],
+                   check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def stats(x):
+    import numpy as np
+    mono = x if x.ndim == 1 else x.mean(axis=1)
+    peak = float(np.abs(x).max()) or 1e-9
+    # RMS over the louder half of 50 ms frames, so silence does not count
+    n = 2400
+    fr = np.sqrt(np.mean(mono[:len(mono) // n * n].reshape(-1, n) ** 2, axis=1))
+    act = np.sort(fr)[len(fr) // 2:]
+    rms = float(np.sqrt(np.mean(act ** 2))) or 1e-9
+    return 20 * math.log10(peak), 20 * math.log10(rms)
+
+
+def cmd_render(a):
+    """Each part rendered alone (its own reverb and chorus: both linear, so the sum is the
+    mix), set to MIX dB against the lead, summed, normalised to -1 dBFS peak."""
+    import numpy as np, soundfile as sf
+    from concurrent.futures import ThreadPoolExecutor
+    tmp = os.path.join(BUILD, 'render')
+    os.makedirs(tmp, exist_ok=True)
+    rows = []
+    for mid in sorted(glob.glob(os.path.join(a.out, f'*{a.only}*.mid'))):
+        base = os.path.splitext(os.path.basename(mid))[0]
+        mf = mido.MidiFile(mid)
+        jobs = []
+        for i, trk in enumerate(mf.tracks[1:], 1):
+            role = trk[0].name if trk and trk[0].type == 'track_name' else str(i)
+            sm = mido.MidiFile(type=1, ticks_per_beat=mf.ticks_per_beat)
+            sm.tracks += [mf.tracks[0], trk]
+            sp = os.path.join(tmp, f'{base}-{role}.mid')
+            sm.save(sp)
+            jobs.append((role, sp, sp[:-4] + '.wav'))
+        with ThreadPoolExecutor(8) as ex:
+            list(ex.map(lambda j: fluid(a.sf2, j[1], j[2]), jobs))
+        stems = {}
+        for role, sp, sw in jobs:
+            s, sr = sf.read(sw)
+            stems[role] = s
+        n = max(len(s) for s in stems.values())
+        for r in stems:
+            stems[r] = np.pad(stems[r], ((0, n - len(stems[r])), (0, 0)))
+        st = {r: stats(s) for r, s in stems.items()}
+        lead = max(st[r][1] for r in st if r in ('clarinet', 'violin'))
+        gain = {r: lead + MIX.get(r, -12) - st[r][1] for r in st if r not in GROUP}
+        grp = {}
+        for r, (g, rel) in GROUP.items():           # a group: its members against the first,
+            if r in st and g in st:                 # then the sum set to the first's MIX level
+                rg = {g: 0.0, r: st[g][1] + rel - st[r][1]}
+                _, rms = stats(sum(10 ** (rg[m] / 20) * stems[m] for m in rg))
+                for m in rg:
+                    gain[m] = lead + MIX[g] - rms + rg[m]
+                grp[g] = [g, r]
+        raw = sum(stems.values())
+        rpk, _ = stats(raw)
+        y = sum(10 ** (gain[r] / 20) * stems[r] for r in stems)
+        pk, _ = stats(y)
+        norm = -1.0 - pk
+        y *= 10 ** (norm / 20)
+        flac = os.path.join(a.out, base + '.flac')
+        sf.write(flac, y, sr, subtype='PCM_24', format='FLAC')
+        z, _ = sf.read(flac)
+        fpk, frms = stats(z)
+        mlen = mf.length
+        clip = int((np.abs(z) >= 0.9999).sum())
+        stem = [f'{r} {st[r][1] + gain[r] + norm:5.1f}/{st[r][0] + gain[r] + norm:5.1f} ({gain[r]:+.1f} dB)'
+                for r in stems]
+        for g, ms in grp.items():
+            _, rms = stats(sum(10 ** (gain[m] / 20) * stems[m] for m in ms))
+            stem.append(f'{"+".join(ms)} {rms + norm:5.1f}')
+        _, lrms = stats(sum(10 ** (gain[m] / 20) * stems[m] for m in stems if m in ('clarinet', 'violin')))
+        stem.append(f'lead (both) {lrms + norm:5.1f}')
+        rows.append(f'{base:28s} len {len(z) / sr:5.1f} s (MIDI {mlen:5.1f}), unmixed peak {rpk:5.1f} dBFS, '
+                    f'out peak {fpk:5.1f} RMS {frms:5.1f}, clipped {clip}; stems RMS/peak (mix gain): '
+                    + ', '.join(stem))
+        print(rows[-1], flush=True)
+        for p in glob.glob(os.path.join(tmp, base + '-*')):
+            os.remove(p)
+    with open(os.path.join(a.out, 'levels.txt'), 'w') as f:
+        f.write('\n'.join(rows) + '\n')
+    os.rmdir(tmp)
+
+
+# ---------------------------------------------------------------- saz choice
+def features(x, sr, f0):
+    import numpy as np
+    x = x if x.ndim == 1 else x.mean(axis=1)
+    env = np.sqrt(np.convolve(x ** 2, np.ones(480) / 480, 'same'))
+    i0 = int(env.argmax())
+    pk = env[i0]
+    below = np.nonzero(env[i0:] < pk * 0.1)[0]
+    t20 = (below[0] / sr) if len(below) else len(env[i0:]) / sr
+    seg = x[i0 + int(.03 * sr): i0 + int(.33 * sr)]
+    seg = seg * np.hanning(len(seg))
+    spec = np.abs(np.fft.rfft(seg, 1 << 17))
+    fr = np.fft.rfftfreq(1 << 17, 1 / sr)
+    harm = []
+    for k in range(1, 13):
+        band = (fr > f0 * k * .97) & (fr < f0 * k * 1.03)
+        harm.append(20 * np.log10(spec[band].max() + 1e-12) if band.any() else -120)
+    harm = np.array(harm) - max(harm)
+    cen = float((spec * fr).sum() / spec.sum()) / f0
+    return dict(t20=t20, harm=np.maximum(harm, -60), cen=cen)
+
+
+def f0_of(x, sr):
+    import numpy as np
+    x = x if x.ndim == 1 else x.mean(axis=1)
+    i0 = int(np.abs(x).argmax())
+    seg = x[i0 + 2000: i0 + 2000 + 8192]
+    ac = np.correlate(seg, seg, 'full')[len(seg) - 1:]
+    lo, hi = int(sr / 1000), int(sr / 70)
+    lag = lo + int(ac[lo:hi].argmax())
+    return sr / lag
+
+
+def cmd_saztest(a):
+    import numpy as np, soundfile as sf
+    ref, rsr = sf.read(a.sample)
+    f0 = f0_of(ref, rsr)
+    midi = int(round(69 + 12 * math.log2(f0 / 440)))
+    f0 = 440 * 2 ** ((midi - 69) / 12)
+    fr = features(ref, rsr, f0)
+    print(f'real saz: f0 {f0:.1f} Hz (MIDI {midi}), decay to -20 dB {fr["t20"]:.2f} s, '
+          f'centroid {fr["cen"]:.1f} x f0, harmonics {np.round(fr["harm"][:8]).astype(int).tolist()}')
+    tmp = os.path.join(BUILD, 'saz')
+    os.makedirs(tmp, exist_ok=True)
+    res = []
+    for prog in (104, 24, 25, 105, 106):
+        mf = mido.MidiFile(type=0, ticks_per_beat=TPB)
+        t = mido.MidiTrack()
+        t += [mido.Message('program_change', program=prog, time=0),
+              mido.Message('note_on', note=midi, velocity=80, time=10),
+              mido.Message('note_off', note=midi, velocity=0, time=TPB * 6),
+              mido.MetaMessage('end_of_track', time=TPB)]
+        mf.tracks.append(t)
+        mp = os.path.join(tmp, f'{prog}.mid')
+        mf.save(mp)
+        wp = mp[:-4] + '.wav'
+        subprocess.run(['fluidsynth', '-ni', '-q', '-r', '48000', '-R', '0', '-C', '0',
+                        '-o', 'audio.file.format=float', '-F', wp, a.sf2, mp],
+                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        x, sr = sf.read(wp)
+        f = features(x, sr, f0)
+        d = (np.abs(f['harm'] - fr['harm']).mean() / 10 + abs(math.log(f['t20'] / fr['t20']))
+             + abs(math.log(f['cen'] / fr['cen'])))
+        res.append((d, prog))
+        print(f'{GM_NAME[prog]:22s} decay {f["t20"]:.2f} s, centroid {f["cen"]:.1f} x f0, '
+              f'harmonics {np.round(f["harm"][:8]).astype(int).tolist()}, distance {d:.2f}')
+    for p in glob.glob(os.path.join(tmp, '*')):
+        os.remove(p)
+    os.rmdir(tmp)
+    best = min(res)[1]
+    print(f'closest: {GM_NAME[best]} (program {best})')
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sp = ap.add_subparsers(dest='cmd', required=True)
+    p = sp.add_parser('midi'); p.add_argument('inp'); p.add_argument('out')
+    p.add_argument('--saz', type=int, default=104)
+    p.add_argument('--sb', default='', help='roles on lab22-sevdah.sf2, e.g. clarinet,violin,saz,pad,bass,drums')
+    p = sp.add_parser('render'); p.add_argument('out'); p.add_argument('sf2', nargs='+')
+    p.add_argument('--only', default='', help='render only the MIDI files whose name has this')
+    p = sp.add_parser('saztest'); p.add_argument('out'); p.add_argument('sf2'); p.add_argument('sample')
+    a = ap.parse_args()
+    {'midi': cmd_midi, 'render': cmd_render, 'saztest': cmd_saztest}[a.cmd](a)
+
+
+if __name__ == '__main__':
+    main()
