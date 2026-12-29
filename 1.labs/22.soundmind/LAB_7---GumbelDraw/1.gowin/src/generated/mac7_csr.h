@@ -194,8 +194,54 @@ typedef struct __attribute__ ((__packed__)) {
     mac7_csr__seed_t seed;
 } mac7_csr_t;
 
+// mem - mac7_page::w_mem
+typedef struct __attribute__ ((__packed__)) {
+    uint32_t mem[2048];
+} mac7_page__w_mem_t;
 
-static_assert(sizeof(mac7_csr_t) == 0x2c, "Packing error");
+// mem - mac7_page::p_mem
+typedef struct __attribute__ ((__packed__)) {
+    uint32_t mem[128];
+} mac7_page__p_mem_t;
+
+// mem - mac7_page::x_mem
+typedef struct __attribute__ ((__packed__)) {
+    uint32_t mem[40];
+} mac7_page__x_mem_t;
+
+// mem - mac7_page::r_mem
+typedef struct __attribute__ ((__packed__)) {
+    uint32_t mem[64];
+} mac7_page__r_mem_t;
+
+// reg - mac7_page::pick
+#define MAC7_PAGE__PICK__ROW_bm 0x3f
+#define MAC7_PAGE__PICK__ROW_bp 0
+#define MAC7_PAGE__PICK__ROW_bw 6
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t row :6;
+        uint32_t :26;
+    } f;
+    uint32_t w;
+} mac7_page__pick_t;
+
+// addrmap - mac7_page
+typedef struct __attribute__ ((__packed__)) {
+    mac7_csr_t csr;
+    uint8_t RESERVED_2c_ffff[0xffd4];
+    mac7_page__w_mem_t w_mem;
+    uint8_t RESERVED_12000_1ffff[0xe000];
+    mac7_page__p_mem_t p_mem;
+    uint8_t RESERVED_20200_2ffff[0xfe00];
+    mac7_page__x_mem_t x_mem;
+    uint8_t RESERVED_300a0_3ffff[0xff60];
+    mac7_page__r_mem_t r_mem;
+    mac7_page__pick_t pick;
+} mac7_page_t;
+
+
+static_assert(sizeof(mac7_page_t) == 0x40104, "Packing error");
 
 #ifdef __cplusplus
 }

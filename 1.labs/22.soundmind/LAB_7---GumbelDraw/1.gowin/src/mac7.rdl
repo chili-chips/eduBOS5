@@ -100,6 +100,57 @@ addrmap mac7_csr {
    } seed;
 };
 
+//==========================================================================
+// The whole page, for the firmware's C header: step 3's (mac.rdl), with
+// these registers, and the drawn row above R. The sizes and places come
+// from step 3's mac_pkg.sv (make-csr.sh).
+//==========================================================================
+addrmap mac7_page {
+   name = "mac7_page";
+   desc = "Lab 22, step 7: the MAC array's bus page, 0x6000_0000";
+
+   littleendian;
+   default accesswidth = 32;
+   default regwidth    = 32;
+   default alignment   = 4;
+   addressing = compact;
+
+   mac7_csr csr @ 0x0;
+
+   external mem {
+      desc = "W: the weights, rows of chunks; write only";
+      mementries = `W_WORDS;
+      memwidth = 32;
+      sw = w;
+   } w_mem @ `W_AT;
+
+   external mem {
+      desc = "P: each output's bias (even word) and mul (odd, int16); write only";
+      mementries = `P_WORDS;
+      memwidth = 32;
+      sw = w;
+   } p_mem @ `P_AT;
+
+   external mem {
+      desc = "X: the inputs, int8; bytes or words; write only";
+      mementries = `X_WORDS;
+      memwidth = 32;
+      sw = w;
+   } x_mem @ `X_AT;
+
+   external mem {
+      desc = "R: the outputs, int32; read only";
+      mementries = `R_WORDS;
+      memwidth = 32;
+      sw = r;
+   } r_mem @ `R_AT;
+
+   external reg {
+      desc = "The drawn row of the last layer; the read waits for it";
+      field { sw = r; hw = w; } row[5:0];
+   } pick @ `PICK_AT;
+};
+
 // -----------------------------------------------------------------------------
 // Project:     eduBOS5 labs
 // Description: soundmind: music by machine learning

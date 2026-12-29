@@ -375,6 +375,8 @@ A layer of `rows` outputs and `cols` inputs takes rows x ceil(cols/N) clocks, an
 
 The driver, [`mac.h`](../../4.sw/drivers/mac.h), is a few lines a function: `mac_load_row()` and `mac_load_post()` once, then `mac_dense()` for each layer, `mac_out()` for each output.
 
+**One source for RTL and firmware.** PeakRDL makes the register file and the firmware's header from the same `mac.rdl`, so a field cannot move in one and not the other. The header also maps the whole page: W, P, X and R, their sizes and places read from `mac_pkg.sv` by [`mac-map.sh`](LAB_3---MacArray/1.gowin/mac-map.sh), as eduSOC's map takes its own from `soc_pkg.sv`. So the driver has no address written by hand. Step 6's registers come the same way ([`mac6.rdl`](LAB_6---MacRing/1.gowin/src/mac6.rdl)); step 7's page adds the drawn row ([`mac7.rdl`](LAB_7---GumbelDraw/1.gowin/src/mac7.rdl)).
+
 **What the CPU still does:**
 - **The composer** ([`composer_mac.c`](../../4.sw/examples/composer_mac.c)): writes the window into X (a 1 at each of the 8 codes, as a one-hot dense layer of 120 inputs), starts the two layers, reads 30 logits, and draws the next note. The MAC multiplies 112 zeros of 120 in the first layer: still faster than the CPU's 8 lookups.
 - **The voice** ([`voice_mac.c`](../../4.sw/examples/voice_mac.c)): 3 bytes into X, three layers, 32 steps out, each turned into a gain by step 1's table.
@@ -382,7 +384,7 @@ The driver, [`mac.h`](../../4.sw/drivers/mac.h), is a few lines a function: `mac
 #### Run it
 
 ```sh
-bash LAB_3---MacArray/1.gowin/make-csr.sh    # mac.rdl to the registers' RTL and C header
+bash LAB_3---MacArray/1.gowin/make-csr.sh    # mac.rdl to the registers' RTL, the page's C header
 bash LAB_3---MacArray/2.sim/run-sim.sh       # the block bench, then the chip with both programs, for N = 4, 8, 16, 32
 bash LAB_3---MacArray/1.gowin/run-gowin.sh   # the bitstream, N = 8 (Gowin EDA; prep in WSL, then gw_sh)
 ```

@@ -25,16 +25,19 @@
 #include "../../1.labs/22.soundmind/LAB_3---MacArray/1.gowin/src/generated/mac_csr.h"
 #include "edusoc.h"
 
-#define MAC_PAGE    0x60000000u
-#define MAC_W_BYTES 8192u
-#define MAC_X_BYTES 160u
+#define MAC_PAGE 0x60000000u
 
-#define MAC_CSR(member) (*(volatile uint32_t *)(uintptr_t)(MAC_PAGE + offsetof(mac_csr_t, member)))
-#define MAC_W           ((volatile uint32_t *)(uintptr_t)(MAC_PAGE + 0x10000u))
-#define MAC_P           ((volatile uint32_t *)(uintptr_t)(MAC_PAGE + 0x20000u))
-#define MAC_X           ((volatile uint32_t *)(uintptr_t)(MAC_PAGE + 0x30000u))
-#define MAC_XB          ((volatile int8_t *)(uintptr_t)(MAC_PAGE + 0x30000u))
-#define MAC_R           ((volatile int32_t *)(uintptr_t)(MAC_PAGE + 0x40000u))
+// the page's map, from mac.rdl: mac_page_t
+#define MAC_AT(member) (MAC_PAGE + offsetof(mac_page_t, member))
+#define MAC_W_BYTES    sizeof(((mac_page_t *)0)->w_mem)
+#define MAC_X_BYTES    sizeof(((mac_page_t *)0)->x_mem)
+#define MAC_CSR(member) \
+  (*(volatile uint32_t *)(uintptr_t)(MAC_AT(csr) + offsetof(mac_csr_t, member)))
+#define MAC_W  ((volatile uint32_t *)(uintptr_t)MAC_AT(w_mem))
+#define MAC_P  ((volatile uint32_t *)(uintptr_t)MAC_AT(p_mem))
+#define MAC_X  ((volatile uint32_t *)(uintptr_t)MAC_AT(x_mem))
+#define MAC_XB ((volatile int8_t *)(uintptr_t)MAC_AT(x_mem))
+#define MAC_R  ((volatile int32_t *)(uintptr_t)MAC_AT(r_mem))
 
 // a layer, as its registers: worked out once, written for each run
 typedef struct {
@@ -72,7 +75,7 @@ static inline uint32_t mac_load_row(uint32_t chunk, const int8_t *w, uint32_t co
   return chunk + mac_chunks(cols);
 }
 
-// output entry e's bias and mul
+// output entry e's bias and mul; P keeps mul's low 16 bits, int16
 static inline void mac_load_post(uint32_t e, int32_t bias, int32_t mul) {
   MAC_P[2u * e]      = (uint32_t)bias;
   MAC_P[2u * e + 1u] = (uint32_t)mul;

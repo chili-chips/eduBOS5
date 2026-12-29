@@ -167,8 +167,41 @@ typedef struct __attribute__ ((__packed__)) {
     mac_csr__clocks_t clocks;
 } mac_csr_t;
 
+// mem - mac_page::w_mem
+typedef struct __attribute__ ((__packed__)) {
+    uint32_t mem[2048];
+} mac_page__w_mem_t;
 
-static_assert(sizeof(mac_csr_t) == 0x24, "Packing error");
+// mem - mac_page::p_mem
+typedef struct __attribute__ ((__packed__)) {
+    uint32_t mem[128];
+} mac_page__p_mem_t;
+
+// mem - mac_page::x_mem
+typedef struct __attribute__ ((__packed__)) {
+    uint32_t mem[40];
+} mac_page__x_mem_t;
+
+// mem - mac_page::r_mem
+typedef struct __attribute__ ((__packed__)) {
+    uint32_t mem[64];
+} mac_page__r_mem_t;
+
+// addrmap - mac_page
+typedef struct __attribute__ ((__packed__)) {
+    mac_csr_t csr;
+    uint8_t RESERVED_24_ffff[0xffdc];
+    mac_page__w_mem_t w_mem;
+    uint8_t RESERVED_12000_1ffff[0xe000];
+    mac_page__p_mem_t p_mem;
+    uint8_t RESERVED_20200_2ffff[0xfe00];
+    mac_page__x_mem_t x_mem;
+    uint8_t RESERVED_300a0_3ffff[0xff60];
+    mac_page__r_mem_t r_mem;
+} mac_page_t;
+
+
+static_assert(sizeof(mac_page_t) == 0x40100, "Packing error");
 
 #ifdef __cplusplus
 }

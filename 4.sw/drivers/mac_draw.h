@@ -20,7 +20,7 @@
 
 #define MAC7_CSR(member) \
   (*(volatile uint32_t *)(uintptr_t)(MAC_PAGE + offsetof(mac7_csr_t, member)))
-#define MAC_PICK (*(volatile uint32_t *)(uintptr_t)(MAC_PAGE + 0x40100u))
+#define MAC_PICK (*(volatile uint32_t *)(uintptr_t)(MAC_PAGE + offsetof(mac7_page_t, pick)))
 
 // 1: draw from every layer into R
 static inline void mac_draw_on(uint32_t on) {
