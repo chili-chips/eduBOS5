@@ -233,6 +233,8 @@ The source column is volume/number/page.
 | [kuba-0747-da-znas-diko-kako-srce-boli.mid](kuba-0747-da-znas-diko-kako-srce-boli.mid) | *Da znaš, diko, kako srce boli* | Kuba | GZM 1909/747/p. 191 | Čajniče | Moderato, quarter = 80 * | 2/4, 3/4 | tune only, Kuba's section "Dur-ljestvica sa kadencom na sekundi"; 2/4 and 3/4 as printed | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0755-kisa-pada-s-vecer-do-sabaha.mid](kuba-0755-kisa-pada-s-vecer-do-sabaha.mid) | *Kiša pada s večer do sabaha* | Kuba | GZM 1909/755/p. 193 | Kreševo | Andante moderato, quarter = 72 * | 2/4 | tune only, Kuba's section "Dur-ljestvica sa kadencom na sekundi"; fermatas as printed | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0788-spavala-drjemala-mlada-gospoja.mid](kuba-0788-spavala-drjemala-mlada-gospoja.mid) | *Spavala, drjemala mlada gospoja* | Kuba | GZM 1909/788/p. 199 | Rogatica | Allegretto, quarter = 96 * | 2/4 | tune only, Kuba's section "Dorička ili miksolidička ljestvica"; a whole-bar rest as printed | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0813-polecela-dva-bijela-goluba.mid](kuba-0813-polecela-dva-bijela-goluba.mid) | *Polećela dva bijela goluba* | Kuba | GZM 1909/813/p. 205 | Jeleč | Andante, quarter = 72 * | 5/4 | tune only, Kuba's section "Dorička ili miksolidička ljestvica"; the scan cuts off the right edge after the last note | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
+| [kuba-0815-ja-zagledah-mlado-momce.mid](kuba-0815-ja-zagledah-mlado-momce.mid) | *Ja zagledah mlado momče* | Kuba | GZM 1909/815/p. 205-206 | Stolac | Allegretto, quarter = 96 * | 4/4 | tune only, Kuba's section "Dorička ili miksolidička ljestvica"; a tie over bars 4-5 | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 | [kuba-0816-ja-zagledah-mlado-momce.mid](kuba-0816-ja-zagledah-mlado-momce.mid) | *Ja zagledah mlado momče* | Kuba | GZM 1909/816/p. 206 | Mostar | Moderato, quarter = 80 * | 4/4 | tune only, Kuba's section "Dorička ili miksolidička ljestvica"; the wavy phrase end as a rest; the plate says Mostar, the text page Maglaj | Kuba died 1956: free in BiH/EU 2027-01-01, in the US now |
 
 `*` tempo not printed. Volume III is in the [bound copy](https://archive.org/details/junoslovjenskena00kuha) (vols. II-IV). The game's three songs (vol. I nos. 141, 159, 241) are not repeated here.
@@ -515,6 +517,5 @@ Bosnian in the print, but not sevdah (Kuhač vol./no.):
 | Kuba 783 (Mostar) | eighth-note pitches in bars 4 and 9 could not be settled |
 | Kuba 793 (Ključ) | staff 2 opens with a sign that adds up only as a rest; in doubt |
 | Kuba 794 (Nevesinje) | the plate sings Salka Sarajevka, the text page Savka, Joka and Jovin dućan: Christian names, in doubt |
-| Kuba 813 (Jeleč), 815 (Stolac) | pitches not all settled (813: 5/4 with eighth rests; 815: dense eighth figures); in doubt |
 | Kuba 817 (Gacko), 818 (Višegrad) | a prisoner's death song |
 | Kuba 824 (Jeleč) | Turkish-like refrain words |
