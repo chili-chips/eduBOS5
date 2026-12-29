@@ -34,14 +34,14 @@ eduBOS5, a RISC-V CPU (RV32I, optional M and Zicntr), and eduSOC around it. Layo
 
 ## CI
 
-Every push and Pull Request runs ([`.github/workflows`](.github/workflows)):
+Pushes to `main` and Pull Requests run, except for `.md` or `.drawio` changes alone ([`.github/workflows`](.github/workflows)):
 
 | Workflow | What it checks |
 |---|---|
 | `lint` | `run-lint.sh`: tags, Verilator, Yosys, reset, init (no initial values), RAM, IOB, strobe (ticks and clock enables from flops), checkrtl (clock and reset crossings, clocks against the SDC; its model tests first), slang; each eduBOS5 configuration, `eduSOC_top` and the lab tops; first its own self-tests (`tests/run-tests.sh`) |
 | `Verible` | `run-format.sh --check`, Verible lint, `run-clang-format.sh --check` |
 | `LintCrux` | LintCrux on eduBOS5 and each lab top; a new finding fails the job and goes to code scanning |
-| `sim` | on `main` and Pull Requests, not for `.md` or `.drawio` changes alone: the benches `power-up`, `muldiv`, `halt`, `rtos`, `rtc`, `mtimer`, `soc-ram`, `csr-reads`, `soc`, and the lab benches: GPIO labs 0 to 3, RTC, HDMI, fake frame buffer, wall clock, debug (fCAPZ), UART, SPI, I2C, SDRAM, storage, I2S, the synth (lab 15), the filter (lab 16), the partials (lab 17), the wave tables (lab 18, all 5 parts), the Sound Blaster (lab 19, all 10 parts), the sprites (lab 20), the full game (lab 21), the ML lab (22, parts 2 to 7; the firmware of 0a, 0b and 1 runs in `soc`), CPU123 labs 1 to 16, TetriSaraj (labs 8 and 9) |
+| `sim` | on `main` and Pull Requests, not for `.md` or `.drawio` changes alone: the benches `power-up`, `muldiv`, `halt`, `rtos`, `rtc`, `mtimer`, `soc-ram`, `csr-reads`, `soc`, and the lab benches: GPIO labs 0 to 3, RTC, HDMI, fake frame buffer, wall clock, debug (fCAPZ), UART, SPI, I2C, SDRAM, storage, I2S, the synth (lab 15), the filter (lab 16), the partials (lab 17), the wave tables (lab 18, all 5 parts), the Sound Blaster (lab 19, all 10 parts), the sprites (lab 20), the full game (lab 21), the ML lab (22, parts 2 to 7; the firmware of 0a, 0b and 1 runs in `soc`), CPU123 labs 1 to 16, TetriSaraj (labs 8 and 9). The whole games in Verilator (labs 8, 9 and 21, 70 to 115 min each) run nightly only, the short games on every push |
 | `formal` | the 3-stage multicycle proof (the 2-stage must fail it), riscv-formal per configuration |
 | `pages` | on a push to `main` that changes it: lab 22's sevdah player on GitHub Pages |
 | `Mirror to GitLab` | a one-way copy of `main` to GitLab; `Import GitLab merge requests` turns GitLab merge requests into Pull Requests (daily) and starts the checks above on them |

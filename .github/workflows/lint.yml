@@ -15,8 +15,15 @@ name: lint
 
 on:
   push:
+    branches: [main]
+    paths-ignore: ['**.md', '**.drawio']   # no check reads them
   pull_request:
+    paths-ignore: ['**.md', '**.drawio']
   workflow_dispatch:   # gitlab-mr-import.yml starts it on an imported branch
+
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   VERILATOR_REV: v5.054-659-g929d7281   # git describe; built from its hash

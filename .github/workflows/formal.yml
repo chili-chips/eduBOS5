@@ -17,8 +17,15 @@ name: formal
 
 on:
   push:
+    branches: [main]
+    paths-ignore: ['**.md', '**.drawio']   # no check reads them
   pull_request:
+    paths-ignore: ['**.md', '**.drawio']
   workflow_dispatch:   # gitlab-mr-import.yml starts it on an imported branch
+
+concurrency:
+  group: formal-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   OSS_CAD_SUITE_VERSION: '2026-12-17'

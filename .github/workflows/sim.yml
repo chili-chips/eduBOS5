@@ -50,9 +50,11 @@ on:
   pull_request:
     paths-ignore: ['**.md', '**.drawio']
   workflow_dispatch:   # gitlab-mr-import.yml starts it on an imported branch
+  schedule:
+    - cron: '17 2 * * *'   # nightly: also the long Verilator games (lab 8, 9, 21)
 
 concurrency:
-  group: sim-${{ github.ref }}
+  group: sim-${{ github.event_name }}-${{ github.ref }}   # a push never cancels the nightly run
   cancel-in-progress: true
 
 env:
@@ -85,6 +87,12 @@ jobs:
         exclude:
           - bench: soc       # hours in JanusHDL: Verilator only (run-soc.sh)
             sim: janushdl
+          - bench: ${{ github.event_name != 'schedule' && 'lab-tetris' || 'none' }}   # 71 min: nightly
+            sim: verilator
+          - bench: ${{ github.event_name != 'schedule' && 'lab-rtos' || 'none' }}     # 113 min: nightly
+            sim: verilator
+          - bench: ${{ github.event_name != 'schedule' && 'lab-tetris-full' || 'none' }}   # 97 min: nightly
+            sim: verilator
           - bench: lab-tflm  # the ISS, no HDL simulator: one job
             sim: janushdl
     steps:

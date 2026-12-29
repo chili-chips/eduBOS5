@@ -18,8 +18,15 @@ name: LintCrux
 
 on:
   push:
+    branches: [main]
+    paths-ignore: ['**.md', '**.drawio']   # no check reads them
   pull_request:
+    paths-ignore: ['**.md', '**.drawio']
   workflow_dispatch:   # gitlab-mr-import.yml starts it on an imported branch
+
+concurrency:
+  group: lintcrux-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
