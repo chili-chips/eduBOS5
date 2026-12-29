@@ -222,7 +222,7 @@ For the in-depth, in a light and hands-on style:
 
 - [Analysis of Performance and Verification of RTOS on RISC-V](https://github.com/delaidam/Thesis-RTOS-Analysis): a bachelor's thesis, FreeRTOS on RISC-V (QEMU, PicoRV32, Tang Nano 9K); latency, WCET and jitter measured, scripts to analyse them.
 - [FreeRTOS RISC-V port](https://github.com/FreeRTOS/FreeRTOS-Kernel/tree/main/portable/GCC/RISC-V): the kernel's port, its trap handler and tick.
-- [openXC7-TetriSaraj](https://github.com/chili-chips/openXC7-TetriSaraj): the original game.
+- [openXC7-TetriSaraj](https://github.com/chili-chips/openXC7-TetriSaraj): the original game; [99.more-boards](https://github.com/chili-chips/openXC7-TetriSaraj/tree/main/99.more-boards) has it on more boards (the Tang Nano 9K, Gowin EDA).
 
 [Next: 10. SPI master >](../10.SPI_master/README.md)<!-- nav -->
 

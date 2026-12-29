@@ -364,6 +364,7 @@ Thanks to Bruno Levy for FemtoRV and its tutorial [learn-fpga](https://github.co
 - [Tetris](https://en.wikipedia.org/wiki/Tetris): its history; the first one, on an Elektronika 60, drew its pieces with text characters.
 - [Text mode](https://en.wikipedia.org/wiki/Text_mode): screens of character cells, and programs that redefine the glyphs to draw pictures, as this lab does.
 - [Vertical blanking interval](https://en.wikipedia.org/wiki/Vertical_blanking_interval): the pause between two frames, the time to change what is shown without tearing.
+- [TetriSaraj on more boards](https://github.com/chili-chips/openXC7-TetriSaraj/tree/main/99.more-boards): the original, on PicoRV32, ported to the Tang Nano 9K with Gowin EDA; the full game in 9.2 KB, on 2 buttons or the console.
 
 [Next: 9. TetriSaraj on an RTOS (WIP) >](../09.TetriSaraj-RTOS/README.md): the same game on FreeRTOS.<!-- nav -->
 
