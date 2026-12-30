@@ -223,7 +223,7 @@ module tb_lab_21 #(
   //--------------------------------------
   // The firmware, and the console both ways
   //--------------------------------------
-  logic [31:0] imem_img[soc_pkg::IMEM_WORDS];
+  soc_pkg::imem_img_t imem_img;  // words, or halfwords with PLUS_RVC_BUILD
 
   initial begin
     #1ns;

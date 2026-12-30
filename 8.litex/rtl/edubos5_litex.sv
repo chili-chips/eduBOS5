@@ -88,6 +88,7 @@ module edubos5_litex
 
   // no-connects: what LiteX does not use
   logic            NC_imem_vld;
+  logic            NC_imem_half;  // 0: no PLUS_RVC here
   logic            NC_dmem_strobe;
   logic            NC_halted;
   cfu_req_t        NC_cfu_req;
@@ -111,6 +112,7 @@ module edubos5_litex
       .irq_ext   (1'b0),
 
       .imem_addr (imem_addr),
+      .imem_half (NC_imem_half),
       .imem_rdat (imem_rdat),
       .imem_rdy  (1'b1),        // not used: halt stalls the fetch
       .imem_vld  (NC_imem_vld),

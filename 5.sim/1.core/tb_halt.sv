@@ -132,6 +132,7 @@ module tb_halt;
         .rvfi_mem_rdata (r.m_rdat),
         .rvfi_mem_wdata (r.m_wdat),
         .imem_addr,
+        .imem_half (),
         .imem_rdat,
         .imem_rdy       (1'b1),
         .imem_vld       (),

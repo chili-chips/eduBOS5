@@ -141,7 +141,7 @@ module tb_lab_22_4 #(
   //--------------------------------------
   // The firmware: kept, and written back once the reset is on (tb_soc)
   //--------------------------------------
-  logic [31:0] imem_img[soc_pkg::IMEM_WORDS];
+  soc_pkg::imem_img_t imem_img;  // words, or halfwords with PLUS_RVC_BUILD
   string       imem = "composer_cfu.hex";
 
   initial begin

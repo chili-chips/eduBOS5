@@ -19,7 +19,8 @@
 //   GW2AR-18; the 2-state core does not make it), RV32M with one 33x33 multiply
 //   (a Gowin DSP), the Zicntr counters, stores that wait for their rdy (the
 //   fabric takes several clocks). Firmware: -march=rv32im_zicsr_zicntr.
-//   PLUS_RVC_BUILD (soc_pkg) adds RV32C: the firmware gets C too.
+//   PLUS_RVC_BUILD (soc_pkg) adds RV32C: the firmware gets C too, and
+//   IMEM holds halfwords, so the core fetches at any 2-byte address.
 //   PLUS_RTOS (eduBOS5's PLUS_IRQ): the machine CSRs, ecall, mret and
 //   the interrupts irq_timer (mtimer) and irq_ext, what FreeRTOS needs.
 //   Any other SYSTEM instruction halts the core (halted): it stops for good,
@@ -59,6 +60,7 @@ module soc_cpu
   // the core's ports
   //--------------------------------------------------------
   soc_addr_t        imem_addr;
+  logic             imem_half;  // PLUS_RVC: the fetch from imem_addr's upper half
   soc_data_t        imem_rdat;
   logic      [31:0] dmem_addr;
   soc_we_t          dmem_we;
@@ -176,6 +178,7 @@ module soc_cpu
 `endif
 
       .imem_addr (imem_addr),
+      .imem_half (imem_half),
       .imem_rdat (imem_rdat),
       .imem_rdy  (1'b1),          // IMEM answers in one clock
       .imem_vld  (  /*LINT:OK*/), // IMEM reads every clock but while halted
@@ -207,15 +210,16 @@ module soc_cpu
   assign imem_b_addr = imem_wr.we ? imem_wr.addr : dmem_addr[31:2];
 
   imem #(
-      .NUM_WORDS (NUM_WORDS_IMEM)
+      .NUM_WORDS (NUM_WORDS_IMEM),
+      .PLUS_RVC  (PLUS_RVC_BUILD)   // halfwords: the fetch at any 2-byte address
   ) u_imem (
       .clk   (bus.clk),
       .rvld  (imem_re),
       .raddr (imem_addr),
-      .rhalf (1'b0),           // PLUS_RVC: the core wires it later
+      .rhalf (imem_half),
       .rdat  (imem_rdat),
       .we    (imem_wr.we),
-      .lvld  (1'b0),
+      .lvld  (imem_load),      // PLUS_RVC: a load takes both ports
       .waddr (imem_b_addr),
       .wdat  (imem_wr.data),
       .wrdat (imem_load_rdat)

@@ -194,7 +194,7 @@ $(SW_BLD)/imem.INIT.vh: $(SW_BLD)/main.bin imem.INIT.py
 	$(PYTHON) imem.INIT.py $< $@ $(IMEM_BYTES)
 
 $(SW_BLD)/$(APP)/imem.hex: $(OUT).bin imem.INIT.py
-	$(PYTHON) imem.INIT.py --hex $< $@ $(IMEM_BYTES)
+	$(PYTHON) imem.INIT.py --hex $(if $(RVC),--half) $< $@ $(IMEM_BYTES)
 
 music:
 	$(MID2C)

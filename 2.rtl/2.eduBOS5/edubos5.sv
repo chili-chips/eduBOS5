@@ -48,8 +48,9 @@ module edubos5
 
     // 1: RV32C, the 16-bit compressed instructions, each expanded to its
     // 32-bit twin in front of the decoder; firmware -march=rv32imc. Jumps
-    // to any 2-byte address. With PLUS_IRQ, misa reads I, C (and M). Needs
-    // PLUS_3STG = 1. 0: no logic
+    // to any 2-byte address. The IMEM reads at a halfword (imem.sv with
+    // PLUS_RVC). With PLUS_IRQ, misa reads I, C (and M).
+    // Needs PLUS_3STG = 1. 0: no logic
     parameter bit PLUS_RVC = 1'b0
 ) (
     input logic clk,
@@ -87,7 +88,8 @@ module edubos5
 
     //Instruction Memory access
     output cpu_pc_t   imem_addr,
-    input  cpu_data_t imem_rdat,
+    output logic      imem_half,  // PLUS_RVC: the fetch starts at imem_addr's upper half
+    input  cpu_data_t imem_rdat,  // PLUS_RVC: the 32 bits from there on
     input  logic      imem_rdy,   // IMEM answers in one cycle: not used
     output logic      imem_vld,
 
@@ -139,10 +141,7 @@ module edubos5
   // instructions" below). Without it they are 0, and inc_pc is pc + 1
   logic pc_h, inc_h, next_h, pc_imm_h, ret_h;
   logic jump_h, pc_imm_h_reg;  // jump_target's, and the flop it loads
-  logic    is_c;  // instr is a 16-bit one: the next is 2 bytes on, not 4
-  cpu_pc_t fetch_seq;  // 3-state: what FETCH_INSTR fetches, inc_pc's word or the next
-  cpu_pc_t fetch_pc;  // what the other states fetch: pc, or its next word
-  logic    need_span;  // WAIT4REGS once more: the 2nd half is in the next word
+  logic is_c;  // instr is a 16-bit one: the next is 2 bytes on, not 4
 
   // STOREs wait on dmem_rdy (store_stall below)
   typedef enum logic [2:0] {
@@ -276,71 +275,39 @@ module edubos5
   //-------------------------------------------------
   // Compressed instructions (PLUS_RVC, 3-state only)
   //-------------------------------------------------
-  // The instruction at pc, pc_h: its low half from the word read, or (span)
-  // from buf_hi, the upper half of the word before. A 32-bit one at a
-  // halfword address (pc_h) has its upper half in the next word:
-  //   - in sequence, buf_hi holds the low half and FETCH_INSTR has fetched
-  //     the next word: no extra clock;
-  //   - after a jump, WAIT4REGS keeps the low half in buf_hi and reads the
-  //     next word (need_span): 1 clock more.
-  // A 16-bit one goes through rvc_expand, in one cone with the decoder.
+  // The fetch reads at a halfword: imem_addr and imem_half. The IMEM gives
+  // the 32 bits from there on in one read (imem.sv, PLUS_RVC), so a 32-bit
+  // instruction across two words takes no clock more, in sequence or after
+  // a jump. A 16-bit one is its low half, through rvc_expand
 `ifdef RISCV_FORMAL
   logic [31:0] insn_raw;  // the instruction as fetched, for RVFI
 `endif
 
   generate
     if (PLUS_RVC == 1'b1) begin : g_rvc
-      logic [15:0] lo, hi;  // the instruction's halves
-      logic        lo32;  // lo is the low half of a 32-bit instruction
-      logic [15:0] buf_hi;  // the upper half of the word before
-      logic        span;  // lo is buf_hi
+      rvc_t lo;  // the low half, as a 16-bit instruction
+      logic is32;  // lo is the low half of a 32-bit instruction
 
-      always_comb begin : _assemble
-        if (span) begin
-          lo = buf_hi;
-        end
-        else begin
-          lo = pc_h ? imem_rdat[31:16] : imem_rdat[15:0];
-        end
-        hi      = pc_h ? imem_rdat[15:0] : imem_rdat[31:16];
-        lo32    = (lo[1:0] == 2'b11);
-        instr_f = lo32 ? instr_t'({hi, lo}) : rvc_expand(lo);
-      end : _assemble
+      assign lo      = rvc_t'(imem_rdat[15:0]);
+      assign is32    = (lo.quadrant == NOT_RVC);
+      assign instr_f = is32 ? instr_t'(imem_rdat) : rvc_expand(lo);
 
-      assign need_span = (state == WAIT4REGS) & pc_h & ~span & lo32;
-
-      // FETCH_INSTR: the word of the next instruction's 2nd half (its 1st
-      // half is in buf_hi when inc_h). The other states: the word of this
-      // one's 2nd half, whose upper half the next may start with
-      assign fetch_seq = (pc_h & ~is_c) ? pc + cpu_pc_t'(2) : pc + cpu_pc_t'(1);
-      assign fetch_pc  = pc_h           ? pc + cpu_pc_t'(1) : pc;
-
-      // buf_hi: in the 1st EXECUTE clock the RAM shows the fetch_pc word.
       // pc_h moves with pc, pc_imm_h_reg with pc_imm_reg, ret_h with pc4ret
       always_ff @(negedge arst_n or posedge clk) begin : _halfwords
         if (arst_n == LO) begin
           pc_h         <= 1'b0;
-          span         <= 1'b0;
           is_c         <= 1'b0;
           pc_imm_h_reg <= 1'b0;
-          buf_hi       <= '0;  // its low bits decide lo32: never X
         end
         else begin
           if ((state == FETCH_INSTR) & ~store_stall) begin
             pc_h <= next_h;
-            span <= inc_h & ~(halt | pc_jump);  // to WAIT4REGS, in sequence
-          end
-          else if (need_span) begin
-            span <= 1'b1;
           end
           if (rf_re) begin
-            is_c <= ~lo32;
+            is_c <= ~is32;
           end
           if (go2exec) begin
             pc_imm_h_reg <= jump_h;
-          end
-          if (need_span | go2exec) begin
-            buf_hi <= imem_rdat[31:16];
           end
         end
       end : _halfwords
@@ -352,7 +319,7 @@ module edubos5
 `ifdef RISCV_FORMAL
       always_ff @(posedge clk) begin : _insn_raw
         if (rf_re) begin
-          insn_raw <= lo32 ? {hi, lo} : {16'd0, lo};
+          insn_raw <= is32 ? imem_rdat : {16'd0, lo};
         end
       end : _insn_raw
 `endif
@@ -362,16 +329,13 @@ module edubos5
       end
     end : g_rvc
     else begin : g_no_rvc
-      logic [1:0] NC_rvc;  // next_h, jump_h: no halfword addresses
-      assign      instr_f      = imem_rdat;
-      assign      pc_h         = 1'b0;
-      assign      is_c         = 1'b0;
-      assign      ret_h        = 1'b0;
-      assign      pc_imm_h_reg = 1'b0;
-      assign      need_span    = 1'b0;
-      assign      fetch_seq    = inc_pc;
-      assign      fetch_pc     = pc;
-      assign      NC_rvc       = {next_h, jump_h};
+      logic  NC_rvc;  // jump_h: no halfword addresses
+      assign instr_f      = imem_rdat;
+      assign pc_h         = 1'b0;
+      assign is_c         = 1'b0;
+      assign ret_h        = 1'b0;
+      assign pc_imm_h_reg = 1'b0;
+      assign NC_rvc       = jump_h;
 `ifdef RISCV_FORMAL
       assign insn_raw = imem_rdat;
 `endif
@@ -527,17 +491,14 @@ module edubos5
   // 3-state: FETCH_INSTR fetches pc + 1, from pc alone. next_pc, from the ALU,
   // goes only to pc; after a jump FETCH_TARGET fetches from it. So the RAM
   // address never waits for the ALU (1 more cycle per jump or taken branch).
-  // PLUS_RVC moves fetch_seq and fetch_pc a word on at times; else they are
-  // pc + 1 and pc
+  // PLUS_RVC: in halfwords, imem_half the bit after the word address; else
+  // it is 0
   always_comb begin : _fetch_regs_instr
     if (state == FETCH_INSTR) begin
-      imem_addr = (PLUS_3STG == 1) ? fetch_seq : next_pc[31:2];
-    end
-    else if (state == FETCH_TARGET) begin
-      imem_addr = pc;
+      {imem_addr, imem_half} = (PLUS_3STG == 1) ? {inc_pc, inc_h} : {next_pc, next_h};
     end
     else begin
-      imem_addr = fetch_pc;
+      {imem_addr, imem_half} = {pc, pc_h};
     end
   end : _fetch_regs_instr
 
@@ -793,9 +754,7 @@ module edubos5
 
         WAIT4REGS: begin  // the register file reads, the instruction loads (rf_re)
           imem_vld <= 1'b1;
-          if (!need_span) begin  // PLUS_RVC: else the 2nd half comes a clock later
-            state <= EXECUTE;
-          end
+          state    <= EXECUTE;
         end
 
         LOAD_DATA: begin  // data is loaded in the execute cycle
@@ -1084,7 +1043,7 @@ module edubos5
           go2exec <= 1'b0;  // reset enters FETCH_TARGET
         end
         else begin
-          go2exec <= (state == WAIT4REGS) & ~store_stall & ~need_span;
+          go2exec <= (state == WAIT4REGS) & ~store_stall;
         end
       end
     end

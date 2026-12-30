@@ -5,7 +5,8 @@
 //==========================================================================
 // riscv-formal wrapper for eduBOS5 (run-riscv-formal.sh): the core with free
 // memories, as a SoC connects it (eduSOC: 2.rtl/3.eduSOC/soc_cpu.EDUBOS5.sv).
-//  - IMEM: synchronous read; the word changes only if the address changed.
+//  - IMEM: synchronous read; the word changes only if the address changed
+//    (with RVC=1 the address is a halfword: imem_addr and imem_half).
 //  - halt: 0, or free with EDUBOS5_HALT; the word may change while halted.
 //  - DMEM: free read data; dmem_rdy answers a read request, in its request
 //    clock (a memory that is always ready) or any clock after it (load_wait:
@@ -23,6 +24,7 @@ module rvfi_wrapper (
   (* keep *) `rvformal_rand_reg dmem_ready;
 
   (* keep *) wire [29:0] imem_addr;
+  (* keep *) wire        imem_half;
   (* keep *) wire [31:0] dmem_addr;
   (* keep *) wire [ 3:0] dmem_we;
   (* keep *) wire [31:0] dmem_wdat;
@@ -38,6 +40,7 @@ module rvfi_wrapper (
 
   reg [31:0] imem_rdat;
   reg [29:0] imem_addr_q;
+  reg        imem_half_q;
   reg        load_wait;
   reg        imem_free;  // halted since the last read: the word may have been written
 
@@ -46,13 +49,15 @@ module rvfi_wrapper (
     if (!halted) begin  // no read while halted
       imem_rdat   <= imem_word;
       imem_addr_q <= imem_addr;
+      imem_half_q <= imem_half;
       imem_free   <= 1'b0;
     end else if (halt) begin
       imem_free <= 1'b1;
     end
   end
   always @* begin
-    if (!reset && !imem_free && imem_addr == imem_addr_q) assume (imem_word == imem_rdat);
+    if (!reset && !imem_free && imem_addr == imem_addr_q && imem_half == imem_half_q)
+      assume (imem_word == imem_rdat);
   end
 
   // DMEM: a read is a request without write strobes, as in the SoC. It is
@@ -182,6 +187,7 @@ module rvfi_wrapper (
       .clk        (clock),
       .arst_n     (!reset),
       .imem_addr  (imem_addr),
+      .imem_half  (imem_half),
       .imem_rdat  (imem_rdat),
       .imem_rdy   (1'b1),
       .imem_vld   (),

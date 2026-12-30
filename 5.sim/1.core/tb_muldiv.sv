@@ -122,6 +122,7 @@ module tb_muldiv;
       .rvfi_mem_rdata,
       .rvfi_mem_wdata,
       .imem_addr,
+      .imem_half (),
       .imem_rdat,
       .imem_rdy    (1'b1),
       .imem_vld,

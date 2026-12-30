@@ -9,7 +9,9 @@
 //  - a 32-bit instruction across a word boundary, in sequence, also
 //    several in a row
 //  - a jump to a 2-mod-4 address onto a 16-bit instruction, and onto a
-//    32-bit one (1 clock more: its 2nd half is in the next word)
+//    32-bit one (no clock more: the IMEM gives the 32 bits from any
+//    halfword in one read)
+//  - a jump to the last halfword of IMEM, whose next halfword wraps to 0
 //  - a return (c.jr) to a 2-mod-4 address
 //  - an ecall at a 2-mod-4 address, its mepc, and an mret at a 2-mod-4
 //    address back to one
@@ -102,6 +104,8 @@ module tb_rvc;
   localparam int AT_ECALL = 'h0CA;  // the ecall, 2 mod 4
   localparam int HANDLER = 'h100;  // mtvec
   localparam int AT_MRET = 'h10E;  // the mret, 2 mod 4
+  localparam int BACK = 'h0E2;  // back from the last halfword
+  localparam int LAST = 2 * CODE - 2;  // the last halfword of IMEM
 
   initial begin : _program
     code = '{default: 16'h0001};
@@ -134,6 +138,9 @@ module tb_rvc;
     put16(c_sw(11, 12, 20));  // [5] = misa
     put16(c_li(9, 6'h3F));  // x9 = -1
     put16(c_sw(9, 12, 24));  // [6] = -1
+    put16(c_j(pc_now(), LAST));
+    org(BACK);
+    put16(c_sw(8, 12, 28));  // [7] = 8: back from LAST
     put16(C_EBREAK);
     // the handler: 32-bit ones at 2 mod 4, in a row
     org(HANDLER);
@@ -142,10 +149,16 @@ module tb_rvc;
     put32(addi(15, 10, 12'd4));
     put32(csr(CSR_RW, 0, CSR_MEPC, 15));
     put32(priv(MRET));  // MRET
+    // the last halfword: a 16-bit one, whose fetch reads halfword 0 too
+    org(LAST);
+    put16(c_j(LAST, BACK));
   end : _program
 
   //--- the memories and the bus: a load answers a clock later ---
+  // IMEM as imem.sv with PLUS_RVC: the 32 bits from halfword h on, h + 1
+  // wrapping at the end
   logic [29:0] imem_addr;
+  logic        imem_half;
   logic [31:0] imem_rdat;
   logic [31:0] dmem_addr, dmem_wdat, dmem_rdat;
   we_bs_t      dmem_we;
@@ -154,7 +167,9 @@ module tb_rvc;
   logic        ram_ready = 1'b0, load_wait = 1'b0;
 
   always @(posedge clk) begin
-    imem_rdat <= {code[(2*imem_addr+1)%CODE], code[(2*imem_addr)%CODE]};
+    int h;
+    h = 2 * int'(imem_addr) + int'(imem_half);
+    imem_rdat <= {code[(h+1)%CODE], code[h%CODE]};
     dmem_rdat <= data[dmem_addr[7:2]];
     ram_ready <= dmem_vld;
     load_wait <= dmem_vld & (dmem_we == NOWR) & ~ram_ready;
@@ -178,6 +193,7 @@ module tb_rvc;
       .irq_timer     (1'b0),
       .irq_ext       (1'b0),
       .imem_addr,
+      .imem_half,
       .imem_rdat,
       .imem_rdy      (1'b1),
       .imem_vld      (),
@@ -229,11 +245,13 @@ module tb_rvc;
       SPAN_SEQ:    return 3;  // in sequence: no clock more
       T16:         return 4;  // after a jump: FETCH_TARGET
       RET:         return 4;
-      T32:         return 5;  // and the 2nd half's word
+      T32:         return 4;  // as T16: one read
       AT_ECALL + 4: return 4;  // back from mret
       HANDLER + 2: return 3;  // 32-bit ones at 2 mod 4, in a row
       HANDLER + 6: return 3;
       AT_MRET:     return 3;
+      LAST:        return 4;
+      BACK:        return 4;
       default:     return 0;
     endcase
   endfunction
@@ -276,8 +294,9 @@ module tb_rvc;
     check("mepc of the ecall", data[4], AT_ECALL);
     check("misa", data[5], 32'h4000_0104);
     check("two 16-bit in a word", data[6], 32'hFFFF_FFFF);
-    if (n_gap != 8) begin
-      $display("FAIL: %0d of the 8 timed instructions retired", n_gap);
+    check("back from the last halfword", data[7], 8);
+    if (n_gap != 10) begin
+      $display("FAIL: %0d of the 10 timed instructions retired", n_gap);
       errors++;
     end
     $display("%s: PLUS_RVC, %0d instructions retired, %0d timed", errors ? "FAIL" : "PASS", n_ret,

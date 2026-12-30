@@ -216,6 +216,7 @@ module tb_rtos;
       .irq_timer,
       .irq_ext,
       .imem_addr,
+      .imem_half (),
       .imem_rdat,
       .imem_rdy    (1'b1),
       .imem_vld    (),

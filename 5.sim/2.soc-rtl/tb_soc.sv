@@ -335,7 +335,7 @@ module tb_soc
   // reset's first clock the registers hold their random start values (SEED),
   // and the UART loader's IMEM write enable may be one of them. A board
   // starts its registers at their reset values (Gowin GSR)
-  logic [31:0] imem_img[soc_pkg::IMEM_WORDS];
+  soc_pkg::imem_img_t imem_img;  // words, or halfwords with PLUS_RVC_BUILD
 
   initial begin
     #1ns;  // after imem's initial block; the CPU is in reset (the PLL locks at 1 us)

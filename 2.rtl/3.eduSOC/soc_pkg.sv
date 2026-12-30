@@ -129,9 +129,16 @@ package soc_pkg;
   //--------------------------------------
   // RV32C: eduBOS5's PLUS_RVC, the 16-bit compressed instructions. On:
   // 6.build/Makefile reads this line and builds the firmware with C
-  // (-march=rv32imc_zicsr_zicntr), for eduBOS5 only (FemtoRV has none)
+  // (-march=rv32imc_zicsr_zicntr), for eduBOS5 only (FemtoRV has none),
+  // and the benches' imem.hex in halfwords
   //--------------------------------------
   localparam bit PLUS_RVC_BUILD  = 1'b0;
+
+  // IMEM as the build holds it: words, or halfwords with PLUS_RVC_BUILD
+  // (imem.sv). A bench keeps a copy of the image in this form
+  localparam int IMEM_ROW_BITS   = PLUS_RVC_BUILD ? 16 : SOC_DATAW;
+
+  typedef logic [IMEM_ROW_BITS-1:0] imem_img_t[IMEM_WORDS*SOC_DATAW/IMEM_ROW_BITS];
 
   // verilator lint_off UNUSEDSIGNAL
   function automatic logic is_page(soc_addr_t addr, logic [3:0] page);

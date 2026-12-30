@@ -66,6 +66,7 @@ module tb_power_up;
       .rvfi_mem_rdata,
       .rvfi_mem_wdata,
       .imem_addr,
+      .imem_half (),
       .imem_rdat  (32'h0000_0013),
       .imem_rdy   (1'b1),
       .imem_vld,
