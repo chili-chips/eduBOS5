@@ -1,4 +1,4 @@
-[< Prev: 22. Soundmind: music by machine learning](../README.md) · [Back to **Soundmind**](../README.md) · [Next: Soundmind bonus 2: a spectrogram on the MAC >](../BONUS_2---Spectrogram/README.md)<!-- nav -->
+[< Prev: Soundmind step 9: the arranger, on one chip](../LAB_9---Arranger/README.md) · [Back to **Soundmind**](../README.md) · [Next: Soundmind bonus 2: a spectrogram on the MAC >](../BONUS_2---Spectrogram/README.md)<!-- nav -->
 
 # Soundmind bonus 1: which instrument? A correlator first
 

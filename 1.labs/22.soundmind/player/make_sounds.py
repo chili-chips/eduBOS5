@@ -38,7 +38,9 @@ How each list is made (the samples are the board's, then MP3):
                gumbel.py: the C's own notes) through render/tune_wav.c,
                the firmware's synth.h.
   arranged     not the board: arrange.py render's FLACs (../arrangements/build/flac, the
-               sample bank of real instruments), mono, 32 kHz.
+               sample bank of real instruments), mono, 32 kHz. The last track is
+               the board's (step 9): bank2board.py's bank, arranger.py render
+               (the firmware's twin and the voices of wavetable_model.sv).
 MP3: mono, 64 kb/s, resampled (soxr) to the nearest MP3 rate: 24 107 Hz
 to 24 000, 49 716 to 48 000. Every browser plays it.
 
@@ -581,6 +583,20 @@ def arranged(jobs):
                  "-af", "aresample=resampler=soxr:osr=32000", "-c:a", "pcm_s16le",
                  os.path.join(w, sid + ".wav")])
         jobs.append(to_wav)
+
+    def board():  # step 9: the board's own tune, arrangement and voices
+        lab = os.path.join(L22, "LAB_9---Arranger")
+        bank = os.path.join(WORK, "BANK.BIN")
+        run([sys.executable, "-B", os.path.join(lab, "bank2board.py"), bank])
+        os.makedirs(w, exist_ok=True)
+        run([sys.executable, "-B", os.path.join(lab, "arranger.py"), "render", "1", "3",
+             os.path.join(w, "board-seed1-3-ensemble.wav"), "--bank", bank])
+    items.append({"id": "board-seed1-3-ensemble", "title": "The board itself, seed 1: ensemble",
+                  "by": "step 9: the board composes (step 7), arranges (arrange.h) and plays",
+                  "note": "the downbeat by the board's perceptron; clarinet, then cello lead; saz, "
+                  "ud bass, two def players, cello drone; 16 voices on the bank at 24 107 Hz, one "
+                  "velocity layer, no reverb"})
+    jobs.append(board)
     return items
 
 
@@ -620,7 +636,9 @@ LISTS = {
                  "Not the board's sound. Six of the models' tunes (the network, seeds 1, 3, 5, 8; the "
                  "Markov chain, seeds 3, 7), each arranged six ways by arrange.py for a small sevdah "
                  "group and played on lab 22's bank of real-instrument samples (CC0 and CC BY 4.0, "
-                 "CREDITS.txt). The lead plays the tune note for note; the others accompany.", []),
+                 "CREDITS.txt). The lead plays the tune note for note; the others accompany. The "
+                 "last track is the board's own (step 9): its tune, its arrangement, its 16 voices, "
+                 "modelled sample by sample.", []),
 }
 
 

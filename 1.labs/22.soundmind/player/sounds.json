@@ -1096,7 +1096,7 @@
    "id": "arranged",
    "name": "Soundmind arranged: the models' tunes on real instruments",
    "lab": "https://github.com/chili-chips/eduBOS5/tree/main/1.labs/22.soundmind/arrangements",
-   "how": "Not the board's sound. Six of the models' tunes (the network, seeds 1, 3, 5, 8; the Markov chain, seeds 3, 7), each arranged six ways by arrange.py for a small sevdah group and played on lab 22's bank of real-instrument samples (CC0 and CC BY 4.0, CREDITS.txt). The lead plays the tune note for note; the others accompany.",
+   "how": "Not the board's sound. Six of the models' tunes (the network, seeds 1, 3, 5, 8; the Markov chain, seeds 3, 7), each arranged six ways by arrange.py for a small sevdah group and played on lab 22's bank of real-instrument samples (CC0 and CC BY 4.0, CREDITS.txt). The lead plays the tune note for note; the others accompany. The last track is the board's own (step 9): its tune, its arrangement, its 16 voices, modelled sample by sample.",
    "missing": [],
    "items": [
     {
@@ -1458,6 +1458,16 @@
      "sec": 61.0,
      "lufs": -18.3,
      "gain": -0.7
+    },
+    {
+     "id": "board-seed1-3-ensemble",
+     "title": "The board itself, seed 1: ensemble",
+     "by": "step 9: the board composes (step 7), arranges (arrange.h) and plays",
+     "note": "the downbeat by the board's perceptron; clarinet, then cello lead; saz, ud bass, two def players, cello drone; 16 voices on the bank at 24 107 Hz, one velocity layer, no reverb",
+     "file": "sounds/arranged/board-seed1-3-ensemble.mp3",
+     "sec": 124.8,
+     "lufs": -28.7,
+     "gain": 9.7
     }
    ]
   }
