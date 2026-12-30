@@ -1,0 +1,890 @@
+{
+ "lists": [
+  {
+   "id": "lab15",
+   "name": "Soundbeeps (lab 15)",
+   "lab": "https://github.com/chili-chips/eduBOS5/tree/main/1.labs/15.soundbeeps",
+   "how": "4 voices: 6 waveforms (S1) and 2 envelopes (S2), at 24 107 Hz. Rendered from the chip's own tune_player and synth_voices (render_lab15.sv): the samples the bench checks at the pins. Parts 1, 2, 4 build smaller chips of the same tune, in mono.",
+   "missing": [
+    "Part 7's tremolo, vibrato and FM: described, not built."
+   ],
+   "items": [
+    {
+     "id": "wave4-pluck",
+     "title": "Sine (table), pluck",
+     "by": "lab_15 chip: power-up",
+     "note": "a 256-entry quarter table; the tune, then 4 chords; the speaker's (left) channel",
+     "file": "sounds/lab15/wave4-pluck.mp3",
+     "sec": 6.5
+    },
+    {
+     "id": "wave4-organ",
+     "title": "Sine (table), organ",
+     "by": "lab_15 chip: power-up, S2",
+     "note": "a 256-entry quarter table; the tune, then 4 chords; the speaker's (left) channel",
+     "file": "sounds/lab15/wave4-organ.mp3",
+     "sec": 6.5
+    },
+    {
+     "id": "wave5-pluck",
+     "title": "Sine (CORDIC), pluck",
+     "by": "lab_15 chip: S1 once",
+     "note": "cordic_rotate: the envelope in its start vector; the tune, then 4 chords; the speaker's (left) channel",
+     "file": "sounds/lab15/wave5-pluck.mp3",
+     "sec": 6.5
+    },
+    {
+     "id": "wave5-organ",
+     "title": "Sine (CORDIC), organ",
+     "by": "lab_15 chip: S1 once, S2",
+     "note": "cordic_rotate: the envelope in its start vector; the tune, then 4 chords; the speaker's (left) channel",
+     "file": "sounds/lab15/wave5-organ.mp3",
+     "sec": 6.5
+    },
+    {
+     "id": "wave0-pluck",
+     "title": "Square, pluck",
+     "by": "lab_15 chip: S1 twice",
+     "note": "the phase's top bit; hear the aliasing on high notes; the tune, then 4 chords; the speaker's (left) channel",
+     "file": "sounds/lab15/wave0-pluck.mp3",
+     "sec": 6.5
+    },
+    {
+     "id": "wave0-organ",
+     "title": "Square, organ",
+     "by": "lab_15 chip: S1 twice, S2",
+     "note": "the phase's top bit; hear the aliasing on high notes; the tune, then 4 chords; the speaker's (left) channel",
+     "file": "sounds/lab15/wave0-organ.mp3",
+     "sec": 6.5
+    },
+    {
+     "id": "wave1-pluck",
+     "title": "Saw, pluck",
+     "by": "lab_15 chip: S1 3 times",
+     "note": "the phase itself; the tune, then 4 chords; the speaker's (left) channel",
+     "file": "sounds/lab15/wave1-pluck.mp3",
+     "sec": 6.5
+    },
+    {
+     "id": "wave1-organ",
+     "title": "Saw, organ",
+     "by": "lab_15 chip: S1 3 times, S2",
+     "note": "the phase itself; the tune, then 4 chords; the speaker's (left) channel",
+     "file": "sounds/lab15/wave1-organ.mp3",
+     "sec": 6.5
+    },
+    {
+     "id": "wave2-pluck",
+     "title": "Triangle, pluck",
+     "by": "lab_15 chip: S1 4 times",
+     "note": "the phase folded; the tune, then 4 chords; the speaker's (left) channel",
+     "file": "sounds/lab15/wave2-pluck.mp3",
+     "sec": 6.5
+    },
+    {
+     "id": "wave2-organ",
+     "title": "Triangle, organ",
+     "by": "lab_15 chip: S1 4 times, S2",
+     "note": "the phase folded; the tune, then 4 chords; the speaker's (left) channel",
+     "file": "sounds/lab15/wave2-organ.mp3",
+     "sec": 6.5
+    },
+    {
+     "id": "wave3-pluck",
+     "title": "Pulse, pluck",
+     "by": "lab_15 chip: S1 5 times",
+     "note": "a quarter of the period high; the tune, then 4 chords; the speaker's (left) channel",
+     "file": "sounds/lab15/wave3-pluck.mp3",
+     "sec": 6.5
+    },
+    {
+     "id": "wave3-organ",
+     "title": "Pulse, organ",
+     "by": "lab_15 chip: S1 5 times, S2",
+     "note": "a quarter of the period high; the tune, then 4 chords; the speaker's (left) channel",
+     "file": "sounds/lab15/wave3-organ.mp3",
+     "sec": 6.5
+    },
+    {
+     "id": "soc-beeps",
+     "title": "eduSOC: beeps",
+     "by": "eduSOC: make load APP=beeps",
+     "note": "beeps.c: the tune, plucked sines, then saw chords under a pulse; one loop, 4 s",
+     "file": "sounds/lab15/soc-beeps.mp3",
+     "sec": 4.0
+    }
+   ]
+  },
+  {
+   "id": "lab16",
+   "name": "Soundmath-minus (lab 16)",
+   "lab": "https://github.com/chili-chips/eduBOS5/tree/main/1.labs/16.soundmath-minus",
+   "how": "The filter: 5 modes (S1), 2 corners (S2). Rendered from sid_player, synth_voices and synth_filter (render_lab16.sv), bit-exact.",
+   "missing": [],
+   "items": [
+    {
+     "id": "mode0-soft",
+     "title": "Low-pass, soft (Q 1.4)",
+     "by": "lab_16 chip: power-up",
+     "note": "a swept saw lead, then pulse bass, hard sync, ring-mod bell, noise hi-hat",
+     "file": "sounds/lab16/mode0-soft.mp3",
+     "sec": 6.5
+    },
+    {
+     "id": "mode0-peak",
+     "title": "Low-pass, peak (Q 8)",
+     "by": "lab_16 chip: power-up, S2",
+     "note": "a swept saw lead, then pulse bass, hard sync, ring-mod bell, noise hi-hat",
+     "file": "sounds/lab16/mode0-peak.mp3",
+     "sec": 6.5
+    },
+    {
+     "id": "mode1-soft",
+     "title": "Band-pass, soft (Q 1.4)",
+     "by": "lab_16 chip: S1 once",
+     "note": "a swept saw lead, then pulse bass, hard sync, ring-mod bell, noise hi-hat",
+     "file": "sounds/lab16/mode1-soft.mp3",
+     "sec": 6.5
+    },
+    {
+     "id": "mode1-peak",
+     "title": "Band-pass, peak (Q 8)",
+     "by": "lab_16 chip: S1 once, S2",
+     "note": "a swept saw lead, then pulse bass, hard sync, ring-mod bell, noise hi-hat",
+     "file": "sounds/lab16/mode1-peak.mp3",
+     "sec": 6.5
+    },
+    {
+     "id": "mode2-soft",
+     "title": "High-pass, soft (Q 1.4)",
+     "by": "lab_16 chip: S1 twice",
+     "note": "a swept saw lead, then pulse bass, hard sync, ring-mod bell, noise hi-hat",
+     "file": "sounds/lab16/mode2-soft.mp3",
+     "sec": 6.5
+    },
+    {
+     "id": "mode2-peak",
+     "title": "High-pass, peak (Q 8)",
+     "by": "lab_16 chip: S1 twice, S2",
+     "note": "a swept saw lead, then pulse bass, hard sync, ring-mod bell, noise hi-hat",
+     "file": "sounds/lab16/mode2-peak.mp3",
+     "sec": 6.5
+    },
+    {
+     "id": "mode3-soft",
+     "title": "Notch, soft (Q 1.4)",
+     "by": "lab_16 chip: S1 3 times",
+     "note": "a swept saw lead, then pulse bass, hard sync, ring-mod bell, noise hi-hat",
+     "file": "sounds/lab16/mode3-soft.mp3",
+     "sec": 6.5
+    },
+    {
+     "id": "mode3-peak",
+     "title": "Notch, peak (Q 8)",
+     "by": "lab_16 chip: S1 3 times, S2",
+     "note": "a swept saw lead, then pulse bass, hard sync, ring-mod bell, noise hi-hat",
+     "file": "sounds/lab16/mode3-peak.mp3",
+     "sec": 6.5
+    },
+    {
+     "id": "mode4-soft",
+     "title": "One-pole low-pass, soft (Q 1.4)",
+     "by": "lab_16 chip: S1 4 times",
+     "note": "a swept saw lead, then pulse bass, hard sync, ring-mod bell, noise hi-hat",
+     "file": "sounds/lab16/mode4-soft.mp3",
+     "sec": 6.5
+    },
+    {
+     "id": "mode4-peak",
+     "title": "One-pole low-pass, peak (Q 8)",
+     "by": "lab_16 chip: S1 4 times, S2",
+     "note": "a swept saw lead, then pulse bass, hard sync, ring-mod bell, noise hi-hat",
+     "file": "sounds/lab16/mode4-peak.mp3",
+     "sec": 6.5
+    },
+    {
+     "id": "soc-sid",
+     "title": "eduSOC: sid",
+     "by": "eduSOC: make load APP=sid",
+     "note": "sid.c: the low-pass, swept by the CPU; one loop, 4 s",
+     "file": "sounds/lab16/soc-sid.mp3",
+     "sec": 4.0
+    }
+   ]
+  },
+  {
+   "id": "lab17",
+   "name": "Soundmath-plus (lab 17)",
+   "lab": "https://github.com/chili-chips/eduBOS5/tree/main/1.labs/17.soundmath-plus",
+   "how": "Additive synthesis: 9 presets (S1), percussion (S2). Rendered from drawbar_player and synth_additive (render_lab17.sv), bit-exact.",
+   "missing": [],
+   "items": [
+    {
+     "id": "preset0",
+     "title": "Jazz organ",
+     "by": "lab_17 chip: power-up",
+     "note": "drawbars 88 8000 000",
+     "file": "sounds/lab17/preset0.mp3",
+     "sec": 3.9
+    },
+    {
+     "id": "preset0-perc",
+     "title": "Jazz organ, percussion",
+     "by": "lab_17 chip: power-up, S2",
+     "note": "drawbars 88 8000 000; a struck 2 2/3' on each note",
+     "file": "sounds/lab17/preset0-perc.mp3",
+     "sec": 3.9
+    },
+    {
+     "id": "preset1",
+     "title": "Full organ",
+     "by": "lab_17 chip: S1 once",
+     "note": "drawbars 88 8888 888",
+     "file": "sounds/lab17/preset1.mp3",
+     "sec": 3.9
+    },
+    {
+     "id": "preset1-perc",
+     "title": "Full organ, percussion",
+     "by": "lab_17 chip: S1 once, S2",
+     "note": "drawbars 88 8888 888; a struck 2 2/3' on each note",
+     "file": "sounds/lab17/preset1-perc.mp3",
+     "sec": 3.9
+    },
+    {
+     "id": "preset2",
+     "title": "Hollow",
+     "by": "lab_17 chip: S1 twice",
+     "note": "drawbars 00 8080 800: odd harmonics, a clarinet",
+     "file": "sounds/lab17/preset2.mp3",
+     "sec": 3.9
+    },
+    {
+     "id": "preset2-perc",
+     "title": "Hollow, percussion",
+     "by": "lab_17 chip: S1 twice, S2",
+     "note": "drawbars 00 8080 800: odd harmonics, a clarinet; a struck 2 2/3' on each note",
+     "file": "sounds/lab17/preset2-perc.mp3",
+     "sec": 3.9
+    },
+    {
+     "id": "preset3",
+     "title": "Square, additive",
+     "by": "lab_17 chip: S1 3 times",
+     "note": "odd harmonics 1/3, 1/5 ... 1/15",
+     "file": "sounds/lab17/preset3.mp3",
+     "sec": 3.9
+    },
+    {
+     "id": "preset3-perc",
+     "title": "Square, additive, percussion",
+     "by": "lab_17 chip: S1 3 times, S2",
+     "note": "odd harmonics 1/3, 1/5 ... 1/15; a struck 2 2/3' on each note",
+     "file": "sounds/lab17/preset3-perc.mp3",
+     "sec": 3.9
+    },
+    {
+     "id": "preset4",
+     "title": "Square, lab 15's",
+     "by": "lab_17 chip: S1 4 times",
+     "note": "from the phase, to compare",
+     "file": "sounds/lab17/preset4.mp3",
+     "sec": 3.9
+    },
+    {
+     "id": "preset4-perc",
+     "title": "Square, lab 15's, percussion",
+     "by": "lab_17 chip: S1 4 times, S2",
+     "note": "from the phase, to compare; a struck 2 2/3' on each note",
+     "file": "sounds/lab17/preset4-perc.mp3",
+     "sec": 3.9
+    },
+    {
+     "id": "preset5",
+     "title": "Saw, additive",
+     "by": "lab_17 chip: S1 5 times",
+     "note": "16 harmonics 1/2, 1/3 ... 1/16",
+     "file": "sounds/lab17/preset5.mp3",
+     "sec": 3.9
+    },
+    {
+     "id": "preset5-perc",
+     "title": "Saw, additive, percussion",
+     "by": "lab_17 chip: S1 5 times, S2",
+     "note": "16 harmonics 1/2, 1/3 ... 1/16; a struck 2 2/3' on each note",
+     "file": "sounds/lab17/preset5-perc.mp3",
+     "sec": 3.9
+    },
+    {
+     "id": "preset6",
+     "title": "Saw, lab 15's",
+     "by": "lab_17 chip: S1 6 times",
+     "note": "from the phase, to compare",
+     "file": "sounds/lab17/preset6.mp3",
+     "sec": 3.9
+    },
+    {
+     "id": "preset6-perc",
+     "title": "Saw, lab 15's, percussion",
+     "by": "lab_17 chip: S1 6 times, S2",
+     "note": "from the phase, to compare; a struck 2 2/3' on each note",
+     "file": "sounds/lab17/preset6-perc.mp3",
+     "sec": 3.9
+    },
+    {
+     "id": "preset7",
+     "title": "Pluck",
+     "by": "lab_17 chip: S1 7 times",
+     "note": "8 harmonics, the high ones die first",
+     "file": "sounds/lab17/preset7.mp3",
+     "sec": 3.9
+    },
+    {
+     "id": "preset7-perc",
+     "title": "Pluck, percussion",
+     "by": "lab_17 chip: S1 7 times, S2",
+     "note": "8 harmonics, the high ones die first; a struck 2 2/3' on each note",
+     "file": "sounds/lab17/preset7-perc.mp3",
+     "sec": 3.9
+    },
+    {
+     "id": "preset8",
+     "title": "Bell",
+     "by": "lab_17 chip: S1 8 times",
+     "note": "Risset's bell: 11 partials, not whole multiples",
+     "file": "sounds/lab17/preset8.mp3",
+     "sec": 3.9
+    },
+    {
+     "id": "preset8-perc",
+     "title": "Bell, percussion",
+     "by": "lab_17 chip: S1 8 times, S2",
+     "note": "Risset's bell: 11 partials, not whole multiples; a struck 2 2/3' on each note",
+     "file": "sounds/lab17/preset8-perc.mp3",
+     "sec": 3.9
+    },
+    {
+     "id": "soc-organ",
+     "title": "eduSOC: organ",
+     "by": "eduSOC: make load APP=organ",
+     "note": "organ.c: jazz, hollow, bell, then a chord of 27 partials; one loop, 9 s",
+     "file": "sounds/lab17/soc-organ.mp3",
+     "sec": 9.0
+    }
+   ]
+  },
+  {
+   "id": "lab18",
+   "name": "Soundsprites (lab 18)",
+   "lab": "https://github.com/chili-chips/eduBOS5/tree/main/1.labs/18.soundsprites",
+   "how": "Recordings played back as voices. The chips' sounds rendered bit-exact (render_lab18*.sv); the MOD through the bench's wave-table model.",
+   "missing": [],
+   "items": [
+    {
+     "id": "scene0",
+     "title": "Tune with drum",
+     "by": "lab_18 chip (parts 1, 2): power-up",
+     "note": "the string recording, a drum on each note; block RAM or SDRAM (S2) sound the same",
+     "file": "sounds/lab18/scene0.mp3",
+     "sec": 3.9
+    },
+    {
+     "id": "scene1",
+     "title": "Chords",
+     "by": "lab_18 chip (parts 1, 2): S1 once",
+     "note": "each note a major chord: 3 voices and the drum; block RAM or SDRAM (S2) sound the same",
+     "file": "sounds/lab18/scene1.mp3",
+     "sec": 3.9
+    },
+    {
+     "id": "scene2",
+     "title": "Two octaves up",
+     "by": "lab_18 chip (parts 1, 2): S1 twice",
+     "note": "the step near 4: aliasing; block RAM or SDRAM (S2) sound the same",
+     "file": "sounds/lab18/scene2.mp3",
+     "sec": 3.9
+    },
+    {
+     "id": "scene3",
+     "title": "Two octaves down, stairs",
+     "by": "lab_18 chip (parts 1, 2): S1 3 times",
+     "note": "no line between samples; block RAM or SDRAM (S2) sound the same",
+     "file": "sounds/lab18/scene3.mp3",
+     "sec": 3.9
+    },
+    {
+     "id": "fx0",
+     "title": "Dry",
+     "by": "part 4 chip: power-up",
+     "note": "the effect from a delay line in block RAM",
+     "file": "sounds/lab18/fx0.mp3",
+     "sec": 3.9
+    },
+    {
+     "id": "fx0-chords",
+     "title": "Dry, chords",
+     "by": "part 4 chip: power-up, S2",
+     "note": "the effect from a delay line in block RAM",
+     "file": "sounds/lab18/fx0-chords.mp3",
+     "sec": 3.9
+    },
+    {
+     "id": "fx1",
+     "title": "Delay",
+     "by": "part 4 chip: S1 once: the tune again, late",
+     "note": "the effect from a delay line in block RAM",
+     "file": "sounds/lab18/fx1.mp3",
+     "sec": 3.9
+    },
+    {
+     "id": "fx1-chords",
+     "title": "Delay, chords",
+     "by": "part 4 chip: S1 once: the tune again, late, S2",
+     "note": "the effect from a delay line in block RAM",
+     "file": "sounds/lab18/fx1-chords.mp3",
+     "sec": 3.9
+    },
+    {
+     "id": "fx2",
+     "title": "Chorus",
+     "by": "part 4 chip: S1 twice",
+     "note": "the effect from a delay line in block RAM",
+     "file": "sounds/lab18/fx2.mp3",
+     "sec": 3.9
+    },
+    {
+     "id": "fx2-chords",
+     "title": "Chorus, chords",
+     "by": "part 4 chip: S1 twice, S2",
+     "note": "the effect from a delay line in block RAM",
+     "file": "sounds/lab18/fx2-chords.mp3",
+     "sec": 3.9
+    },
+    {
+     "id": "fx3",
+     "title": "Reverb",
+     "by": "part 4 chip: S1 3 times",
+     "note": "the effect from a delay line in block RAM",
+     "file": "sounds/lab18/fx3.mp3",
+     "sec": 3.9
+    },
+    {
+     "id": "fx3-chords",
+     "title": "Reverb, chords",
+     "by": "part 4 chip: S1 3 times, S2",
+     "note": "the effect from a delay line in block RAM",
+     "file": "sounds/lab18/fx3-chords.mp3",
+     "sec": 3.9
+    },
+    {
+     "id": "sine0",
+     "title": "Table, sin - x",
+     "by": "part 5 chip: power-up",
+     "note": "a tone glides 110 to 440 Hz and back",
+     "file": "sounds/lab18/sine0.mp3",
+     "sec": 16.0
+    },
+    {
+     "id": "sine0-error",
+     "title": "Table, sin - x: its error x 64",
+     "by": "part 5 chip: power-up, S2",
+     "note": "a tone glides 110 to 440 Hz and back; only the error against a true sine",
+     "file": "sounds/lab18/sine0-error.mp3",
+     "sec": 16.0
+    },
+    {
+     "id": "sine1",
+     "title": "Dithered table",
+     "by": "part 5 chip: S1 once",
+     "note": "a tone glides 110 to 440 Hz and back",
+     "file": "sounds/lab18/sine1.mp3",
+     "sec": 16.0
+    },
+    {
+     "id": "sine1-error",
+     "title": "Dithered table: its error x 64",
+     "by": "part 5 chip: S1 once, S2",
+     "note": "a tone glides 110 to 440 Hz and back; only the error against a true sine",
+     "file": "sounds/lab18/sine1-error.mp3",
+     "sec": 16.0
+    },
+    {
+     "id": "sine2",
+     "title": "Coarse and fine tables",
+     "by": "part 5 chip: S1 twice",
+     "note": "a tone glides 110 to 440 Hz and back",
+     "file": "sounds/lab18/sine2.mp3",
+     "sec": 16.0
+    },
+    {
+     "id": "sine2-error",
+     "title": "Coarse and fine tables: its error x 64",
+     "by": "part 5 chip: S1 twice, S2",
+     "note": "a tone glides 110 to 440 Hz and back; only the error against a true sine",
+     "file": "sounds/lab18/sine2-error.mp3",
+     "sec": 16.0
+    },
+    {
+     "id": "sine3",
+     "title": "Table and a Taylor step",
+     "by": "part 5 chip: S1 3 times",
+     "note": "a tone glides 110 to 440 Hz and back",
+     "file": "sounds/lab18/sine3.mp3",
+     "sec": 16.0
+    },
+    {
+     "id": "sine3-error",
+     "title": "Table and a Taylor step: its error x 64",
+     "by": "part 5 chip: S1 3 times, S2",
+     "note": "a tone glides 110 to 440 Hz and back; only the error against a true sine",
+     "file": "sounds/lab18/sine3-error.mp3",
+     "sec": 16.0
+    },
+    {
+     "id": "string",
+     "title": "The string recording",
+     "by": "sounds.py: the ROM's samples",
+     "note": "its attack, then its loop 40 times: what every voice plays from",
+     "file": "sounds/lab18/string.mp3",
+     "sec": 1.6
+    },
+    {
+     "id": "drum",
+     "title": "The drum recording",
+     "by": "sounds.py: the ROM's samples",
+     "note": "a short hit, made from numbers",
+     "file": "sounds/lab18/drum.mp3",
+     "sec": 0.0
+    },
+    {
+     "id": "banjaluka-mod",
+     "title": "Banjaluka, as a MOD",
+     "by": "part 3: mod_player.c, BANJALUK.MOD",
+     "note": "make_tune.py: the tune, a bass, a drum and a late, softer copy of the tune on 4 voices",
+     "file": "sounds/lab18/banjaluka-mod.mp3",
+     "sec": 23.8
+    }
+   ]
+  },
+  {
+   "id": "lab19",
+   "name": "Soundblaster (lab 19)",
+   "lab": "https://github.com/chili-chips/eduBOS5/tree/main/1.labs/19.soundblaster",
+   "how": "The OPL3, part by part, on its test tune: each part's bench, the I2S pins, at 49 716 Hz (48 000 here). TetriSaraj's effects: make_fx.py's files.",
+   "missing": [
+    "Part 8's MIDI and VGM songs from the card: sb_player_ref.py lists the writes, nothing renders them yet.",
+    "Part 9's FM music: tetris_sb_ref.py lists only the key-ons.",
+    "Part 10 is part 8 at the exact clock; part 12 is planned."
+   ],
+   "items": [
+    {
+     "id": "part1",
+     "title": "Test tune, part 1",
+     "by": "part 1 chip: the port as it is",
+     "note": "9.5 s, 11 sections; 197 909 samples differ from Nuked-OPL3",
+     "file": "sounds/lab19/part1.mp3",
+     "sec": 9.5
+    },
+    {
+     "id": "part2",
+     "title": "Test tune, part 2",
+     "by": "part 2 chip: host bus, registers, timers",
+     "note": "9.5 s, 11 sections; the OPL2 section 6 dB quieter, as the chip",
+     "file": "sounds/lab19/part2.mp3",
+     "sec": 9.5
+    },
+    {
+     "id": "part3",
+     "title": "Test tune, part 3",
+     "by": "part 3 chip: the phase generator (part 4, the tables: the same samples)",
+     "note": "9.5 s, 11 sections; every note's phase a step late; part 5's envelope differs a step",
+     "file": "sounds/lab19/part3.mp3",
+     "sec": 9.5
+    },
+    {
+     "id": "part6",
+     "title": "Test tune, part 6",
+     "by": "part 6 chip: the operator, rhythm",
+     "note": "9.5 s, 11 sections; the drums: the left side exact",
+     "file": "sounds/lab19/part6.mp3",
+     "sec": 9.5
+    },
+    {
+     "id": "part7",
+     "title": "Test tune, part 7",
+     "by": "part 7 chip: the channels, the mix (part 11, the small chip: the same samples)",
+     "note": "9.5 s, 11 sections; bit-exact with Nuked-OPL3",
+     "file": "sounds/lab19/part7.mp3",
+     "sec": 9.5
+    },
+    {
+     "id": "part7-waveforms",
+     "title": "Test tune: waveforms",
+     "by": "part 7 chip (and 11)",
+     "note": "one section of the test tune",
+     "file": "sounds/lab19/part7-waveforms.mp3",
+     "sec": 1.3
+    },
+    {
+     "id": "part7-fm-pair",
+     "title": "Test tune: fm-pair",
+     "by": "part 7 chip (and 11)",
+     "note": "one section of the test tune",
+     "file": "sounds/lab19/part7-fm-pair.mp3",
+     "sec": 0.4
+    },
+    {
+     "id": "part7-feedback",
+     "title": "Test tune: feedback",
+     "by": "part 7 chip (and 11)",
+     "note": "one section of the test tune",
+     "file": "sounds/lab19/part7-feedback.mp3",
+     "sec": 0.5
+    },
+    {
+     "id": "part7-ksl-ksr",
+     "title": "Test tune: ksl-ksr",
+     "by": "part 7 chip (and 11)",
+     "note": "one section of the test tune",
+     "file": "sounds/lab19/part7-ksl-ksr.mp3",
+     "sec": 0.2
+    },
+    {
+     "id": "part7-vib-trem",
+     "title": "Test tune: vib-trem",
+     "by": "part 7 chip (and 11)",
+     "note": "one section of the test tune",
+     "file": "sounds/lab19/part7-vib-trem.mp3",
+     "sec": 0.5
+    },
+    {
+     "id": "part7-4op",
+     "title": "Test tune: 4op",
+     "by": "part 7 chip (and 11)",
+     "note": "one section of the test tune",
+     "file": "sounds/lab19/part7-4op.mp3",
+     "sec": 0.6
+    },
+    {
+     "id": "part7-outputs",
+     "title": "Test tune: outputs",
+     "by": "part 7 chip (and 11)",
+     "note": "one section of the test tune",
+     "file": "sounds/lab19/part7-outputs.mp3",
+     "sec": 0.4
+    },
+    {
+     "id": "part7-rhythm",
+     "title": "Test tune: rhythm",
+     "by": "part 7 chip (and 11)",
+     "note": "one section of the test tune",
+     "file": "sounds/lab19/part7-rhythm.mp3",
+     "sec": 0.7
+    },
+    {
+     "id": "part7-opl2",
+     "title": "Test tune: opl2",
+     "by": "part 7 chip (and 11)",
+     "note": "one section of the test tune",
+     "file": "sounds/lab19/part7-opl2.mp3",
+     "sec": 0.2
+    },
+    {
+     "id": "part7-sevdalinka",
+     "title": "Test tune: sevdalinka",
+     "by": "part 7 chip (and 11)",
+     "note": "one section of the test tune",
+     "file": "sounds/lab19/part7-sevdalinka.mp3",
+     "sec": 4.7
+    },
+    {
+     "id": "fx-start",
+     "title": "TetriSaraj effect: start",
+     "by": "part 9: START.RAW by DMA",
+     "note": "a game starts: E5, then A5, two bells; 8 bits, 22 050 Hz",
+     "file": "sounds/lab19/fx-start.mp3",
+     "sec": 0.4
+    },
+    {
+     "id": "fx-lock",
+     "title": "TetriSaraj effect: lock",
+     "by": "part 9: LOCK.RAW by DMA",
+     "note": "a piece lands: a thud, a falling low tone, a click; 8 bits, 22 050 Hz",
+     "file": "sounds/lab19/fx-lock.mp3",
+     "sec": 0.1
+    },
+    {
+     "id": "fx-line",
+     "title": "TetriSaraj effect: line",
+     "by": "part 9: LINE.RAW by DMA",
+     "note": "a column clears: a rising whoosh, three bells; 8 bits, 22 050 Hz",
+     "file": "sounds/lab19/fx-line.mp3",
+     "sec": 0.5
+    },
+    {
+     "id": "fx-level",
+     "title": "TetriSaraj effect: level",
+     "by": "part 9: LEVEL.RAW by DMA",
+     "note": "a new level: A4 C#5 E5 A5, rising bells; 8 bits, 22 050 Hz",
+     "file": "sounds/lab19/fx-level.mp3",
+     "sec": 0.6
+    },
+    {
+     "id": "fx-over",
+     "title": "TetriSaraj effect: over",
+     "by": "part 9: OVER.RAW by DMA",
+     "note": "a life is lost: A4 E4 A3, a reedy tone that falls; 8 bits, 22 050 Hz",
+     "file": "sounds/lab19/fx-over.mp3",
+     "sec": 1.0
+    }
+   ]
+  },
+  {
+   "id": "lab22",
+   "name": "Soundmind (lab 22)",
+   "lab": "https://github.com/chili-chips/eduBOS5/tree/main/1.labs/22.soundmind",
+   "how": "The composers' tunes, from the Python twins (the C's own notes, checked by the benches) through the firmware's synth.h (tune_wav.c), at 24 107 Hz. The seeds the board plays first.",
+   "missing": [
+    "voice.c's phrase on lab 17's partials: the gains follow the CPU's timing; only an eduSOC run gives it, and tb_soc stops recording at \"voice: done\"."
+   ],
+   "items": [
+    {
+     "id": "rules-1",
+     "title": "Rules, tune 1",
+     "by": "part 0a: rules.c",
+     "note": "rules that a person wrote; the seed picks the range (voice, accordion, saz, violin, clarinet); seed 1",
+     "file": "sounds/lab22/rules-1.mp3",
+     "sec": 13.3
+    },
+    {
+     "id": "rules-2",
+     "title": "Rules, tune 2",
+     "by": "part 0a: rules.c",
+     "note": "rules that a person wrote; the seed picks the range (voice, accordion, saz, violin, clarinet); seed 2",
+     "file": "sounds/lab22/rules-2.mp3",
+     "sec": 13.3
+    },
+    {
+     "id": "rules-3",
+     "title": "Rules, tune 3",
+     "by": "part 0a: rules.c",
+     "note": "rules that a person wrote; the seed picks the range (voice, accordion, saz, violin, clarinet); seed 3",
+     "file": "sounds/lab22/rules-3.mp3",
+     "sec": 13.3
+    },
+    {
+     "id": "rules-4",
+     "title": "Rules, tune 4",
+     "by": "part 0a: rules.c",
+     "note": "rules that a person wrote; the seed picks the range (voice, accordion, saz, violin, clarinet); seed 4",
+     "file": "sounds/lab22/rules-4.mp3",
+     "sec": 13.3
+    },
+    {
+     "id": "rules-5",
+     "title": "Rules, tune 5",
+     "by": "part 0a: rules.c",
+     "note": "rules that a person wrote; the seed picks the range (voice, accordion, saz, violin, clarinet); seed 5",
+     "file": "sounds/lab22/rules-5.mp3",
+     "sec": 13.3
+    },
+    {
+     "id": "markov-1",
+     "title": "Markov, tune 1",
+     "by": "part 0b: markov.c",
+     "note": "a Markov chain: the next note from counts of the songs; seed 1",
+     "file": "sounds/lab22/markov-1.mp3",
+     "sec": 7.1
+    },
+    {
+     "id": "markov-2",
+     "title": "Markov, tune 2",
+     "by": "part 0b: markov.c",
+     "note": "a Markov chain: the next note from counts of the songs; seed 2",
+     "file": "sounds/lab22/markov-2.mp3",
+     "sec": 8.3
+    },
+    {
+     "id": "markov-3",
+     "title": "Markov, tune 3",
+     "by": "part 0b: markov.c",
+     "note": "a Markov chain: the next note from counts of the songs; seed 3",
+     "file": "sounds/lab22/markov-3.mp3",
+     "sec": 17.9
+    },
+    {
+     "id": "markov-4",
+     "title": "Markov, tune 4",
+     "by": "part 0b: markov.c",
+     "note": "a Markov chain: the next note from counts of the songs; seed 4",
+     "file": "sounds/lab22/markov-4.mp3",
+     "sec": 1.5
+    },
+    {
+     "id": "composer-1",
+     "title": "Composer, tune 1",
+     "by": "parts 1, 3, 4: composer.c, composer_mac.c, composer_cfu.c",
+     "note": "the int8 network: the same notes on the CPU, the MAC array, the MAC instruction; seed 1",
+     "file": "sounds/lab22/composer-1.mp3",
+     "sec": 38.3
+    },
+    {
+     "id": "composer-2",
+     "title": "Composer, tune 2",
+     "by": "parts 1, 3, 4: composer.c, composer_mac.c, composer_cfu.c",
+     "note": "the int8 network: the same notes on the CPU, the MAC array, the MAC instruction; seed 2",
+     "file": "sounds/lab22/composer-2.mp3",
+     "sec": 26.0
+    },
+    {
+     "id": "composer-3",
+     "title": "Composer, tune 3",
+     "by": "parts 1, 3, 4: composer.c, composer_mac.c, composer_cfu.c",
+     "note": "the int8 network: the same notes on the CPU, the MAC array, the MAC instruction; seed 3",
+     "file": "sounds/lab22/composer-3.mp3",
+     "sec": 19.2
+    },
+    {
+     "id": "composer-4",
+     "title": "Composer, tune 4",
+     "by": "parts 1, 3, 4: composer.c, composer_mac.c, composer_cfu.c",
+     "note": "the int8 network: the same notes on the CPU, the MAC array, the MAC instruction; seed 4",
+     "file": "sounds/lab22/composer-4.mp3",
+     "sec": 14.2
+    },
+    {
+     "id": "gumbel-1",
+     "title": "Gumbel, tune 1",
+     "by": "part 7: composer_gumbel.c",
+     "note": "the network, its next note drawn with Gumbel noise; seed 1",
+     "file": "sounds/lab22/gumbel-1.mp3",
+     "sec": 58.1
+    },
+    {
+     "id": "gumbel-2",
+     "title": "Gumbel, tune 2",
+     "by": "part 7: composer_gumbel.c",
+     "note": "the network, its next note drawn with Gumbel noise; seed 2",
+     "file": "sounds/lab22/gumbel-2.mp3",
+     "sec": 16.7
+    },
+    {
+     "id": "gumbel-3",
+     "title": "Gumbel, tune 3",
+     "by": "part 7: composer_gumbel.c",
+     "note": "the network, its next note drawn with Gumbel noise; seed 3",
+     "file": "sounds/lab22/gumbel-3.mp3",
+     "sec": 8.7
+    },
+    {
+     "id": "gumbel-4",
+     "title": "Gumbel, tune 4",
+     "by": "part 7: composer_gumbel.c",
+     "note": "the network, its next note drawn with Gumbel noise; seed 4",
+     "file": "sounds/lab22/gumbel-4.mp3",
+     "sec": 36.2
+    }
+   ]
+  }
+ ]
+}

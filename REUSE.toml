@@ -268,6 +268,14 @@ precedence = "override"
 SPDX-FileCopyrightText = ["sgossner (VSCO 2 Community Edition)", "fcerim (freesound.org)"]
 SPDX-License-Identifier = "CC0-1.0"
 
+# Lab 22 player: the board's sounds, rendered by player/make_sounds.py from
+# the labs' own RTL, firmware and models; the tunes are public domain (Kuhač)
+[[annotations]]
+path = ["1.labs/22.soundmind/player/sounds/**/*.mp3"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Chili.CHIPS"
+SPDX-License-Identifier = "BSD-3-Clause"
+
 # Lab 22 voice: VocalSet (Zenodo 1203819), singers f5 and m5, as 24 kHz FLAC
 [[annotations]]
 path = "1.labs/22.soundmind/0.data/voice/*.flac"

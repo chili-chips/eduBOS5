@@ -31,6 +31,17 @@ The sound labs so far made the sound; the notes came from MIDI files people wrot
 - **Locally:** `python3 -m http.server` in the repo root, then open http://localhost:8000/1.labs/22.soundmind/player/ (opened as a file, the page can't load its song list).
 - **The song list:** `python3 player/make_list.py` rebuilds `melodies.json` from the note files, with the library's own parser.
 - **The sampled voices:** `python3 arrangements/player_samples.py` cuts `player/samples/` from the sample bank: one Ogg and one MP3 a note, 2.2 MB in all.
+- **The board's sounds:** the Playlist menu also holds every sound the board makes in labs 15 to 19 and here: each chip at each button setting, the eduSOC programs, the OPL3 parts, TetriSaraj's effects, the composers' tunes. `python3 player/make_sounds.py` makes them from the labs' own code, then MP3 (`player/sounds/`, `sounds.json`):
+
+  | Lab | From | Exact? |
+  |---|---|---|
+  | 15 to 18, the chips | the chip's player and synth, its Gowin files ([`player/render`](player/render)), in Verilator | the samples, as the lab's bench |
+  | 18, the MOD | `mod_ref.py`'s orders into the bench's wave-table model | the firmware's orders may come 0.5 ms later |
+  | 19 | each part's bench: the I2S pins | the samples |
+  | 15 to 17, eduSOC | the eduSOC bench's speaker (`run-soc.sh WAV=1`) | the samples |
+  | 22 | the models' notes (the C's own) through the firmware's `synth.h` ([`tune_wav.c`](player/render/tune_wav.c)) | the samples |
+
+  Not here yet: `voice.c`'s phrase (its partials follow the CPU's timing), lab 19's MIDI songs and TetriSaraj's FM music (no renderer of their writes yet).
 - **The models' tunes, arranged:** [`arrangements`](arrangements/README.md): 18 FLACs on lab 22's own instrument samples, the listening test.
 
 Each song's mode comes from its notes above the final. These are makam families squeezed onto 12 steps, so each is only "-like"; step 0a's rules count Kürdi as minor.

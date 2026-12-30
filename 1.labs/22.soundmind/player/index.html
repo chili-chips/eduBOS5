@@ -5,16 +5,18 @@ SPDX-FileCopyrightText: 2026 Chili.CHIPS
 SPDX-License-Identifier: BSD-3-Clause
 
 The sevdah player of eduBOS5 lab 22: hear the training songs before a
-model learns them. One page, plain JS, Web Audio; the songs come from
-melodies.json (make_list.py), the sampled voices from samples/
-(../arrangements/player_samples.py). Serve it over http: a file:// page
-can't fetch them.
+model learns them, and every sound the board makes in labs 15 to 22.
+One page, plain JS, Web Audio; the songs come from melodies.json
+(make_list.py), the sampled voices from samples/
+(../arrangements/player_samples.py), the board's sounds from sounds.json
+and sounds/ (make_sounds.py: the labs' own RTL, firmware and models).
+Serve it over http: a file:// page can't fetch them.
 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sevdah player: the songs of lab 22</title>
+<title>Sevdah player: the songs of lab 22, the sounds of labs 15 to 22</title>
 <style>
   :root {
     --ink: #2b2118; --soft: #6b5d50; --paper: #fbf7f0; --card: #ffffff;
@@ -90,24 +92,44 @@ can't fetch them.
   footer { font-size: 14px; color: var(--soft); }
   a { color: var(--accent); }
   #msg { color: var(--warm); font-weight: 600; }
+  [hidden] { display: none !important; }
+  audio { width: 100%; max-width: 560px; }
+  #soundTable tr { cursor: pointer; }
+  #soundTable tr:hover td { background: #f7f1fc; }
+  #soundTable tr.now td { background: #efe3f9; font-weight: 600; }
+  #missing li { color: var(--soft); font-size: 15px; }
 </style>
 </head>
 <body>
 <header>
   <h1>Sevdah player</h1>
-  <p>The songs that lab 22's models learn from, as printed over 100 years ago. Pick one, press Play, click a bar to start there.</p>
+  <p>The songs that lab 22's models learn from, as printed over 100 years ago, and every sound the board makes in labs 15 to 22. Pick a playlist, then a song or a sound.</p>
 </header>
 <main>
 
 <!-- Controls -->
 <div class="card">
   <div class="row">
+    <label for="list">Playlist</label>
+    <select id="list"><option value="songs">Human-composed songs</option></select>
+  </div>
+  <div class="row" style="margin-top:10px" id="songPick">
     <label for="place">Place</label>
     <select id="place"></select>
     <label for="song">Song</label>
     <select id="song"></select>
   </div>
-  <div class="row" style="margin-top:10px">
+  <div id="soundPick" hidden>
+    <div class="row" style="margin-top:10px">
+      <label for="sound">Sound</label>
+      <select id="sound"></select>
+      <button id="prev" title="The sound before">Prev</button>
+      <button id="next" title="The next sound">Next</button>
+      <label><input id="playOn" type="checkbox" checked> play on</label>
+    </div>
+    <div class="row" style="margin-top:10px"><audio id="clip" controls preload="none"></audio></div>
+  </div>
+  <div class="row songs" style="margin-top:10px">
     <button id="play" class="main">Play</button>
     <button id="shuffle" title="Any song">Shuffle</button>
     <button id="same" title="A song of the same mode">Same mode</button>
@@ -126,8 +148,21 @@ can't fetch them.
   <p id="msg"></p>
 </div>
 
+<!-- A sound of the board -->
+<div class="card" id="soundCard" hidden>
+  <h2 id="sTitle"></h2>
+  <p class="sub" id="sBy"></p>
+  <div class="facts" id="sFacts"></div>
+  <p class="legend" id="sHow" style="margin-top:10px"></p>
+  <table id="soundTable"></table>
+  <div id="missingBox">
+    <h3 style="margin:12px 0 2px">Not playable here yet</h3>
+    <ul id="missing" style="margin:0"></ul>
+  </div>
+</div>
+
 <!-- The song -->
-<div class="card">
+<div class="card songs">
   <h2 id="title"></h2>
   <p class="sub" id="firstLine"></p>
   <div class="facts" id="facts"></div>
@@ -138,7 +173,7 @@ can't fetch them.
   </div>
 </div>
 
-<div class="card">
+<div class="card songs">
   <div class="legend">
     <span>Up: higher notes. Across: time.</span>
     <span>Dashed green: the final, the song's home.</span>
@@ -149,7 +184,7 @@ can't fetch them.
 </div>
 
 <!-- Quarter tones: a demo, not from the songs -->
-<div class="card demo">
+<div class="card demo songs">
   <h3>Hear it: a quarter tone <span class="tag">DEMO, not from the songs</span></h3>
   <p style="margin:4px 0 8px">Sevdah grew from Ottoman makam music. Its pitches can fall between our 12 steps. The prints, and so our data, round them to the nearest step. Hear what gets lost: three thirds above the same note.</p>
   <div class="row">
@@ -161,7 +196,7 @@ can't fetch them.
 </div>
 
 <!-- Songs per mode -->
-<div class="card">
+<div class="card songs">
   <h3 style="margin:0 0 6px">Songs per mode</h3>
   <p class="legend" style="margin:0 0 8px">Makam families, as close as 12 steps get: so "-like". Worked out from each song's notes against its final.</p>
   <table id="modeTable"></table>
@@ -189,6 +224,7 @@ can't fetch them.
     <a href="https://freesound.org/people/sgossner/packs/21040/">violin short bow</a>).
     Saz: fcerim's <a href="https://freesound.org/people/fcerim/packs/40093/">bağlama notes</a>.
     All CC0 (public domain), cut from lab 22's <a href="https://github.com/chili-chips/eduBOS5/tree/main/1.labs/22.soundmind/arrangements">sample bank</a>.</p>
+  <p><b>The board's sounds.</b> Made by <a href="https://github.com/chili-chips/eduBOS5/tree/main/1.labs/22.soundmind/player/make_sounds.py">make_sounds.py</a> from the labs' own RTL, firmware code and models: the samples the board makes, then MP3. Their tunes are the labs' (Kuhač's songs, public domain); their recordings are made from numbers. BSD-3-Clause, 2026 Chili.CHIPS.</p>
   <p>Part of <a href="https://github.com/chili-chips/eduBOS5/tree/main/1.labs/22.soundmind">eduBOS5 lab 22</a>.
     The idea of a song player with "same makam" comes from Şenol Gülgönül's <a href="https://senolgulgonul.github.io/udcalar/">udçalar</a>.</p>
 </footer>
@@ -677,6 +713,113 @@ function demo(cents) {
   }).catch(() => {});
 }
 
+// ---------- The board's sounds: labs 15 to 22 ----------
+// sounds.json (make_sounds.py): a list a lab, each sound an MP3 of the
+// samples the board makes. A plain <audio> plays them.
+
+let SOUNDS = null;     // sounds.json, or null
+let slist = null;      // the list shown
+let sitem = null;      // the sound shown
+
+function fillLists() {
+  const sel = $("list");
+  sel.options[0].textContent = "Human-composed songs (" + DATA.songs.length + ")";
+  if (!SOUNDS) return;
+  for (const l of SOUNDS.lists) sel.add(new Option(l.name + " (" + l.items.length + ")", l.id));
+}
+
+function cell(row, text, tag) {
+  const c = document.createElement(tag || "td");
+  c.textContent = text;
+  row.appendChild(c);
+  return c;
+}
+
+function showList(id, itemId) {
+  const songs = id === "songs" || !SOUNDS;
+  $("list").value = songs ? "songs" : id;
+  $("songPick").hidden = !songs;
+  $("soundPick").hidden = songs;
+  $("soundCard").hidden = songs;
+  document.querySelectorAll(".songs").forEach((e) => { e.hidden = !songs; });
+  if (songs) {
+    $("clip").pause();
+    slist = null;
+    if (song) history.replaceState(null, "", "#" + song.file);
+    return;
+  }
+  stop();
+  slist = SOUNDS.lists.find((l) => l.id === id);
+  const sel = $("sound");
+  sel.textContent = "";
+  slist.items.forEach((it) => sel.add(new Option(it.title, it.id)));
+  const t = $("soundTable");
+  t.textContent = "";
+  const head = t.insertRow();
+  for (const h of ["Sound", "Made by", "Length"]) cell(head, h, "th");
+  for (const it of slist.items) {
+    const r = t.insertRow();
+    r.dataset.id = it.id;
+    cell(r, it.title);
+    cell(r, it.by);
+    cell(r, it.sec + " s");
+    r.addEventListener("click", () => showSound(it.id, true));
+  }
+  const ul = $("missing");
+  ul.textContent = "";
+  slist.missing.forEach((m) => { const li = document.createElement("li"); li.textContent = m; ul.appendChild(li); });
+  $("missingBox").hidden = !slist.missing.length;
+  const first = slist.items.some((it) => it.id === itemId) ? itemId : slist.items[0].id;
+  showSound(first, false);
+}
+
+function showSound(id, playIt) {
+  sitem = slist.items.find((it) => it.id === id);
+  $("sound").value = id;
+  history.replaceState(null, "", "#" + slist.id + "/" + id);
+  $("sTitle").textContent = sitem.title;
+  $("sBy").textContent = slist.name;
+  const f = $("sFacts");
+  f.textContent = "";
+  for (const [k, v] of [["Made by", sitem.by], ["What", sitem.note], ["Length", sitem.sec + " s"]]) {
+    cell(f, k, "b");
+    cell(f, v, "span");
+  }
+  cell(f, "File", "b");
+  const a = document.createElement("a");
+  a.href = sitem.file;
+  a.textContent = sitem.file.split("/").pop();
+  f.appendChild(a);
+  const how = $("sHow");
+  how.textContent = slist.how + " ";
+  const lab = document.createElement("a");
+  lab.href = slist.lab;
+  lab.textContent = "The lab.";
+  how.appendChild(lab);
+  document.querySelectorAll("#soundTable tr").forEach((r) => r.classList.toggle("now", r.dataset.id === id));
+  const clip = $("clip");
+  clip.src = sitem.file;
+  if (playIt) clip.play().catch(() => {});
+}
+
+function stepSound(by, playIt) {
+  const i = slist.items.indexOf(sitem) + by;
+  if (i < 0 || i >= slist.items.length) return false;
+  showSound(slist.items[i].id, playIt);
+  return true;
+}
+
+function initSounds() {
+  fillLists();
+  $("list").addEventListener("change", () => showList($("list").value));
+  $("sound").addEventListener("change", () => showSound($("sound").value, true));
+  $("prev").addEventListener("click", () => stepSound(-1, true));
+  $("next").addEventListener("click", () => stepSound(1, true));
+  $("clip").addEventListener("ended", () => { if ($("playOn").checked) stepSound(1, true); });
+  const [l, s] = START.split("/");
+  if (s !== undefined && SOUNDS && SOUNDS.lists.some((x) => x.id === l)) showList(l, s);
+}
+
 // ---------- Start ----------
 
 function init() {
@@ -702,12 +845,20 @@ function init() {
     b.addEventListener("click", () => demo(Number(b.dataset.cents))));
   modeTable();
   fillSongs();
-  showSong(byFile(location.hash.slice(1)) || byFile($("song").value));
+  showSong(byFile(START) || byFile($("song").value));
 }
+
+// The link's song or sound (#file, #list/sound), kept before showSong writes its own
+const START = location.hash.slice(1);
+
+// The board's sounds are a second file: the songs play without it
+const soundsJson = fetch("sounds.json").then((r) => r.json()).catch(() => null);
 
 fetch("melodies.json")
   .then((r) => r.json())
   .then((d) => { DATA = d; init(); })
+  .then(() => soundsJson)
+  .then((s) => { SOUNDS = s; initSounds(); })
   .catch(() => {
     $("msg").textContent = "Could not load melodies.json. Open this page over http " +
       "(python3 -m http.server in the repo root), not as a file.";
