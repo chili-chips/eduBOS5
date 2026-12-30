@@ -66,7 +66,13 @@ bash BONUS_3---RingCounters/1.gowin/run-gowin.sh prep # then, in PowerShell: gw_
   <tr><td>bonus 3: bursts, by the counters</td><td>60</td><td>2,408 B</td></tr>
 </table>
 
-**The queue is not faster.** Each result is still one bus read, and the counters add reads of their own. What the queue buys is slack: the CPU may be away for 15 results and lose none, and if it is away longer, it knows. On a real stream that is the point: an interrupt or a busy task no longer costs a sample.
+**The queue is not faster.** Its 18 extra clocks a sample:
+
+- **Two loops, not one:** one pushes `free − 1` samples, the next pops `entries` results, so each sample pays a loop's increment, compare and branch twice.
+- **A counter read a burst:** one more bus read every 14 samples or so, and the sum for the room.
+- **A pop is still a bus read:** the same price as step 6's read of R, once a result.
+
+What the queue buys is slack: the CPU may be away for 15 results and lose none, and if it is away longer, it knows. On a real stream that is the point: an interrupt or a busy task no longer costs a sample.
 
 **What it costs** (Gowin, [`run-gowin.tcl`](1.gowin/run-gowin.tcl), N = 8): the queue is 22 flops, 63 LUTs and 8 LUT RAMs (RAM16: 16 words of 32 bits), and its four registers. The whole chip meets 108 MHz (Fmax 108.1 MHz).
 
