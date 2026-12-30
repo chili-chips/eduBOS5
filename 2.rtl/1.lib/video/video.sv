@@ -9,8 +9,8 @@
 //   (VIDEO_OUT, soc_pkg). The screen is a grid of cells of 8x16 pixels
 //   (160x45 or 100x30, csr.video.info); a cell names one of 256 glyphs and
 //   two of 16 colours (video_pkg). The glyphs start as a font (ASCII,
-//   6.build/sw_build/font.INIT.vh) and some tiles; the firmware may redraw
-//   any of them.
+//   font_pkg, in 6.build/sw_build) and some tiles; the firmware may
+//   redraw any of them.
 //
 //   Two clock domains:
 //    - clk (bus.clk, 108 MHz): the fabric's reads and writes, the CSR
@@ -60,6 +60,7 @@ module video
   import csr_pkg::*;
   import hdmi_pkg::*;
   import video_pkg::*;
+  import font_pkg::*;
 #(
     parameter int VIDEO_OUT = VIDEO_HDMI  // VIDEO_HDMI or VIDEO_LCD (soc_pkg)
 ) (
@@ -116,6 +117,7 @@ module video
   localparam int ROWS = VACT / CELL_H;
 
   typedef logic [10:0] hcnt_t;
+
   typedef logic [9:0] vcnt_t;
 
   //--------------------------------------------------------
@@ -235,8 +237,9 @@ module video
 
   logic [7:0] glyph_mem[2**GLYPH_AW];
 
+  // the font: 256 glyphs, a byte a row
   initial begin
-    `include "font.INIT.vh"
+    glyph_mem = FONT;
   end
 
   always @(posedge bus.clk) begin : _glyph_a

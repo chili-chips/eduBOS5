@@ -6,7 +6,7 @@
 //==========================================================================
 // video_png.cpp's text (MARKERS): ASCII 0x20-0x7E, 8x16 pixels, a byte a
 // pixel row, bit 7 the leftmost pixel. The same glyphs as the eduSOC video
-// (6.build/sw_build/font.INIT.vh, from 6.build/font.INIT.py): the console
+// (6.build/sw_build/font_pkg.sv, from 6.build/font.INIT.py): the console
 // font Lat15-VGA16 (console-setup, u_vga16.bdf), under this notice:
 //
 // Copyright (c) 2000, 2001 by Dmitry Bolkhovityanov.  All Rights Reserved.

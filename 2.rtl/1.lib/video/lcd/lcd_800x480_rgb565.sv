@@ -28,31 +28,31 @@
 module lcd_800x480_rgb565
   import video_pkg::*;
 (
-    input  logic        clk_27,     // the oscillator, for the PLL
-    input  logic        clk,        // the system clock
-    input  logic        arst_n,     // the system reset
-    input  logic        backlight,  // the backlight's enable, on clk
+    input  logic       clk_27,     // the oscillator, for the PLL
+    input  logic       clk,        // the system clock
+    input  logic       arst_n,     // the system reset
+    input  logic       backlight,  // the backlight's enable, on clk
 
-    output logic        clk_pix,    // the pixel clock, 33.75 MHz
-    output logic        rst_pix_n,  // its reset
+    output logic       clk_pix,    // the pixel clock, 33.75 MHz
+    output logic       rst_pix_n,  // its reset
 
     // the pixel, on clk_pix
-    input  rgb_t        rgb,
-    input  logic        de,
-    input  logic        hs,         // the syncs: 1 in the pulse
-    input  logic        vs,
+    input  rgb_t       rgb,
+    input  logic       de,
+    input  logic       hs,         // the syncs: 1 in the pulse
+    input  logic       vs,
 
     // the pins: (vid_p, vid_n) = ({R6, G2, G4, G6}, {R5, R7, G3, G5})
-    output logic  [3:0] vid_p,
-    output logic  [3:0] vid_n,
-    output logic  [1:0] lcd_r_lo,   // R4, R3
-    output logic        lcd_g7,
-    output logic  [4:0] lcd_b,      // B7 to B3
-    output logic        lcd_de,
-    output logic        lcd_clk,
-    output logic        lcd_bl,     // the backlight's enable
-    inout  wire         lcd_hs,
-    inout  wire         lcd_vs
+    output logic [3:0] vid_p,
+    output logic [3:0] vid_n,
+    output logic [1:0] lcd_r_lo,   // R4, R3
+    output logic       lcd_g7,
+    output logic [4:0] lcd_b,      // B7 to B3
+    output logic       lcd_de,
+    output logic       lcd_clk,
+    output logic       lcd_bl,     // the backlight's enable
+    inout  wire        lcd_hs,
+    inout  wire        lcd_vs
 );
 
   //--------------------------------------------------------
@@ -102,7 +102,7 @@ module lcd_800x480_rgb565
 
   // not used: the low colour bits (RGB565), the sync pads read back
   logic [7:0] NC_rgb_lo;
-  logic       NC_hs_pad, NC_vs_pad;
+  logic NC_hs_pad, NC_vs_pad;
 
   assign NC_rgb_lo = {rgb.r[2:0], rgb.g[1:0], rgb.b[2:0]};
 

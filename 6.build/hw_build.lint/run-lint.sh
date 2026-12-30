@@ -346,12 +346,13 @@ for d in "$REPO"/1.labs/06.CPU123/LAB_0[1-9]---*/ "$REPO"/1.labs/06.CPU123/LAB_1
   mkdir -p "$W/1.labs/06.CPU123/$(basename "$d")/1.gowin" &&
     cp -r "$d/1.gowin/src" "$W/1.labs/06.CPU123/$(basename "$d")/1.gowin/" || exit 2
 done || { echo "run-lint.sh: cannot copy the CPU123 labs" >&2; exit 2; }
-# eduSOC's generated files: the PeakRDL CSR and the firmware image (INC_DIRS)
+# eduSOC's generated files: the PeakRDL CSR, the firmware image (INC_DIRS),
+# the font (font_pkg)
 rm -rf "$W/6.build" || exit 2
 mkdir -p "$W/6.build/csr_build/generated-files" "$W/6.build/sw_build" &&
   cp "$REPO"/6.build/csr_build/generated-files/{csr_pkg,csr}.sv "$W/6.build/csr_build/generated-files/" &&
-  cp "$REPO"/6.build/sw_build/{imem,font}.INIT.vh "$W/6.build/sw_build/" ||
-  { echo "run-lint.sh: cannot copy the generated CSR and firmware image (6.build)" >&2; exit 2; }
+  cp "$REPO"/6.build/sw_build/{imem.INIT.vh,font_pkg.sv} "$W/6.build/sw_build/" ||
+  { echo "run-lint.sh: cannot copy the generated CSR, firmware image and font (6.build)" >&2; exit 2; }
 cd "$W"
 clean_outputs
 

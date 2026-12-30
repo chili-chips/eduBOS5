@@ -22,7 +22,7 @@ make load APP=edid  # an example instead
 | [`MakefileCSR`](MakefileCSR) | the PeakRDL steps; clock and memory sizes from [`soc_pkg.sv`](../2.rtl/3.eduSOC/soc_pkg.sv) |
 | [`../4.sw/`](../4.sw) | the firmware: `boot.s` (start-up), `link.lds` (IMEM, DMEM), `edusoc.h` (register access, console, delays), `main.c`; `drivers/` (one per peripheral, FAT), `examples/` (one program per peripheral) |
 | [`imem.INIT.py`](imem.INIT.py) | `main.bin` to `sw_build/imem.INIT.vh`, IMEM's initial value (tracked: lint, bench and bitstream use it); an example's `.bin` to `sw_build/<name>/imem.hex` (tracked: the bench loads it) |
-| [`font.INIT.py`](font.INIT.py) | `sw_build/font.INIT.vh`, the video glyphs: ASCII from the console font Lat15-VGA16 (its notice: `LICENSES/LicenseRef-u-vga16.txt`), our tiles (tracked) |
+| [`font.INIT.py`](font.INIT.py) | `sw_build/font_pkg.sv`, the video glyphs (a package, `FONT`): ASCII from the console font Lat15-VGA16 (its notice: `LICENSES/LicenseRef-u-vga16.txt`), our tiles (tracked) |
 | [`imem.UART.py`](imem.UART.py) | loads a program over the UART, no new bitstream |
 | [`top_build.GowinEDA/run-hwbuild.tcl`](top_build.GowinEDA/run-hwbuild.tcl) | the Gowin batch flow, GW2AR-LV18QN88C8/I7; its project and output go to `top_build.GowinEDA/hw_build/` |
 | [`eduSOC.cst`](eduSOC.cst), [`eduSOC.sdc`](eduSOC.sdc) | pins of the Tang Nano 20K; clocks and the 3-state core's multicycle paths |

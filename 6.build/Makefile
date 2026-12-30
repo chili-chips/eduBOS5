@@ -14,7 +14,7 @@
 #   make music     ../4.sw/music/scores.h, the songs and effects as C tables, from
 #                  the .mid files of ../4.sw/music (mid2c.py); tracked, and every
 #                  firmware build checks that it is up to date
-#   make font      sw_build/font.INIT.vh, the video glyphs (FONT: the
+#   make font      sw_build/font_pkg.sv, the video glyphs (FONT: the
 #                  console font Lat15-VGA16, from console-setup)
 #   make filelist  $(GW)/hw_build/filelist.f: the RTL of eduSOC_top for Gowin, from
 #                  hw_build.lint/sources.sh (the list of the lint and the bench);
@@ -195,7 +195,7 @@ music:
 	$(MID2C)
 
 font:
-	$(PYTHON) font.INIT.py $(FONT) $(SW_BLD)/font.INIT.vh
+	$(PYTHON) font.INIT.py $(FONT) $(SW_BLD)/font_pkg.sv
 
 # VIDEO_OUT=LCD: soc_pkg.sv's VIDEO_OUT_BUILD becomes VIDEO_LCD, in a copy in
 # $(GW)/hw_build/ that the file list names instead. FCAPZ=1: the top

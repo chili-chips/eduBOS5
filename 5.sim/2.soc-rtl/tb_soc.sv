@@ -40,7 +40,9 @@
 // PASS or FAIL at the end; FAIL also when the time runs out (TIMEOUT).
 //==========================================================================
 
-module tb_soc #(
+module tb_soc
+  import font_pkg::*;
+#(
     parameter int    TIMEOUT_US = 40000,
     parameter int    VIDEO_OUT  = 0,      // 0: the RGB LCD, 1: HDMI
     parameter bit    SD_BUS     = 1'b0,
@@ -1137,17 +1139,12 @@ module tb_soc #(
 
   //--------------------------------------------------------
   // video: the screen's top left, pixel by pixel, against the cells the
-  // example writes and the font (font.INIT.vh)
+  // example writes and the font (font_pkg's FONT)
   //--------------------------------------------------------
   localparam int VW = 320, VH = 112;  // the part checked: 40 cells x 7 rows
-  logic [ 7:0] glyph_mem[4096];
-  logic [23:0] seen     [  VH] [VW];
+  logic [23:0] seen[VH][VW];
   int vx = 0, vy = -1, vlines = 0;
   bit capture = 0;
-
-  initial begin
-    `include "font.INIT.vh"
-  end
 
   localparam logic [23:0] PAL[16] = '{
       24'h000000, 24'h0000AA, 24'h00AA00, 24'h00AAAA, 24'hAA0000, 24'hAA00AA, 24'hAA5500,
@@ -1325,7 +1322,7 @@ module tb_soc #(
     for (int y = 0; y < VH; y++) begin
       for (int x = 0; x < VW; x++) begin
         logic [15:0] c = cells[y/16][x/8];
-        logic [ 7:0] row = glyph_mem[c[7:0]*16+y%16];
+        logic [ 7:0] row = FONT[c[7:0]*16+y%16];
         logic [23:0] want = as_out(PAL[row[7-x%8] ? c[11:8] : c[15:12]]);
         if (seen[y][x] !== want) begin
           if (bad < 5) begin
