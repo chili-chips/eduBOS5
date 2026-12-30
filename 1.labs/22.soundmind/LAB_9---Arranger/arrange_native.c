@@ -9,7 +9,8 @@
 //
 //   arrange_native TUNE.txt VERSION SEED
 //
-// TUNE.txt: "tempo T", "meter rule" or "meter M OFF", then "s d p" a note.
+// TUNE.txt: "tempo T"; "meter rule", "meter M OFF" or "weights W0 .. W19"
+// (the downbeat model, downbeat.h); then "s d p" a note.
 //==========================================================================
 
 #include <stdio.h>
@@ -17,6 +18,7 @@
 #include <string.h>
 
 #include "arrange.h"
+#include "downbeat.h"
 
 static const char *const part_names[P_COUNT] = {"clarinet", "cello", "female", "male",
                                                 "sazlead",  "saz",   "clar2",  "drone",
@@ -43,7 +45,8 @@ int main(int argc, char **argv) {
   static arr_tune_t tu;
   static arr_t      arr;
   char              line[128], word[16];
-  int               rule = 1, m, off, s, d, p;
+  int               rule = 1, model = 0, m, off, s, d, p;
+  int32_t           w[DB_FACTS];
   if (argc != 4) {
     fprintf(stderr, "usage: arrange_native TUNE.txt VERSION SEED\n");
     return 2;
@@ -54,7 +57,15 @@ int main(int argc, char **argv) {
     return 1;
   }
   while (fgets(line, sizeof line, f)) {
-    if (sscanf(line, "meter %d %d", &m, &off) == 2) {
+    if (!strncmp(line, "weights", 7)) {  // the downbeat model picks the meter
+      char *q = line + 7;
+      for (uint32_t k = 0; k < DB_FACTS; k++) {
+        w[k] = (int32_t)strtol(q, &q, 10);
+      }
+      model = 1;
+      rule  = 0;
+    }
+    else if (sscanf(line, "meter %d %d", &m, &off) == 2) {
       rule     = 0;
       tu.meter = (uint8_t)m;
       tu.off   = (uint8_t)off;
@@ -67,6 +78,9 @@ int main(int argc, char **argv) {
   fclose(f);
   uint32_t version = (uint32_t)atoi(argv[2]);
   uint32_t seed    = (uint32_t)strtoul(argv[3], 0, 0);
+  if (model) {
+    db_predict(&tu, w);
+  }
   arr_analyse(&tu, rule);
   arr_start(&arr, &tu, version, seed, keep);
   for (int32_t b = 1; b <= arr.total; b++) {  // bar by bar, as the board

@@ -16,7 +16,7 @@ same set of rules in integers, as arrange.c runs them:
   swells, vibrato  not as MIDI events: a modulator per note (its kind and
                    numbers); the board runs it on the note's voice
 
-  arranger.py events TUNE.mid VERSION [--seed N] [--meter rule|model|M:OFF]
+  arranger.py events TUNE.mid VERSION [--seed N] [--meter model|rule|M:OFF]
                                          the notes, one a line (arrange.c prints the same)
   arranger.py midi TUNE.mid VERSION OUT.mid [..]   the notes as MIDI, to hear
   arranger.py check TUNE_DIR             against arrange.py's float MIDI: same parts,
@@ -715,17 +715,24 @@ static const int16_t arr_sin[256] = {{
     print(f'table: {a.out}')
 
 
-def write_tune(tune, path, meter_fixed=True):
-    """A tune for arrange_native: tempo, the meter (or 'rule'), the notes."""
+def write_tune(tune, path, meter):
+    """A tune for arrange_native: tempo, the meter (rule, the model's weights,
+    or fixed), the notes."""
     with open(path, 'w') as f:
         f.write(f'tempo {tune.tempo}\n')
-        f.write(f'meter {METER_IDS.index(tune.meter)} {tune.off}\n' if meter_fixed else 'meter rule\n')
+        if meter == 'rule':
+            f.write('meter rule\n')
+        elif meter == 'model':
+            import downbeat
+            f.write('weights ' + ' '.join(map(str, downbeat.weights())) + '\n')
+        else:
+            f.write(f'meter {METER_IDS.index(tune.meter)} {tune.off}\n')
         for s, d, p in tune.notes:
             f.write(f'{s} {d} {p}\n')
 
 
 def cmd_tune(a):
-    write_tune(tune_of(a.tune, a.meter), a.out, a.meter != 'rule')
+    write_tune(tune_of(a.tune, a.meter), a.out, a.meter)
 
 
 def cmd_native(a):
@@ -740,11 +747,11 @@ def cmd_native(a):
     runs = notes = 0
     bad = []
     for path in sorted(glob.glob(os.path.join(a.tunes, '*.mid'))):
-        meters = ['rule', '3/4:5', '4/4:3', '7/8:2'] + (['model'] if a.model else [])
+        meters = ['rule', 'model', '3/4:5', '4/4:3', '7/8:2']
         for meter in meters:
             tune = tune_of(path, meter)
             tp = os.path.join(tmp, 'tune.txt')
-            write_tune(tune, tp, meter != 'rule')
+            write_tune(tune, tp, meter)
             for v in PASSES:
                 for seed in (1, 2, name_seed(tune.name, v)):
                     want = sorted(n.line() for n in arrange(tune, v, seed)[0])
@@ -778,12 +785,11 @@ def main():
         if name != 'events':
             p.add_argument('out')
         p.add_argument('--seed', type=int)
-        p.add_argument('--meter', default='rule', help='rule (arrange.py\'s), model (the downbeat model), or M:OFF')
+        p.add_argument('--meter', default='model', help='rule (arrange.py\'s), model (the downbeat model), or M:OFF')
     p = sp.add_parser('check')
     p.add_argument('tunes', nargs='?', default=os.path.join(LAB, 'arrangements', 'tunes'))
     p = sp.add_parser('native')
     p.add_argument('tunes', nargs='?', default=os.path.join(LAB, 'arrangements', 'tunes'))
-    p.add_argument('--model', action='store_true', help='also with the downbeat model\'s meter')
     p = sp.add_parser('table')
     p.add_argument('out', nargs='?', default=os.path.normpath(os.path.join(LAB, '..', '..', '4.sw', 'examples', 'arrange_table.h')))
     a = ap.parse_args()

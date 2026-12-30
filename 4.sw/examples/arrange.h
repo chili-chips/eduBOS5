@@ -117,27 +117,27 @@ typedef struct {
 //--------------------------------------
 // Small integer tools
 //--------------------------------------
-static int32_t arr_floordiv(int32_t a, int32_t b) {  // Python's //, b > 0
+static inline int32_t arr_floordiv(int32_t a, int32_t b) {  // Python's //, b > 0
   int32_t q = a / b;
   return (a % b != 0 && a < 0) ? q - 1 : q;
 }
 
-static int32_t arr_mod(int32_t a, int32_t b) {  // Python's %, b > 0
+static inline int32_t arr_mod(int32_t a, int32_t b) {  // Python's %, b > 0
   int32_t r = a % b;
   return r < 0 ? r + b : r;
 }
 
-static int32_t arr_clamp(int32_t x, int32_t lo, int32_t hi) {
+static inline int32_t arr_clamp(int32_t x, int32_t lo, int32_t hi) {
   return x < lo ? lo : x > hi ? hi : x;
 }
 
 // sin(pi x), x = num / den in 0..1: the table at x to 1/128, rounded
-static int32_t arr_sin_half(int32_t num, int32_t den) {
+static inline int32_t arr_sin_half(int32_t num, int32_t den) {
   return arr_sin[(num * 128 + den / 2) / den];
 }
 
 // xorshift32 (Marsaglia), one stream a part
-static uint32_t arr_next(uint32_t *s) {
+static inline uint32_t arr_next(uint32_t *s) {
   uint32_t x = *s;
   x ^= x << 13;
   x ^= x >> 17;
@@ -148,7 +148,7 @@ static uint32_t arr_next(uint32_t *s) {
 
 // timing play, about normal: three bytes of one draw, 2 x sum - 765 (a
 // spread of about 256), times sd in 1/16 ticks; rounded, clamped
-static int32_t arr_hum(uint32_t *s, int32_t sd16, int32_t lim) {
+static inline int32_t arr_hum(uint32_t *s, int32_t sd16, int32_t lim) {
   uint32_t r = arr_next(s);
   int32_t  b = (int32_t)((r & 255u) + ((r >> 8) & 255u) + ((r >> 16) & 255u));
   int32_t  h = ((2 * b - 765) * sd16 + 2048) >> 12;  // arithmetic shift: floor
@@ -156,11 +156,11 @@ static int32_t arr_hum(uint32_t *s, int32_t sd16, int32_t lim) {
 }
 
 // -a to a, all equally likely: multiply and shift, no divide
-static int32_t arr_spread(uint32_t *s, int32_t a) {
+static inline int32_t arr_spread(uint32_t *s, int32_t a) {
   return (int32_t)(((arr_next(s) >> 16) * (uint32_t)(2 * a + 1)) >> 16) - a;
 }
 
-static uint32_t arr_part_seed(uint32_t seed, uint32_t version, uint32_t part) {
+static inline uint32_t arr_part_seed(uint32_t seed, uint32_t version, uint32_t part) {
   uint32_t x = seed * 0x9E3779B9u + version * 0x85EBCA6Bu + (part + 1u) * 0xC2B2AE35u;
   x ^= x >> 16;
   x *= 0x7FEB352Du;
@@ -174,7 +174,7 @@ static uint32_t arr_part_seed(uint32_t seed, uint32_t version, uint32_t part) {
 static const uint8_t arr_bar_len[4] = {8, 12, 16, 14};
 
 // the accent of a place in a bar, in 1/100
-static int32_t arr_accent(uint32_t meter, int32_t pos) {
+static inline int32_t arr_accent(uint32_t meter, int32_t pos) {
   switch (meter) {
     case M_2_4:
       if (pos == 0) return 100;
@@ -193,7 +193,7 @@ static int32_t arr_accent(uint32_t meter, int32_t pos) {
   return pos % 2 == 0 ? 15 : 0;
 }
 
-static void arr_find_mode(arr_tune_t *tu) {
+static inline void arr_find_mode(arr_tune_t *tu) {
   uint32_t h[12] = {0};
   tu->final      = tu->n[tu->count - 1u].p % 12u;
   for (uint32_t i = 0; i < tu->count; i++) {
@@ -212,7 +212,7 @@ static void arr_find_mode(arr_tune_t *tu) {
 }
 
 // arrange.py's find_meter, in integers: its scores x 100 x the tune's length
-static void arr_meter_rule(arr_tune_t *tu) {
+static inline void arr_meter_rule(arr_tune_t *tu) {
   static const int8_t prior[4] = {12, 0, 3, -5};
   const arr_tnote_t  *last     = &tu->n[tu->count - 1u];
   int32_t             end      = last->s + last->d;
@@ -242,7 +242,7 @@ static void arr_meter_rule(arr_tune_t *tu) {
 }
 
 // a line ends on a long note: 6 sixteenths or more
-static void arr_phrases(arr_tune_t *tu) {
+static inline void arr_phrases(arr_tune_t *tu) {
   uint8_t k = 0;
   for (uint32_t i = 0; i < tu->count; i++) {
     tu->plen[i] = 0;
@@ -257,7 +257,7 @@ static void arr_phrases(arr_tune_t *tu) {
 }
 
 // a chord a bar from the melody notes in it, scores x 10; the tonic at the end
-static void arr_harmony(arr_tune_t *tu) {
+static inline void arr_harmony(arr_tune_t *tu) {
   uint8_t              roots[6], thirds[6], nch = 0;
   int32_t              bar      = tu->bar;
   int32_t              off      = tu->off;
@@ -319,7 +319,7 @@ static void arr_harmony(arr_tune_t *tu) {
 }
 
 // the tune ready: notes in n[], count set; meter rule or model set later
-static void arr_analyse(arr_tune_t *tu, int use_rule) {
+static inline void arr_analyse(arr_tune_t *tu, int use_rule) {
   arr_find_mode(tu);
   if (use_rule) {
     arr_meter_rule(tu);
@@ -375,8 +375,8 @@ static const uint8_t arr_passes[7][2] = {{0, 0},
                                          {P_SAZLEAD, P_CLARINET},
                                          {P_FEMALE, P_MALE}};
 
-static void arr_note(const arr_t *a, int32_t t, int32_t dur, uint32_t part, int32_t pitch,
-                     int32_t vel, uint32_t swell, uint32_t vib, int32_t vib_stop) {
+static inline void arr_note(const arr_t *a, int32_t t, int32_t dur, uint32_t part, int32_t pitch,
+                            int32_t vel, uint32_t swell, uint32_t vib, int32_t vib_stop) {
   arr_note_t n;
   n.t        = (uint32_t)(t < 0 ? 0 : t);
   n.dur      = (uint16_t)(dur < 20 ? 20 : dur);
@@ -389,26 +389,26 @@ static void arr_note(const arr_t *a, int32_t t, int32_t dur, uint32_t part, int3
   a->emit(&n);
 }
 
-static int32_t arr_low_pitch(int32_t rel, int32_t final, int32_t lo, int32_t hi) {
+static inline int32_t arr_low_pitch(int32_t rel, int32_t final, int32_t lo, int32_t hi) {
   int32_t pc = (final + rel) % 12;
   int32_t p  = lo + arr_mod(pc - lo, 12);
   return p <= hi ? p : p - 12;
 }
 
-static uint32_t arr_lead_of(const arr_t *a, int32_t k) {
+static inline uint32_t arr_lead_of(const arr_t *a, int32_t k) {
   return arr_passes[a->version][k];
 }
 
-static int32_t arr_t0(const arr_t *a, int32_t k) {
+static inline int32_t arr_t0(const arr_t *a, int32_t k) {
   return (ARR_INTRO + k * a->nb) * a->bt;
 }
 
-static int32_t arr_hold(const arr_t *a, int32_t k) {  // the last pass holds to the end
+static inline int32_t arr_hold(const arr_t *a, int32_t k) {  // the last pass holds to the end
   return k == a->passes - 1 ? a->end_t : 0;
 }
 
 // the saz under this pass's lead? and how soft
-static int32_t arr_saz_soft(const arr_t *a, int32_t k) {
+static inline int32_t arr_saz_soft(const arr_t *a, int32_t k) {
   uint32_t lead = arr_lead_of(a, k);
   if (a->version == 3u) {
     return lead == P_CELLO ? 6 : 0;
@@ -420,7 +420,7 @@ static int32_t arr_saz_soft(const arr_t *a, int32_t k) {
 }
 
 // the clarinet answering in this pass? (the second clarinet's units: notes)
-static int32_t arr_answers(const arr_t *a, int32_t k) {
+static inline int32_t arr_answers(const arr_t *a, int32_t k) {
   uint32_t lead = arr_lead_of(a, k);
   return (a->version == 5u && lead == P_SAZLEAD) || lead == P_MALE;
 }
@@ -429,7 +429,7 @@ static int32_t arr_answers(const arr_t *a, int32_t k) {
 // The lead: the tune as given, loudness by line and beat, legato, swells,
 // vibrato. Note i of pass k
 //--------------------------------------
-static void arr_lead_note(arr_t *a, int32_t k, int32_t i) {
+static inline void arr_lead_note(arr_t *a, int32_t k, int32_t i) {
   const arr_tune_t  *tu    = a->tu;
   uint32_t           role  = arr_lead_of(a, k);
   uint32_t          *rng   = &a->rng[role];
@@ -483,7 +483,7 @@ static void arr_lead_note(arr_t *a, int32_t k, int32_t i) {
 //--------------------------------------
 // The saz as the lead: an octave down, a long note struck each sixteenth
 //--------------------------------------
-static void arr_saz_lead_note(arr_t *a, int32_t k, int32_t i) {
+static inline void arr_saz_lead_note(arr_t *a, int32_t k, int32_t i) {
   const arr_tune_t  *tu   = a->tu;
   uint32_t          *rng  = &a->rng[P_SAZLEAD];
   const arr_tnote_t *n    = &tu->n[i];
@@ -517,7 +517,7 @@ static void arr_saz_lead_note(arr_t *a, int32_t k, int32_t i) {
 //--------------------------------------
 // The saz under a lead: the tune an octave down, tremolo on long notes
 //--------------------------------------
-static void arr_saz_note(arr_t *a, int32_t k, int32_t i) {
+static inline void arr_saz_note(arr_t *a, int32_t k, int32_t i) {
   const arr_tune_t  *tu   = a->tu;
   uint32_t          *rng  = &a->rng[P_SAZ];
   const arr_tnote_t *n    = &tu->n[i];
@@ -546,15 +546,15 @@ static void arr_saz_note(arr_t *a, int32_t k, int32_t i) {
 // The second clarinet: a held chord tone a bar (counter), or an answer a
 // sixth below the lead's long note
 //--------------------------------------
-static int32_t arr_chord_tone(const arr_tune_t *tu, uint8_t h, int32_t lo, int32_t hi,
-                              int32_t prefer) {
+static inline int32_t arr_chord_tone(const arr_tune_t *tu, uint8_t h, int32_t lo, int32_t hi,
+                                     int32_t prefer) {
   int32_t iv = prefer == 0 ? 0 : prefer == 1 ? H_THIRD(h) : 7;
   return arr_low_pitch((H_ROOT(h) + iv) % 12, tu->final, lo, hi);
 }
 
 static int32_t arr_counter_prev;
 
-static void arr_counter_bar(arr_t *a, int32_t k, int32_t b) {
+static inline void arr_counter_bar(arr_t *a, int32_t k, int32_t b) {
   const arr_tune_t *tu = a->tu;
   uint8_t           h  = tu->harm[b];
   int32_t           p  = arr_chord_tone(tu, h, 62, 74, H_CAD(h) ? 0 : 1);
@@ -570,7 +570,7 @@ static void arr_counter_bar(arr_t *a, int32_t k, int32_t b) {
            VIB_NONE, 0);
 }
 
-static void arr_answer_note(arr_t *a, int32_t k, int32_t i) {
+static inline void arr_answer_note(arr_t *a, int32_t k, int32_t i) {
   const arr_tune_t  *tu = a->tu;
   const arr_tnote_t *n  = &tu->n[i];
   int32_t            q  = n->p - 8;
@@ -598,7 +598,7 @@ static void arr_answer_note(arr_t *a, int32_t k, int32_t i) {
 //--------------------------------------
 // The ud: root and fifth on the beats, a bar of the tune at a time
 //--------------------------------------
-static void arr_bass_bar(arr_t *a, int32_t k, int32_t b) {
+static inline void arr_bass_bar(arr_t *a, int32_t k, int32_t b) {
   static const uint8_t pos2[4][3] = {{0, 4, 0xff}, {0, 4, 8}, {0, 8, 0xff}, {0, 4, 8}};
   static const uint8_t iv2[4][3]  = {{0, 7, 0}, {0, 7, 7}, {0, 7, 0}, {0, 7, 0}};
   const arr_tune_t    *tu         = a->tu;
@@ -617,7 +617,7 @@ static void arr_bass_bar(arr_t *a, int32_t k, int32_t b) {
 // The cello drone: root and fifth, bowed again every 2 bars; the chord's
 // root at a cadence. harm_all: the intro, each pass, the ending bar
 //--------------------------------------
-static uint32_t arr_drone_root(const arr_t *a, int32_t b) {
+static inline uint32_t arr_drone_root(const arr_t *a, int32_t b) {
   int32_t tb = b - ARR_INTRO;
   if (tb < 0 || tb >= a->nb * a->passes) {
     return 0;
@@ -626,7 +626,7 @@ static uint32_t arr_drone_root(const arr_t *a, int32_t b) {
   return H_CAD(h) ? H_ROOT(h) : 0;
 }
 
-static void arr_drone_seg(arr_t *a, int32_t b) {
+static inline void arr_drone_seg(arr_t *a, int32_t b) {
   uint32_t r   = arr_drone_root(a, b);
   int32_t  len = 1;
   while (b + len < a->total && arr_drone_root(a, b + len) == r && len < 2) {
@@ -645,23 +645,24 @@ static void arr_drone_seg(arr_t *a, int32_t b) {
 //--------------------------------------
 // The def: a beat each bar, a fill before the end, a last stroke
 //--------------------------------------
-static void arr_hit(arr_t *a, uint32_t part, int32_t b0, int32_t pos, int32_t key, int32_t v16) {
+static inline void arr_hit(arr_t *a, uint32_t part, int32_t b0, int32_t pos, int32_t key,
+                           int32_t v16) {
   uint32_t *rng = &a->rng[part];
   int32_t   t   = b0 + pos * ARR_SIX + arr_hum(rng, 32, 4);
   arr_note(a, t, ARR_SIX, part, key, (v16 >> 4) + arr_spread(rng, 4), SW_FLAT, VIB_NONE, 0);
 }
 
-static void arr_dum(arr_t *a, int32_t b0, int32_t pos, int32_t v) {
+static inline void arr_dum(arr_t *a, int32_t b0, int32_t pos, int32_t v) {
   arr_hit(a, P_DRUMS, b0, pos, KEY_DUM, 16 * v);
   arr_hit(a, P_DRUMS, b0, pos, KEY_DUM_LOW, 16 * 35 * v / 100);
 }
 
-static void arr_tek(arr_t *a, int32_t b0, int32_t pos, int32_t v16) {
+static inline void arr_tek(arr_t *a, int32_t b0, int32_t pos, int32_t v16) {
   arr_hit(a, P_DRUMS, b0, pos, KEY_TEK, v16);
   arr_hit(a, P_DRUMS, b0, pos, KEY_JINGLE, 38 * v16 / 100);
 }
 
-static void arr_drums_bar(arr_t *a, int32_t b) {
+static inline void arr_drums_bar(arr_t *a, int32_t b) {
   // the beats: place, dum (1) or tek (0), velocity
   static const uint8_t beat[4][5][3] = {
       {{0, 1, 74}, {4, 0, 56}, {6, 0, 42}, {0xff, 0, 0}, {0xff, 0, 0}},
@@ -695,7 +696,7 @@ static void arr_drums_bar(arr_t *a, int32_t b) {
 }
 
 // the second def player: a soft dum, jingles off the beat, a roll into some line ends
-static void arr_def2_bar(arr_t *a, int32_t b) {
+static inline void arr_def2_bar(arr_t *a, int32_t b) {
   int32_t b0   = b * a->bt;
   int32_t bar  = a->tu->bar;
   int32_t half = bar / 2, span = half - 1 > 1 ? half - 1 : 1;
@@ -717,13 +718,13 @@ static void arr_def2_bar(arr_t *a, int32_t b) {
 //--------------------------------------
 // The arranger: start, then bar by bar
 //--------------------------------------
-static int32_t arr_passes_of(uint32_t version) {
+static inline int32_t arr_passes_of(uint32_t version) {
   return arr_passes[version][1] == 0xff ? 1 : 2;
 }
 
 // bars in all, for this tune and version
-static void arr_start(arr_t *a, const arr_tune_t *tu, uint32_t version, uint32_t seed,
-                      arr_emit_t emit) {
+static inline void arr_start(arr_t *a, const arr_tune_t *tu, uint32_t version, uint32_t seed,
+                             arr_emit_t emit) {
   a->tu      = tu;
   a->emit    = emit;
   a->version = version;
@@ -745,12 +746,12 @@ static void arr_start(arr_t *a, const arr_tune_t *tu, uint32_t version, uint32_t
 }
 
 // a note's bar, from its place in the tune (sixteenths) in pass k
-static int32_t arr_bar_of(const arr_t *a, int32_t k, int32_t s) {
+static inline int32_t arr_bar_of(const arr_t *a, int32_t k, int32_t s) {
   return ARR_INTRO + k * a->nb + (s + a->tu->off) / a->tu->bar;
 }
 
 // every note whose unit starts before bar 'upto' (0 to total)
-static void arr_make(arr_t *a, int32_t upto) {
+static inline void arr_make(arr_t *a, int32_t upto) {
   const arr_tune_t *tu = a->tu;
   int32_t           n  = (int32_t)tu->count;
   // the lead
