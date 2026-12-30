@@ -13,43 +13,43 @@ module edubos5
     parameter int PLUS_3STG = 0,  // 1: 3-state core (WAIT4REGS), 0: 2-state
 
     parameter bit TARGET_IS_ASIC = 1'b0,  // 1: x0 forced to 0 by a read mux, not RAM init
+
     // 1: the Zicntr counters, read with csrrs/csrrc rd, csr, x0 (rdcycle,
     // rdtime, rdinstret and the h halves; time is cycle, at the fixed clock).
     // Any other SYSTEM instruction halts the core, as with 0
-
     parameter bit PLUS_COUNTERS = 1'b0,
+
     // 1: RV32M (mul, mulh, mulhsu, mulhu, div, divu, rem, remu), each in a
     // fixed count of clocks whatever its operands; firmware -march=rv32im.
     // 0: RV32I only, no logic
-
     parameter bit PLUS_HW_MUL = 1'b0,
+
     // How PLUS_HW_MUL multiplies; without PLUS_HW_MUL it does nothing.
     // 0: one 33x33 multiply, 4 EXECUTE clocks: one Gowin MULT36X36, or 4
     // Xilinx DSP48E1 at about 210 MHz. 1: four 17-bit partial products
     // through one DSP (25x18), 7 EXECUTE clocks: Xilinx at 250 MHz
-
     parameter bit USE_MUL17 = 1'b0,
+
     // 1: the register file reads on a clock (edubos5_rf SYNC_READ), in
     // WAIT4REGS, so it maps to block RAM: for an FPGA with no LUT RAM
     // (GateMate). Needs PLUS_3STG = 1, whose reads are registered anyway
-
     parameter bit RF_SYNC_READ = 1'b0,
+
     // 1: what FreeRTOS needs, and no more: Zicsr on mstatus, mie, mip, mtvec,
     // mepc and mcause (any other CSR reads 0), ecall, mret, and the timer and
     // external interrupts. wfi is a NOP; ebreak still halts. 0: no logic.
     // The default is edubos5_pkg's PLUS_RTOS, the project's setting
-
     parameter bit PLUS_IRQ = PLUS_RTOS,
+
     // 1: custom-0 instructions (R-type) go to a Custom Function Unit outside
     // the core (cfu_req, cfu_rsp); the core waits in EXECUTE for its answer,
     // which goes to rd. 0: custom-0 halts the core, as any unknown opcode
-
     parameter bit PLUS_CFU = 1'b0,
+
     // 1: RV32C, the 16-bit compressed instructions, each expanded to its
     // 32-bit twin in front of the decoder; firmware -march=rv32imc. Jumps
     // to any 2-byte address. With PLUS_IRQ, misa reads I, C (and M). Needs
     // PLUS_3STG = 1. 0: no logic
-
     parameter bit PLUS_RVC = 1'b0
 ) (
     input logic clk,

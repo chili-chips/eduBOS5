@@ -66,11 +66,14 @@ module synth_voices
     // step used 16 times, or pipelined, 16 steps side by side; NONE:
     // WAVE_CORDIC plays the table's sine
     parameter cordic_t CORDIC      = CORDIC_ROLLED,
+
     // lab 16's noise, ring modulation, hard sync and filter; without them,
     // lab 15's synth
     parameter bit      SUBTRACTIVE = 1'b0,
+
     // lab 15: cordic_rotate in place of the CORDIC above, for AM and the pan
     parameter bit      ROTATE      = 1'b0,
+
     // lab 16's bonus, timing closure: a pipeline register after env_pick.
     // One more clock a voice, a shorter path
     parameter bit      ENV_PIPE    = 1'b0

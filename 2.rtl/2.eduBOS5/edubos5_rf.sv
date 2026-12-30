@@ -11,9 +11,11 @@ module edubos5_rf
   import edubos5_pkg::*;
 #(
     parameter bit TARGET_IS_ASIC = 1'b0,  // 1: x0 forced to 0 by a read mux, not RAM init
+
     // 1: registered reads, loaded when rf_re, for an FPGA with no LUT RAM
     // (GateMate): the register file goes to block RAM. 3-state core only
     parameter bit SYNC_READ      = 1'b0,
+
     // 1: LUT RAM, its reads into registers loaded when rf_re: the same timing
     // as SYNC_READ. 3-state core; SYNC_READ = 1 overrides it
     parameter bit REG_READ       = 1'b0

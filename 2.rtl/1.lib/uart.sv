@@ -37,6 +37,7 @@ module uart
     // the bus-master timeout: 2**TIMEOUT_LOG2 ticks of tick_1us without a
     // byte ends the session (about 2.1 s in hardware); a bench sets it lower
     parameter int TIMEOUT_LOG2 = 21,  // at most 21: the timeout counter is 22 bits
+
     // the Rx FIFO: 2**RX_AWIDTH bytes; 64 hold 5.6 ms of input at 115200
     // baud, while the firmware is busy
     parameter int RX_AWIDTH    = 6

@@ -118,6 +118,7 @@ module sdram_ctrl
     parameter int CLK_MHZ         = 108,        // clk; the SDRAM runs at half of it
     parameter int INIT_US         = T_INIT_US,  // power-up wait, us (a bench may shorten it)
     parameter int REFI_NS         = T_REFI_NS,  // a REFRESH this often, ns (a bench may shorten it)
+
     // lab 12, part 2 (0: closed page, refresh first, bank on top)
     parameter bit OPEN_PAGE       = 1'b0,       // 1: keep each bank's row open
     parameter bit LAZY_REFRESH    = 1'b0,       // 1: refresh while the bus is idle

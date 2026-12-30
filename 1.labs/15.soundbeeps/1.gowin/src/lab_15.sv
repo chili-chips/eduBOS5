@@ -29,6 +29,7 @@ module lab_15
     parameter int      UNIT_SAMPLES = UNIT,           // a unit of the tune: 163 ms
     parameter int      FIFO_AW      = 5,              // a FIFO of 32 samples, 1.3 ms
     parameter int      TICK_CLKS    = 540_000,        // button samples: every 5 ms
+
     // the CORDIC, and whether it is cordic_rotate (AM, each voice panned):
     // lab 15's steps fix these in their own tops (LAB_1, LAB_2, LAB_4)
     parameter cordic_t CORDIC       = CORDIC_ROLLED,  // a sine every 17 clocks
