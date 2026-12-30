@@ -1008,6 +1008,95 @@ def small():
     d.save(OUT)
 
 
+def smallest():
+    """Part 12: the smallest OPL3; the byte datapath, one slot's 51 steps, a frame."""
+    d = Drawing("lab19-smallest", 1500, 1120)
+    d.banner("lab_19_12: the smallest OPL3",
+             "part 11's math, a byte a clock: one 8-bit adder, its operands in LUT RAM, "
+             "a step table says which; the same samples, a sample later")
+
+    # the datapath
+    y = 130
+    d.text(40, y - 5, 1400, 26, "<b>The datapath</b>: every wide sum goes through one "
+           "8-bit adder, low byte first; the carry waits in a flop", 15)
+    y += 40
+    d.box(40, y, 260, 150, "<b>step table</b><br>LUT ROM, 64 × 35<br>"
+          "a word a clock:<br>read, write, TMP address,<br>A, B, carry, DSP, ROM",
+          box_style(ORA, 13))
+    d.box(380, y, 220, 70, "<b>TMP</b>: LUT RAM, 16 × 8<br>the scratch bytes", box_style(YEL, 13))
+    d.box(380, y + 80, 220, 70, "<b>MIX</b>: LUT RAM, 16 × 8<br>A, B, C, D: 3 bytes each",
+          box_style(YEL, 13))
+    d.box(680, y, 200, 150, "<b>A + B + carry</b><br>8 bits<br><br>B inverted:<br>a subtraction",
+          box_style(YEL, 14))
+    d.box(380, y + 190, 500, 100, "<b>the byte bus (B)</b>: the block RAM's byte, TMP, "
+          "the DSP's product bytes P0..P3, the operator's fields (F-number, phase, level × 8, "
+          "TL × 32, KSL × 8, tremolo), the table ROM, the decay step",
+          box_style(BLU, 13, "align=left;spacingLeft=10;"))
+    d.box(1030, y, 210, 120, "<b>DSP</b>: A × B<br>A: 18 bits, a byte a step<br>"
+          "B: 1 &lt;&lt; e, or MULT × 2 &lt;&lt; e<br>the one shifter", box_style(LAV, 13))
+    d.box(1030, y + 150, 210, 140, "<b>block RAM</b>, 2048 × 8<br>the host's registers;<br>"
+          "16 state bytes an operator:<br>level, phase acc,<br>the last two outputs",
+          box_style(BLU, 13))
+    d.box(1290, y + 150, 170, 140, "<b>A, B, C, D</b><br>MIX's sums,<br>clamped to 16 bits,"
+          "<br>after the tail", box_style(GRN, 13))
+    d.line([(300, y + 35), (380, y + 35)], wire_style(), "address")
+    d.line([(600, y + 35), (680, y + 35)], wire_style(), "A")
+    d.line([(600, y + 115), (680, y + 115)], wire_style(), "A")
+    d.line([(780, y + 190), (780, y + 150)], wire_style(), "B")
+    d.line([(780, y), (780, y - 15), (490, y - 15), (490, y)], wire_style(PURPLE), "the sum")
+    d.line([(880, y + 40), (1030, y + 40)], wire_style(PURPLE), "the sum: A, a byte")
+    d.line([(880, y + 130), (1000, y + 130), (1000, y + 175), (1030, y + 175)],
+           wire_style(PURPLE))
+    d.text(885, y + 108, 60, 20, "state", 12)
+    d.line([(1030, y + 90), (950, y + 90), (950, y + 215), (880, y + 215)], wire_style())
+    d.text(885, y + 162, 64, 20, "P0..P3", 12)
+    d.line([(1030, y + 265), (880, y + 265)], wire_style(), "a byte")
+    d.line([(380, y + 125), (350, y + 125), (350, y + 315), (1375, y + 315), (1375, y + 290)],
+           wire_style(GRN[1], 2, True), "the tail: the sums out")
+
+    # one slot
+    sy = 520
+    d.text(40, sy - 10, 1400, 26, "<b>One slot</b>, 51 steps: the mix of the operator "
+           "before, while this one's registers come in; then its sums", 15)
+    sy += 30
+    spans = [
+        (0, 12, "mix of the op before<br>4 sums × 3 bytes;<br>read its registers", GRN),
+        (12, 14, "f ± vib<br>to DSP", YEL),
+        (14, 20, "last out;<br>phase step<br>from DSP", YEL),
+        (20, 22, "feed-<br>back", YEL),
+        (22, 26, "acc + step<br>4 bytes", YEL),
+        (26, 30, "FM;<br>phase", YEL),
+        (30, 36, "att = level × 8;<br>new level:<br>attack, decay", YEL),
+        (36, 44, "att + TL + KSL<br>+ tremolo<br>+ log-sine", YEL),
+        (44, 48, "2<sup>x</sup> to DSP,<br>>> shift", LAV),
+        (48, 51, "out,<br>sign", GRN),
+    ]
+    x0, sw = 40, 27
+    for a, b, t, c in spans:
+        d.box(x0 + a * sw, sy, (b - a) * sw - 3, 110, t, box_style(c, 11, "shadow=0;"))
+        d.text(x0 + a * sw, sy + 112, 40, 20, f"{a}", 11)
+    d.text(x0 + 51 * sw - 10, sy + 112, 40, 20, "51", 11)
+
+    # a frame
+    ty = sy + 170
+    d.text(40, ty - 10, 1400, 26, "<b>A frame</b>, 2176 clocks at 108 MHz: the log, then "
+           "36 slots and a tail; host writes wait in the log", 15)
+    ty += 25
+    d.box(40, ty, 70, 40, "log", box_style(ORA, 11, "shadow=0;arcSize=20;"))
+    sw = 33
+    for s in range(37):
+        c = BLU if s < 36 else GRY
+        d.box(115 + s * sw, ty, sw - 3, 40, f"{s}" if s < 36 else "tail",
+              box_style(c, 10, "shadow=0;arcSize=20;"))
+    d.box(115 + 37 * sw, ty, 1400 - 37 * sw - 75, 40, "idle", box_style(GRY, 11, "shadow=0;"))
+    d.box(40, ty + 60, 1400, 90, "<b>The write log</b>: the sweep takes most of the sample, "
+          "so a host write can't go in when it comes. It waits in LUT RAM, 64 deep, and goes into "
+          "the registers at the next frame's start, a write a clock. The sample that hears it "
+          "comes out a frame later: one sample of delay, a new contract with the host",
+          box_style(ORA, 13, "align=left;spacingLeft=10;"))
+    d.save(OUT)
+
+
 if __name__ == "__main__":
     port()
     host()
@@ -1021,7 +1110,8 @@ if __name__ == "__main__":
     tetris()
     clock()
     small()
+    smallest()
     print(f"draw-lab19.py: {OUT}/lab19-port.drawio, lab19-host.drawio, lab19-phase.drawio, "
           "lab19-tables.drawio, lab19-envelope.drawio, lab19-operator.drawio, lab19-mix.drawio, "
           "lab19-soc.drawio, lab19-dsp.drawio, lab19-tetris.drawio, "
-          "lab19-clock.drawio, lab19-small.drawio")
+          "lab19-clock.drawio, lab19-small.drawio, lab19-smallest.drawio")
