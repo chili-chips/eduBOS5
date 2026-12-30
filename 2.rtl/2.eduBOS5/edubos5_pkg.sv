@@ -139,6 +139,13 @@ package edubos5_pkg;
   } grp_imm_t;  // for LOAD instruction
 
   typedef struct packed {
+    logic [11:0] imm11_0;  // [31:20] shifts: funct7 and shamt
+    logic [4:0]  rs1;      // [19:15]
+    funct3_alu_t func3;    // [14:12]
+    logic [4:0]  rd;       // [11:7]
+  } grp_alu_imm_t;  // for ALUIMM instructions, and JALR (funct3 0: the ALU adds)
+
+  typedef struct packed {
     logic [31:12] imm31_12;  // [31:12]
     logic [4:0]   rd;        // [11:7]
   } grp_uimm_t;  // for LUI instruction
@@ -218,6 +225,7 @@ package edubos5_pkg;
     grp_brnch_t   brnch;    //[31:7]-InstrGroup#5
     grp_jump_t    jump;     //[31:7]-InstrGroup#6
     grp_csr_t     csr;      //[31:7]-InstrGroup#7
+    grp_alu_imm_t alu_imm;  //[31:7]-InstrGroup#8
   } grp_t;
 
   //complete instruction contains invariable opcode
@@ -303,154 +311,445 @@ package edubos5_pkg;
   //------------------------------------------------------------------
   // PLUS_RVC: the compressed instructions (RV32C), each as its 32-bit twin
   //------------------------------------------------------------------
-  // The 32-bit formats, field by field, as the ISA draws them
-  function automatic instr_t rv_i(
-      logic    [11:0] imm,
-      logic    [4:0]  rs1,
-      logic    [2:0]  f3,
-      logic    [4:0]  rd,
-      opcode_t        op
-  );
-    return {imm, rs1, f3, rd, op};
+  // A 16-bit instruction, as the C chapter of the ISA draws it: a quadrant
+  // in bits [1:0], then one of 9 formats in [15:2]
+
+  //the quadrant: bits [1:0]; 3 is not one, but a 32-bit instruction
+  typedef enum logic [1:0] {
+    C0      = 2'd0,  // stack and register-based loads, stores
+    C1      = 2'd1,  // constants, ALU, jumps, branches
+    C2      = 2'd2,  // shifts, stack loads, stores, moves, jumps by register
+    NOT_RVC = 2'd3   // the low half of a 32-bit instruction
+  } rvc_quadrant_t;
+
+  //funct3 of quadrant 0; the others are F, D or reserved
+  typedef enum logic [2:0] {
+    C_ADDI4SPN = 3'd0,
+    C_LW       = 3'd2,
+    C_SW       = 3'd6
+  } rvc_q0_t;
+
+  //funct3 of quadrant 1
+  typedef enum logic [2:0] {
+    C_ADDI     = 3'd0,  // also C.NOP
+    C_JAL      = 3'd1,
+    C_LI       = 3'd2,
+    C_LUI      = 3'd3,  // C.ADDI16SP when rd is sp
+    C_MISC_ALU = 3'd4,  // C.SRLI, C.SRAI, C.ANDI, and the CA ones
+    C_J        = 3'd5,
+    C_BEQZ     = 3'd6,
+    C_BNEZ     = 3'd7
+  } rvc_q1_t;
+
+  //funct3 of quadrant 2; the others are F, D or reserved
+  typedef enum logic [2:0] {
+    C_SLLI      = 3'd0,
+    C_LWSP      = 3'd2,
+    C_JR_MV_ADD = 3'd4,  // C.JR, C.MV, C.EBREAK, C.JALR, C.ADD
+    C_SWSP      = 3'd6
+  } rvc_q2_t;
+
+  //funct3, [15:13], as each quadrant reads it
+  typedef union packed {
+    rvc_q0_t q0;
+    rvc_q1_t q1;
+    rvc_q2_t q2;
+  } rvc_funct3_t;
+
+  //C_MISC_ALU: the operation, [11:10]
+  typedef enum logic [1:0] {
+    C_SRLI  = 2'd0,
+    C_SRAI  = 2'd1,
+    C_ANDI  = 2'd2,
+    C_ARITH = 2'd3   // a CA one: register to register
+  } rvc_alu_t;
+
+  //C_ARITH: the operation, [6:5]
+  typedef enum logic [1:0] {
+    C_SUB = 2'd0,
+    C_XOR = 2'd1,
+    C_OR  = 2'd2,
+    C_AND = 2'd3
+  } rvc_arith_t;
+
+  //a 3-bit register field: x8-x15, the registers compilers use most
+  typedef logic [2:0] creg_t;
+
+  function automatic logic [4:0] xreg(creg_t r);
+    return {2'b01, r};
   endfunction
 
-  function automatic instr_t rv_s(
-      logic    [11:0] imm,
-      logic    [4:0]  rs2,
-      logic    [4:0]  rs1,
-      logic    [2:0]  f3,
-      opcode_t        op
-  );
-    return {imm[11:5], rs2, rs1, f3, imm[4:0], op};
+  //the registers RV32C names: x0, ra (the link register), sp
+  localparam logic [4:0] X0 = 5'd0;
+
+  localparam logic [4:0] RA = 5'd1;
+
+  localparam logic [4:0] SP = 5'd2;
+
+  // The 9 formats, [15:2]
+  typedef struct packed {
+    rvc_funct3_t func3;   // [15:13]
+    logic        add;     // [12]    1: C.ADD, C.JALR, C.EBREAK; 0: C.MV, C.JR
+    logic [4:0]  rd_rs1;  // [11:7]
+    logic [4:0]  rs2;     // [6:2]
+  } rvc_cr_t;  // register
+
+  typedef struct packed {
+    rvc_funct3_t func3;   // [15:13]
+    logic        imm5;    // [12]
+    logic [4:0]  rd_rs1;  // [11:7]
+    logic [4:0]  imm4_0;  // [6:2]
+  } rvc_ci_t;  // immediate
+
+  typedef struct packed {
+    rvc_funct3_t func3;   // [15:13]
+    logic [5:2]  off5_2;  // [12:9]
+    logic [7:6]  off7_6;  // [8:7]
+    logic [4:0]  rs2;     // [6:2]
+  } rvc_css_t;  // stack-relative store
+
+  typedef struct packed {
+    rvc_funct3_t func3;   // [15:13]
+    logic [5:4]  imm5_4;  // [12:11]
+    logic [9:6]  imm9_6;  // [10:7]
+    logic        imm2;    // [6]
+    logic        imm3;    // [5]
+    creg_t       rd;      // [4:2]
+  } rvc_ciw_t;  // wide immediate
+
+  typedef struct packed {
+    rvc_funct3_t func3;   // [15:13]
+    logic [5:3]  off5_3;  // [12:10]
+    creg_t       rs1;     // [9:7]
+    logic        off2;    // [6]
+    logic        off6;    // [5]
+    creg_t       rd;      // [4:2]
+  } rvc_cl_t;  // load
+
+  typedef struct packed {
+    rvc_funct3_t func3;   // [15:13]
+    logic [5:3]  off5_3;  // [12:10]
+    creg_t       rs1;     // [9:7]
+    logic        off2;    // [6]
+    logic        off6;    // [5]
+    creg_t       rs2;     // [4:2]
+  } rvc_cs_t;  // store
+
+  typedef struct packed {
+    rvc_funct3_t func3;   // [15:13]
+    logic        w;       // [12]    RV64 only (C.SUBW, C.ADDW): reserved
+    rvc_alu_t    alu;     // [11:10] C_ARITH
+    creg_t       rd_rs1;  // [9:7]
+    rvc_arith_t  op;      // [6:5]
+    creg_t       rs2;     // [4:2]
+  } rvc_ca_t;  // arithmetic
+
+  typedef struct packed {
+    rvc_funct3_t func3;   // [15:13]
+    logic        imm5;    // [12]    a branch: offset[8]
+    rvc_alu_t    alu;     // [11:10] a branch: offset[4:3]
+    creg_t       rd_rs1;  // [9:7]
+    logic [4:0]  imm4_0;  // [6:2]   a branch: offset[7:6|2:1|5]
+  } rvc_cb_t;  // branch, and C.SRLI, C.SRAI, C.ANDI
+
+  typedef struct packed {
+    rvc_funct3_t func3;   // [15:13]
+    logic        off11;   // [12]
+    logic        off4;    // [11]
+    logic [9:8]  off9_8;  // [10:9]
+    logic        off10;   // [8]
+    logic        off6;    // [7]
+    logic        off7;    // [6]
+    logic [3:1]  off3_1;  // [5:3]
+    logic        off5;    // [2]
+  } rvc_cj_t;  // jump
+
+  typedef union packed {
+    rvc_cr_t  cr;   // [15:2] C.JR, C.MV, C.EBREAK, C.JALR, C.ADD
+    rvc_ci_t  ci;   // [15:2] C.ADDI, C.LI, C.LUI, C.ADDI16SP, C.SLLI, C.LWSP
+    rvc_css_t css;  // [15:2] C.SWSP
+    rvc_ciw_t ciw;  // [15:2] C.ADDI4SPN
+    rvc_cl_t  cl;   // [15:2] C.LW
+    rvc_cs_t  cs;   // [15:2] C.SW
+    rvc_ca_t  ca;   // [15:2] C.SUB, C.XOR, C.OR, C.AND
+    rvc_cb_t  cb;   // [15:2] C.BEQZ, C.BNEZ, C.SRLI, C.SRAI, C.ANDI
+    rvc_cj_t  cj;   // [15:2] C.JAL, C.J
+  } rvc_grp_t;
+
+  typedef struct packed {
+    rvc_grp_t      grp;       //[15:2]
+    rvc_quadrant_t quadrant;  //[1:0]
+  } rvc_t;
+
+  // The immediates, each as its 32-bit twin takes it, named after the
+  // instruction. Each takes its whole format, as the ISA draws it, and
+  // reads only the immediate's fields
+  function automatic logic [11:0] addi_imm(rvc_ci_t ci);  // C.ADDI, C.LI
+    return {{7{ci.imm5}}, ci.imm4_0};
   endfunction
 
-  function automatic instr_t rv_b(logic [12:1] imm, logic [4:0] rs1, logic [2:0] f3);
-    return {imm[12], imm[10:5], 5'd0, rs1, f3, imm[4:1], imm[11], BRNCH};  // rs2 = x0
+  function automatic logic [11:0] andi_imm(rvc_cb_t cb);
+    return {{7{cb.imm5}}, cb.imm4_0};
   endfunction
 
-  function automatic instr_t rv_r(
-      logic [6:0] f7,
-      logic [4:0] rs2,
-      logic [4:0] rs1,
-      logic [2:0] f3,
-      logic [4:0] rd
-  );
-    return {f7, rs2, rs1, f3, rd, ALUREG};
+  function automatic logic [31:12] lui_imm(rvc_ci_t ci);
+    return {{15{ci.imm5}}, ci.imm4_0};
   endfunction
 
-  function automatic instr_t rv_j(logic [20:1] imm, logic [4:0] rd);
-    return {imm[20], imm[10:1], imm[11], imm[19:12], rd, JAL};
+  // nzimm[9] in [12]; nzimm[4|6|8:7|5] in [6:2]
+  function automatic logic [11:0] addi16sp_imm(rvc_ci_t ci);
+    return {{3{ci.imm5}}, ci.imm4_0[2:1], ci.imm4_0[3], ci.imm4_0[0], ci.imm4_0[4], 4'd0};
   endfunction
 
-  // A 16-bit instruction (bits [1:0] not 11) to the 32-bit one it stands
-  // for. A reserved or illegal one, or one for F or RV64, gives 0: an
-  // unknown opcode, which halts the core
-  function automatic instr_t rvc_expand(logic [15:0] c);
-    logic [4:0] rd, rs2;  // the full fields: x0-x31
-    logic [4:0] rdp, rs1p, rs2p;  // the 3-bit fields: x8-x15
-    logic [11:0] imm6;  // the 6-bit immediate, sign-extended: ADDI, LI, ANDI
-    logic [20:1] j_off;  // C.J, C.JAL
-    logic [12:1] b_off;  // C.BEQZ, C.BNEZ
-    logic [11:0] lw_off, lwsp_off, swsp_off, spn_imm, sp16_imm;
-    instr_t x;
+  function automatic logic [11:0] addi4spn_imm(rvc_ciw_t ciw);
+    return {2'd0, ciw.imm9_6, ciw.imm5_4, ciw.imm3, ciw.imm2, 2'b00};
+  endfunction
 
-    rd       = c[11:7];
-    rs2      = c[6:2];
-    rdp      = {2'b01, c[4:2]};
-    rs1p     = {2'b01, c[9:7]};
-    rs2p     = {2'b01, c[4:2]};
-    imm6     = {{7{c[12]}}, c[6:2]};
-    j_off    = {{10{c[12]}}, c[8], c[10:9], c[6], c[7], c[2], c[11], c[5:3]};
-    b_off    = {{5{c[12]}}, c[6:5], c[2], c[11:10], c[4:3]};
-    lw_off   = {5'd0, c[5], c[12:10], c[6], 2'b00};
-    lwsp_off = {4'd0, c[3:2], c[12], c[6:4], 2'b00};
-    swsp_off = {4'd0, c[8:7], c[12:9], 2'b00};
-    spn_imm  = {2'd0, c[10:7], c[12:11], c[5], c[6], 2'b00};
-    sp16_imm = {{3{c[12]}}, c[4:3], c[5], c[2], c[6], 4'd0};
+  function automatic logic [11:0] lw_off(rvc_cl_t cl);
+    return {5'd0, cl.off6, cl.off5_3, cl.off2, 2'b00};
+  endfunction
 
-    x        = '0;  // reserved, illegal
-    unique case ({
-      c[15:13], c[1:0]
-    })
-      // quadrant 0
-      5'b000_00:
-      if (spn_imm != '0) begin
-        x = rv_i(spn_imm, 5'd2, 3'b000, rdp, ALUIMM);  // C.ADDI4SPN
+  function automatic logic [11:0] sw_off(rvc_cs_t cs);
+    return {5'd0, cs.off6, cs.off5_3, cs.off2, 2'b00};
+  endfunction
+
+  // uimm[5] in [12]; uimm[4:2|7:6] in [6:2]
+  function automatic logic [11:0] lwsp_off(rvc_ci_t ci);
+    return {4'd0, ci.imm4_0[1:0], ci.imm5, ci.imm4_0[4:2], 2'b00};
+  endfunction
+
+  function automatic logic [11:0] swsp_off(rvc_css_t css);
+    return {4'd0, css.off7_6, css.off5_2, 2'b00};
+  endfunction
+
+  function automatic logic [20:1] jal_off(rvc_cj_t cj);  // C.JAL, C.J
+    return {{10{cj.off11}}, cj.off10, cj.off9_8, cj.off7, cj.off6, cj.off5, cj.off4, cj.off3_1};
+  endfunction
+
+  // offset[8|4:3] in [12:10]; offset[7:6|2:1|5] in [6:2]
+  function automatic logic [12:1] beqz_off(rvc_cb_t cb);  // C.BEQZ, C.BNEZ
+    return {{5{cb.imm5}}, cb.imm4_0[4:3], cb.imm4_0[0], cb.alu, cb.imm4_0[2:1]};
+  endfunction
+
+  // C_ARITH: the ALU operation it stands for
+  function automatic funct3_alu_t arith_funct3(rvc_arith_t op);
+    funct3_alu_t f;
+    unique case (op)
+      C_SUB:   f = ADD_SUB;
+      C_XOR:   f = XOR;
+      C_OR:    f = OR;
+      default: f = AND;  // C_AND
+    endcase
+    return f;
+  endfunction
+
+  // A 16-bit instruction to the 32-bit one it stands for. A reserved or
+  // illegal one, or one for F or RV64, gives 0: an unknown opcode, which
+  // halts the core. So does a 32-bit one (NOT_RVC): the core takes it whole
+  function automatic instr_t rvc_expand(rvc_t c);
+    logic   [11:0] s_off;  // a store's offset
+    logic   [12:1] b_off;  // a branch's
+    logic   [20:1] j_off;  // a jump's
+    instr_t        x;
+
+    s_off = '0;
+    b_off = '0;
+    j_off = '0;
+    x     = '0;  // reserved, illegal
+
+    unique case (c.quadrant)
+      C0: begin
+        unique case (c.grp.ciw.func3.q0)
+          C_ADDI4SPN:
+          if (addi4spn_imm(c.grp.ciw) != '0) begin
+            x.grp.alu_imm = '{
+                imm11_0: addi4spn_imm(c.grp.ciw),
+                rs1: SP,
+                func3: ADD_SUB,
+                rd: xreg(c.grp.ciw.rd)
+            };
+            x.opcode = ALUIMM;
+          end
+          C_LW: begin
+            x.grp.imm = '{
+                imm11_0: lw_off(c.grp.cl),
+                rs1: xreg(c.grp.cl.rs1),
+                func3: LW,
+                rd: xreg(c.grp.cl.rd)
+            };
+            x.opcode = LOAD;
+          end
+          C_SW: begin
+            s_off = sw_off(c.grp.cs);
+            x.grp.store = '{
+                imm11_5: s_off[11:5],
+                rs2: xreg(c.grp.cs.rs2),
+                rs1: xreg(c.grp.cs.rs1),
+                func3: SW,
+                imm4_0: s_off[4:0]
+            };
+            x.opcode = STORE;
+          end
+          default: ;  // F, D, reserved
+        endcase
       end
-      5'b010_00: x = rv_i(lw_off, rs1p, 3'b010, rdp, LOAD);  // C.LW
-      5'b110_00: x = rv_s(lw_off, rs2p, rs1p, 3'b010, STORE);  // C.SW
-      // quadrant 1
-      5'b000_01: x = rv_i(imm6, rd, 3'b000, rd, ALUIMM);  // C.ADDI, C.NOP
-      5'b001_01: x = rv_j(j_off, 5'd1);  // C.JAL
-      5'b010_01: x = rv_i(imm6, 5'd0, 3'b000, rd, ALUIMM);  // C.LI
-      5'b011_01: begin
-        if (rd == 5'd2) begin
-          if (sp16_imm != '0) begin
-            x = rv_i(sp16_imm, 5'd2, 3'b000, 5'd2, ALUIMM);  // C.ADDI16SP
+
+      C1: begin
+        unique case (c.grp.ci.func3.q1)
+          C_ADDI: begin  // C.NOP too
+            x.grp.alu_imm = '{
+                imm11_0: addi_imm(c.grp.ci),
+                rs1: c.grp.ci.rd_rs1,
+                func3: ADD_SUB,
+                rd: c.grp.ci.rd_rs1
+            };
+            x.opcode = ALUIMM;
           end
-        end
-        else if (imm6 != '0) begin
-          x = {{15{c[12]}}, c[6:2], rd, LUI};  // C.LUI
-        end
-      end
-      5'b100_01: begin
-        unique case (c[11:10])
-          2'b00:
-          if (!c[12]) begin
-            x = rv_i({7'b000_0000, c[6:2]}, rs1p, 3'b101, rs1p, ALUIMM);  // C.SRLI
+          C_LI: begin
+            x.grp.alu_imm = '{
+                imm11_0: addi_imm(c.grp.ci),
+                rs1: X0,
+                func3: ADD_SUB,
+                rd: c.grp.ci.rd_rs1
+            };
+            x.opcode = ALUIMM;
           end
-          2'b01:
-          if (!c[12]) begin
-            x = rv_i({7'b010_0000, c[6:2]}, rs1p, 3'b101, rs1p, ALUIMM);  // C.SRAI
-          end
-          2'b10: x = rv_i(imm6, rs1p, 3'b111, rs1p, ALUIMM);  // C.ANDI
-          default: begin
-            if (!c[12]) begin
-              unique case (c[6:5])
-                2'b00:   x = rv_r(7'b010_0000, rs2p, rs1p, 3'b000, rs1p);  // C.SUB
-                2'b01:   x = rv_r(7'b000_0000, rs2p, rs1p, 3'b100, rs1p);  // C.XOR
-                2'b10:   x = rv_r(7'b000_0000, rs2p, rs1p, 3'b110, rs1p);  // C.OR
-                default: x = rv_r(7'b000_0000, rs2p, rs1p, 3'b111, rs1p);  // C.AND
-              endcase
+          C_LUI: begin
+            if (c.grp.ci.rd_rs1 == SP) begin
+              if (addi16sp_imm(c.grp.ci) != '0) begin  // C.ADDI16SP
+                x.grp.alu_imm = '{
+                    imm11_0: addi16sp_imm(c.grp.ci),
+                    rs1: SP,
+                    func3: ADD_SUB,
+                    rd: SP
+                };
+                x.opcode = ALUIMM;
+              end
             end
+            else if (lui_imm(c.grp.ci) != '0) begin
+              x.grp.uimm = '{imm31_12: lui_imm(c.grp.ci), rd: c.grp.ci.rd_rs1};
+              x.opcode   = LUI;
+            end
+          end
+          C_MISC_ALU: begin
+            unique case (c.grp.cb.alu)
+              C_SRLI, C_SRAI:
+              if (!c.grp.cb.imm5) begin  // shamt[5]: RV64 only
+                x.grp.alu_imm = '{
+                    imm11_0: {(c.grp.cb.alu == C_SRAI) ? SEL_SECOND : SEL_FIRST, c.grp.cb.imm4_0},
+                    rs1: xreg(c.grp.cb.rd_rs1),
+                    func3: SRL_SRA,
+                    rd: xreg(c.grp.cb.rd_rs1)
+                };
+                x.opcode = ALUIMM;
+              end
+              C_ANDI: begin
+                x.grp.alu_imm = '{
+                    imm11_0: andi_imm(c.grp.cb),
+                    rs1: xreg(c.grp.cb.rd_rs1),
+                    func3: AND,
+                    rd: xreg(c.grp.cb.rd_rs1)
+                };
+                x.opcode = ALUIMM;
+              end
+              default:  // C_ARITH
+              if (!c.grp.ca.w) begin
+                x.grp.reg2reg = '{
+                    func7: (c.grp.ca.op == C_SUB) ? SEL_SECOND : SEL_FIRST,
+                    rs2: xreg(c.grp.ca.rs2),
+                    rs1: xreg(c.grp.ca.rd_rs1),
+                    func3: arith_funct3(c.grp.ca.op),
+                    rd: xreg(c.grp.ca.rd_rs1)
+                };
+                x.opcode = ALUREG;
+              end
+            endcase
+          end
+          C_BEQZ, C_BNEZ: begin
+            b_off = beqz_off(c.grp.cb);
+            x.grp.brnch = '{
+                imm12: b_off[12],
+                imm10_5: b_off[10:5],
+                rs2: X0,
+                rs1: xreg(c.grp.cb.rd_rs1),
+                func3: (c.grp.cb.func3.q1 == C_BEQZ) ? BEQ : BNE,
+                imm4_1: b_off[4:1],
+                imm11: b_off[11]
+            };
+            x.opcode = BRNCH;
+          end
+          default: begin  // C_JAL, C_J
+            j_off = jal_off(c.grp.cj);
+            x.grp.jump = '{
+                imm20: j_off[20],
+                imm10_1: j_off[10:1],
+                imm11: j_off[11],
+                imm19_12: j_off[19:12],
+                rd: (c.grp.cj.func3.q1 == C_JAL) ? RA : X0
+            };
+            x.opcode = JAL;
           end
         endcase
       end
-      5'b101_01: x = rv_j(j_off, 5'd0);  // C.J
-      5'b110_01: x = rv_b(b_off, rs1p, 3'b000);  // C.BEQZ
-      5'b111_01: x = rv_b(b_off, rs1p, 3'b001);  // C.BNEZ
-      // quadrant 2
-      5'b000_10:
-      if (!c[12]) begin
-        x = rv_i({7'd0, c[6:2]}, rd, 3'b001, rd, ALUIMM);  // C.SLLI
+
+      C2: begin
+        unique case (c.grp.ci.func3.q2)
+          C_SLLI:
+          if (!c.grp.ci.imm5) begin  // shamt[5]: RV64 only
+            x.grp.alu_imm = '{
+                imm11_0: {SEL_FIRST, c.grp.ci.imm4_0},
+                rs1: c.grp.ci.rd_rs1,
+                func3: SLL,
+                rd: c.grp.ci.rd_rs1
+            };
+            x.opcode = ALUIMM;
+          end
+          C_LWSP:
+          if (c.grp.ci.rd_rs1 != X0) begin
+            x.grp.imm = '{imm11_0: lwsp_off(c.grp.ci), rs1: SP, func3: LW, rd: c.grp.ci.rd_rs1};
+            x.opcode  = LOAD;
+          end
+          C_JR_MV_ADD: begin
+            if (c.grp.cr.rs2 != X0) begin  // C.MV, C.ADD: rd = (rd or x0) + rs2
+              x.grp.reg2reg = '{
+                  func7: SEL_FIRST,
+                  rs2: c.grp.cr.rs2,
+                  rs1: c.grp.cr.add ? c.grp.cr.rd_rs1 : X0,
+                  func3: ADD_SUB,
+                  rd: c.grp.cr.rd_rs1
+              };
+              x.opcode = ALUREG;
+            end
+            else if (c.grp.cr.rd_rs1 != X0) begin  // C.JR, C.JALR
+              x.grp.alu_imm = '{
+                  imm11_0: '0,
+                  rs1: c.grp.cr.rd_rs1,
+                  func3: ADD_SUB,
+                  rd: c.grp.cr.add ? RA : X0
+              };
+              x.opcode = JALR;
+            end
+            else if (c.grp.cr.add) begin  // C.EBREAK
+              x.grp.csr = '{csr: EBREAK, rs1: X0, func3: '{uimm: LO, op: CSR_PRIV}, rd: X0};
+              x.opcode  = SYSTEM;
+            end
+          end
+          C_SWSP: begin
+            s_off = swsp_off(c.grp.css);
+            x.grp.store = '{
+                imm11_5: s_off[11:5],
+                rs2: c.grp.css.rs2,
+                rs1: SP,
+                func3: SW,
+                imm4_0: s_off[4:0]
+            };
+            x.opcode = STORE;
+          end
+          default: ;  // F, D, reserved
+        endcase
       end
-      5'b010_10:
-      if (rd != '0) begin
-        x = rv_i(lwsp_off, 5'd2, 3'b010, rd, LOAD);  // C.LWSP
-      end
-      5'b100_10: begin
-        if (!c[12]) begin
-          if (rs2 != '0) begin
-            x = rv_r(7'd0, rs2, 5'd0, 3'b000, rd);  // C.MV
-          end
-          else if (rd != '0) begin
-            x = rv_i(12'd0, rd, 3'b000, 5'd0, JALR);  // C.JR
-          end
-        end
-        else begin
-          if (rs2 != '0) begin
-            x = rv_r(7'd0, rs2, rd, 3'b000, rd);  // C.ADD
-          end
-          else if (rd != '0) begin
-            x = rv_i(12'd0, rd, 3'b000, 5'd1, JALR);  // C.JALR
-          end
-          else begin
-            x = rv_i(12'd1, 5'd0, 3'b000, 5'd0, SYSTEM);  // C.EBREAK
-          end
-        end
-      end
-      5'b110_10: x = rv_s(swsp_off, rs2, 5'd2, 3'b010, STORE);  // C.SWSP
-      default:   ;
+
+      default: ;  // NOT_RVC
     endcase
     return x;
   endfunction
