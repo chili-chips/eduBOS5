@@ -186,6 +186,7 @@ package opl3_regs_pkg;
   localparam int ACC_W = 19;  // the accumulator: the phase over 9 bits of fraction
 
   typedef logic [PHASE_W-1:0] phase_t;
+
   typedef logic [ACC_W-1:0] phase_acc_t;
 
   // An operator: its bank, and its number in the bank
@@ -213,8 +214,11 @@ package opl3_regs_pkg;
   localparam int WAVE_W = 13;  // an operator's output, signed
 
   typedef logic [ENV_W-1:0] env_t;
+
   typedef logic [ROM_W-1:0] rom_word_t;
+
   typedef logic [ATT_W-1:0] att_t;
+
   typedef logic signed [WAVE_W-1:0] wave_t;
 
   // E0..F5 bits 2..0: the waveform. 4 to 7 need the OPL3 mode

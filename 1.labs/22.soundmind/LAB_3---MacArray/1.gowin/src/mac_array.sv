@@ -66,7 +66,9 @@ module mac_array
   localparam int X_DEPTH = X_BYTES / N;  // chunks in X
 
   typedef q8_t [N-1:0] lanes_t;
+
   typedef logic [$clog2(W_DEPTH)-1:0] w_row_t;
+
   typedef logic [$clog2(X_DEPTH)-1:0] x_row_t;
 
   if ((N < 4) || (N > 32) || ((N & (N - 1)) != 0)) begin : g_bad_n

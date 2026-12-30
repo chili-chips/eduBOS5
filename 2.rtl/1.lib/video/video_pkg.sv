@@ -40,6 +40,7 @@ package video_pkg;
   localparam int GLYPH_AW     = 12;    // 256 glyphs x 16 rows
 
   typedef logic [CELL_AW-1:0] cell_addr_t;
+
   typedef logic [GLYPH_AW-1:0] glyph_addr_t;
 
   typedef struct packed {

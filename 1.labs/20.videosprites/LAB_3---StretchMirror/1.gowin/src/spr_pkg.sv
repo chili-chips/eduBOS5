@@ -52,10 +52,15 @@ package spr_pkg;
   localparam int SPR_DX_W     = SPR_PX_W + 2;   // a pixel across a x4 sprite: 0..255
 
   typedef logic [SPR_N_W-1:0] spr_id_t;  // a sprite's number
+
   typedef logic [3:0] cidx_t;  // a colour index
+
   typedef logic [2:0] img_id_t;  // an image's number
+
   typedef logic [1:0] pal_id_t;  // a palette's number
+
   typedef logic [1:0] scale_t;  // a stretch: 0 x1, 1 x2, 2 and 3 x4
+
   typedef logic [11:0] rgb444_t;  // a palette colour: R, G, B, 4 bits each
 
   localparam cidx_t TRANSPARENT = 4'd0;
@@ -102,6 +107,7 @@ package spr_pkg;
   localparam int SPR_DW = 12;  // word bits: a position or a colour
 
   typedef logic [SPR_AW-1:0] spr_addr_t;
+
   typedef logic [SPR_DW-1:0] spr_data_t;
 
   typedef enum logic [1:0] {

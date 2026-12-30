@@ -24,7 +24,9 @@ package wavetable_pkg;
   localparam int GAIN_W = 16;
 
   typedef logic [SAW-1:0] saddr_t;
+
   typedef logic [SAW-2:0] waddr_t;  // a word's address: two samples
+
   typedef logic [STEP_W-1:0] wstep_t;
 
   localparam wstep_t STEP_1 = wstep_t'(1 << FRAC_W);  // 1.0: as recorded

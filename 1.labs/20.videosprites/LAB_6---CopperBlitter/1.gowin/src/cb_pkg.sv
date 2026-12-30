@@ -47,7 +47,9 @@ package cb_pkg;
   localparam int COP_N = 256;  // list entries
 
   typedef logic [$clog2(COP_N)-1:0] cop_idx_t;  // an entry's number
+
   typedef logic [9:0] cop_line_t;  // a line, 0..749
+
   typedef logic [8:0] cop_dest_t;  // the engine's words 0x000..0x1FF
 
   // one entry: at line, write value to dest; bit 31 of the word is not
@@ -62,9 +64,13 @@ package cb_pkg;
   // The blitter
   //--------------------------------------
   typedef logic [7:0] glyph_id_t;  // one of the 256 glyphs
+
   typedef logic [7:0] glyph_row_t;  // 8 pixels, bit 7 the leftmost
+
   typedef logic [3:0] row_t;  // a glyph's row, 0..15
+
   typedef logic signed [4:0] vofs_t;  // rows down, -16..15
+
   typedef logic [3:0] lf_t;  // the minterm: lf[{shape, b}]
 
   // one blit, as the CPU set it

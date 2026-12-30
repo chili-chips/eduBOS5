@@ -39,6 +39,7 @@ module song_seq
   localparam int CHANNELS = 9;
 
   typedef logic [3:0] chan_t;
+
   typedef logic [15:0] ms_t;
 
   typedef enum logic [1:0] {

@@ -46,7 +46,9 @@ package soc_pkg;
   localparam int SOC_ADDRL = $clog2(SOC_BYTES);  // 2
 
   typedef logic [SOC_ADDRW-1:SOC_ADDRL] soc_addr_t;  // a word address
+
   typedef logic [SOC_BYTES-1:0] soc_we_t;  // byte write enables; none: a read
+
   typedef logic [SOC_DATAW-1:0] soc_data_t;
 
   // a write into the program memory (IMEM): the UART loader's, while the CPU

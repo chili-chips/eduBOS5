@@ -28,9 +28,13 @@ package sdram_pkg;
   localparam int ADDR_WIDTH = BANK_WIDTH + ROW_WIDTH + COL_WIDTH;  // 21: 2M words
 
   typedef logic [BANK_WIDTH  -1:0] sdram_ba_t;
+
   typedef logic [ROW_WIDTH   -1:0] sdram_row_t;  // the A pins: a row needs the most of them
+
   typedef logic [COL_WIDTH   -1:0] sdram_col_t;
+
   typedef logic [DATA_WIDTH  -1:0] sdram_data_t;
+
   typedef logic [DATA_WIDTH/8-1:0] sdram_dqm_t;  // one per byte; also a byte write enable
 
   // A word address, as the bus gives it (byte address / 4): the bank on

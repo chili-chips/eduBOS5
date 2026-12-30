@@ -39,6 +39,7 @@ package spr_pkg;
   localparam int SPR_N_COLORS = 16;             // index 0 is transparent
 
   typedef logic [3:0] cidx_t;  // a colour index
+
   typedef logic [11:0] rgb444_t;  // a palette colour: R, G, B, 4 bits each
 
   localparam cidx_t TRANSPARENT = 4'd0;
@@ -57,6 +58,7 @@ package spr_pkg;
   localparam int SPR_DW = 12;  // word bits: a position or a colour
 
   typedef logic [SPR_AW-1:0] spr_addr_t;
+
   typedef logic [SPR_DW-1:0] spr_data_t;
 
   typedef enum logic [1:0] {

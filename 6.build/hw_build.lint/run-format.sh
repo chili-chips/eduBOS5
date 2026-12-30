@@ -33,6 +33,8 @@
 #   2g. a function or task header that does not fit on one line: one
 #      argument per line, 4 spaces in, direction, type, dimension and name
 #      columns aligned, ');' on its own line (run-format-align.py);
+#   2h. a blank line between typedefs: a typedef, with its comment lines,
+#      stands apart from the one before it (run-format-blank.py);
 #   3. no expression in a port connection (reported, not fixed);
 #   4. && and || only in an if/while/for condition, & and | for bits elsewhere
 #      (reported, not fixed: run-format-ops.py --fix, then prove it with LEQ);
@@ -393,12 +395,13 @@ fi
 nf=0
 for f in "${FILES[@]}"; do
   if [ $MODE = check ]; then
-    # what steps 2 to 2f would make of it, compared with the file
+    # what steps 2 to 2h would make of it, compared with the file
     tmp=$(mktemp --suffix=.sv)
     err=$("$VERIBLE_FORMAT" "${STYLE[@]}" "$f" 2>&1 >"$tmp"); rc=$?
     [ $rc -eq 0 ] && [ -z "$err" ] && python3 "$HERE/run-format-wrap.py" "$tmp" &&
       python3 "$HERE/run-format-conn.py" "$tmp" &&
-      python3 "$HERE/run-format-align.py" "$tmp" && cmp -s "$f" "$tmp"
+      python3 "$HERE/run-format-align.py" "$tmp" &&
+      python3 "$HERE/run-format-blank.py" "$tmp" && cmp -s "$f" "$tmp"
     if [ $? -ne 0 ]; then echo "not formatted: ${f#$ROOT/}"; nf=$((nf + 1)); fi
     rm -f "$tmp"
   else
@@ -407,6 +410,7 @@ for f in "${FILES[@]}"; do
     python3 "$HERE/run-format-wrap.py" "$f"
     python3 "$HERE/run-format-conn.py" "$f"
     python3 "$HERE/run-format-align.py" "$f"
+    python3 "$HERE/run-format-blank.py" "$f"
   fi
 done
 

@@ -37,20 +37,30 @@ package mac_pkg;
   // Numbers
   //--------------------------------------
   typedef logic signed [7:0] q8_t;  // a weight or an input: int8
+
   typedef logic signed [31:0] acc_t;  // a sum or an output: int32
+
   typedef logic signed [15:0] mul_t;  // an output's scale
+
   typedef logic signed [47:0] scaled_t;  // a sum times its scale
+
   typedef logic signed [48:0] wide_t;  // and its bias: no overflow
 
   //--------------------------------------
   // Counts and addresses
   //--------------------------------------
   typedef logic [10:0] chunk_t;  // a chunk of W: N = 4 has 2048
+
   typedef logic [5:0] nchunks_t;  // chunks a row: 1 to 40
+
   typedef logic [6:0] nrows_t;  // rows a layer: 1 to 64
+
   typedef logic [5:0] row_t;  // a row, or an entry of P or R
+
   typedef logic [7:0] xaddr_t;  // a byte of X
+
   typedef logic [4:0] shift_t;
+
   typedef logic [31:0] clocks_t;  // the clocks layers ran
 
   //--------------------------------------

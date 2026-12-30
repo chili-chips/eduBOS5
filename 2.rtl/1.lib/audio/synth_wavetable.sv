@@ -75,6 +75,7 @@ module synth_wavetable
   localparam int DEPTH = 2 ** FIFO_AW;
 
   typedef logic [FIFO_AW:0] ptr_t;  // a FIFO pointer, one bit more: full or empty
+
   typedef logic [VW-1:0] voice_t;
 
   //--------------------------------------

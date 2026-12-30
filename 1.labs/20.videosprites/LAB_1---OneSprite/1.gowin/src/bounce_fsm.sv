@@ -76,6 +76,7 @@ module bounce_fsm
 
   // Distances squared, in half pixels: u, v run -63..63, the centre is 0
   typedef logic signed [7:0] half_t;
+
   typedef logic signed [15:0] dist2_t;  // up to 2 x 89 x 89 = 15842
 
   function automatic dist2_t dist2(half_t u, half_t v);

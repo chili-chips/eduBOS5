@@ -23,7 +23,9 @@ package opl3s_pkg;
   localparam int LANES  = 4;
 
   typedef logic [RAM_AW-1:0] ram_addr_t;
+
   typedef logic [8*LANES-1:0] ram_word_t;
+
   typedef logic [LANES-1:0] ram_be_t;
 
   //--------------------------------------

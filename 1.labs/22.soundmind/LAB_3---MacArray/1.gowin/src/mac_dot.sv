@@ -30,6 +30,7 @@ module mac_dot
 );
 
   typedef logic signed [WW+WX-1:0] prod_t;  // a weight x an input
+
   typedef logic signed [WW+WX-1+$clog2(N):0] tree_t;  // a sum of N of them
 
   prod_t [N-1:0] p;

@@ -20,6 +20,7 @@ package edubos5_pkg;
   } bin_t;
 
   typedef logic [31:0] cpu_data_t;
+
   typedef logic [31:2] cpu_pc_t;  // program counter: 4 GByte of code in 4-byte words
 
   // instruction opcode, with its decode
