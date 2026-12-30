@@ -354,6 +354,7 @@ module tb_soc #(
   string line = "", text = "", all = "";
   byte   rx_q   [$];  // every byte, for the bus master's answers
   int    n_lines = 0;
+  int    n_chars = 0;  // counts up with every byte: wait_for waits on it
 
   // It listens from the end of the reset on, with the line idle: until the
   // reset, the pin holds a random start value (SEED)
@@ -379,6 +380,7 @@ module tb_soc #(
       text = {text, string'(c)};
       all  = {all, string'(c)};
       rx_q.push_back(c);
+      n_chars++;
       if (c == 8'h0a) begin
         $display("%t UART| %s", $realtime, line);
         n_lines++;
@@ -401,8 +403,9 @@ module tb_soc #(
     #(BIT);
   endtask
 
-  function automatic bit has(input string s, input string what);
-    for (int i = 0; i + what.len() <= s.len(); i++) begin
+  // what is in s, starting at from or later
+  function automatic bit has(input string s, input string what, input int from = 0);
+    for (int i = from; i + what.len() <= s.len(); i++) begin
       if (s.substr(i, i + what.len() - 1) == what) begin
         return 1'b1;
       end
@@ -428,10 +431,23 @@ module tb_soc #(
     return -1;
   endfunction
 
-  // wait until the console has said what, or for ms milliseconds
+  // wait until the console has said what, or for ms milliseconds.
+  // Speed: after each byte, only the new text is searched. A plain
+  // wait (has(all, what)) searches the whole console again and again:
+  // in Verilator, at every clock.
   task automatic wait_for(input string what, input int ms);
     fork
-      wait (has(all, what));
+      begin
+        int from = 0;  // where a match can still start
+        while (!has(all, what, from)) begin
+          // a match may begin in the last what.len() - 1 bytes
+          from = all.len() - what.len() + 1;
+          if (from < 0) begin
+            from = 0;
+          end
+          @(n_chars);
+        end
+      end
       #(ms * 1ms);
     join_any
     disable fork;

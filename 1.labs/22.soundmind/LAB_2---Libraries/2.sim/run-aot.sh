@@ -12,7 +12,7 @@
 #   4. each is what TFLite Micro's twin in Python gives (libs.py), note for
 #      note and gain for gain; the voice's frame within its 4 ms
 #
-# Slow: the voice takes about 2 hours in Verilator, the composer 2 minutes.
+# Verilator: about 75 s for the voice, 13 s for the composer.
 #
 # env:  SIMS   verilator (default), janushdl, or both
 #       OUT    the output folder (default 2.sim/output-aot)

@@ -303,7 +303,7 @@ bash LAB_2---Libraries/tflm/build.sh            # TFLite Micro at its pinned com
 bash LAB_2---Libraries/2.sim/run-libs.sh        # all eight programs: do they fit? on the ISS = their twins; clocks, bytes
 python3 LAB_2---Libraries/aot/aot.py c          # the .tflite files compiled ahead: composer_aot_net.cc, voice_aot_net.cc
 python3 LAB_2---Libraries/aot/aot.py check      # the compiled maths in NumPy = LiteRT's interpreter, 20,000 inputs a model
-bash LAB_2---Libraries/2.sim/run-aot.sh         # both compiled programs on eduSOC = TFLite Micro's twin (Verilator: the voice 2 hours)
+bash LAB_2---Libraries/2.sim/run-aot.sh         # both compiled programs on eduSOC = TFLite Micro's twin (Verilator: 2 minutes)
 ```
 
 Both emlearn builds fit eduSOC's 32 KB of IMEM, but no eduSOC bench runs them: they fit, not run. TFLite Micro's do not fit; compiled ahead, they fit and run. [`iss-clocks.cpp`](LAB_2---Libraries/iss/iss-clocks.cpp) counts the clocks of all eight: the rv32 ISS of [CPU123 lab 11](../06.CPU123/LAB_11---ISS/README.md) with eduBOS5's timing, and as much memory as a program needs. On our own C it reads 7 to 8 % under the bench. [`sizes.py`](LAB_2---Libraries/sizes.py) sorts each program's bytes from its linker map.
