@@ -19,6 +19,7 @@
 //   GW2AR-18; the 2-state core does not make it), RV32M with one 33x33 multiply
 //   (a Gowin DSP), the Zicntr counters, stores that wait for their rdy (the
 //   fabric takes several clocks). Firmware: -march=rv32im_zicsr_zicntr.
+//   PLUS_RVC_BUILD (soc_pkg) adds RV32C: the firmware gets C too.
 //   PLUS_RTOS (eduBOS5's PLUS_IRQ): the machine CSRs, ecall, mret and
 //   the interrupts irq_timer (mtimer) and irq_ext, what FreeRTOS needs.
 //   Any other SYSTEM instruction halts the core (halted): it stops for good,
@@ -137,13 +138,14 @@ module soc_cpu
 `endif
 
   edubos5 #(
-      .PLUS_3STG      (1),          // 3-state: makes 108 MHz
-      .TARGET_IS_ASIC (1'b0),       // x0 = 0 from the register file RAM's initial value
-      .PLUS_COUNTERS  (1'b1),       // Zicntr: rdcycle, rdtime, rdinstret
-      .PLUS_HW_MUL    (1'b1),       // RV32M, one 33x33 multiply: a Gowin MULT36X36
-      .RF_SYNC_READ   (1'b0),       // Gowin has LUT RAM
+      .PLUS_3STG      (1),              // 3-state: makes 108 MHz
+      .TARGET_IS_ASIC (1'b0),           // x0 = 0 from the register file RAM's initial value
+      .PLUS_COUNTERS  (1'b1),           // Zicntr: rdcycle, rdtime, rdinstret
+      .PLUS_HW_MUL    (1'b1),           // RV32M, one 33x33 multiply: a Gowin MULT36X36
+      .RF_SYNC_READ   (1'b0),           // Gowin has LUT RAM
       .PLUS_IRQ       (PLUS_RTOS),
-      .PLUS_CFU       (PLUS_CFU)
+      .PLUS_CFU       (PLUS_CFU),
+      .PLUS_RVC       (PLUS_RVC_BUILD)  // RV32C (soc_pkg)
   ) u_cpu (
       .clk           (bus.clk),
       .arst_n        (cpu_arst_n),

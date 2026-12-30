@@ -130,7 +130,7 @@ ifneq ($(filter $(APP),$(AOT_APPS)),)
   AOT_OBJ  := $(OUT)_net.o
   APP_LIBS := $(AOT_OBJ) $(LIB22)/tflm/build/libtflm.a
 endif
-AOT_CXXFLAGS := -march=rv32im_zicsr -mabi=ilp32 -Os -std=gnu++17 -Wall -Wextra -Werror \
+AOT_CXXFLAGS = -march=rv32im$(RVC)_zicsr -mabi=ilp32 -Os -std=gnu++17 -Wall -Wextra -Werror \
                 -fno-exceptions -fno-rtti -fno-threadsafe-statics -fno-use-cxa-atexit \
                 -ffunction-sections -fdata-sections -fno-asynchronous-unwind-tables -DNDEBUG \
                 -DTF_LITE_STATIC_MEMORY -DTF_LITE_STRIP_ERROR_STRINGS \
@@ -142,8 +142,13 @@ soc_int = $(shell $(PYTHON) -c "import re,sys; t=open('$(SOC_PKG)').read(); \
   print(eval(m.group(1).replace('_','')) if m else sys.exit('$(1) not in $(SOC_PKG)'))")
 IMEM_BYTES := $(call soc_int,IMEM_BYTES)
 DMEM_BYTES := $(call soc_int,DMEM_BYTES)
+# eduBOS5's PLUS_RVC (soc_pkg's PLUS_RVC_BUILD): C in -march
+soc_bit = $(shell $(PYTHON) -c "import re,sys; t=open('$(SOC_PKG)').read(); \
+  m=re.search(r'localparam\s+bit\s+$(1)\s*=\s*1.b([01]);', t); \
+  print(m.group(1) if m else sys.exit('$(1) not in $(SOC_PKG)'))")
+RVC := $(if $(and $(filter edubos5,$(CPU)),$(filter 1,$(call soc_bit,PLUS_RVC_BUILD))),c)
 
-CFLAGS  := -march=rv32im_zicsr_zicntr -mabi=ilp32 -Os -std=gnu11 -Wall -Wextra -Werror \
+CFLAGS  := -march=rv32im$(RVC)_zicsr_zicntr -mabi=ilp32 -Os -std=gnu11 -Wall -Wextra -Werror \
            -ffreestanding -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
            -ffunction-sections -fdata-sections -I$(SW) -I$(SW)/drivers -I$(CSR_GEN) $(RTOS_INC) \
            $(APP_INC)

@@ -11,7 +11,7 @@ JanusHDL is the primary simulator: 4-state, X propagation, the default of every 
 | Folder | What |
 |---|---|
 | [`0.models`](0.models/README.md) | the device models, the screen and speaker monitors, wyvernSemi's VProc and ISS; usable in your own design |
-| [`1.core`](1.core) | the four benches of the core |
+| [`1.core`](1.core) | the five benches of the core |
 | [`2.soc-rtl`](2.soc-rtl/README.md) | the eduSOC bench |
 | [`3.blocks`](3.blocks) | block benches: the RTC, the machine timer (`run-mtimer.sh`: `mtimer.sv`, PLUS_RTOS), DMEM (`run-soc-ram.sh`: `soc_ram.sv`, both ports and byte writes against a model, the fabric waiting when both name one word), the CSR reads that pop a FIFO or clear a flag (`run-csr-reads.sh`: `uart.sv`, `hspi.sv` through the fabric and the CSR, each byte read once, each loss reported once); JanusHDL, Icarus, Verilator |
 | [`4.soc-vproc`](4.soc-vproc/README.md) | the eduSOC bench with VProc or the ISS as its CPU |
@@ -21,7 +21,7 @@ JanusHDL is the primary simulator: 4-state, X propagation, the default of every 
 
 ```sh
 cd 5.sim
-make sims                   # the four core benches, JanusHDL (and Icarus)
+make sims                   # the five core benches, JanusHDL (and Icarus)
 make soc                    # the eduSOC bench
 make soc-native             # the same, the firmware on VProc; soc-iss: on the rv32 ISS
 make soc-video              # the HDMI screen to PNG files; soc-sound: the melody to a .wav file
@@ -37,7 +37,7 @@ JanusHDL runs 4-state with `--xprop merge`: an `if` or `case` on X runs every br
 
 ## The core benches
 
-Four benches of the core ([`1.core`](1.core)), each over both cores and the core's options:
+Five benches of the core ([`1.core`](1.core)), each over both cores and the core's options (`run-rvc.sh`: the 3-state only):
 
 | Bench | What | JanusHDL (primary) | Verilator (backup) | Icarus (for learning) |
 |---|---|---|---|---|
@@ -45,6 +45,7 @@ Four benches of the core ([`1.core`](1.core)), each over both cores and the core
 | `run-muldiv.sh` | the 8 M instructions on corner and random operands, fixed clock counts | yes, 200 random vectors | yes, 20000 | yes, after sv2v |
 | `run-power-up.sh` | the core before reset acts, 2-state and 4-state | yes | yes | yes, after sv2v |
 | `run-rtos.sh` | `PLUS_IRQ=1`: every Zicsr form, `ecall`, `mret`, `wfi`, and a loop under random timer and external interrupts, whose sums must match | yes | yes | yes, after sv2v |
+| `run-rvc.sh` | `PLUS_RVC=1`: 32-bit instructions across words, jumps onto 2-mod-4 addresses, a trap and `mret` there, two 16-bit ones in a word; the results and the clocks between retirements | yes | yes | yes, after sv2v |
 
 ## The eduSOC bench
 

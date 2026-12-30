@@ -114,7 +114,8 @@ static void frame_step(void) {
 }
 
 // the trap handler, at mtvec: the raster interrupt, or a byte from the UART
-__attribute__((interrupt("machine"))) static void trap_handler(void) {
+// aligned(4): mtvec takes a word address; with C a function may start at 2 mod 4
+__attribute__((interrupt("machine"), aligned(4))) static void trap_handler(void) {
   uint32_t cause;
   __asm__ volatile("csrr %0, mcause" : "=r"(cause));
   if (cause != MCAUSE_EXT) {

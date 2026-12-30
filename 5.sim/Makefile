@@ -4,8 +4,8 @@
 #
 # eduBOS5 simulation, formal and lint entry points (README.md, Simulation):
 #
-#   make power-up | muldiv | halt | rtos   one core bench (1.core/run-*.sh)
-#   make sims                       all four
+#   make power-up | muldiv | halt | rtos | rvc   one core bench (1.core/run-*.sh)
+#   make sims                       all five
 #   make soc                        the eduSOC bench (2.soc-rtl/run-soc.sh)
 #   make soc-native | soc-iss       the same, VProc as the CPU (4.soc-vproc):
 #                                   the firmware for the PC, or on the rv32 ISS
@@ -53,7 +53,7 @@ SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 export SEED SIMS RISCV_FORMAL APPS
 
-.PHONY: power-up muldiv halt rtos sims soc soc-native soc-iss soc-video soc-tetris soc-clocks soc-sound soc-beeps soc-sid soc-organ soc-fcapz songs \
+.PHONY: power-up muldiv halt rtos rvc sims soc soc-native soc-iss soc-video soc-tetris soc-clocks soc-sound soc-beeps soc-sid soc-organ soc-fcapz songs \
 	mtimer soc-ram csr-reads sanity regression waves rtc-waves clean
 
 power-up:
@@ -68,7 +68,10 @@ halt:
 rtos:
 	bash 1.core/run-rtos.sh
 
-sims: power-up muldiv halt rtos
+rvc:
+	bash 1.core/run-rvc.sh
+
+sims: power-up muldiv halt rtos rvc
 
 soc:
 	bash 2.soc-rtl/run-soc.sh

@@ -89,9 +89,17 @@ module rvfi_wrapper (
       if (rvfi_opcode == 7'b0000011 || rvfi_opcode == 7'b0100011) begin
         assume (rvfi_size == 2'd0 || rvfi_size == 2'd1 && !rvfi_ls_low[0] || rvfi_ls_low == 2'd0);
       end
+`ifdef EDUBOS5_RVC
+      // RVC=1: targets need only be 2-byte aligned. The compressed loads
+      // and stores are word ones at rs1 (or sp) plus a word offset
+      if (rvfi_insn[1:0] != 2'b11 && rvfi_insn[14] && !rvfi_insn[13] && !rvfi_insn[0]) begin
+        assume (rvfi_rs1_rdata[1:0] == 2'd0);  // C.LW, C.SW, C.LWSP, C.SWSP
+      end
+`else
       if (rvfi_opcode == 7'b1100011) assume (!rvfi_insn[8]);  // branch offset bit 1
       if (rvfi_opcode == 7'b1101111) assume (!rvfi_insn[21]);  // JAL offset bit 1
       if (rvfi_opcode == 7'b1100111) assume (!rvfi_ld_addr[1]);  // JALR target bit 1
+`endif
     end
   end
 `endif

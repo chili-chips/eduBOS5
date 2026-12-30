@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
-# Simulation gate: the four core benches of 5.sim/1.core, the block
+# Simulation gate: the five core benches of 5.sim/1.core, the block
 # benches of 5.sim/3.blocks (the RTC, mtimer, DMEM, the CSR reads) and the lab
 # benches (1.labs, each self-checking: GPIO labs 0 to 3, the RTC, the eight
 # HDMI labs, the fake frame buffer, the wall clock, the debugger (lab 5:
@@ -77,7 +77,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        bench: [power-up, muldiv, halt, rtos, soc, rtc, mtimer, soc-ram, csr-reads, lab-gpio, lab-rtc, lab-hdmi,
+        bench: [power-up, muldiv, halt, rtos, rvc, soc, rtc, mtimer, soc-ram, csr-reads, lab-gpio, lab-rtc, lab-hdmi,
                 lab-ffb,
                 lab-clock, lab-fcapz, lab-uart, lab-spi, lab-i2c, lab-sdram, lab-storage, lab-i2s,
                 lab-synth, lab-filter, lab-additive, lab-soundsprites, lab-sprites, lab-cpu123,

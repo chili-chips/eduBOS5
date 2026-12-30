@@ -24,6 +24,8 @@
 //   (6.build/Makefile); a bench or the lint set eduSOC's VIDEO_OUT.
 //   FreeRTOS's support: PLUS_RTOS_BUILD, on (eduSOC's PLUS_RTOS). On-chip
 //   debug: eduSOC's FCAPZ, set by eduSOC_fcapz_top (make hw_all FCAPZ=1).
+//   The 16-bit instructions: PLUS_RVC_BUILD (eduBOS5's PLUS_RVC); the
+//   firmware then builds with -march=rv32imc.
 //==========================================================================
 
 package soc_pkg;
@@ -123,6 +125,13 @@ package soc_pkg;
   // for about 3% of the LUTs. eduSOC's PLUS_RTOS = 0 builds without
   //--------------------------------------
   localparam bit PLUS_RTOS_BUILD = 1'b1;
+
+  //--------------------------------------
+  // RV32C: eduBOS5's PLUS_RVC, the 16-bit compressed instructions. On:
+  // 6.build/Makefile reads this line and builds the firmware with C
+  // (-march=rv32imc_zicsr_zicntr), for eduBOS5 only (FemtoRV has none)
+  //--------------------------------------
+  localparam bit PLUS_RVC_BUILD  = 1'b0;
 
   // verilator lint_off UNUSEDSIGNAL
   function automatic logic is_page(soc_addr_t addr, logic [3:0] page);

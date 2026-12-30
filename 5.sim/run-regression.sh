@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
-# Regression, before a push (README.md, Simulation): the four core benches
+# Regression, before a push (README.md, Simulation): the five core benches
 # in full, the eduSOC bench, the RTC and machine timer block benches and the
 # models' example (0.models/example), in JanusHDL (the primary), Icarus (for
 # learning) and Verilator (the backup; the eduSOC bench: Verilator only),
@@ -57,6 +57,7 @@ for s in $seeds; do
   run models.$s   env SEED=$s bash 0.models/example/run-example.sh
 done
 
+run rvc                bash 1.core/run-rvc.sh
 run soc-native         env SIMS=verilator CPU=native bash 2.soc-rtl/run-soc.sh
 run soc-iss            env SIMS=verilator CPU=iss bash 2.soc-rtl/run-soc.sh
 run soc-video          env SIMS=verilator APPS=video PNG=2 bash 2.soc-rtl/run-soc.sh

@@ -44,7 +44,13 @@ module edubos5
     // the core (cfu_req, cfu_rsp); the core waits in EXECUTE for its answer,
     // which goes to rd. 0: custom-0 halts the core, as any unknown opcode
 
-    parameter bit PLUS_CFU = 1'b0
+    parameter bit PLUS_CFU = 1'b0,
+    // 1: RV32C, the 16-bit compressed instructions, each expanded to its
+    // 32-bit twin in front of the decoder; firmware -march=rv32imc. Jumps
+    // to any 2-byte address. With PLUS_IRQ, misa reads I, C (and M). Needs
+    // PLUS_3STG = 1. 0: no logic
+
+    parameter bit PLUS_RVC = 1'b0
 ) (
     input logic clk,
     input logic arst_n, // reset button
@@ -125,9 +131,18 @@ module edubos5
 
   cpu_pc_t   pc;
   cpu_pc_t inc_pc, next_pc, pc_imm, pc_auipc;
-  cpu_pc_t pc4ret;  // pc + 1 (pc + 4), registered: the JAL/JALR return address
+  cpu_pc_t pc4ret;  // inc_pc, registered: the JAL/JALR return address
   logic    pc_jump;  // next_pc is not inc_pc: JAL, JALR, a taken branch
   logic    trap_jump;  // PLUS_RTOS: a trap or mret retires, next_pc is mtvec or mepc
+
+  // PLUS_RVC: bit 1 of each address above, its halfword ("Compressed
+  // instructions" below). Without it they are 0, and inc_pc is pc + 1
+  logic pc_h, inc_h, next_h, pc_imm_h, ret_h;
+  logic jump_h, pc_imm_h_reg;  // jump_target's, and the flop it loads
+  logic    is_c;  // instr is a 16-bit one: the next is 2 bytes on, not 4
+  cpu_pc_t fetch_seq;  // 3-state: what FETCH_INSTR fetches, inc_pc's word or the next
+  cpu_pc_t fetch_pc;  // what the other states fetch: pc, or its next word
+  logic    need_span;  // WAIT4REGS once more: the 2nd half is in the next word
 
   // STOREs wait on dmem_rdy (store_stall below)
   typedef enum logic [2:0] {
@@ -256,6 +271,111 @@ module edubos5
       assign instr     = instr_f;
       assign instr_dec = instr_dec_f;
     end : g_instr_comb
+  endgenerate
+
+  //-------------------------------------------------
+  // Compressed instructions (PLUS_RVC, 3-state only)
+  //-------------------------------------------------
+  // The instruction at pc, pc_h: its low half from the word read, or (span)
+  // from buf_hi, the upper half of the word before. A 32-bit one at a
+  // halfword address (pc_h) has its upper half in the next word:
+  //   - in sequence, buf_hi holds the low half and FETCH_INSTR has fetched
+  //     the next word: no extra clock;
+  //   - after a jump, WAIT4REGS keeps the low half in buf_hi and reads the
+  //     next word (need_span): 1 clock more.
+  // A 16-bit one goes through rvc_expand, in one cone with the decoder.
+`ifdef RISCV_FORMAL
+  logic [31:0] insn_raw;  // the instruction as fetched, for RVFI
+`endif
+
+  generate
+    if (PLUS_RVC == 1'b1) begin : g_rvc
+      logic [15:0] lo, hi;  // the instruction's halves
+      logic        lo32;  // lo is the low half of a 32-bit instruction
+      logic [15:0] buf_hi;  // the upper half of the word before
+      logic        span;  // lo is buf_hi
+
+      always_comb begin : _assemble
+        if (span) begin
+          lo = buf_hi;
+        end
+        else begin
+          lo = pc_h ? imem_rdat[31:16] : imem_rdat[15:0];
+        end
+        hi      = pc_h ? imem_rdat[15:0] : imem_rdat[31:16];
+        lo32    = (lo[1:0] == 2'b11);
+        instr_f = lo32 ? instr_t'({hi, lo}) : rvc_expand(lo);
+      end : _assemble
+
+      assign need_span = (state == WAIT4REGS) & pc_h & ~span & lo32;
+
+      // FETCH_INSTR: the word of the next instruction's 2nd half (its 1st
+      // half is in buf_hi when inc_h). The other states: the word of this
+      // one's 2nd half, whose upper half the next may start with
+      assign fetch_seq = (pc_h & ~is_c) ? pc + cpu_pc_t'(2) : pc + cpu_pc_t'(1);
+      assign fetch_pc  = pc_h           ? pc + cpu_pc_t'(1) : pc;
+
+      // buf_hi: in the 1st EXECUTE clock the RAM shows the fetch_pc word.
+      // pc_h moves with pc, pc_imm_h_reg with pc_imm_reg, ret_h with pc4ret
+      always_ff @(negedge arst_n or posedge clk) begin : _halfwords
+        if (arst_n == LO) begin
+          pc_h         <= 1'b0;
+          span         <= 1'b0;
+          is_c         <= 1'b0;
+          pc_imm_h_reg <= 1'b0;
+          buf_hi       <= '0;  // its low bits decide lo32: never X
+        end
+        else begin
+          if ((state == FETCH_INSTR) & ~store_stall) begin
+            pc_h <= next_h;
+            span <= inc_h & ~(halt | pc_jump);  // to WAIT4REGS, in sequence
+          end
+          else if (need_span) begin
+            span <= 1'b1;
+          end
+          if (rf_re) begin
+            is_c <= ~lo32;
+          end
+          if (go2exec) begin
+            pc_imm_h_reg <= jump_h;
+          end
+          if (need_span | go2exec) begin
+            buf_hi <= imem_rdat[31:16];
+          end
+        end
+      end : _halfwords
+
+      always_ff @(posedge clk) begin : _ret_h
+        ret_h <= inc_h;
+      end : _ret_h
+
+`ifdef RISCV_FORMAL
+      always_ff @(posedge clk) begin : _insn_raw
+        if (rf_re) begin
+          insn_raw <= lo32 ? {hi, lo} : {16'd0, lo};
+        end
+      end : _insn_raw
+`endif
+
+      if (PLUS_3STG != 1) begin : g_rvc_needs_3stg
+        $error("edubos5: PLUS_RVC needs PLUS_3STG = 1 (the 3-state core)");
+      end
+    end : g_rvc
+    else begin : g_no_rvc
+      logic [1:0] NC_rvc;  // next_h, jump_h: no halfword addresses
+      assign      instr_f      = imem_rdat;
+      assign      pc_h         = 1'b0;
+      assign      is_c         = 1'b0;
+      assign      ret_h        = 1'b0;
+      assign      pc_imm_h_reg = 1'b0;
+      assign      need_span    = 1'b0;
+      assign      fetch_seq    = inc_pc;
+      assign      fetch_pc     = pc;
+      assign      NC_rvc       = {next_h, jump_h};
+`ifdef RISCV_FORMAL
+      assign insn_raw = imem_rdat;
+`endif
+    end : g_no_rvc
   endgenerate
 
   instr_decode_t instr_decode_reg;
@@ -407,14 +527,18 @@ module edubos5
   // 3-state: FETCH_INSTR fetches pc + 1, from pc alone. next_pc, from the ALU,
   // goes only to pc; after a jump FETCH_TARGET fetches from it. So the RAM
   // address never waits for the ALU (1 more cycle per jump or taken branch).
+  // PLUS_RVC moves fetch_seq and fetch_pc a word on at times; else they are
+  // pc + 1 and pc
   always_comb begin : _fetch_regs_instr
     if (state == FETCH_INSTR) begin
-      imem_addr = (PLUS_3STG == 1) ? inc_pc : next_pc[31:2];
+      imem_addr = (PLUS_3STG == 1) ? fetch_seq : next_pc[31:2];
     end
-    else begin
+    else if (state == FETCH_TARGET) begin
       imem_addr = pc;
     end
-    instr_f = imem_rdat;
+    else begin
+      imem_addr = fetch_pc;
+    end
   end : _fetch_regs_instr
 
   //------------------------------------------
@@ -571,10 +695,12 @@ module edubos5
   //-----------------------------------------------------
 
   always_comb begin : _next_pc
-    inc_pc = pc + cpu_pc_t'(1);
+    // pc + 4 bytes; PLUS_RVC: + 2 after a 16-bit instruction, in halfwords
+    {inc_pc, inc_h} = {pc, pc_h} + (is_c ? 31'd1 : 31'd2);
 
     pc_auipc = pc + imm_uload_reg[31:2];
-    pc_imm = pc + (instr[3] ? imm_jump[31:2] : imm_brnch[31:2]);
+    // in halfwords; pc_imm_h, bit 1 of the target, counts only with PLUS_RVC
+    {pc_imm, pc_imm_h} = {pc, pc_h} + (instr[3] ? imm_jump[31:1] : imm_brnch[31:1]);
 
     // PLUS_RTOS: a trap or mret jumps as JAL does, to pc_imm_reg, which holds
     // mtvec or mepc: no new input on the next_pc mux, the imem address path.
@@ -586,19 +712,22 @@ module edubos5
 
     unique if (instr_decode_reg.JAL | (instr_decode_reg.BRNCH & take_brnch) | trap_jump) begin
       next_pc = pc_imm_reg;
+      next_h  = pc_imm_h_reg;
     end
     else if (instr_decode_reg.JALR) begin
       next_pc = cpu_pc_t'(alu_out[31:2]);
+      next_h  = PLUS_RVC & alu_out[1];
     end
     else begin
       next_pc = inc_pc;
+      next_h  = inc_h;
     end
   end : _next_pc
 
   // The JAL/JALR return address from a flop, so no adder before the register
   // file write. It loads every clock; pc changes only at the edge that ends
   // FETCH_INSTR, and FETCH_INSTR never follows FETCH_INSTR (store_stall holds
-  // pc and the state alike), so in FETCH_INSTR, the write, pc4ret is pc + 1
+  // pc and the state alike), so in FETCH_INSTR, the write, pc4ret is inc_pc
   // of this instruction. No extra clock
   always_ff @(posedge clk) begin : _pc4ret
     pc4ret <= inc_pc;
@@ -612,10 +741,10 @@ module edubos5
               PLUS_CFU & instr_decode_reg.CFU,  // no logic without the unit
     instr_decode_reg.LOAD & dmem_rdy_reg};  //Dont change to FETCH_INSTR
     unique if (instr_decode_reg.JAL | instr_decode_reg.JALR) begin
-      rf_wdat = {pc4ret, 2'd0};  // JUMP: Save return PC address
+      rf_wdat = {pc4ret, ret_h, 1'b0};  // JUMP: Save return PC address
     end
     else if (instr_decode_reg.AUIPC) begin
-      rf_wdat = {pc_auipc, 2'b0};
+      rf_wdat = {pc_auipc, pc_h, 1'b0};
     end
     else if (instr_decode_reg.LUI) begin
       rf_wdat = imm_uload;  //KEEP AS IS, affects timing
@@ -664,7 +793,9 @@ module edubos5
 
         WAIT4REGS: begin  // the register file reads, the instruction loads (rf_re)
           imem_vld <= 1'b1;
-          state    <= EXECUTE;
+          if (!need_span) begin  // PLUS_RVC: else the 2nd half comes a clock later
+            state <= EXECUTE;
+          end
         end
 
         LOAD_DATA: begin  // data is loaded in the execute cycle
@@ -746,9 +877,13 @@ module edubos5
       irq_bits_t mip;  // the interrupts requested: irq_ext, irq_timer
       cpu_pc_t   mtvec;  // the trap handler, direct mode: every trap goes there
       cpu_pc_t   mepc;  // where mret goes back to
-      mcause_t   mcause;  // why the last trap came
+      logic      mepc_h;  // its halfword: 0 without PLUS_RVC
 
-      logic      exec_step;  // EXECUTE ends at this edge: no store holds it
+      // misa (PLUS_RVC): MXL 1 (32-bit), I, C, and M with PLUS_HW_MUL
+      localparam cpu_data_t MISA_RVC = 32'h4000_0104 | (PLUS_HW_MUL ? 32'h0000_1000 : '0);
+      mcause_t mcause;  // why the last trap came
+
+      logic    exec_step;  // EXECUTE ends at this edge: no store holds it
       logic csr_write, trap_take, mret_take;
       logic ext_pend, timer_pend;  // requested and enabled
       logic      store_pend;  // the store before may still hold EXECUTE
@@ -796,7 +931,8 @@ module edubos5
           CSR_MIE:     csr_rdat = mie;
           CSR_MIP:     csr_rdat = mip;
           CSR_MTVEC:   csr_rdat = {mtvec, 2'b00};
-          CSR_MEPC:    csr_rdat = {mepc, 2'b00};
+          CSR_MEPC:    csr_rdat = {mepc, mepc_h, 1'b0};
+          CSR_MISA:    csr_rdat = PLUS_RVC ? MISA_RVC : '0;  // else 0, as any other
           CSR_MCAUSE:  csr_rdat = mcause;
           default:     csr_rdat = cnt_rd ? cnt_rdat : '0;
         endcase
@@ -855,6 +991,24 @@ module edubos5
         end
       end : _trap_entry
 
+      // mepc's halfword: a flop only with PLUS_RVC
+      if (PLUS_RVC == 1'b1) begin : g_mepc_h
+        always_ff @(negedge arst_n or posedge clk) begin : _mepc_h
+          if (arst_n == LO) begin
+            mepc_h <= 1'b0;
+          end
+          else if (trap_take) begin
+            mepc_h <= pc_h;
+          end
+          else if (csr_write & (csr_addr == CSR_MEPC)) begin
+            mepc_h <= csr_wdat.word[1];
+          end
+        end : _mepc_h
+      end : g_mepc_h
+      else begin : g_no_mepc_h
+        assign mepc_h = 1'b0;
+      end : g_no_mepc_h
+
       // The handler's setup: its address and the interrupts it takes
       always_ff @(negedge arst_n or posedge clk) begin : _mtvec_mie
         if (arst_n == LO) begin
@@ -890,12 +1044,15 @@ module edubos5
       always_comb begin : _jump_target
         unique if (instr_decode.MRET) begin
           jump_target = mepc;
+          jump_h      = mepc_h;
         end
         else if (instr_decode.TRAP) begin
           jump_target = mtvec;
+          jump_h      = 1'b0;
         end
         else begin
           jump_target = pc_imm;
+          jump_h      = pc_imm_h;
         end
       end : _jump_target
     end : g_rtos
@@ -908,6 +1065,7 @@ module edubos5
       assign      irq_take    = 1'b0;
       assign      csr_rdat    = cnt_rdat;
       assign      jump_target = pc_imm;
+      assign      jump_h      = pc_imm_h;
       assign      NC_irq      = {irq_timer, irq_ext};
     end : g_no_rtos
   endgenerate
@@ -926,7 +1084,7 @@ module edubos5
           go2exec <= 1'b0;  // reset enters FETCH_TARGET
         end
         else begin
-          go2exec <= (state == WAIT4REGS) & ~store_stall;
+          go2exec <= (state == WAIT4REGS) & ~store_stall & ~need_span;
         end
       end
     end
@@ -1481,7 +1639,7 @@ module edubos5
 
   always_comb begin : _rvfi
     rvfi_valid = (state == FETCH_INSTR);
-    rvfi_insn = imem_rdat;
+    rvfi_insn = insn_raw;
     rvfi_trap = 1'b0;
     rvfi_halt = 1'b0;
     rvfi_intr = 1'b0;
@@ -1499,8 +1657,8 @@ module edubos5
     rvfi_rs2_rdata = rvfi_rs2_used ? rs2_reg : '0;
     rvfi_rd_addr = rf_we ? instr.grp.reg2reg.rd : 5'd0;  // 0: no register written
     rvfi_rd_wdata = rf_we ? rf_wdat : '0;
-    rvfi_pc_rdata = {pc, 2'b00};
-    rvfi_pc_wdata = {next_pc, 2'b00};
+    rvfi_pc_rdata = {pc, pc_h, 1'b0};
+    rvfi_pc_wdata = {next_pc, next_h, 1'b0};
 
     rvfi_mem_addr = '0;
     rvfi_mem_rmask = '0;
