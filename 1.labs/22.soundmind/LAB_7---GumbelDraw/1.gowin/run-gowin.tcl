@@ -10,8 +10,7 @@
 #
 # The project build/lab_22_7 for the Tang Nano 20K (GW2AR-LV18QN88C8/I7),
 # with eduSOC's options (6.build/top_build.GowinEDA/run-hwbuild.tcl) but the placer. It
-# fails when a clock misses its timing, or eduSOC's multicycle paths match
-# the wrong cells (check-timing.tcl). Output: build/lab_22_7/impl/pnr/
+# fails when a clock misses its timing (check-timing.tcl). Output: build/lab_22_7/impl/pnr/
 # lab_22_7.fs (and .bin); reports there: lab_22_7.rpt.txt (resources),
 # lab_22_7_tr_content.html (timing).
 #==========================================================================
@@ -74,6 +73,5 @@ run all
 source [file join $REPO 6.build top_build.GowinEDA check-timing.tcl]
 
 set rpt [file join $B lab_22_7 impl pnr lab_22_7_tr_content.html]
-check_mcp   $rpt
 check_slack $rpt
 puts "run-gowin.tcl: lab_22_7 built, timing met"

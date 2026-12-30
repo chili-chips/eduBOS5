@@ -82,19 +82,9 @@ set_option -bit_incl_bsram_init   1
 
 run all
 
-# the multicycle paths matched what they are meant for, and timing passes
+# timing passes
 source [file join $GW check-timing.tcl]
 set rpt [file join $GW hw_build impl pnr eduSOC_tr_content.html]
-# the multicycle paths: eduBOS5's, in eduSOC (u_soc); none with
-# CPU=femtorv (make filelist)
-set fh  [open [file join $GW hw_build eduSOC.sdc] r]
-set sdc [read $fh]
-close $fh
-if {[regexp -line {^set_multicycle_path} $sdc]} {
-   check_mcp $rpt u_soc/
-} else {
-   puts "MCP check: none, the .sdc has no multicycle paths"
-}
 check_slack $rpt
 
 #==========================================================================

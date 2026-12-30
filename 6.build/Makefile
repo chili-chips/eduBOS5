@@ -199,10 +199,9 @@ font:
 
 # VIDEO_OUT=LCD: soc_pkg.sv's VIDEO_OUT_BUILD becomes VIDEO_LCD, in a copy in
 # $(GW)/hw_build/ that the file list names instead. FCAPZ=1: the top
-# eduSOC_fcapz_top and its files (edusoc_fcapz in sources.sh); CPU=femtorv
-# FemtoRV's for eduBOS5's (edusoc_femtorv), and its .sdc has no multicycle
-# paths: they are eduBOS5's (the lines on u_cpu/), and FemtoRV takes each
-# word a clock after its read. The .sdc: top_sdc_cat, with eduSOC in u_soc
+# eduSOC_fcapz_top and its files (edusoc_fcapz in sources.sh); CPU=femtorv:
+# FemtoRV's for eduBOS5's (edusoc_femtorv). The .sdc: top_sdc_cat, with
+# eduSOC in u_soc
 TOP   := $(if $(filter 1,$(FCAPZ)),eduSOC_fcapz_top,eduSOC_top)
 LABEL := $(if $(filter 1,$(FCAPZ)),edusoc_fcapz,$(if $(filter femtorv,$(CPU)),edusoc_femtorv,eduSOC_top))
 filelist:
@@ -225,8 +224,8 @@ filelist:
 	fi
 	cat eduSOC.cst eduSOC.video_$(shell echo $(VIDEO_OUT) | tr A-Z a-z).cst > $(GW)/hw_build/eduSOC.cst
 	cd .. && . 6.build/hw_build.lint/sources.sh && \
-	  top_sdc_cat . $(LABEL):$(TOP)$(if $(filter LCD,$(VIDEO_OUT)),@VIDEO_OUT=0) | \
-	  $(if $(filter femtorv,$(CPU)),sed '/u_cpu\//d',cat) > 6.build/$(GW)/hw_build/eduSOC.sdc
+	  top_sdc_cat . $(LABEL):$(TOP)$(if $(filter LCD,$(VIDEO_OUT)),@VIDEO_OUT=0) \
+	  > 6.build/$(GW)/hw_build/eduSOC.sdc
 
 hw_all: filelist
 	$(MAKE) APP=main $(SW_BLD)/imem.INIT.vh

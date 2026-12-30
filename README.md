@@ -6,9 +6,8 @@
 [![Verible](https://badgen.net/github/checks/chili-chips/eduBOS5/main/verible?label=Verible)](https://github.com/chili-chips/eduBOS5/actions/workflows/verible.yml)
 [![LintCrux](https://badgen.net/github/checks/chili-chips/eduBOS5/main/lintcrux?label=LintCrux)](https://github.com/chili-chips/eduBOS5/actions/workflows/lintcrux.yml)
 [![Sim](https://github.com/chili-chips/eduBOS5/actions/workflows/sim.yml/badge.svg)](https://github.com/chili-chips/eduBOS5/actions/workflows/sim.yml)
-[![Formal](https://badgen.net/github/checks/chili-chips/eduBOS5/main/mcp?label=Formal)](https://github.com/chili-chips/eduBOS5/actions/workflows/formal.yml)
+[![Formal](https://github.com/chili-chips/eduBOS5/actions/workflows/formal.yml/badge.svg)](https://github.com/chili-chips/eduBOS5/actions/workflows/formal.yml)
 [![riscv-formal:Pass](https://badgen.net/badge/riscv-formal/Pass/green)](3.formal/README.md#riscv-formal)
-[![Multicycle:Proven](https://badgen.net/badge/Multicycle/Proven/green)](3.formal/README.md#multicycle-proof)
 [![JanusHDL:Primary](https://badgen.net/badge/JanusHDL/Primary/green)](#simulation)
 [![Verilator:Backup](https://badgen.net/badge/Verilator/Backup/green)](#simulation)
 [![Icarus:Learning](https://badgen.net/badge/Icarus/Learning/green)](#simulation)
@@ -34,7 +33,7 @@
 
 **eduBOS5 is a small RISC-V CPU (RV32I, optional M and Zicntr) in plain SystemVerilog, made for teaching and for FPGA SoCs.** It runs on any FPGA: no vendor primitive is needed. It is the default CPU of [openPCIE](https://github.com/chili-chips/openPCIE) and [wireguard-fpga](https://github.com/chili-chips/wireguard-fpga), and runs in [openCologne-PCIE](https://github.com/chili-chips/openCologne-PCIE).
 
-- **Multicycle, one instruction at a time:** the 2-state core (2 clocks per instruction) or the 3-state core, built for Fmax, with a multicycle constraint proven formally.
+- **Multicycle, one instruction at a time:** the 2-state core (2 clocks per instruction) or the 3-state core, built for Fmax: every path 1 clock, no multicycle constraint.
 - **Options by parameter:** RV32M in a fixed clock count, Zicntr counters, the traps and interrupts FreeRTOS needs (`PLUS_RTOS`), `custom-0` instructions to a unit of your own (`PLUS_CFU`), register file in LUT RAM or block RAM, halt/halted for a debugger, x0 by RAM init (FPGA) or mux (ASIC).
 - **Checked against the ISA:** riscv-formal passes every instruction and the consistency checks, on both cores ([`3.formal`](3.formal/README.md)).
 - **eduSOC:** eduBOS5 with memories, CSR and peripherals, on the [Sipeed Tang Nano 20K](https://wiki.sipeed.com/hardware/en/tang/tang-nano-20k/nano-20k.html) (Gowin GW2AR-18) at 108 MHz. CPU, IMEM, DMEM, SDRAM, UART (console, program loader, bus master for a PC), LEDs and buttons, RTC, and the peripherals of the board: I2C (the monitor's EDID), SPI flash, microSD (SPI mode or the 4-bit SD bus), WS2812, I2S audio, a DS2 gamepad or a 5-way rocker, the BL616 link, and video on HDMI 1280x720p60 or the 5" 800x480 RGB LCD. Each has a driver and an example program; the [TetriSaraj game](1.labs/08.TetriSaraj-Bare/README.md) plays on it, bare metal. Simulated with device models, linted, built with Gowin EDA (both video outputs meet 108 MHz) and, in progress, with the open-source [Apicula](https://github.com/YosysHQ/apicula) flow (Yosys + nextpnr).
@@ -73,7 +72,7 @@ eduBOS5 is the CPU of these open-source projects:
   <img alt="eduBOS5 block diagram" width="100%" src="0.doc/images/eduBOS5.block-diagram.png">
 </div>
 
-The core in depth (options, cycles per instruction, halt, RV32M, multicycle paths, formal proving as a worked example): [eduBOS5 README](2.rtl/2.eduBOS5/README.md). RTL rules: [CONTRIBUTING.md](CONTRIBUTING.md#rtl-coding-rules).
+The core in depth (options, cycles per instruction, halt, RV32M, 3-state timing, formal): [eduBOS5 README](2.rtl/2.eduBOS5/README.md). RTL rules: [CONTRIBUTING.md](CONTRIBUTING.md#rtl-coding-rules).
 
 ### File Structure
 
@@ -84,7 +83,7 @@ The core in depth (options, cycles per instruction, halt, RV32M, multicycle path
 <td width="33%">🧠 <b><a href="2.rtl/README.md"><code>2.rtl</code></a></b><br><sub>the CPU, the SoC, its peripherals</sub></td>
 </tr>
 <tr>
-<td>✅ <b><a href="3.formal/README.md"><code>3.formal</code></a></b><br><sub>multicycle proof, riscv-formal</sub></td>
+<td>✅ <b><a href="3.formal/README.md"><code>3.formal</code></a></b><br><sub>riscv-formal</sub></td>
 <td>💾 <b><a href="4.sw/README.md"><code>4.sw</code></a></b><br><sub>firmware: drivers, examples, music</sub></td>
 <td>📈 <b><a href="5.sim/README.md"><code>5.sim</code></a></b><br><sub>benches, device models, VProc and ISS, WaveCrux</sub></td>
 </tr>
@@ -246,7 +245,7 @@ The benches, the three CPUs, the simulator flags and WaveCrux: [`5.sim`](5.sim/R
 
 ## Formal
 
-eduBOS5 is proven, not only simulated: riscv-formal checks every instruction against the ISA on both cores, and a proof shows the 3-state core's multicycle paths really have 2 clocks. How to run them, the results of every check (simulation, formal, lint, build), and a worked example to learn formal from: [`3.formal`](3.formal/README.md).
+eduBOS5 is proven, not only simulated: riscv-formal checks every instruction against the ISA on both cores. How to run them, the results of every check (simulation, formal, lint, build), and a worked example to learn formal from: [`3.formal`](3.formal/README.md).
 
 ## Format, Lint, CDC, LEQ
 

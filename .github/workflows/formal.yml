@@ -3,9 +3,6 @@
 # SPDX-License-Identifier: BSD-3-Clause
 #
 # Formal gate (3.formal):
-#   - the static multicycle proof (run-mcp-formal.sh, Yosys k-induction): the
-#     3-state core, also with RF_SYNC_READ, must be proven; the 2-state core
-#     must fail (it has no multicycle paths: the check of the check)
 #   - riscv-formal with legal code (LEGAL=1), bound 16: RV32I and RV32IM
 #     (MUL=1) on both cores, and the 3-state core with RF_SYNC_READ; about a
 #     minute each on 16 cores. At bound 16 a divide does not retire, so its
@@ -32,48 +29,6 @@ env:
   RISCV_FORMAL_SHA: c992aa61fdfe0846c5ed90324c596202a1c69b76   # YosysHQ/riscv-formal, 2026-07-16
 
 jobs:
-  mcp:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Install OSS CAD Suite
-        uses: YosysHQ/setup-oss-cad-suite@v4
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          version: ${{ env.OSS_CAD_SUITE_VERSION }}
-
-      - name: Tool versions
-        run: yosys -V
-
-      - name: 3-state proven
-        run: bash 3.formal/run-mcp-formal.sh source 1
-
-      - name: 3-state with RF_SYNC_READ proven
-        if: always()
-        env:
-          RF_SYNC: 1
-        run: bash 3.formal/run-mcp-formal.sh source 1
-
-      - name: 3-state with RV32M (33x33, as eduSOC) proven
-        if: always()
-        env:
-          MUL: 1
-        run: bash 3.formal/run-mcp-formal.sh source 1
-
-      - name: 2-state fails, as it must
-        if: always()
-        shell: bash  # bash -eo pipefail: without it the if sees tee's status, always 0
-        run: |
-          # a counterexample, not any failure (a parse error, a missing tool);
-          # the step's bash has pipefail, so the if sees the script's status
-          if bash 3.formal/run-mcp-formal.sh source 0 | tee "$RUNNER_TEMP/mcp0.log"; then
-            echo "::error::the 2-state core was proven: the check no longer sees a multicycle violation"
-            exit 1
-          fi
-          grep -q "model found for base case" "$RUNNER_TEMP/mcp0.log" ||
-            { echo "::error::the 2-state core run failed without a counterexample"; exit 1; }
-
   riscv-formal:
     runs-on: ubuntu-24.04
     strategy:

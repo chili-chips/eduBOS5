@@ -4,8 +4,8 @@
 
 //==========================================================================
 // eduBOS5 register file, reset handled in software
-// 2 read ports, asynchronous (LUT RAM) or registered (block RAM, SYNC_READ),
-// 1 synchronous write port
+// 2 read ports: asynchronous (LUT RAM), LUT RAM with read registers
+// (REG_READ), or registered (block RAM, SYNC_READ); 1 synchronous write port
 //==========================================================================
 module edubos5_rf
   import edubos5_pkg::*;
@@ -13,12 +13,15 @@ module edubos5_rf
     parameter bit TARGET_IS_ASIC = 1'b0,  // 1: x0 forced to 0 by a read mux, not RAM init
     // 1: registered reads, loaded when rf_re, for an FPGA with no LUT RAM
     // (GateMate): the register file goes to block RAM. 3-state core only
-    parameter bit SYNC_READ      = 1'b0
+    parameter bit SYNC_READ      = 1'b0,
+    // 1: LUT RAM, its reads into registers loaded when rf_re: the same timing
+    // as SYNC_READ. 3-state core; SYNC_READ = 1 overrides it
+    parameter bit REG_READ       = 1'b0
 ) (
     input  logic            clk,
     input  logic      [4:0] rs1_addr,
     input  logic      [4:0] rs2_addr,
-    input  logic            rf_re,     // SYNC_READ: load rs1, rs2; else not used
+    input  logic            rf_re,     // SYNC_READ, REG_READ: load rs1, rs2; else not used
     input  logic      [4:0] rd_addr,
     input  logic            rf_we,
     input  cpu_data_t       rf_wdat,
@@ -64,8 +67,8 @@ module edubos5_rf
       end : _rf_ports
     end
     else begin : g_async_read
-      cpu_data_t rf       [32]  /* synthesis syn_ramstyle = "distributed_ram" */;
-      logic      NC_rf_re;
+      cpu_data_t rf[32]  /* synthesis syn_ramstyle = "distributed_ram" */;
+      cpu_data_t rs1_rd, rs2_rd;  // the asynchronous reads
 
       initial begin
         if (!TARGET_IS_ASIC) begin
@@ -75,9 +78,27 @@ module edubos5_rf
         end
       end
 
-      assign NC_rf_re = rf_re;
-      assign rs1      = (TARGET_IS_ASIC & rs1_addr == '0) ? '0 : rf[rs1_addr];
-      assign rs2      = (TARGET_IS_ASIC & rs2_addr == '0) ? '0 : rf[rs2_addr];
+      assign rs1_rd = (TARGET_IS_ASIC & rs1_addr == '0) ? '0 : rf[rs1_addr];
+      assign rs2_rd = (TARGET_IS_ASIC & rs2_addr == '0) ? '0 : rf[rs2_addr];
+
+      if (REG_READ) begin : g_reg_read
+        // rf_we and rf_re never come in one clock: no write to bypass. No
+        // reset, as block RAM (SYNC_READ): WAIT4REGS loads them before any
+        // use. Vivado would put this in block RAM (its output register):
+        // edubos5.rf.xdc keeps it in LUT RAM
+        always_ff @(posedge clk) begin : _rf_read
+          if (rf_re == HI) begin
+            rs1 <= rs1_rd;
+            rs2 <= rs2_rd;
+          end
+        end : _rf_read
+      end
+      else begin : g_comb_read
+        logic  NC_rf_re;
+        assign NC_rf_re = rf_re;
+        assign rs1      = rs1_rd;
+        assign rs2      = rs2_rd;
+      end
 
       always @(posedge clk) begin : _rf_writeback
         if (rf_we == HI) begin

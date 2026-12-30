@@ -59,7 +59,7 @@
 # usage:  bash run-lint.sh [phase ...]    default: all phases
 #         VIEW=sim bash run-lint.sh        lint the simulation view: RVFI
 #                                          (RISCV_FORMAL) and the SVA checks
-#                                          (EDUBOS5_MCP_CHECK) compiled in;
+#                                          (EDUBOS5_CHECK) compiled in;
 #                                          default chip: SYNTHESIS
 #         LINT_TOPS="top[@P=V,...] ..." bash run-lint.sh
 #                                          the tops (and parameters) to
@@ -123,8 +123,8 @@ VERIBLE=${VERIBLE:-verible-verilog-lint}
 VIEW=${VIEW:-chip}
 case $VIEW in
   chip) VL_DEFS="-DSYNTHESIS"; SL_DEFS="-D SYNTHESIS" ;;
-  sim)  VL_DEFS="-DRISCV_FORMAL -DEDUBOS5_MCP_CHECK"
-        SL_DEFS="-D RISCV_FORMAL -D EDUBOS5_MCP_CHECK" ;;
+  sim)  VL_DEFS="-DRISCV_FORMAL -DEDUBOS5_CHECK"
+        SL_DEFS="-D RISCV_FORMAL -D EDUBOS5_CHECK" ;;
   *) echo "VIEW must be chip or sim, got \"$VIEW\""; exit 1 ;;
 esac
 

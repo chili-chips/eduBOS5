@@ -27,7 +27,7 @@ make soc-native             # the same, the firmware on VProc; soc-iss: on the r
 make soc-video              # the HDMI screen to PNG files; soc-sound: the melody to a .wav file
 make halt SEED=1234         # one bench; SEED: the registers' random start values and the stimulus
 make halt SIMS=verilator    # the backup, Verilator
-make sanity                 # after every change: benches (short), eduSOC, RTC, mtimer, DMEM, CSR reads, multicycle proof, lint, format; ~50 min
+make sanity                 # after every change: benches (short), eduSOC, RTC, mtimer, DMEM, CSR reads, lint, format; ~50 min
 make regression             # before a push: everything, SEED=off and 2 random seeds, riscv-formal; a few hours
 ```
 

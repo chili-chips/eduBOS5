@@ -14,8 +14,7 @@
 # runs them (GPIO labs 0 to 3, RTC, HDMI, fake frame buffer, wall clock,
 # debug (fCAPZ), UART, CPU123 labs 1 to 16, TetriSaraj, SPI, I2C, SDRAM,
 # storage, I2S, the synth, filter and partials labs, sound and video
-# sprites); the multicycle proofs (3-state, also with
-# RF_SYNC_READ and with RV32M; the 2-state core must fail); riscv-formal with legal code on both
+# sprites); riscv-formal with legal code on both
 # cores, RV32I and RV32IM (needs RISCV_FORMAL, a riscv-formal clone:
 # skipped, said so, without it); the lint in both views, the format check
 # and LintCrux (when lintcrux is on PATH). A few hours on 16 cores.
@@ -43,19 +42,6 @@ run() {  # name, command...
   if "$@" > $LOG/$n.log 2>&1; then r=PASS; else r=FAIL; fails=$((fails + 1)); fi
   printf '%-22s %5d s  %s  %s\n' "$n" $((SECONDS - t0)) "$r" "$(grep -a -m1 '^SEED=' $LOG/$n.log)"
 }
-fails_run() {  # name, command...: the command must fail (a known counterexample)
-  local n=$1 t0=$SECONDS r
-  shift
-  if "$@" > $LOG/$n.log 2>&1; then
-    r="FAIL (passed)"; fails=$((fails + 1))
-  elif ! grep -a -q "model found for base case\|was asserted" $LOG/$n.log; then
-    r="FAIL (failed without a counterexample)"; fails=$((fails + 1))
-  else
-    r="PASS (counterexample, as it must)"
-  fi
-  printf '%-22s %5d s  %s\n' "$n" $((SECONDS - t0)) "$r"
-}
-
 seeds="off"
 for i in $(seq 1 "$SEEDS"); do seeds="$seeds $((RANDOM + 1))"; done
 for s in $seeds; do
@@ -108,12 +94,6 @@ run lab.synth         bash $R/1.labs/15.soundbeeps/2.sim/run-sim.sh
 run lab.filter        bash $R/1.labs/16.soundmath-minus/2.sim/run-sim.sh
 run lab.additive      bash $R/1.labs/17.soundmath-plus/2.sim/run-sim.sh
 run lab.soundsprites  bash $R/1.labs/18.soundsprites/2.sim/run-sim.sh
-
-run mcp.3stg          bash $R/3.formal/run-mcp-formal.sh source 1
-run mcp.3stg-rfsync   env RF_SYNC=1 bash $R/3.formal/run-mcp-formal.sh source 1
-run mcp.3stg-mul      env MUL=1 bash $R/3.formal/run-mcp-formal.sh source 1
-run mcp.3stg-mul17    env MUL=1 MUL17=1 bash $R/3.formal/run-mcp-formal.sh source 1
-fails_run mcp.2stg    bash $R/3.formal/run-mcp-formal.sh source 0
 
 if [ -n "${RISCV_FORMAL:-}" ]; then
   for en in 0 1; do

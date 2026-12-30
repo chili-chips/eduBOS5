@@ -10,8 +10,7 @@
 #
 # The project build/lab_19_8 for the Tang Nano 20K (GW2AR-LV18QN88C8/I7),
 # with eduSOC's options (6.build/top_build.GowinEDA/run-hwbuild.tcl). It
-# fails when a clock misses its timing, or eduSOC's multicycle paths match
-# the wrong cells (check-timing.tcl). Output: build/lab_19_8/impl/pnr/
+# fails when a clock misses its timing (check-timing.tcl). Output: build/lab_19_8/impl/pnr/
 # lab_19_8.fs (and .bin); reports there: lab_19_8.rpt.txt (resources),
 # lab_19_8_tr_content.html (timing).
 #==========================================================================
@@ -87,7 +86,7 @@ proc check_opl3 {rpt} {
       puts "OPL3 MCP CHECK FAILED: no report_timing -from u_opl3 in $rpt"
       exit 6
    }
-   # its table, as check_mcp reads one: 9 cells a path, the relation 7th
+   # its table: 9 cells a path, the relation 7th
    set n 0
    set bad 0
    for {set k [expr {$i + 10}]} {[regexp {^[0-9]+$} [lindex $cells $k]]} {incr k 9} {
@@ -105,7 +104,6 @@ proc check_opl3 {rpt} {
    puts "MCP check: u_sb/u_fm/u_opl3: $n paths, all 37.037 ns"
 }
 set rpt [file join $B lab_19_8 impl pnr lab_19_8_tr_content.html]
-check_mcp   $rpt
 check_opl3  $rpt
 check_slack $rpt
 puts "run-gowin.tcl: lab_19_8 built, timing met"

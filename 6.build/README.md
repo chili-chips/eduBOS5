@@ -25,10 +25,10 @@ make load APP=edid  # an example instead
 | [`font.INIT.py`](font.INIT.py) | `sw_build/font_pkg.sv`, the video glyphs (a package, `FONT`): ASCII from the console font Lat15-VGA16 (its notice: `LICENSES/LicenseRef-u-vga16.txt`), our tiles (tracked) |
 | [`imem.UART.py`](imem.UART.py) | loads a program over the UART, no new bitstream |
 | [`top_build.GowinEDA/run-hwbuild.tcl`](top_build.GowinEDA/run-hwbuild.tcl) | the Gowin batch flow, GW2AR-LV18QN88C8/I7; its project and output go to `top_build.GowinEDA/hw_build/` |
-| [`eduSOC.cst`](eduSOC.cst), [`eduSOC.sdc`](eduSOC.sdc) | pins of the Tang Nano 20K; clocks and the 3-state core's multicycle paths |
+| [`eduSOC.cst`](eduSOC.cst), [`eduSOC.sdc`](eduSOC.sdc) | pins of the Tang Nano 20K; clocks |
 | `eduSOC.video_hdmi.*`, `eduSOC.video_lcd.*` | pins 33-40 and the pixel clocks of each video output; `make filelist VIDEO_OUT=...` appends one pair to `eduSOC.cst` and `.sdc`, into `top_build.GowinEDA/hw_build/eduSOC.*` |
 | [`eduSOC.fcapz.sdc`](eduSOC.fcapz.sdc), [`eduSOC.fcapz.prob`](eduSOC.fcapz.prob) | `eduSOC_fcapz_top` (`FCAPZ=1`): the debug clocks (fCAPZ's 27 MHz side, TCK) as asynchronous groups; the ELA's probe map, for fCAPZ's host ([lab 5](../1.labs/05.debug-bringup/README.md)) |
-| [`top_build.GowinEDA/check-timing.tcl`](top_build.GowinEDA/check-timing.tcl) | after place and route: the multicycle paths hit what they should, timing passes |
+| [`top_build.GowinEDA/check-timing.tcl`](top_build.GowinEDA/check-timing.tcl) | after place and route: timing passes |
 | [`sw_build/run-clang-format.sh`](sw_build/run-clang-format.sh) | formats our C and C++ in the style of [`.clang-format`](../.clang-format), skipping the files in [`.clang-format-ignore`](../.clang-format-ignore); `--check` only reports |
 
 ## CSR map
@@ -69,7 +69,7 @@ eduSOC builds eduBOS5 with [`PLUS_RTOS`](../2.rtl/2.eduBOS5/README.md#plus_rtos-
 | `PLUS_RTOS=0` | 5056 | 485 | 2585 | 115.4 MHz |
 | `PLUS_RTOS=1` | 5599 (+543) | 650 (+165) | 2728 (+143) | 115.8 MHz |
 
-The cost is 3.4% of the GW2AR-18's logic, with 108 MHz met and the multicycle paths checked. `mtimecmp`'s 64 flops are in the register file either way.
+The cost is 3.4% of the GW2AR-18's logic, with 108 MHz met. `mtimecmp`'s 64 flops are in the register file either way.
 
 The video frame buffer is on its own page: `0x3000_0000` the cells (a word each, row by row: glyph `[7:0]`, colour `[11:8]`, background `[15:12]`), `0x3001_0000` the glyphs (a word a pixel row, 16 a glyph). The register triggers (`*_trigger`) are internal: the write of their register, a clock later. A CSR read answers two clocks after its request, a write at once: the readback mux is retimed (`MakefileCSR`), or it would not meet 108 MHz.
 
@@ -89,11 +89,11 @@ GW_SH=<Gowin>/IDE/bin/gw_sh.exe make hw_all                 # HDMI
 GW_SH=<Gowin>/IDE/bin/gw_sh.exe make hw_all VIDEO_OUT=LCD   # the RGB LCD
 ```
 
-`make filelist` writes `top_build.GowinEDA/hw_build/eduSOC.cst` and `.sdc`: `eduSOC.cst`, `.sdc` and those of the video output in one file each (Gowin takes one `.cst` a project). `check-timing.tcl` fails the build unless the 3-state core's multicycle paths in `eduSOC.sdc` match the core's paths (`CPU=femtorv`: no such paths, no check) and every clock meets timing. Gowin EDA 1.9.12.04:
+`make filelist` writes `top_build.GowinEDA/hw_build/eduSOC.cst` and `.sdc`: `eduSOC.cst`, `.sdc` and those of the video output in one file each (Gowin takes one `.cst` a project). `check-timing.tcl` fails the build unless every clock meets timing. Gowin EDA 1.9.12.04:
 
 | Build | clk_108 Fmax (108 needed) | Pixel clock Fmax | LUT | FF | BSRAM (of 46) | DSP |
 |---|---|---|---|---|---|---|
-| HDMI 1280x720 | 109.7 MHz | 168.6 MHz (74.25 needed) | 8835 (43%) | 5947 | 31 | 4 MULT18X18, 1 MULT36X36, 2 MULTALU36X18 |
+| HDMI 1280x720 | 110.9 MHz | 144.7 MHz (74.25 needed) | 8877 (43%) | 6053 | 31 | 4 MULT18X18, 1 MULT36X36, 2 MULTALU36X18 |
 | LCD 800x480 | 120.8 MHz | 155.0 MHz (33.75 needed) | 8639 (42%) | 5915 | 31 | 4 MULT18X18, 1 MULT36X36, 2 MULTALU36X18 |
 | HDMI, `FCAPZ=1` | ❌ 107.0 MHz | 157.3 MHz | 10148 (49%) | 7131 | 38 | 4 MULT18X18, 1 MULT36X36, 2 MULTALU36X18 |
 | LCD, `FCAPZ=1` | 113.8 MHz | 181.4 MHz | 9917 (48%) | 7099 | 38 | 4 MULT18X18, 1 MULT36X36, 2 MULTALU36X18 |

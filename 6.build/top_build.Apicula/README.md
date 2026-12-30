@@ -52,7 +52,7 @@ The pin flops in the I/O blocks move Fmax by a few MHz either way (seed 1, every
 | eduBOS5 | yes | ❌ 67.6 MHz | 109.6 MHz | 12322, 2868, 7044, 31 |
 | FemtoRV (`CPU=femtorv`) | yes | ❌ 72.1 MHz | 112.1 MHz | 11542, 2732, 6404, 31 |
 
-eduBOS5's worst path runs from IMEM to the load data: a two-clock path of the 3-state core, which `eduSOC.sdc` declares with `set_multicycle_path`, but nextpnr times it in one clock. FemtoRV's is the reset as data (above), from `pll_lock`. To come: a `make` target next to `hw_all`.
+eduBOS5's worst path ran from IMEM to the load data, a two-clock path of the 3-state core of that build, which nextpnr timed in one clock; the core has none now. FemtoRV's is the reset as data (above), from `pll_lock`. To come: a `make` target next to `hw_all`.
 
 -----------
 #### End-of-Document

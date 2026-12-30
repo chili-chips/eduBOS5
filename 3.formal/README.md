@@ -2,38 +2,22 @@
 
 # 3.formal: eduBOS5 proven, not only simulated
 
-Two proofs. The first proves the 3-state core's multicycle paths really have 2 clocks. The second, riscv-formal, checks every instruction against the ISA. A simulation tries the cases you thought of; a proof covers every case, within its bound.
-
-<img src="../0.doc/images/caught.svg" height="16" alt="caught"> caught: a known bug (planted, or an older version) made the bench fail, as it must.
+riscv-formal checks every instruction against the ISA. A simulation tries the cases you thought of; a proof covers every case, within its bound.
 
 | Proof | 2-state | 3-state | 3-state, `RF_SYNC_READ` | RV32IM (`MUL=1`) |
 |---|---|---|---|---|
-| Multicycle paths (`run-mcp-formal.sh`) | <img src="../0.doc/images/caught.svg" height="16" alt="caught"> fails | ✅ proven | ✅ proven | ✅ proven |
 | riscv-formal, `LEGAL=1`, bound 16 | ✅ 44 of 44 | ✅ 44 of 44 | ✅ 44 of 44 | ✅ 52 of 52 |
 | riscv-formal, the 8 M `insn` checks, `MUL=1 DEPTH=44` | ✅ 8 of 8 | ✅ 8 of 8 | | |
 
-WSL2 Ubuntu 26.04, OSS CAD Suite 2026-12-17. CI runs the multicycle proof (and the 2-state core that must fail it) and riscv-formal per configuration: [`formal.yml`](../.github/workflows/formal.yml).
+WSL2 Ubuntu 26.04, OSS CAD Suite 2026-12-17. CI runs riscv-formal per configuration: [`formal.yml`](../.github/workflows/formal.yml).
 
 ## Files
 
 | File | What |
 |---|---|
-| [`run-mcp-formal.sh`](run-mcp-formal.sh) | the multicycle proof: k-induction in Yosys (`sat -tempinduct`); `RF_SYNC=1`, `MUL=1` for the other configurations |
-| [`edubos5_mcp_formal.sv`](edubos5_mcp_formal.sv), [`edubos5_mcp_miter.sv`](edubos5_mcp_miter.sv) | its properties and miter |
 | [`run-riscv-formal.sh`](run-riscv-formal.sh) | riscv-formal on one configuration |
 | [`rvfi_wrapper.sv`](rvfi_wrapper.sv) | free IMEM and DMEM around the core, connected as a SoC does |
 | [`checks.cfg`](checks.cfg) | RV32I, bound 16 clocks (about 7 instructions), ABC `bmc3`; Z3 replays a failure into a VCD |
-
-## Multicycle proof
-
-The 3-state core gives the paths from the instruction port and the register file 2 clocks, and the timing constraints relax them to match. This proves the RTL really does: no value on those paths is used before its second clock.
-
-```sh
-bash 3.formal/run-mcp-formal.sh source 1    # 3-state, seconds
-bash 3.formal/run-mcp-formal.sh source 0    # 2-state: must fail
-```
-
-About 30 s a configuration. In depth: [3-state multicycle paths](../2.rtl/2.eduBOS5/README.md#3-state-multicycle-paths), and the proof built step by step in [Getting started with formal proving](../2.rtl/2.eduBOS5/README.md#getting-started-with-formal-proving-a-worked-example).
 
 ## riscv-formal
 
@@ -57,10 +41,10 @@ WSL2 Ubuntu 26.04, and CI:
 |---|---|
 | core benches: halt (12 configurations), muldiv, power-up, rtos; 3 simulators | ✅ |
 | eduSOC bench: `main` and 19 examples, 4 builds; `fcapz`; RTC and machine timer benches | ✅ |
-| formal: riscv-formal and the multicycle proof (above) | ✅ |
+| formal: riscv-formal (above) | ✅ |
 | lint, format, LintCrux, LEQ: every configuration and lab top | ✅ 0 findings |
 | eduSOC on Gowin EDA 1.9.12.04: 108 MHz ([`6.build`](../6.build/README.md#bitstream)) | ✅ timing met |
 
 ## Learn it
 
-New to formal? [Getting started with formal proving: a worked example](../2.rtl/2.eduBOS5/README.md#getting-started-with-formal-proving-a-worked-example) proves one property of eduBOS5 from scratch, with the counterexamples a tool gives back and the open-source tools that run it.
+New to formal? [What formal found in eduBOS5](../2.rtl/2.eduBOS5/README.md#found-by-formal), and the [open-source formal tools](../2.rtl/2.eduBOS5/README.md#open-source-formal-tools).

@@ -9,7 +9,7 @@
 # them at random (STORE_WAIT 0 and 1), and USE_MUL17 0 and 1:
 # in JanusHDL (the primary; 4-state, --strict, --xprop merge) and in
 # Verilator (the backup), with more programs (it is about 50 times faster
-# here); on the 3-state core, both with the SVA checks (EDUBOS5_MCP_CHECK). Not in
+# here); on the 3-state core, both with the SVA checks (EDUBOS5_CHECK). Not in
 # Icarus: it has no queue
 # of structs, and sv2v no queues at all.
 #
@@ -79,7 +79,7 @@ if use janushdl "$JHDL"; then
         echo "== JanusHDL, PLUS_3STG=$en RF_SYNC_READ=$rs STORE_WAIT=$sw USE_MUL17=$m17 SEED=$SEED"
         t=jh_$en$rs$sw$m17
         jsva=()
-        [ "$en" = 1 ] && jsva=(+define+EDUBOS5_MCP_CHECK)
+        [ "$en" = 1 ] && jsva=(+define+EDUBOS5_CHECK)
         runs=$((runs + 1))
         rc=0
         timeout "$SIM_TIMEOUT" "$JHDL" --top tb_halt --timescale 1ns/10ps "${JHDL_FLAGS[@]}" \
@@ -95,7 +95,7 @@ if use verilator verilator; then
     en=${cfg%:*}
     rs=${cfg#*:}
     sva=""
-    [ "$en" = 1 ] && sva="--assert -DEDUBOS5_MCP_CHECK"
+    [ "$en" = 1 ] && sva="--assert -DEDUBOS5_CHECK"
     for sw in 0 1; do
       for m17 in 0 1; do
         echo "== Verilator, PLUS_3STG=$en RF_SYNC_READ=$rs STORE_WAIT=$sw USE_MUL17=$m17 SEED=$SEED"

@@ -9,10 +9,10 @@
 # (Verilator: the base firmware and every example; with VProc as the CPU,
 # native and on the ISS: main and rtc; with FCAPZ=1: the debugger at the
 # JTAG pins), the RTC and machine timer block benches and the models'
-# example (0.models/example) in JanusHDL and Verilator, the static
-# multicycle proof, the lint (chip view) and the format check; about 50
-# minutes (the eduSOC bench half an hour). Prints one line per run, logs in
-# work/logs/sanity/; exits 1 if any run fails.
+# example (0.models/example) in JanusHDL and Verilator, the lint (chip
+# view) and the format check; about 50 minutes (the eduSOC bench half an
+# hour). Prints one line per run, logs in work/logs/sanity/; exits 1 if
+# any run fails.
 #
 # usage: [SEED=<n>|off] [SIMS="janushdl icarus verilator"] bash run-sanity.sh
 #   SIMS  the simulators of the benches but eduSOC (default: these three)
@@ -45,7 +45,6 @@ run mtimer    bash 3.blocks/run-mtimer.sh
 run soc-ram   bash 3.blocks/run-soc-ram.sh
 run csr-reads bash 3.blocks/run-csr-reads.sh
 run models    bash 0.models/example/run-example.sh
-run mcp       bash $R/3.formal/run-mcp-formal.sh source 1
 run lint      bash $R/6.build/hw_build.lint/run-lint.sh
 run format    bash $R/6.build/hw_build.lint/run-format.sh --check
 

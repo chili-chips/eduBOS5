@@ -35,9 +35,10 @@ openPCIE's `soc_top.sv` connects eduBOS5 to the dual-port SOC RAM, no instructio
 |---|---|
 | `edubos5.sv` | the core: control FSM, decode, load/store; multiply and divide (`PLUS_HW_MUL`) |
 | `edubos5_alu.sv` | ALU, registered output |
-| `edubos5_rf.sv` | register file: 2 read ports, asynchronous (LUT RAM) or registered (block RAM, `RF_SYNC_READ`), 1 synchronous write port |
+| `edubos5_rf.sv` | register file: 2 read ports, asynchronous (LUT RAM; 3-state: into read registers) or registered (block RAM, `RF_SYNC_READ`), 1 synchronous write port |
+| [`edubos5.rf.xdc`](edubos5.rf.xdc) | Vivado: the register file in LUT RAM ([3-state timing](#3-state-timing-no-multicycle-paths)) |
 | `edubos5_pkg.sv` | common types and opcodes |
-| [`3.formal/`](../../3.formal) | the multicycle proof ([formal proving](#getting-started-with-formal-proving-a-worked-example)) and [riscv-formal](#riscv-formal-every-instruction-against-the-isa): harnesses and scripts |
+| [`3.formal/`](../../3.formal) | [riscv-formal](#riscv-formal-every-instruction-against-the-isa): harness and scripts |
 | [`5.sim/5.wavecrux/`](../../5.sim/5.wavecrux) | the CPU's RVFI view and its pictures ([WaveCrux](#watching-the-cpu-in-wavecrux)) |
 | [`5.sim/1.core/`](../../5.sim/1.core) | the core before reset acts, in Icarus and Verilator ([below](#a-retirement-before-reset-seen-only-in-simulation)); the RV32M test ([below](#rv32m-multiply-and-divide-plus_hw_mul)); the [halt test](#stopping-the-cpu-halt-halted); the [PLUS_RTOS test](#plus_rtos-what-freertos-needs) |
 
@@ -56,7 +57,7 @@ Cycles per instruction (`PLUS_3STG` selects the core):
 | the same, reusing the last product ([below](#rv32m-multiply-and-divide-plus_hw_mul)) | 3 | 4 |
 | `div`, `divu`, `rem`, `remu` (`PLUS_HW_MUL=1`) | 36 | 37 |
 
-The 3-state core is built for Fmax: `FETCH_INSTR` fetches `pc + 1`, so the RAM address never waits for the ALU, and a jump refetches from its target (`FETCH_TARGET`, 1 cycle); the ALU registers the shift result, like add and sub. The 2-state core has neither.
+The 3-state core is built for Fmax: `FETCH_INSTR` fetches `pc + 1`, so the RAM address never waits for the ALU, and a jump refetches from its target (`FETCH_TARGET`, 1 cycle); the ALU registers the shift result, like add and sub; the register file reads and the instruction load into registers at the end of `WAIT4REGS`, so every path is 1 clock ([3-state timing](#3-state-timing-no-multicycle-paths)). The 2-state core has none of these.
 
 Both take the `jal`/`jalr` return address from a register (`pc4ret`, 30 flops), not from `pc + 4` in the write clock: no adder before the register file write, no extra clock. A Gowin GW2A design at 108 MHz needed it.
 
@@ -83,7 +84,6 @@ The openPCIE SOC does that: only the CPU writes its RAM, so nothing has to stop 
 |---|---|
 | [`5.sim/1.core/run-halt.sh`](../../5.sim/1.core/run-halt.sh): 400 random RV32IM programs per configuration, halted at random, against a core that never is; the bench overwrites the memories while the core is stopped, and changes its next instruction; both cores, `RF_SYNC_READ`, stores answered at once or held at random (`STORE_WAIT`), and `USE_MUL17` 0 and 1 | 0 errors, 12 configurations. With five deliberate faults in the core, it fails |
 | riscv-formal, `HALT=1 LEGAL=1` (`halt` free, the code may change while halted) | 44 pass, both cores, also with `STORE_WAIT=1`, `DEPTH=24`, and `RF_SYNC=1` (3-state); 52 with `MUL=1 COUNTERS=1`; 48 with `EXTRA=1 NO_SYSTEM=1` |
-| `run-mcp-formal.sh`, 3-state, `halt` free; also that `halted` stays as long as `halt` does | proven, also with `RF_SYNC=1` |
 | `halt` = 0 against the core without `halt`, from reset, any inputs: all outputs and register file writes | proven with a miter of the two cores (ABC `scorr`): both cores, with and without RV32M, counters and `RF_SYNC_READ`. `run-leq.sh`, the whole design: PASS, both cores (the core without `halt` given the `NC_decode_reg` line of the one with it: that no-connect net is a bit narrower) |
 
 ## Validation
@@ -100,7 +100,7 @@ The tools and their versions, also in CI: [Free and Opensource Tooling](../../RE
 | Fmax, Vivado 2026.1 estimate | 246 MHz | 203 MHz | **284 MHz** |
 | MIPS = IPC × Vivado Fmax | 42 | 70 | **71** |
 | Vivado critical path | RAM -> `reg_out` (3 levels) | RAM -> register file -> ALU adder (10) | load data -> register-file write (5) |
-| Fmax, openXC7 v1.0.0, target 250 MHz | 173 MHz | 157 MHz | 181 MHz, without its multicycle paths |
+| Fmax, openXC7 v1.0.0, target 250 MHz | 173 MHz | 157 MHz | 181 MHz |
 | **Resource&nbsp;utilization:&nbsp;CPU&nbsp;LUT&nbsp;(incl.&nbsp;LUT-RAM)&nbsp;/&nbsp;FF**<br>&nbsp;&nbsp;&nbsp;&nbsp;Vivado 2026.1<br>&nbsp;&nbsp;&nbsp;&nbsp;openXC7 v1.0.0 | <br>913 / 416<br>958 / 430 | <br>791 / 456<br>833 / 464 | <br>791 / 447<br>757 / 462 |
 | SOC LUT (incl. LUT-RAM) / FF, Vivado | 1199 / 746 | 1042 / 787 | 1043 / 778 |
 | BRAM / DSP48 | 2 / 0 | 2 / 0 | 2 / 0 |
@@ -108,8 +108,8 @@ The tools and their versions, also in CI: [Free and Opensource Tooling](../../RE
 
 - **The 3-state core trades IPC for clock, and breaks even.** 1.40x the 2-state core's Fmax against 0.73x its IPC: 71 against 70 MIPS. It is the only core here that closes timing at x4 Gen2's 250 MHz. Where the clock is free, the 2-state core does the same work with fewer cycles and less latency.
 - **IPC:** retired instructions (RVFI) per `user_clk` cycle, from SOC reset release to the firmware result: `make run CORE=... USRSIMOPTS="--define SOC_IPC"` ([openPCIE 5.sim](https://github.com/chili-chips/openPCIE/blob/main/5.sim/README.md)). The firmware polls the PCIE stack, so each core retires a different count (6367, 6783, 6368). The 3-state core pays 1 more cycle per instruction, 2 more per jump or taken branch.
-- **Vivado Fmax:** the full design at x4 Gen2, `user_clk` over-constrained by 0.8 ns of setup uncertainty (3.2 ns), so that no core meets its target and Vivado keeps optimising. Fmax = 1 / (3.2 ns - WNS). The 3-state core uses [`edubos5.3STG-ONLY.mcp.tcl`](edubos5.3STG-ONLY.mcp.tcl) (3STG: the 3-state configuration). Area: `report_utilization -hierarchical`.
-- **openXC7 Fmax:** nextpnr's report at the 250 MHz target (`make GEN=2 CPU=...`). It cannot apply the multicycle paths (nextpnr#182), so it times the 3-state core's 2-cycle paths as 1-cycle. It varies between builds by 10-20 MHz.
+- **Vivado Fmax:** the full design at x4 Gen2, `user_clk` over-constrained by 0.8 ns of setup uncertainty (3.2 ns), so that no core meets its target and Vivado keeps optimising. Fmax = 1 / (3.2 ns - WNS). The 3-state core was measured with the multicycle constraint it needed then; it needs none now ([3-state timing](#3-state-timing-no-multicycle-paths)). Area: `report_utilization -hierarchical`.
+- **openXC7 Fmax:** nextpnr's report at the 250 MHz target (`make GEN=2 CPU=...`). It was measured on the core of that time, whose 2-cycle paths nextpnr timed as 1-cycle (nextpnr#182). It varies between builds by 10-20 MHz.
 - **Yosys area:** `synth_xilinx -flatten` of the sv2v-converted design, the CPU kept as its own hierarchy. sv2v inlines the SOC, so it has no SOC row.
 - PicoRV32 with `BARREL_SHIFTER=0`, `ENABLE_COUNTERS=0`, and eduBOS5 with `PLUS_COUNTERS=0`: measured without the counters (`make COUNTERS=0`). The default build (`COUNTERS=1`) adds the counters to both, and its firmware times the waits with them.
 - Co-simulation: the same firmware ([openPCIE 5.sim](https://github.com/chili-chips/openPCIE/blob/main/5.sim/README.md#what-they-cost)). The result time includes the PCIE link-up, so it improves less than IPC.
@@ -176,7 +176,6 @@ Checks:
 | the same, Icarus, 500 random pairs | 0 errors, same clocks |
 | product reuse, in the same runs: per vector, 10 more multiplies that must reuse (`mul` after `mulh`, after another kind, `rd = x0`) or must not (other kind, `rd = rs1`, `addi` or `lw` to `rs2`), against the reference | 0 errors; each takes exactly the hit (3) or the miss (5) clocks (3-state 4 or 6) |
 | riscv-formal, `MUL=1 LEGAL=1`, all checks, bound 16, with product reuse | 52 pass, both cores |
-| `MUL=1 run-mcp-formal.sh`, 3-state, with product reuse; the RV32M registers that load from the instruction port in the capture side | proven (k-induction); with `MUL17=1` too |
 | riscv-formal, `MUL=1 LEGAL=1 DEPTH=44`, the 8 M `insn` checks | 8 pass, both cores (2 to 17 s each) |
 | riscv-formal, `LEGAL=1`, `PLUS_HW_MUL=0` | 44 pass, both cores |
 | `run-leq.sh`, `PLUS_HW_MUL=0` against the RTL without RV32M | PASS, both cores: 79,377 (3-state 79,341) `$equiv` cells proven, the whole design |
@@ -210,7 +209,7 @@ Cost in eduSOC (3-state, RV32M, counters), Gowin EDA 1.9.12, GW2AR-18, `irq_*` d
 | `PLUS_RTOS=0` | 5094 | 2512 | 111.5 MHz |
 | `PLUS_RTOS=1` | 5249 (+155) | 2588 (+76) | 116.7 MHz |
 
-Fmax moves by place-and-route noise. Both meet 108 MHz, with the multicycle paths checked. This is the core's share; with the machine timer and its CSR: [6.build, Interrupts](../../6.build/README.md#interrupts-plus_rtos).
+Fmax moves by place-and-route noise. Both meet 108 MHz. This is the core's share; with the machine timer and its CSR: [6.build, Interrupts](../../6.build/README.md#interrupts-plus_rtos).
 
 | Check | Result |
 |---|---|
@@ -321,7 +320,7 @@ Both cores behave the same. Hardware does not: an asynchronous reset acts as soo
 bash 5.sim/1.core/run-power-up.sh
 ```
 
-**Lesson:** a trace check sees the simulator as well as the core; check a finding against the RTL before blaming the core, and read an RVFI trace from the end of reset. Power-up values differ between tools in formal too: [gotcha 2](#gotchas).
+**Lesson:** a trace check sees the simulator as well as the core; check a finding against the RTL before blaming the core, and read an RVFI trace from the end of reset.
 
 ## riscv-formal: every instruction against the ISA
 
@@ -365,7 +364,7 @@ Results, 44 checks. Each run takes 9 to 14 s, with 12 checks in parallel:
 
 The failures are expected:
 - **Misaligned load, store or jump target.** The ISA requires a trap, and eduBOS5 has none. It uses the aligned word, or drops the low PC bits. This fails all 6 branches, `JAL`, `JALR`, `LH`, `LHU`, `LW`, `SH` and `SW`.
-- **3-state only: all five loads.** A store with an illegal `funct3` retires as a no-op, but makes a bus read. Its `dmem_rdy` reaches the next load's `EXECUTE`, which skips `LOAD_DATA` and loads a stale word. That is [Bonus goodies](#bonus-goodies-from-fv) item 1, found again by another method. With any code it shows on `LB` and `LBU` only: `LH`, `LHU` and `LW` already fail for misalignment. `ALIGNED=1` separates the two causes and shows it on all five. The 2-state core shows no such load failure, up to a 32-clock bound.
+- **3-state only: all five loads.** A store with an illegal `funct3` retires as a no-op, but makes a bus read. Its `dmem_rdy` reaches the next load's `EXECUTE`, which skips `LOAD_DATA` and loads a stale word. That is [Found by formal](#found-by-formal) item 1, found again by another method. With any code it shows on `LB` and `LBU` only: `LH`, `LHU` and `LW` already fail for misalignment. `ALIGNED=1` separates the two causes and shows it on all five. The 2-state core shows no such load failure, up to a 32-clock bound.
 
 `LEGAL=1` assumes the code GCC emits: legal store encodings, natural alignment. With it, every check passes on both cores, within the 16-clock bound.
 
@@ -377,21 +376,30 @@ The failures are expected:
 
 **Deeper bounds** (`DEPTH=`). With legal code, all 44 checks also pass at bounds 24 and 32 on both cores (bound 32: 78 s for the 2-state core, 415 s for the 3-state core). Ferrite reports all but `reg` and `cover` passing at 48.
 
-<a id="3-stage-multicycle-paths"></a>
+<a id="3-state-timing-no-multicycle-paths"></a>
 
-## 3-state multicycle paths
+## 3-state timing: no multicycle paths
 
-[`edubos5.3STG-ONLY.mcp.tcl`](edubos5.3STG-ONLY.mcp.tcl) gives Vivado 2 cycles from the instruction port and the register file. It finds the instruction port by connectivity (the RAM port on `imem_addr`) and stops the run if that is not exactly one port, so a different RAM mapping cannot relax the data port instead. This is safe only if the RTL really gives those paths 2 cycles: the next section proves it.
+The 3-state core loads what `EXECUTE` needs into registers at the end of `WAIT4REGS` (`rf_re`), so every path is 1 clock:
+
+- the register file reads: LUT RAM with read registers (`edubos5_rf.sv`, `REG_READ`);
+- the instruction word and its opcode decode (`instr`, `instr_dec`).
+
+The SYSTEM instructions (counter and CSR reads, `ecall`, `mret`, `wfi`) are told apart in `EXECUTE`, from `instr`: that decode is off the fetch path. No multicycle constraint, nothing to prove about one, and a tool without `set_multicycle_path` (nextpnr) times the core right.
+
+Vivado infers block RAM for a 32-word RAM with registered reads, 2 RAMB18 with a 2 ns clock-to-out: 250 MHz missed by 1.4 ns. [`edubos5.rf.xdc`](edubos5.rf.xdc) keeps it in LUT RAM (read in synthesis).
+
+| 3-state core | Vivado, xc7a200t-2, 4 ns, OOC | Gowin GW2AR-18 |
+|---|---|---|
+| WNS / Fmax | +0.078 ns (255 MHz); +0.102 ns with `ExtraTimingOpt`, `AggressiveExplore` | eduSOC 110.9 MHz (108 needed) |
+| worst path | `instr` -> the shifter register, 5 LUTs | `instr` -> `mtvec` (a CSR write), +0.24 ns |
+| CPU LUT (incl. LUT RAM) / FF | 1250 (44) / 928 | 1655 LUT, 322 ALU, 32 RAM16 / 860 Reg |
+
+Vivado: `USE_MUL17=1`, `PLUS_COUNTERS=1`, with the SOC RAM of openPCIE's `soc_top` around it. Gowin: the core alone with eduSOC's options (synthesis), and eduSOC's place and route. The read and instruction registers cost about 106 flip-flops; the 2-state core has none of them.
 
 ### Register file in block RAM (`RF_SYNC_READ`)
 
-An FPGA with no LUT RAM (GateMate) builds the asynchronous register file from 1,024 flip-flops and two 32-bit 32:1 read muxes. Block RAM reads only on a clock, one cycle late for the 2-state core. The 3-state core already has that cycle:
-
-1. In `WAIT4REGS` the instruction word is valid. The register file reads there (`rf_re`), and `rs1`, `rs2` are ready for `EXECUTE`. They hold until the next `WAIT4REGS`.
-2. Writes come in `FETCH_INSTR`, one clock before the next read: no bypass, and the RAM's read-during-write mode does not matter.
-3. Reset enters `WAIT4REGS`, not `EXECUTE`, so the first instruction reads its registers too: 1 clock more, once.
-
-The timing changes with it. The register file is then a 1-cycle source, not a 2-cycle one: it reads at the 1st edge after launch, a 1-cycle path from the instruction port. The Tcl file sees the read registers or block RAM in `u_rf` and keeps those paths 1 cycle. The checks (`EDUBOS5_MCP_CHECK`, `EDUBOS5_MCP_FORMAL`) leave `rs1`, `rs2` out of the sources and assert instead that they change only at the edge that ends `WAIT4REGS`.
+An FPGA with no LUT RAM (GateMate) builds the asynchronous register file from 1,024 flip-flops and two 32-bit 32:1 read muxes. Block RAM reads only on a clock, one cycle late for the 2-state core. The 3-state core already has that cycle: the register file reads in `WAIT4REGS`, as with LUT RAM, so the timing is the same. Writes come in `FETCH_INSTR`, one clock before the next read: no bypass, and the RAM's read-during-write mode does not matter.
 
 GateMate (`synth_gatemate`, the core alone, 3-state):
 
@@ -402,178 +410,14 @@ GateMate (`synth_gatemate`, the core alone, 3-state):
 | `CC_L2T4` + `CC_L2T5` + `CC_LUT1/2` | 555 | 506 |
 | `CC_BRAM_20K` | 0 | 2 (one per read port) |
 
-Checks:
+The GateMate figures predate the read registers of the LUT RAM column.
 
-| Check | Result |
-|---|---|
-| riscv-formal, `RF_SYNC=1 LEGAL=1`, 3-state | 44 pass |
-| `RF_SYNC=1 run-mcp-formal.sh` | proved |
-| the same, `rf_re` always 1 (correct, but reads outside `WAIT4REGS`) | fails at clock 7; riscv-formal passes |
-| the same, `rf_re` in `EXECUTE` (wrong) | fails at clock 8; riscv-formal `reg`, `insn_add` fail |
-| `5.sim/1.core/run-muldiv.sh`, `5.sim/1.core/run-power-up.sh` | 0 errors; 1 clock more per run (the reset) |
-| 5.sim, `make run CORE=edubos5_3stg USRSIMOPTS="--define EDUBOS5_MCP_CHECK --define SOC_EDUBOS5_RF_SYNC"` | firmware PASS, 0 assertion errors; result 16 ns (1 clock) later |
-| `run-lint.sh` with `SOC_EDUBOS5_RF_SYNC`, `run-format.sh --check` | 0 findings |
+## Found by formal
 
-## Getting started with formal proving: a worked example
-
-How the multicycle constraint above was proven, gotchas included: a first exercise in formal verification (FV), all on open-source tools.
-
-### 1. State the claim in plain words
-
-In the 3-state core, an instruction moves `FETCH_INSTR` → `WAIT4REGS` → `EXECUTE`; after a jump, `FETCH_INSTR` → `FETCH_TARGET` → `WAIT4REGS` → `EXECUTE`. The instruction word (`imem_rdat`) and the register-file reads (`rs1`, `rs2`) change on the edge that ends a fetch state. The last one, into `WAIT4REGS`, is the **launch** edge. The constraint is safe if:
-
-1. **Source side:** they change only on a fetch edge, and hold for 2 clocks from the launch edge.
-2. **Capture side:** whatever a register captures from them on the 1st edge after launch is never used. Only the 2nd edge counts.
-
-Both are needed. Point 1 alone is not enough: see gotcha 3.
-
-### 2. Write it as assertions
-
-The source side in SVA, under `` `define EDUBOS5_MCP_CHECK `` in `edubos5.sv`:
-
-```systemverilog
-$changed({imem_rdat, rs1, rs2}) |-> $past(state) inside {FETCH_INSTR, FETCH_TARGET}  // change only on a fetch
-$past(state) inside {FETCH_INSTR, FETCH_TARGET} && state != FETCH_TARGET            // the cycle after launch
-    |=> $stable({imem_rdat, rs1, rs2})                                                // hold 2 clocks
-```
-
-These are *declarative* (concurrent) assertions: what must hold over time, not how to check it.
-
-### 3. Dynamic proof: simulation
-
-```sh
-cd 5.sim && make run CORE=edubos5_3stg USRSIMOPTS="--define EDUBOS5_MCP_CHECK"
-```
-
-Vivado XSIM checks the assertions on every clock of the firmware run: 0 errors. Verilator accepts them too (`--assert`).
-
-The same define also checks that `pc4ret` is `pc + 1` whenever the register file is written (`a_pc4ret`).
-
-**Limit: coverage.** A simulator checks only what it runs; a sequence the firmware never runs is never checked.
-
-### 4. Static proof: formal
-
-A formal tool checks **every** input sequence from reset, with no test vectors. It needs three things:
-
-| What | Here | File |
-|---|---|---|
-| The design | the eduBOS5 core, unchanged | `edubos5.sv` |
-| A harness: free inputs and assumptions | any instruction word, any data; a synchronous RAM model; a 2-clock reset | `3.formal/edubos5_mcp_formal.sv` |
-| The properties | the two above, plus the capture side ([section 7](#7-the-lesson-rtl-and-formal-help-each-other)) | `edubos5.sv`, `` `define EDUBOS5_MCP_FORMAL `` |
-
-```sh
-bash 3.formal/run-mcp-formal.sh source      # Induction step proven: SUCCESS!
-```
-
-**Limit: syntax.** The open-source formal front ends do not read declarative SVA.
-- Yosys's `read_slang` and `read_verilog -formal` both reject `assert property (@(posedge clk) ...)`.
-- `read_slang` takes `$changed` and `$stable` in immediate asserts ([sv-elab#382](https://github.com/povik/sv-elab/pull/382)), but not in concurrent SVA.
-
-A known gap of the open-source Yosys flow, not a bug: full SVA there needs the commercial Verific front end. So the formal copy uses immediate asserts and `$past` only:
-
-| SVA (simulation) | Immediate form (formal) |
-|---|---|
-| `p \|-> ##2 q` | `if ($past(p, 2)) assert (q);` |
-| `$stable(x)` | `x == $past(x)` |
-| `$changed(x)` | `x != $past(x)` |
-
-Both copies stay in the RTL, side by side.
-
-### How a formal tool answers: examples and counterexamples
-
-A formal tool searches all inputs, over all clocks, for a **counterexample**: a trace from reset that breaks an assertion while obeying every assumption.
-
-- **Counterexample found:** the property is false. Read the trace (VCD) like a failing simulation: which input, which clock, which signal went wrong.
-- **None up to N clocks** (BMC, `bmc3 -F N`): a bounded proof.
-- **None ever** (k-induction, PDR): the property holds on every reachable state. A full proof.
-
-An **example** (a *cover*, or *witness*) asks the opposite: "show me one trace where X happens". Use it to check the harness reaches what matters: a launch, a load, a store. If the tool cannot produce one, the proof is vacuous (gotcha 1).
-
-A counterexample is either:
-- **a real bug**: fix the design, or the claim; or
-- **an impossible input** the real system never produces: add an assumption for it, and write down why (gotcha 7).
-
-Every assumption narrows the proof. Keep them few, and true for the system the design really sits in.
-
-### 5. The capture side: why one DUT is not enough
-
-Before the clock enable of section 7, eduBOS5 loaded its execute registers on every clock: at the 1st edge after launch, then overwritten at the 2nd. The claim "the 1st-edge value never matters" compares two runs, good data against junk; no property of a single run can state it.
-
-**A miter** feeds two copies of the design the same inputs, except for the one thing under test, and asserts their outputs always match. It answers "does X matter?", the classic equivalence check.
-
-**Here** (`3.formal/edubos5_mcp_miter.sv`), copy B got junk instructions in the cycle after each launch. The 2-state core failed at clock 6 in 0.1 s, and its counterexamples found the [Bonus goodies](#bonus-goodies-from-fv). On the 3-state core it crawled, needed bus assumptions and helper invariants that are hard to get right (gotchas 7, 8), and gave no full proof. **Wrong tool for this job:** [section 7](#7-the-lesson-rtl-and-formal-help-each-other) gets the answer from one DUT, after a small RTL change.
-
-### 6. Results
-
-<img src="../../0.doc/images/caught.svg" height="16" alt="caught"> caught: a known bug (planted, or an older version) made the bench fail, as it must.
-
-| Check | 3-state | 2-state (paths are 1 cycle) |
-|---|---|---|
-| Source side, simulation (one firmware run) | 0 errors | 0 errors |
-| Source side, formal | proved, in one run with the last row | proved |
-| Capture side, miter | not proven: bounded runs only, 38 min (gotcha 8) | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> fails at clock 6, 0.1 s |
-| Capture side, one DUT, with a clock enable ([section 7](#7-the-lesson-rtl-and-formal-help-each-other)) | proved, in one run with the source side | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> fails at clock 6, 1 s |
-
-**The engine: k-induction, seconds.** ABC's `pdr` slows down as the core grows: it reached half an hour. With a helper invariant in the harness (outside the fetch states the fetch address holds), Yosys's `sat -tempinduct` proves the same assertions in seconds ([3.formal](../../3.formal/README.md#multicycle-proof)). It is the default engine of `source`.
-
-The 2-state column is the **negative test**. It must fail somewhere, and only a capture-side check makes it fail.
-
-### Gotchas
-
-1. **A proof can pass because nothing happens (vacuity).** The first harness let the instruction RAM change only when its address changed. After reset `pc` stays 0, so the instruction word stayed at its power-up value 0: opcode 0 decodes as `SYSTEM`, which halts the core. Every check "passed" on a core that never ran. **Fix:** leave the RAM free during reset. **Habit:** add an assertion that must fail (here: "no launch ever happens"), and check that it does.
-2. **Reset and `$past`.** In the first clocks, `$past(x)` refers to cycles before reset, and the checks failed on garbage. **Fix:** check only from the clock after reset (`fv_on`). Tools also differ on power-up: Yosys `sat -set-init-zero` starts every flip-flop at 0; the AIGER flow leaves flip-flops without `init` free, the hidden `$past` ones included. The same harness passed in one flow and failed in the other. The script now sets every power-up value to 0 (`setundef -init -zero`).
-3. **Necessary is not sufficient.** The 2-state core passes the source side too: its sources also hold 2 clocks. Only a negative test shows the property does not prove the claim; the capture side tells the two apart (section 5).
-4. **Don't mix harnesses.** With the core's own source checks on in the miter, copy B's checks fire on the junk the miter injects on purpose: a false failure.
-5. **Pick an engine that scales.** Yosys's built-in `sat` proved the source side in seconds, but needed 15 minutes for 7 clocks on two cores. ABC's `pdr` and `bmc3` are much faster: BMC found the 2-state core counterexample in 0.1 s.
-6. **Front ends have bugs too.** `read_slang` cannot reach an enum constant through a hierarchical name (`u_a.FETCH_INSTR`); use its value. EBMC 6.3 and its master (`ebmc-6.3-417`, 2026-12-22) stop on `edubos5.sv` line 204, at the `default:` of an assignment pattern (`'{TRAP: HI, default: LO}`, one of four), so they cannot elaborate this core ([hw-cbmc#2854](https://github.com/diffblue/hw-cbmc/issues/2854), [#48](https://github.com/chili-chips/eduBOS5/issues/48)). The import bug before it, hw-cbmc#2662, is fixed on master. Work around them in the harness, never in the RTL.
-
-7. **Read every counterexample.** The 3-state core miter first failed at clock 9:
-   1. `dmem_rdy` was already high in a load's `EXECUTE`, so the core skipped `LOAD_DATA` (the FSM's `EXECUTE` branch in `edubos5.sv`).
-   2. It then selected the load's byte lane with a `dmem_addr` built from a 1st-edge value.
-
-   A real path through the multicycle constraint. But in openPCIE's SOC, `dmem_rdy` only follows a pending read (`soc_top.sv`, `load_wait`), so it cannot occur; the harness now assumes that bus rule: `dmem_rdy` only answers a read that is still waiting (eduSOC's memories and fabric answer a read that way too, a clock or more after its request).
-
-   The next counterexample, at clock 10, needed a store with an illegal `funct3` (111). The core issues a bus cycle without write strobes; the SOC takes it for a read and answers with `dmem_rdy`, which reaches the next load's `EXECUTE`. GCC never emits that encoding, so the harness now assumes legal RV32I stores.
-
-   **Lesson:** each assumption is part of the result. The proof holds for this SOC's bus and for legal code; a SOC whose `dmem_rdy` can be high in `EXECUTE` breaks the constraint. Formal also found a robustness issue no simulation had: an illegal store corrupts the next load.
-
-8. **Formal blows up fast.** The work grows with the state and with the depth:
-
-   | Model | Free inputs | State bits | AND gates | Asserts | Run |
-   |---|---|---|---|---|---|
-   | One core, 3-state, with `go2exec` | 66 | 2,022 | 15,411 | 6 | PDR: proved in 235 s |
-   | One core, 2-state | 66 | 1,868 | 14,212 | 5 | BMC: fails at clock 6 in 1 s |
-   | Miter, two 3-state cores | 98 | 3,116 | 28,251 | 6 | BMC: 20 min to reach clock 10; 38 min not enough for 14 |
-   | Miter, two 2-state cores | 98 | 3,048 | 26,065 | 6 | BMC: fails at clock 6 in 0.1 s |
-
-   Model size: `bash 3.formal/run-mcp-formal.sh source 1 print_stats`. State bits are flip-flops, the hidden ones behind `$past` included. A short counterexample is quick to find; a full proof must cover every state.
-
-   Each extra clock adds a full copy of the design. A miter also makes the tool relate two cores bit by bit, register file included. The textbook fix is *helper invariants* (e.g. both cores always have the same `pc`, `state` and register file), so the induction need not discover them. Here they did not close the proof, and one hand-written helper was wrong: BMC refuted it at clock 7. Helpers must be exact. The better fix is a smaller problem (section 7).
-
-### 7. The lesson: RTL and formal help each other
-
-**RTL helps formal.** The capture side needed two DUTs only because the execute registers loaded on every clock, junk included. With a clock enable, the 3-state core loads them only at the edge that ends `EXECUTE`, so nothing fed by the sources loads at the 1st edge after launch. That is a property of one DUT, as small as the source side:
-
-```systemverilog
-state == FETCH_INSTR |-> ##2 $stable({rs1_reg, rs2_reg, instr_decode_reg, ...})   // the 1st edge after launch loads nothing
-```
-
-It needs only the source-side harness: no miter, no helper invariants, no bus assumptions. **Done:** the enable is `go2exec` ([Bonus goodies](#bonus-goodies-from-fv), item 3). Source and capture side together prove in 235 s, where the miter ran 38 minutes without a proof. The 2-state core fails it, as it must: there, the 1st edge after launch ends `EXECUTE`. Cost: 2 LUTs, 1 FF, no Fmax loss ([CPU options compared](#cpu-options-compared-the-soc-only)).
-
-**Formal helps RTL.** The miter's counterexamples found two weaknesses no simulation had shown ([Bonus goodies](#bonus-goodies-from-fv)), both with small RTL fixes.
-
-The habit: when a property is hard to prove, ask whether the RTL could make it easy; when a proof fails, ask whether the RTL should be more robust.
-
-### Bonus goodies from FV
-
-Formal found two things in eduBOS5 itself, and pointed to a third improvement:
+A multicycle proof of the earlier 3-state core (it is in the git history) found two things in eduBOS5 itself:
 
 1. **An illegal store goes unnoticed.** A store with `funct3` 3 to 7 issues a bus cycle without write strobes, which the SOC takes for a read. A CSR or FIFO with read side effects loses data, and the returned `dmem_rdy` makes the next load write a stale value. GCC never emits such a store, but a jump into data or corrupted code does. [riscv-formal](#riscv-formal-every-instruction-against-the-isa) finds it too. **Proposal:** an illegal-instruction trap that rejects unknown opcodes and `funct3` values.
-2. **A hidden bus assumption.** In `EXECUTE`, the 3-state core takes any `dmem_rdy` as the answer to the current load and skips `LOAD_DATA` (the FSM's `EXECUTE` branch in `edubos5.sv`). Right only if `dmem_rdy` is a one-cycle pulse answering a pending read: never high before it, never held after. The openPCIE SOC guarantees this (`load_wait` in `soc_top.sv`); an always-ready memory does not, and then loads return stale data and the multicycle constraint is unsafe. **Proposal:** document this rule at the `dmem_rdy` port and in this README.
-3. **A capture side that is hard to prove.** The 3-state core registers loaded junk at the 1st edge and relied on the 2nd to overwrite it. **Done:** `go2exec`, a clock-enable flop in the 3-state build only, loads them only at the edge that ends `EXECUTE` ([section 7](#7-the-lesson-rtl-and-formal-help-each-other)):
-   - The constraint is safe by construction: nothing loads an unsettled value. Before, any new logic reading these registers in `EXECUTE` could have broken it, unnoticed.
-   - `dmem_addr` is never built from an unsettled value, which removes the multicycle part of finding 2.
-   - It does not fix finding 1: an illegal store still makes a bus cycle without write strobes.
+2. **A hidden bus assumption.** In `EXECUTE`, the 3-state core takes any `dmem_rdy` as the answer to the current load and skips `LOAD_DATA` (the FSM's `EXECUTE` branch in `edubos5.sv`). Right only if `dmem_rdy` is a one-cycle pulse answering a pending read: never high before it, never held after. The openPCIE SOC guarantees this (`load_wait` in `soc_top.sv`); an always-ready memory does not, and then loads return stale data. **Proposal:** document this rule at the `dmem_rdy` port and in this README.
 
 **Kept simple: unknown variants of known opcodes.** eduBOS5 halts on an unknown major opcode, but its ALU looks only at `funct3` and bit 5 of `funct7`, so an instruction from a missing extension can run as an RV32I one: with `PLUS_HW_MUL=0`, a `mul` (`funct7` = 1, `funct3` = 0) runs as an `add`. We keep the decoder small. openPCIE's firmware is built with `-march=rv32i` (eduSOC's: `-march=rv32im_zicsr_zicntr`, with `PLUS_HW_MUL=1`), and in openPCIE's co-simulation the ISS halts on every word outside RV32I ([RV32I only](https://github.com/chili-chips/openPCIE/blob/main/5.sim/README.md#our-local-vip-improvements)), so code built for the wrong ISA shows up there first.
 
@@ -581,7 +425,7 @@ Formal found two things in eduBOS5 itself, and pointed to a third improvement:
 
 | Tool | What it is | Reads declarative SVA? |
 |---|---|---|
-| Yosys `sat` | built-in SAT solver: BMC and k-induction; used here for the multicycle proof | no, front end as below |
+| Yosys `sat` | built-in SAT solver: BMC and k-induction | no, front end as below |
 | Yosys `read_slang` / `read_verilog -formal` | front ends for the tools below | no: immediate asserts, `$past`. The `$changed`/`$stable` rejection is already fixed on sv-elab `main` ([sv-elab#382](https://github.com/povik/sv-elab/pull/382)) |
 | ABC (`pdr`, `bmc3`) | model checker on the gate-level netlist; used here | no, takes the netlist |
 | SymbiYosys (SBY) + Yices, Z3, Bitwuzla, Boolector | driver around Yosys with SMT solvers or ABC; used here for riscv-formal | only with the commercial Verific front end |
@@ -596,14 +440,14 @@ Formal found two things in eduBOS5 itself, and pointed to a third improvement:
 EBMC status here (proofs run on 6.2):
 - It proves `$changed |-> $past` both bounded (BMC) and unbounded.
 - For `|-> ##2` it gives bounded proofs only. Its unbounded engines need Spot, which is not in Ubuntu's apt.
-- It cannot read eduBOS5 yet (gotcha 6).
+- It cannot read eduBOS5 yet: it stops at the `default:` of an assignment pattern (`'{TRAP: HI, default: LO}`).
 
 EBMC's sister tools are CBMC (C/C++) and JBMC (Java), for software.
 
 ## Future improvement ideas
 
 - **A 3-state core that wins on MIPS, not only breaks even** ([CPU options compared](#cpu-options-compared-the-soc-only)): its critical path is load data -> `rf_wdat` -> register-file write.
-- **An illegal-instruction trap**, and a documented `dmem_rdy` rule: see [Bonus goodies from FV](#bonus-goodies-from-fv), items 1 and 2.
+- **An illegal-instruction trap**, and a documented `dmem_rdy` rule: see [Found by formal](#found-by-formal), items 1 and 2.
 - **A misaligned trap**, so that riscv-formal passes without `LEGAL=1`.
 
 ## References

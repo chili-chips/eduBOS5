@@ -31,8 +31,7 @@ module edubos5
     parameter bit USE_MUL17 = 1'b0,
     // 1: the register file reads on a clock (edubos5_rf SYNC_READ), in
     // WAIT4REGS, so it maps to block RAM: for an FPGA with no LUT RAM
-    // (GateMate). Needs PLUS_3STG = 1. Reset enters WAIT4REGS, 1 clock
-    // later than EXECUTE, so the first instruction reads its registers too
+    // (GateMate). Needs PLUS_3STG = 1, whose reads are registered anyway
 
     parameter bit RF_SYNC_READ = 1'b0,
     // 1: what FreeRTOS needs, and no more: Zicsr on mstatus, mie, mip, mtvec,
@@ -177,8 +176,15 @@ module edubos5
   //-------------------------------------------------
   // instruction decoder
   //-------------------------------------------------
+  // instr_f: the fetched word, in WAIT4REGS (3-state) or EXECUTE (2-state).
+  // instr: the instruction from EXECUTE on. 3-state: instr_f and its opcode
+  // decode load into registers at the end of WAIT4REGS, so EXECUTE starts
+  // from flops. 2-state: instr is instr_f, decoded in EXECUTE
+  instr_t              instr_f;
   instr_t              instr;
-  instr_decode_t       instr_decode;
+  instr_decode_t       instr_dec_f;  // the opcode decode of instr_f
+  instr_decode_t       instr_dec;  // the opcode decode of instr
+  instr_decode_t       instr_decode;  // the whole decode of instr
   logic                cnt_rd;  // a SYSTEM instruction that reads a counter
 
   // PLUS_RTOS, the SYSTEM instructions it runs (section "Machine mode" below);
@@ -189,40 +195,68 @@ module edubos5
 
   always_comb begin : _instr_decode
 
-    instr_decode = '0;
+    instr_dec_f = '0;
 
-    unique case (instr.opcode)
-      ALUREG:  instr_decode.ALUREG = HI;
-      ALUIMM:  instr_decode.ALUIMM = HI;
-      BRNCH:   instr_decode.BRNCH = HI;
-      JALR:    instr_decode.JALR = HI;
-      JAL:     instr_decode.JAL = HI;
-      AUIPC:   instr_decode.AUIPC = HI;
-      LUI:     instr_decode.LUI = HI;
-      LOAD:    instr_decode.LOAD = HI;
-      STORE:   instr_decode.STORE = HI;
-      FENCE:   instr_decode.FENCE = HI;
+    unique case (instr_f.opcode)
+      ALUREG:  instr_dec_f.ALUREG = HI;
+      ALUIMM:  instr_dec_f.ALUIMM = HI;
+      BRNCH:   instr_dec_f.BRNCH = HI;
+      JALR:    instr_dec_f.JALR = HI;
+      JAL:     instr_dec_f.JAL = HI;
+      AUIPC:   instr_dec_f.AUIPC = HI;
+      LUI:     instr_dec_f.LUI = HI;
+      LOAD:    instr_dec_f.LOAD = HI;
+      STORE:   instr_dec_f.STORE = HI;
+      FENCE:   instr_dec_f.FENCE = HI;
       CUSTOM0: begin  // PLUS_CFU: the unit runs it; else a halt
-        instr_decode.CFU    = PLUS_CFU;
-        instr_decode.SYSTEM = ~PLUS_CFU;
+        instr_dec_f.CFU    = PLUS_CFU;
+        instr_dec_f.SYSTEM = ~PLUS_CFU;
       end
-      SYSTEM: begin
-        instr_decode.SYSTEM = ~(cnt_rd | is_csr | is_ecall | is_mret | is_wfi);  // a halt
-        instr_decode.CNT    = cnt_rd | is_csr;  // both written back the same way
-        instr_decode.TRAP   = is_ecall;
-        instr_decode.MRET   = is_mret;
-        instr_decode.FENCE  = is_wfi;  // wfi: a NOP, as FENCE
-      end
-      default: instr_decode.SYSTEM = HI;
+      default: instr_dec_f.SYSTEM = HI;  // a halt; SYSTEM: see _exec_decode
     endcase
+  end : _instr_decode
+
+  // The SYSTEM instructions the core runs, told apart from instr in EXECUTE:
+  // off the fetch path. Any other halts the core
+  always_comb begin : _exec_decode
+    instr_decode = instr_dec;
+    if (instr.opcode == SYSTEM) begin
+      instr_decode.SYSTEM = ~(cnt_rd | is_csr | is_ecall | is_mret | is_wfi);  // a halt
+      instr_decode.CNT    = cnt_rd | is_csr;  // both written back the same way
+      instr_decode.TRAP   = is_ecall;
+      instr_decode.MRET   = is_mret;
+      instr_decode.FENCE  = is_wfi;  // wfi: a NOP, as FENCE
+    end
 
     // PLUS_RTOS: an interrupt replaces the instruction in EXECUTE, which then
     // does nothing; it comes back to it after mret. irq_take is from flops:
-    // one gate after the opcode decode, none on the ALU's paths
+    // one gate after the decode, none on the ALU's paths
     if (irq_take) begin
       instr_decode = '{TRAP: HI, default: LO};
     end
-  end : _instr_decode
+  end : _exec_decode
+
+  generate
+    if (PLUS_3STG == 1) begin : g_instr_reg
+      // Loaded with the register file reads, at the end of WAIT4REGS (rf_re):
+      // a 1-cycle path from the instruction port. They hold until the next
+      // instruction's WAIT4REGS. Reset: instr selects, as the decode does
+      always_ff @(negedge arst_n or posedge clk) begin : _instr_reg
+        if (arst_n == LO) begin
+          instr     <= '0;
+          instr_dec <= '0;
+        end
+        else if (rf_re) begin
+          instr     <= instr_f;
+          instr_dec <= instr_dec_f;
+        end
+      end : _instr_reg
+    end : g_instr_reg
+    else begin : g_instr_comb
+      assign instr     = instr_f;
+      assign instr_dec = instr_dec_f;
+    end : g_instr_comb
+  endgenerate
 
   instr_decode_t instr_decode_reg;
   assign NC_imem_rdy   = imem_rdy;
@@ -380,7 +414,7 @@ module edubos5
     else begin
       imem_addr = pc;
     end
-    instr = imem_rdat;
+    instr_f = imem_rdat;
   end : _fetch_regs_instr
 
   //------------------------------------------
@@ -388,14 +422,15 @@ module edubos5
   //------------------------------------------
   edubos5_rf #(
       .TARGET_IS_ASIC (TARGET_IS_ASIC),
-      .SYNC_READ      (RF_SYNC_READ)
+      .SYNC_READ      (RF_SYNC_READ),
+      .REG_READ       (PLUS_3STG == 1)
   ) u_rf (
-      .clk      (clk),                    //i
-      .rs1_addr (instr.grp.reg2reg.rs1),  //i
-      .rs2_addr (instr.grp.reg2reg.rs2),  //i
-      .rf_re    (rf_re),                  //i
-      .rd_addr  (instr.grp.reg2reg.rd),   //i
-      .rf_we    (rf_we),                  //i
+      .clk      (clk),                      //i
+      .rs1_addr (instr_f.grp.reg2reg.rs1),  //i
+      .rs2_addr (instr_f.grp.reg2reg.rs2),  //i
+      .rf_re    (rf_re),                    //i
+      .rd_addr  (instr.grp.reg2reg.rd),     //i
+      .rf_we    (rf_we),                    //i
 
       .rf_wdat (rf_wdat),  //o
       .rs1     (rs1),      //o
@@ -601,7 +636,7 @@ module edubos5
   always_ff @(negedge arst_n or posedge clk) begin : _fsm
     if (arst_n == LO) begin
       pc       <= '0;
-      state    <= RF_SYNC_READ ? WAIT4REGS : EXECUTE;
+      state    <= (PLUS_3STG == 1) ? FETCH_TARGET : EXECUTE;  // 3-state: fetch from 0 first
       imem_vld <= '1;
     end
     else if (!store_stall) begin
@@ -627,7 +662,7 @@ module edubos5
           end
         end
 
-        WAIT4REGS: begin  // MCP=2 for the fetched data
+        WAIT4REGS: begin  // the register file reads, the instruction loads (rf_re)
           imem_vld <= 1'b1;
           state    <= EXECUTE;
         end
@@ -703,9 +738,7 @@ module edubos5
   // trap entry, mret. The instruction then retires in FETCH_INSTR as any
   // other, where a trap or mret jumps, as JAL does. One edge for all keeps a
   // trap precise: the instruction before it is done, the one in EXECUTE does
-  // nothing. 3-state: the CSRs load only there, the 2nd edge after the fetch,
-  // as the execute registers do (EDUBOS5_MCP_CAPTURE): the multicycle paths
-  // hold for them too
+  // nothing
   generate
     if (PLUS_IRQ == 1'b1) begin : g_rtos
       mstatus_t  mstatus;
@@ -885,13 +918,12 @@ module edubos5
   generate
     if (PLUS_3STG == 1) begin : g_ce_3stg
       // A flop, high in the 1st EXECUTE cycle: the execute registers load at
-      // the edge that ends it, the 2nd after the instruction arrives
-      // (edubos5.3STG-ONLY.mcp.tcl relies on it). EXECUTE is entered from
-      // WAIT4REGS or reset. A SYSTEM instruction stays in EXECUTE (a halt)
-      // with go2exec low: its sources are frozen, so nothing needs to reload.
+      // the edge that ends it. EXECUTE is entered from WAIT4REGS only. A
+      // SYSTEM instruction stays in EXECUTE (a halt) with go2exec low: its
+      // sources are frozen, so nothing needs to reload.
       always_ff @(negedge arst_n or posedge clk) begin
         if (arst_n == LO) begin
-          go2exec <= ~RF_SYNC_READ;  // reset enters EXECUTE, or WAIT4REGS
+          go2exec <= 1'b0;  // reset enters FETCH_TARGET
         end
         else begin
           go2exec <= (state == WAIT4REGS) & ~store_stall;
@@ -1383,158 +1415,57 @@ module edubos5
     end
   end : _dmem_connection
 
-  // The MCP proofs' views only: simulation (EDUBOS5_MCP_CHECK) and formal
-  // (EDUBOS5_MCP_FORMAL)
-`ifdef EDUBOS5_MCP_CHECK
-  `define EDUBOS5_MCP_VIEW
-`endif
-`ifdef EDUBOS5_MCP_FORMAL
-`ifndef EDUBOS5_MCP_VIEW
-  `define EDUBOS5_MCP_VIEW
-`endif
-`endif
-
-`ifdef EDUBOS5_MCP_VIEW
-  // MCP capture side: the registers the sources feed (pc and the FSM load
-  // nothing from them at the 1st edge either)
-  // MCP sources: the instruction port, and the register file reads when they
-  // are asynchronous. RF_SYNC_READ: the register file is a 1-cycle path,
-  // read at the edge that ends WAIT4REGS (rf_re), so not a source; its reads
-  // must change only there. And the read registers load from the instruction
-  // port at the 1st edge after launch: edubos5.3STG-ONLY.mcp.tcl keeps that
-  // path 1 cycle
-  `define EDUBOS5_MCP_SOURCE (RF_SYNC_READ ? {imem_rdat, 64'b0} : {imem_rdat, rs1, rs2})
-
-  `define EDUBOS5_MCP_CAPTURE {instr_decode_reg, funct3_brnch, funct7_alu, funct3_imm, \
-      pc_imm_reg, imm_uload_reg, rs1_reg, rs2_reg, ls_offset_reg, pc, dmem_rdat_reg, \
-      u_alu.shifter, u_alu.aluin_1_31_reg, u_alu.aluin_2_31_reg, \
-      u_alu.alu_and_reg, u_alu.alu_xor_reg, u_alu.alu_or_reg, u_alu.funct3_alu_reg, \
-      u_alu.alu_plus_reg, u_alu.alu_minus_reg}
-`endif
-
-`ifdef EDUBOS5_MCP_CHECK
-  // Proof of edubos5.3STG-ONLY.mcp.tcl (simulation; 5.sim, CORE=edubos5_3stg):
-  // the instruction port and the register file reads change only on a fetch
-  // (FETCH_INSTR, FETCH_TARGET), hold 2 clocks from the last one, and their
-  // paths get 2 cycles.
-  logic mcp_started;  // checked from the first FETCH_INSTR on
+`ifdef EDUBOS5_CHECK
+  // Simulation checks (SVA; run-halt.sh, the lint's sim view): what the
+  // timing relies on, and the halt handshake
+  logic chk_on;  // checked from the first FETCH_INSTR on
   always_ff @(negedge arst_n or posedge clk) begin
     if (arst_n == LO) begin
-      mcp_started <= 1'b0;
+      chk_on <= 1'b0;
     end
     else if (state == FETCH_INSTR) begin
-      mcp_started <= 1'b1;
+      chk_on <= 1'b1;
     end
   end
 
-  // A source changes only on a fetch edge, the one that ends FETCH_INSTR or
-  // FETCH_TARGET. The launch edge is the last of them (not into FETCH_TARGET),
-  // and the source holds until the capture 2 clocks later
   // verilog_format: off
-  a_mcp_launch_only_at_fetch :
-  assert property (@(posedge clk) disable iff (!arst_n || !mcp_started)
-      $changed(`EDUBOS5_MCP_SOURCE) |-> $past(state) inside {FETCH_INSTR, FETCH_TARGET})
+  // 3-state: the register file reads and the instruction registers change
+  // only at the edge that ends WAIT4REGS, so EXECUTE reads them from flops
+  a_regs_at_wait4regs :
+  assert property (@(posedge clk) disable iff (!arst_n || !chk_on)
+      PLUS_3STG == 1 && $changed({rs1, rs2, instr, instr_dec}) |-> $past(state) == WAIT4REGS)
   else begin
-    $error("EDUBOS5_MCP_CHECK: source changed outside the launch edge, pc %h", {pc, 2'b00});
+    $error("EDUBOS5_CHECK: register read or instruction changed outside WAIT4REGS, pc %h",
+           {pc, 2'b00});
   end
 
-  a_mcp_held_2_clocks :
-  assert property (@(posedge clk) disable iff (!arst_n || !mcp_started)
-      $past(state) inside {FETCH_INSTR, FETCH_TARGET} && state != FETCH_TARGET
-      |=> $stable(`EDUBOS5_MCP_SOURCE))
+  // 3-state: the execute registers load in EXECUTE only, and always on
+  // entering it from WAIT4REGS
+  a_go2exec :
+  assert property (@(posedge clk) disable iff (!arst_n)
+      PLUS_3STG == 1 |-> (!go2exec || state == EXECUTE)
+                      && ($past(state) != WAIT4REGS || state != EXECUTE || go2exec))
   else begin
-    $error("EDUBOS5_MCP_CHECK: source not held 2 clocks after launch, pc %h", {pc, 2'b00});
+    $error("EDUBOS5_CHECK: go2exec outside the 1st EXECUTE clock, pc %h", {pc, 2'b00});
   end
 
-  // Nothing the sources feed loads at the 1st edge after launch
-  a_mcp_capture_at_2nd_edge :
-  assert property (@(posedge clk) disable iff (!arst_n || !mcp_started)
-      $past(state) inside {FETCH_INSTR, FETCH_TARGET} && state != FETCH_TARGET
-      |=> $stable(`EDUBOS5_MCP_CAPTURE))
-  else begin
-    $error("EDUBOS5_MCP_CHECK: a register loaded at the 1st edge after launch, pc %h", {pc, 2'b00});
-  end
-
-  // The return address register holds pc + 1 when the register file is written
+  // The return address register holds the next pc when the register file
+  // is written
   a_pc4ret :
   assert property (@(posedge clk) disable iff (!arst_n)
       state == FETCH_INSTR |-> pc4ret == inc_pc)
   else begin
-    $error("EDUBOS5_MCP_CHECK: pc4ret is not pc + 1 in FETCH_INSTR, pc %h", {pc, 2'b00});
+    $error("EDUBOS5_CHECK: pc4ret is not the next pc in FETCH_INSTR, pc %h", {pc, 2'b00});
   end
 
-  // RF_SYNC_READ: the register file reads change only at the edge that ends
-  // WAIT4REGS, the 1st after launch
-  a_rf_sync_read_at_wait4regs :
-  assert property (@(posedge clk) disable iff (!arst_n || !mcp_started)
-      RF_SYNC_READ && $changed({rs1, rs2}) |-> $past(state) == WAIT4REGS)
+  // halted is a grant: it stays as long as halt does
+  a_halted_grant :
+  assert property (@(posedge clk) disable iff (!arst_n)
+      $past(halt & halted) && halt |-> halted)
   else begin
-    $error("EDUBOS5_MCP_CHECK: register file read outside WAIT4REGS, pc %h", {pc, 2'b00});
+    $error("EDUBOS5_CHECK: halted dropped while halt was high, pc %h", {pc, 2'b00});
   end
   // verilog_format: on
-
-`endif
-
-`ifdef EDUBOS5_MCP_FORMAL
-  // The same properties for a static proof (3.formal/run-mcp-formal.sh):
-  // open-source formal front ends take only immediate assertions, and Yosys
-  // read_slang only $past, not $changed / $stable.
-  logic fv_on;  // checked from the clock after reset on
-  always_ff @(negedge arst_n or posedge clk) begin
-    if (arst_n == LO) begin
-      fv_on <= 1'b0;
-    end
-    else begin
-      fv_on <= 1'b1;
-    end
-  end
-
-  always_ff @(posedge clk) begin
-    if ($past(fv_on)) begin
-      assert (`EDUBOS5_MCP_SOURCE == $past(`EDUBOS5_MCP_SOURCE) || $past(state) == FETCH_INSTR ||
-              $past(state) == FETCH_TARGET);
-    end
-    // pc holds from the clock before FETCH_INSTR, so pc4ret, loaded then, is
-    // pc + 1 (a_pc4ret, without the adder, which a SAT engine is slow on)
-    if ($past(fv_on) && state == FETCH_INSTR) begin
-      assert (pc == $past(pc));
-    end
-    // halted is a grant: it stays as long as halt does
-    if ($past(fv_on) && $past(halt & halted) && halt) begin
-      assert (halted);
-    end
-    if ($past(fv_on) && RF_SYNC_READ) begin
-      assert ({rs1, rs2} == $past({rs1, rs2}) || $past(state) == WAIT4REGS);
-    end
-    // the load enable: 2-state always; 3-state only in EXECUTE, and always
-    // on entering it from WAIT4REGS
-    if (fv_on) begin
-      assert (PLUS_3STG == 1 || go2exec);
-      assert (PLUS_3STG == 0 || !go2exec || state == EXECUTE);
-    end
-    if ($past(fv_on) && $past(state) == WAIT4REGS && state == EXECUTE) begin
-      assert (go2exec);
-    end
-    // 2 clocks after the launch edge, the last fetch edge
-    if ($past(
-            fv_on, 2
-        ) && ($past(
-            state, 2
-        ) == FETCH_INSTR || $past(
-            state, 2
-        ) == FETCH_TARGET) && $past(
-            state
-        ) != FETCH_TARGET) begin
-      assert (`EDUBOS5_MCP_SOURCE == $past(`EDUBOS5_MCP_SOURCE));
-      assert (`EDUBOS5_MCP_CAPTURE == $past(`EDUBOS5_MCP_CAPTURE));
-    end
-  end
-`endif
-
-`ifdef EDUBOS5_MCP_VIEW
-  `undef EDUBOS5_MCP_CAPTURE
-  `undef EDUBOS5_MCP_SOURCE
-  `undef EDUBOS5_MCP_VIEW
 `endif
 
 `ifdef RISCV_FORMAL
