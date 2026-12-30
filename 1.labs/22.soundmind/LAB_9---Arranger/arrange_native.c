@@ -47,6 +47,7 @@ int main(int argc, char **argv) {
   static arr_t      arr;
   char              line[128], word[16];
   int               rule = 1, model = 0, bars = 0, m, off, s, d, p;
+  unsigned          tempo = 832000;  // us a quarter
   int32_t           w[DB_FACTS];
   if (argc != 4) {
     fprintf(stderr, "usage: arrange_native TUNE.txt VERSION SEED\n");
@@ -71,6 +72,9 @@ int main(int argc, char **argv) {
       tu.meter = (uint8_t)m;
       tu.off   = (uint8_t)off;
     }
+    else if (sscanf(line, "tempo %u", &tempo) == 1) {
+      continue;
+    }
     else if (sscanf(line, "bars %d", &bars) == 1) {
       continue;  // stop there, as the board can
     }
@@ -86,7 +90,7 @@ int main(int argc, char **argv) {
     db_predict(&tu, w);
   }
   arr_analyse(&tu, rule);
-  arr_start(&arr, &tu, version, seed, keep);
+  arr_start(&arr, &tu, version, seed, tempo, keep);
   int32_t last = bars > 0 && bars < arr.total ? bars : arr.total;
   for (int32_t b = 1; b <= last; b++) {  // bar by bar, as the board
     arr_make(&arr, b);

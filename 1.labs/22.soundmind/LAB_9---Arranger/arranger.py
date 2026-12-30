@@ -20,7 +20,8 @@ same set of rules in integers, as arrange.c runs them:
                                          the notes, one a line (arrange.c prints the same)
   arranger.py midi TUNE.mid VERSION OUT.mid [..]   the notes as MIDI, to hear
   arranger.py check TUNE_DIR             against arrange.py's float MIDI: same parts,
-                                         pitches and grid; timing within 9 ms
+                                         pitches and grid, timing within 9 ms; the saz's
+                                         tremolo strokes in time order, near arrange.py's
   arranger.py native [TUNE_DIR]          arrange.h on the PC (arrange_native.c): note for note
   arranger.py table [OUT.h]              the sine table for arrange.h
   arranger.py bench [OUT_DIR]            tb_lab_22_9's notes against arrange.h on the PC
@@ -35,6 +36,7 @@ LAB = os.path.dirname(HERE)
 
 SIX = 120                  # ticks a sixteenth
 TPB = 4 * SIX
+TREM = 12                  # saz tremolo strokes a second (arrange.py's)
 
 # the parts, in the order of their random streams and of the board's tables
 PARTS = ('clarinet', 'cello', 'female', 'male', 'sazlead', 'saz', 'clar2',
@@ -112,6 +114,17 @@ class Rng:
     def spread(self, a):
         """An integer from -a to a, all equally likely (multiply and shift, no divide)."""
         return ((self.next() >> 16) * (2 * a + 1) >> 16) - a
+
+
+def tremolo(tempo, ticks):
+    """arrange.py's tremolo(): how many strokes in `ticks`, TREM a second,
+    at least one. round(ticks x tempo x TREM / (TPB x 10^6)) in integers,
+    a tie to the even count, as Python's round()."""
+    den = TPB * 1000000
+    q, r = divmod(ticks * tempo * TREM, den)
+    if 2 * r > den or (2 * r == den and q % 2):
+        q += 1
+    return max(1, q)
 
 
 def part_seed(seed, version, part):
@@ -356,7 +369,14 @@ class Arranger:
                 v, stop = vib, (end if last else on_next) - 6 - start
             self.note(start, end - start, PART[role], p + sh, v16 >> 4, swell, v, stop)
 
-    # the saz under a lead: the tune an octave down, tremolo on long notes
+    def strokes(self, part, pitch, hits, end):
+        """A tremolo's strokes, hits [(tick, velocity)]: each rings until the
+        next one starts, the last until end."""
+        ts = [t for t, _ in hits] + [end]
+        for k, (t, v) in enumerate(hits):
+            self.note(t, ts[k + 1] - t, part, pitch, v)
+
+    # the saz under a lead: the tune an octave down, a tremolo on long notes
     def saz(self, t0, soft, hold_end):
         tune, rng = self.tune, self.rng['saz']
         w = METERS[tune.meter][1]
@@ -364,11 +384,16 @@ class Arranger:
             a = t0 + (s + tune.off) * SIX
             last = i == len(tune.notes) - 1
             if d >= 4 and not (last and hold_end):
-                for k in range(d):
-                    pos = (s + tune.off + k) % tune.bar
-                    v = (60 if k == 0 else 50 if k % 2 == 0 else 43) + (5 if pos == 0 else 0)
-                    t = a + k * SIX + rng.hum(48, 6)
-                    self.note(t, SIX - 14, PART['saz'], p - 12, v - soft + rng.spread(3))
+                ln = d * SIX
+                n = tremolo(tune.tempo, ln)
+                hits = []
+                for k in range(n):
+                    j = k * ln // (n * SIX)                      # the sixteenth it falls in
+                    down = (s + tune.off + j) % tune.bar == 0 and (k == 0 or (k - 1) * ln // (n * SIX) < j)
+                    v = (60 if k == 0 else 50 if k % 2 == 0 else 43) + (5 if down else 0)
+                    t = a + k * ln // n + rng.hum(48, 6)
+                    hits.append((t, v - soft + rng.spread(3)))
+                self.strokes(PART['saz'], p - 12, hits, a + ln - 14)
             else:
                 pos = (s + tune.off) % tune.bar
                 v = 54 + (6 if pos == 0 else 2 if accent(w, pos) >= 50 else 0)
@@ -376,7 +401,7 @@ class Arranger:
                 t = a + rng.hum(48, 6)
                 self.note(t, dur, PART['saz'], p - 12, v - soft + rng.spread(3))
 
-    # the saz as the lead: an octave down, a long note struck each sixteenth
+    # the saz as the lead: an octave down, a long note trembles (TREM strokes a second)
     def saz_lead(self, t0, hold_end):
         tune, rng = self.tune, self.rng['sazlead']
         w = METERS[tune.meter][1]
@@ -391,17 +416,17 @@ class Arranger:
             pos = (s + tune.off) % tune.bar
             v16 = 78 * 16 + ((8 * 16 * sin_half(2 * j + 1, 2 * plen[k]) + 8192) >> 14)
             v16 += 16 * (7 if pos == 0 else 3 if accent(w, pos) >= 50 else 0)
-            last = i == len(tune.notes) - 1
-            n = d if d >= 4 else 1
-            if last and hold_end:
-                n = max(d, (hold_end - a) // SIX)
+            held = i == len(tune.notes) - 1 and hold_end
+            ln = max(d * SIX, hold_end - a) if held else d * SIX
+            n = tremolo(tune.tempo, ln) if d >= 4 or held else 1
+            hits = []
             for q in range(n):
                 vq = v16 if q == 0 else v16 - 16 * (14 if q % 2 else 8)
-                if last and hold_end:
+                if held:
                     vq -= (16 * 30 * q) // n                 # dying away, floored
-                dur = SIX - 14 if n > 1 else d * SIX - 14
-                t = a + q * SIX + (rng.hum(48, 6) if q else 0)
-                self.note(t, dur, PART['sazlead'], p - 12, (vq >> 4) + rng.spread(3))
+                t = a + q * ln // n + (rng.hum(48, 6) if q else 0)
+                hits.append((t, (vq >> 4) + rng.spread(3)))
+            self.strokes(PART['sazlead'], p - 12, hits, a + ln - 14)
 
     def chord_tone(self, ch, lo, hi, prefer):
         iv = (0, ch[1], 7)[prefer]
@@ -636,11 +661,19 @@ def strikes(path):
     return out
 
 
+SAZ = ('saz', 'sazlead')
+# how far a stroke may lie from arrange.py's: each side's clamps (a stroke 6 ticks, the
+# lead's note 5), and arrange.py's int()
+SAZ_DT = {'saz': 2 * 6 + 1, 'sazlead': 2 * (5 + 6) + 1}
+
+
 def cmd_check(a):
     """Each tune, each version: arrange.py's float MIDI against the twin's notes.
     Per part: the same notes on the same sixteenths, at the same pitches; each
     onset off its sixteenth by no more than arrange.py's own clamp; velocity
-    and length, how far apart."""
+    and length, how far apart. The saz's tremolo strokes lie between the
+    sixteenths: the same strokes in time order, each near arrange.py's. The
+    stroke count: tremolo() as arrange.py's, every length up to 4 bars of 4/4."""
     sys.path.insert(0, os.path.join(LAB, 'arrangements'))
     import arrange as ref
     tmp = tempfile.mkdtemp(prefix='arranger-')
@@ -653,6 +686,9 @@ def cmd_check(a):
             bad.append(f'{tune.name}: meter {ft.meter["name"]}:{ft.off} against {tune.meter}:{tune.off}')
         if ft.harm != tune.harm:
             bad.append(f'{tune.name}: harmony differs')
+        miss = [x for x in range(1, 4 * 16 * SIX) if ref.tremolo(ft, x) != tremolo(tune.tempo, x)]
+        if miss:
+            bad.append(f'{tune.name}: tremolo strokes differ, {len(miss)} lengths, the first {miss[0]} ticks')
         mspt = tune.tempo / 1000 / TPB
         for v in PASSES:
             fp = os.path.join(tmp, 'float.mid')
@@ -666,15 +702,27 @@ def cmd_check(a):
                 continue
             key = lambda e: (round(e[0] / SIX), e[1], e[0])
             for role in fa:
-                f, i = sorted(fa[role], key=key), sorted(ia[role], key=key)
-                if [key(e)[:2] for e in f] != [key(e)[:2] for e in i]:
+                st = per.setdefault(role, dict(n=0, ft=0, it=0, dv=0, sv=0, dd=[]))
+                if role in SAZ:          # tremolo strokes lie off the grid: paired in time order
+                    f, i = sorted(fa[role]), sorted(ia[role])
+                    if [e[1] for e in f] != [e[1] for e in i]:
+                        bad.append(f'{tune.name}-{v} {role}: strokes or pitches differ')
+                        continue
+                    dt = max(abs(x[0] - y[0]) for x, y in zip(f, i))
+                    st['ft'] = max(st['ft'], dt)
+                    if dt > SAZ_DT[role]:
+                        bad.append(f'{tune.name}-{v} {role}: a stroke {dt} ticks from arrange.py\'s')
+                elif [key(e)[:2] for e in sorted(fa[role], key=key)] != \
+                        [key(e)[:2] for e in sorted(ia[role], key=key)]:
                     bad.append(f'{tune.name}-{v} {role}: grid or pitches differ')
                     continue
-                st = per.setdefault(role, dict(n=0, ft=0, it=0, dv=0, sv=0, dd=[]))
+                else:
+                    f, i = sorted(fa[role], key=key), sorted(ia[role], key=key)
                 for x, y in zip(f, i):
                     st['n'] += 1
-                    st['ft'] = max(st['ft'], abs(x[0] - round(x[0] / SIX) * SIX))
-                    st['it'] = max(st['it'], abs(y[0] - round(y[0] / SIX) * SIX))
+                    if role not in SAZ:
+                        st['ft'] = max(st['ft'], abs(x[0] - round(x[0] / SIX) * SIX))
+                        st['it'] = max(st['it'], abs(y[0] - round(y[0] / SIX) * SIX))
                     st['dv'] = max(st['dv'], abs(x[3] - y[3]))
                     st['sv'] += y[3] - x[3]
                     st['dd'].append(abs(x[2] - y[2]) * mspt)
@@ -691,11 +739,14 @@ def cmd_check(a):
         st = per[role]
         dd = sorted(st['dd'])
         total += st['n']
-        print(f'{role:9s} {st["n"]:6d}  {st["ft"]:27d} {st["it"]:5d}  {st["sv"] / st["n"]:+13.2f} {st["dv"]:7d}'
+        grid = f'{st["ft"]:27d} {st["it"]:5d}' if role not in SAZ else f'{"strokes, at most":>21s} {st["ft"]:2d} off'
+        print(f'{role:9s} {st["n"]:6d}  {grid}  {st["sv"] / st["n"]:+13.2f} {st["dv"]:7d}'
               f'  {dd[len(dd) // 2]:17.1f} {dd[-1]:7.1f}')
-        if st['it'] > st['ft']:
+        if role not in SAZ and st['it'] > st['ft']:
             bad.append(f'{role}: {st["it"]} ticks off the grid, arrange.py {st["ft"]}')
     print(f'check: {total} notes, {len(PASSES)} versions of each tune; a tick is {ms:.2f} ms at 72 a minute')
+    print(f'check: the saz\'s strokes in time order, each at most {SAZ_DT["saz"]} ticks (saz) or '
+          f'{SAZ_DT["sazlead"]} (lead) from arrange.py\'s')
     if bad:
         print('check: FAIL\n  ' + '\n  '.join(bad))
         sys.exit(1)

@@ -37,6 +37,7 @@
 #define ARR_SIX       120  // ticks a sixteenth (MIDI, 480 a quarter)
 #define ARR_CLAR_LOW  50   // D3: the clarinet's lowest note
 #define ARR_INTRO     2    // bars of def and drone before the tune
+#define ARR_TREM      12   // saz tremolo strokes a second
 
 // the parts: their random streams, the bank's instruments, the mix
 enum {
@@ -356,6 +357,7 @@ typedef struct {
   const arr_tune_t *tu;
   arr_emit_t        emit;
   uint32_t          version;
+  uint32_t          tempo;  // us a quarter
   uint32_t          rng[P_COUNT];
   int32_t           bt;  // ticks a bar
   int32_t           nb;  // the tune's bars
@@ -497,14 +499,46 @@ static inline void arr_lead_note(arr_t *a, int32_t k, int32_t i) {
 }
 
 //--------------------------------------
-// The saz as the lead: an octave down, a long note struck each sixteenth
+// The saz's tremolo: ARR_TREM strokes a second, spread evenly over a note;
+// each rings until the next one starts, the last until the note's end
+//--------------------------------------
+
+// arrange.py's tremolo(): round(ticks x tempo x TREM / (480 x 10^6)), at
+// least 1; a tie to the even count, as Python's round()
+static inline int32_t arr_tremolo(const arr_t *a, int32_t ticks) {
+  uint64_t den = 480ull * 1000000u;
+  uint64_t num = (uint64_t)(uint32_t)ticks * a->tempo * ARR_TREM;
+  uint32_t q   = (uint32_t)(num / den);
+  uint64_t r2  = 2u * (num - q * den);
+  if (r2 > den || (r2 == den && (q & 1u))) {
+    q++;
+  }
+  return q ? (int32_t)q : 1;
+}
+
+// the stroke before this one, once this one's onset is known
+typedef struct {
+  int32_t t, vel;  // onset (ticks), velocity; t < 0: none yet
+} arr_stroke_t;
+
+static inline void arr_stroke(const arr_t *a, arr_stroke_t *prev, uint32_t part, int32_t pitch,
+                              int32_t t, int32_t vel) {
+  if (prev->t >= 0) {
+    arr_note(a, prev->t, t - prev->t, part, pitch, prev->vel, SW_FLAT, VIB_NONE, 0);
+  }
+  prev->t   = t;
+  prev->vel = vel;
+}
+
+//--------------------------------------
+// The saz as the lead: an octave down, a long note trembles
 //--------------------------------------
 static inline void arr_saz_lead_note(arr_t *a, int32_t k, int32_t i) {
   const arr_tune_t  *tu   = a->tu;
   uint32_t          *rng  = &a->rng[P_SAZLEAD];
   const arr_tnote_t *n    = &tu->n[i];
   int32_t            hold = arr_hold(a, k);
-  int32_t            last = i == (int32_t)tu->count - 1;
+  int32_t            held = i == (int32_t)tu->count - 1 && hold;
   if (i == 0 || tu->phrase[i] != tu->phrase[i - 1]) {
     a->lead_j = 0;
   }
@@ -514,24 +548,25 @@ static inline void arr_saz_lead_note(arr_t *a, int32_t k, int32_t i) {
   int32_t v16 = 78 * 16 +
                 ((8 * 16 * arr_sin_half(2 * j + 1, 2 * tu->plen[tu->phrase[i]]) + 8192) >> 14);
   v16 += 16 * (pos == 0 ? 7 : arr_accent(tu->meter, pos) >= 50 ? 3 : 0);
-  int32_t strokes = n->d >= 4u ? n->d : 1;
-  if (last && hold) {
-    int32_t rest = (hold - at) / ARR_SIX;  // positive: floor
-    strokes      = rest > n->d ? rest : n->d;
+  int32_t len = n->d * ARR_SIX;
+  if (held && hold - at > len) {  // the last note trembles to the end
+    len = hold - at;
   }
+  int32_t      strokes = n->d >= 4u || held ? arr_tremolo(a, len) : 1;
+  arr_stroke_t prev    = {-1, 0};
   for (int32_t q = 0; q < strokes; q++) {
     int32_t vq = q == 0 ? v16 : v16 - 16 * (q % 2 ? 14 : 8);
-    if (last && hold) {
+    if (held) {
       vq -= 16 * 30 * q / strokes;  // dying away; positive: floor
     }
-    int32_t dur = strokes > 1 ? ARR_SIX - 14 : n->d * ARR_SIX - 14;
-    int32_t t   = at + q * ARR_SIX + (q ? arr_hum(rng, 48, 6) : 0);
-    arr_note(a, t, dur, P_SAZLEAD, n->p - 12, (vq >> 4) + arr_spread(rng, 3), SW_FLAT, VIB_NONE, 0);
+    int32_t t = at + q * len / strokes + (q ? arr_hum(rng, 48, 6) : 0);
+    arr_stroke(a, &prev, P_SAZLEAD, n->p - 12, t, (vq >> 4) + arr_spread(rng, 3));
   }
+  arr_stroke(a, &prev, P_SAZLEAD, n->p - 12, at + len - 14, 0);  // the last ends here
 }
 
 //--------------------------------------
-// The saz under a lead: the tune an octave down, tremolo on long notes
+// The saz under a lead: the tune an octave down, a tremolo on long notes
 //--------------------------------------
 static inline void arr_saz_note(arr_t *a, int32_t k, int32_t i) {
   const arr_tune_t  *tu   = a->tu;
@@ -542,13 +577,18 @@ static inline void arr_saz_note(arr_t *a, int32_t k, int32_t i) {
   int32_t            last = i == (int32_t)tu->count - 1;
   int32_t            at   = arr_t0(a, k) + (n->s + tu->off) * ARR_SIX;
   if (n->d >= 4u && !(last && hold)) {
-    for (int32_t q = 0; q < n->d; q++) {
-      int32_t pos = (n->s + tu->off + q) % tu->bar;
-      int32_t v   = (q == 0 ? 60 : q % 2 == 0 ? 50 : 43) + (pos == 0 ? 5 : 0);
-      int32_t t   = at + q * ARR_SIX + arr_hum(rng, 48, 6);
-      arr_note(a, t, ARR_SIX - 14, P_SAZ, n->p - 12, v - soft + arr_spread(rng, 3), SW_FLAT,
-               VIB_NONE, 0);
+    int32_t      len     = n->d * ARR_SIX;
+    int32_t      strokes = arr_tremolo(a, len);
+    arr_stroke_t prev    = {-1, 0};
+    for (int32_t q = 0; q < strokes; q++) {
+      int32_t six  = q * len / (strokes * ARR_SIX);  // the sixteenth it falls in
+      int32_t down = (n->s + tu->off + six) % tu->bar == 0 &&
+                     (q == 0 || (q - 1) * len / (strokes * ARR_SIX) < six);
+      int32_t v    = (q == 0 ? 60 : q % 2 == 0 ? 50 : 43) + (down ? 5 : 0);
+      int32_t t    = at + q * len / strokes + arr_hum(rng, 48, 6);
+      arr_stroke(a, &prev, P_SAZ, n->p - 12, t, v - soft + arr_spread(rng, 3));
     }
+    arr_stroke(a, &prev, P_SAZ, n->p - 12, at + len - 14, 0);  // the last ends here
     return;
   }
   int32_t pos = (n->s + tu->off) % tu->bar;
@@ -740,10 +780,11 @@ static inline int32_t arr_passes_of(uint32_t version) {
 
 // bars in all, for this tune and version
 static inline void arr_start(arr_t *a, const arr_tune_t *tu, uint32_t version, uint32_t seed,
-                             arr_emit_t emit) {
+                             uint32_t tempo, arr_emit_t emit) {
   a->tu      = tu;
   a->emit    = emit;
   a->version = version;
+  a->tempo   = tempo;
   for (uint32_t p = 0; p < P_COUNT; p++) {
     a->rng[p] = arr_part_seed(seed, version, p);
   }

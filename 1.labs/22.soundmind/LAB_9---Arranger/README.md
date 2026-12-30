@@ -63,8 +63,11 @@ The meter itself is right in 67 % of the songs by every way: 2/4 and 4/4 differ 
 | a normal curve for timing | the sum of three random bytes | about the same bell |
 | `math.sin` | a 256-entry table, Q14 | |
 | swells and vibrato as MIDI events | a kind and three numbers a note | the firmware runs them on the note's voice |
+| the saz's tremolo, `round()` of a float | the stroke count in integers, a tie to the even count | 12 strokes a second, each ringing until the next |
 
-The arranger makes **one bar ahead** of the music: the notes go into a queue in the SDRAM, in time order. A tune of 40 bars never sits in memory as a whole.
+The saz's tremolo count is the same as arrange.py's for every length at 72 a minute: no length there falls on a tie (an exact half). At some other tempos one does, and arrange.py's float then rounds by its own rounding error (22 of 1,487 ties up to 20,000 ticks, at the songs' 20 tempos); the twin and the board always go to the even count.
+
+The arranger makes **one bar ahead** of the music: the notes go into a queue in the SDRAM, in time order. A tune of 40 bars never sits in memory as a whole. At most 111 notes wait at once (the 165 songs and the six tunes, each in all six versions, the busiest the saz lead's tremolo); the queue holds 1,024.
 
 ## The voices
 
@@ -72,6 +75,8 @@ The chip is step 7's (`lab_22_7`) with [lab 18](../../18.soundsprites/README.md)
 - **gives each note a voice:** a silent one; else the one whose key went up first; else the oldest note (*voice stealing*);
 - **every millisecond**, changes each held note's step (vibrato) and gain (swell): what MIDI does with controller messages;
 - **plays one velocity layer** a note: the bank holds one recording a key range, so it fits the 8 MB SDRAM.
+
+16 voices are enough for these tunes: in the 165 songs and the six tunes, all six versions, at most 14 sound at once (the ensemble, its saz trembling under the lead), so no voice is taken from a sounding note.
 
 [`bank2board.py`](bank2board.py) makes `BANK.BIN` from the arrangements' sample bank (`lab22-sevdah.sf2`): one layer each, resampled to the board's 24,107 Hz, loops found again, each part's level from the mix. 5.3 MB of 6.
 
@@ -107,11 +112,10 @@ tunes 0
 | the weights the board learned | as `downbeat.py`'s, from 8 songs (the default) and from all 165 (`SONGS=165`) |
 | the tune | as step 7's (`gumbel.py tune 2`) |
 | the meter and bar 1 | as the model on the PC: 2/4, the first note |
-| the notes played | 51 of 51, each with the PC's recording, step and loudness, at most 0.37 ms late |
-| the voices | a sample ready 87 clocks at most after its tick, of 4,480 |
+| the notes played | 42 of 42, each with the PC's recording, step and loudness, at most 0.25 ms late (that fast, a saz tremolo is one or two strokes) |
+| the voices | a sample ready 81 clocks at most after its tick, of 4,480 |
 
 `arranger.py render` plays a whole tune the same way on the PC, with the full bank: the firmware's twin, then the voices sample by sample. Hear seed 1, the ensemble, in the [player](../player/index.html) (playlist "Soundmind arranged", the last track).
-
 
 The chip, from Gowin EDA:
 
@@ -120,13 +124,14 @@ The chip, from Gowin EDA:
 | step 7, `lab_22_7` | 13,468 | 30 | 11 |
 | **step 9, `lab_22_9`** | **13,135** of 20,736 | **35** of 46 | **8** of 24 |
 
-The oscillators, their sine and the CORDIC leave; the 16 voices, their FIFOs and the SDRAM arbiter come in. 7,119 registers; 108 MHz met (Fmax 108.2 MHz). Firmware ([`arranger.c`](../../../4.sw/examples/arranger.c)): 27,656 of 32,768 bytes of IMEM; 1,972 of 4,096 bytes of DMEM, the rest the stack.
+The oscillators, their sine and the CORDIC leave; the 16 voices, their FIFOs and the SDRAM arbiter come in. 7,119 registers; 108 MHz met (Fmax 108.2 MHz). Firmware ([`arranger.c`](../../../4.sw/examples/arranger.c)): 28,068 of 32,768 bytes of IMEM; 1,976 of 4,096 bytes of DMEM, the rest the stack.
 
 ## Try it yourself
 
 - Teach the perceptron one more fact (the highest note on a downbeat?) and see if the held-out score moves.
 - Swap the stealing rule: the quietest voice instead of the oldest. Listen in a busy ensemble bar.
 - A future idea: the def's patterns as a table learned from recordings, in place of the rules.
+- A future idea: the saz's open strings ringing along, as arrange.py's render does (bağlama düzeni: A3, D4, G3 and G2, gain 0.015). The board's saz plays without them.
 
 ## Read more
 

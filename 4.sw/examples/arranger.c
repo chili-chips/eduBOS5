@@ -495,7 +495,7 @@ int main(void) {
     compose(seed);
     db_predict(&tune, w_db);
     arr_analyse(&tune, 0);
-    arr_start(&arr, &tune, version, seed, emit);
+    arr_start(&arr, &tune, version, seed, tempo, emit);
     uart_puts("arranger: seed ");
     uart_putdec(seed);
     uart_puts(" version ");
