@@ -23,6 +23,8 @@ module edubos5_rf
     input  logic            clk,
     input  logic      [4:0] rs1_addr,
     input  logic      [4:0] rs2_addr,
+    input  logic            rs1_x0,    // rs1 reads as x0, whatever rs1_addr (PLUS_RVC)
+    input  logic            rs2_x0,    // rs2 too
     input  logic            rf_re,     // PLUS_RD_REG: load rs1, rs2; else not used
     input  logic      [4:0] rd_addr,
     input  logic            rf_we,
@@ -56,6 +58,13 @@ module edubos5_rf
     end
   end
 
+  // A read that gives 0: x0 on an ASIC, or one the core says is x0 (rs1_x0,
+  // rs2_x0). Those come beside the address, not in it: with PLUS_RD_REG they
+  // clear the read register, after the RAM, off the address path
+  logic  rs1_zero, rs2_zero;
+  assign rs1_zero = rs1_x0 | (TARGET_IS_ASIC & rs1_addr == '0);
+  assign rs2_zero = rs2_x0 | (TARGET_IS_ASIC & rs2_addr == '0);
+
   // A plain always, not always_ff, by design (the RAM rule, as in eduSOC's
   // imem.sv): IEEE 1800-2017 9.2.2.4 forbids any other
   // process to write a variable that an always_ff writes, and the initial
@@ -75,8 +84,8 @@ module edubos5_rf
           rf[rd_addr] <= rf_wdat;  // one write port
         end
         if (rf_re == HI && (rf_we == LO || !USE_BRAM)) begin
-          rs1 <= (TARGET_IS_ASIC & rs1_addr == '0) ? '0 : rf[rs1_addr];
-          rs2 <= (TARGET_IS_ASIC & rs2_addr == '0) ? '0 : rf[rs2_addr];
+          rs1 <= rs1_zero ? '0 : rf[rs1_addr];
+          rs2 <= rs2_zero ? '0 : rf[rs2_addr];
         end
       end : _rf_ports
     end
@@ -84,8 +93,8 @@ module edubos5_rf
       logic  NC_rf_re;
       assign NC_rf_re = rf_re;
 
-      assign rs1      = (TARGET_IS_ASIC & rs1_addr == '0) ? '0 : rf[rs1_addr];
-      assign rs2      = (TARGET_IS_ASIC & rs2_addr == '0) ? '0 : rf[rs2_addr];
+      assign rs1      = rs1_zero ? '0 : rf[rs1_addr];
+      assign rs2      = rs2_zero ? '0 : rf[rs2_addr];
 
       always @(posedge clk) begin : _rf_writeback
         if (rf_we == HI) begin

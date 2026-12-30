@@ -351,9 +351,10 @@ package edubos5_pkg;
 
   //funct3, [15:13], as each quadrant reads it
   typedef union packed {
-    rvc_q0_t q0;
-    rvc_q1_t q1;
-    rvc_q2_t q2;
+    rvc_q0_t    q0;
+    rvc_q1_t    q1;
+    rvc_q2_t    q2;
+    logic [2:0] bits;  // bit by bit: where one bit tells the groups apart
   } rvc_funct3_t;
 
   //C_MISC_ALU: the operation, [11:10]
@@ -756,49 +757,66 @@ package edubos5_pkg;
 
   // The register numbers a 16-bit instruction reads, as its 32-bit twin
   // does, taken from its own fields: so the register file reads beside the
-  // expander, not after it. One that reads no register gets any number
-  function automatic logic [4:0] rvc_rs1(rvc_t c);
-    logic [4:0] r;
+  // expander, not after it. One that reads no register gets any number.
+  // x0 is not among them: rvc_rs1_x0 and rvc_rs2_x0 say when a source is
+  // x0, and the register file clears that read. So the read address
+  // waits only on which field it takes
+
+  //where rs1 comes from
+  typedef enum logic [1:0] {
+    RS_FULL  = 2'd0,  // the 5-bit field, [11:7]
+    RS_PRIME = 2'd1,  // the 3-bit field, [9:7]: x8-x15
+    RS_SP    = 2'd2   // sp
+  } rvc_rs_src_t;
+
+  // One funct3 bit per quadrant tells the sources apart. An encoding that
+  // reads x0 or no register (C.LI, C.JAL, C.J) or is reserved takes the side
+  // its bit gives it
+  function automatic rvc_rs_src_t rvc_rs1_src(rvc_t c);
+    rvc_rs_src_t s;
     unique case (c.quadrant)
-      C0:      r = (c.grp.ciw.func3.q0 == C_ADDI4SPN) ? SP : xreg(c.grp.cl.rs1);
-      C1: begin
-        unique case (c.grp.ci.func3.q1)
-          C_ADDI, C_LUI: r = c.grp.ci.rd_rs1;  // C.ADDI16SP: rd is sp
-          C_LI:          r = X0;
-          default:       r = xreg(c.grp.cb.rd_rs1);  // C_MISC_ALU, the branches
-        endcase
-      end
-      C2: begin
-        unique case (c.grp.ci.func3.q2)
-          C_LWSP, C_SWSP: r = SP;
-          C_JR_MV_ADD:
-          if (!c.grp.cr.add && (c.grp.cr.rs2 != X0)) begin
-            r = X0;  // C.MV: x0 + rs2
-          end
-          else begin
-            r = c.grp.cr.rd_rs1;
-          end
-          default:        r = c.grp.ci.rd_rs1;  // C_SLLI
-        endcase
-      end
-      default: r = c.grp.ci.rd_rs1;  // NOT_RVC: not used
+      // 1: C.LW, C.SW; 0: C.ADDI4SPN
+      C0:      s = c.grp.ciw.func3.bits[1] ? RS_PRIME : RS_SP;
+      // 1: C_MISC_ALU, the branches; 0: C.ADDI, C.LUI (C.ADDI16SP: rd is sp)
+      C1:      s = c.grp.ci.func3.bits[2] ? RS_PRIME : RS_FULL;
+      // 1: C.LWSP, C.SWSP; 0: C.SLLI, C_JR_MV_ADD. NOT_RVC: not used
+      default: s = c.grp.ci.func3.bits[1] ? RS_SP : RS_FULL;
+    endcase
+    return s;
+  endfunction
+
+  function automatic logic [4:0] rvc_rs1(rvc_t c);
+    rvc_rs_src_t s;
+    logic [4:0]  r;
+    s = rvc_rs1_src(c);
+    unique case (s)
+      RS_PRIME: r = xreg(c.grp.cl.rs1);
+      RS_SP:    r = SP;
+      default:  r = c.grp.ci.rd_rs1;  // RS_FULL
     endcase
     return r;
   endfunction
 
+  // C2 (C.MV, C.ADD, C.SWSP): the 5-bit field; C0, C1 (C.SW, the CA ones):
+  // the 3-bit one. NOT_RVC: not used
   function automatic logic [4:0] rvc_rs2(rvc_t c);
-    logic [4:0] r;
+    return (c.quadrant == C2) ? c.grp.cr.rs2 : xreg(c.grp.cs.rs2);
+  endfunction
+
+  // rs1 is x0: C.LI, C.MV (x0 + rs2)
+  function automatic logic rvc_rs1_x0(rvc_t c);
+    logic z;
     unique case (c.quadrant)
-      C0:      r = xreg(c.grp.cs.rs2);  // C.SW
-      C1: begin
-        unique case (c.grp.cb.func3.q1)
-          C_BEQZ, C_BNEZ: r = X0;  // compared with x0
-          default:        r = xreg(c.grp.ca.rs2);  // C_ARITH
-        endcase
-      end
-      default: r = c.grp.cr.rs2;  // C.MV, C.ADD, C.SWSP; NOT_RVC: not used
+      C1:      z = (c.grp.ci.func3.q1 == C_LI);
+      C2:      z = (c.grp.cr.func3.q2 == C_JR_MV_ADD) & ~c.grp.cr.add & (c.grp.cr.rs2 != X0);
+      default: z = 1'b0;
     endcase
-    return r;
+    return z;
+  endfunction
+
+  // rs2 is x0: C.BEQZ, C.BNEZ, compared with it
+  function automatic logic rvc_rs2_x0(rvc_t c);
+    return (c.quadrant == C1) & (c.grp.cb.func3.q1 inside {C_BEQZ, C_BNEZ});
   endfunction
 
   // The decode of the opcode a 16-bit instruction expands to, from its group

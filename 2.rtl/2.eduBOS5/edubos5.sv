@@ -198,6 +198,8 @@ module edubos5
   instr_t              instr;
   logic          [4:0] rs1_addr;  // the registers instr_f reads
   logic          [4:0] rs2_addr;
+  logic                rs1_x0;  // instr_f's rs1 is x0, whatever rs1_addr (PLUS_RVC)
+  logic                rs2_x0;  // its rs2 is
   opcode_t             op32_f;  // the opcode fetched, of a 32-bit instruction
   instr_decode_t       dec32_f;  // its decode
   instr_decode_t       instr_dec_f;  // the opcode decode of instr_f
@@ -312,6 +314,10 @@ module edubos5
       assign rs1_addr    = is32 ? word.grp.reg2reg.rs1 : rvc_rs1(lo);
       assign rs2_addr    = is32 ? word.grp.reg2reg.rs2 : rvc_rs2(lo);
 
+      // x0, beside the address: the register file clears the read
+      assign rs1_x0      = rvc_rs1_x0(lo);
+      assign rs2_x0      = rvc_rs2_x0(lo);
+
       // The decode too: a 16-bit one's from its group, beside the expander
       assign instr_dec_f = is32 ? dec32_f : rvc_decode(lo);
 
@@ -358,6 +364,8 @@ module edubos5
       assign instr_f      = imem_rdat;
       assign rs1_addr     = instr_f.grp.reg2reg.rs1;
       assign rs2_addr     = instr_f.grp.reg2reg.rs2;
+      assign rs1_x0       = 1'b0;
+      assign rs2_x0       = 1'b0;
       assign op32_f       = instr_f.opcode;
       assign instr_dec_f  = dec32_f;
       assign rvc_ill      = 1'b0;
@@ -543,6 +551,8 @@ module edubos5
       .clk      (clk),                   //i
       .rs1_addr (rs1_addr),              //i
       .rs2_addr (rs2_addr),              //i
+      .rs1_x0   (rs1_x0),                //i
+      .rs2_x0   (rs2_x0),                //i
       .rf_re    (rf_re),                 //i
       .rd_addr  (instr.grp.reg2reg.rd),  //i
       .rf_we    (rf_we),                 //i
