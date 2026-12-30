@@ -11,7 +11,8 @@ Two folders: each part of every OLD_DIR/*.mid must keep its notes, bends and
 controllers in NEW_DIR; bank and program may change. Parts only on one side are
 listed. --tunes: in every DIR/<tune>-*.mid each lead part (clarinet, cello, saz,
 the two voices) plays the tune note for note: each tune note struck at its time (10
-ticks of play) and pitch (the saz, the cello and the male voice an octave down),
+ticks of play) and pitch (the saz, the cello and the male voice an octave down; the
+clarinet too when the whole tune then stays at D3 or above),
 nothing else but the same note again inside its length (the saz's tremolo)."""
 import argparse, glob, os, sys
 
@@ -23,6 +24,7 @@ ap.add_argument('new')
 ap.add_argument('--tunes', action='store_true', help='OLD is the tunes folder: check each lead against its tune')
 a = ap.parse_args()
 LEADS = {'clarinet': 0, 'cello': -12, 'female': 0, 'male': -12, 'sazlead': -12}
+CLAR_LOW = 50       # D3: the clarinet an octave down when the whole tune stays at or above it
 
 
 def strikes(tr):
@@ -46,6 +48,9 @@ def lead_check():
                 role = tr[0].name
                 if role not in LEADS:
                     continue
+                sh = LEADS[role]
+                if role == 'clarinet' and min(p for _, _, p in tune) - 12 >= CLAR_LOW:
+                    sh = -12
                 st = strikes(tr)
                 t0 = st[0][0] - tune[0][0] * SIX            # the tune's time 0 in this part
                 left = list(st)
@@ -54,12 +59,12 @@ def lead_check():
                     on, end = t0 + s * SIX, t0 + (s + d) * SIX
                     nxt = t0 + tune[k + 1][0] * SIX if k + 1 < len(tune) else None
                     hit = [x for x in left if abs(x[0] - on) <= 10]
-                    if not hit or hit[0][1] != p + LEADS[role]:
+                    if not hit or hit[0][1] != p + sh:
                         ok = False
                         break
                     # its tremolo: the same pitch, up to the next note (the last: to the end)
                     left = [x for x in left if x[0] > on + 10]
-                    while left and (nxt is None or left[0][0] < nxt - 10) and left[0][1] == p + LEADS[role]:
+                    while left and (nxt is None or left[0][0] < nxt - 10) and left[0][1] == p + sh:
                         left.pop(0)
                 if left:
                     ok = False

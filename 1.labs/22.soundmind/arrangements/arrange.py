@@ -63,6 +63,15 @@ MIX = {'clarinet': 0, 'cello': 0, 'female': 0, 'male': 0, 'sazlead': 0, 'saz': -
 LEADS = ('clarinet', 'cello', 'female', 'male', 'sazlead')
 # a lead's octave against the print: the saz, the cello and the male voice an octave down
 OCT = {'cello': -12, 'male': -12}
+CLAR_LOW = 50       # D3: the clarinet's lowest note (written E3 on a B-flat clarinet)
+
+
+def lead_shift(role, notes):
+    """A lead's octave against the print. The clarinet plays an octave down, in its dark
+    low register, when the whole tune then stays at D3 or above; else as printed."""
+    if role == 'clarinet':
+        return -12 if min(p for _, _, p in notes) - 12 >= CLAR_LOW else 0
+    return OCT.get(role, 0)
 VOICES = ('female', 'male')
 # parts mixed as one group: member -> (group, dB against the group's first part)
 GROUP = {'def2': ('drums', -3)}
@@ -252,7 +261,7 @@ def lead(tr, tune, t0, rng, hold_end=None):
     pidx = {}
     med = sorted(p for s, d, p in notes)[len(notes) // 2]
     bowed, sung = tr.role == 'cello', tr.role in VOICES
-    sh = OCT.get(tr.role, 0)
+    sh = lead_shift(tr.role, notes)
     base = 78 if bowed else 80
     on = [t0 + (s + off) * SIX + (hum(rng) if i else 0) for i, (s, d, p) in enumerate(notes)]
     for i, (s, d, p) in enumerate(notes):
@@ -609,7 +618,7 @@ def cmd_midi(a):
            'Lead plays the tune note for note (only timing of a few ms, loudness, legato, vibrato and a held last note added).',
            'Intro: 2 bars of def + cello drone. Versions 3, 5 and 6 play the tune twice: 3 clarinet, then cello; '
            '5 saz, then clarinet; 6 female, then male voice. The saz, the cello and the male voice play the tune '
-           'an octave below the print.',
+           'an octave below the print; the clarinet lead too, when the tune then stays at D3 or above.',
            'Rendered with FluidSynth (gain 0.6, its reverb and chorus, 48 kHz) on the bank given, normalised to -1 dBFS peak.',
            'Programs: clarinet GM 72, cello GM 43 (lead and drone), voices GM 53 and 54, acoustic bass GM 33, '
            f'saz = {GM_NAME.get(a.saz, a.saz)}; def = low conga + soft kick (dum), muted high conga + soft tambourine (tek).', '']

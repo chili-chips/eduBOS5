@@ -259,6 +259,29 @@ function freqOf(midi) {
 let ctx = null, master = null;
 let live = [];         // sounding notes: {gain, stopAt}, so Stop can silence them
 
+// The room: a few early reflections (walls 2 to 7 m away), then a tail that dies
+// away in 0.4 s, its highs sooner (soft walls: warm, not bright). Two channels with
+// their own reflections and noise, so it sounds wide. A fixed seed: the same room
+// on every visit.
+function roomResponse(c) {
+  const sr = c.sampleRate, n = Math.round(0.45 * sr);
+  const buf = c.createBuffer(2, n, sr);
+  let seed = 22;
+  const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 1073741824 - 1; };
+  const taps = [[0.011, 0.6], [0.017, 0.45], [0.023, 0.4], [0.031, 0.3], [0.037, 0.25], [0.043, 0.2]];
+  for (let ch = 0; ch < 2; ch++) {
+    const x = buf.getChannelData(ch);
+    let lp = 0;
+    for (let i = Math.round(0.02 * sr); i < n; i++) {
+      const t = i / sr;
+      lp += (rnd() - lp) * Math.exp(-t / 0.12);     // the tail darkens as it dies
+      x[i] = 0.35 * lp * Math.exp(-t * 6.9 / 0.4);  // -60 dB at 0.4 s
+    }
+    for (const [t, g] of taps) x[Math.round((t + ch * 0.003) * sr)] += g * (ch ? 0.9 : 1);
+  }
+  return buf;
+}
+
 function audio() {
   if (!ctx) {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -266,6 +289,13 @@ function audio() {
     master.gain.value = 0.6;
     const comp = ctx.createDynamicsCompressor();   // keeps chords from clipping
     master.connect(comp);
+    const room = ctx.createConvolver();            // a small, warm room for every voice
+    room.buffer = roomResponse(ctx);
+    const wet = ctx.createGain();
+    wet.gain.value = Math.pow(10, -14 / 20);       // well below the dry sound
+    master.connect(room);
+    room.connect(wet);
+    wet.connect(comp);
     comp.connect(ctx.destination);
   }
   if (ctx.state === "suspended") ctx.resume();
@@ -280,12 +310,14 @@ function audio() {
 // voice: octave shift, attack and release (s); its gain (dB) comes from
 // samples/index.json, measured, so every voice plays as loud. Every tune lies in B3
 // to G5, so one octave fits all 183: the saz, the cello and the male voice
-// play it an octave below the print (B2 to G4), the clarinet and the female
-// voice as printed; the singers' samples span B2 to G4 and C4 to G5.
+// play it an octave below the print (B2 to G4), the female voice as printed;
+// the singers' samples span B2 to G4 and C4 to G5. The clarinet plays an octave
+// down too, in its dark low register, when the whole tune then stays at its
+// lowest note (low: D3) or above: 177 of the 183; the other 6 as printed.
 const SAMPLED = {
   saz:      { oct: -1, attack: 0.002, release: 0.25 },
   cello:    { oct: -1, attack: 0.04, release: 0.3 },
-  clarinet: { oct: 0, attack: 0.012, release: 0.12 },
+  clarinet: { oct: -1, low: 50, attack: 0.012, release: 0.12 },
   male:     { oct: -1, attack: 0.06, release: 0.15 },
   female:   { oct: 0, attack: 0.06, release: 0.15 },
 };
@@ -394,12 +426,23 @@ function playSample(n, m, t, dur, v, gain) {
   live.push({ gain: g, stopAt });
 }
 
+// The song's lowest note (MIDI)
+function songLow() {
+  if (song.low === undefined) {
+    song.low = Infinity;
+    song.bars.forEach((b) => b.ev.forEach((e) => { if (e.p !== null) song.low = Math.min(song.low, e.p); }));
+  }
+  return song.low;
+}
+
 // A sampled note: each articulation's nearest sample; the cello sounds two
 // together, a short bow for the attack and a held bow that carries the note
 function sampled(voice, f, t, dur) {
   const v = SAMPLED[voice];
   if (!v.notes) return;                        // still loading
-  const m = 69 + 12 * Math.log2(f / 440) + 12 * v.oct;
+  let oct = v.oct;
+  if (v.low !== undefined && songLow() + 12 * oct < v.low) oct++;   // too low: as printed
+  const m = 69 + 12 * Math.log2(f / 440) + 12 * oct;
   for (const art of ["sus", "short"]) {
     const list = v.notes.filter((n) => n.art === art);
     if (list.length) playSample(nearest(list, m), m, t, dur, v, v.gain);

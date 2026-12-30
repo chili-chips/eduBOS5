@@ -572,7 +572,8 @@ def arranged(jobs):
         name, desc = ARR_VERSIONS[ver]
         items.append({"id": sid, "title": f"{who}, seed {seed}: {name}",
                       "by": f"{by}'s tune, arranged by arrange.py", "note": desc + "; the lead plays the "
-                      "tune note for note (the saz, the cello and the male voice an octave down)"})
+                      "tune note for note (the saz, the cello and the male voice an octave down; the "
+                      "clarinet too where the tune stays at D3 or above)"})
 
         def to_wav(flac=flac, sid=sid):
             os.makedirs(w, exist_ok=True)

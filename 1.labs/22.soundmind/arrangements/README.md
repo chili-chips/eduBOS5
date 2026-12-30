@@ -2,20 +2,20 @@
 
 The listening test of [lab 22](../README.md), version 2. Six tunes from the models, each arranged six ways for a small sevdah group. They play on real-instrument samples from [`0.data`](../0.data), not on General MIDI. Hear them in the [player](../player/index.html), playlist "Soundmind arranged".
 
-The lead plays the tune note for note. Only timing (a few ms), loudness, legato and vibrato are added; the saz, the cello and the male voice play it an octave below the print, and the saz trembles on long notes. The other parts accompany: no tune notes of their own. The ud only accompanies. An intro of 2 bars of def and drone comes first.
+The lead plays the tune note for note. Only timing (a few ms), loudness, legato and vibrato are added; the saz, the cello and the male voice play it an octave below the print, and the saz trembles on long notes. The clarinet lead plays an octave down too where the whole tune then stays at D3 (its lowest note) or above: five tunes of six; `composer-seed5` reaches down to C4, so its clarinet plays as printed. The other parts accompany: no tune notes of their own. The ud only accompanies. An intro of 2 bars of def and drone comes first.
 
 ## Files
 
 | File | What |
 |---|---|
-| `<tune>-1-clarinet.mid`, [`.mp3`](../player/sounds/arranged) | clarinet lead, saz under it (an octave down), cello drone, def |
+| `<tune>-1-clarinet.mid`, [`.mp3`](../player/sounds/arranged) | clarinet lead, saz with it (an octave down: in unison with a low clarinet), cello drone, def |
 | `<tune>-2-cello.mid`, [`.mp3`](../player/sounds/arranged) | cello lead (an octave down), a second clarinet voice over it (a held chord tone a bar, D4 to D5), cello drone, def |
 | `<tune>-3-ensemble.mid`, [`.mp3`](../player/sounds/arranged) | clarinet, then cello; saz, ud, cello drone, two def players |
 | `<tune>-4-saz.mid`, [`.mp3`](../player/sounds/arranged) | saz lead, ud, cello drone, two def players |
-| `<tune>-5-saz-clarinet.mid`, [`.mp3`](../player/sounds/arranged) | saz lead, the clarinet answering on its long notes; then clarinet lead, saz under it; ud, cello drone, def |
+| `<tune>-5-saz-clarinet.mid`, [`.mp3`](../player/sounds/arranged) | saz lead, the clarinet answering on its long notes; then clarinet lead, saz with it; ud, cello drone, def |
 | `<tune>-6-voices.mid`, [`.mp3`](../player/sounds/arranged) | female voice, then male voice (an octave down), sung on "a"; saz under the female voice, the clarinet answering the male; ud, cello drone, def |
 | [`tunes/`](tunes) | the six tunes: `composer-seed1`, `3`, `5`, `8` (the network), `markov-seed3`, `7` (the Markov chain) |
-| `lab22-sevdah.sf2` | the sample bank: 159 samples, 19.2 MB |
+| `lab22-sevdah.sf2` | the sample bank: 159 samples, 23.3 MB |
 | `lab22-sevdah.used.json` | each sample: source, root key, tuning, velocity layer, articulation, loop points |
 | [`CREDITS.txt`](CREDITS.txt) | author, source and licence of every sample |
 | `levels.txt` | per file: length, peak, RMS, clipping, each part's level and gain |
@@ -29,7 +29,7 @@ Rendered at 24 bits, 48 kHz, peak at -1 dBFS, none clipped; RMS -14 to -17.5 dBF
 | Preset | Instrument | Samples | From |
 |---|---|---|---|
 | 8:105 | saz (bağlama): G2 to E4; Bb3 to Eb4 with a second take as the soft layer (velocity up to 60) | 23 | fcerim |
-| 8:71 | clarinet: D3 to A5, 9 notes, 3 velocity layers | 27 | sgossner (VSCO 2 CE) |
+| 8:71 | clarinet: D3 to A5, 9 notes, 3 velocity layers, loops of 1 to 3 s | 27 | sgossner (VSCO 2 CE) |
 | 8:42 | cello: short bow and held note, both on every key, E2 to B4, a note every 3 or 4 semitones, 2 velocity layers | 40 | sgossner (VSCO 2 CE, cello section) |
 | 9:42 | cello, the held note alone: the drone | (the same) | |
 | 8:52 | female voice (mezzo-soprano, "a"): C4 to G5, 14 keys, 2 velocity layers | 28 | VocalSet f5 |
@@ -38,6 +38,17 @@ Rendered at 24 bits, 48 kHz, peak at -1 dBFS, none clipped; RMS -14 to -17.5 dBF
 | 128:100 | def kit: 64 dum, 62 tek, 35 low dum, 54 jingle | 9 | ajneye, barisbozkurt, pjcohen |
 
 **The voices.** VocalSet's singers sing slow scales in C and F (piano and forte) and three long tones. `prep.py` finds each steady note (YIN, glides cut off), loops its middle (0.12 to 1 s) and tunes it to the pitch a 1.5 s note holds: the part before the loop, then the loop. Every key from C4 to G5 (female) and B2 to G4 (male) has a sample within 2 semitones, so a note is stretched at most 1 semitone. Piano takes make the soft layer, forte the loud; a key one layer lacks borrows the other's take. Played at its own key, a held note is within 12 cents of the key (median 2 cents female, 6 male; the cello within 2). All 183 songs lie in B3 to G5: the female voice sings them as printed, the male an octave down.
+
+**The clarinet.** Its low register (D3 to F4) is the dark, full one, and the one the two clarinet solos in `0.data` play in (median D4, most notes Bb3 to G4). The six tunes rendered dry, an octave down against as printed:
+
+| | as printed | an octave down | the solos |
+|---|---|---|---|
+| odd harmonics over even | 2.8 dB | 11.7 dB | |
+| harmonics within 30 dB of the strongest | 3.7 | 7.3 | |
+| energy under 400 Hz | 20 % | 56 % | 74 %, 86 % |
+| spectrum off the solos' (third octaves) | 12.9 dB | 9.7 dB | |
+
+Each loop lasts 1 to 3 s, from the first 5 s of the note: a held note keeps 90 % of its recording's slow change in harmonic levels (loops of 0.6 to 1.6 s kept 57 %). Tried and left out: a second, detuned layer (chorus) took each note further from its recording (distance 0.06 to 0.54 or more); a filter for soft notes (the three layers are real soft and loud playing); a bass clarinet (no free set of notes under CC0 or CC BY found).
 
 ## The mix
 

@@ -16,7 +16,7 @@ bouzouki  ref saz-55             note 55 vel 60: real t 0.289 cen 13.73; custom 
 bouzouki  ref saz-60             note 60 vel 60: real t 0.491 cen 4.61; custom t 1.342 cen 5.27 d 2.04
 bouzouki  ref saz-63             note 63 vel 60: real t 0.507 cen 7.50; custom t 1.224 cen 4.49 d 2.79
 == bouzouki: mean distance custom 2.27
-clarinet  ref clarinet-d4-v2     note 62 vel 84: real t 1.027 cen 3.45; custom t 0.673 cen 2.44 d 1.81; GM clarinet t 0.127 cen 6.79 d 4.88
+clarinet  ref clarinet-d4-v2     note 62 vel 84: real t 1.027 cen 3.45; custom t 0.672 cen 2.44 d 1.81; GM clarinet t 0.127 cen 6.79 d 4.88
 clarinet  ref clarinet-e5-v1     note 77 vel 38: real t 0.109 cen 2.43; custom t 0.095 cen 2.13 d 0.95; GM clarinet t 0.014 cen 2.82 d 3.20
 clarinet  ref clarinet-a4-v3     note 70 vel 105: real t 0.368 cen 3.54; custom t 0.069 cen 3.36 d 2.63; GM clarinet t 0.049 cen 3.49 d 2.93
 == clarinet: mean distance custom 1.80, GM clarinet 3.67

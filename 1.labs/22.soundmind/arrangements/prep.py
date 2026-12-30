@@ -306,12 +306,13 @@ def main():
     # C2 from hieronyme's ud tuning (Freesound preview, Ogg): one pluck, before the next one
     plucked(cache, 'ud', 'c2', find('ud/162410*.ogg'), UD_C2, UD_C2 + 0.98, max_s=0.98, fade_ms=60)
 
-    # ---- clarinet (sgossner VSCO 2): 9 notes x 3 layers, D3 to A5; v1 soft .. v3 loud
-    # (the low two for a second voice under a lead)
+    # ---- clarinet (sgossner VSCO 2): 9 notes x 3 layers, D3 to A5; v1 soft .. v3 loud.
+    # Long loops (1 to 3 s, from the first 5 s): a held note keeps the recording's own
+    # slow changes in colour, as a short loop does not
     for tagn in ('d3', 'e3', 'a3', 'd4', 'e4', 'a4', 'd5', 'e5', 'a5'):
         for v, vr, lv in ((1, (0, 76), -17), (2, (77, 92), -15), (3, (93, 127), -13)):
             f = find(f'clarinet/*clarinet-long-sustain-{tagn}-*_v{v}_rr1_sumwav.wav')
-            sustained(cache, 'clarinet', f'{tagn}-v{v}', f, vel=vr, lo=0.6, hi=2.8, minl=0.6, maxl=1.6, lvl=lv)
+            sustained(cache, 'clarinet', f'{tagn}-v{v}', f, vel=vr, lo=0.6, hi=5.0, minl=1.0, maxl=3.0, lvl=lv)
 
     # ---- cello (sgossner VSCO 2, cello section): E2 to B4, a note every 3 or 4 semitones.
     # Two layers sound together on every note, as a bowed lead needs: the short bow

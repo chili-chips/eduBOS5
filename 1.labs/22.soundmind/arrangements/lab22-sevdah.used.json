@@ -835,8 +835,8 @@
    76
   ],
   "loop": [
-   82825,
-   110777
+   85949,
+   145469
   ],
   "keys": null,
   "ref": false,
@@ -844,8 +844,8 @@
    null,
    null
   ],
-  "len": 2.5134013605442176,
-  "note": "f0 sd 1.3 c, loop 1.878-2.512 s score 0.301 seam hp-peak/p99.5 0.92 jump 0.74",
+  "len": 3.300068027210884,
+  "note": "f0 sd 4.0 c, loop 1.949-3.299 s score 0.141 seam hp-peak/p99.5 0.84 jump 0.52",
   "art": "sus",
   "file": "clarinet/372924__sgossner__clarinet-long-sustain-d3-dcclar_suslong_d2_v1_rr1_sumwav.wav",
   "id": 372924,
@@ -860,14 +860,14 @@
   "inst": "clarinet",
   "rate": 44100,
   "root": 53,
-  "corr": 0,
+  "corr": 1,
   "vel": [
    0,
    76
   ],
   "loop": [
-   47875,
-   113786
+   66044,
+   196941
   ],
   "keys": null,
   "ref": false,
@@ -875,8 +875,8 @@
    null,
    null
   ],
-  "len": 2.5816326530612246,
-  "note": "f0 sd 1.5 c, loop 1.086-2.580 s score 0.080 seam hp-peak/p99.5 1.15 jump 0.49",
+  "len": 4.467233560090703,
+  "note": "f0 sd 1.4 c, loop 1.498-4.466 s score -0.005 seam hp-peak/p99.5 1.41 jump 0.59",
   "art": "sus",
   "file": "clarinet/372929__sgossner__clarinet-long-sustain-e3-dcclar_suslong_f2_v1_rr1_sumwav.wav",
   "id": 372929,
@@ -891,14 +891,14 @@
   "inst": "clarinet",
   "rate": 44100,
   "root": 58,
-  "corr": -3,
+  "corr": -2,
   "vel": [
    0,
    76
   ],
   "loop": [
-   30274,
-   88963
+   82540,
+   182331
   ],
   "keys": null,
   "ref": false,
@@ -906,8 +906,8 @@
    null,
    null
   ],
-  "len": 2.0187528344671204,
-  "note": "f0 sd 2.7 c, loop 0.686-2.017 s score -0.013 seam hp-peak/p99.5 0.81 jump 0.98",
+  "len": 4.1359410430839,
+  "note": "f0 sd 2.8 c, loop 1.872-4.134 s score -0.036 seam hp-peak/p99.5 0.83 jump 0.71",
   "art": "sus",
   "file": "clarinet/372921__sgossner__clarinet-long-sustain-a3-dcclar_suslong_a2_v1_rr1_sumwav.wav",
   "id": 372921,
@@ -922,14 +922,14 @@
   "inst": "clarinet",
   "rate": 44100,
   "root": 62,
-  "corr": -6,
+  "corr": -4,
   "vel": [
    0,
    76
   ],
   "loop": [
-   89363,
-   118538
+   45196,
+   167999
   ],
   "keys": null,
   "ref": false,
@@ -937,8 +937,8 @@
    null,
    null
   ],
-  "len": 2.689387755102041,
-  "note": "f0 sd 1.3 c, loop 2.026-2.688 s score 0.013 seam hp-peak/p99.5 1.36 jump 0.75",
+  "len": 3.810952380952381,
+  "note": "f0 sd 2.9 c, loop 1.025-3.810 s score -0.080 seam hp-peak/p99.5 1.26 jump 0.72",
   "art": "sus",
   "file": "clarinet/372925__sgossner__clarinet-long-sustain-d4-dcclar_suslong_d3_v1_rr1_sumwav.wav",
   "id": 372925,
@@ -959,8 +959,8 @@
    76
   ],
   "loop": [
-   57698,
-   108462
+   36612,
+   167698
   ],
   "keys": null,
   "ref": false,
@@ -968,8 +968,8 @@
    null,
    null
   ],
-  "len": 2.460907029478458,
-  "note": "f0 sd 1.0 c, loop 1.308-2.459 s score -0.042 seam hp-peak/p99.5 1.08 jump 0.74",
+  "len": 3.804126984126984,
+  "note": "f0 sd 1.0 c, loop 0.830-3.803 s score -0.106 seam hp-peak/p99.5 1.10 jump 0.60",
   "art": "sus",
   "file": "clarinet/372930__sgossner__clarinet-long-sustain-e4-dcclar_suslong_f3_v1_rr1_sumwav.wav",
   "id": 372930,
@@ -984,14 +984,14 @@
   "inst": "clarinet",
   "rate": 44100,
   "root": 70,
-  "corr": -2,
+  "corr": 0,
   "vel": [
    0,
    76
   ],
   "loop": [
-   40990,
-   105231
+   128409,
+   219391
   ],
   "keys": null,
   "ref": false,
@@ -999,8 +999,8 @@
    null,
    null
   ],
-  "len": 2.387641723356009,
-  "note": "f0 sd 1.6 c, loop 0.929-2.386 s score -0.012 seam hp-peak/p99.5 1.03 jump 0.77",
+  "len": 4.976303854875283,
+  "note": "f0 sd 2.2 c, loop 2.912-4.975 s score -0.074 seam hp-peak/p99.5 1.18 jump 0.64",
   "art": "sus",
   "file": "clarinet/372922__sgossner__clarinet-long-sustain-a4-dcclar_suslong_a3_v1_rr1_sumwav.wav",
   "id": 372922,
@@ -1015,14 +1015,14 @@
   "inst": "clarinet",
   "rate": 44100,
   "root": 74,
-  "corr": -3,
+  "corr": -1,
   "vel": [
    0,
    76
   ],
   "loop": [
-   38503,
-   68337
+   150042,
+   220351
   ],
   "keys": null,
   "ref": false,
@@ -1030,8 +1030,8 @@
    null,
    null
   ],
-  "len": 1.5510430839002267,
-  "note": "f0 sd 0.7 c, loop 0.873-1.550 s score 0.017 seam hp-peak/p99.5 1.20 jump 0.85",
+  "len": 4.998072562358277,
+  "note": "f0 sd 1.5 c, loop 3.402-4.997 s score -0.007 seam hp-peak/p99.5 0.78 jump 0.73",
   "art": "sus",
   "file": "clarinet/372926__sgossner__clarinet-long-sustain-d5-dcclar_suslong_d4_v1_rr1_sumwav.wav",
   "id": 372926,
@@ -1052,8 +1052,8 @@
    76
   ],
   "loop": [
-   96336,
-   123080
+   149206,
+   209036
   ],
   "keys": null,
   "ref": false,
@@ -1061,8 +1061,8 @@
    null,
    null
   ],
-  "len": 2.7923809523809524,
-  "note": "f0 sd 0.4 c, loop 2.184-2.791 s score 0.154 seam hp-peak/p99.5 1.28 jump 0.37",
+  "len": 4.741496598639456,
+  "note": "f0 sd 0.7 c, loop 3.383-4.740 s score -0.013 seam hp-peak/p99.5 1.72 jump 0.44",
   "art": "sus",
   "file": "clarinet/372931__sgossner__clarinet-long-sustain-e5-dcclar_suslong_f4_v1_rr1_sumwav.wav",
   "id": 372931,
@@ -1077,14 +1077,14 @@
   "inst": "clarinet",
   "rate": 44100,
   "root": 82,
-  "corr": -2,
+  "corr": 0,
   "vel": [
    0,
    76
   ],
   "loop": [
-   62503,
-   96055
+   98845,
+   185702
   ],
   "keys": null,
   "ref": false,
@@ -1092,8 +1092,8 @@
    null,
    null
   ],
-  "len": 2.1795691609977323,
-  "note": "f0 sd 1.9 c, loop 1.417-2.178 s score 0.112 seam hp-peak/p99.5 0.77 jump 0.66",
+  "len": 4.212380952380952,
+  "note": "f0 sd 2.1 c, loop 2.241-4.211 s score 0.044 seam hp-peak/p99.5 1.17 jump 0.62",
   "art": "sus",
   "file": "clarinet/372923__sgossner__clarinet-long-sustain-a5-dcclar_suslong_a4_v1_rr1_sumwav.wav",
   "id": 372923,
@@ -1108,14 +1108,14 @@
   "inst": "clarinet",
   "rate": 44100,
   "root": 50,
-  "corr": -1,
+  "corr": 1,
   "vel": [
    77,
    92
   ],
   "loop": [
-   89296,
-   123246
+   111599,
+   202359
   ],
   "keys": null,
   "ref": false,
@@ -1123,8 +1123,8 @@
    null,
    null
   ],
-  "len": 2.796145124716553,
-  "note": "f0 sd 1.5 c, loop 2.025-2.795 s score 0.085 seam hp-peak/p99.5 0.94 jump 0.56",
+  "len": 4.590090702947846,
+  "note": "f0 sd 1.6 c, loop 2.531-4.589 s score -0.027 seam hp-peak/p99.5 1.22 jump 0.77",
   "art": "sus",
   "file": "clarinet/372935__sgossner__clarinet-long-sustain-d3-dcclar_suslong_d2_v2_rr1_sumwav.wav",
   "id": 372935,
@@ -1139,14 +1139,14 @@
   "inst": "clarinet",
   "rate": 44100,
   "root": 53,
-  "corr": 0,
+  "corr": 1,
   "vel": [
    77,
    92
   ],
   "loop": [
-   95656,
-   123451
+   74853,
+   153177
   ],
   "keys": null,
   "ref": false,
@@ -1154,8 +1154,8 @@
    null,
    null
   ],
-  "len": 2.8007936507936506,
-  "note": "f0 sd 0.9 c, loop 2.169-2.799 s score 0.034 seam hp-peak/p99.5 1.13 jump 0.41",
+  "len": 3.4748526077097504,
+  "note": "f0 sd 0.9 c, loop 1.697-3.473 s score 0.004 seam hp-peak/p99.5 1.08 jump 0.29",
   "art": "sus",
   "file": "clarinet/372940__sgossner__clarinet-long-sustain-e3-dcclar_suslong_f2_v2_rr1_sumwav.wav",
   "id": 372940,
@@ -1176,8 +1176,8 @@
    92
   ],
   "loop": [
-   73361,
-   103238
+   107692,
+   214925
   ],
   "keys": null,
   "ref": false,
@@ -1185,8 +1185,8 @@
    null,
    null
   ],
-  "len": 2.3424489795918366,
-  "note": "f0 sd 0.8 c, loop 1.664-2.341 s score 0.050 seam hp-peak/p99.5 1.09 jump 0.31",
+  "len": 4.875034013605442,
+  "note": "f0 sd 1.1 c, loop 2.442-4.874 s score -0.016 seam hp-peak/p99.5 1.04 jump 0.43",
   "art": "sus",
   "file": "clarinet/372932__sgossner__clarinet-long-sustain-a3-dcclar_suslong_a2_v2_rr1_sumwav.wav",
   "id": 372932,
@@ -1201,14 +1201,14 @@
   "inst": "clarinet",
   "rate": 44100,
   "root": 62,
-  "corr": 0,
+  "corr": 1,
   "vel": [
    77,
    92
   ],
   "loop": [
-   54832,
-   116282
+   34273,
+   165417
   ],
   "keys": null,
   "ref": false,
@@ -1216,8 +1216,8 @@
    null,
    null
   ],
-  "len": 2.638231292517007,
-  "note": "f0 sd 1.5 c, loop 1.243-2.637 s score -0.025 seam hp-peak/p99.5 1.64 jump 0.46",
+  "len": 3.752403628117914,
+  "note": "f0 sd 1.3 c, loop 0.777-3.751 s score -0.030 seam hp-peak/p99.5 0.71 jump 0.59",
   "art": "sus",
   "file": "clarinet/372936__sgossner__clarinet-long-sustain-d4-dcclar_suslong_d3_v2_rr1_sumwav.wav",
   "id": 372936,
@@ -1232,13 +1232,13 @@
   "inst": "clarinet",
   "rate": 44100,
   "root": 65,
-  "corr": -3,
+  "corr": -1,
   "vel": [
    77,
    92
   ],
   "loop": [
-   45076,
+   45454,
    115305
   ],
   "keys": null,
@@ -1248,7 +1248,7 @@
    null
   ],
   "len": 2.616077097505669,
-  "note": "f0 sd 2.1 c, loop 1.022-2.615 s score -0.025 seam hp-peak/p99.5 0.60 jump 0.63",
+  "note": "f0 sd 2.3 c, loop 1.031-2.615 s score -0.018 seam hp-peak/p99.5 0.67 jump 0.62",
   "art": "sus",
   "file": "clarinet/372941__sgossner__clarinet-long-sustain-e4-dcclar_suslong_f3_v2_rr1_sumwav.wav",
   "id": 372941,
@@ -1263,14 +1263,14 @@
   "inst": "clarinet",
   "rate": 44100,
   "root": 70,
-  "corr": -1,
+  "corr": 0,
   "vel": [
    77,
    92
   ],
   "loop": [
-   32687,
-   61226
+   148151,
+   201039
   ],
   "keys": null,
   "ref": false,
@@ -1278,8 +1278,8 @@
    null,
    null
   ],
-  "len": 1.389795918367347,
-  "note": "f0 sd 0.9 c, loop 0.741-1.388 s score 0.052 seam hp-peak/p99.5 1.08 jump 0.66",
+  "len": 4.56015873015873,
+  "note": "f0 sd 0.9 c, loop 3.359-4.559 s score -0.011 seam hp-peak/p99.5 0.71 jump 0.78",
   "art": "sus",
   "file": "clarinet/372933__sgossner__clarinet-long-sustain-a4-dcclar_suslong_a3_v2_rr1_sumwav.wav",
   "id": 372933,
@@ -1294,14 +1294,14 @@
   "inst": "clarinet",
   "rate": 44100,
   "root": 74,
-  "corr": -1,
+  "corr": 0,
   "vel": [
    77,
    92
   ],
   "loop": [
-   81704,
-   108206
+   132385,
+   178346
   ],
   "keys": null,
   "ref": false,
@@ -1309,8 +1309,8 @@
    null,
    null
   ],
-  "len": 2.4551020408163264,
-  "note": "f0 sd 1.0 c, loop 1.853-2.454 s score 0.069 seam hp-peak/p99.5 1.22 jump 0.58",
+  "len": 4.045578231292517,
+  "note": "f0 sd 1.1 c, loop 3.002-4.044 s score 0.079 seam hp-peak/p99.5 0.87 jump 0.68",
   "art": "sus",
   "file": "clarinet/372937__sgossner__clarinet-long-sustain-d5-dcclar_suslong_d4_v2_rr1_sumwav.wav",
   "id": 372937,
@@ -1325,14 +1325,14 @@
   "inst": "clarinet",
   "rate": 44100,
   "root": 77,
-  "corr": -2,
+  "corr": 0,
   "vel": [
    77,
    92
   ],
   "loop": [
-   52871,
-   80429
+   98540,
+   218162
   ],
   "keys": null,
   "ref": false,
@@ -1340,8 +1340,8 @@
    null,
    null
   ],
-  "len": 1.8252380952380953,
-  "note": "f0 sd 1.7 c, loop 1.199-1.824 s score 0.101 seam hp-peak/p99.5 1.08 jump 0.71",
+  "len": 4.94843537414966,
+  "note": "f0 sd 1.7 c, loop 2.234-4.947 s score -0.031 seam hp-peak/p99.5 0.81 jump 0.91",
   "art": "sus",
   "file": "clarinet/372942__sgossner__clarinet-long-sustain-e5-dcclar_suslong_f4_v2_rr1_sumwav.wav",
   "id": 372942,
@@ -1356,14 +1356,14 @@
   "inst": "clarinet",
   "rate": 44100,
   "root": 82,
-  "corr": -1,
+  "corr": 0,
   "vel": [
    77,
    92
   ],
   "loop": [
-   55992,
-   112696
+   161338,
+   213011
   ],
   "keys": null,
   "ref": false,
@@ -1371,8 +1371,8 @@
    null,
    null
   ],
-  "len": 2.5569160997732427,
-  "note": "f0 sd 1.5 c, loop 1.270-2.555 s score 0.123 seam hp-peak/p99.5 0.91 jump 0.76",
+  "len": 4.831632653061225,
+  "note": "f0 sd 1.4 c, loop 3.658-4.830 s score 0.059 seam hp-peak/p99.5 0.99 jump 0.33",
   "art": "sus",
   "file": "clarinet/372934__sgossner__clarinet-long-sustain-a5-dcclar_suslong_a4_v2_rr1_sumwav.wav",
   "id": 372934,
@@ -1387,14 +1387,14 @@
   "inst": "clarinet",
   "rate": 44100,
   "root": 50,
-  "corr": -1,
+  "corr": 1,
   "vel": [
    93,
    127
   ],
   "loop": [
-   52396,
-   113334
+   49881,
+   127038
   ],
   "keys": null,
   "ref": false,
@@ -1402,8 +1402,8 @@
    null,
    null
   ],
-  "len": 2.5713832199546487,
-  "note": "f0 sd 1.5 c, loop 1.188-2.570 s score 0.074 seam hp-peak/p99.5 1.48 jump 0.45",
+  "len": 2.8821315192743766,
+  "note": "f0 sd 2.0 c, loop 1.131-2.881 s score 0.079 seam hp-peak/p99.5 1.12 jump 0.37",
   "art": "sus",
   "file": "clarinet/372946__sgossner__clarinet-long-sustain-d3-dcclar_suslong_d2_v3_rr1_sumwav.wav",
   "id": 372946,
@@ -1418,14 +1418,14 @@
   "inst": "clarinet",
   "rate": 44100,
   "root": 53,
-  "corr": 0,
+  "corr": 1,
   "vel": [
    93,
    127
   ],
   "loop": [
-   87836,
-   118669
+   90494,
+   141806
   ],
   "keys": null,
   "ref": false,
@@ -1433,8 +1433,8 @@
    null,
    null
   ],
-  "len": 2.692358276643991,
-  "note": "f0 sd 1.5 c, loop 1.992-2.691 s score 0.058 seam hp-peak/p99.5 0.73 jump 0.19",
+  "len": 3.2170068027210883,
+  "note": "f0 sd 1.4 c, loop 2.052-3.216 s score 0.065 seam hp-peak/p99.5 1.18 jump 0.36",
   "art": "sus",
   "file": "clarinet/372951__sgossner__clarinet-long-sustain-e3-dcclar_suslong_f2_v3_rr1_sumwav.wav",
   "id": 372951,
@@ -1455,8 +1455,8 @@
    127
   ],
   "loop": [
-   88088,
-   122341
+   94903,
+   156239
   ],
   "keys": null,
   "ref": false,
@@ -1464,8 +1464,8 @@
    null,
    null
   ],
-  "len": 2.77562358276644,
-  "note": "f0 sd 1.0 c, loop 1.997-2.774 s score 0.026 seam hp-peak/p99.5 0.62 jump 0.26",
+  "len": 3.5442857142857145,
+  "note": "f0 sd 1.1 c, loop 2.152-3.543 s score 0.026 seam hp-peak/p99.5 0.99 jump 0.36",
   "art": "sus",
   "file": "clarinet/372943__sgossner__clarinet-long-sustain-a3-dcclar_suslong_a2_v3_rr1_sumwav.wav",
   "id": 372943,
@@ -1480,14 +1480,14 @@
   "inst": "clarinet",
   "rate": 44100,
   "root": 62,
-  "corr": 0,
+  "corr": 1,
   "vel": [
    93,
    127
   ],
   "loop": [
-   65982,
-   122923
+   64180,
+   196273
   ],
   "keys": null,
   "ref": false,
@@ -1495,8 +1495,8 @@
    null,
    null
   ],
-  "len": 2.7888208616780044,
-  "note": "f0 sd 1.8 c, loop 1.496-2.787 s score -0.023 seam hp-peak/p99.5 1.21 jump 0.51",
+  "len": 4.452086167800453,
+  "note": "f0 sd 1.7 c, loop 1.455-4.451 s score -0.028 seam hp-peak/p99.5 1.30 jump 0.46",
   "art": "sus",
   "file": "clarinet/372947__sgossner__clarinet-long-sustain-d4-dcclar_suslong_d3_v3_rr1_sumwav.wav",
   "id": 372947,
@@ -1511,14 +1511,14 @@
   "inst": "clarinet",
   "rate": 44100,
   "root": 65,
-  "corr": 0,
+  "corr": 1,
   "vel": [
    93,
    127
   ],
   "loop": [
-   49798,
-   87933
+   161891,
+   219878
   ],
   "keys": null,
   "ref": false,
@@ -1526,8 +1526,8 @@
    null,
    null
   ],
-  "len": 1.9953968253968255,
-  "note": "f0 sd 1.6 c, loop 1.129-1.994 s score 0.029 seam hp-peak/p99.5 0.96 jump 0.75",
+  "len": 4.98734693877551,
+  "note": "f0 sd 1.3 c, loop 3.671-4.986 s score -0.009 seam hp-peak/p99.5 1.47 jump 0.90",
   "art": "sus",
   "file": "clarinet/372952__sgossner__clarinet-long-sustain-e4-dcclar_suslong_f3_v3_rr1_sumwav.wav",
   "id": 372952,
@@ -1542,14 +1542,14 @@
   "inst": "clarinet",
   "rate": 44100,
   "root": 70,
-  "corr": -1,
+  "corr": 0,
   "vel": [
    93,
    127
   ],
   "loop": [
-   85805,
-   116544
+   139250,
+   188543
   ],
   "keys": null,
   "ref": false,
@@ -1557,8 +1557,8 @@
    null,
    null
   ],
-  "len": 2.644172335600907,
-  "note": "f0 sd 0.7 c, loop 1.946-2.643 s score 0.033 seam hp-peak/p99.5 1.09 jump 0.72",
+  "len": 4.276802721088435,
+  "note": "f0 sd 0.8 c, loop 3.158-4.275 s score 0.030 seam hp-peak/p99.5 1.08 jump 0.57",
   "art": "sus",
   "file": "clarinet/372944__sgossner__clarinet-long-sustain-a4-dcclar_suslong_a3_v3_rr1_sumwav.wav",
   "id": 372944,
@@ -1579,8 +1579,8 @@
    127
   ],
   "loop": [
-   85446,
-   112863
+   77260,
+   178897
   ],
   "keys": null,
   "ref": false,
@@ -1588,8 +1588,8 @@
    null,
    null
   ],
-  "len": 2.560702947845805,
-  "note": "f0 sd 1.5 c, loop 1.938-2.559 s score 0.051 seam hp-peak/p99.5 1.11 jump 0.51",
+  "len": 4.0580725623582765,
+  "note": "f0 sd 1.2 c, loop 1.752-4.057 s score -0.010 seam hp-peak/p99.5 1.01 jump 0.45",
   "art": "sus",
   "file": "clarinet/372948__sgossner__clarinet-long-sustain-d5-dcclar_suslong_d4_v3_rr1_sumwav.wav",
   "id": 372948,
@@ -1610,8 +1610,8 @@
    127
   ],
   "loop": [
-   36086,
-   63282
+   100184,
+   164407
   ],
   "keys": null,
   "ref": false,
@@ -1619,8 +1619,8 @@
    null,
    null
   ],
-  "len": 1.4364172335600907,
-  "note": "f0 sd 0.8 c, loop 0.818-1.435 s score 0.078 seam hp-peak/p99.5 0.93 jump 0.79",
+  "len": 3.729501133786848,
+  "note": "f0 sd 0.7 c, loop 2.272-3.728 s score 0.036 seam hp-peak/p99.5 1.36 jump 0.63",
   "art": "sus",
   "file": "clarinet/372953__sgossner__clarinet-long-sustain-e5-dcclar_suslong_f4_v3_rr1_sumwav.wav",
   "id": 372953,
@@ -1641,8 +1641,8 @@
    127
   ],
   "loop": [
-   82423,
-   110528
+   84553,
+   145732
   ],
   "keys": null,
   "ref": false,
@@ -1650,8 +1650,8 @@
    null,
    null
   ],
-  "len": 2.507755102040816,
-  "note": "f0 sd 1.4 c, loop 1.869-2.506 s score 0.025 seam hp-peak/p99.5 1.08 jump 0.64",
+  "len": 3.306031746031746,
+  "note": "f0 sd 1.2 c, loop 1.917-3.305 s score 0.018 seam hp-peak/p99.5 0.86 jump 0.59",
   "art": "sus",
   "file": "clarinet/372945__sgossner__clarinet-long-sustain-a5-dcclar_suslong_a4_v3_rr1_sumwav.wav",
   "id": 372945,
