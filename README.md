@@ -29,6 +29,7 @@
   <img alt="eduBOS5 logo" width="20%" src="0.doc/artwork/eduBOS5.logo.png">
   <img alt="eduSOC logo" width="17%" src="0.doc/artwork/eduSOC.logo.png">
   <img alt="ETFPGA logo" width="22%" src="0.doc/artwork/ETFPGA.logo.png">
+  <a href="https://www.nandtier.com"><img alt="NandTier logo" width="28%" src="0.doc/artwork/NandTier.logo.png"></a>
 </div>
 
 **eduBOS5 is a small RISC-V CPU (RV32I, optional M and Zicntr) in plain SystemVerilog, made for teaching and for FPGA SoCs.** It runs on any FPGA: no vendor primitive is needed. It is the default CPU of [openPCIE](https://github.com/chili-chips/openPCIE) and [wireguard-fpga](https://github.com/chili-chips/wireguard-fpga), and runs in [openCologne-PCIE](https://github.com/chili-chips/openCologne-PCIE).
