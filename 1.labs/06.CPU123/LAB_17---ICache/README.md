@@ -33,10 +33,10 @@ These are estimates, to be measured:
 
 ## Where it goes
 
-The fetch wait goes into eduBOS5. The cache goes into eduSOC under a parameter, `EN_ICACHE`, as `EN_WAIT4REGS` is for the core:
+The fetch wait goes into eduBOS5. The cache goes into eduSOC under a parameter, `PLUS_ICACHE`, as the core's add-ons are (`PLUS_HW_MUL`, `PLUS_IRQ`):
 
-- **`EN_ICACHE = 0` (the default):** no cache and no SDRAM fetch path; eduSOC builds exactly as today, the same size and the same clocks.
-- **`EN_ICACHE = 1`:** the cache and its SDRAM port are built in; its size and line are parameters too (`ICACHE_KB`, `ICACHE_LINE`).
+- **`PLUS_ICACHE = 0` (the default):** no cache and no SDRAM fetch path; eduSOC builds exactly as today, the same size and the same clocks.
+- **`PLUS_ICACHE = 1`:** the cache and its SDRAM port are built in; its size and line are parameters too (`ICACHE_KB`, `ICACHE_LINE`).
 
 The benches run both settings. Both direct-mapped and 2-way (LRU) are measured; the better one ships.
 
