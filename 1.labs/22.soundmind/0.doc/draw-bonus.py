@@ -316,7 +316,7 @@ def slots(f, cx, cy, r, n, full, first, bad=-1):
 
 
 def counters():
-    f = Fig("lab22-bonus-counters", 1600, 800, "Ring counters in hardware",
+    f = Fig("lab22-bonus-counters", 1600, 1190, "Ring counters in hardware",
             "the MAC's results in a queue: how many wait, how much room, and what got lost")
 
     # 1. the queue
@@ -367,24 +367,65 @@ def counters():
            "16: the 16th result lands on slot 0, over the oldest.", fs=14)
     f.text(1120, 432, 450, 22, "the bench, tb_queue: random bursts against a model", fs=15,
            extra="fontStyle=1;")
-    for j, (name, err, c) in enumerate((("BUG = 0", 0, GRN), ("BUG = 1", Q_BUG, RED))):
-        yy = 467 + j * 50
-        f.text(1120, yy, 110, 36, name, fs=15)
-        f.box(1230, yy + 3, 330, 30, f"{err} errors in {Q_CHECKS:,} checks", c, fs=14)
-    f.box(1120, 575, 440, 170,
+    for j, (name, err, n, c) in enumerate((("BUG = 0", 0, Q_CHECKS, GRN),
+                                           ("BUG = 1", Q_BUG, Q_CHECKS, RED),
+                                           ("BUG = 2", Q_BUG2, Q_CHECKS2, RED))):
+        yy = 462 + j * 40
+        f.text(1120, yy, 110, 34, name, fs=15)
+        f.box(1230, yy + 3, 330, 28, f"{err} errors in {n:,} checks", c, fs=14)
+    f.box(1120, 590, 440, 155,
           "<b>Why only a full queue shows it</b>: below 15 results, both pointers wrap "
           "alike and all is well. The bug needs the queue full <i>and</i> wrapped, so the "
           "bench's bursts push past the room again and again "
           f"({Q_OVF} overflows).", ("#FFFFFF", "#B85450"), fs=15, raw=True,
           extra="align=left;spacingLeft=12;")
+
+    # 4. two helpers for the CPU
+    f.head(50, 790, 1100, "<b>4. Two helpers for the CPU</b>: push-and-pop in one read, "
+           "and a valid bit in the popped word")
+    f.box(50, 835, 510, 150,
+          "<b>Push-and-pop</b> (PLUS_PUSHPOP): one read, and its address carries the "
+          "sample<br><b>lw w, 0x6004_0400 + 4 × x</b><br>It pops the oldest result and "
+          "pushes x. A store cannot do it: the CPU takes no data back from a write.",
+          YEL, fs=15, raw=True)
+    f.text(50, 1000, 510, 24, "<b>popv</b> and push-and-pop's word (PLUS_POP_VALID)", fs=15,
+           raw=True)
+    f.box(50, 1028, 90, 44, "<b>31</b><br>valid", GRN, fs=13, raw=True, extra="rounded=0;")
+    f.box(140, 1028, 420, 44, "<b>30 .. 0</b><br>the result", LAV, fs=13, raw=True,
+          extra="rounded=0;")
+    f.text(50, 1080, 510, 60, "Pop until bit 31 is 0: one <b>bgez</b>, no counter read. "
+           "Empty reads 0.", fs=15, raw=True)
+
+    f.box(600, 835, 470, 150,
+          "<b>Both, one loop</b><br>for each sample x:<br>"
+          "&nbsp;&nbsp;w = pushpop(x)<br>&nbsp;&nbsp;if w is valid: keep it<br>"
+          "then pop until all are in", YEL, fs=15, raw=True,
+          extra="align=left;spacingLeft=16;")
+    f.box(600, 1000, 470, 145,
+          "<b>BUG = 2</b>: valid looks at the queue <i>after</i> this pop (entries &gt; 1), "
+          "not at the word it rides with. The last result reads as not valid, and is "
+          "lost: the bench reads popv on a nearly empty queue.", RED, fs=15, raw=True,
+          extra="align=left;spacingLeft=12;")
+
+    f.text(1120, 835, 450, 24, "<b>Clocks a sample</b> (fir_queue.c, N = 8)", fs=15, raw=True)
+    top = max(c for _, c, _ in Q_WAYS)
+    for j, (name, clk, c) in enumerate(Q_WAYS):
+        yy = 870 + j * 54
+        f.text(1120, yy, 170, 40, name, fs=14, raw=True)
+        f.box(1290, yy + 4, 250 * clk / top, 32, f"<b>{clk}</b>", c, fs=14, raw=True,
+              extra="rounded=0;")
     f.save()
 
 
 # from the benches (BONUS_3---RingCounters/2.sim/run-sim.sh, N = 8)
 Q_RUN = [512, 37, 60]  # samples, bursts, clocks a sample
 Q_BUG = 325
-Q_CHECKS = 19670
+Q_CHECKS = 19675
 Q_OVF = 506
+Q_BUG2 = 443  # BUG = 2, both helpers on
+Q_CHECKS2 = 22265
+Q_WAYS = [("step 6: push, read R", 42, GRY), ("by the counters", 60, LAV),
+          ("by the valid bit", 59, LAV), ("by push-and-pop", 34, GRN), ("by both", 40, GRN)]
 
 
 def main():

@@ -18,16 +18,23 @@
 //   The array cannot wait: its pipeline has no stall. So the queue drops,
 //   and flags it, rather than hold the array back.
 //
-//   BUG = 1 plants the bench's bug: the pointers wrap one slot early. The
-//   queue then holds SLOTS - 1 results, but its counters still count to
-//   SLOTS: a full queue writes over its oldest result.
+//     valid  head is a result: the queue is not empty. It rides with
+//            head, for popv and push-and-pop (macq_soc)
+//
+//   BUG plants a bench's bug:
+//     1  the pointers wrap one slot early. The queue then holds SLOTS - 1
+//        results, but its counters still count to SLOTS: a full queue
+//        writes over its oldest result
+//     2  valid says "empty" one result early: it looks at the queue after
+//        this pop, not at the word it rides with. The last result reads
+//        as not valid
 //==========================================================================
 
 module mac_queue
   import mac_pkg::*;
 #(
     parameter int SLOTS = 16,   // results it holds: 2 to 64
-    parameter bit BUG   = 1'b0  // the bench's planted bug (above)
+    parameter int BUG   = 0    // a bench's planted bug (above): 0, 1 or 2
 ) (
     input logic arst_n,
     input logic clk,
@@ -38,6 +45,7 @@ module mac_queue
     input  acc_t       out_y,
     input  logic       pop,      // one clock: the CPU read head
     output acc_t       head,     // the oldest result; 0 when empty
+    output logic       valid,    // head is a result
     output logic [6:0] entries,  // results that wait
     output logic [6:0] free,     // room left
     output logic       drop      // one clock: a result was lost
@@ -53,7 +61,7 @@ module mac_queue
   function automatic ptr_t next(ptr_t p);
     ptr_t last;
     last = ptr_t'(SLOTS - 1);
-    if (BUG == 1'b1) begin
+    if (BUG == 1) begin
       last = ptr_t'(SLOTS - 2);  // the planted bug: one early
     end
     return (p == last) ? '0 : p + 1'b1;
@@ -85,6 +93,14 @@ module mac_queue
   end : _mem
 
   assign head = (entries == '0) ? '0 : mem[rp];
+
+  if (BUG == 2) begin : g_bug_valid
+    assign valid = (entries > 7'd1);  // the planted bug: the count after the pop
+  end : g_bug_valid
+
+  else begin : g_valid
+    assign valid = (entries != '0);
+  end : g_valid
 
   //--------------------------------------
   // The pointers and the two counters

@@ -81,6 +81,7 @@ module macq_csr (
         logic counts;
         logic flags;
         logic pop;
+        logic popv;
     } decoded_reg_strb_t;
     decoded_reg_strb_t decoded_reg_strb;
     logic decoded_err;
@@ -110,6 +111,7 @@ module macq_csr (
         decoded_reg_strb.counts = cpuif_req_masked & (cpuif_addr == 6'h30) & !cpuif_req_is_wr;
         decoded_reg_strb.flags = cpuif_req_masked & (cpuif_addr == 6'h34);
         decoded_reg_strb.pop = cpuif_req_masked & (cpuif_addr == 6'h38) & !cpuif_req_is_wr;
+        decoded_reg_strb.popv = cpuif_req_masked & (cpuif_addr == 6'h3c) & !cpuif_req_is_wr;
         decoded_err = '0;
     end
 
@@ -666,6 +668,7 @@ module macq_csr (
     end
     assign hwif_out.flags.overflow.value = field_storage.flags.overflow.value;
     assign hwif_out.pop.data.swacc = decoded_reg_strb.pop;
+    assign hwif_out.popv.data.swacc = decoded_reg_strb.popv;
 
     //--------------------------------------------------------------------------
     // Write response
@@ -729,6 +732,8 @@ module macq_csr (
         if(rd_mux_addr == 6'h2c) begin
             readback_data_var[0] = field_storage.outq.en.value;
             readback_data_var[14:8] = hwif_in.outq.size.next;
+            readback_data_var[16] = hwif_in.outq.pushpop.next;
+            readback_data_var[17] = hwif_in.outq.pop_valid.next;
         end
         if(rd_mux_addr == 6'h30) begin
             readback_data_var[6:0] = hwif_in.counts.entries.next;
@@ -739,6 +744,10 @@ module macq_csr (
         end
         if(rd_mux_addr == 6'h38) begin
             readback_data_var[31:0] = hwif_in.pop.data.next;
+        end
+        if(rd_mux_addr == 6'h3c) begin
+            readback_data_var[30:0] = hwif_in.popv.data.next;
+            readback_data_var[31] = hwif_in.popv.valid.next;
         end
         readback_data = readback_data_var;
         readback_done = decoded_req & ~decoded_req_is_wr;

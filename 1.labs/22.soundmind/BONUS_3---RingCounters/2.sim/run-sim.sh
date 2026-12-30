@@ -7,13 +7,17 @@
 # the queue's counters in hardware. Three runs:
 #   1. tb_queue: the array and the queue on their bus (macq_soc), random
 #      filters and bursts against a model: the counters, the sticky flag
-#      and every pop; for each N in NS (Verilator) and for N = 8 (JanusHDL)
-#   2. tb_queue with BUG=1, mac_queue's planted bug: it must FAIL
+#      and every pop. Both CPU helpers on (PLUS_PUSHPOP, PLUS_POP_VALID)
+#      for each N in NS (Verilator) and for N = 8 (JanusHDL); then N = 8
+#      with neither, and with each alone (Verilator)
+#   2. tb_queue with mac_queue's planted bugs: BUG=1 (the wrap) and BUG=2
+#      (the valid bit): each must FAIL
 #   3. tb_lab_22_b3: the whole chip (lab_22_b3) running the firmware,
 #      4.sw/examples/fir_queue.c (6.build: make app, when the RISC-V gcc is
 #      here): step 6's FIR filter drained in bursts by the counters, every
 #      output against NumPy's (step 6's fir.py expect), and an overflow on
-#      purpose. Verilator
+#      purpose; each way the chip has: by the counters, by the valid
+#      bit, by push-and-pop, by both. Verilator
 #
 # env:  SIMS     janushdl, verilator, or both (default)
 #       TESTS    queue bug lab (default: all three)
@@ -53,10 +57,11 @@ RTL=("$REPO/2.rtl/3.eduSOC/soc_pkg.sv" "$REPO/2.rtl/3.eduSOC/soc_if.sv"
      "$S/generated/macq_csr_pkg.sv" "$S/generated/macq_csr.sv" "$S3/mac_pkg.sv" "$S3/mac_dot.sv"
      "$S3/mac_array.sv" "$S/mac_queue.sv" "$S/macq_soc.sv" "$SIM/tb_queue.sv")
 
-# one Verilator run of tb_queue: name, N, BUG
+# one Verilator run of tb_queue: name, N, BUG, PLUS_PUSHPOP, PLUS_POP_VALID
 vl_queue() {
   "$VERILATOR" --binary --timing --timescale 1ns/1ps -O2 -Wno-fatal --top-module tb_queue \
-    $([ "$WAVES" = 1 ] && echo --trace-fst) -GN="$2" -GBUG="1'b$3" -GWAVES="1'b$WAVES" \
+    $([ "$WAVES" = 1 ] && echo --trace-fst) -GN="$2" -GBUG="$3" -GPLUS_PUSHPOP="1'b$4" \
+    -GPLUS_POP_VALID="1'b$5" -GWAVES="1'b$WAVES" \
     --Mdir obj_dir.$1 -o Vtb "${RTL[@]}" > build.$1.log 2>&1 ||
     { echo "build failed: $OUT/build.$1.log"; exit 1; }
   obj_dir.$1/Vtb 2>&1 | tee sim.$1.log | grep -E '^(tb_queue|PASS|FAIL)'
@@ -65,31 +70,42 @@ vl_queue() {
 # 1. the array and the queue on their bus
 if has "$TESTS" queue; then
   if has "$SIMS" janushdl; then
-    echo "== sim: tb_queue, N = 8, JanusHDL ${JHDL_FLAGS[*]}"
+    echo "== sim: tb_queue, N = 8, both helpers, JanusHDL ${JHDL_FLAGS[*]}"
     "$JHDL" --top tb_queue "${JHDL_FLAGS[@]}" --timescale 1ns/1ps -gN=8 -gWAVES="$WAVES" \
+      -gPLUS_PUSHPOP=1 -gPLUS_POP_VALID=1 \
       "${RTL[@]}" 2>&1 | tee sim.queue.jhdl.log | grep -E '^(tb_queue|PASS|FAIL|ERROR)'
     grep -q '^PASS' sim.queue.jhdl.log || rc=1
   fi
   if has "$SIMS" verilator; then
     for n in $NS; do
-      echo "== sim: tb_queue, N = $n, Verilator"
-      vl_queue queue$n "$n" 0
+      echo "== sim: tb_queue, N = $n, both helpers, Verilator"
+      vl_queue queue$n "$n" 0 1 1
       grep -q '^PASS' sim.queue$n.log || rc=1
+    done
+    for h in 00 10 01; do  # PLUS_PUSHPOP, PLUS_POP_VALID
+      echo "== sim: tb_queue, N = 8, PLUS_PUSHPOP = ${h:0:1}, PLUS_POP_VALID = ${h:1:1}, Verilator"
+      vl_queue queue8_$h 8 0 "${h:0:1}" "${h:1:1}"
+      grep -q '^PASS' sim.queue8_$h.log || rc=1
     done
   fi
 fi
 
-# 2. the planted bug: the bench must catch it
+# 2. the planted bugs: the bench must catch each. BUG, PLUS_PUSHPOP,
+# PLUS_POP_VALID, what it is
 if has "$TESTS" bug && has "$SIMS" verilator; then
-  echo "== sim: tb_queue, N = 8, BUG = 1 (the pointers one slot short), Verilator"
-  vl_queue bug 8 1
-  if grep -q '^FAIL' sim.bug.log; then
-    echo "ok: the bench catches the planted bug; its first errors:"
-    grep -m3 '^ERROR' sim.bug.log | sed 's/^/  /'
-  else
-    echo "ERROR: the planted bug passed the bench"
-    rc=1
-  fi
+  for b in "1 0 0:the pointers one slot short" "2 1 1:the valid bit one result early"; do
+    set -- ${b%%:*}
+    echo "== sim: tb_queue, N = 8, BUG = $1 (${b#*:}), Verilator"
+    vl_queue bug$1 8 "$1" "$2" "$3"
+    if grep -q '^FAIL' sim.bug$1.log; then
+      echo "ok: the bench catches planted bug $1; its first errors:"
+      grep -m3 '^ERROR' sim.bug$1.log | sed 's/^/  /'
+      grep '^tb_queue' sim.bug$1.log | sed 's/^/  /'
+    else
+      echo "ERROR: planted bug $1 passed the bench"
+      rc=1
+    fi
+  done
 fi
 
 # 3. the chip and its firmware

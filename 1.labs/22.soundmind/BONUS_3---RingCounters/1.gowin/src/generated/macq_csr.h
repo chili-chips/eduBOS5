@@ -188,12 +188,21 @@ typedef union {
 #define MACQ_CSR__OUTQ__SIZE_bm 0x7f00
 #define MACQ_CSR__OUTQ__SIZE_bp 8
 #define MACQ_CSR__OUTQ__SIZE_bw 7
+#define MACQ_CSR__OUTQ__PUSHPOP_bm 0x10000
+#define MACQ_CSR__OUTQ__PUSHPOP_bp 16
+#define MACQ_CSR__OUTQ__PUSHPOP_bw 1
+#define MACQ_CSR__OUTQ__POP_VALID_bm 0x20000
+#define MACQ_CSR__OUTQ__POP_VALID_bp 17
+#define MACQ_CSR__OUTQ__POP_VALID_bw 1
 typedef union {
     struct __attribute__ ((__packed__)) {
         uint32_t en :1;
         uint32_t :7;
         uint32_t size :7;
-        uint32_t :17;
+        uint32_t :1;
+        uint32_t pushpop :1;
+        uint32_t pop_valid :1;
+        uint32_t :14;
     } f;
     uint32_t w;
 } macq_csr__outq_t;
@@ -239,6 +248,21 @@ typedef union {
     uint32_t w;
 } macq_csr__pop_t;
 
+// reg - macq_csr::popv
+#define MACQ_CSR__POPV__DATA_bm 0x7fffffff
+#define MACQ_CSR__POPV__DATA_bp 0
+#define MACQ_CSR__POPV__DATA_bw 31
+#define MACQ_CSR__POPV__VALID_bm 0x80000000
+#define MACQ_CSR__POPV__VALID_bp 31
+#define MACQ_CSR__POPV__VALID_bw 1
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t data :31;
+        uint32_t valid :1;
+    } f;
+    uint32_t w;
+} macq_csr__popv_t;
+
 // addrmap - macq_csr
 typedef struct __attribute__ ((__packed__)) {
     macq_csr__ctrl_t ctrl;
@@ -256,10 +280,51 @@ typedef struct __attribute__ ((__packed__)) {
     macq_csr__counts_t counts;
     macq_csr__flags_t flags;
     macq_csr__pop_t pop;
+    macq_csr__popv_t popv;
 } macq_csr_t;
 
+// mem - macq_page::w_mem
+typedef struct __attribute__ ((__packed__)) {
+    uint32_t mem[2048];
+} macq_page__w_mem_t;
 
-static_assert(sizeof(macq_csr_t) == 0x3c, "Packing error");
+// mem - macq_page::p_mem
+typedef struct __attribute__ ((__packed__)) {
+    uint32_t mem[128];
+} macq_page__p_mem_t;
+
+// mem - macq_page::x_mem
+typedef struct __attribute__ ((__packed__)) {
+    uint32_t mem[40];
+} macq_page__x_mem_t;
+
+// mem - macq_page::r_mem
+typedef struct __attribute__ ((__packed__)) {
+    uint32_t mem[64];
+} macq_page__r_mem_t;
+
+// mem - macq_page::pushpop
+typedef struct __attribute__ ((__packed__)) {
+    uint32_t mem[256];
+} macq_page__pushpop_t;
+
+// addrmap - macq_page
+typedef struct __attribute__ ((__packed__)) {
+    macq_csr_t csr;
+    uint8_t RESERVED_40_ffff[0xffc0];
+    macq_page__w_mem_t w_mem;
+    uint8_t RESERVED_12000_1ffff[0xe000];
+    macq_page__p_mem_t p_mem;
+    uint8_t RESERVED_20200_2ffff[0xfe00];
+    macq_page__x_mem_t x_mem;
+    uint8_t RESERVED_300a0_3ffff[0xff60];
+    macq_page__r_mem_t r_mem;
+    uint8_t RESERVED_40100_403ff[0x300];
+    macq_page__pushpop_t pushpop;
+} macq_page_t;
+
+
+static_assert(sizeof(macq_page_t) == 0x40800, "Packing error");
 
 #ifdef __cplusplus
 }

@@ -14,9 +14,13 @@
 //     flags.overflow against the model's; each pop against the model's
 //     oldest result; a pop of an empty queue reads 0
 //   - flags.overflow stays up until a write of 1, and only then
+//   - PLUS_PUSHPOP: some pushes are push-and-pop reads, each checked as
+//     a pop; PLUS_POP_VALID: some pops read popv, its valid bit checked
+//     too; outq says which the chip has
 //
-// BUG=1 plants mac_queue's bug, the pointers one slot short: the bench
-// must fail. N: the lanes; SLOTS: the queue; SEED; WAVES=1: tb_queue.fst.
+// BUG plants a bug in mac_queue; the bench must fail. 1: the pointers one
+// slot short; 2 (with PLUS_POP_VALID): the valid bit one result early.
+// N: the lanes; SLOTS: the queue; SEED; WAVES=1: tb_queue.fst.
 //==========================================================================
 
 module tb_queue
@@ -24,8 +28,10 @@ module tb_queue
   import mac_pkg::*;
 #(
     parameter int N      = 8,
-    parameter int SLOTS  = 16,
-    parameter bit BUG    = 1'b0,
+    parameter int SLOTS          = 16,
+    parameter bit PLUS_PUSHPOP   = 1'b0,
+    parameter bit PLUS_POP_VALID = 1'b0,
+    parameter int BUG            = 0,
     parameter int SEED   = 1,
     parameter int RINGS  = 40,  // random rings
     parameter int BURSTS = 30,  // bursts a ring
@@ -36,6 +42,7 @@ module tb_queue
   localparam int W_ADR = PAGE + 32'h1_0000;
   localparam int P_ADR = PAGE + 32'h2_0000;
   localparam int X_ADR = PAGE + 32'h3_0000;
+  localparam int PP_ADR = PAGE + 32'h4_0400;  // push-and-pop: R's window, 1 KB up
 
   // the registers, word offsets (macq.rdl)
   localparam int R_CTRL = 0;
@@ -52,6 +59,7 @@ module tb_queue
   localparam int R_COUNTS = 12;
   localparam int R_FLAGS = 13;
   localparam int R_POP = 14;
+  localparam int R_POPV = 15;
 
   //--------------------------------------
   // Clock, reset
@@ -87,8 +95,10 @@ module tb_queue
 
   macq_soc #(
       .N     (N),
-      .SLOTS (SLOTS),
-      .BUG   (BUG)
+      .SLOTS          (SLOTS),
+      .PLUS_PUSHPOP   (PLUS_PUSHPOP),
+      .PLUS_POP_VALID (PLUS_POP_VALID),
+      .BUG            (BUG)
   ) dut (
       .bus (bus)
   );
@@ -100,6 +110,8 @@ module tb_queue
   int checks = 0;
   int overflows = 0;  // bursts that overflowed: the bench must see some
   int wraps = 0;  // results through the queue: many times its size
+  int pushpops = 0;  // push-and-pop reads
+  int popvs = 0;  // popv reads
 
   task automatic check(string what, longint got, longint want);
     checks++;
@@ -184,6 +196,49 @@ module tb_queue
     return int'(v);
   endfunction
 
+  // the oldest result out of the model, as pop reads it; with PLUS_POP_VALID,
+  // as popv and push-and-pop read it: the valid bit over 31 bits
+  function automatic int model_pop(bit with_valid);
+    int v;
+    if (fifo.size() == 0) begin
+      return 0;
+    end
+    v = fifo.pop_front();
+    return with_valid ? {1'b1, v[30:0]} : v;
+  endfunction
+
+  // a sample in, as push, or as push-and-pop: then its pop is checked
+  task automatic one_push(byte s, string at);
+    int q, want;
+    if (PLUS_PUSHPOP && ($urandom % 2)) begin
+      want = model_pop(PLUS_POP_VALID);
+      access(4'h0, PP_ADR + 4 * (int'(s) & 8'hFF), 0, q);
+      check({at, ": push-and-pop"}, q, want);
+      pushpops++;
+      wraps++;
+    end
+    else begin
+      reg_wr(R_PUSH, int'(s) & 8'hFF);
+    end
+  endtask
+
+  // a pop, as pop or popv
+  task automatic one_pop(string at);
+    int q, want;
+    if (PLUS_POP_VALID && ($urandom % 2)) begin
+      want = model_pop(1'b1);
+      reg_rd(R_POPV, q);
+      check({at, " (popv)"}, q, want);
+      popvs++;
+    end
+    else begin
+      want = model_pop(1'b0);
+      reg_rd(R_POP, q);
+      check(at, q, want);
+    end
+    wraps++;
+  endtask
+
   // the counters and the flag, against the model's
   task automatic check_counts(string at);
     int q;
@@ -246,7 +301,7 @@ module tb_queue
       bit lost = 1'b0;
       for (int p = 0; p < pushes; p++) begin
         byte s = byte'($urandom);
-        reg_wr(R_PUSH, int'(s) & 8'hFF);
+        one_push(s, $sformatf("ring %0d, burst %0d: push %0d", n, b, p));
         ring[head] = s;
         head       = (head + 1) % size;
         for (int r = 0; r < rows; r++) begin
@@ -263,10 +318,7 @@ module tb_queue
       wait_idle();
       check_counts($sformatf("ring %0d, burst %0d, %0d pushes", n, b, pushes));
       for (int p = 0; p < pops; p++) begin
-        int want = (fifo.size() > 0) ? fifo.pop_front() : 0;
-        reg_rd(R_POP, q);
-        check($sformatf("ring %0d, burst %0d: pop %0d", n, b, p), q, want);
-        wraps++;
+        one_pop($sformatf("ring %0d, burst %0d: pop %0d", n, b, p));
       end
       check_counts($sformatf("ring %0d, burst %0d, %0d pops", n, b, pops));
       if (ovf && ($urandom % 2)) begin
@@ -286,12 +338,22 @@ module tb_queue
     process::self().srandom(SEED);
     wait (arst_n === 1'b1);
     @(posedge clk);
+    begin
+      int q;
+      reg_rd(R_OUTQ, q);
+      check("outq.size", (q >> 8) & 'h7F, SLOTS);
+      check("outq.pushpop", (q >> 16) & 1, PLUS_PUSHPOP);
+      check("outq.pop_valid", (q >> 17) & 1, PLUS_POP_VALID);
+    end
     for (int n = 0; n < RINGS; n++) begin
       one_ring(n);
     end
     check("bursts that overflowed: some", longint'(overflows > 0), 1);
-    $display("tb_queue: N = %0d, SLOTS = %0d, BUG = %0d: %0d rings, %0d pops, %0d overflows, %0d checks, %0d errors",
-             N, SLOTS, BUG, RINGS, wraps, overflows, checks, errors);
+    check("push-and-pops: some", longint'(pushpops > 0), longint'(PLUS_PUSHPOP));
+    check("popv reads: some", longint'(popvs > 0), longint'(PLUS_POP_VALID));
+    $display("tb_queue: N = %0d, SLOTS = %0d, PUSHPOP = %0d, POP_VALID = %0d, BUG = %0d: %0d rings, %0d pops (%0d push-and-pop, %0d popv), %0d overflows, %0d checks, %0d errors",
+             N, SLOTS, PLUS_PUSHPOP, PLUS_POP_VALID, BUG, RINGS, wraps, pushpops, popvs,
+             overflows, checks, errors);
     if (errors == 0) begin
       $display("PASS");
     end

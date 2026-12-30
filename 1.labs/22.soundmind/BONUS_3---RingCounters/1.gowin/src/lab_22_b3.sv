@@ -11,7 +11,8 @@
 //
 //     io_split  the CPU's page 6 (0x6000_0000) to the MAC array
 //     macq_soc  the MAC array, X as a ring, the result queue, and its
-//               registers (macq.rdl)
+//               registers (macq.rdl); both CPU helpers on, so the
+//               firmware can time all four ways
 //
 //   No fCAPZ: the JTAG pins stay free.
 //==========================================================================
@@ -27,7 +28,9 @@ module lab_22_b3
     parameter bit SD_BUS = 1'b0,  // sd_card: 0 SPI mode, 1 the SD bus
     parameter int VIDEO_OUT = VIDEO_OUT_BUILD,  // VIDEO_HDMI or VIDEO_LCD
     parameter bit PLUS_RTOS = PLUS_RTOS_BUILD,  // 1: traps, interrupts, mtimer (FreeRTOS)
-    parameter int MAC_N = 8  // macq_soc: its lanes, 4, 8, 16 or 32
+    parameter int MAC_N = 8,  // macq_soc: its lanes, 4, 8, 16 or 32
+    parameter bit PLUS_PUSHPOP = 1'b1,  // macq_soc: push-and-pop in one read
+    parameter bit PLUS_POP_VALID = 1'b1  // macq_soc: popv, with a valid bit
 ) (
     input  logic        clk_27,         // 27 MHz oscillator
 
@@ -184,7 +187,13 @@ module lab_22_b3
       .io     (bus_mac)
   );
 
-  macq_soc #(.N (MAC_N)) u_mac (.bus (bus_mac));
+  macq_soc #(
+      .N              (MAC_N),
+      .PLUS_PUSHPOP   (PLUS_PUSHPOP),
+      .PLUS_POP_VALID (PLUS_POP_VALID)
+  ) u_mac (
+      .bus (bus_mac)
+  );
 
   soc_fabric u_fabric (
       .uart  (bus_uart),

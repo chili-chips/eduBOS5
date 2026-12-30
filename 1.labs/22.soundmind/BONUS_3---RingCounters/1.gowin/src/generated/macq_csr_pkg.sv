@@ -5,7 +5,7 @@ package macq_csr_pkg;
 
     localparam MACQ_CSR_DATA_WIDTH = 32;
     localparam MACQ_CSR_MIN_ADDR_WIDTH = 6;
-    localparam MACQ_CSR_SIZE = 'h3c;
+    localparam MACQ_CSR_SIZE = 'h40;
 
     typedef struct packed {
         logic next;
@@ -33,7 +33,17 @@ package macq_csr_pkg;
     } macq_csr__outq__size__in_t;
 
     typedef struct packed {
+        logic next;
+    } macq_csr__outq__pushpop__in_t;
+
+    typedef struct packed {
+        logic next;
+    } macq_csr__outq__pop_valid__in_t;
+
+    typedef struct packed {
         macq_csr__outq__size__in_t size;
+        macq_csr__outq__pushpop__in_t pushpop;
+        macq_csr__outq__pop_valid__in_t pop_valid;
     } macq_csr__outq__in_t;
 
     typedef struct packed {
@@ -66,12 +76,26 @@ package macq_csr_pkg;
     } macq_csr__pop__in_t;
 
     typedef struct packed {
+        logic [30:0] next;
+    } macq_csr__popv__data__in_t;
+
+    typedef struct packed {
+        logic next;
+    } macq_csr__popv__valid__in_t;
+
+    typedef struct packed {
+        macq_csr__popv__data__in_t data;
+        macq_csr__popv__valid__in_t valid;
+    } macq_csr__popv__in_t;
+
+    typedef struct packed {
         macq_csr__status__in_t status;
         macq_csr__clocks__in_t clocks;
         macq_csr__outq__in_t outq;
         macq_csr__counts__in_t counts;
         macq_csr__flags__in_t flags;
         macq_csr__pop__in_t pop;
+        macq_csr__popv__in_t popv;
     } macq_csr__in_t;
 
     typedef struct packed {
@@ -197,6 +221,14 @@ package macq_csr_pkg;
     } macq_csr__pop__out_t;
 
     typedef struct packed {
+        logic swacc;
+    } macq_csr__popv__data__out_t;
+
+    typedef struct packed {
+        macq_csr__popv__data__out_t data;
+    } macq_csr__popv__out_t;
+
+    typedef struct packed {
         macq_csr__ctrl__out_t ctrl;
         macq_csr__w_base__out_t w_base;
         macq_csr__shape__out_t shape;
@@ -209,5 +241,6 @@ package macq_csr_pkg;
         macq_csr__outq__out_t outq;
         macq_csr__flags__out_t flags;
         macq_csr__pop__out_t pop;
+        macq_csr__popv__out_t popv;
     } macq_csr__out_t;
 endpackage
