@@ -91,7 +91,7 @@ The core in depth (options, cycles per instruction, halt, RV32M, multicycle path
 <tr>
 <td>🔨 <b><a href="6.build/README.md"><code>6.build</code></a></b><br><sub>CSR, firmware, bitstream (Gowin EDA, Apicula), lint</sub></td>
 <td>🔌 <b><a href="7.test/README.md"><code>7.test</code></a></b><br><sub>on the board: console, UART scripts</sub></td>
-<td>🧩 <b><a href="8.litex/README.md"><code>8.litex</code></a></b><br><sub>eduBOS5 in LiteX (WIP)</sub></td>
+<td>🧩 <b><a href="8.litex/README.md"><code>8.litex</code></a></b><br><sub>eduBOS5 in LiteX: BIOS in sim (WIP)</sub></td>
 </tr>
 <tr>
 <td>⚙️ <b><a href=".github/workflows"><code>.github</code></a></b><br><sub>CI: lint, sim, formal, GitLab mirror</sub></td>
@@ -268,7 +268,7 @@ Lint runs every top in `LINT_TOPS` ([`sources.sh`](6.build/hw_build.lint/sources
 
 <a href="https://github.com/enjoy-digital/litex"><img align="right" width="22%" alt="LiteX logo" src="0.doc/artwork/LiteX.logo.png"></a>
 
-eduBOS5 as a CPU option of [LiteX](https://github.com/enjoy-digital/litex), Enjoy-Digital's SoC builder: a LiteX SoC, with its cores for SDRAM, Ethernet or PCIe, then runs on eduBOS5. Work in progress ([#11](https://github.com/chili-chips/eduBOS5/issues/11)): [`8.litex`](8.litex/README.md).
+eduBOS5 as a CPU option of [LiteX](https://github.com/enjoy-digital/litex), Enjoy-Digital's SoC builder: a LiteX SoC, with its cores for SDRAM, Ethernet or PCIe, then runs on eduBOS5. The LiteX BIOS boots on it in `litex_sim`, `--cpu-type edubos5`, and a Tang Nano 20K SoC builds with the open tools; the board test is next. Work in progress ([#11](https://github.com/chili-chips/eduBOS5/issues/11)): [`8.litex`](8.litex/README.md).
 
 ---
 ---
