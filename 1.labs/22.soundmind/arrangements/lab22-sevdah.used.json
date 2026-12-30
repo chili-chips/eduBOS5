@@ -1662,11 +1662,11 @@
   "url": "https://freesound.org/s/372945/"
  },
  {
-  "name": "violin-g3-s1",
-  "inst": "violin",
+  "name": "cello-e2-s1",
+  "inst": "cello",
   "rate": 44100,
-  "root": 55,
-  "corr": 1,
+  "root": 40,
+  "corr": -4,
   "vel": [
    0,
    84
@@ -1678,23 +1678,23 @@
    null,
    null
   ],
-  "len": 0.693718820861678,
-  "note": "f0 sd 3.2 c",
+  "len": 0.6288662131519275,
+  "note": "f0 sd 9.3 c",
   "art": "short",
-  "file": "violin/373816__sgossner__solo-violin-spiccato-f3-llvln_spic_g2_v1_rr1wav.wav",
-  "id": 373816,
+  "file": "cello/spic_E1_v1_RR1.wav",
+  "id": 0,
   "user": "sgossner",
   "author": "sgossner (VSCO 2 CE)",
   "licence": "CC0 1.0",
-  "title": "solo-violin-spiccato-f3-llvln_spic_g2_v1_rr1wav",
-  "url": "https://freesound.org/s/373816/"
+  "title": "Cello Section spic_E1_v1_RR1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_E1_v1_RR1.wav"
  },
  {
-  "name": "violin-a3-s1",
-  "inst": "violin",
+  "name": "cello-g2-s1",
+  "inst": "cello",
   "rate": 44100,
-  "root": 57,
-  "corr": 3,
+  "root": 43,
+  "corr": -9,
   "vel": [
    0,
    84
@@ -1707,49 +1707,21 @@
    null
   ],
   "len": 1.2,
-  "note": "f0 sd 4.0 c",
+  "note": "f0 sd 10.6 c",
   "art": "short",
-  "file": "violin/373805__sgossner__solo-violin-spiccato-a3-llvln_spic_a2_v1_rr1wav.wav",
-  "id": 373805,
+  "file": "cello/spic_G1_v1_RR1.wav",
+  "id": 0,
   "user": "sgossner",
   "author": "sgossner (VSCO 2 CE)",
   "licence": "CC0 1.0",
-  "title": "solo-violin-spiccato-a3-llvln_spic_a2_v1_rr1wav",
-  "url": "https://freesound.org/s/373805/"
+  "title": "Cello Section spic_G1_v1_RR1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_G1_v1_RR1.wav"
  },
  {
-  "name": "violin-c4-s1",
-  "inst": "violin",
+  "name": "cello-b2-s1",
+  "inst": "cello",
   "rate": 44100,
-  "root": 60,
-  "corr": 3,
-  "vel": [
-   0,
-   84
-  ],
-  "loop": null,
-  "keys": null,
-  "ref": false,
-  "cut": [
-   null,
-   null
-  ],
-  "len": 0.6020861678004535,
-  "note": "f0 sd 3.2 c",
-  "art": "short",
-  "file": "violin/373809__sgossner__solo-violin-spiccato-c4-llvln_spic_c3_v1_rr1wav.wav",
-  "id": 373809,
-  "user": "sgossner",
-  "author": "sgossner (VSCO 2 CE)",
-  "licence": "CC0 1.0",
-  "title": "solo-violin-spiccato-c4-llvln_spic_c3_v1_rr1wav",
-  "url": "https://freesound.org/s/373809/"
- },
- {
-  "name": "violin-e4-s1",
-  "inst": "violin",
-  "rate": 44100,
-  "root": 64,
+  "root": 47,
   "corr": 0,
   "vel": [
    0,
@@ -1762,134 +1734,22 @@
    null,
    null
   ],
-  "len": 0.94859410430839,
-  "note": "f0 sd 1.5 c",
-  "art": "short",
-  "file": "violin/373813__sgossner__solo-violin-spiccato-e4-llvln_spic_e3_v1_rr1wav.wav",
-  "id": 373813,
-  "user": "sgossner",
-  "author": "sgossner (VSCO 2 CE)",
-  "licence": "CC0 1.0",
-  "title": "solo-violin-spiccato-e4-llvln_spic_e3_v1_rr1wav",
-  "url": "https://freesound.org/s/373813/"
- },
- {
-  "name": "violin-g4-s1",
-  "inst": "violin",
-  "rate": 44100,
-  "root": 67,
-  "corr": 1,
-  "vel": [
-   0,
-   84
-  ],
-  "loop": null,
-  "keys": null,
-  "ref": false,
-  "cut": [
-   null,
-   null
-  ],
-  "len": 1.0877777777777777,
-  "note": "f0 sd 3.9 c",
-  "art": "short",
-  "file": "violin/373817__sgossner__solo-violin-spiccato-f4-llvln_spic_g3_v1_rr1wav.wav",
-  "id": 373817,
-  "user": "sgossner",
-  "author": "sgossner (VSCO 2 CE)",
-  "licence": "CC0 1.0",
-  "title": "solo-violin-spiccato-f4-llvln_spic_g3_v1_rr1wav",
-  "url": "https://freesound.org/s/373817/"
- },
- {
-  "name": "violin-a4-s1",
-  "inst": "violin",
-  "rate": 44100,
-  "root": 69,
-  "corr": -1,
-  "vel": [
-   0,
-   84
-  ],
-  "loop": null,
-  "keys": null,
-  "ref": false,
-  "cut": [
-   null,
-   null
-  ],
-  "len": 0.7139682539682539,
-  "note": "f0 sd 4.2 c",
-  "art": "short",
-  "file": "violin/373806__sgossner__solo-violin-spiccato-a4-llvln_spic_a3_v1_rr1wav.wav",
-  "id": 373806,
-  "user": "sgossner",
-  "author": "sgossner (VSCO 2 CE)",
-  "licence": "CC0 1.0",
-  "title": "solo-violin-spiccato-a4-llvln_spic_a3_v1_rr1wav",
-  "url": "https://freesound.org/s/373806/"
- },
- {
-  "name": "violin-c5-s1",
-  "inst": "violin",
-  "rate": 44100,
-  "root": 72,
-  "corr": 1,
-  "vel": [
-   0,
-   84
-  ],
-  "loop": null,
-  "keys": null,
-  "ref": false,
-  "cut": [
-   null,
-   null
-  ],
-  "len": 0.4716780045351474,
-  "note": "f0 sd 4.1 c",
-  "art": "short",
-  "file": "violin/373810__sgossner__solo-violin-spiccato-c5-llvln_spic_c4_v1_rr1wav.wav",
-  "id": 373810,
-  "user": "sgossner",
-  "author": "sgossner (VSCO 2 CE)",
-  "licence": "CC0 1.0",
-  "title": "solo-violin-spiccato-c5-llvln_spic_c4_v1_rr1wav",
-  "url": "https://freesound.org/s/373810/"
- },
- {
-  "name": "violin-e5-s1",
-  "inst": "violin",
-  "rate": 44100,
-  "root": 76,
-  "corr": 5,
-  "vel": [
-   0,
-   84
-  ],
-  "loop": null,
-  "keys": null,
-  "ref": false,
-  "cut": [
-   null,
-   null
-  ],
   "len": 1.2,
-  "note": "f0 sd 4.6 c",
+  "note": "f0 sd 7.1 c",
   "art": "short",
-  "file": "violin/373814__sgossner__solo-violin-spiccato-e5-llvln_spic_e4_v1_rr1wav.wav",
-  "id": 373814,
+  "file": "cello/spic_B1_v1_RR1.wav",
+  "id": 0,
   "user": "sgossner",
   "author": "sgossner (VSCO 2 CE)",
   "licence": "CC0 1.0",
-  "title": "solo-violin-spiccato-e5-llvln_spic_e4_v1_rr1wav",
-  "url": "https://freesound.org/s/373814/"
+  "title": "Cello Section spic_B1_v1_RR1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_B1_v1_RR1.wav"
  },
  {
-  "name": "violin-g5-s1",
-  "inst": "violin",
+  "name": "cello-d3-s1",
+  "inst": "cello",
   "rate": 44100,
-  "root": 79,
+  "root": 50,
   "corr": 1,
   "vel": [
    0,
@@ -1902,23 +1762,23 @@
    null,
    null
   ],
-  "len": 0.5318367346938776,
-  "note": "f0 sd 1.7 c",
+  "len": 0.9709523809523809,
+  "note": "f0 sd 3.6 c",
   "art": "short",
-  "file": "violin/373818__sgossner__solo-violin-spiccato-f5-llvln_spic_g4_v1_rr1wav.wav",
-  "id": 373818,
+  "file": "cello/spic_D2_v1_RR1.wav",
+  "id": 0,
   "user": "sgossner",
   "author": "sgossner (VSCO 2 CE)",
   "licence": "CC0 1.0",
-  "title": "solo-violin-spiccato-f5-llvln_spic_g4_v1_rr1wav",
-  "url": "https://freesound.org/s/373818/"
+  "title": "Cello Section spic_D2_v1_RR1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_D2_v1_RR1.wav"
  },
  {
-  "name": "violin-a5-s1",
-  "inst": "violin",
+  "name": "cello-f3-s1",
+  "inst": "cello",
   "rate": 44100,
-  "root": 81,
-  "corr": 3,
+  "root": 53,
+  "corr": -8,
   "vel": [
    0,
    84
@@ -1930,82 +1790,26 @@
    null,
    null
   ],
-  "len": 0.6460317460317461,
-  "note": "f0 sd 2.3 c",
+  "len": 0.7076417233560091,
+  "note": "f0 sd 13.6 c",
   "art": "short",
-  "file": "violin/373807__sgossner__solo-violin-spiccato-a5-llvln_spic_a4_v1_rr1wav.wav",
-  "id": 373807,
+  "file": "cello/spic_F2_v1_RR1.wav",
+  "id": 0,
   "user": "sgossner",
   "author": "sgossner (VSCO 2 CE)",
   "licence": "CC0 1.0",
-  "title": "solo-violin-spiccato-a5-llvln_spic_a4_v1_rr1wav",
-  "url": "https://freesound.org/s/373807/"
+  "title": "Cello Section spic_F2_v1_RR1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_F2_v1_RR1.wav"
  },
  {
-  "name": "violin-c6-s1",
-  "inst": "violin",
-  "rate": 44100,
-  "root": 84,
-  "corr": -2,
-  "vel": [
-   0,
-   84
-  ],
-  "loop": null,
-  "keys": null,
-  "ref": false,
-  "cut": [
-   null,
-   null
-  ],
-  "len": 0.3898185941043084,
-  "note": "f0 sd 5.7 c",
-  "art": "short",
-  "file": "violin/373811__sgossner__solo-violin-spiccato-c6-llvln_spic_c5_v1_rr1wav.wav",
-  "id": 373811,
-  "user": "sgossner",
-  "author": "sgossner (VSCO 2 CE)",
-  "licence": "CC0 1.0",
-  "title": "solo-violin-spiccato-c6-llvln_spic_c5_v1_rr1wav",
-  "url": "https://freesound.org/s/373811/"
- },
- {
-  "name": "violin-g3-s2",
-  "inst": "violin",
-  "rate": 44100,
-  "root": 55,
-  "corr": -9,
-  "vel": [
-   85,
-   127
-  ],
-  "loop": null,
-  "keys": null,
-  "ref": false,
-  "cut": [
-   null,
-   null
-  ],
-  "len": 1.2,
-  "note": "f0 sd 2.1 c",
-  "art": "short",
-  "file": "violin/373831__sgossner__solo-violin-spiccato-f3-llvln_spic_g2_v2_rr1wav.wav",
-  "id": 373831,
-  "user": "sgossner",
-  "author": "sgossner (VSCO 2 CE)",
-  "licence": "CC0 1.0",
-  "title": "solo-violin-spiccato-f3-llvln_spic_g2_v2_rr1wav",
-  "url": "https://freesound.org/s/373831/"
- },
- {
-  "name": "violin-a3-s2",
-  "inst": "violin",
+  "name": "cello-a3-s1",
+  "inst": "cello",
   "rate": 44100,
   "root": 57,
-  "corr": 1,
+  "corr": 0,
   "vel": [
-   85,
-   127
+   0,
+   84
   ],
   "loop": null,
   "keys": null,
@@ -2014,26 +1818,26 @@
    null,
    null
   ],
-  "len": 1.2,
-  "note": "f0 sd 3.2 c",
+  "len": 0.7836054421768708,
+  "note": "f0 sd 4.0 c",
   "art": "short",
-  "file": "violin/373820__sgossner__solo-violin-spiccato-a3-llvln_spic_a2_v2_rr1wav.wav",
-  "id": 373820,
+  "file": "cello/spic_A2_v1_RR1.wav",
+  "id": 0,
   "user": "sgossner",
   "author": "sgossner (VSCO 2 CE)",
   "licence": "CC0 1.0",
-  "title": "solo-violin-spiccato-a3-llvln_spic_a2_v2_rr1wav",
-  "url": "https://freesound.org/s/373820/"
+  "title": "Cello Section spic_A2_v1_RR1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_A2_v1_RR1.wav"
  },
  {
-  "name": "violin-c4-s2",
-  "inst": "violin",
+  "name": "cello-c4-s1",
+  "inst": "cello",
   "rate": 44100,
   "root": 60,
-  "corr": 2,
+  "corr": -3,
   "vel": [
-   85,
-   127
+   0,
+   84
   ],
   "loop": null,
   "keys": null,
@@ -2042,26 +1846,26 @@
    null,
    null
   ],
-  "len": 0.5412698412698412,
-  "note": "f0 sd 2.9 c",
+  "len": 0.8909977324263039,
+  "note": "f0 sd 4.6 c",
   "art": "short",
-  "file": "violin/373824__sgossner__solo-violin-spiccato-c4-llvln_spic_c3_v2_rr1wav.wav",
-  "id": 373824,
+  "file": "cello/spic_C3_v1_RR1.wav",
+  "id": 0,
   "user": "sgossner",
   "author": "sgossner (VSCO 2 CE)",
   "licence": "CC0 1.0",
-  "title": "solo-violin-spiccato-c4-llvln_spic_c3_v2_rr1wav",
-  "url": "https://freesound.org/s/373824/"
+  "title": "Cello Section spic_C3_v1_RR1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_C3_v1_RR1.wav"
  },
  {
-  "name": "violin-e4-s2",
-  "inst": "violin",
+  "name": "cello-e4-s1",
+  "inst": "cello",
   "rate": 44100,
   "root": 64,
-  "corr": 3,
+  "corr": -7,
   "vel": [
-   85,
-   127
+   0,
+   84
   ],
   "loop": null,
   "keys": null,
@@ -2070,26 +1874,54 @@
    null,
    null
   ],
-  "len": 1.0398866213151927,
-  "note": "f0 sd 3.8 c",
+  "len": 0.5363038548752834,
+  "note": "f0 sd 12.3 c",
   "art": "short",
-  "file": "violin/373828__sgossner__solo-violin-spiccato-e4-llvln_spic_e3_v2_rr1wav.wav",
-  "id": 373828,
+  "file": "cello/spic_E3_v1_RR1.wav",
+  "id": 0,
   "user": "sgossner",
   "author": "sgossner (VSCO 2 CE)",
   "licence": "CC0 1.0",
-  "title": "solo-violin-spiccato-e4-llvln_spic_e3_v2_rr1wav",
-  "url": "https://freesound.org/s/373828/"
+  "title": "Cello Section spic_E3_v1_RR1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_E3_v1_RR1.wav"
  },
  {
-  "name": "violin-g4-s2",
-  "inst": "violin",
+  "name": "cello-g4-s1",
+  "inst": "cello",
   "rate": 44100,
   "root": 67,
+  "corr": 4,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": null,
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 1.080907029478458,
+  "note": "f0 sd 5.7 c",
+  "art": "short",
+  "file": "cello/spic_G3_v1_RR1.wav",
+  "id": 0,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "Cello Section spic_G3_v1_RR1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_G3_v1_RR1.wav"
+ },
+ {
+  "name": "cello-b4-s1",
+  "inst": "cello",
+  "rate": 44100,
+  "root": 71,
   "corr": 1,
   "vel": [
-   85,
-   127
+   0,
+   84
   ],
   "loop": null,
   "keys": null,
@@ -2098,134 +1930,22 @@
    null,
    null
   ],
-  "len": 1.1757142857142857,
-  "note": "f0 sd 1.8 c",
+  "len": 1.0305215419501135,
+  "note": "f0 sd 5.2 c",
   "art": "short",
-  "file": "violin/373832__sgossner__solo-violin-spiccato-f4-llvln_spic_g3_v2_rr1wav.wav",
-  "id": 373832,
+  "file": "cello/spic_B3_v1_RR1.wav",
+  "id": 0,
   "user": "sgossner",
   "author": "sgossner (VSCO 2 CE)",
   "licence": "CC0 1.0",
-  "title": "solo-violin-spiccato-f4-llvln_spic_g3_v2_rr1wav",
-  "url": "https://freesound.org/s/373832/"
+  "title": "Cello Section spic_B3_v1_RR1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_B3_v1_RR1.wav"
  },
  {
-  "name": "violin-a4-s2",
-  "inst": "violin",
+  "name": "cello-e2-s2",
+  "inst": "cello",
   "rate": 44100,
-  "root": 69,
-  "corr": 1,
-  "vel": [
-   85,
-   127
-  ],
-  "loop": null,
-  "keys": null,
-  "ref": false,
-  "cut": [
-   null,
-   null
-  ],
-  "len": 0.66562358276644,
-  "note": "f0 sd 1.6 c",
-  "art": "short",
-  "file": "violin/373821__sgossner__solo-violin-spiccato-a4-llvln_spic_a3_v2_rr1wav.wav",
-  "id": 373821,
-  "user": "sgossner",
-  "author": "sgossner (VSCO 2 CE)",
-  "licence": "CC0 1.0",
-  "title": "solo-violin-spiccato-a4-llvln_spic_a3_v2_rr1wav",
-  "url": "https://freesound.org/s/373821/"
- },
- {
-  "name": "violin-c5-s2",
-  "inst": "violin",
-  "rate": 44100,
-  "root": 72,
-  "corr": -2,
-  "vel": [
-   85,
-   127
-  ],
-  "loop": null,
-  "keys": null,
-  "ref": false,
-  "cut": [
-   null,
-   null
-  ],
-  "len": 0.5572335600907029,
-  "note": "f0 sd 2.6 c",
-  "art": "short",
-  "file": "violin/373825__sgossner__solo-violin-spiccato-c5-llvln_spic_c4_v2_rr1wav.wav",
-  "id": 373825,
-  "user": "sgossner",
-  "author": "sgossner (VSCO 2 CE)",
-  "licence": "CC0 1.0",
-  "title": "solo-violin-spiccato-c5-llvln_spic_c4_v2_rr1wav",
-  "url": "https://freesound.org/s/373825/"
- },
- {
-  "name": "violin-e5-s2",
-  "inst": "violin",
-  "rate": 44100,
-  "root": 76,
-  "corr": -2,
-  "vel": [
-   85,
-   127
-  ],
-  "loop": null,
-  "keys": null,
-  "ref": false,
-  "cut": [
-   null,
-   null
-  ],
-  "len": 1.0148526077097506,
-  "note": "f0 sd 2.7 c",
-  "art": "short",
-  "file": "violin/373829__sgossner__solo-violin-spiccato-e5-llvln_spic_e4_v2_rr1wav.wav",
-  "id": 373829,
-  "user": "sgossner",
-  "author": "sgossner (VSCO 2 CE)",
-  "licence": "CC0 1.0",
-  "title": "solo-violin-spiccato-e5-llvln_spic_e4_v2_rr1wav",
-  "url": "https://freesound.org/s/373829/"
- },
- {
-  "name": "violin-g5-s2",
-  "inst": "violin",
-  "rate": 44100,
-  "root": 79,
-  "corr": -2,
-  "vel": [
-   85,
-   127
-  ],
-  "loop": null,
-  "keys": null,
-  "ref": false,
-  "cut": [
-   null,
-   null
-  ],
-  "len": 0.5092063492063492,
-  "note": "f0 sd 2.1 c",
-  "art": "short",
-  "file": "violin/373833__sgossner__solo-violin-spiccato-f5-llvln_spic_g4_v2_rr1wav.wav",
-  "id": 373833,
-  "user": "sgossner",
-  "author": "sgossner (VSCO 2 CE)",
-  "licence": "CC0 1.0",
-  "title": "solo-violin-spiccato-f5-llvln_spic_g4_v2_rr1wav",
-  "url": "https://freesound.org/s/373833/"
- },
- {
-  "name": "violin-a5-s2",
-  "inst": "violin",
-  "rate": 44100,
-  "root": 81,
+  "root": 40,
   "corr": 4,
   "vel": [
    85,
@@ -2238,22 +1958,78 @@
    null,
    null
   ],
-  "len": 0.8329478458049887,
-  "note": "f0 sd 3.1 c",
+  "len": 1.0717006802721087,
+  "note": "f0 sd 3.7 c",
   "art": "short",
-  "file": "violin/373822__sgossner__solo-violin-spiccato-a5-llvln_spic_a4_v2_rr1wav.wav",
-  "id": 373822,
+  "file": "cello/spic_E1_v2_RR1.wav",
+  "id": 0,
   "user": "sgossner",
   "author": "sgossner (VSCO 2 CE)",
   "licence": "CC0 1.0",
-  "title": "solo-violin-spiccato-a5-llvln_spic_a4_v2_rr1wav",
-  "url": "https://freesound.org/s/373822/"
+  "title": "Cello Section spic_E1_v2_RR1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_E1_v2_RR1.wav"
  },
  {
-  "name": "violin-c6-s2",
-  "inst": "violin",
+  "name": "cello-g2-s2",
+  "inst": "cello",
   "rate": 44100,
-  "root": 84,
+  "root": 43,
+  "corr": 1,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": null,
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 1.2,
+  "note": "f0 sd 1.1 c",
+  "art": "short",
+  "file": "cello/spic_G1_v2_RR1.wav",
+  "id": 0,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "Cello Section spic_G1_v2_RR1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_G1_v2_RR1.wav"
+ },
+ {
+  "name": "cello-b2-s2",
+  "inst": "cello",
+  "rate": 44100,
+  "root": 47,
+  "corr": -7,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": null,
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 1.2,
+  "note": "f0 sd 4.2 c",
+  "art": "short",
+  "file": "cello/spic_B1_v2_RR1.wav",
+  "id": 0,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "Cello Section spic_B1_v2_RR1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_B1_v2_RR1.wav"
+ },
+ {
+  "name": "cello-d3-s2",
+  "inst": "cello",
+  "rate": 44100,
+  "root": 50,
   "corr": -1,
   "vel": [
    85,
@@ -2266,574 +2042,2540 @@
    null,
    null
   ],
-  "len": 0.4030612244897959,
-  "note": "f0 sd 4.9 c",
+  "len": 1.2,
+  "note": "f0 sd 4.3 c",
   "art": "short",
-  "file": "violin/373826__sgossner__solo-violin-spiccato-c6-llvln_spic_c5_v2_rr1wav.wav",
-  "id": 373826,
+  "file": "cello/spic_D2_v2_RR1.wav",
+  "id": 0,
   "user": "sgossner",
   "author": "sgossner (VSCO 2 CE)",
   "licence": "CC0 1.0",
-  "title": "solo-violin-spiccato-c6-llvln_spic_c5_v2_rr1wav",
-  "url": "https://freesound.org/s/373826/"
+  "title": "Cello Section spic_D2_v2_RR1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_D2_v2_RR1.wav"
  },
  {
-  "name": "violin-a3-p",
-  "inst": "violin",
+  "name": "cello-f3-s2",
+  "inst": "cello",
+  "rate": 44100,
+  "root": 53,
+  "corr": -3,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": null,
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 0.8661678004535147,
+  "note": "f0 sd 3.2 c",
+  "art": "short",
+  "file": "cello/spic_F2_v2_RR1.wav",
+  "id": 0,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "Cello Section spic_F2_v2_RR1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_F2_v2_RR1.wav"
+ },
+ {
+  "name": "cello-a3-s2",
+  "inst": "cello",
   "rate": 44100,
   "root": 57,
-  "corr": -3,
+  "corr": -4,
   "vel": [
-   0,
-   84
+   85,
+   127
   ],
-  "loop": [
-   73897,
-   140945
-  ],
+  "loop": null,
   "keys": null,
   "ref": false,
   "cut": [
    null,
    null
   ],
-  "len": 3.197482993197279,
-  "note": "f0 sd 3.5 c, loop 1.676-3.196 s score 0.288 seam hp-peak/p99.5 0.82 jump 0.57",
-  "art": "sus",
-  "file": "violin/373748__sgossner__solo-violin-vibrato-sustain-a3-llvln_arcovib_a3_pwav.wav",
-  "id": 373748,
+  "len": 1.2,
+  "note": "f0 sd 1.6 c",
+  "art": "short",
+  "file": "cello/spic_A2_v2_RR1.wav",
+  "id": 0,
   "user": "sgossner",
   "author": "sgossner (VSCO 2 CE)",
   "licence": "CC0 1.0",
-  "title": "solo-violin-vibrato-sustain-a3-llvln_arcovib_a3_pwav",
-  "url": "https://freesound.org/s/373748/"
+  "title": "Cello Section spic_A2_v2_RR1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_A2_v2_RR1.wav"
  },
  {
-  "name": "violin-c4-p",
-  "inst": "violin",
+  "name": "cello-c4-s2",
+  "inst": "cello",
   "rate": 44100,
   "root": 60,
-  "corr": -21,
+  "corr": -14,
   "vel": [
-   0,
-   84
+   85,
+   127
   ],
-  "loop": [
-   71010,
-   129471
-  ],
+  "loop": null,
   "keys": null,
   "ref": false,
   "cut": [
    null,
    null
   ],
-  "len": 2.937301587301587,
-  "note": "f0 sd 6.1 c, loop 1.610-2.936 s score 0.051 seam hp-peak/p99.5 0.84 jump 0.52",
-  "art": "sus",
-  "file": "violin/373752__sgossner__solo-violin-vibrato-sustain-c4-llvln_arcovib_c4_pwav.wav",
-  "id": 373752,
+  "len": 1.2,
+  "note": "f0 sd 4.2 c",
+  "art": "short",
+  "file": "cello/spic_C3_v2_RR1.wav",
+  "id": 0,
   "user": "sgossner",
   "author": "sgossner (VSCO 2 CE)",
   "licence": "CC0 1.0",
-  "title": "solo-violin-vibrato-sustain-c4-llvln_arcovib_c4_pwav",
-  "url": "https://freesound.org/s/373752/"
+  "title": "Cello Section spic_C3_v2_RR1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_C3_v2_RR1.wav"
  },
  {
-  "name": "violin-e4-p",
-  "inst": "violin",
+  "name": "cello-e4-s2",
+  "inst": "cello",
   "rate": 44100,
   "root": 64,
-  "corr": -3,
+  "corr": 0,
   "vel": [
-   0,
-   84
+   85,
+   127
   ],
-  "loop": [
-   80219,
-   129111
-  ],
+  "loop": null,
   "keys": null,
   "ref": false,
   "cut": [
    null,
    null
   ],
-  "len": 2.929138321995465,
-  "note": "f0 sd 3.3 c, loop 1.819-2.928 s score 0.113 seam hp-peak/p99.5 1.31 jump 0.35",
-  "art": "sus",
-  "file": "violin/373756__sgossner__solo-violin-vibrato-sustain-e4-llvln_arcovib_e4_pwav.wav",
-  "id": 373756,
+  "len": 1.2,
+  "note": "f0 sd 3.9 c",
+  "art": "short",
+  "file": "cello/spic_E3_v2_RR1.wav",
+  "id": 0,
   "user": "sgossner",
   "author": "sgossner (VSCO 2 CE)",
   "licence": "CC0 1.0",
-  "title": "solo-violin-vibrato-sustain-e4-llvln_arcovib_e4_pwav",
-  "url": "https://freesound.org/s/373756/"
+  "title": "Cello Section spic_E3_v2_RR1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_E3_v2_RR1.wav"
  },
  {
-  "name": "violin-g4-p",
-  "inst": "violin",
+  "name": "cello-g4-s2",
+  "inst": "cello",
   "rate": 44100,
   "root": 67,
-  "corr": 3,
+  "corr": 9,
   "vel": [
-   0,
-   84
+   85,
+   127
   ],
-  "loop": [
-   59245,
-   126875
-  ],
+  "loop": null,
   "keys": null,
   "ref": false,
   "cut": [
    null,
    null
   ],
-  "len": 2.8784353741496598,
-  "note": "f0 sd 4.9 c, loop 1.343-2.877 s score 0.241 seam hp-peak/p99.5 0.78 jump 0.22",
-  "art": "sus",
-  "file": "violin/373760__sgossner__solo-violin-vibrato-sustain-f4-llvln_arcovib_g4_pwav.wav",
-  "id": 373760,
+  "len": 1.058843537414966,
+  "note": "f0 sd 6.0 c",
+  "art": "short",
+  "file": "cello/spic_G3_v2_RR1.wav",
+  "id": 0,
   "user": "sgossner",
   "author": "sgossner (VSCO 2 CE)",
   "licence": "CC0 1.0",
-  "title": "solo-violin-vibrato-sustain-f4-llvln_arcovib_g4_pwav",
-  "url": "https://freesound.org/s/373760/"
+  "title": "Cello Section spic_G3_v2_RR1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_G3_v2_RR1.wav"
  },
  {
-  "name": "violin-a4-p",
-  "inst": "violin",
+  "name": "cello-b4-s2",
+  "inst": "cello",
   "rate": 44100,
-  "root": 69,
+  "root": 71,
+  "corr": 1,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": null,
+  "keys": null,
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 1.0263038548752834,
+  "note": "f0 sd 3.7 c",
+  "art": "short",
+  "file": "cello/spic_B3_v2_RR1.wav",
+  "id": 0,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "Cello Section spic_B3_v2_RR1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_B3_v2_RR1.wav"
+ },
+ {
+  "name": "cello-e2-v1",
+  "inst": "cello",
+  "rate": 44100,
+  "root": 40,
+  "corr": 4,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   41685,
+   129084
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   0.586,
+   null
+  ],
+  "len": 2.9285260770975055,
+  "note": "f0 sd 3.7 c, loop 0.945-2.927 s score 0.394 seam hp-peak/p99.5 0.83 jump 0.42",
+  "art": "sus",
+  "file": "cello/susvib_E1_v1_1.wav",
+  "id": 0,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "Cello Section susvib_E1_v1_1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_E1_v1_1.wav"
+ },
+ {
+  "name": "cello-g2-v1",
+  "inst": "cello",
+  "rate": 44100,
+  "root": 43,
+  "corr": 1,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   67477,
+   116989
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   0.556,
+   null
+  ],
+  "len": 2.654263038548753,
+  "note": "f0 sd 3.7 c, loop 1.530-2.653 s score 0.247 seam hp-peak/p99.5 0.75 jump 0.28",
+  "art": "sus",
+  "file": "cello/susvib_G1_v1_1.wav",
+  "id": 0,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "Cello Section susvib_G1_v1_1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_G1_v1_1.wav"
+ },
+ {
+  "name": "cello-b2-v1",
+  "inst": "cello",
+  "rate": 44100,
+  "root": 47,
+  "corr": 0,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   26500,
+   106805
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   0.382,
+   null
+  ],
+  "len": 2.4233333333333333,
+  "note": "f0 sd 1.8 c, loop 0.601-2.422 s score 0.250 seam hp-peak/p99.5 1.10 jump 0.26",
+  "art": "sus",
+  "file": "cello/susvib_B1_v1_1.wav",
+  "id": 0,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "Cello Section susvib_B1_v1_1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_B1_v1_1.wav"
+ },
+ {
+  "name": "cello-d3-v1",
+  "inst": "cello",
+  "rate": 44100,
+  "root": 50,
   "corr": -1,
   "vel": [
    0,
    84
   ],
   "loop": [
-   46310,
-   124421
+   97352,
+   152338
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   null,
+   0.583,
    null
   ],
-  "len": 2.8227891156462586,
-  "note": "f0 sd 7.6 c, loop 1.050-2.821 s score 0.161 seam hp-peak/p99.5 0.83 jump 0.45",
+  "len": 3.455827664399093,
+  "note": "f0 sd 3.0 c, loop 2.208-3.454 s score 0.470 seam hp-peak/p99.5 1.27 jump 0.49",
   "art": "sus",
-  "file": "violin/373749__sgossner__solo-violin-vibrato-sustain-a4-llvln_arcovib_a4_pwav.wav",
-  "id": 373749,
+  "file": "cello/susvib_D2_v1_1.wav",
+  "id": 0,
   "user": "sgossner",
   "author": "sgossner (VSCO 2 CE)",
   "licence": "CC0 1.0",
-  "title": "solo-violin-vibrato-sustain-a4-llvln_arcovib_a4_pwav",
-  "url": "https://freesound.org/s/373749/"
+  "title": "Cello Section susvib_D2_v1_1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_D2_v1_1.wav"
  },
  {
-  "name": "violin-c5-p",
-  "inst": "violin",
+  "name": "cello-f3-v1",
+  "inst": "cello",
   "rate": 44100,
-  "root": 72,
-  "corr": 3,
+  "root": 53,
+  "corr": 0,
   "vel": [
    0,
    84
   ],
   "loop": [
-   38660,
-   123122
+   51390,
+   155900
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   null,
+   0.836,
    null
   ],
-  "len": 2.7933333333333334,
-  "note": "f0 sd 6.3 c, loop 0.877-2.792 s score -0.005 seam hp-peak/p99.5 0.75 jump 0.28",
+  "len": 3.5365986394557822,
+  "note": "f0 sd 2.7 c, loop 1.165-3.535 s score 0.456 seam hp-peak/p99.5 1.25 jump 0.34",
   "art": "sus",
-  "file": "violin/373753__sgossner__solo-violin-vibrato-sustain-c5-llvln_arcovib_c5_pwav.wav",
-  "id": 373753,
+  "file": "cello/susvib_F2_v1_1.wav",
+  "id": 0,
   "user": "sgossner",
   "author": "sgossner (VSCO 2 CE)",
   "licence": "CC0 1.0",
-  "title": "solo-violin-vibrato-sustain-c5-llvln_arcovib_c5_pwav",
-  "url": "https://freesound.org/s/373753/"
+  "title": "Cello Section susvib_F2_v1_1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_F2_v1_1.wav"
  },
  {
-  "name": "violin-e5-p",
-  "inst": "violin",
-  "rate": 44100,
-  "root": 76,
-  "corr": -7,
-  "vel": [
-   0,
-   84
-  ],
-  "loop": [
-   46990,
-   101235
-  ],
-  "keys": null,
-  "ref": false,
-  "cut": [
-   null,
-   null
-  ],
-  "len": 2.29702947845805,
-  "note": "f0 sd 4.9 c, loop 1.066-2.296 s score 0.377 seam hp-peak/p99.5 0.67 jump 0.48",
-  "art": "sus",
-  "file": "violin/373757__sgossner__solo-violin-vibrato-sustain-e5-llvln_arcovib_e5_pwav.wav",
-  "id": 373757,
-  "user": "sgossner",
-  "author": "sgossner (VSCO 2 CE)",
-  "licence": "CC0 1.0",
-  "title": "solo-violin-vibrato-sustain-e5-llvln_arcovib_e5_pwav",
-  "url": "https://freesound.org/s/373757/"
- },
- {
-  "name": "violin-g5-p",
-  "inst": "violin",
-  "rate": 44100,
-  "root": 79,
-  "corr": -5,
-  "vel": [
-   0,
-   84
-  ],
-  "loop": [
-   76417,
-   134992
-  ],
-  "keys": null,
-  "ref": false,
-  "cut": [
-   null,
-   null
-  ],
-  "len": 3.0624943310657597,
-  "note": "f0 sd 5.0 c, loop 1.733-3.061 s score 0.369 seam hp-peak/p99.5 0.79 jump 0.51",
-  "art": "sus",
-  "file": "violin/373761__sgossner__solo-violin-vibrato-sustain-f5-llvln_arcovib_g5_pwav.wav",
-  "id": 373761,
-  "user": "sgossner",
-  "author": "sgossner (VSCO 2 CE)",
-  "licence": "CC0 1.0",
-  "title": "solo-violin-vibrato-sustain-f5-llvln_arcovib_g5_pwav",
-  "url": "https://freesound.org/s/373761/"
- },
- {
-  "name": "violin-a5-p",
-  "inst": "violin",
-  "rate": 44100,
-  "root": 81,
-  "corr": -6,
-  "vel": [
-   0,
-   84
-  ],
-  "loop": [
-   83403,
-   138862
-  ],
-  "keys": null,
-  "ref": false,
-  "cut": [
-   null,
-   null
-  ],
-  "len": 3.150249433106576,
-  "note": "f0 sd 5.6 c, loop 1.891-3.149 s score 0.236 seam hp-peak/p99.5 0.59 jump 0.36",
-  "art": "sus",
-  "file": "violin/373750__sgossner__solo-violin-vibrato-sustain-a5-llvln_arcovib_a5_pwav.wav",
-  "id": 373750,
-  "user": "sgossner",
-  "author": "sgossner (VSCO 2 CE)",
-  "licence": "CC0 1.0",
-  "title": "solo-violin-vibrato-sustain-a5-llvln_arcovib_a5_pwav",
-  "url": "https://freesound.org/s/373750/"
- },
- {
-  "name": "violin-a3-f",
-  "inst": "violin",
+  "name": "cello-a3-v1",
+  "inst": "cello",
   "rate": 44100,
   "root": 57,
+  "corr": 1,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   67129,
+   137097
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   0.352,
+   null
+  ],
+  "len": 3.1102267573696145,
+  "note": "f0 sd 2.6 c, loop 1.522-3.109 s score 0.331 seam hp-peak/p99.5 1.16 jump 0.61",
+  "art": "sus",
+  "file": "cello/susvib_A2_v1_1.wav",
+  "id": 0,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "Cello Section susvib_A2_v1_1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_A2_v1_1.wav"
+ },
+ {
+  "name": "cello-c4-v1",
+  "inst": "cello",
+  "rate": 44100,
+  "root": 60,
+  "corr": 0,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   72657,
+   144007
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   0.48,
+   null
+  ],
+  "len": 3.2669160997732427,
+  "note": "f0 sd 2.7 c, loop 1.648-3.265 s score 0.261 seam hp-peak/p99.5 1.45 jump 0.16",
+  "art": "sus",
+  "file": "cello/susvib_C3_v1_1.wav",
+  "id": 0,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "Cello Section susvib_C3_v1_1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_C3_v1_1.wav"
+ },
+ {
+  "name": "cello-e4-v1",
+  "inst": "cello",
+  "rate": 44100,
+  "root": 64,
+  "corr": 1,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   24416,
+   82719
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   0.25,
+   null
+  ],
+  "len": 1.8771655328798187,
+  "note": "f0 sd 2.8 c, loop 0.554-1.876 s score 0.352 seam hp-peak/p99.5 1.02 jump 0.63",
+  "art": "sus",
+  "file": "cello/susvib_E3_v1_1.wav",
+  "id": 0,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "Cello Section susvib_E3_v1_1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_E3_v1_1.wav"
+ },
+ {
+  "name": "cello-g4-v1",
+  "inst": "cello",
+  "rate": 44100,
+  "root": 67,
+  "corr": -1,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   70786,
+   121950
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   1.05,
+   null
+  ],
+  "len": 2.7667573696145125,
+  "note": "f0 sd 3.1 c, loop 1.605-2.765 s score 0.207 seam hp-peak/p99.5 0.59 jump 0.15",
+  "art": "sus",
+  "file": "cello/susvib_G3_v1_1.wav",
+  "id": 0,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "Cello Section susvib_G3_v1_1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_G3_v1_1.wav"
+ },
+ {
+  "name": "cello-b4-v1",
+  "inst": "cello",
+  "rate": 44100,
+  "root": 71,
+  "corr": 1,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   23615,
+   70680
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   0.355,
+   null
+  ],
+  "len": 1.604172335600907,
+  "note": "f0 sd 3.5 c, loop 0.535-1.603 s score 0.371 seam hp-peak/p99.5 1.21 jump 0.10",
+  "art": "sus",
+  "file": "cello/susvib_B3_v1_1.wav",
+  "id": 0,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "Cello Section susvib_B3_v1_1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_B3_v1_1.wav"
+ },
+ {
+  "name": "cello-e2-v3",
+  "inst": "cello",
+  "rate": 44100,
+  "root": 40,
+  "corr": 4,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": [
+   28345,
+   92780
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   0.062,
+   null
+  ],
+  "len": 2.1053061224489795,
+  "note": "f0 sd 4.8 c, loop 0.643-2.104 s score 0.486 seam hp-peak/p99.5 2.06 jump 0.72",
+  "art": "sus",
+  "file": "cello/susvib_E1_v3_1.wav",
+  "id": 0,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "Cello Section susvib_E1_v3_1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_E1_v3_1.wav"
+ },
+ {
+  "name": "cello-g2-v3",
+  "inst": "cello",
+  "rate": 44100,
+  "root": 43,
+  "corr": 0,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": [
+   22165,
+   77083
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   0.062,
+   null
+  ],
+  "len": 1.7493650793650795,
+  "note": "f0 sd 5.3 c, loop 0.503-1.748 s score 0.333 seam hp-peak/p99.5 1.00 jump 0.66",
+  "art": "sus",
+  "file": "cello/susvib_G1_v3_1.wav",
+  "id": 0,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "Cello Section susvib_G1_v3_1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_G1_v3_1.wav"
+ },
+ {
+  "name": "cello-b2-v3",
+  "inst": "cello",
+  "rate": 44100,
+  "root": 47,
+  "corr": 0,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": [
+   22708,
+   66855
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   0.105,
+   null
+  ],
+  "len": 1.517437641723356,
+  "note": "f0 sd 2.5 c, loop 0.515-1.516 s score 0.399 seam hp-peak/p99.5 0.81 jump 0.29",
+  "art": "sus",
+  "file": "cello/susvib_B1_v3_1.wav",
+  "id": 0,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "Cello Section susvib_B1_v3_1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_B1_v3_1.wav"
+ },
+ {
+  "name": "cello-d3-v3",
+  "inst": "cello",
+  "rate": 44100,
+  "root": 50,
+  "corr": 0,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": [
+   39153,
+   129295
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   0.041,
+   null
+  ],
+  "len": 2.9333106575963717,
+  "note": "f0 sd 4.3 c, loop 0.888-2.932 s score 0.446 seam hp-peak/p99.5 1.09 jump 0.79",
+  "art": "sus",
+  "file": "cello/susvib_D2_v3_1.wav",
+  "id": 0,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "Cello Section susvib_D2_v3_1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_D2_v3_1.wav"
+ },
+ {
+  "name": "cello-f3-v3",
+  "inst": "cello",
+  "rate": 44100,
+  "root": 53,
+  "corr": -1,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": [
+   23767,
+   94949
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   0.175,
+   null
+  ],
+  "len": 2.1544897959183675,
+  "note": "f0 sd 6.0 c, loop 0.539-2.153 s score 0.422 seam hp-peak/p99.5 1.16 jump 0.30",
+  "art": "sus",
+  "file": "cello/susvib_F2_v3_1.wav",
+  "id": 0,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "Cello Section susvib_F2_v3_1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_F2_v3_1.wav"
+ },
+ {
+  "name": "cello-a3-v3",
+  "inst": "cello",
+  "rate": 44100,
+  "root": 57,
+  "corr": 2,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": [
+   114171,
+   158595
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   0.131,
+   null
+  ],
+  "len": 3.5977097505668936,
+  "note": "f0 sd 4.6 c, loop 2.589-3.596 s score 0.438 seam hp-peak/p99.5 0.97 jump 0.17",
+  "art": "sus",
+  "file": "cello/susvib_A2_v3_1.wav",
+  "id": 0,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "Cello Section susvib_A2_v3_1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_A2_v3_1.wav"
+ },
+ {
+  "name": "cello-c4-v3",
+  "inst": "cello",
+  "rate": 44100,
+  "root": 60,
   "corr": 1,
   "vel": [
    85,
    127
   ],
   "loop": [
-   51039,
-   144921
+   51083,
+   112312
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   null,
+   0.038,
    null
   ],
-  "len": 3.287641723356009,
-  "note": "f0 sd 5.5 c, loop 1.157-3.286 s score 0.220 seam hp-peak/p99.5 1.37 jump 0.22",
+  "len": 2.5482086167800455,
+  "note": "f0 sd 6.9 c, loop 1.158-2.547 s score 0.346 seam hp-peak/p99.5 1.00 jump 0.52",
   "art": "sus",
-  "file": "violin/373763__sgossner__solo-violin-vibrato-sustain-a3-llvln_arcovib_a3_fwav.wav",
-  "id": 373763,
+  "file": "cello/susvib_C3_v3_1.wav",
+  "id": 0,
   "user": "sgossner",
   "author": "sgossner (VSCO 2 CE)",
   "licence": "CC0 1.0",
-  "title": "solo-violin-vibrato-sustain-a3-llvln_arcovib_a3_fwav",
-  "url": "https://freesound.org/s/373763/"
+  "title": "Cello Section susvib_C3_v3_1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_C3_v3_1.wav"
  },
  {
-  "name": "violin-c4-f",
-  "inst": "violin",
-  "rate": 44100,
-  "root": 60,
-  "corr": -2,
-  "vel": [
-   85,
-   127
-  ],
-  "loop": [
-   41954,
-   120162
-  ],
-  "keys": null,
-  "ref": false,
-  "cut": [
-   null,
-   null
-  ],
-  "len": 2.7262131519274377,
-  "note": "f0 sd 13.1 c, loop 0.951-2.725 s score 0.151 seam hp-peak/p99.5 1.13 jump 0.42",
-  "art": "sus",
-  "file": "violin/373767__sgossner__solo-violin-vibrato-sustain-c4-llvln_arcovib_c4_fwav.wav",
-  "id": 373767,
-  "user": "sgossner",
-  "author": "sgossner (VSCO 2 CE)",
-  "licence": "CC0 1.0",
-  "title": "solo-violin-vibrato-sustain-c4-llvln_arcovib_c4_fwav",
-  "url": "https://freesound.org/s/373767/"
- },
- {
-  "name": "violin-e4-f",
-  "inst": "violin",
+  "name": "cello-e4-v3",
+  "inst": "cello",
   "rate": 44100,
   "root": 64,
-  "corr": -3,
+  "corr": 0,
   "vel": [
    85,
    127
   ],
   "loop": [
-   47295,
-   112584
+   42730,
+   134508
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   null,
+   0.084,
    null
   ],
-  "len": 2.55437641723356,
-  "note": "f0 sd 8.0 c, loop 1.072-2.553 s score 0.169 seam hp-peak/p99.5 1.07 jump 0.23",
+  "len": 3.051519274376417,
+  "note": "f0 sd 4.4 c, loop 0.969-3.050 s score 0.265 seam hp-peak/p99.5 0.98 jump 0.54",
   "art": "sus",
-  "file": "violin/373771__sgossner__solo-violin-vibrato-sustain-e4-llvln_arcovib_e4_fwav.wav",
-  "id": 373771,
+  "file": "cello/susvib_E3_v3_1.wav",
+  "id": 0,
   "user": "sgossner",
   "author": "sgossner (VSCO 2 CE)",
   "licence": "CC0 1.0",
-  "title": "solo-violin-vibrato-sustain-e4-llvln_arcovib_e4_fwav",
-  "url": "https://freesound.org/s/373771/"
+  "title": "Cello Section susvib_E3_v3_1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_E3_v3_1.wav"
  },
  {
-  "name": "violin-g4-f",
-  "inst": "violin",
+  "name": "cello-g4-v3",
+  "inst": "cello",
   "rate": 44100,
   "root": 67,
-  "corr": -3,
+  "corr": -1,
   "vel": [
    85,
    127
   ],
   "loop": [
-   58668,
-   131851
+   31712,
+   135952
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   null,
+   0.076,
    null
   ],
-  "len": 2.9912698412698413,
-  "note": "f0 sd 9.7 c, loop 1.330-2.990 s score 0.287 seam hp-peak/p99.5 1.42 jump 0.31",
+  "len": 3.084263038548753,
+  "note": "f0 sd 5.6 c, loop 0.719-3.083 s score 0.363 seam hp-peak/p99.5 1.38 jump 0.51",
   "art": "sus",
-  "file": "violin/373775__sgossner__solo-violin-vibrato-sustain-f4-llvln_arcovib_g4_fwav.wav",
-  "id": 373775,
+  "file": "cello/susvib_G3_v3_1.wav",
+  "id": 0,
   "user": "sgossner",
   "author": "sgossner (VSCO 2 CE)",
   "licence": "CC0 1.0",
-  "title": "solo-violin-vibrato-sustain-f4-llvln_arcovib_g4_fwav",
-  "url": "https://freesound.org/s/373775/"
+  "title": "Cello Section susvib_G3_v3_1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_G3_v3_1.wav"
  },
  {
-  "name": "violin-a4-f",
-  "inst": "violin",
+  "name": "cello-b4-v3",
+  "inst": "cello",
+  "rate": 44100,
+  "root": 71,
+  "corr": -1,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": [
+   44578,
+   109049
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   0.125,
+   null
+  ],
+  "len": 2.47421768707483,
+  "note": "f0 sd 4.4 c, loop 1.011-2.473 s score 0.434 seam hp-peak/p99.5 1.24 jump 0.13",
+  "art": "sus",
+  "file": "cello/susvib_B3_v3_1.wav",
+  "id": 0,
+  "user": "sgossner",
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": "CC0 1.0",
+  "title": "Cello Section susvib_B3_v3_1",
+  "url": "https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_B3_v3_1.wav"
+ },
+ {
+  "name": "female-60-p",
+  "inst": "female",
+  "rate": 44100,
+  "root": 60,
+  "corr": 3,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   46494,
+   55159
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   1.068,
+   2.461
+  ],
+  "len": 1.2522222222222221,
+  "note": "f0 sd 17.7 c, loop -21 c off the note, loop 1.054-1.251 s sd 14.7 c score 0.066 seam hp-peak/p99.5 0.92 jump 0.08",
+  "art": "sus",
+  "file": "voice/f5_long_pp_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "f5_long_pp_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "female-62-p",
+  "inst": "female",
+  "rate": 44100,
+  "root": 62,
+  "corr": 25,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   12286,
+   17621
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   8.098,
+   8.545
+  ],
+  "len": 0.4010204081632653,
+  "note": "f0 sd 8.1 c, loop -0 c off the note, loop 0.279-0.400 s sd 4.4 c score 0.095 seam hp-peak/p99.5 0.94 jump 0.36",
+  "art": "sus",
+  "file": "voice/f5_scales_c_slow_piano_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "f5_scales_c_slow_piano_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "female-64-p",
+  "inst": "female",
+  "rate": 44100,
+  "root": 64,
+  "corr": -2,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   13058,
+   18543
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   7.605,
+   8.057
+  ],
+  "len": 0.42192743764172336,
+  "note": "f0 sd 14.0 c, loop -1 c off the note, loop 0.296-0.420 s sd 1.5 c score 0.126 seam hp-peak/p99.5 1.20 jump 0.71",
+  "art": "sus",
+  "file": "voice/f5_scales_c_slow_piano_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "f5_scales_c_slow_piano_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "female-65-p",
+  "inst": "female",
+  "rate": 44100,
+  "root": 65,
+  "corr": 8,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   10683,
+   18656
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   7.14,
+   7.599
+  ],
+  "len": 0.42448979591836733,
+  "note": "f0 sd 13.6 c, loop -2 c off the note, loop 0.242-0.423 s sd 7.4 c score 0.132 seam hp-peak/p99.5 1.18 jump 0.89",
+  "art": "sus",
+  "file": "voice/f5_scales_c_slow_piano_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "f5_scales_c_slow_piano_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "female-67-p",
+  "inst": "female",
+  "rate": 44100,
+  "root": 67,
+  "corr": -1,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   9017,
+   14853
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   7.819,
+   8.249
+  ],
+  "len": 0.33825396825396825,
+  "note": "f0 sd 10.5 c, loop -2 c off the note, loop 0.204-0.337 s sd 7.5 c score 0.065 seam hp-peak/p99.5 0.95 jump 0.38",
+  "art": "sus",
+  "file": "voice/f5_scales_f_slow_piano_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "f5_scales_f_slow_piano_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "female-68-p",
+  "inst": "female",
+  "rate": 44100,
+  "root": 68,
+  "corr": 28,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   12394,
+   18330
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   2.45,
+   2.897
+  ],
+  "len": 0.4170975056689342,
+  "note": "f0 sd 19.8 c, loop +7 c off the note, loop 0.281-0.416 s sd 9.7 c score 0.173 seam hp-peak/p99.5 1.10 jump 0.21",
+  "art": "sus",
+  "file": "voice/f5_scales_c_slow_forte_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "f5_scales_c_slow_forte_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "female-69-p",
+  "inst": "female",
   "rate": 44100,
   "root": 69,
-  "corr": -12,
+  "corr": 15,
   "vel": [
-   85,
-   127
+   0,
+   84
   ],
   "loop": [
-   57036,
-   117046
+   10350,
+   19407
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   null,
-   null
+   6.153,
+   6.623
   ],
-  "len": 2.6555555555555554,
-  "note": "f0 sd 8.5 c, loop 1.293-2.654 s score 0.216 seam hp-peak/p99.5 1.12 jump 0.22",
+  "len": 0.44151927437641725,
+  "note": "f0 sd 14.9 c, loop -3 c off the note, loop 0.235-0.440 s sd 13.3 c score 0.157 seam hp-peak/p99.5 0.92 jump 0.40",
   "art": "sus",
-  "file": "violin/373764__sgossner__solo-violin-vibrato-sustain-a4-llvln_arcovib_a4_fwav.wav",
-  "id": 373764,
-  "user": "sgossner",
-  "author": "sgossner (VSCO 2 CE)",
-  "licence": "CC0 1.0",
-  "title": "solo-violin-vibrato-sustain-a4-llvln_arcovib_a4_fwav",
-  "url": "https://freesound.org/s/373764/"
+  "file": "voice/f5_scales_c_slow_piano_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "f5_scales_c_slow_piano_a",
+  "url": "https://zenodo.org/records/1203819"
  },
  {
-  "name": "violin-c5-f",
-  "inst": "violin",
+  "name": "female-70-p",
+  "inst": "female",
+  "rate": 44100,
+  "root": 70,
+  "corr": -8,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   13036,
+   19054
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   6.838,
+   7.303
+  ],
+  "len": 0.43351473922902495,
+  "note": "f0 sd 6.5 c, loop -1 c off the note, loop 0.296-0.432 s sd 4.8 c score 0.070 seam hp-peak/p99.5 1.23 jump 0.27",
+  "art": "sus",
+  "file": "voice/f5_scales_f_slow_piano_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "f5_scales_f_slow_piano_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "female-71-p",
+  "inst": "female",
+  "rate": 44100,
+  "root": 71,
+  "corr": 5,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   3988,
+   9541
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   5.683,
+   6.107
+  ],
+  "len": 0.21780045351473923,
+  "note": "f0 sd 7.1 c, loop -0 c off the note, loop 0.090-0.216 s sd 5.7 c score 0.148 seam hp-peak/p99.5 0.90 jump 0.44",
+  "art": "sus",
+  "file": "voice/f5_scales_c_slow_piano_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "f5_scales_c_slow_piano_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "female-72-p",
+  "inst": "female",
   "rate": 44100,
   "root": 72,
-  "corr": -5,
+  "corr": -25,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   13426,
+   19150
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   4.226,
+   4.69
+  ],
+  "len": 0.43569160997732426,
+  "note": "f0 sd 14.5 c, loop +5 c off the note, loop 0.304-0.434 s sd 6.5 c score 0.137 seam hp-peak/p99.5 1.27 jump 0.84",
+  "art": "sus",
+  "file": "voice/f5_scales_c_slow_piano_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "f5_scales_c_slow_piano_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "female-74-p",
+  "inst": "female",
+  "rate": 44100,
+  "root": 74,
+  "corr": 1,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   4341,
+   9889
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   4.731,
+   5.172
+  ],
+  "len": 0.22569160997732426,
+  "note": "f0 sd 6.0 c, loop +0 c off the note, loop 0.098-0.224 s sd 5.7 c score 0.040 seam hp-peak/p99.5 0.78 jump 0.52",
+  "art": "sus",
+  "file": "voice/f5_scales_c_slow_piano_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "f5_scales_c_slow_piano_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "female-76-p",
+  "inst": "female",
+  "rate": 44100,
+  "root": 76,
+  "corr": 16,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   5170,
+   18450
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   5.381,
+   5.851
+  ],
+  "len": 0.4198185941043084,
+  "note": "f0 sd 9.8 c, loop +1 c off the note, loop 0.117-0.418 s sd 10.0 c score 0.027 seam hp-peak/p99.5 0.90 jump 0.66",
+  "art": "sus",
+  "file": "voice/f5_scales_f_slow_piano_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "f5_scales_f_slow_piano_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "female-77-p",
+  "inst": "female",
+  "rate": 44100,
+  "root": 77,
+  "corr": 6,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   4083,
+   11106
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   3.953,
+   4.435
+  ],
+  "len": 0.2532879818594104,
+  "note": "f0 sd 11.6 c, loop +0 c off the note, loop 0.093-0.252 s sd 4.0 c score 0.035 seam hp-peak/p99.5 0.99 jump 0.64",
+  "art": "sus",
+  "file": "voice/f5_scales_f_slow_piano_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "f5_scales_f_slow_piano_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "female-79-p",
+  "inst": "female",
+  "rate": 44100,
+  "root": 79,
+  "corr": 12,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   8854,
+   14448
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   4.493,
+   4.905
+  ],
+  "len": 0.3290702947845805,
+  "note": "f0 sd 15.2 c, loop +0 c off the note, loop 0.201-0.328 s sd 3.3 c score 0.131 seam hp-peak/p99.5 0.73 jump 0.46",
+  "art": "sus",
+  "file": "voice/f5_scales_f_slow_piano_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "f5_scales_f_slow_piano_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "female-60-f",
+  "inst": "female",
+  "rate": 44100,
+  "root": 60,
+  "corr": -14,
   "vel": [
    85,
    127
   ],
   "loop": [
-   90633,
-   145980
+   14701,
+   20046
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   null,
-   null
+   0.43,
+   0.917
   ],
-  "len": 3.311655328798186,
-  "note": "f0 sd 7.3 c, loop 2.055-3.310 s score 0.071 seam hp-peak/p99.5 0.97 jump 0.49",
+  "len": 0.4560090702947846,
+  "note": "f0 sd 23.2 c, loop +1 c off the note, loop 0.333-0.455 s sd 5.3 c score 0.478 seam hp-peak/p99.5 1.58 jump 0.52",
   "art": "sus",
-  "file": "violin/373768__sgossner__solo-violin-vibrato-sustain-c5-llvln_arcovib_c5_fwav.wav",
-  "id": 373768,
-  "user": "sgossner",
-  "author": "sgossner (VSCO 2 CE)",
-  "licence": "CC0 1.0",
-  "title": "solo-violin-vibrato-sustain-c5-llvln_arcovib_c5_fwav",
-  "url": "https://freesound.org/s/373768/"
+  "file": "voice/f5_scales_c_slow_forte_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "f5_scales_c_slow_forte_a",
+  "url": "https://zenodo.org/records/1203819"
  },
  {
-  "name": "violin-e5-f",
-  "inst": "violin",
+  "name": "female-62-f",
+  "inst": "female",
+  "rate": 44100,
+  "root": 62,
+  "corr": 6,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": [
+   6976,
+   14808
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   8.04,
+   8.411
+  ],
+  "len": 0.33723356009070293,
+  "note": "f0 sd 12.9 c, loop +2 c off the note, loop 0.158-0.336 s sd 7.4 c score 0.142 seam hp-peak/p99.5 1.18 jump 0.64",
+  "art": "sus",
+  "file": "voice/f5_scales_c_slow_forte_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "f5_scales_c_slow_forte_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "female-64-f",
+  "inst": "female",
+  "rate": 44100,
+  "root": 64,
+  "corr": -22,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": [
+   8972,
+   20597
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   7.407,
+   7.912
+  ],
+  "len": 0.4685034013605442,
+  "note": "f0 sd 11.8 c, loop -1 c off the note, loop 0.203-0.467 s sd 6.8 c score 0.081 seam hp-peak/p99.5 1.23 jump 0.77",
+  "art": "sus",
+  "file": "voice/f5_scales_c_slow_forte_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "f5_scales_c_slow_forte_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "female-65-f",
+  "inst": "female",
+  "rate": 44100,
+  "root": 65,
+  "corr": -24,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": [
+   12351,
+   19287
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   6.92,
+   7.401
+  ],
+  "len": 0.4387981859410431,
+  "note": "f0 sd 14.1 c, loop +1 c off the note, loop 0.280-0.437 s sd 9.0 c score 0.065 seam hp-peak/p99.5 0.93 jump 0.27",
+  "art": "sus",
+  "file": "voice/f5_scales_c_slow_forte_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "f5_scales_c_slow_forte_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "female-67-f",
+  "inst": "female",
+  "rate": 44100,
+  "root": 67,
+  "corr": -21,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": [
+   8138,
+   16367
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   8.075,
+   8.51
+  ],
+  "len": 0.37258503401360543,
+  "note": "f0 sd 13.1 c, loop -1 c off the note, loop 0.185-0.371 s sd 6.9 c score 0.131 seam hp-peak/p99.5 1.11 jump 0.13",
+  "art": "sus",
+  "file": "voice/f5_scales_f_slow_forte_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "f5_scales_f_slow_forte_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "female-68-f",
+  "inst": "female",
+  "rate": 44100,
+  "root": 68,
+  "corr": 28,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": [
+   12394,
+   18330
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   2.45,
+   2.897
+  ],
+  "len": 0.4170975056689342,
+  "note": "f0 sd 19.8 c, loop +7 c off the note, loop 0.281-0.416 s sd 9.7 c score 0.173 seam hp-peak/p99.5 1.10 jump 0.21",
+  "art": "sus",
+  "file": "voice/f5_scales_c_slow_forte_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "f5_scales_c_slow_forte_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "female-69-f",
+  "inst": "female",
+  "rate": 44100,
+  "root": 69,
+  "corr": -30,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": [
+   12425,
+   18613
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   5.915,
+   6.368
+  ],
+  "len": 0.42351473922902494,
+  "note": "f0 sd 10.3 c, loop -1 c off the note, loop 0.282-0.422 s sd 9.2 c score 0.114 seam hp-peak/p99.5 0.94 jump 0.46",
+  "art": "sus",
+  "file": "voice/f5_scales_c_slow_forte_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "f5_scales_c_slow_forte_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "female-70-f",
+  "inst": "female",
+  "rate": 44100,
+  "root": 70,
+  "corr": -15,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": [
+   9339,
+   14696
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   7.105,
+   7.593
+  ],
+  "len": 0.3346938775510204,
+  "note": "f0 sd 13.2 c, loop -1 c off the note, loop 0.212-0.333 s sd 3.4 c score 0.071 seam hp-peak/p99.5 0.99 jump 0.92",
+  "art": "sus",
+  "file": "voice/f5_scales_f_slow_forte_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "f5_scales_f_slow_forte_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "female-71-f",
+  "inst": "female",
+  "rate": 44100,
+  "root": 71,
+  "corr": -21,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": [
+   12700,
+   19049
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   5.381,
+   5.88
+  ],
+  "len": 0.4334013605442177,
+  "note": "f0 sd 8.1 c, loop -2 c off the note, loop 0.288-0.432 s sd 2.3 c score 0.033 seam hp-peak/p99.5 1.10 jump 0.63",
+  "art": "sus",
+  "file": "voice/f5_scales_c_slow_forte_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "f5_scales_c_slow_forte_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "female-72-f",
+  "inst": "female",
+  "rate": 44100,
+  "root": 72,
+  "corr": -23,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": [
+   49191,
+   84454
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   4.418,
+   6.418
+  ],
+  "len": 1.9165079365079365,
+  "note": "f0 sd 9.4 c, loop +0 c off the note, loop 1.115-1.915 s sd 4.6 c score 0.009 seam hp-peak/p99.5 1.80 jump 0.55",
+  "art": "sus",
+  "file": "voice/f5_long_straight_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "f5_long_straight_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "female-74-f",
+  "inst": "female",
+  "rate": 44100,
+  "root": 74,
+  "corr": 40,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": [
+   6009,
+   11317
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   6.142,
+   6.594
+  ],
+  "len": 0.25807256235827664,
+  "note": "f0 sd 8.3 c, loop -1 c off the note, loop 0.136-0.257 s sd 1.8 c score 0.532 seam hp-peak/p99.5 1.22 jump 0.20",
+  "art": "sus",
+  "file": "voice/f5_scales_f_slow_forte_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "f5_scales_f_slow_forte_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "female-76-f",
+  "inst": "female",
   "rate": 44100,
   "root": 76,
+  "corr": 24,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": [
+   5278,
+   10707
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   5.619,
+   6.101
+  ],
+  "len": 0.24424036281179137,
+  "note": "f0 sd 15.4 c, loop -3 c off the note, loop 0.120-0.243 s sd 2.7 c score 0.112 seam hp-peak/p99.5 0.94 jump 0.88",
+  "art": "sus",
+  "file": "voice/f5_scales_f_slow_forte_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "f5_scales_f_slow_forte_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "female-77-f",
+  "inst": "female",
+  "rate": 44100,
+  "root": 77,
+  "corr": -29,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": [
+   43939,
+   79573
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   9.16,
+   11.16
+  ],
+  "len": 1.805827664399093,
+  "note": "f0 sd 16.5 c, loop -17 c off the note, loop 0.996-1.804 s sd 8.9 c score 0.002 seam hp-peak/p99.5 1.72 jump 0.76",
+  "art": "sus",
+  "file": "voice/f5_long_straight_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "f5_long_straight_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "female-79-f",
+  "inst": "female",
+  "rate": 44100,
+  "root": 79,
+  "corr": 7,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": [
+   9421,
+   19113
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   4.644,
+   5.108
+  ],
+  "len": 0.4348526077097506,
+  "note": "f0 sd 11.5 c, loop +1 c off the note, loop 0.214-0.433 s sd 10.1 c score 0.144 seam hp-peak/p99.5 0.91 jump 0.48",
+  "art": "sus",
+  "file": "voice/f5_scales_f_slow_forte_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "f5_scales_f_slow_forte_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "male-47-p",
+  "inst": "male",
+  "rate": 44100,
+  "root": 47,
+  "corr": 32,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   6756,
+   12171
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   0.493,
+   0.801
+  ],
+  "len": 0.277437641723356,
+  "note": "f0 sd 20.5 c, loop +3 c off the note, loop 0.153-0.276 s sd 13.6 c score 0.624 seam hp-peak/p99.5 0.88 jump 0.39",
+  "art": "sus",
+  "file": "voice/m5_long_pp_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "m5_long_pp_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "male-48-p",
+  "inst": "male",
+  "rate": 44100,
+  "root": 48,
+  "corr": 22,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   43457,
+   51954
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   0.987,
+   2.987
+  ],
+  "len": 1.1795464852607709,
+  "note": "f0 sd 15.7 c, loop +2 c off the note, loop 0.985-1.178 s sd 6.8 c score 0.098 seam hp-peak/p99.5 1.21 jump 0.87",
+  "art": "sus",
+  "file": "voice/m5_long_straight_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "m5_long_straight_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "male-50-p",
+  "inst": "male",
+  "rate": 44100,
+  "root": 50,
+  "corr": -11,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   17855,
+   23203
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   1.486,
+   2.055
+  ],
+  "len": 0.5275963718820862,
+  "note": "f0 sd 19.8 c, loop +10 c off the note, loop 0.405-0.526 s sd 1.6 c score 0.224 seam hp-peak/p99.5 0.48 jump 0.29",
+  "art": "sus",
+  "file": "voice/m5_scales_c_slow_forte_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "m5_scales_c_slow_forte_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "male-52-p",
+  "inst": "male",
+  "rate": 44100,
+  "root": 52,
+  "corr": 25,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   5704,
+   11108
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   5.579,
+   5.863
+  ],
+  "len": 0.25333333333333335,
+  "note": "f0 sd 11.9 c, loop -1 c off the note, loop 0.129-0.252 s sd 12.6 c score 0.263 seam hp-peak/p99.5 0.86 jump 0.19",
+  "art": "sus",
+  "file": "voice/m5_scales_c_slow_piano_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "m5_scales_c_slow_piano_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "male-53-p",
+  "inst": "male",
+  "rate": 44100,
+  "root": 53,
+  "corr": -8,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   10876,
+   17908
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   0.023,
+   0.476
+  ],
+  "len": 0.4075283446712018,
+  "note": "f0 sd 12.9 c, loop +4 c off the note, loop 0.247-0.406 s sd 3.6 c score 0.149 seam hp-peak/p99.5 1.47 jump 0.14",
+  "art": "sus",
+  "file": "voice/m5_scales_f_slow_piano_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "m5_scales_f_slow_piano_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "male-55-p",
+  "inst": "male",
+  "rate": 44100,
+  "root": 55,
+  "corr": -11,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   9672,
+   15030
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   0.575,
+   0.981
+  ],
+  "len": 0.34226757369614513,
+  "note": "f0 sd 13.4 c, loop +2 c off the note, loop 0.219-0.341 s sd 4.2 c score 0.544 seam hp-peak/p99.5 1.50 jump 0.86",
+  "art": "sus",
+  "file": "voice/m5_scales_f_slow_piano_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "m5_scales_f_slow_piano_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "male-57-p",
+  "inst": "male",
+  "rate": 44100,
+  "root": 57,
+  "corr": -18,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   10950,
+   21443
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   8.162,
+   8.678
+  ],
+  "len": 0.48768707482993195,
+  "note": "f0 sd 13.9 c, loop +2 c off the note, loop 0.248-0.486 s sd 14.6 c score 0.090 seam hp-peak/p99.5 0.99 jump 0.35",
+  "art": "sus",
+  "file": "voice/m5_scales_f_slow_piano_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "m5_scales_f_slow_piano_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "male-58-p",
+  "inst": "male",
+  "rate": 44100,
+  "root": 58,
+  "corr": -18,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   11566,
+   17179
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   1.567,
+   2.113
+  ],
+  "len": 0.39099773242630387,
+  "note": "f0 sd 16.6 c, loop +0 c off the note, loop 0.262-0.390 s sd 2.3 c score 0.147 seam hp-peak/p99.5 1.14 jump 0.87",
+  "art": "sus",
+  "file": "voice/m5_scales_f_slow_piano_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "m5_scales_f_slow_piano_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "male-59-p",
+  "inst": "male",
+  "rate": 44100,
+  "root": 59,
+  "corr": -12,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   6353,
+   11680
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   2.798,
+   3.094
+  ],
+  "len": 0.26630385487528346,
+  "note": "f0 sd 20.0 c, loop -4 c off the note, loop 0.144-0.265 s sd 3.5 c score 0.699 seam hp-peak/p99.5 0.81 jump 0.67",
+  "art": "sus",
+  "file": "voice/m5_scales_c_slow_piano_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "m5_scales_c_slow_piano_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "male-60-p",
+  "inst": "male",
+  "rate": 44100,
+  "root": 60,
+  "corr": 28,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   11693,
+   24495
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   5.538,
+   6.235
+  ],
+  "len": 0.5568934240362812,
+  "note": "f0 sd 15.5 c, loop -1 c off the note, loop 0.265-0.555 s sd 11.2 c score 0.137 seam hp-peak/p99.5 0.89 jump 0.69",
+  "art": "sus",
+  "file": "voice/m5_long_pp_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "m5_long_pp_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "male-62-p",
+  "inst": "male",
+  "rate": 44100,
+  "root": 62,
+  "corr": 9,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   9292,
+   15636
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   6.507,
+   6.949
+  ],
+  "len": 0.35600907029478457,
+  "note": "f0 sd 6.6 c, loop -0 c off the note, loop 0.211-0.355 s sd 6.0 c score 0.264 seam hp-peak/p99.5 1.10 jump 0.47",
+  "art": "sus",
+  "file": "voice/m5_scales_f_slow_piano_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "m5_scales_f_slow_piano_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "male-64-p",
+  "inst": "male",
+  "rate": 44100,
+  "root": 64,
+  "corr": 7,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   9270,
+   18699
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   5.846,
+   6.38
+  ],
+  "len": 0.4254648526077098,
+  "note": "f0 sd 13.8 c, loop -3 c off the note, loop 0.210-0.424 s sd 10.0 c score 0.067 seam hp-peak/p99.5 0.87 jump 0.23",
+  "art": "sus",
+  "file": "voice/m5_scales_f_slow_piano_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "m5_scales_f_slow_piano_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "male-65-p",
+  "inst": "male",
+  "rate": 44100,
+  "root": 65,
+  "corr": 9,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   12557,
+   21538
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   4.005,
+   4.58
+  ],
+  "len": 0.48984126984126986,
+  "note": "f0 sd 16.3 c, loop +3 c off the note, loop 0.285-0.488 s sd 6.8 c score 0.094 seam hp-peak/p99.5 1.35 jump 0.80",
+  "art": "sus",
+  "file": "voice/m5_scales_f_slow_piano_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "m5_scales_f_slow_piano_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "male-67-p",
+  "inst": "male",
+  "rate": 44100,
+  "root": 67,
+  "corr": -9,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   3921,
+   9279
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   4.656,
+   4.992
+  ],
+  "len": 0.211859410430839,
+  "note": "f0 sd 17.5 c, loop -0 c off the note, loop 0.089-0.210 s sd 3.8 c score 0.122 seam hp-peak/p99.5 0.83 jump 0.56",
+  "art": "sus",
+  "file": "voice/m5_scales_f_slow_piano_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "m5_scales_f_slow_piano_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "male-47-f",
+  "inst": "male",
+  "rate": 44100,
+  "root": 47,
+  "corr": 32,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": [
+   6756,
+   12171
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   0.493,
+   0.801
+  ],
+  "len": 0.277437641723356,
+  "note": "f0 sd 20.5 c, loop +3 c off the note, loop 0.153-0.276 s sd 13.6 c score 0.624 seam hp-peak/p99.5 0.88 jump 0.39",
+  "art": "sus",
+  "file": "voice/m5_long_pp_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "m5_long_pp_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "male-48-f",
+  "inst": "male",
+  "rate": 44100,
+  "root": 48,
+  "corr": 22,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": [
+   43457,
+   51954
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   0.987,
+   2.987
+  ],
+  "len": 1.1795464852607709,
+  "note": "f0 sd 15.7 c, loop +2 c off the note, loop 0.985-1.178 s sd 6.8 c score 0.098 seam hp-peak/p99.5 1.21 jump 0.87",
+  "art": "sus",
+  "file": "voice/m5_long_straight_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "m5_long_straight_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "male-50-f",
+  "inst": "male",
+  "rate": 44100,
+  "root": 50,
   "corr": -11,
   "vel": [
    85,
    127
   ],
   "loop": [
-   50523,
-   95131
+   17855,
+   23203
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   null,
-   null
+   1.486,
+   2.055
   ],
-  "len": 2.1586167800453513,
-  "note": "f0 sd 10.1 c, loop 1.146-2.157 s score 0.354 seam hp-peak/p99.5 0.83 jump 0.82",
+  "len": 0.5275963718820862,
+  "note": "f0 sd 19.8 c, loop +10 c off the note, loop 0.405-0.526 s sd 1.6 c score 0.224 seam hp-peak/p99.5 0.48 jump 0.29",
   "art": "sus",
-  "file": "violin/373772__sgossner__solo-violin-vibrato-sustain-e5-llvln_arcovib_e5_fwav.wav",
-  "id": 373772,
-  "user": "sgossner",
-  "author": "sgossner (VSCO 2 CE)",
-  "licence": "CC0 1.0",
-  "title": "solo-violin-vibrato-sustain-e5-llvln_arcovib_e5_fwav",
-  "url": "https://freesound.org/s/373772/"
+  "file": "voice/m5_scales_c_slow_forte_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "m5_scales_c_slow_forte_a",
+  "url": "https://zenodo.org/records/1203819"
  },
  {
-  "name": "violin-g5-f",
-  "inst": "violin",
+  "name": "male-52-f",
+  "inst": "male",
   "rate": 44100,
-  "root": 79,
-  "corr": -6,
+  "root": 52,
+  "corr": -29,
   "vel": [
    85,
    127
   ],
   "loop": [
-   39326,
-   84104
+   16456,
+   21966
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   null,
-   null
+   2.206,
+   2.815
   ],
-  "len": 1.9085714285714286,
-  "note": "f0 sd 5.2 c, loop 0.892-1.907 s score 0.389 seam hp-peak/p99.5 1.26 jump 0.68",
+  "len": 0.499546485260771,
+  "note": "f0 sd 17.0 c, loop +9 c off the note, loop 0.373-0.498 s sd 3.8 c score 0.186 seam hp-peak/p99.5 0.95 jump 0.26",
   "art": "sus",
-  "file": "violin/373776__sgossner__solo-violin-vibrato-sustain-f5-llvln_arcovib_g5_fwav.wav",
-  "id": 373776,
-  "user": "sgossner",
-  "author": "sgossner (VSCO 2 CE)",
-  "licence": "CC0 1.0",
-  "title": "solo-violin-vibrato-sustain-f5-llvln_arcovib_g5_fwav",
-  "url": "https://freesound.org/s/373776/"
+  "file": "voice/m5_scales_c_slow_forte_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "m5_scales_c_slow_forte_a",
+  "url": "https://zenodo.org/records/1203819"
  },
  {
-  "name": "violin-a5-f",
-  "inst": "violin",
+  "name": "male-53-f",
+  "inst": "male",
   "rate": 44100,
-  "root": 81,
-  "corr": -3,
+  "root": 53,
+  "corr": -34,
   "vel": [
    85,
    127
   ],
   "loop": [
-   57868,
-   131872
+   14991,
+   24923
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   null,
-   null
+   10.67,
+   11.355
   ],
-  "len": 2.9917460317460316,
-  "note": "f0 sd 11.3 c, loop 1.312-2.990 s score 0.150 seam hp-peak/p99.5 0.77 jump 0.77",
+  "len": 0.5665986394557823,
+  "note": "f0 sd 15.9 c, loop +1 c off the note, loop 0.340-0.565 s sd 19.0 c score 0.082 seam hp-peak/p99.5 1.20 jump 0.59",
   "art": "sus",
-  "file": "violin/373765__sgossner__solo-violin-vibrato-sustain-a5-llvln_arcovib_a5_fwav.wav",
-  "id": 373765,
-  "user": "sgossner",
-  "author": "sgossner (VSCO 2 CE)",
-  "licence": "CC0 1.0",
-  "title": "solo-violin-vibrato-sustain-a5-llvln_arcovib_a5_fwav",
-  "url": "https://freesound.org/s/373765/"
+  "file": "voice/m5_scales_c_slow_forte_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "m5_scales_c_slow_forte_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "male-55-f",
+  "inst": "male",
+  "rate": 44100,
+  "root": 55,
+  "corr": 3,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": [
+   5425,
+   13063
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   3.675,
+   4.011
+  ],
+  "len": 0.29766439909297054,
+  "note": "f0 sd 11.1 c, loop -2 c off the note, loop 0.123-0.296 s sd 7.8 c score 0.111 seam hp-peak/p99.5 0.95 jump 0.36",
+  "art": "sus",
+  "file": "voice/m5_scales_c_slow_forte_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "m5_scales_c_slow_forte_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "male-57-f",
+  "inst": "male",
+  "rate": 44100,
+  "root": 57,
+  "corr": -16,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": [
+   4036,
+   9413
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   2.99,
+   3.291
+  ],
+  "len": 0.21489795918367346,
+  "note": "f0 sd 19.1 c, loop +0 c off the note, loop 0.092-0.213 s sd 6.9 c score 0.288 seam hp-peak/p99.5 0.88 jump 0.06",
+  "art": "sus",
+  "file": "voice/m5_scales_f_slow_forte_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "m5_scales_f_slow_forte_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "male-58-f",
+  "inst": "male",
+  "rate": 44100,
+  "root": 58,
+  "corr": 29,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": [
+   3802,
+   9168
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   3.767,
+   4.133
+  ],
+  "len": 0.2093424036281179,
+  "note": "f0 sd 20.3 c, loop -0 c off the note, loop 0.086-0.208 s sd 4.9 c score 0.477 seam hp-peak/p99.5 0.97 jump 0.49",
+  "art": "sus",
+  "file": "voice/m5_scales_f_slow_forte_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "m5_scales_f_slow_forte_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "male-59-f",
+  "inst": "male",
+  "rate": 44100,
+  "root": 59,
+  "corr": -34,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": [
+   8635,
+   17373
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   8.423,
+   9.033
+  ],
+  "len": 0.3953968253968254,
+  "note": "f0 sd 20.1 c, loop +2 c off the note, loop 0.196-0.394 s sd 27.2 c score 0.080 seam hp-peak/p99.5 1.02 jump 0.51",
+  "art": "sus",
+  "file": "voice/m5_scales_c_slow_forte_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "m5_scales_c_slow_forte_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "male-60-f",
+  "inst": "male",
+  "rate": 44100,
+  "root": 60,
+  "corr": -20,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": [
+   20262,
+   29291
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   5.346,
+   6.188
+  ],
+  "len": 0.6656462585034013,
+  "note": "f0 sd 14.7 c, loop +3 c off the note, loop 0.459-0.664 s sd 13.2 c score 0.121 seam hp-peak/p99.5 0.97 jump 0.46",
+  "art": "sus",
+  "file": "voice/m5_long_straight_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "m5_long_straight_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "male-62-f",
+  "inst": "male",
+  "rate": 44100,
+  "root": 62,
+  "corr": 5,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": [
+   5510,
+   10938
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   10.426,
+   10.739
+  ],
+  "len": 0.2494784580498866,
+  "note": "f0 sd 9.7 c, loop -0 c off the note, loop 0.125-0.248 s sd 8.3 c score 0.337 seam hp-peak/p99.5 1.11 jump 0.17",
+  "art": "sus",
+  "file": "voice/m5_scales_f_slow_forte_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "m5_scales_f_slow_forte_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "male-64-f",
+  "inst": "male",
+  "rate": 44100,
+  "root": 64,
+  "corr": 7,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": [
+   9270,
+   18699
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   5.846,
+   6.38
+  ],
+  "len": 0.4254648526077098,
+  "note": "f0 sd 13.8 c, loop -3 c off the note, loop 0.210-0.424 s sd 10.0 c score 0.067 seam hp-peak/p99.5 0.87 jump 0.23",
+  "art": "sus",
+  "file": "voice/m5_scales_f_slow_piano_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "m5_scales_f_slow_piano_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "male-65-f",
+  "inst": "male",
+  "rate": 44100,
+  "root": 65,
+  "corr": -36,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": [
+   10300,
+   19128
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   6.867,
+   7.709
+  ],
+  "len": 0.43519274376417233,
+  "note": "f0 sd 18.5 c, loop +2 c off the note, loop 0.234-0.434 s sd 21.2 c score 0.059 seam hp-peak/p99.5 1.38 jump 0.45",
+  "art": "sus",
+  "file": "voice/m5_scales_f_slow_forte_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "m5_scales_f_slow_forte_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "male-67-f",
+  "inst": "male",
+  "rate": 44100,
+  "root": 67,
+  "corr": -12,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": [
+   3760,
+   9094
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   7.767,
+   8.022
+  ],
+  "len": 0.20766439909297052,
+  "note": "f0 sd 22.8 c, loop -0 c off the note, loop 0.085-0.206 s sd 16.2 c score 0.494 seam hp-peak/p99.5 1.16 jump 0.28",
+  "art": "sus",
+  "file": "voice/m5_scales_f_slow_forte_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "m5_scales_f_slow_forte_a",
+  "url": "https://zenodo.org/records/1203819"
  },
  {
   "name": "def-dum-soft",

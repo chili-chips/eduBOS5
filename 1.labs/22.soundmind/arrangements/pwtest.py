@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Chili.CHIPS
 #
 # SPDX-License-Identifier: BSD-3-Clause
-"""Load check and pitch-wheel test: a violin note bent up, its pitch measured.
+"""Load check and pitch-wheel test: a cello note bent up, its pitch measured.
 
   pwtest.py [SF2 [WORK_DIR]]   defaults: lab22-sevdah.sf2 here, build/pw"""
 import argparse, mido, subprocess, sys, os, numpy as np, soundfile as sf
@@ -15,7 +15,7 @@ a = ap.parse_args()
 SF, C = a.sf2, a.work
 os.makedirs(C, exist_ok=True)
 GM = '/usr/share/sounds/sf2/FluidR3_GM.sf2'
-def one(bank, prog, bend, ch=0, note=69, out='pw'):
+def one(bank, prog, bend, ch=0, note=57, out='pw'):
     mf = mido.MidiFile(type=0, ticks_per_beat=480); t = mido.MidiTrack()
     t += [mido.Message('control_change', channel=ch, control=0, value=bank),
           mido.Message('program_change', channel=ch, program=prog),
@@ -29,9 +29,9 @@ def one(bank, prog, bend, ch=0, note=69, out='pw'):
     x, sr = sf.read(p[:-4] + '.wav'); x = x.mean(axis=1)
     f0, sd = stable_f0(x, sr, 0.3, 1.2)
     return midi_of(f0), r.stderr
-m0, err = one(8, 40, 0)
-m1, _ = one(8, 40, 8191); mh, _ = one(8, 40, 4096); print('half bend', round(100*(mh-m0)))
-g0, _ = one(0, 40, 0); g1, _ = one(0, 40, 8191)
-c0, _ = one(8, 71, 0); c1, _ = one(8, 71, 8191)
-print(f'violin custom bend +max: {100*(m1-m0):.0f} cents; GM violin: {100*(g1-g0):.0f}; custom clarinet: {100*(c1-c0):.0f}')
+m0, err = one(8, 42, 0)
+m1, _ = one(8, 42, 8191); mh, _ = one(8, 42, 4096); print('half bend', round(100*(mh-m0)))
+g0, _ = one(0, 42, 0); g1, _ = one(0, 42, 8191)
+c0, _ = one(8, 71, 0, note=69); c1, _ = one(8, 71, 8191, note=69)
+print(f'cello custom bend +max: {100*(m1-m0):.0f} cents; GM cello: {100*(g1-g0):.0f}; custom clarinet: {100*(c1-c0):.0f}')
 print('stderr:', '\n'.join(l for l in err.splitlines() if 'pw.conf' not in l and 'client.conf' not in l) or 'none')

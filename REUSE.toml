@@ -242,6 +242,13 @@ precedence = "override"
 SPDX-FileCopyrightText = "Tomlija (freesound.org), played by Boris Todorović"
 SPDX-License-Identifier = "CC-BY-3.0"
 
+# Lab 22 cello: VSCO 2 CE's cello section (GitHub sgossner/VSCO-2-CE), CC0
+[[annotations]]
+path = ["1.labs/22.soundmind/0.data/cello/*.flac", "1.labs/22.soundmind/0.data/cello/*.wav"]
+precedence = "override"
+SPDX-FileCopyrightText = "sgossner (VSCO 2 Community Edition)"
+SPDX-License-Identifier = "CC0-1.0"
+
 # Lab 22 ud: Freesound, each licence checked on the sound's page
 [[annotations]]
 path = "1.labs/22.soundmind/0.data/ud/*__hammondman__*"
@@ -261,12 +268,20 @@ precedence = "override"
 SPDX-FileCopyrightText = "Xavier Serra, CompMusic (freesound.org)"
 SPDX-License-Identifier = "CC-BY-4.0"
 
-# Lab 22 player: notes cut from the sample bank's clarinet, violin and saz, all CC0
+# Lab 22 player: notes cut from the sample bank's saz, cello and clarinet, all CC0
 [[annotations]]
 path = ["1.labs/22.soundmind/player/samples/**/*.ogg", "1.labs/22.soundmind/player/samples/**/*.mp3"]
 precedence = "override"
 SPDX-FileCopyrightText = ["sgossner (VSCO 2 Community Edition)", "fcerim (freesound.org)"]
 SPDX-License-Identifier = "CC0-1.0"
+
+# Lab 22 player: the two voices, cut from VocalSet's singers f5 and m5; after
+# the CC0 notes above, so this one applies
+[[annotations]]
+path = ["1.labs/22.soundmind/player/samples/female/*", "1.labs/22.soundmind/player/samples/male/*"]
+precedence = "override"
+SPDX-FileCopyrightText = "VocalSet: Julia Wilkins, Prem Seetharaman, Alison Wahl, Bryan Pardo (2018)"
+SPDX-License-Identifier = "CC-BY-4.0"
 
 # Lab 22 player: the board's sounds, rendered by player/make_sounds.py from
 # the labs' own RTL, firmware and models; the tunes are public domain (Kuhač)
@@ -284,12 +299,12 @@ SPDX-FileCopyrightText = "VocalSet: Julia Wilkins, Prem Seetharaman, Alison Wahl
 SPDX-License-Identifier = "CC-BY-4.0"
 
 # Lab 22 listening test: the sample bank and its renders hold the sample
-# authors' recordings. Most are CC0; pjcohen's tambourine and hieronyme's ud C2 are CC BY 4.0.
+# authors' recordings. Most are CC0; pjcohen's tambourine, hieronyme's ud C2 and the VocalSet voices are CC BY 4.0.
 # Full attribution: arrangements/CREDITS.txt
 [[annotations]]
 path = "1.labs/22.soundmind/arrangements/lab22-sevdah.sf2"
 precedence = "override"
-SPDX-FileCopyrightText = ["2026 Chili.CHIPS", "pjcohen (freesound.org)", "hieronyme (freesound.org)", "CC0 sample authors: see 1.labs/22.soundmind/arrangements/CREDITS.txt"]
+SPDX-FileCopyrightText = ["2026 Chili.CHIPS", "pjcohen (freesound.org)", "hieronyme (freesound.org)", "VocalSet: Julia Wilkins, Prem Seetharaman, Alison Wahl, Bryan Pardo (2018)", "CC0 sample authors: see 1.labs/22.soundmind/arrangements/CREDITS.txt"]
 SPDX-License-Identifier = "CC-BY-4.0"
 
 # Lab 22 player: those renders as MP3 (make_sounds.py arranged); after the
@@ -297,8 +312,8 @@ SPDX-License-Identifier = "CC-BY-4.0"
 [[annotations]]
 path = "1.labs/22.soundmind/player/sounds/arranged/*.mp3"
 precedence = "override"
-SPDX-FileCopyrightText = ["2026 Chili.CHIPS", "pjcohen (freesound.org)", "hieronyme (freesound.org)", "Frank Wen (FluidR3_GM)", "CC0 sample authors: see 1.labs/22.soundmind/arrangements/CREDITS.txt"]
-SPDX-License-Identifier = "CC-BY-4.0 AND MIT"
+SPDX-FileCopyrightText = ["2026 Chili.CHIPS", "pjcohen (freesound.org)", "hieronyme (freesound.org)", "VocalSet: Julia Wilkins, Prem Seetharaman, Alison Wahl, Bryan Pardo (2018)", "CC0 sample authors: see 1.labs/22.soundmind/arrangements/CREDITS.txt"]
+SPDX-License-Identifier = "CC-BY-4.0"
 
 # FemtoRV32 electron (Bruno Levy, Matthias Koch), lab 8's bonus core: as
 # upstream, learn-fpga commit f5ada24 (2026-10-30), BSD-3-Clause. The file

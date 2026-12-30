@@ -7,10 +7,12 @@
   build.py [CACHE_DIR [OUT.sf2]] [--bouzouki]
       defaults: build/prep, lab22-sevdah.sf2 here; OUT.used.json beside it
 
-Presets, bank 8 (melodic; GM numbers so a part keeps its program, CC0 = 8 picks them):
+Presets, banks 8 and 9 (melodic; GM numbers so a part keeps its program, CC0 picks the bank):
   8:105 saz (fcerim's baglama; second takes of 5 keys as a soft layer), 8:71 clarinet (D3 to A5),
   8:32 ud (hammondman, hieronyme's C2)
-  8:40 violin: two layers on every key, spiccato (the attack) and vibrato sustain (looped)
+  8:42 cello (VSCO 2 CE cello section): two layers on every key, spiccato (the attack) and
+       vibrato sustain (looped); 9:42 the held layer alone, for the drone
+  8:52 female voice, 8:53 male voice (VocalSet f5, m5, the vowel a; looped)
   8:106 bouzouki (JustMog, 4 layers; only with --bouzouki: a candidate saz)
   128:100 def kit: 64 dum, 62 tek (ajneye daf), 35 dum low (bendir), 54 jingle (tambourine)."""
 import json, os, sys
@@ -21,16 +23,20 @@ from sf2 import SF2, tc, read
 
 BANK = 8
 KIT = (128, 100)
-# inst: preset name, program, envelope / generators, loop mode
+# preset: name, (bank, program), envelope / generators, loop mode[, samples of (inst, articulations)]
 SPEC = {
-    'saz':       ('Saz (baglama)', 105, dict(releaseVolEnv=tc(0.25)), 0),
-    'bouzouki':  ('Bouzouki layers', 106, dict(releaseVolEnv=tc(0.25)), 0),
-    'ud':        ('Ud', 32, dict(releaseVolEnv=tc(0.35)), 0),
-    'clarinet':  ('Clarinet', 71, dict(attackVolEnv=tc(0.012), releaseVolEnv=tc(0.12)), 1),
-    'violin':    ('Violin', 40, dict(attackVolEnv=tc(0.04), releaseVolEnv=tc(0.25)), 1),
+    'saz':       ('Saz (baglama)', (8, 105), dict(releaseVolEnv=tc(0.25)), 0),
+    'bouzouki':  ('Bouzouki layers', (8, 106), dict(releaseVolEnv=tc(0.25)), 0),
+    'ud':        ('Ud', (8, 32), dict(releaseVolEnv=tc(0.35)), 0),
+    'clarinet':  ('Clarinet', (8, 71), dict(attackVolEnv=tc(0.012), releaseVolEnv=tc(0.12)), 1),
+    'cello':     ('Cello', (8, 42), dict(attackVolEnv=tc(0.04), releaseVolEnv=tc(0.3)), 1),
+    'cello-held': ('Cello held', (9, 42), dict(attackVolEnv=tc(0.15), releaseVolEnv=tc(0.4)), 1,
+                   ('cello', {'sus'})),
+    'female':    ('Female voice (a)', (8, 52), dict(attackVolEnv=tc(0.06), releaseVolEnv=tc(0.15)), 1),
+    'male':      ('Male voice (a)', (8, 53), dict(attackVolEnv=tc(0.06), releaseVolEnv=tc(0.15)), 1),
 }
 # the short layer of an instrument with two articulations: its own envelope, no loop
-SHORT_ENV = {'violin': dict(releaseVolEnv=tc(0.2))}
+SHORT_ENV = {'cello': dict(releaseVolEnv=tc(0.2))}
 DEF_EXTRA = {36: 'dumlow', 63: 'tek'}
 
 
@@ -56,10 +62,12 @@ def build(cache, exclude=(), bouzouki=False, only=None):
                           tuple(s['loop']) if s['loop'] else None)
             used.append(s)
 
-    for inst, (pname, prog, env, mode) in SPEC.items():
+    for preset, (pname, (bank, prog), env, mode, *src) in SPEC.items():
+        inst, arts = src[0] if src else (preset, None)
         if (inst == 'bouzouki' and not bouzouki) or (only and inst not in only):
             continue
-        ss = [s for s in man if s['inst'] == inst and s['name'] not in exclude]
+        ss = [s for s in man if s['inst'] == inst and s['name'] not in exclude
+              and (arts is None or s.get('art', 'sus') in arts)]
         zones = []
         # an instrument with velocity layers on some keys only (prep.py gives them 'keys'):
         # key ranges from all its roots, so the layers line up
@@ -79,7 +87,7 @@ def build(cache, exclude=(), bouzouki=False, only=None):
                         g['sampleModes'] = mode
                 zones.append(dict(sample=s['name'], gens=g))
         ii = sf.add_instrument(pname, zones)
-        sf.add_preset(pname, BANK, prog, ii)
+        sf.add_preset(pname, bank, prog, ii)
 
     if not only or 'def' in only:
         ss = [s for s in man if s['inst'] == 'def' and s['name'] not in exclude]

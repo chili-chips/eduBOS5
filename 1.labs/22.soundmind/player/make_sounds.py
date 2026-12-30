@@ -9,7 +9,7 @@ sounds.json.
   python3 make_sounds.py              # all: about 2 minutes on 16 cores
   python3 make_sounds.py --benches    # and lab 19's benches first: 13 more
   python3 make_sounds.py lab15 lab22  # only these lists (the rest kept)
-  python3 make_sounds.py arranged     # the arrangements' FLACs (../arrangements)
+  python3 make_sounds.py arranged     # the arrangements (../arrangements/build/flac)
 
 Needs Verilator, a C compiler, ffmpeg (libmp3lame), Python 3 with NumPy
 and PyTorch (lab 22's composers). The work goes to $WORK (default
@@ -36,7 +36,7 @@ How each list is made (the samples are the board's, then MP3):
   lab22        the models' tunes (rules.py, markov.py, quant.py,
                gumbel.py: the C's own notes) through render/tune_wav.c,
                the firmware's synth.h.
-  arranged     not the board: ../arrangements' FLACs (arrange.py, the
+  arranged     not the board: arrange.py render's FLACs (../arrangements/build/flac, the
                sample bank of real instruments), mono, 32 kHz.
 MP3: mono, 64 kb/s, resampled (soxr) to the nearest MP3 rate: 24 107 Hz
 to 24 000, 49 716 to 48 000. Every browser plays it.
@@ -499,14 +499,16 @@ def lab22(jobs):
 # Arranged: the models' tunes on real instruments (not the board)
 #--------------------------------------
 
-ARR = os.path.join(L22, "arrangements")
+ARR = os.path.join(L22, "arrangements", "build", "flac")   # arrange.py render's FLACs, not in git
 ARR_TUNES = {"composer": ("The network", "parts 1 to 4's composer"), "markov": ("The Markov chain", "part 0b")}
 ARR_VERSIONS = {"1-clarinet": ("clarinet", "clarinet lead, saz under it, cello drone, def"),
-                "2-violin": ("violin", "violin lead, a second clarinet voice under it, cello drone, def"),
-                "3-ensemble": ("ensemble", "clarinet, then violin lead; saz, ud bass, two def players, cello drone"),
+                "2-cello": ("cello", "cello lead, a second clarinet voice over it, cello drone, def"),
+                "3-ensemble": ("ensemble", "clarinet, then cello lead; saz, ud bass, two def players, cello drone"),
                 "4-saz": ("saz", "saz lead, ud bass, two def players, cello drone"),
                 "5-saz-clarinet": ("saz and clarinet", "saz lead, the clarinet answering; then clarinet "
-                                   "lead, saz under it; ud bass, def, cello drone")}
+                                   "lead, saz under it; ud bass, def, cello drone"),
+                "6-voices": ("two voices", "female voice, then male voice, sung on \"a\"; saz under the "
+                             "female voice, the clarinet answering the male; ud bass, def, cello drone")}
 
 
 def arranged(jobs):
@@ -519,7 +521,7 @@ def arranged(jobs):
         name, desc = ARR_VERSIONS[ver]
         items.append({"id": sid, "title": f"{who}, seed {seed}: {name}",
                       "by": f"{by}'s tune, arranged by arrange.py", "note": desc + "; the lead plays the "
-                      "tune note for note (the saz an octave down)"})
+                      "tune note for note (the saz, the cello and the male voice an octave down)"})
 
         def to_wav(flac=flac, sid=sid):
             os.makedirs(w, exist_ok=True)
@@ -564,7 +566,7 @@ LISTS = {
                "an eduSOC run gives it, and tb_soc stops recording at \"voice: done\"."]),
     "arranged": ("Soundmind arranged: the models' tunes on real instruments", "22.soundmind/arrangements",
                  "Not the board's sound. Six of the models' tunes (the network, seeds 1, 3, 5, 8; the "
-                 "Markov chain, seeds 3, 7), each arranged five ways by arrange.py for a small sevdah "
+                 "Markov chain, seeds 3, 7), each arranged six ways by arrange.py for a small sevdah "
                  "group and played on lab 22's bank of real-instrument samples (CC0 and CC BY 4.0, "
                  "CREDITS.txt). The lead plays the tune note for note; the others accompany.", []),
 }

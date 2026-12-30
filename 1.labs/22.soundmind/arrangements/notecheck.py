@@ -9,10 +9,10 @@
 
 Two folders: each part of every OLD_DIR/*.mid must keep its notes, bends and
 controllers in NEW_DIR; bank and program may change. Parts only on one side are
-listed. --tunes: in every DIR/<tune>-*.mid each lead part (clarinet, violin,
-sazlead) plays the tune note for note: each tune note struck at its time (10 ticks
-of play) and pitch (the saz an octave down), nothing else but the same note again
-inside its length (the saz's tremolo)."""
+listed. --tunes: in every DIR/<tune>-*.mid each lead part (clarinet, cello, saz,
+the two voices) plays the tune note for note: each tune note struck at its time (10
+ticks of play) and pitch (the saz, the cello and the male voice an octave down),
+nothing else but the same note again inside its length (the saz's tremolo)."""
 import argparse, glob, os, sys
 
 import mido
@@ -22,7 +22,7 @@ ap.add_argument('old')
 ap.add_argument('new')
 ap.add_argument('--tunes', action='store_true', help='OLD is the tunes folder: check each lead against its tune')
 a = ap.parse_args()
-LEADS = {'clarinet': 0, 'violin': 0, 'sazlead': -12}
+LEADS = {'clarinet': 0, 'cello': -12, 'female': 0, 'male': -12, 'sazlead': -12}
 
 
 def strikes(tr):

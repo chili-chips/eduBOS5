@@ -1,7 +1,8 @@
 lab22-sevdah.sf2: samples and their sources
 
-Every sample is from Freesound; licence as given on its page. CC0 needs no credit (given anyway);
-CC BY needs the attribution below, which goes with the SF2 and any recording made with it.
+From Freesound (licence as given on each sound's page), VSCO 2 CE on GitHub (CC0) and VocalSet
+on Zenodo (CC BY 4.0). CC0 needs no credit (given anyway); CC BY needs the attribution below,
+which goes with the SF2 and any recording made with it.
 
 == saz
   717182  baglama_bb                                                 fcerim; CC0 1.0; https://freesound.org/s/717182/; as saz-58b
@@ -57,47 +58,63 @@ CC BY needs the attribution below, which goes with the SF2 and any recording mad
   372953  clarinet-long-sustain-e5-dcclar_suslong_f4_v3_rr1_sumwav   sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/372953/; as clarinet-e5-v3
   372945  clarinet-long-sustain-a5-dcclar_suslong_a4_v3_rr1_sumwav   sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/372945/; as clarinet-a5-v3
 
-== violin
-  373816  solo-violin-spiccato-f3-llvln_spic_g2_v1_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373816/; as violin-g3-s1
-  373805  solo-violin-spiccato-a3-llvln_spic_a2_v1_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373805/; as violin-a3-s1
-  373809  solo-violin-spiccato-c4-llvln_spic_c3_v1_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373809/; as violin-c4-s1
-  373813  solo-violin-spiccato-e4-llvln_spic_e3_v1_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373813/; as violin-e4-s1
-  373817  solo-violin-spiccato-f4-llvln_spic_g3_v1_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373817/; as violin-g4-s1
-  373806  solo-violin-spiccato-a4-llvln_spic_a3_v1_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373806/; as violin-a4-s1
-  373810  solo-violin-spiccato-c5-llvln_spic_c4_v1_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373810/; as violin-c5-s1
-  373814  solo-violin-spiccato-e5-llvln_spic_e4_v1_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373814/; as violin-e5-s1
-  373818  solo-violin-spiccato-f5-llvln_spic_g4_v1_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373818/; as violin-g5-s1
-  373807  solo-violin-spiccato-a5-llvln_spic_a4_v1_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373807/; as violin-a5-s1
-  373811  solo-violin-spiccato-c6-llvln_spic_c5_v1_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373811/; as violin-c6-s1
-  373831  solo-violin-spiccato-f3-llvln_spic_g2_v2_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373831/; as violin-g3-s2
-  373820  solo-violin-spiccato-a3-llvln_spic_a2_v2_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373820/; as violin-a3-s2
-  373824  solo-violin-spiccato-c4-llvln_spic_c3_v2_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373824/; as violin-c4-s2
-  373828  solo-violin-spiccato-e4-llvln_spic_e3_v2_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373828/; as violin-e4-s2
-  373832  solo-violin-spiccato-f4-llvln_spic_g3_v2_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373832/; as violin-g4-s2
-  373821  solo-violin-spiccato-a4-llvln_spic_a3_v2_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373821/; as violin-a4-s2
-  373825  solo-violin-spiccato-c5-llvln_spic_c4_v2_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373825/; as violin-c5-s2
-  373829  solo-violin-spiccato-e5-llvln_spic_e4_v2_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373829/; as violin-e5-s2
-  373833  solo-violin-spiccato-f5-llvln_spic_g4_v2_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373833/; as violin-g5-s2
-  373822  solo-violin-spiccato-a5-llvln_spic_a4_v2_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373822/; as violin-a5-s2
-  373826  solo-violin-spiccato-c6-llvln_spic_c5_v2_rr1wav            sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373826/; as violin-c6-s2
-  373748  solo-violin-vibrato-sustain-a3-llvln_arcovib_a3_pwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373748/; as violin-a3-p
-  373752  solo-violin-vibrato-sustain-c4-llvln_arcovib_c4_pwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373752/; as violin-c4-p
-  373756  solo-violin-vibrato-sustain-e4-llvln_arcovib_e4_pwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373756/; as violin-e4-p
-  373760  solo-violin-vibrato-sustain-f4-llvln_arcovib_g4_pwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373760/; as violin-g4-p
-  373749  solo-violin-vibrato-sustain-a4-llvln_arcovib_a4_pwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373749/; as violin-a4-p
-  373753  solo-violin-vibrato-sustain-c5-llvln_arcovib_c5_pwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373753/; as violin-c5-p
-  373757  solo-violin-vibrato-sustain-e5-llvln_arcovib_e5_pwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373757/; as violin-e5-p
-  373761  solo-violin-vibrato-sustain-f5-llvln_arcovib_g5_pwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373761/; as violin-g5-p
-  373750  solo-violin-vibrato-sustain-a5-llvln_arcovib_a5_pwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373750/; as violin-a5-p
-  373763  solo-violin-vibrato-sustain-a3-llvln_arcovib_a3_fwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373763/; as violin-a3-f
-  373767  solo-violin-vibrato-sustain-c4-llvln_arcovib_c4_fwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373767/; as violin-c4-f
-  373771  solo-violin-vibrato-sustain-e4-llvln_arcovib_e4_fwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373771/; as violin-e4-f
-  373775  solo-violin-vibrato-sustain-f4-llvln_arcovib_g4_fwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373775/; as violin-g4-f
-  373764  solo-violin-vibrato-sustain-a4-llvln_arcovib_a4_fwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373764/; as violin-a4-f
-  373768  solo-violin-vibrato-sustain-c5-llvln_arcovib_c5_fwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373768/; as violin-c5-f
-  373772  solo-violin-vibrato-sustain-e5-llvln_arcovib_e5_fwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373772/; as violin-e5-f
-  373776  solo-violin-vibrato-sustain-f5-llvln_arcovib_g5_fwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373776/; as violin-g5-f
-  373765  solo-violin-vibrato-sustain-a5-llvln_arcovib_a5_fwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373765/; as violin-a5-f
+== cello
+          Cello Section spic_E1_v1_RR1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_E1_v1_RR1.wav; as cello-e2-s1
+          Cello Section spic_G1_v1_RR1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_G1_v1_RR1.wav; as cello-g2-s1
+          Cello Section spic_B1_v1_RR1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_B1_v1_RR1.wav; as cello-b2-s1
+          Cello Section spic_D2_v1_RR1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_D2_v1_RR1.wav; as cello-d3-s1
+          Cello Section spic_F2_v1_RR1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_F2_v1_RR1.wav; as cello-f3-s1
+          Cello Section spic_A2_v1_RR1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_A2_v1_RR1.wav; as cello-a3-s1
+          Cello Section spic_C3_v1_RR1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_C3_v1_RR1.wav; as cello-c4-s1
+          Cello Section spic_E3_v1_RR1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_E3_v1_RR1.wav; as cello-e4-s1
+          Cello Section spic_G3_v1_RR1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_G3_v1_RR1.wav; as cello-g4-s1
+          Cello Section spic_B3_v1_RR1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_B3_v1_RR1.wav; as cello-b4-s1
+          Cello Section spic_E1_v2_RR1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_E1_v2_RR1.wav; as cello-e2-s2
+          Cello Section spic_G1_v2_RR1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_G1_v2_RR1.wav; as cello-g2-s2
+          Cello Section spic_B1_v2_RR1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_B1_v2_RR1.wav; as cello-b2-s2
+          Cello Section spic_D2_v2_RR1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_D2_v2_RR1.wav; as cello-d3-s2
+          Cello Section spic_F2_v2_RR1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_F2_v2_RR1.wav; as cello-f3-s2
+          Cello Section spic_A2_v2_RR1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_A2_v2_RR1.wav; as cello-a3-s2
+          Cello Section spic_C3_v2_RR1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_C3_v2_RR1.wav; as cello-c4-s2
+          Cello Section spic_E3_v2_RR1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_E3_v2_RR1.wav; as cello-e4-s2
+          Cello Section spic_G3_v2_RR1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_G3_v2_RR1.wav; as cello-g4-s2
+          Cello Section spic_B3_v2_RR1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/spic/spic_B3_v2_RR1.wav; as cello-b4-s2
+          Cello Section susvib_E1_v1_1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_E1_v1_1.wav; as cello-e2-v1
+          Cello Section susvib_G1_v1_1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_G1_v1_1.wav; as cello-g2-v1
+          Cello Section susvib_B1_v1_1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_B1_v1_1.wav; as cello-b2-v1
+          Cello Section susvib_D2_v1_1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_D2_v1_1.wav; as cello-d3-v1
+          Cello Section susvib_F2_v1_1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_F2_v1_1.wav; as cello-f3-v1
+          Cello Section susvib_A2_v1_1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_A2_v1_1.wav; as cello-a3-v1
+          Cello Section susvib_C3_v1_1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_C3_v1_1.wav; as cello-c4-v1
+          Cello Section susvib_E3_v1_1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_E3_v1_1.wav; as cello-e4-v1
+          Cello Section susvib_G3_v1_1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_G3_v1_1.wav; as cello-g4-v1
+          Cello Section susvib_B3_v1_1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_B3_v1_1.wav; as cello-b4-v1
+          Cello Section susvib_E1_v3_1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_E1_v3_1.wav; as cello-e2-v3
+          Cello Section susvib_G1_v3_1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_G1_v3_1.wav; as cello-g2-v3
+          Cello Section susvib_B1_v3_1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_B1_v3_1.wav; as cello-b2-v3
+          Cello Section susvib_D2_v3_1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_D2_v3_1.wav; as cello-d3-v3
+          Cello Section susvib_F2_v3_1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_F2_v3_1.wav; as cello-f3-v3
+          Cello Section susvib_A2_v3_1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_A2_v3_1.wav; as cello-a3-v3
+          Cello Section susvib_C3_v3_1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_C3_v3_1.wav; as cello-c4-v3
+          Cello Section susvib_E3_v3_1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_E3_v3_1.wav; as cello-e4-v3
+          Cello Section susvib_G3_v3_1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_G3_v3_1.wav; as cello-g4-v3
+          Cello Section susvib_B3_v3_1                               sgossner (VSCO 2 CE); CC0 1.0; https://github.com/sgossner/VSCO-2-CE/blob/master/Strings/Cello%20Section/susvib/susvib_B3_v3_1.wav; as cello-b4-v3
+
+== female voice
+          f5_long_pp_a                                               VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018); CC BY 4.0; https://zenodo.org/records/1203819; as female-60-p
+          f5_scales_c_slow_piano_a                                   VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018); CC BY 4.0; https://zenodo.org/records/1203819; as female-62-p, female-64-p, female-65-p, female-69-p, female-71-p, female-72-p, female-74-p
+          f5_scales_f_slow_piano_a                                   VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018); CC BY 4.0; https://zenodo.org/records/1203819; as female-67-p, female-70-p, female-76-p, female-77-p, female-79-p
+          f5_scales_c_slow_forte_a                                   VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018); CC BY 4.0; https://zenodo.org/records/1203819; as female-68-p, female-60-f, female-62-f, female-64-f, female-65-f, female-68-f, female-69-f, female-71-f
+          f5_scales_f_slow_forte_a                                   VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018); CC BY 4.0; https://zenodo.org/records/1203819; as female-67-f, female-70-f, female-74-f, female-76-f, female-79-f
+          f5_long_straight_a                                         VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018); CC BY 4.0; https://zenodo.org/records/1203819; as female-72-f, female-77-f
+
+== male voice
+          m5_long_pp_a                                               VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018); CC BY 4.0; https://zenodo.org/records/1203819; as male-47-p, male-60-p, male-47-f
+          m5_long_straight_a                                         VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018); CC BY 4.0; https://zenodo.org/records/1203819; as male-48-p, male-48-f, male-60-f
+          m5_scales_c_slow_forte_a                                   VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018); CC BY 4.0; https://zenodo.org/records/1203819; as male-50-p, male-50-f, male-52-f, male-53-f, male-55-f, male-59-f
+          m5_scales_c_slow_piano_a                                   VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018); CC BY 4.0; https://zenodo.org/records/1203819; as male-52-p, male-59-p
+          m5_scales_f_slow_piano_a                                   VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018); CC BY 4.0; https://zenodo.org/records/1203819; as male-53-p, male-55-p, male-57-p, male-58-p, male-62-p, male-64-p, male-65-p, male-67-p, male-64-f
+          m5_scales_f_slow_forte_a                                   VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018); CC BY 4.0; https://zenodo.org/records/1203819; as male-57-f, male-58-f, male-62-f, male-65-f, male-67-f
 
 == ud
   172682  g2                                                         hammondman; CC0 1.0; https://freesound.org/s/172682/; as ud-g2
@@ -113,13 +130,21 @@ CC BY needs the attribution below, which goes with the SF2 and any recording mad
   382836  tambourine_hit_07                                          pjcohen; CC BY 4.0; https://freesound.org/s/382836/; as def-jingle07
   382839  tambourine_hit_10                                          pjcohen; CC BY 4.0; https://freesound.org/s/382839/; as def-jingle10
 
-== cello drone (not in the SF2)
-
-  FluidR3_GM.sf2, GM program 43 (Cello), by Frank Wen; MIT licence; Debian/Ubuntu package fluid-soundfont-gm.
-
 == CC BY attribution text
 
   "fez-ud_tuning" by hieronyme, https://freesound.org/s/162410/, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut and level-matched.
+  "f5_long_pp_a" by VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018), https://zenodo.org/records/1203819, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut, tuned, looped and level-matched.
+  "f5_scales_c_slow_piano_a" by VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018), https://zenodo.org/records/1203819, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut, tuned, looped and level-matched.
+  "f5_scales_f_slow_piano_a" by VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018), https://zenodo.org/records/1203819, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut, tuned, looped and level-matched.
+  "f5_scales_c_slow_forte_a" by VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018), https://zenodo.org/records/1203819, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut, tuned, looped and level-matched.
+  "f5_scales_f_slow_forte_a" by VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018), https://zenodo.org/records/1203819, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut, tuned, looped and level-matched.
+  "f5_long_straight_a" by VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018), https://zenodo.org/records/1203819, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut, tuned, looped and level-matched.
+  "m5_long_pp_a" by VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018), https://zenodo.org/records/1203819, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut, tuned, looped and level-matched.
+  "m5_long_straight_a" by VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018), https://zenodo.org/records/1203819, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut, tuned, looped and level-matched.
+  "m5_scales_c_slow_forte_a" by VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018), https://zenodo.org/records/1203819, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut, tuned, looped and level-matched.
+  "m5_scales_c_slow_piano_a" by VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018), https://zenodo.org/records/1203819, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut, tuned, looped and level-matched.
+  "m5_scales_f_slow_piano_a" by VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018), https://zenodo.org/records/1203819, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut, tuned, looped and level-matched.
+  "m5_scales_f_slow_forte_a" by VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018), https://zenodo.org/records/1203819, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut, tuned, looped and level-matched.
   "tambourine_hit_02" by pjcohen, https://freesound.org/s/382833/, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut and level-matched.
   "tambourine_hit_04" by pjcohen, https://freesound.org/s/382831/, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut and level-matched.
   "tambourine_hit_07" by pjcohen, https://freesound.org/s/382836/, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut and level-matched.
@@ -128,9 +153,6 @@ CC BY needs the attribution below, which goes with the SF2 and any recording mad
 == Used for measurement only (not in the SF2)
   110334  traditional-eastern-instrument-sargija-improvisation-playe Tomlija, played by Boris Todorovic; CC BY 3.0; https://freesound.org/s/110334/
   110333  traditional-eastern-instrument-macedonian-tambura-improvis Tomlija, played by Boris Todorovic; CC BY 3.0; https://freesound.org/s/110333/
-  373771  solo-violin-vibrato-sustain-e4-llvln_arcovib_e4_fwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373771/
-  373753  solo-violin-vibrato-sustain-c5-llvln_arcovib_c5_pwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373753/
-  373761  solo-violin-vibrato-sustain-f5-llvln_arcovib_g5_pwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373761/
    17884  5_8-lent-70                                                ajneye; CC0 1.0; https://freesound.org/s/17884/
   382837  tambourine_hit_06                                          pjcohen; CC BY 4.0; https://freesound.org/s/382837/
   382840  tambourine_hit_09                                          pjcohen; CC BY 4.0; https://freesound.org/s/382840/

@@ -22,15 +22,16 @@ The sound labs so far made the sound; the notes came from MIDI files people wrot
 | [`ud`](0.data/ud) | ud (short-neck lute): single notes and a solo | the voice |
 | [`violin`](0.data/violin) | held notes F#3 to C7, soft to forte, and two solos | the voice |
 | [`clarinet`](0.data/clarinet) | held notes D3 to F6, and two solos | the voice |
+| [`cello`](0.data/cello) | a cello section: held notes and short bows, E2 to B4 | the arrangements' cello |
 | [`voice`](0.data/voice) | a mezzo-soprano and a baritone: long vowels, slow scales | the voice |
 | [`def`](0.data/def) | frame drum hits and rhythms | later: noise, not harmonics |
 
-**Hear them first.** Before a model learns the songs, listen to them. The [sevdah player](player/index.html) plays all 183 in the browser, bar by bar, on a clarinet, saz, violin or ud (a plucked lute); all but the ud play real samples. Pick by place or title, shuffle, or "Same mode" for another song of the same colour. Click a bar to play from there.
+**Hear them first.** Before a model learns the songs, listen to them. The [sevdah player](player/index.html) plays all 183 in the browser, bar by bar, on real samples: saz, cello, clarinet, or two voices, a baritone and a mezzo-soprano singing on "a". The saz, the cello and the male voice play a tune an octave below the print. Pick by place or title, shuffle, or "Same mode" for another song of the same colour. Click a bar to play from there.
 
 - **Online:** https://chili-chips.github.io/eduBOS5/1.labs/22.soundmind/player/
 - **Locally:** `python3 -m http.server` in the repo root, then open http://localhost:8000/1.labs/22.soundmind/player/ (opened as a file, the page can't load its song list).
 - **The song list:** `python3 player/make_list.py` rebuilds `melodies.json` from the note files, with the library's own parser.
-- **The sampled voices:** `python3 arrangements/player_samples.py` cuts `player/samples/` from the sample bank: one Ogg and one MP3 a note, 1.6 MB in all.
+- **The sampled voices:** `python3 arrangements/player_samples.py` cuts `player/samples/` from the sample bank: one Ogg and one MP3 a note, 2.0 MB in all.
 - **The board's sounds:** the Playlist menu also holds every sound the board makes in labs 15 to 19 and here: each chip at each button setting, the eduSOC programs, the OPL3 parts, TetriSaraj's effects, the composers' tunes. `python3 player/make_sounds.py` makes them from the labs' own code, then MP3 (`player/sounds/`, `sounds.json`):
 
   | Lab | From | Exact? |
@@ -42,7 +43,7 @@ The sound labs so far made the sound; the notes came from MIDI files people wrot
   | 22 | the models' notes (the C's own) through the firmware's `synth.h` ([`tune_wav.c`](player/render/tune_wav.c)) | the samples |
 
   Not here yet: `voice.c`'s phrase (its partials follow the CPU's timing), lab 19's MIDI songs and TetriSaraj's FM music (no renderer of their writes yet).
-- **The models' tunes, arranged:** [`arrangements`](arrangements/README.md): six tunes, five versions each (clarinet, violin, ensemble, saz, saz and clarinet), 30 FLACs on lab 22's own instrument samples, the listening test. In the player as the playlist "Soundmind arranged", MP3 (`make_sounds.py arranged`, 11 MB): not the board's sound, so apart from the board's lists.
+- **The models' tunes, arranged:** [`arrangements`](arrangements/README.md): six tunes, six versions each (clarinet, cello, ensemble, saz, saz and clarinet, two voices), 36 on lab 22's own instrument samples, the listening test. In the player as the playlist "Soundmind arranged", MP3 (`make_sounds.py arranged`, 14.4 MB): not the board's sound, so apart from the board's lists.
 
 Each song's mode comes from its notes above the final. These are makam families squeezed onto 12 steps, so each is only "-like"; step 0a's rules count Kürdi as minor.
 

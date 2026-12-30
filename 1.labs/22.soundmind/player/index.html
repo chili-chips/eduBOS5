@@ -105,7 +105,7 @@ Serve it over http: a file:// page can't fetch them.
 <body>
 <header>
   <h1>Sevdah player</h1>
-  <p>The songs that lab 22's models learn from, as printed over 100 years ago; every sound the board makes in labs 15 to 22; and the models' tunes, arranged for clarinet, saz, violin and def. Pick a playlist, then a song or a sound.</p>
+  <p>The songs that lab 22's models learn from, as printed over 100 years ago; every sound the board makes in labs 15 to 22; and the models' tunes, arranged for saz, cello, clarinet, two voices, ud and def. Pick a playlist, then a song or a sound.</p>
 </header>
 <main>
 
@@ -137,10 +137,11 @@ Serve it over http: a file:// page can't fetch them.
     <button id="same" title="A song of the same mode">Same mode</button>
     <label for="voice">Voice</label>
     <select id="voice">
-      <option value="clarinet" selected>Clarinet (samples)</option>
-      <option value="saz">Saz (samples)</option>
-      <option value="violin">Violin (samples)</option>
-      <option value="ud">Ud (plucked lute)</option>
+      <option value="saz" selected>Saz</option>
+      <option value="cello">Cello</option>
+      <option value="clarinet">Clarinet</option>
+      <option value="male">Male voice</option>
+      <option value="female">Female voice</option>
     </select>
     <label for="tempo">Tempo</label>
     <input id="tempo" type="range" min="50" max="150" step="5" value="100">
@@ -219,13 +220,14 @@ Serve it over http: a file:// page can't fetch them.
     <a href="https://archive.org/details/junoslovjenskena00kuha">vols. I-III bound</a>).
     Each song names its own print above.</p>
   <p><b>Licence.</b> The melodies are public domain. A work is free in Bosnia and Herzegovina and the EU 70 years after its author's death (from 1 January of the next year), in the US when published before 1931. Kuhač died in 1911: free everywhere. Kuba died in 1956: his notations are free in the US now (published 1906-1910) and in Bosnia and Herzegovina and the EU from 1 January 2027; the melodies themselves are traditional. The transcriptions and this player are BSD-3-Clause, 2026 Chili.CHIPS.</p>
-  <p><b>Samples.</b> Clarinet and violin: sgossner (Versilian Studios),<a href="https://github.com/sgossner/VSCO-2-CE">VSCO 2 Community Edition</a>
-    (<a href="https://freesound.org/people/sgossner/packs/21013/">clarinet</a>,
-    <a href="https://freesound.org/people/sgossner/packs/21038/">violin</a>,
-    <a href="https://freesound.org/people/sgossner/packs/21040/">violin short bow</a>).
-    Saz: fcerim's <a href="https://freesound.org/people/fcerim/packs/40093/">bağlama notes</a>.
-    All CC0 (public domain), cut from lab 22's <a href="https://github.com/chili-chips/eduBOS5/tree/main/1.labs/22.soundmind/arrangements">sample bank</a>.</p>
-  <p><b>Arranged.</b> The "Soundmind arranged" playlist is not the board: <a href="https://github.com/chili-chips/eduBOS5/tree/main/1.labs/22.soundmind/arrangements">arrange.py</a> sets the models' tunes for a small sevdah group, played on lab 22's sample bank. CC BY 4.0 as a whole (most samples are CC0; pjcohen's tambourine and hieronyme's ud C2 are CC BY 4.0; the cello is FluidR3_GM, MIT): every sample's author in <a href="https://github.com/chili-chips/eduBOS5/tree/main/1.labs/22.soundmind/arrangements/CREDITS.txt">CREDITS.txt</a>.</p>
+  <p><b>Samples.</b> Saz: fcerim's <a href="https://freesound.org/people/fcerim/packs/40093/">bağlama notes</a>, CC0.
+    Cello and clarinet: sgossner (Versilian Studios), <a href="https://github.com/sgossner/VSCO-2-CE">VSCO 2 Community Edition</a>
+    (<a href="https://github.com/sgossner/VSCO-2-CE/tree/master/Strings/Cello%20Section">cello section</a>,
+    <a href="https://freesound.org/people/sgossner/packs/21013/">clarinet</a>), CC0.
+    Voices: singers f5 (mezzo-soprano) and m5 (baritone) of <a href="https://zenodo.org/records/1203819">VocalSet</a>
+    by Julia Wilkins, Prem Seetharaman, Alison Wahl and Bryan Pardo (ISMIR 2018), CC BY 4.0; cut, tuned and looped.
+    All cut from lab 22's <a href="https://github.com/chili-chips/eduBOS5/tree/main/1.labs/22.soundmind/arrangements">sample bank</a>.</p>
+  <p><b>Arranged.</b> The "Soundmind arranged" playlist is not the board: <a href="https://github.com/chili-chips/eduBOS5/tree/main/1.labs/22.soundmind/arrangements">arrange.py</a> sets the models' tunes for a small sevdah group, played on lab 22's sample bank. CC BY 4.0 as a whole (most samples are CC0; pjcohen's tambourine, hieronyme's ud C2 and the VocalSet voices are CC BY 4.0): every sample's author in <a href="https://github.com/chili-chips/eduBOS5/tree/main/1.labs/22.soundmind/arrangements/CREDITS.txt">CREDITS.txt</a>.</p>
   <p><b>The board's sounds.</b> Made by <a href="https://github.com/chili-chips/eduBOS5/tree/main/1.labs/22.soundmind/player/make_sounds.py">make_sounds.py</a> from the labs' own RTL, firmware code and models: the samples the board makes, then MP3. Their tunes are the labs' (Kuhač's songs, public domain); their recordings are made from numbers. BSD-3-Clause, 2026 Chili.CHIPS.</p>
   <p>Part of <a href="https://github.com/chili-chips/eduBOS5/tree/main/1.labs/22.soundmind">eduBOS5 lab 22</a>.
     The idea of a song player with "same makam" comes from Şenol Gülgönül's <a href="https://senolgulgonul.github.io/udcalar/">udçalar</a>.</p>
@@ -270,63 +272,21 @@ function audio() {
   return ctx;
 }
 
-// The ud: a Karplus-Strong string. A burst of noise runs round a loop of N
-// samples (one period); each pass averages two neighbours, so the high
-// partials die first, as on a real string. One buffer per period length;
-// playbackRate then tunes it exactly, as N must be whole.
-const strings = new Map();
-
-function stringBuffer(N) {
-  if (strings.has(N)) return strings.get(N);
-  const sr = ctx.sampleRate, len = Math.floor(sr * 2.5);
-  const loop = new Float32Array(N);
-  for (let i = 0; i < N; i++) loop[i] = Math.random() * 2 - 1;
-  // Pluck near the bridge with a soft plectrum: a comb, then a gentle lowpass
-  const at = Math.max(1, Math.round(N * 0.13));
-  for (let i = N - 1; i >= at; i--) loop[i] -= loop[i - at];
-  for (let i = 1; i < N; i++) loop[i] = 0.5 * (loop[i] + loop[i - 1]);
-  const buf = ctx.createBuffer(1, len, sr), out = buf.getChannelData(0);
-  let k = 0;
-  for (let n = 0; n < len; n++) {
-    const next = (k + 1) % N;
-    out[n] = loop[k];
-    loop[k] = 0.996 * 0.5 * (loop[k] + loop[next]);   // the string's loss
-    k = next;
-  }
-  strings.set(N, buf);
-  return buf;
-}
-
-function pluck(f, t, dur) {
-  const N = Math.floor(ctx.sampleRate / f);
-  const src = ctx.createBufferSource();
-  src.buffer = stringBuffer(N);
-  src.playbackRate.value = f * N / ctx.sampleRate;
-  // The ud's body: a warm bump low, the brightness tamed
-  const body = ctx.createBiquadFilter();
-  body.type = "peaking"; body.frequency.value = 220; body.Q.value = 1.2; body.gain.value = 5;
-  const tone = ctx.createBiquadFilter();
-  tone.type = "lowpass"; tone.frequency.value = 3200;
-  const g = ctx.createGain();
-  g.gain.setValueAtTime(0.9, t);
-  g.gain.setTargetAtTime(0, t + dur, 0.05);          // a finger damps the string
-  src.connect(body); body.connect(tone); tone.connect(g); g.connect(master);
-  const stopAt = t + Math.min(dur + 0.4, 2.5);
-  src.start(t);
-  src.stop(stopAt);
-  live.push({ gain: g, stopAt });
-}
-
 // ---------- Sampled voices: real recordings, one file a note ----------
 // From lab 22's sample bank (arrangements/player_samples.py). Each note plays
 // the nearest recorded pitch, sped up or slowed down to the note. Held notes
 // loop the sample's steady part. A voice loads on first use.
 
-// voice: octave shift, gain, attack and release (s)
+// voice: octave shift, gain, attack and release (s). Every tune lies in B3
+// to G5, so one octave fits all 183: the saz, the cello and the male voice
+// play it an octave below the print (B2 to G4), the clarinet and the female
+// voice as printed; the singers' samples span B2 to G4 and C4 to G5.
 const SAMPLED = {
-  clarinet: { oct: 0, gain: 1.0, attack: 0.012, release: 0.12 },
-  violin:   { oct: 0, gain: 1.1, attack: 0.04, release: 0.25 },
   saz:      { oct: -1, gain: 0.6, attack: 0.002, release: 0.25 },
+  cello:    { oct: -1, gain: 1.1, attack: 0.04, release: 0.3 },
+  clarinet: { oct: 0, gain: 1.0, attack: 0.012, release: 0.12 },
+  male:     { oct: -1, gain: 1.0, attack: 0.06, release: 0.15 },
+  female:   { oct: 0, gain: 1.0, attack: 0.06, release: 0.15 },
 };
 let INDEX = null;                 // samples/index.json
 const banks = {};                 // voice -> Promise of its notes, each with its buffer
@@ -432,7 +392,7 @@ function playSample(n, m, t, dur, v, gain) {
   live.push({ gain: g, stopAt });
 }
 
-// A sampled note: each articulation's nearest sample; the violin sounds two
+// A sampled note: each articulation's nearest sample; the cello sounds two
 // together, a short bow for the attack and a held bow that carries the note
 function sampled(voice, f, t, dur) {
   const v = SAMPLED[voice];
@@ -444,14 +404,10 @@ function sampled(voice, f, t, dur) {
   }
 }
 
-// One note in the chosen voice. The ud plays an octave below the print,
-// in its own range (ud music is written an octave higher than it sounds);
-// so does the saz.
+// One note in the chosen voice
 function sound(f, t, dur) {
   live = live.filter((v) => v.stopAt > ctx.currentTime);   // forget the finished
-  const voice = $("voice").value;
-  if (voice === "ud") pluck(f / 2, t, dur);
-  else sampled(voice, f, t, dur);
+  sampled($("voice").value, f, t, dur);
 }
 
 function silence() {

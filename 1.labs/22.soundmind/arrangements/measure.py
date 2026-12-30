@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Chili.CHIPS
 #
 # SPDX-License-Identifier: BSD-3-Clause
-"""Measure the sample bank against real recordings, and against FluidR3 GM.
+"""Measure the sample bank against real recordings, and against FluidR3 GM (General MIDI).
 
   measure.py [CACHE_DIR [OUT_TXT]]   defaults: build (prep.py's in build/prep), measure.txt here
       the summary goes to CACHE_DIR/measure.json
@@ -79,7 +79,8 @@ def render(sf2s, bank, prog, note, vel, dur, path, drum=False):
 
 
 # instrument: kind, our program, GM programs, velocity, note length,
-# refs (name, exclude prefix[, note length: a short-bow ref is played short])
+# refs (name, exclude prefix[, note length: a short-bow ref is played short]); a held
+# ref is at least 0.63 s long (its spectrum: 0.33 to 0.63 s)
 TESTS = {
     'saz': ('pluck', 105, [105, 104], 60, 2.0,
             [('ref-saz-sargija0', None), ('ref-saz-sargija1', None), ('ref-saz-sargija2', None),
@@ -89,17 +90,21 @@ TESTS = {
     'clarinet': ('sus', 71, [71], None, 1.5,
                  [('clarinet-d4-v2', 'clarinet-d4-'), ('clarinet-e5-v1', 'clarinet-e5-'),
                   ('clarinet-a4-v3', 'clarinet-a4-')]),
-    'violin': ('sus', 40, [40], None, 1.5,
-               [('ref-violin-c5-p', 'violin-c5-'), ('ref-violin-e4-f', 'violin-e4-'),
-                ('ref-violin-g5-p', 'violin-g5-'),
-                ('violin-a4-s2', 'violin-a4-', 0.3), ('violin-e5-s1', 'violin-e5-', 0.3),
-                ('violin-c4-s2', 'violin-c4-', 0.3)]),
+    'cello': ('sus', 42, [42], None, 1.5,
+              [('cello-d3-v3', 'cello-d3-'), ('cello-a3-v1', 'cello-a3-'), ('cello-e4-v3', 'cello-e4-'),
+               ('cello-b2-s2', 'cello-b2-', 0.3), ('cello-f3-s1', 'cello-f3-', 0.3),
+               ('cello-c4-s2', 'cello-c4-', 0.3)]),
+    'female': ('sus', 52, [52], None, 1.0,
+               [('female-60-p', 'female-60-'), ('female-72-f', 'female-72-'), ('female-77-f', 'female-77-')]),
+    'male': ('sus', 53, [53], None, 1.0,
+             [('male-48-f', 'male-48-'), ('male-58-p', 'male-58-'), ('male-60-f', 'male-60-')]),
     'ud': ('pluck', 32, [32], 70, 1.5, [('ud-a2', 'ud-a2'), ('ud-c3', 'ud-c3')]),
     'def': ('perc', None, [0], None, 0.5,
             [('ref-def-dum0', None), ('ref-def-dum1', None), ('ref-def-tek0', None), ('ref-def-tek1', None),
              ('ref-def-jingle06', None), ('ref-def-jingle09', None)]),
 }
-GM_NAME = {105: 'GM banjo', 104: 'GM sitar', 71: 'GM clarinet', 40: 'GM violin',
+GM_NAME = {105: 'GM banjo', 104: 'GM sitar', 71: 'GM clarinet', 42: 'GM cello', 52: 'GM choir aahs',
+           53: 'GM voice oohs',
            32: 'GM acoustic bass', 0: 'GM kit (conga 64/62, tambourine 54)'}
 
 
@@ -170,11 +175,11 @@ def main():
     sfp = os.path.join(tmp, 'full.sf2')
     open(sfp, 'wb').write(full.bytes())
     worst = []
-    for inst in ('clarinet', 'violin'):
-        prog = SPEC[inst][1]
+    for inst in ('clarinet', 'cello', 'female', 'male'):
+        bank, prog = SPEC[inst][1]
         for s in [m for m in man.values() if m['inst'] == inst and m['loop']]:
             v = mid_vel(s)
-            y, sr = render([sfp], BANK, prog, s['root'], v, 4.0, os.path.join(tmp, 'l'))
+            y, sr = render([sfp], bank, prog, s['root'], v, 4.0, os.path.join(tmp, 'l'))
             y = y.mean(axis=1)
             h = np.abs(hp(y, sr, 6000))
             on = int(10 / 480 * 0.5 * sr)                     # note-on at tick 10, 120 bpm

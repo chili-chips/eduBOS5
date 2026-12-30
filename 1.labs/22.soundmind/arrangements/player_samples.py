@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Chili.CHIPS
 #
 # SPDX-License-Identifier: BSD-3-Clause
-"""The sevdah player's sampled voices, cut from the bank: one short file a note.
+"""The sevdah player's voices, cut from the bank: one short file a note.
 
   player_samples.py [SF2 [OUT_DIR]]
       defaults: lab22-sevdah.sf2 here (reads its .used.json beside it), ../player/samples
@@ -23,9 +23,11 @@ from sf2 import read_samples
 RATE = 32000
 # voice: bank instrument, the layers it takes (articulation, velocity range), who recorded it
 VOICES = {
-    'clarinet': ('clarinet', [('sus', [77, 92])], 'sgossner (VSCO 2 CE)'),
-    'violin': ('violin', [('sus', [0, 84]), ('short', [0, 84])], 'sgossner (VSCO 2 CE)'),
     'saz': ('saz', [('sus', [0, 127]), ('sus', [61, 127])], 'fcerim'),   # a key's first take
+    'cello': ('cello', [('sus', [0, 84]), ('short', [0, 84])], 'sgossner (VSCO 2 CE)'),
+    'clarinet': ('clarinet', [('sus', [77, 92])], 'sgossner (VSCO 2 CE)'),
+    'male': ('male', [('sus', [85, 127])], 'VocalSet m5'),               # the loud layer: forte
+    'female': ('female', [('sus', [85, 127])], 'VocalSet f5'),
 }
 TAIL = 0.05       # s after a loop's end: the loop's start again
 

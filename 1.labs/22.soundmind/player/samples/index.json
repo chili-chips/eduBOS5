@@ -1,335 +1,4 @@
 {
- "clarinet": {
-  "author": "sgossner (VSCO 2 CE)",
-  "licence": [
-   "CC0 1.0"
-  ],
-  "notes": [
-   {
-    "file": "clarinet/clarinet-d3-v2",
-    "root": 50,
-    "corr": -1,
-    "loop": [
-     2.0248526077097506,
-     2.7946938775510204
-    ],
-    "on": 0.170437,
-    "art": "sus",
-    "id": 372935
-   },
-   {
-    "file": "clarinet/clarinet-e3-v2",
-    "root": 53,
-    "corr": 0,
-    "loop": [
-     2.1690702947845804,
-     2.799342403628118
-    ],
-    "on": 0.111375,
-    "art": "sus",
-    "id": 372940
-   },
-   {
-    "file": "clarinet/clarinet-a3-v2",
-    "root": 58,
-    "corr": -1,
-    "loop": [
-     1.663514739229025,
-     2.340997732426304
-    ],
-    "on": 0.108188,
-    "art": "sus",
-    "id": 372932
-   },
-   {
-    "file": "clarinet/clarinet-d4-v2",
-    "root": 62,
-    "corr": 0,
-    "loop": [
-     1.2433560090702949,
-     2.636780045351474
-    ],
-    "on": 0.079156,
-    "art": "sus",
-    "id": 372936
-   },
-   {
-    "file": "clarinet/clarinet-e4-v2",
-    "root": 65,
-    "corr": -3,
-    "loop": [
-     1.0221315192743765,
-     2.614625850340136
-    ],
-    "on": 0.100344,
-    "art": "sus",
-    "id": 372941
-   },
-   {
-    "file": "clarinet/clarinet-a4-v2",
-    "root": 70,
-    "corr": -1,
-    "loop": [
-     0.7412018140589569,
-     1.3883446712018142
-    ],
-    "on": 0.122688,
-    "art": "sus",
-    "id": 372933
-   },
-   {
-    "file": "clarinet/clarinet-d5-v2",
-    "root": 74,
-    "corr": -1,
-    "loop": [
-     1.8526984126984127,
-     2.4536507936507936
-    ],
-    "on": 0.049781,
-    "art": "sus",
-    "id": 372937
-   },
-   {
-    "file": "clarinet/clarinet-e5-v2",
-    "root": 77,
-    "corr": -2,
-    "loop": [
-     1.198888888888889,
-     1.8237868480725623
-    ],
-    "on": 0.2325,
-    "art": "sus",
-    "id": 372942
-   },
-   {
-    "file": "clarinet/clarinet-a5-v2",
-    "root": 82,
-    "corr": -1,
-    "loop": [
-     1.2696598639455783,
-     2.55546485260771
-    ],
-    "on": 0.073969,
-    "art": "sus",
-    "id": 372934
-   }
-  ]
- },
- "violin": {
-  "author": "sgossner (VSCO 2 CE)",
-  "licence": [
-   "CC0 1.0"
-  ],
-  "notes": [
-   {
-    "file": "violin/violin-g3-s1",
-    "root": 55,
-    "corr": 1,
-    "loop": null,
-    "on": 0.011625,
-    "art": "short",
-    "id": 373816
-   },
-   {
-    "file": "violin/violin-a3-s1",
-    "root": 57,
-    "corr": 3,
-    "loop": null,
-    "on": 0.014875,
-    "art": "short",
-    "id": 373805
-   },
-   {
-    "file": "violin/violin-c4-s1",
-    "root": 60,
-    "corr": 3,
-    "loop": null,
-    "on": 0.022062,
-    "art": "short",
-    "id": 373809
-   },
-   {
-    "file": "violin/violin-e4-s1",
-    "root": 64,
-    "corr": 0,
-    "loop": null,
-    "on": 0.016406,
-    "art": "short",
-    "id": 373813
-   },
-   {
-    "file": "violin/violin-g4-s1",
-    "root": 67,
-    "corr": 1,
-    "loop": null,
-    "on": 0.008594,
-    "art": "short",
-    "id": 373817
-   },
-   {
-    "file": "violin/violin-a4-s1",
-    "root": 69,
-    "corr": -1,
-    "loop": null,
-    "on": 0.019281,
-    "art": "short",
-    "id": 373806
-   },
-   {
-    "file": "violin/violin-c5-s1",
-    "root": 72,
-    "corr": 1,
-    "loop": null,
-    "on": 0.013344,
-    "art": "short",
-    "id": 373810
-   },
-   {
-    "file": "violin/violin-e5-s1",
-    "root": 76,
-    "corr": 5,
-    "loop": null,
-    "on": 0.009375,
-    "art": "short",
-    "id": 373814
-   },
-   {
-    "file": "violin/violin-g5-s1",
-    "root": 79,
-    "corr": 1,
-    "loop": null,
-    "on": 0.011187,
-    "art": "short",
-    "id": 373818
-   },
-   {
-    "file": "violin/violin-a5-s1",
-    "root": 81,
-    "corr": 3,
-    "loop": null,
-    "on": 0.020938,
-    "art": "short",
-    "id": 373807
-   },
-   {
-    "file": "violin/violin-c6-s1",
-    "root": 84,
-    "corr": -2,
-    "loop": null,
-    "on": 0.010219,
-    "art": "short",
-    "id": 373811
-   },
-   {
-    "file": "violin/violin-a3-p",
-    "root": 57,
-    "corr": -3,
-    "loop": [
-     1.6756689342403628,
-     3.1960317460317462
-    ],
-    "on": 0.010313,
-    "art": "sus",
-    "id": 373748
-   },
-   {
-    "file": "violin/violin-c4-p",
-    "root": 60,
-    "corr": -21,
-    "loop": [
-     1.610204081632653,
-     2.9358503401360543
-    ],
-    "on": 0.013562,
-    "art": "sus",
-    "id": 373752
-   },
-   {
-    "file": "violin/violin-e4-p",
-    "root": 64,
-    "corr": -3,
-    "loop": [
-     1.8190249433106576,
-     2.927687074829932
-    ],
-    "on": 0.011781,
-    "art": "sus",
-    "id": 373756
-   },
-   {
-    "file": "violin/violin-g4-p",
-    "root": 67,
-    "corr": 3,
-    "loop": [
-     1.3434240362811791,
-     2.876984126984127
-    ],
-    "on": 0.013688,
-    "art": "sus",
-    "id": 373760
-   },
-   {
-    "file": "violin/violin-a4-p",
-    "root": 69,
-    "corr": -1,
-    "loop": [
-     1.0501133786848074,
-     2.8213378684807258
-    ],
-    "on": 0.009938,
-    "art": "sus",
-    "id": 373749
-   },
-   {
-    "file": "violin/violin-c5-p",
-    "root": 72,
-    "corr": 3,
-    "loop": [
-     0.8766439909297052,
-     2.7918820861678006
-    ],
-    "on": 0.011625,
-    "art": "sus",
-    "id": 373753
-   },
-   {
-    "file": "violin/violin-e5-p",
-    "root": 76,
-    "corr": -7,
-    "loop": [
-     1.0655328798185941,
-     2.295578231292517
-    ],
-    "on": 0.015938,
-    "art": "sus",
-    "id": 373757
-   },
-   {
-    "file": "violin/violin-g5-p",
-    "root": 79,
-    "corr": -5,
-    "loop": [
-     1.73281179138322,
-     3.061043083900227
-    ],
-    "on": 0.25325,
-    "art": "sus",
-    "id": 373761
-   },
-   {
-    "file": "violin/violin-a5-p",
-    "root": 81,
-    "corr": -6,
-    "loop": [
-     1.8912244897959183,
-     3.148798185941043
-    ],
-    "on": 0.010406,
-    "art": "sus",
-    "id": 373750
-   }
-  ]
- },
  "saz": {
   "author": "fcerim",
   "licence": [
@@ -488,6 +157,692 @@
     "on": 0.007812,
     "art": "sus",
     "id": 717196
+   }
+  ]
+ },
+ "cello": {
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": [
+   "CC0 1.0"
+  ],
+  "notes": [
+   {
+    "file": "cello/cello-e2-s1",
+    "root": 40,
+    "corr": -4,
+    "loop": null,
+    "on": 0.026625,
+    "art": "short",
+    "id": 0
+   },
+   {
+    "file": "cello/cello-g2-s1",
+    "root": 43,
+    "corr": -9,
+    "loop": null,
+    "on": 0.021375,
+    "art": "short",
+    "id": 0
+   },
+   {
+    "file": "cello/cello-b2-s1",
+    "root": 47,
+    "corr": 0,
+    "loop": null,
+    "on": 0.040281,
+    "art": "short",
+    "id": 0
+   },
+   {
+    "file": "cello/cello-d3-s1",
+    "root": 50,
+    "corr": 1,
+    "loop": null,
+    "on": 0.02,
+    "art": "short",
+    "id": 0
+   },
+   {
+    "file": "cello/cello-f3-s1",
+    "root": 53,
+    "corr": -8,
+    "loop": null,
+    "on": 0.034688,
+    "art": "short",
+    "id": 0
+   },
+   {
+    "file": "cello/cello-a3-s1",
+    "root": 57,
+    "corr": 0,
+    "loop": null,
+    "on": 0.024469,
+    "art": "short",
+    "id": 0
+   },
+   {
+    "file": "cello/cello-c4-s1",
+    "root": 60,
+    "corr": -3,
+    "loop": null,
+    "on": 0.019625,
+    "art": "short",
+    "id": 0
+   },
+   {
+    "file": "cello/cello-e4-s1",
+    "root": 64,
+    "corr": -7,
+    "loop": null,
+    "on": 0.011938,
+    "art": "short",
+    "id": 0
+   },
+   {
+    "file": "cello/cello-g4-s1",
+    "root": 67,
+    "corr": 4,
+    "loop": null,
+    "on": 0.033406,
+    "art": "short",
+    "id": 0
+   },
+   {
+    "file": "cello/cello-b4-s1",
+    "root": 71,
+    "corr": 1,
+    "loop": null,
+    "on": 0.022719,
+    "art": "short",
+    "id": 0
+   },
+   {
+    "file": "cello/cello-e2-v1",
+    "root": 40,
+    "corr": 4,
+    "loop": [
+     0.9452380952380952,
+     2.9270748299319727
+    ],
+    "on": 0.008719,
+    "art": "sus",
+    "id": 0
+   },
+   {
+    "file": "cello/cello-g2-v1",
+    "root": 43,
+    "corr": 1,
+    "loop": [
+     1.5300907029478459,
+     2.65281179138322
+    ],
+    "on": 0.008125,
+    "art": "sus",
+    "id": 0
+   },
+   {
+    "file": "cello/cello-b2-v1",
+    "root": 47,
+    "corr": 0,
+    "loop": [
+     0.6009070294784581,
+     2.4218820861678005
+    ],
+    "on": 0.007156,
+    "art": "sus",
+    "id": 0
+   },
+   {
+    "file": "cello/cello-d3-v1",
+    "root": 50,
+    "corr": -1,
+    "loop": [
+     2.2075283446712017,
+     3.45437641723356
+    ],
+    "on": 0.006812,
+    "art": "sus",
+    "id": 0
+   },
+   {
+    "file": "cello/cello-f3-v1",
+    "root": 53,
+    "corr": 0,
+    "loop": [
+     1.1653061224489796,
+     3.5351473922902494
+    ],
+    "on": 0.008344,
+    "art": "sus",
+    "id": 0
+   },
+   {
+    "file": "cello/cello-a3-v1",
+    "root": 57,
+    "corr": 1,
+    "loop": [
+     1.5221995464852607,
+     3.1087755102040817
+    ],
+    "on": 0.008719,
+    "art": "sus",
+    "id": 0
+   },
+   {
+    "file": "cello/cello-c4-v1",
+    "root": 60,
+    "corr": 0,
+    "loop": [
+     1.6475510204081634,
+     3.26546485260771
+    ],
+    "on": 0.007562,
+    "art": "sus",
+    "id": 0
+   },
+   {
+    "file": "cello/cello-e4-v1",
+    "root": 64,
+    "corr": 1,
+    "loop": [
+     0.5536507936507936,
+     1.8757142857142857
+    ],
+    "on": 0.009375,
+    "art": "sus",
+    "id": 0
+   },
+   {
+    "file": "cello/cello-g4-v1",
+    "root": 67,
+    "corr": -1,
+    "loop": [
+     1.605124716553288,
+     2.7653061224489797
+    ],
+    "on": 0.008781,
+    "art": "sus",
+    "id": 0
+   },
+   {
+    "file": "cello/cello-b4-v1",
+    "root": 71,
+    "corr": 1,
+    "loop": [
+     0.5354875283446712,
+     1.6027210884353742
+    ],
+    "on": 0.007375,
+    "art": "sus",
+    "id": 0
+   }
+  ]
+ },
+ "clarinet": {
+  "author": "sgossner (VSCO 2 CE)",
+  "licence": [
+   "CC0 1.0"
+  ],
+  "notes": [
+   {
+    "file": "clarinet/clarinet-d3-v2",
+    "root": 50,
+    "corr": -1,
+    "loop": [
+     2.0248526077097506,
+     2.7946938775510204
+    ],
+    "on": 0.170437,
+    "art": "sus",
+    "id": 372935
+   },
+   {
+    "file": "clarinet/clarinet-e3-v2",
+    "root": 53,
+    "corr": 0,
+    "loop": [
+     2.1690702947845804,
+     2.799342403628118
+    ],
+    "on": 0.111375,
+    "art": "sus",
+    "id": 372940
+   },
+   {
+    "file": "clarinet/clarinet-a3-v2",
+    "root": 58,
+    "corr": -1,
+    "loop": [
+     1.663514739229025,
+     2.340997732426304
+    ],
+    "on": 0.108188,
+    "art": "sus",
+    "id": 372932
+   },
+   {
+    "file": "clarinet/clarinet-d4-v2",
+    "root": 62,
+    "corr": 0,
+    "loop": [
+     1.2433560090702949,
+     2.636780045351474
+    ],
+    "on": 0.079156,
+    "art": "sus",
+    "id": 372936
+   },
+   {
+    "file": "clarinet/clarinet-e4-v2",
+    "root": 65,
+    "corr": -3,
+    "loop": [
+     1.0221315192743765,
+     2.614625850340136
+    ],
+    "on": 0.100344,
+    "art": "sus",
+    "id": 372941
+   },
+   {
+    "file": "clarinet/clarinet-a4-v2",
+    "root": 70,
+    "corr": -1,
+    "loop": [
+     0.7412018140589569,
+     1.3883446712018142
+    ],
+    "on": 0.122688,
+    "art": "sus",
+    "id": 372933
+   },
+   {
+    "file": "clarinet/clarinet-d5-v2",
+    "root": 74,
+    "corr": -1,
+    "loop": [
+     1.8526984126984127,
+     2.4536507936507936
+    ],
+    "on": 0.049781,
+    "art": "sus",
+    "id": 372937
+   },
+   {
+    "file": "clarinet/clarinet-e5-v2",
+    "root": 77,
+    "corr": -2,
+    "loop": [
+     1.198888888888889,
+     1.8237868480725623
+    ],
+    "on": 0.2325,
+    "art": "sus",
+    "id": 372942
+   },
+   {
+    "file": "clarinet/clarinet-a5-v2",
+    "root": 82,
+    "corr": -1,
+    "loop": [
+     1.2696598639455783,
+     2.55546485260771
+    ],
+    "on": 0.073969,
+    "art": "sus",
+    "id": 372934
+   }
+  ]
+ },
+ "male": {
+  "author": "VocalSet m5",
+  "licence": [
+   "CC BY 4.0"
+  ],
+  "notes": [
+   {
+    "file": "male/male-47-f",
+    "root": 47,
+    "corr": 32,
+    "loop": [
+     0.15319727891156462,
+     0.27598639455782314
+    ],
+    "on": 0.011062,
+    "art": "sus",
+    "id": 0
+   },
+   {
+    "file": "male/male-48-f",
+    "root": 48,
+    "corr": 22,
+    "loop": [
+     0.9854195011337868,
+     1.178095238095238
+    ],
+    "on": 0.009687,
+    "art": "sus",
+    "id": 0
+   },
+   {
+    "file": "male/male-50-f",
+    "root": 50,
+    "corr": -11,
+    "loop": [
+     0.40487528344671203,
+     0.5261451247165533
+    ],
+    "on": 0.0095,
+    "art": "sus",
+    "id": 0
+   },
+   {
+    "file": "male/male-52-f",
+    "root": 52,
+    "corr": -29,
+    "loop": [
+     0.37315192743764175,
+     0.4980952380952381
+    ],
+    "on": 0.012188,
+    "art": "sus",
+    "id": 0
+   },
+   {
+    "file": "male/male-53-f",
+    "root": 53,
+    "corr": -34,
+    "loop": [
+     0.33993197278911563,
+     0.5651473922902495
+    ],
+    "on": 0.007656,
+    "art": "sus",
+    "id": 0
+   },
+   {
+    "file": "male/male-55-f",
+    "root": 55,
+    "corr": 3,
+    "loop": [
+     0.12301587301587301,
+     0.29621315192743763
+    ],
+    "on": 0.0085,
+    "art": "sus",
+    "id": 0
+   },
+   {
+    "file": "male/male-57-f",
+    "root": 57,
+    "corr": -16,
+    "loop": [
+     0.09151927437641723,
+     0.21344671201814058
+    ],
+    "on": 0.00675,
+    "art": "sus",
+    "id": 0
+   },
+   {
+    "file": "male/male-58-f",
+    "root": 58,
+    "corr": 29,
+    "loop": [
+     0.08621315192743764,
+     0.20789115646258505
+    ],
+    "on": 0.006656,
+    "art": "sus",
+    "id": 0
+   },
+   {
+    "file": "male/male-59-f",
+    "root": 59,
+    "corr": -34,
+    "loop": [
+     0.19580498866213153,
+     0.3939455782312925
+    ],
+    "on": 0.007188,
+    "art": "sus",
+    "id": 0
+   },
+   {
+    "file": "male/male-60-f",
+    "root": 60,
+    "corr": -20,
+    "loop": [
+     0.45945578231292517,
+     0.6641950113378685
+    ],
+    "on": 0.007531,
+    "art": "sus",
+    "id": 0
+   },
+   {
+    "file": "male/male-62-f",
+    "root": 62,
+    "corr": 5,
+    "loop": [
+     0.12494331065759637,
+     0.24802721088435375
+    ],
+    "on": 0.007781,
+    "art": "sus",
+    "id": 0
+   },
+   {
+    "file": "male/male-64-f",
+    "root": 64,
+    "corr": 7,
+    "loop": [
+     0.21020408163265306,
+     0.42401360544217687
+    ],
+    "on": 0.006344,
+    "art": "sus",
+    "id": 0
+   },
+   {
+    "file": "male/male-65-f",
+    "root": 65,
+    "corr": -36,
+    "loop": [
+     0.23356009070294784,
+     0.4337414965986395
+    ],
+    "on": 0.008688,
+    "art": "sus",
+    "id": 0
+   },
+   {
+    "file": "male/male-67-f",
+    "root": 67,
+    "corr": -12,
+    "loop": [
+     0.08526077097505669,
+     0.20621315192743764
+    ],
+    "on": 0.007437,
+    "art": "sus",
+    "id": 0
+   }
+  ]
+ },
+ "female": {
+  "author": "VocalSet f5",
+  "licence": [
+   "CC BY 4.0"
+  ],
+  "notes": [
+   {
+    "file": "female/female-60-f",
+    "root": 60,
+    "corr": -14,
+    "loop": [
+     0.3333560090702948,
+     0.4545578231292517
+    ],
+    "on": 0.01225,
+    "art": "sus",
+    "id": 0
+   },
+   {
+    "file": "female/female-62-f",
+    "root": 62,
+    "corr": 6,
+    "loop": [
+     0.1581859410430839,
+     0.3357823129251701
+    ],
+    "on": 0.007,
+    "art": "sus",
+    "id": 0
+   },
+   {
+    "file": "female/female-64-f",
+    "root": 64,
+    "corr": -22,
+    "loop": [
+     0.2034467120181406,
+     0.46705215419501134
+    ],
+    "on": 0.008188,
+    "art": "sus",
+    "id": 0
+   },
+   {
+    "file": "female/female-65-f",
+    "root": 65,
+    "corr": -24,
+    "loop": [
+     0.28006802721088436,
+     0.43734693877551023
+    ],
+    "on": 0.00875,
+    "art": "sus",
+    "id": 0
+   },
+   {
+    "file": "female/female-67-f",
+    "root": 67,
+    "corr": -21,
+    "loop": [
+     0.18453514739229024,
+     0.3711337868480726
+    ],
+    "on": 0.007969,
+    "art": "sus",
+    "id": 0
+   },
+   {
+    "file": "female/female-68-f",
+    "root": 68,
+    "corr": 28,
+    "loop": [
+     0.28104308390022675,
+     0.41564625850340137
+    ],
+    "on": 0.009031,
+    "art": "sus",
+    "id": 0
+   },
+   {
+    "file": "female/female-69-f",
+    "root": 69,
+    "corr": -30,
+    "loop": [
+     0.28174603174603174,
+     0.4220634920634921
+    ],
+    "on": 0.006125,
+    "art": "sus",
+    "id": 0
+   },
+   {
+    "file": "female/female-70-f",
+    "root": 70,
+    "corr": -15,
+    "loop": [
+     0.2117687074829932,
+     0.3332426303854875
+    ],
+    "on": 0.007375,
+    "art": "sus",
+    "id": 0
+   },
+   {
+    "file": "female/female-71-f",
+    "root": 71,
+    "corr": -21,
+    "loop": [
+     0.28798185941043086,
+     0.43195011337868483
+    ],
+    "on": 0.006781,
+    "art": "sus",
+    "id": 0
+   },
+   {
+    "file": "female/female-72-f",
+    "root": 72,
+    "corr": -23,
+    "loop": [
+     1.1154421768707483,
+     1.9150566893424037
+    ],
+    "on": 0.013187,
+    "art": "sus",
+    "id": 0
+   },
+   {
+    "file": "female/female-74-f",
+    "root": 74,
+    "corr": 40,
+    "loop": [
+     0.13625850340136053,
+     0.2566213151927438
+    ],
+    "on": 0.00725,
+    "art": "sus",
+    "id": 0
+   },
+   {
+    "file": "female/female-76-f",
+    "root": 76,
+    "corr": 24,
+    "loop": [
+     0.11968253968253968,
+     0.2427891156462585
+    ],
+    "on": 0.006188,
+    "art": "sus",
+    "id": 0
+   },
+   {
+    "file": "female/female-77-f",
+    "root": 77,
+    "corr": -29,
+    "loop": [
+     0.9963492063492063,
+     1.8043764172335601
+    ],
+    "on": 0.050625,
+    "art": "sus",
+    "id": 0
+   },
+   {
+    "file": "female/female-79-f",
+    "root": 79,
+    "corr": 7,
+    "loop": [
+     0.2136281179138322,
+     0.4334013605442177
+    ],
+    "on": 0.007938,
+    "art": "sus",
+    "id": 0
    }
   ]
  }

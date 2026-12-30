@@ -890,30 +890,30 @@
    "id": "arranged",
    "name": "Soundmind arranged: the models' tunes on real instruments",
    "lab": "https://github.com/chili-chips/eduBOS5/tree/main/1.labs/22.soundmind/arrangements",
-   "how": "Not the board's sound. Six of the models' tunes (the network, seeds 1, 3, 5, 8; the Markov chain, seeds 3, 7), each arranged five ways by arrange.py for a small sevdah group and played on lab 22's bank of real-instrument samples (CC0 and CC BY 4.0, CREDITS.txt). The lead plays the tune note for note; the others accompany.",
+   "how": "Not the board's sound. Six of the models' tunes (the network, seeds 1, 3, 5, 8; the Markov chain, seeds 3, 7), each arranged six ways by arrange.py for a small sevdah group and played on lab 22's bank of real-instrument samples (CC0 and CC BY 4.0, CREDITS.txt). The lead plays the tune note for note; the others accompany.",
    "missing": [],
    "items": [
     {
      "id": "composer-seed1-1-clarinet",
      "title": "The network, seed 1: clarinet",
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
-     "note": "clarinet lead, saz under it, cello drone, def; the lead plays the tune note for note (the saz an octave down)",
+     "note": "clarinet lead, saz under it, cello drone, def; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed1-1-clarinet.mp3",
      "sec": 51.0
     },
     {
-     "id": "composer-seed1-2-violin",
-     "title": "The network, seed 1: violin",
+     "id": "composer-seed1-2-cello",
+     "title": "The network, seed 1: cello",
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
-     "note": "violin lead, a second clarinet voice under it, cello drone, def; the lead plays the tune note for note (the saz an octave down)",
-     "file": "sounds/arranged/composer-seed1-2-violin.mp3",
+     "note": "cello lead, a second clarinet voice over it, cello drone, def; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
+     "file": "sounds/arranged/composer-seed1-2-cello.mp3",
      "sec": 51.0
     },
     {
      "id": "composer-seed1-3-ensemble",
      "title": "The network, seed 1: ensemble",
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
-     "note": "clarinet, then violin lead; saz, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz an octave down)",
+     "note": "clarinet, then cello lead; saz, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed1-3-ensemble.mp3",
      "sec": 91.0
     },
@@ -921,7 +921,7 @@
      "id": "composer-seed1-4-saz",
      "title": "The network, seed 1: saz",
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
-     "note": "saz lead, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz an octave down)",
+     "note": "saz lead, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed1-4-saz.mp3",
      "sec": 51.0
     },
@@ -929,31 +929,39 @@
      "id": "composer-seed1-5-saz-clarinet",
      "title": "The network, seed 1: saz and clarinet",
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
-     "note": "saz lead, the clarinet answering; then clarinet lead, saz under it; ud bass, def, cello drone; the lead plays the tune note for note (the saz an octave down)",
+     "note": "saz lead, the clarinet answering; then clarinet lead, saz under it; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed1-5-saz-clarinet.mp3",
+     "sec": 91.0
+    },
+    {
+     "id": "composer-seed1-6-voices",
+     "title": "The network, seed 1: two voices",
+     "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
+     "note": "female voice, then male voice, sung on \"a\"; saz under the female voice, the clarinet answering the male; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
+     "file": "sounds/arranged/composer-seed1-6-voices.mp3",
      "sec": 91.0
     },
     {
      "id": "composer-seed3-1-clarinet",
      "title": "The network, seed 3: clarinet",
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
-     "note": "clarinet lead, saz under it, cello drone, def; the lead plays the tune note for note (the saz an octave down)",
+     "note": "clarinet lead, saz under it, cello drone, def; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed3-1-clarinet.mp3",
      "sec": 31.1
     },
     {
-     "id": "composer-seed3-2-violin",
-     "title": "The network, seed 3: violin",
+     "id": "composer-seed3-2-cello",
+     "title": "The network, seed 3: cello",
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
-     "note": "violin lead, a second clarinet voice under it, cello drone, def; the lead plays the tune note for note (the saz an octave down)",
-     "file": "sounds/arranged/composer-seed3-2-violin.mp3",
+     "note": "cello lead, a second clarinet voice over it, cello drone, def; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
+     "file": "sounds/arranged/composer-seed3-2-cello.mp3",
      "sec": 31.1
     },
     {
      "id": "composer-seed3-3-ensemble",
      "title": "The network, seed 3: ensemble",
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
-     "note": "clarinet, then violin lead; saz, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz an octave down)",
+     "note": "clarinet, then cello lead; saz, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed3-3-ensemble.mp3",
      "sec": 51.0
     },
@@ -961,7 +969,7 @@
      "id": "composer-seed3-4-saz",
      "title": "The network, seed 3: saz",
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
-     "note": "saz lead, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz an octave down)",
+     "note": "saz lead, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed3-4-saz.mp3",
      "sec": 31.1
     },
@@ -969,31 +977,39 @@
      "id": "composer-seed3-5-saz-clarinet",
      "title": "The network, seed 3: saz and clarinet",
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
-     "note": "saz lead, the clarinet answering; then clarinet lead, saz under it; ud bass, def, cello drone; the lead plays the tune note for note (the saz an octave down)",
+     "note": "saz lead, the clarinet answering; then clarinet lead, saz under it; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed3-5-saz-clarinet.mp3",
+     "sec": 51.0
+    },
+    {
+     "id": "composer-seed3-6-voices",
+     "title": "The network, seed 3: two voices",
+     "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
+     "note": "female voice, then male voice, sung on \"a\"; saz under the female voice, the clarinet answering the male; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
+     "file": "sounds/arranged/composer-seed3-6-voices.mp3",
      "sec": 51.0
     },
     {
      "id": "composer-seed5-1-clarinet",
      "title": "The network, seed 5: clarinet",
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
-     "note": "clarinet lead, saz under it, cello drone, def; the lead plays the tune note for note (the saz an octave down)",
+     "note": "clarinet lead, saz under it, cello drone, def; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed5-1-clarinet.mp3",
      "sec": 31.1
     },
     {
-     "id": "composer-seed5-2-violin",
-     "title": "The network, seed 5: violin",
+     "id": "composer-seed5-2-cello",
+     "title": "The network, seed 5: cello",
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
-     "note": "violin lead, a second clarinet voice under it, cello drone, def; the lead plays the tune note for note (the saz an octave down)",
-     "file": "sounds/arranged/composer-seed5-2-violin.mp3",
+     "note": "cello lead, a second clarinet voice over it, cello drone, def; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
+     "file": "sounds/arranged/composer-seed5-2-cello.mp3",
      "sec": 31.1
     },
     {
      "id": "composer-seed5-3-ensemble",
      "title": "The network, seed 5: ensemble",
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
-     "note": "clarinet, then violin lead; saz, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz an octave down)",
+     "note": "clarinet, then cello lead; saz, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed5-3-ensemble.mp3",
      "sec": 51.0
     },
@@ -1001,7 +1017,7 @@
      "id": "composer-seed5-4-saz",
      "title": "The network, seed 5: saz",
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
-     "note": "saz lead, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz an octave down)",
+     "note": "saz lead, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed5-4-saz.mp3",
      "sec": 31.1
     },
@@ -1009,31 +1025,39 @@
      "id": "composer-seed5-5-saz-clarinet",
      "title": "The network, seed 5: saz and clarinet",
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
-     "note": "saz lead, the clarinet answering; then clarinet lead, saz under it; ud bass, def, cello drone; the lead plays the tune note for note (the saz an octave down)",
+     "note": "saz lead, the clarinet answering; then clarinet lead, saz under it; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed5-5-saz-clarinet.mp3",
+     "sec": 51.0
+    },
+    {
+     "id": "composer-seed5-6-voices",
+     "title": "The network, seed 5: two voices",
+     "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
+     "note": "female voice, then male voice, sung on \"a\"; saz under the female voice, the clarinet answering the male; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
+     "file": "sounds/arranged/composer-seed5-6-voices.mp3",
      "sec": 51.0
     },
     {
      "id": "composer-seed8-1-clarinet",
      "title": "The network, seed 8: clarinet",
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
-     "note": "clarinet lead, saz under it, cello drone, def; the lead plays the tune note for note (the saz an octave down)",
+     "note": "clarinet lead, saz under it, cello drone, def; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed8-1-clarinet.mp3",
      "sec": 42.7
     },
     {
-     "id": "composer-seed8-2-violin",
-     "title": "The network, seed 8: violin",
+     "id": "composer-seed8-2-cello",
+     "title": "The network, seed 8: cello",
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
-     "note": "violin lead, a second clarinet voice under it, cello drone, def; the lead plays the tune note for note (the saz an octave down)",
-     "file": "sounds/arranged/composer-seed8-2-violin.mp3",
+     "note": "cello lead, a second clarinet voice over it, cello drone, def; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
+     "file": "sounds/arranged/composer-seed8-2-cello.mp3",
      "sec": 42.7
     },
     {
      "id": "composer-seed8-3-ensemble",
      "title": "The network, seed 8: ensemble",
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
-     "note": "clarinet, then violin lead; saz, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz an octave down)",
+     "note": "clarinet, then cello lead; saz, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed8-3-ensemble.mp3",
      "sec": 74.3
     },
@@ -1041,7 +1065,7 @@
      "id": "composer-seed8-4-saz",
      "title": "The network, seed 8: saz",
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
-     "note": "saz lead, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz an octave down)",
+     "note": "saz lead, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed8-4-saz.mp3",
      "sec": 42.7
     },
@@ -1049,31 +1073,39 @@
      "id": "composer-seed8-5-saz-clarinet",
      "title": "The network, seed 8: saz and clarinet",
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
-     "note": "saz lead, the clarinet answering; then clarinet lead, saz under it; ud bass, def, cello drone; the lead plays the tune note for note (the saz an octave down)",
+     "note": "saz lead, the clarinet answering; then clarinet lead, saz under it; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed8-5-saz-clarinet.mp3",
+     "sec": 74.3
+    },
+    {
+     "id": "composer-seed8-6-voices",
+     "title": "The network, seed 8: two voices",
+     "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
+     "note": "female voice, then male voice, sung on \"a\"; saz under the female voice, the clarinet answering the male; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
+     "file": "sounds/arranged/composer-seed8-6-voices.mp3",
      "sec": 74.3
     },
     {
      "id": "markov-seed3-1-clarinet",
      "title": "The Markov chain, seed 3: clarinet",
      "by": "part 0b's tune, arranged by arrange.py",
-     "note": "clarinet lead, saz under it, cello drone, def; the lead plays the tune note for note (the saz an octave down)",
+     "note": "clarinet lead, saz under it, cello drone, def; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/markov-seed3-1-clarinet.mp3",
      "sec": 29.4
     },
     {
-     "id": "markov-seed3-2-violin",
-     "title": "The Markov chain, seed 3: violin",
+     "id": "markov-seed3-2-cello",
+     "title": "The Markov chain, seed 3: cello",
      "by": "part 0b's tune, arranged by arrange.py",
-     "note": "violin lead, a second clarinet voice under it, cello drone, def; the lead plays the tune note for note (the saz an octave down)",
-     "file": "sounds/arranged/markov-seed3-2-violin.mp3",
+     "note": "cello lead, a second clarinet voice over it, cello drone, def; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
+     "file": "sounds/arranged/markov-seed3-2-cello.mp3",
      "sec": 29.4
     },
     {
      "id": "markov-seed3-3-ensemble",
      "title": "The Markov chain, seed 3: ensemble",
      "by": "part 0b's tune, arranged by arrange.py",
-     "note": "clarinet, then violin lead; saz, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz an octave down)",
+     "note": "clarinet, then cello lead; saz, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/markov-seed3-3-ensemble.mp3",
      "sec": 47.7
     },
@@ -1081,7 +1113,7 @@
      "id": "markov-seed3-4-saz",
      "title": "The Markov chain, seed 3: saz",
      "by": "part 0b's tune, arranged by arrange.py",
-     "note": "saz lead, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz an octave down)",
+     "note": "saz lead, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/markov-seed3-4-saz.mp3",
      "sec": 29.4
     },
@@ -1089,31 +1121,39 @@
      "id": "markov-seed3-5-saz-clarinet",
      "title": "The Markov chain, seed 3: saz and clarinet",
      "by": "part 0b's tune, arranged by arrange.py",
-     "note": "saz lead, the clarinet answering; then clarinet lead, saz under it; ud bass, def, cello drone; the lead plays the tune note for note (the saz an octave down)",
+     "note": "saz lead, the clarinet answering; then clarinet lead, saz under it; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/markov-seed3-5-saz-clarinet.mp3",
+     "sec": 47.7
+    },
+    {
+     "id": "markov-seed3-6-voices",
+     "title": "The Markov chain, seed 3: two voices",
+     "by": "part 0b's tune, arranged by arrange.py",
+     "note": "female voice, then male voice, sung on \"a\"; saz under the female voice, the clarinet answering the male; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
+     "file": "sounds/arranged/markov-seed3-6-voices.mp3",
      "sec": 47.7
     },
     {
      "id": "markov-seed7-1-clarinet",
      "title": "The Markov chain, seed 7: clarinet",
      "by": "part 0b's tune, arranged by arrange.py",
-     "note": "clarinet lead, saz under it, cello drone, def; the lead plays the tune note for note (the saz an octave down)",
+     "note": "clarinet lead, saz under it, cello drone, def; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/markov-seed7-1-clarinet.mp3",
      "sec": 36.1
     },
     {
-     "id": "markov-seed7-2-violin",
-     "title": "The Markov chain, seed 7: violin",
+     "id": "markov-seed7-2-cello",
+     "title": "The Markov chain, seed 7: cello",
      "by": "part 0b's tune, arranged by arrange.py",
-     "note": "violin lead, a second clarinet voice under it, cello drone, def; the lead plays the tune note for note (the saz an octave down)",
-     "file": "sounds/arranged/markov-seed7-2-violin.mp3",
+     "note": "cello lead, a second clarinet voice over it, cello drone, def; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
+     "file": "sounds/arranged/markov-seed7-2-cello.mp3",
      "sec": 36.1
     },
     {
      "id": "markov-seed7-3-ensemble",
      "title": "The Markov chain, seed 7: ensemble",
      "by": "part 0b's tune, arranged by arrange.py",
-     "note": "clarinet, then violin lead; saz, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz an octave down)",
+     "note": "clarinet, then cello lead; saz, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/markov-seed7-3-ensemble.mp3",
      "sec": 61.0
     },
@@ -1121,7 +1161,7 @@
      "id": "markov-seed7-4-saz",
      "title": "The Markov chain, seed 7: saz",
      "by": "part 0b's tune, arranged by arrange.py",
-     "note": "saz lead, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz an octave down)",
+     "note": "saz lead, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/markov-seed7-4-saz.mp3",
      "sec": 36.1
     },
@@ -1129,8 +1169,16 @@
      "id": "markov-seed7-5-saz-clarinet",
      "title": "The Markov chain, seed 7: saz and clarinet",
      "by": "part 0b's tune, arranged by arrange.py",
-     "note": "saz lead, the clarinet answering; then clarinet lead, saz under it; ud bass, def, cello drone; the lead plays the tune note for note (the saz an octave down)",
+     "note": "saz lead, the clarinet answering; then clarinet lead, saz under it; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/markov-seed7-5-saz-clarinet.mp3",
+     "sec": 61.0
+    },
+    {
+     "id": "markov-seed7-6-voices",
+     "title": "The Markov chain, seed 7: two voices",
+     "by": "part 0b's tune, arranged by arrange.py",
+     "note": "female voice, then male voice, sung on \"a\"; saz under the female voice, the clarinet answering the male; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
+     "file": "sounds/arranged/markov-seed7-6-voices.mp3",
      "sec": 61.0
     }
    ]
