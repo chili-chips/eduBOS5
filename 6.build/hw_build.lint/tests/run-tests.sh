@@ -365,6 +365,65 @@ else
   fail "gowin-ram-waived" "$(cat "$BASE/gw-waived.out")"
 fi
 
+# check-gowin-ram.py, counts: a 256x32 RAM with a byte write enable that
+# Gowin splits into 4 SDPB, one a byte lane, where Yosys and the geometry need
+# 1 (a finding, with the byte-lane hint); a 1024x36 one in 3 SDPB, Yosys and
+# the minimum 2 (a finding); a 256x30 one with whole-word writes in 1 (fine); a
+# 16x8 LUT RAM in 3 RAM16, Yosys 2 (a note). Then the same build unsplit: clean
+mem_port() {  # src memid depth width wr_en
+  printf '  attribute \\src "%s"\n  cell $mem_v2 $m  # \\x\n    parameter \\MEMID "%s"\n    parameter \\WIDTH %s\n    parameter \\SIZE %s\n    parameter \\RD_PORTS 1\n    parameter \\WR_PORTS 1\n    connect \\WR_EN %s\n  end\n' "$1" "$2" "$4" "$3" "$5"
+}
+rep() { for _ in $(seq "$1"); do printf ' %s' "$2"; done; }  # n token
+vg_cell() { printf '  %s %s (\n    .clk(clk)\n  );\n' "$1" "$2"; }  # type name
+gw_count_vg() {  # split|whole, cells of big, of fifo
+  printf 'module regs (clk);\n  input clk;\n'
+  if [ "$1" = split ]; then  # Gowin's names: mem_<lane>, each a memory
+    for i in 0 1 2 3; do vg_cell SDPB "mem_${i}_mem_${i}_0_0_s"; done
+  else
+    vg_cell SDPB mem_mem_0_0_s
+  fi
+  printf 'endmodule\nmodule top (clk);\n  input clk;\n'
+  vg_cell regs u_regs
+  for i in $(seq 0 $(($2 - 1))); do vg_cell SDPB "big_big_0_${i}_s"; done
+  vg_cell SDPB st_st_0_0_s
+  for i in $(seq 0 $(($3 - 1))); do vg_cell RAM16SDP4 "fifo_fifo_0_${i}_s"; done
+  printf 'endmodule\n'
+}
+gw_count_vg split 3 3 > "$BASE/gwc.vg"
+gw_count_vg whole 2 2 > "$BASE/gwc-clean.vg"
+printf '%s\n' 'mapping memory top.u_regs.mem via $__GOWIN_SDP_' \
+  'mapping memory top.big via $__GOWIN_SDP_' 'mapping memory top.st via $__GOWIN_SDP_' \
+  'mapping memory top.fifo via $__GOWIN_LUTRAM_' > "$BASE/gwc.log"
+# WR_EN as the dump writes it: MSB first, the public names again after a #
+be="$(rep 8 '$we [3]')$(rep 8 '$we [2]')$(rep 8 '$we [1]')$(rep 8 '$we [0]')"
+{ mem_port regs.sv:9.15 '\\u_regs.mem' 256 32 "{$be }  # {$(rep 32 '\\we [0]') }"
+  mem_port top.sv:19.15 '\\big' 1024 36 "36'$(printf '1%.0s' $(seq 36))"
+  mem_port top.sv:29.15 '\\st' 256 30 "{$(rep 30 '$w [0]') }"
+  mem_port top.sv:39.15 '\\fifo' 16 8 '$f [0]'
+} > "$BASE/gwc.mem"
+printf '%s\n' '@RAM16SDP4' 'top/fifo.0.0' 'top/fifo.0.1' '@SDPX9B' 'top/\u_regs.mem.0.0' \
+  'top/big.0.0' 'top/big.0.1' 'top/st.0.0' > "$BASE/gwc.cells"
+GWC=(python3 "$HERE/../check-gowin-ram.py" --ylog "$BASE/gwc.log" --ymem "$BASE/gwc.mem"
+     --ycells "$BASE/gwc.cells" --waivers "$BASE/gw.none")
+"${GWC[@]}" --vg "$BASE/gwc.vg" > "$BASE/gwc.out" 2>&1
+rc=$?
+want="  block RAMs: Gowin 8, Yosys 4; RAM16: Gowin 3, Yosys 2
+  note: top.sv:39: memory fifo (16x8): Gowin 3 RAM16, Yosys 2
+top.sv:19: memory big (1024x36): Gowin 3 block RAMs, Yosys 2, minimum 2
+regs.sv:9: memory u_regs.mem (256x32): Gowin 4 block RAMs, Yosys 1, minimum 1; 4 write lanes (byte enables), a block RAM each: write whole words (read-modify-write) or give it a real clock enable"
+if [ $rc -eq 1 ] && [ "$(cat "$BASE/gwc.out")" = "$want" ]; then
+  pass "gowin-ram-count"
+else
+  fail "gowin-ram-count" "exit $rc, want 1; got:" "$(cat "$BASE/gwc.out")" "want:" "$want"
+fi
+want="  block RAMs: Gowin 4, Yosys 4; RAM16: Gowin 2, Yosys 2"
+if "${GWC[@]}" --vg "$BASE/gwc-clean.vg" > "$BASE/gwc-clean.out" 2>&1 \
+   && [ "$(cat "$BASE/gwc-clean.out")" = "$want" ]; then
+  pass "gowin-ram-count-clean"
+else
+  fail "gowin-ram-count-clean" "got:" "$(cat "$BASE/gwc-clean.out")" "want:" "$want"
+fi
+
 # Optional: real-tool-dependent checks
 if command -v yosys-config >/dev/null 2>&1 && command -v yosys >/dev/null 2>&1; then
   W="$BASE/w/D3"; new_work "$W"

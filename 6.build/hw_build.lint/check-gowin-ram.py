@@ -19,13 +19,29 @@
 # Yosys side: synth_gowin up to its memory mapping, as the ram phase runs it,
 # on the files of the Gowin project (.gprj; eduSOC: hw_build/filelist.f).
 # A build older than its sources is flagged: rebuild it before you trust it.
+# Yosys's RAM cells after the mapping keep the memory's name (<memid>.<n>.<n>),
+# so both sides count cells per memory.
 # Findings, one per memory:
 #   <file>:<line>: memory <name> (DxW): Gowin <kind>, Yosys <kind>
 # with ", rule <kind>" when Gowin also breaks the size rule of
 # run-lint-ram.py: up to RAM_LUT_MAX_DEPTH_GOWIN words (default 64) in LUT
-# RAM, deeper in block RAM, whatever the width.
+# RAM, deeper in block RAM, whatever the width. Same kind, block RAM on both,
+# but Gowin uses more of them than Yosys or the geometry needs:
+#   <file>:<line>: memory <name> (DxW): Gowin <n> block RAMs, Yosys <m>, minimum <k>
+# The minimum, from the GW2A block RAM shapes (UG285, Gowin BSRAM & SSRAM
+# User Guide, Table 2-1), 16 Kbit or 18 Kbit each:
+#   semi-dual port (SDPB), single port, ROM: 16Kx1 8Kx2 4Kx4 2Kx8 1Kx16 512x32,
+#                                            2Kx9 1Kx18 512x36
+#   dual port (DPB, two writers or readers): the same up to 1Kx16 and 1Kx18
+# A copy per read port beyond that. With a hint when the RTL writes the word
+# in byte lanes (a write enable per byte) and Gowin used a block RAM per
+# lane: its known split when the RAM's ce is tied to 1. Fix: whole-word
+# writes (read-modify-write), or a real clock enable.
 # Notes, not findings: RAM cells Gowin made from logic that is no memory in
-# the RTL (a shift register: Shift_Registers_Style Auto).
+# the RTL (a shift register: Shift_Registers_Style Auto); more RAM16 cells than
+# Yosys for one memory (a note only: Gowin may pick narrower RAM16 cells,
+# 1 or 2 bits wide, so a count says less than for block RAM).
+# A line per build: block RAMs and RAM16 cells in all, Gowin and Yosys.
 # Waivers: "gowin-ram <regex>" lines in run-lint-waivers.txt, a reason above.
 #
 # usage (WSL; Yosys with read_slang on PATH, as for run-lint.sh):
@@ -33,8 +49,8 @@
 #   python3 check-gowin-ram.py <dir> ...       the builds in these folders (the .gprj's)
 #   python3 check-gowin-ram.py -v ...          also a line per memory
 #   python3 check-gowin-ram.py --work <dir>    keep the Yosys logs there
-#   python3 check-gowin-ram.py --vg <netlist.vg> --ylog <log> --ymem <dump>
-#       compare only, from files at hand (the self-test)
+#   python3 check-gowin-ram.py --vg <netlist.vg> --ylog <log> --ymem <dump> [--ycells <list>]
+#       compare only, from files at hand (the self-test); counts with --ycells
 # Exit: 0 clean, 1 findings, 2 a build could not be checked.
 
 import argparse
@@ -44,6 +60,8 @@ import re
 import subprocess
 import sys
 import tempfile
+from collections import Counter
+from math import ceil
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -56,6 +74,10 @@ BSRAM = {"SP", "SPX9", "SDP", "SDPB", "SDPX9B", "DP", "DPB", "DPX9B", "pROM", "p
 LUTRAM = {"RAM16S1", "RAM16S2", "RAM16S4", "RAM16SDP1", "RAM16SDP2", "RAM16SDP4"}
 LOGIC = {"ROM16"}
 RAMCELLS = BSRAM | LUTRAM | LOGIC
+# one GW2A block RAM, depth x width (UG285 Table 2-1): 16 Kbit, or 18 Kbit in
+# the X9 forms; dual port (DPB) stops at 16/18 bits wide
+DP_CFG = [(16384, 1), (8192, 2), (4096, 4), (2048, 8), (1024, 16), (2048, 9), (1024, 18)]
+SDP_CFG = DP_CFG + [(512, 32), (512, 36)]  # SP, SDPB, pROM
 KEYWORDS = {"module", "endmodule", "input", "output", "inout", "wire", "reg", "assign", "defparam"}
 
 
@@ -88,23 +110,24 @@ def read_vg(path):
     tops = [m for m in mods if m not in used]
     if len(tops) != 1:
         raise RuntimeError(f"{path}: no single top module ({tops})")
-    named, unnamed = {}, {}
+    named, unnamed, total = {}, {}, Counter()
 
     def walk(mod, pre):
         for t, n in mods[mod]:
             if t in mods:
                 walk(t, pre + n + ".")
             elif t in RAMCELLS:
+                total[kind(t)] += 1
                 # <mem>_<mem>_<row>_<col>_s<n>: the memory's name, twice
                 m = re.match(r"^(.+)_\1_\d+_\d+_s\d*$", n)
                 if m:
-                    named.setdefault(pre + m.group(1), set()).add(t)
+                    named.setdefault(pre + m.group(1), Counter())[t] += 1
                 else:
                     base = re.sub(r"(_\d+)*_s\d*$", "", n)
-                    unnamed.setdefault(pre + base, (set(), mod))[0].add(t)
+                    unnamed.setdefault(pre + base, (Counter(), mod))[0][t] += 1
 
     walk(tops[0], "")
-    return tops[0], named, unnamed
+    return tops[0], named, unnamed, total
 
 
 def plain(name):
@@ -128,15 +151,44 @@ def module_at(src):
 
 # ---- Yosys: memory_libmap log and memory dump ----
 
-def read_yosys(log_path, mem_path, prims_path=None):
-    """{memid: (depth, width, src, kind)}, and the RAM primitives the RTL instantiates."""
+def sig_bits(sig):
+    """An RTLIL signal, LSB first: { a [3] b [1:0] 2'01 } -> one token a bit."""
+    sig = sig.strip()
+    sig = sig[1:-1] if sig.startswith("{") else sig
+    out = []  # MSB first, as written
+    for m in re.finditer(r"(\d+)'([01xzm-]+)|(\S+)(?: \[(\d+)(?::(\d+))?\])?", sig):
+        if m.group(1):
+            out += list(m.group(2))
+        elif m.group(5):
+            hi, lo = int(m.group(4)), int(m.group(5))
+            out += [f"{m.group(3)}[{i}]" for i in range(hi, lo - 1, -1)]
+        else:  # a bit, or a whole wire (its width unknown: one token)
+            out.append(f"{m.group(3)}[{m.group(4)}]")
+    return out[::-1]
+
+
+def lanes(wr_en, ports, width):
+    """Write lanes: runs of one enable bit in a write port's WR_EN (1: whole words)."""
+    b = sig_bits(wr_en)
+    if not ports or len(b) != ports * width:
+        return 1
+    n = 1
+    for p in range(ports):
+        s = b[p * width:(p + 1) * width]
+        n = max(n, 1 + sum(s[i] != s[i - 1] for i in range(1, width)))
+    return n
+
+
+def read_yosys(log_path, mem_path, prims_path=None, cells_path=None):
+    """{memid: (depth, width, src, kind)}, the RAM primitives the RTL instantiates,
+    {memid: (read ports, write ports, write lanes)} and {memid: Counter(Yosys's cells)}."""
     via = {}
     with open(log_path, errors="replace") as f:
         for line in f:
             m = re.match(r"mapping memory (\S+) via (\S+)", line)
             if m:
                 via[m.group(1).split(".", 1)[1]] = m.group(2)
-    mems, cur = {}, {}
+    mems, ports, cur = {}, {}, {}
     with open(mem_path) as f:
         for line in f:
             w = line.split()
@@ -146,16 +198,23 @@ def read_yosys(log_path, mem_path, prims_path=None):
                 cur["src"] = w[2].strip('"')
             elif w[0] == "cell":
                 cur = {"src": cur.get("src")} if w[1] == "$mem_v2" else {}
-            elif w[0] == "parameter" and w[1] in ("\\MEMID", "\\SIZE", "\\WIDTH"):
+            elif w[0] == "parameter" and w[1] in ("\\MEMID", "\\SIZE", "\\WIDTH",
+                                                  "\\RD_PORTS", "\\WR_PORTS"):
                 v = w[2].strip('"')
                 # a string in the dump escapes its backslashes; the log does not
                 # ($flatten\\u_soc.$auto$proc_rom... there, $flatten\u_soc... here)
                 cur[w[1][1:]] = v.replace("\\\\", "\\").lstrip("\\") if w[1] == "\\MEMID" else (
                     int(v.split("'")[1], 2) if "'" in v else int(v))
+            elif w[0] == "connect" and w[1] == "\\WR_EN":
+                # the dump repeats the signal with its public names after a #
+                cur["WR_EN"] = re.split(r"\s#\s", line.split("\\WR_EN", 1)[1])[0]
             elif w[0] == "end" and "MEMID" in cur:
                 c = via.get(cur["MEMID"])
                 k = "logic" if c is None else "LUTRAM" if "LUTRAM" in c else "BSRAM"
                 mems[cur["MEMID"]] = (cur["SIZE"], cur["WIDTH"], cur.get("src") or "?:0", k)
+                wr = cur.get("WR_PORTS", 0)
+                ports[cur["MEMID"]] = (cur.get("RD_PORTS", 1), wr,
+                                       lanes(cur.get("WR_EN", ""), wr, cur["WIDTH"]))
                 cur = {}
     lost = set(via) - set(mems)
     if lost:
@@ -167,7 +226,19 @@ def read_yosys(log_path, mem_path, prims_path=None):
                 line = line.strip()
                 if "/" in line:  # <top>/<cell>
                     prims.add(line.split("/", 1)[1].lstrip("\\"))
-    return mems, prims
+    # memory_libmap names each cell <memid>.<n>.<n>; techmap keeps the name
+    ycells, t = None, None
+    if cells_path:
+        ycells = {}
+        with open(cells_path) as f:
+            for line in f:
+                line = line.strip()
+                if line.startswith("@"):
+                    t = line[1:]
+                elif "/" in line and t:
+                    m = re.sub(r"\.\d+\.\d+$", "", line.split("/", 1)[1].lstrip("\\"))
+                    ycells.setdefault(m, Counter())[t] += 1
+    return mems, prims, ports, ycells
 
 
 def src_line(s):
@@ -175,10 +246,34 @@ def src_line(s):
     return f"{m.group(1)}:{m.group(2)}" if m else "?:0"
 
 
-def compare(vg, ylog, ymem, yprims=None):
-    """Findings and notes of one build; with -v, a line per memory too."""
-    _, named, unnamed = read_vg(vg)
-    mems, prims = read_yosys(ylog, ymem, yprims)
+def bsram_min(d, w, rd, wr):
+    """Fewest GW2A block RAMs for a d x w memory (UG285 Table 2-1); None if unsure.
+    One write port and one read port (or one of each kind): semi-dual port (SDPB),
+    up to 512x36. Two ports with a second writer or reader: dual port (DPB), up
+    to 1Kx18. More read ports: a copy for each, writes to all."""
+    if rd + wr <= 2 and wr <= 1 and not (rd == 2 and wr == 0):
+        cfg, copies = SDP_CFG, 1
+    elif rd + wr <= 2:
+        cfg, copies = DP_CFG, 1
+    elif wr <= 1:
+        cfg, copies = SDP_CFG, rd
+    else:
+        return None
+    return copies * min(ceil(d / cd) * ceil(w / cw) for cd, cw in cfg)
+
+
+def count(cells, k):
+    return sum(n for c, n in (cells or {}).items() if kind(c) == k)
+
+
+def cell_list(cells):
+    return "+".join(f"{n} {c}" for c, n in sorted(cells.items())) if cells else "logic"
+
+
+def compare(vg, ylog, ymem, yprims=None, ycells=None):
+    """Findings, notes and a line per memory (-v) of one build, and its summary."""
+    _, named, unnamed, gw_total = read_vg(vg)
+    mems, prims, ports, ys_of = read_yosys(ylog, ymem, yprims, ycells)
     # RAM primitives the RTL instantiates (Gowin IP): no inference to compare
     for p in prims:
         named.pop(p, None)
@@ -199,7 +294,7 @@ def compare(vg, ylog, ymem, yprims=None):
             c = by_loose.get(loose(p), [])
             y = c[0] if len(c) == 1 else None
         if y:
-            gw_of.setdefault(y, set()).update(named.pop(k))
+            gw_of.setdefault(y, Counter()).update(named.pop(k))
     # An unnamed ROM (from a case): Yosys loses its instance on flatten, so
     # pair by module: as many unnamed ROMs on each side, in order
     anon = {}
@@ -224,17 +319,46 @@ def compare(vg, ylog, ymem, yprims=None):
     for memid, (d, w, s, yk) in sorted(mems.items()):
         cells = gw_of.get(memid)
         gk = "+".join(sorted({kind(c) for c in cells})) if cells else "logic"
-        gc = "+".join(sorted(cells)) if cells else "logic"
         rule = "LUTRAM" if d <= LUT_MAX_DEPTH else "BSRAM"
-        table.append(f"{src_line(s)}: memory {memid} ({d}x{w}): Gowin {gk} ({gc}), Yosys {yk}")
+        yc = ys_of.get(memid) if ys_of is not None else None
+        table.append(f"{src_line(s)}: memory {memid} ({d}x{w}): Gowin {gk} ({cell_list(cells)}),"
+                     f" Yosys {yk}" + (f" ({cell_list(yc)})" if ys_of is not None else ""))
         bad_rule = gk in ("BSRAM", "LUTRAM") and gk != rule
         if gk != yk or bad_rule:
             lines.append(f"{src_line(s)}: memory {memid} ({d}x{w}): Gowin {gk}, Yosys {yk}"
                          + (f", rule {rule}" if bad_rule else ""))
+            continue
+        if ys_of is None:  # compare only, with no Yosys cells at hand
+            continue
+        # how many: same kind, but more cells than Yosys or the geometry needs
+        rd, wr, ln = ports.get(memid, (1, 1, 1))
+        if gk == "BSRAM":
+            n, m, k = count(cells, "BSRAM"), count(yc, "BSRAM"), bsram_min(d, w, rd, wr)
+            if n > m or (k is not None and n > k):
+                least = min(x for x in (m, k) if x is not None)
+                hint = ""
+                if ln > 1 and n >= ln * least:
+                    hint = (f"; {ln} write lanes (byte enables), a block RAM each: write"
+                            " whole words (read-modify-write) or give it a real clock enable")
+                lines.append(f"{src_line(s)}: memory {memid} ({d}x{w}): Gowin {n} block RAMs,"
+                             f" Yosys {m}, minimum {'?' if k is None else k}{hint}")
+        elif gk == "LUTRAM":
+            n, m = count(cells, "LUTRAM"), count(yc, "LUTRAM")
+            if n > m:
+                notes.append(f"note: {src_line(s)}: memory {memid} ({d}x{w}): Gowin {n} RAM16,"
+                             f" Yosys {m}")
     for k, cells in sorted(named.items()):  # Gowin names a memory Yosys does not have
         lines.append(f"?:0: memory {k}: Gowin {'+'.join(sorted({kind(c) for c in cells}))}, "
                      "Yosys none (no such memory)")
-    return lines, notes, table
+    summary = []
+    if ys_of is not None:
+        y_total = Counter()
+        for c in ys_of.values():
+            for t, n in c.items():
+                y_total[kind(t)] += n
+        summary.append(f"block RAMs: Gowin {gw_total['BSRAM']}, Yosys {y_total['BSRAM']};"
+                       f" RAM16: Gowin {gw_total['LUTRAM']}, Yosys {y_total['LUTRAM']}")
+    return lines, notes, table, summary
 
 
 # ---- a Gowin project: its files, then Yosys ----
@@ -292,7 +416,7 @@ def check_build(gprj, work):
     if fl.exists():
         files = [(base.parent.parent / f.strip()).resolve()
                  for f in fl.read_text().splitlines() if f.strip()]
-    top, _, _ = read_vg(vg)
+    top = read_vg(vg)[0]
     # eduSOC: the list is for the top in top.txt; the netlist may be another's
     tt = base / "top.txt"
     if fl.exists() and tt.exists() and tt.read_text().strip() != top:
@@ -327,7 +451,12 @@ def check_build(gprj, work):
               f" tee -q -o {w}/prims.txt select -list {cells};"
               f" synth_gowin -family {FAMILY} -top {top} -run begin:map_ram;"
               f" tee -q -o {w}/mem.dump dump t:$mem_v2;"
-              f" debug synth_gowin -family {FAMILY} -top {top} -run map_ram:map_ffram")
+              f" debug synth_gowin -family {FAMILY} -top {top} -run map_ram:map_ffram"
+              # the RAM cells Yosys made, by type: <memid>.<n>.<n>
+              + "".join(f"; tee -q -a {w}/cells.txt log @{c};"
+                        f" tee -q -a {w}/cells.txt select -list t:{c}"
+                        for c in sorted(BSRAM | LUTRAM)))
+    (w / "cells.txt").unlink(missing_ok=True)
     r = subprocess.run([YOSYS] + ([] if has_slang else ["-m", "slang"])
                        + ["-q", "-l", f"{w}/yosys.log", "-p", script],
                        cwd=REPO, capture_output=True, text=True)
@@ -335,8 +464,8 @@ def check_build(gprj, work):
         tail = (r.stderr or r.stdout).strip().splitlines()[-3:]
         raise RuntimeError(f"Yosys failed (exit {r.returncode}), see {w}/yosys.log: "
                            + " / ".join(tail))
-    lines, notes, table = compare(vg, w / "yosys.log", w / "mem.dump", w / "prims.txt")
-    return rel(vg), stale, lines, notes, table
+    return (rel(vg), stale) + compare(vg, w / "yosys.log", w / "mem.dump", w / "prims.txt",
+                                      w / "cells.txt")
 
 
 def waivers(path):
@@ -354,7 +483,7 @@ def main():
     ap.add_argument("dirs", nargs="*", help="Gowin project folders (default: all finished builds)")
     ap.add_argument("-v", action="store_true", help="a line per memory")
     ap.add_argument("--vg"), ap.add_argument("--ylog"), ap.add_argument("--ymem")
-    ap.add_argument("--yprims")
+    ap.add_argument("--yprims"), ap.add_argument("--ycells")
     ap.add_argument("--work", help="keep the Yosys runs here (default: a temporary folder)")
     ap.add_argument("--waivers", default=os.environ.get("LINT_WAIVERS",
                                                        str(HERE / "run-lint-waivers.txt")))
@@ -362,9 +491,9 @@ def main():
     wv = waivers(Path(a.waivers))
     bad = err = 0
 
-    def report(name, lines, notes, table):
+    def report(name, lines, notes, table, summary):
         nonlocal bad
-        for t in table if a.v else []:
+        for t in summary + (table if a.v else []):
             print(f"  {t}")
         for n in notes:
             print(f"  {n}")
@@ -374,7 +503,7 @@ def main():
             bad += not waived
 
     if a.vg:
-        report(a.vg, *compare(a.vg, a.ylog, a.ymem, a.yprims))
+        report(a.vg, *compare(a.vg, a.ylog, a.ymem, a.yprims, a.ycells))
         return 1 if bad else 0
     if a.dirs:
         gprjs = [g for d in a.dirs for g in sorted(Path(d).resolve().glob("*.gprj"))]
@@ -401,10 +530,10 @@ def main():
                 print(f"== {os.path.relpath(g, REPO)}: no Gowin build (impl/gwsynthesis/*.vg)")
                 err += 1
             continue
-        vg, stale, lines, notes, table = r
+        vg, stale, lines, notes, table, summary = r
         print(f"== {vg}: {len(lines)} finding(s)"
               + (f"; older than {len(stale)} source(s), rebuild: {stale[0]} ..." if stale else ""))
-        report(vg, lines, notes, table)
+        report(vg, lines, notes, table, summary)
     return 2 if err else 1 if bad else 0
 
 

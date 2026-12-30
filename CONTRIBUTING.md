@@ -14,7 +14,7 @@ Open an [Issue](https://github.com/chili-chips/eduBOS5/issues). For a bug, say h
    - **`make sanity`** in [5.sim](5.sim) passes; before the Pull Request, **`make regression`**.
    - **[run-lint](6.build/hw_build.lint/run-lint.sh)** shows no findings. Fix them at the root; waive only as the last resort, following [run-lint-waivers.txt](6.build/hw_build.lint/run-lint-waivers.txt).
    - **[run-format --check](6.build/hw_build.lint/run-format.sh)** passes. Format only through this script.
-   - After a Gowin build: **[check-gowin-ram](6.build/hw_build.lint/check-gowin-ram.py)** shows no findings: Gowin puts each memory where Yosys does.
+   - After a Gowin build: **[check-gowin-ram](6.build/hw_build.lint/check-gowin-ram.py)** shows no findings: Gowin puts each memory where Yosys does, in no more block RAMs.
    - A mere cleanup: **[run-leq](6.build/hw_build.lint/run-leq.sh)** proves there is no functional change.
 4. Open a Pull Request against `main`.
 5. The maintainer ([@chili-chips](https://github.com/chili-chips), the code owner in [CODEOWNERS](.github/CODEOWNERS)) reviews it. Nothing merges without that approval.
