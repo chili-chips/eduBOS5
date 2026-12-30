@@ -30,7 +30,7 @@ Two sounds, made by [`sounds.py`](1.gowin/src/sounds.py), 4096 samples of 16 bit
 | Sound | Samples | What it is |
 |---|---|---|
 | the string | 0 to 3071 | 20 harmonics with a scratchy attack; the loop: 2192 to 3071, 16 periods of 55 samples (438.3 Hz) |
-| the drum | 3072 to 4095 | a pitch falling from 160 to 55 Hz, a noise click; no loop |
+| the drum | 3072 to 4095 | a skin's three modes, the pitch falling from 330 to 180 Hz, noise at the start; no loop |
 
 `python3 sounds.py --wav DIR` writes both as `.wav` files to hear.
 

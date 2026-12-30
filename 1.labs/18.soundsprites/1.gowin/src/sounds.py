@@ -9,8 +9,9 @@
 #               2192 are the attack: it swells, bright and scratchy, then
 #               settles. From 2192 on it repeats every 55 samples exactly,
 #               so the loop, 2192 to 3071 (16 periods), has no seam
-#   the drum    samples 3072 to 4095: one hit, its pitch falling from 160
-#               to 55 Hz, a click of noise at the start; played once
+#   the drum    samples 3072 to 4095: one hit, a skin's three modes, its
+#               pitch falling from 330 to 180 Hz, noise at the start;
+#               played once
 # The sample rate is eduSOC's, 24 107.14 Hz: the string's root is
 # 24 107.14 / 55 = 438.31 Hz, a little under A4.
 #
@@ -57,14 +58,22 @@ def string(n):
     return swell * bright * scale + scratch
 
 
+skin = [0.0]  # the noise, a little low-passed
+
+
 def drum(n):
     t = n / RATE
-    f0, f1, tau = 160.0, 55.0, 0.012
+    f0, f1, tau = 330.0, 180.0, 0.010
     # the phase: the integral of a pitch falling from f0 to f1
     ph = 2 * math.pi * (f1 * t + (f0 - f1) * tau * (1 - math.exp(-t / tau)))
-    body = math.sin(ph) * math.exp(-n / 300) * (1 - n / DRUM_N)
-    click = rnd.uniform(-1, 1) * math.exp(-n / 15)
-    return 20000 * body + 6000 * click
+    # a skin's first three modes (1, 1.59, 2.14 x f), the high ones die first;
+    # mostly above 250 Hz, so a small speaker plays it
+    body = (math.sin(ph) * math.exp(-n / 420) + 0.45 * math.sin(1.59 * ph + 1.0) * math.exp(-n / 220)
+            + 0.25 * math.sin(2.14 * ph + 2.0) * math.exp(-n / 150))
+    w = rnd.uniform(-1, 1)
+    skin[0] = 0.6 * skin[0] + 0.4 * w
+    fade = (1 - n / DRUM_N) ** 2  # down to 0 at the end
+    return (16000 * body + 7000 * skin[0] * math.exp(-n / 90) + 5000 * w * math.exp(-n / 12)) * fade
 
 
 def q16(x):
