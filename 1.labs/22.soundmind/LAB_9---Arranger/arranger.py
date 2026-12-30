@@ -39,6 +39,7 @@ PARTS = ('clarinet', 'cello', 'female', 'male', 'sazlead', 'saz', 'clar2',
 PART = {name: k for k, name in enumerate(PARTS)}
 LEADS = ('clarinet', 'cello', 'female', 'male', 'sazlead')
 OCT = {'cello': -12, 'male': -12}           # a lead an octave below the print
+CLAR_LOW = 50                               # D3: the clarinet's lowest note
 VOICES = ('female', 'male')
 
 # def keys (the bank's kit)
@@ -197,6 +198,15 @@ def chords_of(scale):
     return out
 
 
+def lead_shift(role, notes):
+    """A lead's octave against the print: the cello and the male voice an
+    octave down; the clarinet too, in its low register, when the tune then
+    stays at D3 or above."""
+    if role == 'clarinet':
+        return -12 if min(p for _, _, p in notes) - 12 >= CLAR_LOW else 0
+    return OCT.get(role, 0)
+
+
 def phrases(notes):
     """A phrase id per note: a line ends on a long note (6 sixteenths or more)."""
     ids, k = [], 0
@@ -307,7 +317,7 @@ class Arranger:
         pidx = {}
         med = sorted(p for s, d, p in notes)[len(notes) // 2]
         bowed, sung = role == 'cello', role in VOICES
-        sh = OCT.get(role, 0)
+        sh = lead_shift(role, notes)
         base = 78 if bowed else 80
         vib = VIB_CELLO if bowed else VIB_VOICE if sung else VIB_CLARINET
         dmin = 4 if bowed or sung else 6

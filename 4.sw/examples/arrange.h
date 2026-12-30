@@ -35,6 +35,7 @@
 #define ARR_MAX_NOTES 96u  // the composer's longest tune
 #define ARR_MAX_BARS  64u  // a tune's bars
 #define ARR_SIX       120  // ticks a sixteenth (MIDI, 480 a quarter)
+#define ARR_CLAR_LOW  50   // D3: the clarinet's lowest note
 #define ARR_INTRO     2    // bars of def and drone before the tune
 
 // the parts: their random streams, the bank's instruments, the mix
@@ -103,6 +104,7 @@ typedef struct {
   uint8_t     final;  // its pitch class
   uint8_t     scale[7];
   uint8_t     med;                    // the middle pitch
+  uint8_t     lo;                     // the lowest pitch
   uint8_t     phrase[ARR_MAX_NOTES];  // a line's number, each note
   uint8_t     plen[ARR_MAX_NOTES];    // notes in each line
   uint8_t     harm[ARR_MAX_BARS];     // a chord a bar: root, third, cadence
@@ -327,6 +329,7 @@ static inline void arr_analyse(arr_tune_t *tu, int use_rule) {
   tu->bar                 = arr_bar_len[tu->meter];
   const arr_tnote_t *last = &tu->n[tu->count - 1u];
   tu->bars                = (uint8_t)((last->s + last->d + tu->off + tu->bar - 1u) / tu->bar);
+  tu->lo                  = 255u;
   uint32_t k              = tu->count / 2u;  // the middle pitch: k notes lie below it, k + 1 not
   for (uint32_t i = 0; i < tu->count; i++) {
     uint32_t below = 0, upto = 0;
@@ -336,6 +339,9 @@ static inline void arr_analyse(arr_tune_t *tu, int use_rule) {
     }
     if (below <= k && k < upto) {
       tu->med = tu->n[i].p;
+    }
+    if (tu->n[i].p < tu->lo) {
+      tu->lo = tu->n[i].p;
     }
   }
   arr_phrases(tu);
@@ -425,6 +431,16 @@ static inline int32_t arr_answers(const arr_t *a, int32_t k) {
   return (a->version == 5u && lead == P_SAZLEAD) || lead == P_MALE;
 }
 
+// a lead's octave against the print: the cello and the male voice an octave
+// down; the clarinet too, in its low register, when the tune then stays at
+// D3 or above
+static inline int32_t arr_lead_shift(uint32_t role, const arr_tune_t *tu) {
+  if (role == P_CLARINET) {
+    return tu->lo - 12 >= ARR_CLAR_LOW ? -12 : 0;
+  }
+  return role == P_CELLO || role == P_MALE ? -12 : 0;
+}
+
 //--------------------------------------
 // The lead: the tune as given, loudness by line and beat, legato, swells,
 // vibrato. Note i of pass k
@@ -439,7 +455,7 @@ static inline void arr_lead_note(arr_t *a, int32_t k, int32_t i) {
   int32_t            last  = i == (int32_t)tu->count - 1;
   int32_t            bowed = role == P_CELLO;
   int32_t            sung  = role == P_FEMALE || role == P_MALE;
-  int32_t            sh    = role == P_CELLO || role == P_MALE ? -12 : 0;
+  int32_t            sh    = arr_lead_shift(role, tu);
   if (i == 0) {
     a->lead_on = t0 + (n->s + tu->off) * ARR_SIX;  // the first note: no play
     a->lead_j  = 0;
