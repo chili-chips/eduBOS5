@@ -20,7 +20,7 @@
 #include "audio.h"
 #include "voices.h"
 
-#define UNIT_MS 100  // a unit of the tune
+#define UNIT_MS 163  // a unit of the tune: a quarter beat, the song's tempo (labs 15 to 17)
 
 typedef struct {
   uint8_t  note;  // MIDI: 64 is E4
@@ -29,8 +29,8 @@ typedef struct {
 
 // the tune's first line: {MIDI note, ms}
 static const beep_t tune[] = {
-    {64, 400}, {64, 200}, {69, 200}, {69, 100}, {67, 100}, {65, 200},
-    {64, 200}, {67, 100}, {65, 100}, {64, 200}, {64, 200},
+    {64, 652}, {64, 326}, {69, 326}, {69, 163}, {67, 163}, {65, 326},
+    {64, 326}, {67, 163}, {65, 163}, {64, 326}, {64, 326},
 };
 
 // Hammond's nine drawbars, 16' first: each one's ratio to the note x 1024

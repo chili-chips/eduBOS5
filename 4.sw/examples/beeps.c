@@ -18,7 +18,7 @@
 #include "audio.h"
 #include "voices.h"
 
-#define UNIT_MS 100  // a unit of the tune
+#define UNIT_MS 163  // a unit of the tune: a quarter beat, the song's tempo (labs 15 to 17)
 
 typedef struct {
   uint8_t  note;  // MIDI: 64 is E4; 0 a rest
@@ -27,8 +27,8 @@ typedef struct {
 
 // the tune's first line, one voice: {MIDI note, ms}
 static const beep_t tune[] = {
-    {64, 400}, {64, 200}, {69, 200}, {69, 100}, {67, 100}, {65, 200},
-    {64, 200}, {67, 100}, {65, 100}, {64, 200}, {64, 200},
+    {64, 652}, {64, 326}, {69, 326}, {69, 163}, {67, 163}, {65, 326},
+    {64, 326}, {67, 163}, {65, 163}, {64, 326}, {64, 326},
 };
 
 // the chords: A minor, D minor, E major, A minor; the tune's note on top
@@ -59,8 +59,8 @@ int main(void) {
   audio_enable(1);
 
   for (;;) {
-    // the tune: a sine, plucked (3 ms up, 400 ms down to nothing)
-    hw_sound(HW_SINE, 128, 160, 58254, 435, 0, 5800);
+    // the tune: a sine, plucked (3 ms up, 652 ms down to nothing: the first note)
+    hw_sound(HW_SINE, 128, 160, 58254, 267, 0, 5800);
     for (unsigned i = 0; i < sizeof(tune) / sizeof(tune[0]); i++) {
       uint32_t t0 = hw_ticks();
       if (tune[i].note != 0) {

@@ -21,7 +21,7 @@
 #include "audio.h"
 #include "voices.h"
 
-#define UNIT_MS 100  // a unit of the tune
+#define UNIT_MS 163  // a unit of the tune: a quarter beat, the song's tempo (labs 15 to 17)
 
 typedef struct {
   uint8_t  note;  // MIDI: 64 is E4; 0 a rest
@@ -30,8 +30,8 @@ typedef struct {
 
 // the tune's first line, one voice: {MIDI note, ms}
 static const beep_t tune[] = {
-    {64, 400}, {64, 200}, {69, 200}, {69, 100}, {67, 100}, {65, 200},
-    {64, 200}, {67, 100}, {65, 100}, {64, 200}, {64, 200},
+    {64, 652}, {64, 326}, {69, 326}, {69, 163}, {67, 163}, {65, 326},
+    {64, 326}, {67, 163}, {65, 163}, {64, 326}, {64, 326},
 };
 
 // a bar: the bass, its synced saw, the bell (MIDI notes)
@@ -45,7 +45,7 @@ static const uint8_t bars[4][3] = {
 static uint32_t rate;
 
 // the sweep: the cutoff between 240 and 2440 Hz, a step each millisecond,
-// up and down in 1.6 s
+// up and down in 16 units of the tune (2.6 s)
 static uint32_t f_lo, f_hi, f_now, f_step;
 static int      f_down;
 
@@ -83,7 +83,7 @@ int main(void) {
   hw_steps_init(rate);
   f_lo   = hw_cutoff(rate, 240);
   f_hi   = hw_cutoff(rate, 2440);
-  f_step = (f_hi - f_lo) / 800u;
+  f_step = (f_hi - f_lo) / (8u * UNIT_MS);
   f_now  = f_lo;
   hw_filter(f_now, 90, HW_LOW);
   uart_puts("\nsid: playing at ");

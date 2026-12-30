@@ -109,9 +109,9 @@
      "id": "soc-beeps",
      "title": "eduSOC: beeps",
      "by": "eduSOC: make load APP=beeps",
-     "note": "beeps.c: the tune, plucked sines, then saw chords under a pulse; one loop, 4 s",
+     "note": "beeps.c: the tune, plucked sines, then saw chords under a pulse; one loop, 6.52 s",
      "file": "sounds/lab15/soc-beeps.mp3",
-     "sec": 4.0
+     "sec": 6.5
     }
    ]
   },
@@ -206,9 +206,9 @@
      "id": "soc-sid",
      "title": "eduSOC: sid",
      "by": "eduSOC: make load APP=sid",
-     "note": "sid.c: the low-pass, swept by the CPU; one loop, 4 s",
+     "note": "sid.c: the low-pass, swept by the CPU; one loop, 6.52 s",
      "file": "sounds/lab16/soc-sid.mp3",
-     "sec": 4.0
+     "sec": 6.5
     }
    ]
   },
@@ -229,7 +229,7 @@
     },
     {
      "id": "preset0-perc",
-     "title": "Jazz organ, percussion",
+     "title": "Jazz organ, organ percussion",
      "by": "lab_17 chip: power-up, S2",
      "note": "drawbars 88 8000 000; a struck 2 2/3' on each note",
      "file": "sounds/lab17/preset0-perc.mp3",
@@ -245,7 +245,7 @@
     },
     {
      "id": "preset1-perc",
-     "title": "Full organ, percussion",
+     "title": "Full organ, organ percussion",
      "by": "lab_17 chip: S1 once, S2",
      "note": "drawbars 88 8888 888; a struck 2 2/3' on each note",
      "file": "sounds/lab17/preset1-perc.mp3",
@@ -261,7 +261,7 @@
     },
     {
      "id": "preset2-perc",
-     "title": "Hollow, percussion",
+     "title": "Hollow, organ percussion",
      "by": "lab_17 chip: S1 twice, S2",
      "note": "drawbars 00 8080 800: odd harmonics, a clarinet; a struck 2 2/3' on each note",
      "file": "sounds/lab17/preset2-perc.mp3",
@@ -277,7 +277,7 @@
     },
     {
      "id": "preset3-perc",
-     "title": "Square, additive, percussion",
+     "title": "Square, additive, organ percussion",
      "by": "lab_17 chip: S1 3 times, S2",
      "note": "odd harmonics 1/3, 1/5 ... 1/15; a struck 2 2/3' on each note",
      "file": "sounds/lab17/preset3-perc.mp3",
@@ -293,7 +293,7 @@
     },
     {
      "id": "preset4-perc",
-     "title": "Square, lab 15's, percussion",
+     "title": "Square, lab 15's, organ percussion",
      "by": "lab_17 chip: S1 4 times, S2",
      "note": "from the phase, to compare; a struck 2 2/3' on each note",
      "file": "sounds/lab17/preset4-perc.mp3",
@@ -309,7 +309,7 @@
     },
     {
      "id": "preset5-perc",
-     "title": "Saw, additive, percussion",
+     "title": "Saw, additive, organ percussion",
      "by": "lab_17 chip: S1 5 times, S2",
      "note": "16 harmonics 1/2, 1/3 ... 1/16; a struck 2 2/3' on each note",
      "file": "sounds/lab17/preset5-perc.mp3",
@@ -325,7 +325,7 @@
     },
     {
      "id": "preset6-perc",
-     "title": "Saw, lab 15's, percussion",
+     "title": "Saw, lab 15's, organ percussion",
      "by": "lab_17 chip: S1 6 times, S2",
      "note": "from the phase, to compare; a struck 2 2/3' on each note",
      "file": "sounds/lab17/preset6-perc.mp3",
@@ -341,7 +341,7 @@
     },
     {
      "id": "preset7-perc",
-     "title": "Pluck, percussion",
+     "title": "Pluck, organ percussion",
      "by": "lab_17 chip: S1 7 times, S2",
      "note": "8 harmonics, the high ones die first; a struck 2 2/3' on each note",
      "file": "sounds/lab17/preset7-perc.mp3",
@@ -357,7 +357,7 @@
     },
     {
      "id": "preset8-perc",
-     "title": "Bell, percussion",
+     "title": "Bell, organ percussion",
      "by": "lab_17 chip: S1 8 times, S2",
      "note": "Risset's bell: 11 partials, not whole multiples; a struck 2 2/3' on each note",
      "file": "sounds/lab17/preset8-perc.mp3",
@@ -367,9 +367,9 @@
      "id": "soc-organ",
      "title": "eduSOC: organ",
      "by": "eduSOC: make load APP=organ",
-     "note": "organ.c: jazz, hollow, bell, then a chord of 27 partials; one loop, 9 s",
+     "note": "organ.c: jazz, hollow, bell, then a chord of 27 partials; one loop, 12.78 s",
      "file": "sounds/lab17/soc-organ.mp3",
-     "sec": 9.0
+     "sec": 12.8
     }
    ]
   },
