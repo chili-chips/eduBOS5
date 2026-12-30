@@ -12,6 +12,9 @@
 //   - A read: rdata a step after re. It holds while re is low
 //   - Write each lane as a part-select, mem[a][i*8+:8]: Gowin EDA then
 //     takes the RAM's byte enables (soc_ram.sv)
+//   - The write port clocks only when a lane writes: its own clock
+//     enable. Without it, and with ce tied to 1, Gowin EDA makes a block
+//     a lane
 //
 //   BEWARE: a read of the word written in the same step is undefined, in
 //   Gowin's block RAM as in Yosys's model of it. The sweep never does it.
@@ -37,7 +40,7 @@ module opl3s_sdp
   ram_word_t mem[2**RAM_AW];
 
   always_ff @(posedge clk) begin : _write
-    if (ce == 1'b1) begin
+    if ((ce == 1'b1) && (we != '0)) begin
       for (int i = 0; i < LANES; i++) begin
         if (we[i] == 1'b1) begin
           mem[waddr][i*8+:8] <= wdata[i*8+:8];
