@@ -18,7 +18,7 @@ CPU=iss APPS="main rtc" bash ../2.soc-rtl/run-soc.sh
 
 ## How
 
-`run-soc.sh` swaps one file of the RTL list: [`soc_cpu.VPROC.sv`](soc_cpu.VPROC.sv) for `2.rtl/3.eduSOC/soc_cpu.sv`. Same module, same ports. Inside, VProc node 0 turns each load and store of the program into a bus cycle: IMEM (port B), DMEM, or the fabric, by address, as eduBOS5 does. Page `0xF` is the model's own: the cycle counter (`rdcycle` on eduBOS5).
+`run-soc.sh` swaps one file of the RTL list: [`soc_cpu.VPROC.sv`](soc_cpu.VPROC.sv) for `2.rtl/3.eduSOC/soc_cpu.EDUBOS5.sv`. Same module, same ports. Inside, VProc node 0 turns each load and store of the program into a bus cycle: IMEM (port B), DMEM, or the fabric, by address, as eduBOS5 does. Page `0xF` is the model's own: the cycle counter (`rdcycle` on eduBOS5).
 
 - **Native:** [`cosim-build.sh`](cosim-build.sh) compiles `4.sw` for the PC as C++, with `VPROC` defined. [`edusoc.h`](../../4.sw/edusoc.h) then turns `CSR()`, `SDRAM[]`, `SDRAM8[]`, `VCELL[]`, `VGLYPH[]` and `cycles()` into calls to [`native/cosim_hal.cpp`](native/cosim_hal.cpp): one bus cycle each. Same headers, same `csr.h`, same driver code as on the chip. All programs are linked in; `+APP` picks one.
 - **ISS:** the [rv32 ISS](https://github.com/wyvernSemi/rv32) runs the firmware binary. At each release of the CPU reset, `soc_cpu.VPROC.sv` copies IMEM into the ISS's memory, so it runs what eduBOS5 would (the bench's program, a UART load). Fetches and IMEM constants come from that copy; DMEM, CSR, video and SDRAM are bus cycles ([`vusermain.cfg`](vusermain.cfg): `-x`, `-X`). The ISS counts clocks with eduBOS5's timing model and keeps the simulation in step. Options: `iss/vuserutils.cpp`; gdb: `-g`, then `target remote :49152`.

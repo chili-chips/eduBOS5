@@ -104,7 +104,7 @@
 #               eduSOC_fcapz_top, eduSOC_top's files with fCAPZ's and soc_fcapz;
 #               edusoc_femtorv: eduSOC_top's files, FemtoRV
 #               (2.rtl/1.lib/femtorv, third-party, unmodified) and
-#               soc_cpu.FEMTORV.sv in soc_cpu.sv's place (CPU=femtorv)
+#               soc_cpu.FEMTORV.sv in soc_cpu.EDUBOS5.sv's place (CPU=femtorv)
 #   fcapz_rtl <2.rtl>       fCAPZ's ELA and EIO for Gowin (2.rtl/1.lib/fpgacapZero,
 #               third-party, unmodified: not in own_rtl); its RTL includes
 #               fcapz_version.vh and fcapz_build_id.vh from its own folder
@@ -747,7 +747,7 @@ edusoc_rtl() {
        "$l/sd/sd_pkg.sv $l/sd/sd_spi.sv $l/sd/sd_bus.sv $l/sd/sd_card.sv" \
        "$l/ws2812.sv $l/i2s_audio.sv $(synth_rtl "$1") $l/synth/synth_audio.sv" \
        "$l/hspi.sv $l/video/video.sv" \
-       "$s/clk_rst_gen.sv $s/imem.sv $s/soc_cpu.sv $s/soc_ram.sv $s/soc_fabric.sv" \
+       "$s/clk_rst_gen.sv $s/imem.sv $s/soc_cpu.EDUBOS5.sv $s/soc_ram.sv $s/soc_fabric.sv" \
        "$s/soc_csr.sv $s/gpio.sv $s/gamepad_port.sv $s/mtimer.sv"
 }
 
@@ -806,7 +806,7 @@ top_rtl() {
            "$1/3.eduSOC/eduSOC_fcapz_top.sv" ;;
     edusoc_femtorv)  # eduBOS5's package stays: soc_cpu's ports use its CFU types
       top_rtl "$1" eduSOC_top | sed "s| [^ ]*/edubos5_rf\.sv||; s| [^ ]*/edubos5_alu\.sv||; s| [^ ]*/edubos5\.sv||" |
-        sed "s| [^ ]*/soc_cpu\.sv | $1/1.lib/femtorv/femtorv32_electron.v $1/3.eduSOC/soc_cpu.FEMTORV.sv |" ;;
+        sed "s| [^ ]*/soc_cpu\.EDUBOS5\.sv | $1/1.lib/femtorv/femtorv32_electron.v $1/3.eduSOC/soc_cpu.FEMTORV.sv |" ;;
     hdmi_lab[0-7]) hdmi_lab_rtl "$1" "${2#hdmi_lab}" ;;
     ffb_lab3) ffb_lab_rtl "$1" ;;
     gpio_lab[0-2]) gpio_lab_n "$1" "${2#gpio_lab}" ;;

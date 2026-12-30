@@ -6,7 +6,7 @@
 // Description:
 //   The CPU of eduSOC, the FemtoRV build: FemtoRV32 "electron" (RV32IM,
 //   Bruno Levy and Matthias Koch: 2.rtl/1.lib/femtorv) in eduBOS5's place.
-//   It is module soc_cpu with soc_cpu.sv's ports, so a build takes one file
+//   It is module soc_cpu with soc_cpu.EDUBOS5.sv's ports, so a build takes one file
 //   or the other: CPU=femtorv (lab 8's bonus, 1.labs/08.TetriSaraj-Bare).
 //
 //   FemtoRV has one memory port for fetches, loads and stores, and takes
@@ -145,7 +145,7 @@ module soc_cpu
 
   //--------------------------------------------------------
   // the core's reset: the SoC reset, or the UART loader. A flop, as in
-  // soc_cpu.sv: it asserts at once with the SoC reset, a clock after the
+  // soc_cpu.EDUBOS5.sv: it asserts at once with the SoC reset, a clock after the
   // loader's; it releases on the clock
   //--------------------------------------------------------
   always_ff @(negedge bus.arst_n or posedge bus.clk) begin : _cpu_rst

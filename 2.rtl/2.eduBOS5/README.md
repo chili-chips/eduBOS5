@@ -27,7 +27,7 @@ eduBOS5 is Chili.CHIPS' compact RV32I RISC-V core, open source under BSD-3-Claus
 
 x0 is never written, so it must read 0 from the start: an FPGA RAM has a power-up value (its INIT), an ASIC does not, hence the mux.
 
-**In eduSOC** ([`soc_cpu.sv`](../3.eduSOC/soc_cpu.sv)): the 3-state core (`EN_WAIT4REGS=1`, for 108 MHz on the GW2AR-18), `STORE_WAITS_RDY=1` (the fabric takes several clocks), RV32M with `MUL_33X33=1` (a Gowin MULT36X36), the counters on (`EN_COUNTERS=1`), the register file in LUT RAM (`RF_SYNC_READ=0`), `TARGET_IS_ASIC=0`. `halt` comes from fCAPZ's EIO (`FCAPZ=1`; else tied low). Firmware: `-march=rv32im_zicsr_zicntr`. DMEM and IMEM port B answer a load a clock after its request, the CSR two clocks after; a store to DMEM is answered in its request clock.
+**In eduSOC** ([`soc_cpu.EDUBOS5.sv`](../3.eduSOC/soc_cpu.EDUBOS5.sv)): the 3-state core (`EN_WAIT4REGS=1`, for 108 MHz on the GW2AR-18), `STORE_WAITS_RDY=1` (the fabric takes several clocks), RV32M with `MUL_33X33=1` (a Gowin MULT36X36), the counters on (`EN_COUNTERS=1`), the register file in LUT RAM (`RF_SYNC_READ=0`), `TARGET_IS_ASIC=0`. `halt` comes from fCAPZ's EIO (`FCAPZ=1`; else tied low). Firmware: `-march=rv32im_zicsr_zicntr`. DMEM and IMEM port B answer a load a clock after its request, the CSR two clocks after; a store to DMEM is answered in its request clock.
 
 openPCIE's `soc_top.sv` connects eduBOS5 to the dual-port SOC RAM, no instruction/data mux: fetch on port B (read-only), loads and stores on port A, through the SOC memory bus shared with the CSR. PicoRV32 has one bus for both, on port A.
 
@@ -231,7 +231,7 @@ Clock by clock, in the 3-state core:
 
 An instruction with a 2-clock unit takes 6 clocks, 3 more than an `add`. The request waits for a store before it (`STORE_WAITS_RDY`), so a unit never answers a stalled core. An interrupt (`PLUS_RTOS`) comes only in `EXECUTE` 1, before any request.
 
-Retired, a `custom-0` reports `rs1`, `rs2` used and `rd` written on RVFI, as any R-type instruction. In eduSOC it is `PLUS_CFU` of [`soc_cpu.sv`](../3.eduSOC/soc_cpu.sv), 0 there: lab 22 step 4 sets it. It costs 89 LUTs and 7 flops in the core (Gowin, eduSOC); `EN_CFU=0` costs none.
+Retired, a `custom-0` reports `rs1`, `rs2` used and `rd` written on RVFI, as any R-type instruction. In eduSOC it is `PLUS_CFU` of [`soc_cpu.EDUBOS5.sv`](../3.eduSOC/soc_cpu.EDUBOS5.sv), 0 there: lab 22 step 4 sets it. It costs 89 LUTs and 7 flops in the core (Gowin, eduSOC); `EN_CFU=0` costs none.
 
 | Check | Result |
 |---|---|

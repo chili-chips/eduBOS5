@@ -139,7 +139,7 @@ def femtorv():
              "The same tetris.bin in the same SoC: only the core changes")
 
     # eduBOS5: a fetch port and a data port
-    d.text(40, 110, 680, 30, "<b>eduBOS5</b>, ours: soc_cpu.sv", 19)
+    d.text(40, 110, 680, 30, "<b>eduBOS5</b>, ours: soc_cpu.EDUBOS5.sv", 19)
     d.box(40, 150, 230, 270, "<b>eduBOS5</b><br>RV32IM, Zicntr<br>3-state<br><br>"
           "a fetch port<br>a data port", box_style(ORA, 16))
     ends = memories(d, 470, 150, [("IMEM port A", "fetches"), ("IMEM port B", "loads"),

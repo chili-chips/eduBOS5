@@ -52,7 +52,7 @@ The eduSOC bench ([`2.soc-rtl`](2.soc-rtl/README.md), Verilator by default; Janu
 
 Your own design can use the same models (screen, speaker, devices) and VProc: [Use the models in your own project](0.models/README.md).
 
-The bench takes three CPUs, swapped by one file ([`soc_cpu.VPROC.sv`](4.soc-vproc/soc_cpu.VPROC.sv) for the RTL's `soc_cpu.sv`); the SoC around it stays RTL, and every check stays the same:
+The bench takes three CPUs, swapped by one file ([`soc_cpu.VPROC.sv`](4.soc-vproc/soc_cpu.VPROC.sv) for the RTL's `soc_cpu.EDUBOS5.sv`); the SoC around it stays RTL, and every check stays the same:
 
 | `CPU=` | Runs | Tests | 13 programs, wall time |
 |---|---|---|---|

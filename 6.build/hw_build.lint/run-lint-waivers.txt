@@ -171,7 +171,7 @@ verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/\.\./1\.labs/22\.soundmind/LAB_3---MacA
 # soc_cpu (and its FemtoRV copy) and lab 22 step 4 import edubos5_pkg for the
 # custom-0 port types; their PLUS_RTOS parameter hides its PLUS_RTOS: the
 # same setting, the SoC's
-verilator ^%Warning-VARHIDDEN: 2\.rtl/3\.eduSOC/soc_cpu(\.FEMTORV)?\.sv:[0-9:]+ .*'PLUS_RTOS'$
+verilator ^%Warning-VARHIDDEN: 2\.rtl/3\.eduSOC/soc_cpu\.(EDUBOS5|FEMTORV)\.sv:[0-9:]+ .*'PLUS_RTOS'$
 verilator ^%Warning-VARHIDDEN: 2\.rtl/\.\./1\.labs/22\.soundmind/LAB_4---MacInstruction/1\.gowin/src/lab_22_4\.sv:[0-9:]+ .*'PLUS_RTOS'$
 
 # verible: eduSOC's SDRAM ports (eduSOC and its two tops) keep the names Gowin requires for the
@@ -403,7 +403,7 @@ verilator ^%Warning-DECLFILENAME: 2\.rtl/1\.lib/femtorv/femtorv32_electron\.v:[0
 reset ^2\.rtl/1\.lib/femtorv/femtorv32_electron\.v:[0-9]+: '([a-z0-9_]+\.)*u_cpu\.u_cpu\.(dividend|divisor|quotient_msk|aluIn1|instr|rs1|rs2)' has no reset
 checkrtl ^2\.rtl/1\.lib/femtorv/femtorv32_electron\.v:[0-9]+: '(u_soc\.)?u_cpu\.u_cpu\.(dividend|divisor|quotient_msk|instr|rs1|rs2) \[[0-9:]+\]' xctrl/unreset_(control|self):
 slang ^2\.rtl/1\.lib/femtorv/femtorv32_electron\.v:131:[0-9]+: warning: implicit conversion truncates from 33 to 32 bits \[-Wwidth-trunc\]$
-# soc_cpu.FEMTORV.sv: soc_cpu.sv's ports and parameters, for eduSOC_top,
+# soc_cpu.FEMTORV.sv: soc_cpu.EDUBOS5.sv's ports and parameters, for eduSOC_top,
 # where FemtoRV has nothing to take: no interrupts, halt or custom-0
 verilator ^%Warning-UNUSEDPARAM: 2\.rtl/3\.eduSOC/soc_cpu\.FEMTORV\.sv:[0-9:]+ .*'PLUS_RTOS'$
 verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/3\.eduSOC/soc_cpu\.FEMTORV\.sv:[0-9:]+ .*'(irq_timer|irq_ext|halt|cfu_rsp)'$

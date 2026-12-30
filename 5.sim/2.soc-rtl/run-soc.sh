@@ -128,7 +128,7 @@ case $CPU in
     mapfile -t COSIM < "$W/cosim/verilator.args"
     mapfile -t JCOSIM < "$W/cosim/jhdl.args"
     for i in "${!SRC[@]}"; do
-      [ "${SRC[$i]}" != 2.rtl/3.eduSOC/soc_cpu.sv ] || SRC[$i]=5.sim/4.soc-vproc/soc_cpu.VPROC.sv
+      [ "${SRC[$i]}" != 2.rtl/3.eduSOC/soc_cpu.EDUBOS5.sv ] || SRC[$i]=5.sim/4.soc-vproc/soc_cpu.VPROC.sv
     done
     ;;
   *) echo "run-soc: CPU=rtl, femtorv, native or iss, not $CPU"; exit 1 ;;

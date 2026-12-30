@@ -4,7 +4,7 @@
 
 //==========================================================================
 // soc_cpu for the co-simulation: VProc (wyvernSemi) in place of eduBOS5,
-// with the ports of 2.rtl/3.eduSOC/soc_cpu.sv. run-soc.sh (CPU=native or
+// with the ports of 2.rtl/3.eduSOC/soc_cpu.EDUBOS5.sv. run-soc.sh (CPU=native or
 // iss) puts this file in the RTL file list instead of that one; nothing
 // else changes.
 //
@@ -14,7 +14,7 @@
 //   iss     the rv32 ISS running the RV32IM firmware that IMEM holds
 //           (iss/VUserMain0.cpp)
 //
-// Accesses go by address, as eduBOS5's do (soc_cpu.sv):
+// Accesses go by address, as eduBOS5's do (soc_cpu.EDUBOS5.sv):
 //   IMEM   reads: IMEM port B, a clock later; writes: dropped
 //   DMEM   DMEM port A (dmem)
 //   0xF    this model's own: the CPU's cycle counter, the clocks since the
@@ -41,7 +41,7 @@ module soc_cpu
 #(
     parameter int NUM_WORDS_IMEM = IMEM_WORDS,
     parameter int NODE           = 0,  // the VProc node: VUserMain<NODE>
-    parameter bit PLUS_RTOS      = PLUS_RTOS_BUILD  // as soc_cpu.sv's; VProc takes no interrupts
+    parameter bit PLUS_RTOS      = PLUS_RTOS_BUILD  // as soc_cpu.EDUBOS5.sv's; VProc takes no interrupts
 ) (
     soc_if.MST       bus,        // the fabric
     soc_if.MST       dmem,       // DMEM port A
@@ -60,7 +60,7 @@ module soc_cpu
   localparam logic [3:0] CNT_PAGE = 4'hF;
 
   //--------------------------------------------------------
-  // the CPU's reset, as in soc_cpu.sv: a flop, asserts at once with the SoC
+  // the CPU's reset, as in soc_cpu.EDUBOS5.sv: a flop, asserts at once with the SoC
   // reset, a clock after the loader's
   //--------------------------------------------------------
   logic cpu_arst_n;
@@ -187,7 +187,7 @@ module soc_cpu
   end
 
   //--------------------------------------------------------
-  // IMEM, as in soc_cpu.sv: port B takes the UART loader's writes, else
+  // IMEM, as in soc_cpu.EDUBOS5.sv: port B takes the UART loader's writes, else
   // this model's reads. Port A, the fetch, is not used
   //--------------------------------------------------------
   soc_addr_t imem_b_addr;

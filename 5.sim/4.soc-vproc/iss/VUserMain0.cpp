@@ -66,7 +66,7 @@ static rv32           *pCpu;
 static vusermain_cfg_t vcfg;
 static struct timeval  tv_start;
 
-// eduBOS5 as soc_cpu.sv builds it: RV32IM with the Zicntr counter reads.
+// eduBOS5 as soc_cpu.EDUBOS5.sv builds it: RV32IM with the Zicntr counter reads.
 // The ISS decodes every extension it was built with, so a fetched word the
 // core lacks becomes an illegal instruction (an ISS halt with -H) instead
 // of code eduBOS5 cannot run (openPCIE's filter).
@@ -188,7 +188,7 @@ int ext_mem_access(const uint32_t addr, uint32_t &data, const int type, const rv
     return wait_cycles;
   }
 
-  // eduBOS5 drops stores to IMEM (soc_cpu.sv): so does the ISS
+  // eduBOS5 drops stores to IMEM (soc_cpu.EDUBOS5.sv): so does the ISS
   if (acc <= MEM_WR_ACCESS_WORD && !(type & MEM_DBG_MASK) && addr < vcfg.ext_access_base_addr) {
     static int reported = 0;
     if (reported++ < 4) {

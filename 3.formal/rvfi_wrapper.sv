@@ -4,7 +4,7 @@
 
 //==========================================================================
 // riscv-formal wrapper for eduBOS5 (run-riscv-formal.sh): the core with free
-// memories, as a SoC connects it (eduSOC: 2.rtl/3.eduSOC/soc_cpu.sv).
+// memories, as a SoC connects it (eduSOC: 2.rtl/3.eduSOC/soc_cpu.EDUBOS5.sv).
 //  - IMEM: synchronous read; the word changes only if the address changed.
 //  - halt: 0, or free with EDUBOS5_HALT; the word may change while halted.
 //  - DMEM: free read data; dmem_rdy only answers a read request, in its
