@@ -292,13 +292,6 @@ precedence = "override"
 SPDX-FileCopyrightText = ["2026 Chili.CHIPS", "pjcohen (freesound.org)", "hieronyme (freesound.org)", "CC0 sample authors: see 1.labs/22.soundmind/arrangements/CREDITS.txt"]
 SPDX-License-Identifier = "CC-BY-4.0"
 
-# the renders also hold the cello drone, played on FluidR3_GM (Frank Wen, MIT)
-[[annotations]]
-path = "1.labs/22.soundmind/arrangements/*.flac"
-precedence = "override"
-SPDX-FileCopyrightText = ["2026 Chili.CHIPS", "pjcohen (freesound.org)", "hieronyme (freesound.org)", "Frank Wen (FluidR3_GM)", "CC0 sample authors: see 1.labs/22.soundmind/arrangements/CREDITS.txt"]
-SPDX-License-Identifier = "CC-BY-4.0 AND MIT"
-
 # Lab 22 player: those renders as MP3 (make_sounds.py arranged); after the
 # board's sounds above, so this one applies
 [[annotations]]

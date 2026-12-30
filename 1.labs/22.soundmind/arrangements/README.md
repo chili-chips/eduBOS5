@@ -8,11 +8,11 @@ The lead plays the tune note for note. Only timing (a few ms), loudness, legato 
 
 | File | What |
 |---|---|
-| `<tune>-1-clarinet.flac`, `.mid` | clarinet lead, saz under it (an octave down), cello drone, def |
-| `<tune>-2-violin.flac`, `.mid` | violin lead, a second clarinet voice (a held chord tone a bar, D3 to D4), cello drone, def |
-| `<tune>-3-ensemble.flac`, `.mid` | clarinet, then violin; saz, ud, cello drone, two def players |
-| `<tune>-4-saz.flac`, `.mid` | saz lead, ud, cello drone, two def players |
-| `<tune>-5-saz-clarinet.flac`, `.mid` | saz lead, the clarinet answering on its long notes; then clarinet lead, saz under it; ud, cello drone, def |
+| `<tune>-1-clarinet.mid`, [`.mp3`](../player/sounds/arranged) | clarinet lead, saz under it (an octave down), cello drone, def |
+| `<tune>-2-violin.mid`, [`.mp3`](../player/sounds/arranged) | violin lead, a second clarinet voice (a held chord tone a bar, D3 to D4), cello drone, def |
+| `<tune>-3-ensemble.mid`, [`.mp3`](../player/sounds/arranged) | clarinet, then violin; saz, ud, cello drone, two def players |
+| `<tune>-4-saz.mid`, [`.mp3`](../player/sounds/arranged) | saz lead, ud, cello drone, two def players |
+| `<tune>-5-saz-clarinet.mid`, [`.mp3`](../player/sounds/arranged) | saz lead, the clarinet answering on its long notes; then clarinet lead, saz under it; ud, cello drone, def |
 | [`tunes/`](tunes) | the six tunes: `composer-seed1`, `3`, `5`, `8` (the network), `markov-seed3`, `7` (the Markov chain) |
 | `lab22-sevdah.sf2` | the sample bank: 103 samples, 16.4 MB |
 | `lab22-sevdah.used.json` | each sample: source, root key, tuning, velocity layer, articulation, loop points |
@@ -21,7 +21,7 @@ The lead plays the tune note for note. Only timing (a few ms), loudness, legato 
 | `measure.txt` | each instrument against real recordings, and against General MIDI; loop clicks |
 | `prep-log.txt` | per sample: pitch found, loop points, seam check |
 
-FLAC: 24 bits, 48 kHz, peak at -1 dBFS, none clipped. RMS -15 to -18 dBFS: lowest with the violin lead, whose short-bow attacks set the peak.
+Rendered at 24 bits, 48 kHz, peak at -1 dBFS, none clipped; RMS -15 to -18 dBFS, lowest with the violin lead, whose short-bow attacks set the peak. Kept as MP3 in [`../player/sounds/arranged`](../player/sounds/arranged) (mono, 32 kHz, 64 kb/s); `build.py` renders the full-quality files again.
 
 **The bank's presets:**
 
