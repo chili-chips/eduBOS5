@@ -121,14 +121,15 @@ class Drawing:
 #--------------------------------------------------------------------------
 PATHS = [
     ("Part 1", [
-        ("clock_reader, S_CHECK", "sec_q: 64-bit compare, choose, conv_start", 0.232, 3.192, 5.600,
+        ("clock_reader, S_CHECK", "sec_q + 3600 or + 60, choose, set_sec", 0.232, 3.626, 4.905,
          RED),
-        ("rtc", "seconds + 1, 64 bits", 0.232, 3.588, 5.347, BLU),
+        ("rtc", "seconds + 1, 64 bits: the worst", 0.232, 3.848, 4.944, BLU),
     ]),
     ("Part 2", [
-        ("clock_reader, S_READ_SEC", "nsec_q + 9 ns, past 1 s? (the fix)", 0.232, 3.462, 3.254,
+        ("clock_reader, S_READ_SEC", "nsec_q + 9 ns, past 1 s? (the fix)", 0.232, 3.409, 3.536,
          GRN),
-        ("rtc", "seconds + 1, 64 bits: now the worst", 0.232, 3.115, 5.710, BLU),
+        ("clock_reader to rtc", "set_sec + 1, the RTC's load: now the worst", 0.232, 3.594,
+         4.760, BLU),
     ]),
 ]
 
@@ -170,8 +171,8 @@ def draw_critical_path():
     d.text(xp - 110, y - 6, 220, 26, "<b>9.26 ns: 108 MHz</b>", fs=15, align="center",
            color=CLOCK_RED)
     d.text(30, y + 26, 1240, 50,
-           "Part 2 takes the 64-bit compare out of S_CHECK: the reader's slowest path drops from "
-           "9.02 to 6.95 ns. The design's worst stays the RTC's seconds counter.", fs=15)
+           "Part 2 moves the add out of S_CHECK: the reader's slowest drops from 8.76 to 7.18 ns. "
+           "The next path shows up: set_sec into the RTC, 8.59 ns.", fs=15)
     d.save(OUT)
 
 

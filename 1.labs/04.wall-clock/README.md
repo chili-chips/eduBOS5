@@ -6,7 +6,7 @@ Your RTC counts seconds in binary. Nobody reads binary on a wall. Let's turn 452
 
 **What you'll build:** a big clock on the HDMI screen: HH:MM:SS in seven-segment digits, made of [mega-characters](../03.fake-frame-buffer/README.md). The time comes from the [RTC](../01.poor-student-RTC/README.md). S1 adds an hour, S2 a minute. Still no CPU: two hardware state machines do it all.
 
-Two parts. **Part 1** builds the clock and finds its slowest path in the timing reports. **Part 2** cuts that path with a pipeline stage, then fixes everything the extra clock shifted: the main lesson of timing closure.
+Two parts. **Part 1** builds the clock and finds its slowest paths in the timing reports. **Part 2** cuts the lab's own slowest with a pipeline stage, fixes everything the extra clock shifted, and meets the next slowest path: the main lesson of timing closure.
 
 <div align="center">
   <img alt="The bench's picture of the screen: 12:34:56 in large orange seven-segment digits on black; the segments that are off show in a very dim brown" width="80%" src="0.doc/sim-frame.png">
@@ -115,18 +115,18 @@ At 108 MHz a signal has 9.26 ns to get from one flop, through gates and wires, t
 
 | Look for | Part 1 shows |
 |---|---|
-| Max Frequency Summary | `clk_108`: Fmax 108.674 MHz against 108: met, 0.6 % to spare |
-| Setup Paths Table | the worst paths, the least slack first. 1st: the RTC's seconds + 1 (`u_rtc/sec_inc_2` to `sec_inc_63`), slack 0.057 ns. 5th: the reader's `S_CHECK` (`u_reader/sec_q_9` to `conv_start`), 0.201 ns |
+| Max Frequency Summary | `clk_108`: Fmax 110.383 MHz against 108: met, 2 % to spare |
+| Setup Paths Table | the worst paths, the least slack first. 1st: the RTC's seconds + 1 (`u_rtc/sec_inc_0` to `sec_inc_56`), slack 0.200 ns. 6th: the reader's `S_CHECK` (`u_reader/sec_q_2` to `set_sec_54`), 0.461 ns |
 | A path's report | **From**, **To**: the two flops. A line a step: `tC2Q` the flop, `tINS` a cell, `tNET` a wire. Path Statistics: logic and routing |
 
 The lab's SDC also asks for the reader's own 10 worst paths (`report_timing -mod_ins {u_reader}`, in [`timing.sdc`](1.gowin/constraints/timing.sdc)). The reader's worst, read off the report:
 
 | | |
 |---|---|
-| From, to | `sec_q` bit 9, `conv_start` |
-| On the way | the 64-bit compare `sec_q != shown` (a chain of 55 carry cells), the choice (a press? a new second?), the enable of `shown` (66 loads) |
-| Logic, routing | 3.19 ns, 5.60 ns: on an FPGA the wires cost more than the gates |
-| Slack | + 0.20 ns: met, by 2 % |
+| From, to | `sec_q` bit 2, `set_sec` bit 54 |
+| On the way | `sec_q` + 60 or + 3600: the carry up to bit 54, in 8 LUTs (Gowin built this add without the carry chain); then the choice: the hour press or the minute one? |
+| Logic, routing | 3.63 ns, 4.91 ns: on an FPGA the wires cost more than the gates |
+| Slack | + 0.46 ns: met, by 5 % |
 
 **nextpnr (Apicula):** `bash 3.apicula/run-apicula.sh`, then `3.apicula/build/nextpnr.log`, below "Routing complete":
 
@@ -135,7 +135,7 @@ The lab's SDC also asks for the reader's own 10 worst paths (`report_timing -mod
 
 Trust the "Defined in" lines, not the names: Yosys names a net after whatever it met first (`u_s2.btn_DFFC_D_Q_...` looks like the S2 button, and is not). This path is the RTC's nanosecond step, [`rtc.sv`](../../2.rtl/1.lib/rtc.sv) lines 52 to 55: `frac` + 28, its carry, then `nsec` + 9 + that carry, two adders in series. It starts at the reset flop (`fpga_pll.sv`) and goes through an RTC flop's asynchronous clear to its output. That step happens only as reset starts. Gowin EDA checks it apart (recovery, removal); nextpnr times it as data: about 3.4 ns of the 12.3 ns. Tie the reset to 1 (an experiment), and nextpnr's worst is 9.1 to 10.1 ns: the RTC's `nsec` or `sec_to_hms`'s subtractor.
 
-💡 Neither flow puts the reader first. In Gowin EDA it is the 5th path, 0.2 ns from failing: the slowest path of this lab's own logic. Part 2 cuts it.
+💡 Neither flow puts the reader first. In Gowin EDA it is the 6th path, 0.46 ns from failing: the slowest path of this lab's own logic. Part 2 cuts it.
 
 ## Part 2: a pipeline stage, and what it shifts
 
@@ -186,25 +186,25 @@ Two bugs of part 2 are planted in the reader (`SHIFT_BUG`), to show they are cau
 ### Did it help? The critical path moves
 
 <div align="center">
-  <img alt="Bars against a red line at 9.26 ns, Gowin EDA. Part 1: clock_reader S_CHECK, 9.02 ns, slack 0.20; rtc seconds + 1, 9.17 ns, slack 0.06. Part 2: clock_reader S_READ_SEC, the nsec fix, 6.95 ns, slack 2.28; rtc seconds + 1, 9.06 ns, slack 0.17, now the worst. Each bar split into logic and routing" width="100%" src="0.doc/lab4-critical-path.png">
+  <img alt="Bars against a red line at 9.26 ns, Gowin EDA. Part 1: clock_reader S_CHECK, sec_q + 3600 or + 60 and the choice into set_sec, 8.76 ns, slack 0.46; rtc seconds + 1, 9.02 ns, slack 0.20, the worst. Part 2: clock_reader S_READ_SEC, the nsec fix, 7.18 ns, slack 2.05; set_sec + 1 into the RTC's load, 8.59 ns, slack 0.64, now the worst. Each bar split into logic and routing" width="100%" src="0.doc/lab4-critical-path.png">
 </div>
 
 | | Part 1 | Part 2 |
 |---|---|---|
-| Gowin EDA: Fmax | 108.7 MHz ✅ | 110.0 MHz ✅ |
-| its worst path | RTC seconds + 1, slack + 0.06 ns | RTC seconds + 1, slack + 0.17 ns |
-| the reader's worst | `S_CHECK`, 9.02 ns, + 0.20 ns | `nsec` + 9 (the fix), 6.95 ns, + 2.28 ns |
-| LUT+ALU, registers | 1431, 929 | 1600, 1091 |
+| Gowin EDA: Fmax | 110.4 MHz ✅ | 116.0 MHz ✅ |
+| its worst path | RTC seconds + 1, 9.02 ns, + 0.20 ns | `set_sec` + 1, the RTC's load, 8.59 ns, + 0.64 ns |
+| the reader's worst | `S_CHECK`: the add and the choice, 8.76 ns, + 0.46 ns | `nsec` + 9 (the fix), 7.18 ns, + 2.05 ns |
+| LUT+ALU, registers | 1416, 927 | 1610, 1089 |
 | Apicula (nextpnr): Fmax, seeds 1 to 4 | 71 to 82 MHz ❌ | 79 to 82 MHz ❌ |
 | its worst path | reset, then the RTC's `nsec` | the same |
-| LUT4, ALU, DFF | 1774, 816, 936 | 1895, 906, 1098 |
 
-- The reader's slowest path is now the fix itself, `nsec` + 9 and its wrap: 2.3 ns to spare.
-- The design's slowest stays the RTC's seconds counter. The stage buys the reader margin, not the chip MHz: 108.7 to 110.0 is the RTC's path placed 0.1 ns shorter.
+- The reader: its add and choice leave `S_CHECK`. Its slowest is now the fix itself, `nsec` + 9 and its wrap: 2 ns to spare.
+- The next path shows up. On a press the RTC loads `set_sec` + 1 into its `sec_inc`: a 64-bit add from a reader flop to an RTC flop. It was in part 1 too, just not in the top 25. Now it sets the chip's Fmax: 116.0 MHz.
+- The RTC's seconds + 1, part 1's worst, is now under 7.4 ns: the same logic, placed elsewhere. The placer moves a path by a nanosecond or two, so read the MHz with care. The stage's real win is the reader's margin.
 - nextpnr: no change. Its worst path is in the RTC, which the stage does not touch.
-- The price: 162 flops, 169 LUTs and ALUs, and a clock of latency.
+- The price: 162 flops, 194 LUTs and ALUs, and a clock of latency.
 
-💡 Measure first: a stage helps only the path it cuts. The next one here is the RTC's, a lab 1 block that eduSOC shares: not in this lab.
+💡 Measure first: a stage helps only the path it cuts, and then the next one is the worst. Here it is the RTC's load, `set_sec` + 1, in a lab 1 block that eduSOC shares: not in this lab.
 
 ## The real-life concept
 
@@ -266,12 +266,12 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04, OSS CA
 | `SHIFT_BUG` 1, 2 | | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> |
 | Writes outside the blanking; screen behind the RTC | 0; under 19 ms | 0; under 19 ms |
 | eduBOS5 `run-lint.sh`, all phases incl. CDC (`checkrtl`); `run-format.sh --check`; LintCrux | 0 findings; clean; clean | 0 findings |
-| Gowin, 1280 x 720 RB2: system clock 108 MHz | Fmax 108.7 MHz ✅ | Fmax 110.0 MHz ✅ |
-| Gowin: pixel clock 60.48 MHz | Fmax 94.3 MHz ✅ | Fmax 91.2 MHz ✅ |
-| Gowin resources | 1431 LUT+ALU (7%), 929 registers | 1600 LUT+ALU (8%), 1091 registers |
+| Gowin, 1280 x 720 RB2: system clock 108 MHz | Fmax 110.4 MHz ✅ | Fmax 116.0 MHz ✅ |
+| Gowin: pixel clock 60.48 MHz | Fmax 102.4 MHz ✅ | Fmax 102.5 MHz ✅ |
+| Gowin resources | 1416 LUT+ALU (7%), 927 registers | 1610 LUT+ALU (8%), 1089 registers |
 | Apicula, seeds 1 to 4: system clock | 71 to 82 MHz ❌ | 79 to 82 MHz ❌ |
 
-Both: 11 BSRAM (10 frame buffer, 1 pieces ROM), 2 PLLs. The slowest path at 108 MHz is the shared RTC's 64-bit seconds counter in Gowin EDA, its nanosecond step in nextpnr (Part 1, [Find the critical path](#find-the-critical-path)).
+Both: 11 BSRAM (10 frame buffer, 1 pieces ROM), 2 PLLs. The slowest path at 108 MHz in Gowin EDA: the shared RTC's 64-bit seconds counter (part 1), the RTC's load of `set_sec` + 1 (part 2); in nextpnr, the RTC's nanosecond step ([Find the critical path](#find-the-critical-path), [Did it help?](#did-it-help-the-critical-path-moves)).
 
 **Status:** simulated; board test pending.
 
