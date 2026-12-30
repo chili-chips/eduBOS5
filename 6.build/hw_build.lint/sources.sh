@@ -62,7 +62,7 @@
 #               step 3 (1.labs/22.soundmind/LAB_3---MacArray, mac_lab22_3, top
 #               module lab_22_3: eduSOC with the MAC array, its registers); step 4
 #               (LAB_4---MacInstruction, mac_lab22_4, top module lab_22_4: eduSOC
-#               with the MAC as a custom-0 instruction, step 3's mac_dot); step 6
+#               with the MAC as a custom-0 instruction, 2.rtl/1.lib/nn); step 6
 #               (LAB_6---MacRing, mac_lab22_6, top module lab_22_6: step 3 with X
 #               as a ring, step 3's array); step 7 (LAB_7---GumbelDraw,
 #               mac_lab22_7, top module lab_22_7: step 3 with the draw in
@@ -661,12 +661,22 @@ game_lab_rtl() {
        "$v/spr_pkg.sv $v/line_buffer.sv $v/sprite_engine.sv" \
        "$g/song_csr_pkg.sv $g/song_csr.sv $(game_lab_own_rtl "$1")"
 }
-# lab 22, step 3: eduSOC with the MAC array (its lanes, memories and
-# registers), lab 19 part 8's io_split
+# the NN cores (2.rtl/1.lib/nn): the MAC lanes, the array and its package;
+# all of them, for own_rtl
+nn_mac_rtl() {
+  local n=$1/1.lib/nn
+  echo "$n/mac_pkg.sv $n/mac_dot.sv $n/mac_array.sv"
+}
+nn_rtl() {
+  local n=$1/1.lib/nn
+  echo "$(nn_mac_rtl "$1") $n/gumbel_pkg.sv $n/mac_draw.sv $n/mac_queue.sv $n/mac_cfu.sv"
+}
+# lab 22, step 3: eduSOC with the MAC array (the library's lanes and array,
+# its registers), lab 19 part 8's io_split
 mac_lab_own_rtl() {
   local s
   s=$1/../1.labs/22.soundmind/LAB_3---MacArray/1.gowin/src
-  echo "$s/mac_pkg.sv $s/mac_dot.sv $s/mac_array.sv $s/mac_soc.sv $s/lab_22_3.sv"
+  echo "$s/mac_soc.sv $s/lab_22_3.sv"
 }
 mac_lab_rtl() {
   local g s
@@ -674,23 +684,22 @@ mac_lab_rtl() {
   s=$(opl3_lab "$1" 8)/1.gowin/src
   echo "$(edusoc_pkg_rtl "$1") $(csr_pkg_rtl "$1") $(edubos5_rtl "$1")" \
        "$(edusoc_rtl "$1")" "$(csr_rtl "$1")" \
-       "$g/mac_csr_pkg.sv $g/mac_csr.sv $s/io_split.sv $(mac_lab_own_rtl "$1")"
+       "$g/mac_csr_pkg.sv $g/mac_csr.sv $s/io_split.sv $(nn_mac_rtl "$1") $(mac_lab_own_rtl "$1")"
 }
-# lab 22, step 4: eduSOC with the MAC as an instruction (step 3's mac_dot,
-# its own unit)
+# lab 22, step 4: eduSOC with the MAC as an instruction (the library's
+# mac_dot and mac_cfu)
 mac_cfu_lab_own_rtl() {
   local s
   s=$1/../1.labs/22.soundmind/LAB_4---MacInstruction/1.gowin/src
-  echo "$s/mac_cfu.sv $s/lab_22_4.sv"
+  echo "$s/lab_22_4.sv"
 }
 mac_cfu_lab_rtl() {
-  local s
-  s=$1/../1.labs/22.soundmind/LAB_3---MacArray/1.gowin/src
+  local n=$1/1.lib/nn
   echo "$(edusoc_pkg_rtl "$1") $(csr_pkg_rtl "$1") $(edubos5_rtl "$1")" \
        "$(edusoc_rtl "$1")" "$(csr_rtl "$1")" \
-       "$s/mac_pkg.sv $s/mac_dot.sv $(mac_cfu_lab_own_rtl "$1")"
+       "$n/mac_pkg.sv $n/mac_dot.sv $n/mac_cfu.sv $(mac_cfu_lab_own_rtl "$1")"
 }
-# lab 22, step 6: step 3 with X as a ring (step 3's array, its own
+# lab 22, step 6: step 3 with X as a ring (the library's array, its own
 # registers)
 mac_ring_lab_own_rtl() {
   local s
@@ -698,21 +707,20 @@ mac_ring_lab_own_rtl() {
   echo "$s/mac6_soc.sv $s/lab_22_6.sv"
 }
 mac_ring_lab_rtl() {
-  local g s s3
+  local g s
   g=$1/../1.labs/22.soundmind/LAB_6---MacRing/1.gowin/src/generated
   s=$(opl3_lab "$1" 8)/1.gowin/src
-  s3=$1/../1.labs/22.soundmind/LAB_3---MacArray/1.gowin/src
   echo "$(edusoc_pkg_rtl "$1") $(csr_pkg_rtl "$1") $(edubos5_rtl "$1")" \
        "$(edusoc_rtl "$1")" "$(csr_rtl "$1")" \
        "$g/mac6_csr_pkg.sv $g/mac6_csr.sv $s/io_split.sv" \
-       "$s3/mac_pkg.sv $s3/mac_dot.sv $s3/mac_array.sv $(mac_ring_lab_own_rtl "$1")"
+       "$(nn_mac_rtl "$1") $(mac_ring_lab_own_rtl "$1")"
 }
-# lab 22, step 7: step 3 with the draw (step 3's array, its own registers,
-# the noise table from gumbel.py)
+# lab 22, step 7: step 3 with the draw (the library's array, draw and
+# noise table from gumbel.py; its own registers)
 mac_draw_lab_own_rtl() {
   local s
   s=$1/../1.labs/22.soundmind/LAB_7---GumbelDraw/1.gowin/src
-  echo "$s/gumbel_pkg.sv $s/mac_draw.sv $s/mac7_soc.sv $s/lab_22_7.sv"
+  echo "$s/mac7_soc.sv $s/lab_22_7.sv"
 }
 # lab 22, step 9: step 7's chip with lab 18 part 3's wave table, 16 voices,
 # in place of the synthesizer (its own registers, wave9.rdl)
@@ -722,45 +730,42 @@ arranger_lab_own_rtl() {
   echo "$s/wave9_synth.sv $s/lab_22_9.sv"
 }
 arranger_lab_rtl() {
-  local a g s s3
+  local a g n=$1/1.lib/nn s
   a=$1/../1.labs/22.soundmind/LAB_9---Arranger/1.gowin/src
   g=$1/../1.labs/22.soundmind/LAB_7---GumbelDraw/1.gowin/src
   s=$(opl3_lab "$1" 8)/1.gowin/src
-  s3=$1/../1.labs/22.soundmind/LAB_3---MacArray/1.gowin/src
   echo "$(edusoc_pkg_rtl "$1") $(csr_pkg_rtl "$1") $(edubos5_rtl "$1")" \
        "$(edusoc_rtl "$1" | sed -E 's@ [^ ]*/audio/(synth|cordic|sine)[^ ]*\.sv@@g')" \
        "$(csr_rtl "$1") $1/1.lib/audio/wavetable_pkg.sv $1/1.lib/audio/synth_wavetable.sv" \
        "$g/generated/mac7_csr_pkg.sv $g/generated/mac7_csr.sv $s/io_split.sv $s/sdram_arb.sv" \
-       "$s3/mac_pkg.sv $s3/mac_dot.sv $s3/mac_array.sv" \
-       "$g/gumbel_pkg.sv $g/mac_draw.sv $g/mac7_soc.sv $a/generated/wave9_csr_pkg.sv" \
+       "$(nn_mac_rtl "$1")" \
+       "$n/gumbel_pkg.sv $n/mac_draw.sv $g/mac7_soc.sv $a/generated/wave9_csr_pkg.sv" \
        "$a/generated/wave9_csr.sv $(arranger_lab_own_rtl "$1")"
 }
-# lab 22, bonus 3: step 6 with a result queue (step 3's array, its own
-# registers and queue)
+# lab 22, bonus 3: step 6 with a result queue (the library's array and
+# queue, its own registers)
 mac_queue_lab_own_rtl() {
   local s
   s=$1/../1.labs/22.soundmind/BONUS_3---RingCounters/1.gowin/src
-  echo "$s/mac_queue.sv $s/macq_soc.sv $s/lab_22_b3.sv"
+  echo "$s/macq_soc.sv $s/lab_22_b3.sv"
 }
 mac_queue_lab_rtl() {
-  local g s s3
+  local g s
   g=$1/../1.labs/22.soundmind/BONUS_3---RingCounters/1.gowin/src/generated
   s=$(opl3_lab "$1" 8)/1.gowin/src
-  s3=$1/../1.labs/22.soundmind/LAB_3---MacArray/1.gowin/src
   echo "$(edusoc_pkg_rtl "$1") $(csr_pkg_rtl "$1") $(edubos5_rtl "$1")" \
        "$(edusoc_rtl "$1")" "$(csr_rtl "$1")" \
        "$g/macq_csr_pkg.sv $g/macq_csr.sv $s/io_split.sv" \
-       "$s3/mac_pkg.sv $s3/mac_dot.sv $s3/mac_array.sv $(mac_queue_lab_own_rtl "$1")"
+       "$(nn_mac_rtl "$1") $1/1.lib/nn/mac_queue.sv $(mac_queue_lab_own_rtl "$1")"
 }
 mac_draw_lab_rtl() {
-  local g s s3
+  local g n=$1/1.lib/nn s
   g=$1/../1.labs/22.soundmind/LAB_7---GumbelDraw/1.gowin/src/generated
   s=$(opl3_lab "$1" 8)/1.gowin/src
-  s3=$1/../1.labs/22.soundmind/LAB_3---MacArray/1.gowin/src
   echo "$(edusoc_pkg_rtl "$1") $(csr_pkg_rtl "$1") $(edubos5_rtl "$1")" \
        "$(edusoc_rtl "$1")" "$(csr_rtl "$1")" \
        "$g/mac7_csr_pkg.sv $g/mac7_csr.sv $s/io_split.sv" \
-       "$s3/mac_pkg.sv $s3/mac_dot.sv $s3/mac_array.sv $(mac_draw_lab_own_rtl "$1")"
+       "$(nn_mac_rtl "$1") $n/gumbel_pkg.sv $n/mac_draw.sv $(mac_draw_lab_own_rtl "$1")"
 }
 edusoc_rtl() {
   local l=$1/1.lib s=$1/3.eduSOC
@@ -910,6 +915,7 @@ own_rtl() {
     sb_lab_own_rtl "$1"
     sb10_lab_own_rtl "$1"
     game_lab_own_rtl "$1"
+    nn_rtl "$1"
     mac_lab_own_rtl "$1"
     mac_cfu_lab_own_rtl "$1"
     mac_ring_lab_own_rtl "$1"

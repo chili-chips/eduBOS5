@@ -88,8 +88,8 @@ addrmap mac_csr {
 
 //==========================================================================
 // The whole page, for the firmware's C header: the registers, then the
-// memories. Their sizes and places come from mac_pkg.sv (make-csr.sh), as
-// eduSOC's map takes its own from soc_pkg.sv.
+// memories. Their sizes and places come from 1.lib/nn/mac_pkg.sv
+// (make-csr.sh), as eduSOC's map takes its own from soc_pkg.sv.
 //==========================================================================
 addrmap mac_page {
    name = "mac_page";

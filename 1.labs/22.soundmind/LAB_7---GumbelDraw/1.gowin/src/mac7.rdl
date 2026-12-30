@@ -103,7 +103,7 @@ addrmap mac7_csr {
 //==========================================================================
 // The whole page, for the firmware's C header: step 3's (mac.rdl), with
 // these registers, and the drawn row above R. The sizes and places come
-// from step 3's mac_pkg.sv (make-csr.sh).
+// from 1.lib/nn/mac_pkg.sv (make-csr.sh).
 //==========================================================================
 addrmap mac7_page {
    name = "mac7_page";

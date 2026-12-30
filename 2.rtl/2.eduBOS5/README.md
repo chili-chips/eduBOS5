@@ -220,7 +220,7 @@ Fmax moves by place-and-route noise. Both meet 108 MHz. This is the core's share
 
 ## `PLUS_CFU`: custom instructions
 
-`PLUS_CFU=1` sends the `custom-0` opcode (`0001011`) to a unit outside the core, as [CFU Playground](https://github.com/google/CFU-Playground) does for VexRiscv. Any R-type word: the unit decodes `funct7` and `funct3` itself. GCC writes one with `.insn r CUSTOM_0, funct3, funct7, rd, rs1, rs2`. Lab 22 step 4 builds a MAC unit on it ([`mac_cfu.sv`](../../1.labs/22.soundmind/LAB_4---MacInstruction/1.gowin/src/mac_cfu.sv)).
+`PLUS_CFU=1` sends the `custom-0` opcode (`0001011`) to a unit outside the core, as [CFU Playground](https://github.com/google/CFU-Playground) does for VexRiscv. Any R-type word: the unit decodes `funct7` and `funct3` itself. GCC writes one with `.insn r CUSTOM_0, funct3, funct7, rd, rs1, rs2`. Lab 22 step 4 builds a MAC unit on it ([`mac_cfu.sv`](../1.lib/nn/mac_cfu.sv)).
 
 | Port | Fields | |
 |---|---|---|

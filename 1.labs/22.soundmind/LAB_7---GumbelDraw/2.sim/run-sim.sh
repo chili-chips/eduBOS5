@@ -26,7 +26,6 @@ set -eu
 cd "$(dirname "$0")"
 SIM=$(pwd)
 LAB=$(cd .. && pwd)
-STEP3=$(cd ../../LAB_3---MacArray && pwd)
 REPO=$(cd ../../../.. && pwd)
 SIMS=${SIMS:-janushdl verilator}
 TESTS=${TESTS:-prove draw lab}
@@ -40,7 +39,7 @@ has "$SIMS" janushdl || has "$SIMS" verilator || { echo "SIMS: janushdl, verilat
 . "$REPO/6.build/hw_build.lint/sources.sh"
 
 S=$LAB/1.gowin/src
-S3=$STEP3/1.gowin/src
+NN=$REPO/2.rtl/1.lib/nn
 M=$REPO/5.sim/0.models
 OUT=${OUT:-$SIM/output}
 rm -rf "$OUT"
@@ -60,8 +59,8 @@ fi
 # 2. the array and its draw on the bus
 if has "$TESTS" draw; then
   RTL=("$REPO/2.rtl/3.eduSOC/soc_pkg.sv" "$REPO/2.rtl/3.eduSOC/soc_if.sv"
-       "$S/generated/mac7_csr_pkg.sv" "$S/generated/mac7_csr.sv" "$S3/mac_pkg.sv" "$S/gumbel_pkg.sv"
-       "$S3/mac_dot.sv" "$S3/mac_array.sv" "$S/mac_draw.sv" "$S/mac7_soc.sv" "$SIM/tb_draw.sv")
+       "$S/generated/mac7_csr_pkg.sv" "$S/generated/mac7_csr.sv" "$NN/mac_pkg.sv" "$NN/gumbel_pkg.sv"
+       "$NN/mac_dot.sv" "$NN/mac_array.sv" "$NN/mac_draw.sv" "$S/mac7_soc.sv" "$SIM/tb_draw.sv")
   if has "$SIMS" janushdl; then
     echo "== sim: tb_draw, N = 8, JanusHDL ${JHDL_FLAGS[*]}"
     "$JHDL" --top tb_draw "${JHDL_FLAGS[@]}" --timescale 1ns/1ps -gN=8 -gWAVES="$WAVES" \

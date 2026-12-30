@@ -30,7 +30,6 @@ set -eu
 cd "$(dirname "$0")"
 SIM=$(pwd)
 LAB=$(cd .. && pwd)
-STEP3=$(cd ../../LAB_3---MacArray && pwd)
 STEP6=$(cd ../../LAB_6---MacRing && pwd)
 REPO=$(cd ../../../.. && pwd)
 SIMS=${SIMS:-janushdl verilator}
@@ -45,7 +44,7 @@ has "$SIMS" janushdl || has "$SIMS" verilator || { echo "SIMS: janushdl, verilat
 . "$REPO/6.build/hw_build.lint/sources.sh"
 
 S=$LAB/1.gowin/src
-S3=$STEP3/1.gowin/src
+NN=$REPO/2.rtl/1.lib/nn
 M=$REPO/5.sim/0.models
 OUT=${OUT:-$SIM/output}
 rm -rf "$OUT"
@@ -54,8 +53,8 @@ cd "$OUT"
 rc=0
 
 RTL=("$REPO/2.rtl/3.eduSOC/soc_pkg.sv" "$REPO/2.rtl/3.eduSOC/soc_if.sv"
-     "$S/generated/macq_csr_pkg.sv" "$S/generated/macq_csr.sv" "$S3/mac_pkg.sv" "$S3/mac_dot.sv"
-     "$S3/mac_array.sv" "$S/mac_queue.sv" "$S/macq_soc.sv" "$SIM/tb_queue.sv")
+     "$S/generated/macq_csr_pkg.sv" "$S/generated/macq_csr.sv" "$NN/mac_pkg.sv" "$NN/mac_dot.sv"
+     "$NN/mac_array.sv" "$NN/mac_queue.sv" "$S/macq_soc.sv" "$SIM/tb_queue.sv")
 
 # one Verilator run of tb_queue: name, N, BUG, PLUS_PUSHPOP, PLUS_POP_VALID
 vl_queue() {

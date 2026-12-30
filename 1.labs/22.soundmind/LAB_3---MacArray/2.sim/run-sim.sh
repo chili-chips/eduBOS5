@@ -42,6 +42,7 @@ has "$SIMS" janushdl || has "$SIMS" verilator || { echo "SIMS: janushdl, verilat
 . "$REPO/6.build/hw_build.lint/sources.sh"
 
 S=$LAB/1.gowin/src
+NN=$REPO/2.rtl/1.lib/nn
 M=$REPO/5.sim/0.models
 OUT=${OUT:-$SIM/output}
 rm -rf "$OUT"
@@ -52,8 +53,8 @@ rc=0
 # 1. the array on its bus
 if has "$TESTS" mac; then
   RTL=("$REPO/2.rtl/3.eduSOC/soc_pkg.sv" "$REPO/2.rtl/3.eduSOC/soc_if.sv"
-       "$S/generated/mac_csr_pkg.sv" "$S/generated/mac_csr.sv" "$S/mac_pkg.sv" "$S/mac_dot.sv"
-       "$S/mac_array.sv" "$S/mac_soc.sv" "$SIM/tb_mac.sv")
+       "$S/generated/mac_csr_pkg.sv" "$S/generated/mac_csr.sv" "$NN/mac_pkg.sv" "$NN/mac_dot.sv"
+       "$NN/mac_array.sv" "$S/mac_soc.sv" "$SIM/tb_mac.sv")
   if has "$SIMS" janushdl; then
     echo "== sim: tb_mac, N = 8, JanusHDL ${JHDL_FLAGS[*]}"
     "$JHDL" --top tb_mac "${JHDL_FLAGS[@]}" --timescale 1ns/1ps -gN=8 -gWAVES="$WAVES" \

@@ -20,7 +20,7 @@
 // the ISS counts 6, as for a multiply: the one known gap of the model.
 //
 // It also runs lab 22 step 4's custom-0 instructions (mac4, mac4z: the
-// unit of LAB_4---MacInstruction/1.gowin/src/mac_cfu.sv), in 6 clocks as
+// unit of 2.rtl/1.lib/nn/mac_cfu.sv), in 6 clocks as
 // on eduSOC. Without them a custom-0 word stops the ISS, as it halts eduBOS5.
 
 #include <csignal>

@@ -10,7 +10,7 @@ Step 6 put the MAC's inputs in a ring. Its outputs still land in R, and the CPU 
 
 ## The queue
 
-[`mac_queue.sv`](1.gowin/src/mac_queue.sv) sits on step 3's array output: each result goes into R, as before, and into the next free slot. A read of the **pop** register returns the oldest result and takes it out. Five registers more than step 6, and a window ([`macq.rdl`](1.gowin/src/macq.rdl), PeakRDL):
+[`mac_queue.sv`](../../../2.rtl/1.lib/nn/mac_queue.sv) sits on step 3's array output: each result goes into R, as before, and into the next free slot. A read of the **pop** register returns the oldest result and takes it out. Five registers more than step 6, and a window ([`macq.rdl`](1.gowin/src/macq.rdl), PeakRDL):
 
 | Register | Fields | What it does |
 |---|---|---|

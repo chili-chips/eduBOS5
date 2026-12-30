@@ -2,14 +2,14 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
-# Lab 22: the MAC page's map from src/mac_pkg.sv, as -D defines for the
-# SystemRDL of steps 3 and 7 (make-csr.sh sources it). So the RTL's map
-# and the firmware's header have one source: mac_pkg.sv.
+# Lab 22: the MAC page's map from 2.rtl/1.lib/nn/mac_pkg.sv, as -D
+# defines for the SystemRDL of steps 3 and 7 (make-csr.sh sources it). So
+# the RTL's map and the firmware's header have one source: mac_pkg.sv.
 #   MAP_DEFS  W_WORDS P_WORDS X_WORDS R_WORDS: the windows' words
 #             W_AT P_AT X_AT R_AT: their byte offsets in the page
 #   MAP_R_AT  R's offset, for step 7's pick above it
 
-PKG="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/src/mac_pkg.sv"
+PKG="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../../../2.rtl/1.lib/nn/mac_pkg.sv"
 
 pkg_int() {  # localparam int NAME = N;
   local v

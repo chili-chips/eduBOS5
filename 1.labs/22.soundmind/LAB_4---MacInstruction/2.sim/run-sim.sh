@@ -25,7 +25,6 @@ cd "$(dirname "$0")"
 SIM=$(pwd)
 LAB=$(cd .. && pwd)
 STEP1=$(cd ../../LAB_1---Int8C && pwd)
-STEP3=$(cd ../../LAB_3---MacArray && pwd)
 REPO=$(cd ../../../.. && pwd)
 SIMS=${SIMS:-janushdl verilator}
 TESTS=${TESTS:-cfu lab}
@@ -38,7 +37,7 @@ has "$SIMS" janushdl || has "$SIMS" verilator || { echo "SIMS: janushdl, verilat
 . "$REPO/6.build/hw_build.lint/sources.sh"
 
 S=$LAB/1.gowin/src
-S3=$STEP3/1.gowin/src
+NN=$REPO/2.rtl/1.lib/nn
 M=$REPO/5.sim/0.models
 OUT=${OUT:-$SIM/output}
 rm -rf "$OUT"
@@ -48,7 +47,7 @@ rc=0
 
 # 1. the unit on its own
 if has "$TESTS" cfu; then
-  RTL=("$REPO/2.rtl/2.eduBOS5/edubos5_pkg.sv" "$S3/mac_pkg.sv" "$S3/mac_dot.sv" "$S/mac_cfu.sv"
+  RTL=("$REPO/2.rtl/2.eduBOS5/edubos5_pkg.sv" "$NN/mac_pkg.sv" "$NN/mac_dot.sv" "$NN/mac_cfu.sv"
        "$SIM/tb_mac_cfu.sv")
   if has "$SIMS" janushdl; then
     echo "== sim: tb_mac_cfu, JanusHDL ${JHDL_FLAGS[*]}"

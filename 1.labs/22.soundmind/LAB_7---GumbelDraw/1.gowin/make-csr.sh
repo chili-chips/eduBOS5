@@ -7,7 +7,7 @@
 # src/generated: the register file (mac7_csr.sv, mac7_csr_pkg.sv) and the
 # firmware's header (mac7_csr.h). PeakRDL, as eduSOC's CSR
 # (6.build/MakefileCSR). The header holds the whole page (mac7_page):
-# its windows from step 3's mac_pkg.sv (mac-map.sh); the drawn row is
+# its windows from 1.lib/nn/mac_pkg.sv (mac-map.sh); the drawn row is
 # 0x100 above R (mac7_soc: address bit 8). Run it after a change of
 # mac7.rdl or of mac_pkg's map.
 

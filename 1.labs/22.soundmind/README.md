@@ -231,14 +231,14 @@ Every shift, divide and narrowing throws bits away, and the model and the chip m
 |---|---|---|---|---|
 | hidden sums to int8 | [`quant.py`](LAB_1---Int8C/quant.py):77, [`composer.c`](../../4.sw/examples/composer.c):62; [`vquant.py`](LAB_1---Int8C/vquant.py):100, [`voice.c`](../../4.sw/examples/voice.c):41 | int32 >> 2, >> 5 | half up, then 0..127 | nearest; after ReLU, half up is half away from 0 |
 | a sum to its output | `quant.py`:79, `composer.c`:70; `vquant.py`:101-102, `voice.c`:49, 57 | int32 x mul >> 16 | half up, clamped | nearest |
-| the MAC's output stage | [`mac_array.sv`](LAB_3---MacArray/1.gowin/src/mac_array.sv):373-376, [`mac_pkg.sv`](LAB_3---MacArray/1.gowin/src/mac_pkg.sv):140 | 49 bits >>> shift | half up, `lo`..`hi` | the C's, wider: equal while the C's int32 holds (asserted) |
+| the MAC's output stage | [`mac_array.sv`](../../2.rtl/1.lib/nn/mac_array.sv):373-376, [`mac_pkg.sv`](../../2.rtl/1.lib/nn/mac_pkg.sv):140 | 49 bits >>> shift | half up, `lo`..`hi` | the C's, wider: equal while the C's int32 holds (asserted) |
 | `mul` into P | `mac_array.sv`:362 | 32 to 16 bits | cut | every scale is under 2^15 (asserted) |
 | an output into X | `mac_array.sv`:170 | 32 to 8 bits | cut | `lo`..`hi` keep it in int8 |
 | the FIR | [`fir_ring.c`](../../4.sw/examples/fir_ring.c):61-65, [`fir.py`](LAB_6---MacRing/fir.py):61 | int32 >> 8 | half up, int8 | as the MAC |
 | a code's odds | `composer.c`:84, `quant.py`:87 | Q15 >> bits under the top | floor | under 1 of 32,768; step 7's proof sees it |
 | the draw | `composer.c`:87 | 64 bits >> 32 | floor | a bound: below the total, so the walk ends |
 | the Gumbel noise's entry | [`composer_gumbel.c`](../../4.sw/examples/composer_gumbel.c):185-198, [`gumbel.py`](LAB_7---GumbelDraw/gumbel.py):93-100 | u's top bits | cut | a bin; its entry is the bin's mean, rounded |
-| 16 x logit + noise | `composer_gumbel.c`:205, [`mac_draw.sv`](LAB_7---GumbelDraw/1.gowin/src/mac_draw.sv):95 | 1/16 to 1/256 bits | exact | a shift left |
+| 16 x logit + noise | `composer_gumbel.c`:205, [`mac_draw.sv`](../../2.rtl/1.lib/nn/mac_draw.sv):95 | 1/16 to 1/256 bits | exact | a shift left |
 | TFLite Micro's requantize | [`fully_connected.cc`](LAB_5---TfliteOnMac/tflm/mac4/fully_connected.cc):113 | int32 x Q31 | half away from 0 | TFLite's own; LiteRT's twin runs the same |
 | emlearn's float to a logit | [`composer_eml.c`](../../4.sw/examples/composer_eml.c):46, [`libs.py`](LAB_2---Libraries/libs.py):161 | float to int32 | half away from 0 | the ±0.5f |
 | weights, on the PC | `quant.py`:45, `vquant.py`:46, 52 | float to int8 | half to even | nearest, once: the tables carry it |
@@ -420,10 +420,10 @@ Step 1 spends almost all of a note's clocks in one line of C: a weight times an 
   <img alt="The MAC array: the dot product in hardware. 1. One layer, a chunk a clock, N = 8: eduBOS5 loads W, the weights in block RAM, once, and puts each note's 16 inputs into X, 8 byte lanes of LUT RAM; 8 multipliers, an adder tree, the row's sum in int32, times mul plus bias, shifted right and rounded, clamped (ReLU, or plus or minus 64 for the voice); out to R, int32, which the CPU reads, or back into X as int8 for the next layer. A layer takes rows times chunks plus 9 clocks. 2. Where a note's clocks go: step 1, 46,473, most of them dot products; step 3, 5,060, of which the MAC is busy 630: 9.2 times faster; the rest is the CPU, the draw and the bytes in and out, the floor now. The voice: 30,627 a frame, now 1,446, 21 times. 3. How many lanes: 4, 8, 16, 32 lanes; clocks a note 5,672, 5,060, 4,770, 4,609; DSP blocks, block RAMs and LUTs grow with N" width="100%" src="0.doc/lab22-mac-array.png">
 </div>
 
-**The design** ([`mac_array.sv`](LAB_3---MacArray/1.gowin/src/mac_array.sv), its types in [`mac_pkg.sv`](LAB_3---MacArray/1.gowin/src/mac_pkg.sv)):
+**The design** ([`mac_array.sv`](../../2.rtl/1.lib/nn/mac_array.sv), its types in [`mac_pkg.sv`](../../2.rtl/1.lib/nn/mac_pkg.sv)):
 - **W**, the weights: 8 KB of block RAM, N/4 blocks side by side, so it gives N bytes a clock. The CPU writes them once, at start-up.
 - **X**, the inputs: 160 bytes in N lanes of LUT RAM, N bytes a clock. A layer can write its outputs back into X, as int8: the next layer's inputs, with no trip through the CPU.
-- **N multipliers and an adder tree** ([`mac_dot.sv`](LAB_3---MacArray/1.gowin/src/mac_dot.sv)): one chunk, N weights times N inputs, a clock. Gowin puts two 8-bit products and their sum in each DSP block.
+- **N multipliers and an adder tree** ([`mac_dot.sv`](../../2.rtl/1.lib/nn/mac_dot.sv)): one chunk, N weights times N inputs, a clock. Gowin puts two 8-bit products and their sum in each DSP block.
 - **The output stage**: the row's int32 sum, times `mul`, plus `bias` (from P, 64 entries), shifted right and rounded, then clamped to `lo`..`hi`. This is step 1's C, rounding included: half rounds up, as in the C, so the bits match. ReLU is a clamp at 0.
 - **R**: 64 int32 outputs for the CPU: the composer's logits, the voice's steps.
 
@@ -504,7 +504,7 @@ GCC needs no patch: `.insn r CUSTOM_0, 0, 0, rd, rs1, rs2` writes any R-type wor
 - **The answer** goes to `rd` the way a load's word does. The write-back mux gets no new input.
 - **Hazards:** none. The core runs one instruction at a time, so `rd` is written before the next one reads it.
 
-**The unit** ([`mac_cfu.sv`](LAB_4---MacInstruction/1.gowin/src/mac_cfu.sv)) is step 3's `mac_dot` with N = 4, and an accumulator. The accumulator lives in the unit: a third read port on the register file would cost more. It answers 2 clocks after the request: the products, then their sum.
+**The unit** ([`mac_cfu.sv`](../../2.rtl/1.lib/nn/mac_cfu.sv)) is step 3's `mac_dot` with N = 4, and an accumulator. The accumulator lives in the unit: a third read port on the register file would cost more. It answers 2 clocks after the request: the products, then their sum.
 
 **What the CPU still does.** The C is step 1's ([`composer_cfu.c`](../../4.sw/examples/composer_cfu.c), [`voice_cfu.c`](../../4.sw/examples/voice_cfu.c)), with the dot products on `mac_row()`. The composer's first layer stays C: it adds 8 rows of weights, one per code, and has no products to speed up.
 
@@ -605,13 +605,13 @@ Step 3's MAC array runs a layer on inputs the CPU wrote into X. A filter needs t
   <img alt="X as a ring: one sample in, one dot product out. 1. The ring: X's first 64 bytes, a push a sample. The head points at the next sample's byte; the window is the newest chunks times N samples, oldest first, and wraps past byte 63. The taps go into W backwards, c[31] first, so the first weight meets the oldest sample. A push is one register write, then one read of R. 2. Any start, every lane busy: X is N memories, a lane each. A window from byte 3: lanes 0 to 2 read the next row (bytes 8 to 10), lanes 3 to 7 bytes 3 to 7; a rotation by 3 puts bytes 3 to 10 in order, into step 3's products and adder tree, as is. 3. Clocks a sample, 32 taps on a clarinet's A4: the CPU 1,337, the MAC 42, 32 times fewer, bit for bit as NumPy's filter; the MAC is busy 13 of them" width="100%" src="0.doc/lab22-mac-ring.png">
 </div>
 
-**The design** (step 3's [`mac_array.sv`](LAB_3---MacArray/1.gowin/src/mac_array.sv), its new parameter `RING`; `RING=0` keeps step 3's circuit):
+**The design** (step 3's [`mac_array.sv`](../../2.rtl/1.lib/nn/mac_array.sv), its new parameter `RING`; `RING=0` keeps step 3's circuit):
 - **The ring** is X's first 2^`log2` bytes. `head` is the next sample's byte.
 - **A push** writes the sample at `head`, moves `head` on, and starts the layer on the newest `chunks` x N samples. The CPU writes one register; the sample goes in a clock later, as the registers hold it.
 - **Any start:** the window starts at any byte, not only on a chunk. X is N memories, a lane each. A lane before the first byte's lane reads the next row. Then a rotation puts the N bytes back in order, and step 3's products and adder tree run as they are.
 - **Timing:** each lane's first row is worked out a clock ahead, as the push comes. So the read path of the memories stays step 3's: a row plus the chunk. Without that, eduSOC missed 108 MHz (103 MHz).
 - **Several filters** on one window: `rows` > 1, each its own weights. A filter bank, or the real and imaginary parts of a correlator, costs no more pushes.
-- **Widths:** [`mac_dot.sv`](LAB_3---MacArray/1.gowin/src/mac_dot.sv) takes the weight and input widths as parameters, 8 here. 16-bit samples, or the I and Q halves of a complex sample, are the same circuit, wider. A complex dot product is 4 real ones: (a + jb)(c + jd) = (ac - bd) + j(ad + bc).
+- **Widths:** [`mac_dot.sv`](../../2.rtl/1.lib/nn/mac_dot.sv) takes the weight and input widths as parameters, 8 here. 16-bit samples, or the I and Q halves of a complex sample, are the same circuit, wider. A complex dot product is 4 real ones: (a + jb)(c + jd) = (ac - bd) + j(ad + bc).
 
 **The registers** ([`mac6.rdl`](LAB_6---MacRing/1.gowin/src/mac6.rdl)): step 3's, and `ring.log2` (0: off) and `push`. [`mac_ring.h`](../../4.sw/drivers/mac_ring.h) adds `mac_ring()` and `mac_push()` to step 3's driver.
 
@@ -684,9 +684,9 @@ Step 1's draw makes three passes over the codes: the weight of each, 2^(logit/16
 
 On the CPU the trick is *slower*: 6,269 clocks a note, a random number and a table read per code. Its win is elsewhere: a draw that is one pass, one compare per code, is a draw hardware can do in passing.
 
-**3. The argmax in the MAC's output stage** ([`mac_draw.sv`](LAB_7---GumbelDraw/1.gowin/src/mac_draw.sv)):
+**3. The argmax in the MAC's output stage** ([`mac_draw.sv`](../../2.rtl/1.lib/nn/mac_draw.sv)):
 - **The outputs** leave the array one by one, row 0 first, on their way into R. The draw watches them.
-- **Clock 1:** an xorshift32, the C's `random32()`, steps once per output. Its u picks the noise, from a ROM in one block RAM ([`gumbel_pkg.sv`](LAB_7---GumbelDraw/1.gowin/src/gumbel_pkg.sv), made by `gumbel.py`).
+- **Clock 1:** an xorshift32, the C's `random32()`, steps once per output. Its u picks the noise, from a ROM in one block RAM ([`gumbel_pkg.sv`](../../2.rtl/1.lib/nn/gumbel_pkg.sv), made by `gumbel.py`).
 - **Clock 2:** 16 × output + noise. Row 0, or a larger score, takes `best` and `pick`. The first of equal scores wins, as in the C.
 - **The CPU** reads one number, the pick, after the layer. The composer runs its output layer as two, pitches then lengths, each with its own draw.
 

@@ -101,7 +101,7 @@ reset ^1\.labs/03\.fake-frame-buffer/0\.ffb-core/fake_frame_buffer\.sv:[0-9]+: '
 # reset: lab 22 step 3, the MAC array's scaled sum (v7, no reset) against
 # the clamp's lo and hi: data picking data. Its output goes to X or R only
 # with t7.vld, which is reset
-reset ^1\.labs/22\.soundmind/LAB_3---MacArray/1\.gowin/src/mac_array\.sv:[0-9]+: 'u_mac\.u_array\.v7' has no reset and drives a control input
+reset ^2\.rtl/1\.lib/nn/mac_array\.sv:[0-9]+: 'u_mac\.u_array\.v7' has no reset and drives a control input
 checkrtl ^1\.labs/03\.fake-frame-buffer/0\.ffb-core/fake_frame_buffer\.sv:[0-9]+: 'u_ffb\.rgb \[11:0\]' xctrl/unreset_control: .*\(u_hdmi\.pix_q \[[0-9]+\] is the first\)
 
 # reset: the synthesizer's working registers of the voice now (lab 15): its
@@ -179,7 +179,7 @@ verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/\.\./1\.labs/22\.soundmind/BONUS_3---Ri
 # lab 22, bonus 3: the queue keeps an output's value, not its row
 verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/\.\./1\.labs/22\.soundmind/BONUS_3---RingCounters/1\.gowin/src/macq_soc\.sv:[0-9:]+ Bits of signal are not used: 'out'\[37:32\]$
 # the MAC array without RING (steps 3, 7) reads no ring: its port is tied to 0
-verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/\.\./1\.labs/22\.soundmind/LAB_3---MacArray/1\.gowin/src/mac_array\.sv:[0-9:]+ Bits of signal are not used: 'ring'\[12:8\]$
+verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/1\.lib/nn/mac_array\.sv:[0-9:]+ Bits of signal are not used: 'ring'\[12:8\]$
 # soc_cpu (and its FemtoRV copy) and lab 22 step 4 import edubos5_pkg for the
 # custom-0 port types; their PLUS_RTOS parameter hides its PLUS_RTOS: the
 # same setting, the SoC's

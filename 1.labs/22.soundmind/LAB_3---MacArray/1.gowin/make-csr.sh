@@ -7,8 +7,8 @@
 # src/generated: the register file (mac_csr.sv, mac_csr_pkg.sv) and the
 # firmware's header (mac_csr.h). PeakRDL, as eduSOC's CSR
 # (6.build/MakefileCSR). The header holds the whole page (mac_page): its
-# windows from mac_pkg.sv (mac-map.sh). Run it after a change of mac.rdl
-# or of mac_pkg's map.
+# windows from 1.lib/nn/mac_pkg.sv (mac-map.sh). Run it after a change
+# of mac.rdl or of mac_pkg's map.
 
 set -eu
 cd "$(dirname "$0")/src"

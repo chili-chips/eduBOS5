@@ -33,11 +33,11 @@
 module mac_queue
   import mac_pkg::*;
 #(
-    parameter int SLOTS = 16,   // results it holds: 2 to 64
+    parameter int SLOTS = 16,  // results it holds: 2 to 64
     parameter int BUG   = 0    // a bench's planted bug (above): 0, 1 or 2
 ) (
-    input logic arst_n,
-    input logic clk,
+    input  logic       arst_n,
+    input  logic       clk,
 
     input  logic       clear,    // one clock: empty
     input  logic       en,       // 1: the outputs go in
@@ -125,7 +125,9 @@ module mac_queue
       if (get == 1'b1) begin
         rp <= next(rp);
       end
-      case ({put, get})
+      case ({
+        put, get
+      })
         2'b10: begin
           entries <= entries + 1'b1;
           free    <= free - 1'b1;

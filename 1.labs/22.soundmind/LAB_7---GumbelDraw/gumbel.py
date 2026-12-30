@@ -9,7 +9,7 @@
 # -ln(-ln u) for a uniform u, here in 1/256 bits, from a table.
 #
 #   python3 gumbel.py table      the noise table: 4.sw/examples/gumbel_table.h
-#                                and the RTL's, src/gumbel_pkg.sv
+#                                and the RTL's, 2.rtl/1.lib/nn/gumbel_pkg.sv
 #   python3 gumbel.py check      are both what gumbel.py table would write?
 #   python3 gumbel.py tune <seed>   what the chip composes from that seed,
 #                                as quant.py tune, with this draw
@@ -44,7 +44,7 @@ c, markov = quant.c, quant.markov
 P, L = quant.P, quant.L
 SW = markov.SW
 H_OUT = os.path.join(SW, "examples", "gumbel_table.h")
-SV_OUT = os.path.join(HERE, "1.gowin", "src", "gumbel_pkg.sv")
+SV_OUT = os.path.join(HERE, "..", "..", "..", "2.rtl", "1.lib", "nn", "gumbel_pkg.sv")
 SCALE = 256 / math.log(2)  # nats to 1/256 bits
 ENTRIES = 832
 
