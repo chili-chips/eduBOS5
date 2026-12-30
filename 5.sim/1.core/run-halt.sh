@@ -5,7 +5,7 @@
 #
 # halt / halted test of eduBOS5 (tb_halt.sv): random programs, the core halted
 # at random, against a core that never is. Both cores, and the 3-state core
-# with RF_SYNC_READ, each with a bus that answers stores at once or holds
+# with USE_BRAMRF, each with a bus that answers stores at once or holds
 # them at random (STORE_WAIT 0 and 1), and USE_MUL17 0 and 1:
 # in JanusHDL (the primary; 4-state, --strict, --xprop merge) and in
 # Verilator (the backup), with more programs (it is about 50 times faster
@@ -76,14 +76,14 @@ if use janushdl "$JHDL"; then
     rs=${cfg#*:}
     for sw in 0 1; do
       for m17 in 0 1; do
-        echo "== JanusHDL, PLUS_3STG=$en RF_SYNC_READ=$rs STORE_WAIT=$sw USE_MUL17=$m17 SEED=$SEED"
+        echo "== JanusHDL, PLUS_3STG=$en USE_BRAMRF=$rs STORE_WAIT=$sw USE_MUL17=$m17 SEED=$SEED"
         t=jh_$en$rs$sw$m17
         jsva=()
         [ "$en" = 1 ] && jsva=(+define+EDUBOS5_CHECK)
         runs=$((runs + 1))
         rc=0
         timeout "$SIM_TIMEOUT" "$JHDL" --top tb_halt --timescale 1ns/10ps "${JHDL_FLAGS[@]}" \
-          "${JSEED[@]}" "${jsva[@]}" +define+RISCV_FORMAL -gPLUS_3STG=$en -gRF_SYNC_READ=$rs -gSTORE_WAIT=$sw \
+          "${JSEED[@]}" "${jsva[@]}" +define+RISCV_FORMAL -gPLUS_3STG=$en -gUSE_BRAMRF=$rs -gSTORE_WAIT=$sw \
           -gUSE_MUL17=$m17 -gN_PROG="$JHDL_PROG" "${SRC[@]}" > $t.out 2>&1 || rc=$?
         check $t.out $rc
       done
@@ -91,18 +91,18 @@ if use janushdl "$JHDL"; then
   done
 fi
 if use verilator verilator; then
-  for cfg in 0:0 1:0 1:1; do  # PLUS_3STG:RF_SYNC_READ
+  for cfg in 0:0 1:0 1:1; do  # PLUS_3STG:USE_BRAMRF
     en=${cfg%:*}
     rs=${cfg#*:}
     sva=""
     [ "$en" = 1 ] && sva="--assert -DEDUBOS5_CHECK"
     for sw in 0 1; do
       for m17 in 0 1; do
-        echo "== Verilator, PLUS_3STG=$en RF_SYNC_READ=$rs STORE_WAIT=$sw USE_MUL17=$m17 SEED=$SEED"
+        echo "== Verilator, PLUS_3STG=$en USE_BRAMRF=$rs STORE_WAIT=$sw USE_MUL17=$m17 SEED=$SEED"
         t=vl_$en$rs$sw$m17
         runs=$((runs + 1))
         if ! verilator --cc --exe --build --prefix Vtb --timing $sva --timescale 1ns/10ps \
-          -Wno-fatal -Wno-lint -Wno-style -DRISCV_FORMAL -GPLUS_3STG=$en -GRF_SYNC_READ=$rs \
+          -Wno-fatal -Wno-lint -Wno-style -DRISCV_FORMAL -GPLUS_3STG=$en -GUSE_BRAMRF=$rs \
           -GSTORE_WAIT=$sw -GUSE_MUL17=$m17 -GN_PROG="$N_PROG" --top-module tb_halt -Mdir $t \
           "${SRC[@]}" "$HERE"/vmain.cpp > $t.log 2>&1; then
           echo "FAIL: the build, see $W/$t.log"

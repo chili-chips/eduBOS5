@@ -21,7 +21,7 @@ module tb_halt;
   import edubos5_pkg::*;
   parameter int PLUS_3STG = 0;
   parameter bit STORE_WAIT = 1'b0;    // 1: a bus that holds stores at random
-  parameter bit RF_SYNC_READ = 1'b0;  // 1: needs PLUS_3STG = 1
+  parameter bit USE_BRAMRF = 1'b0;  // 1: needs PLUS_3STG = 1
   parameter bit USE_MUL17 = 1'b0;
   parameter int N_PROG = 400;         // programs
   parameter int N_RET = 1500;         // instructions per program, at most
@@ -106,7 +106,7 @@ module tb_halt;
         .PLUS_COUNTERS (1'b1),
         .PLUS_HW_MUL   (1'b1),
         .USE_MUL17     (USE_MUL17),
-        .RF_SYNC_READ  (RF_SYNC_READ)
+        .USE_BRAMRF  (USE_BRAMRF)
     ) uut (
         .clk            (cclk[g]),
         .arst_n,

@@ -21,7 +21,7 @@ module tb_rtos;
   import edubos5_pkg::*;
   parameter int PLUS_3STG = 0;
   parameter bit STORE_WAIT = 1'b0;    // 1: a bus that holds stores at random
-  parameter bit RF_SYNC_READ = 1'b0;  // 1: needs PLUS_3STG = 1
+  parameter bit USE_BRAMRF = 1'b0;  // 1: needs PLUS_3STG = 1
   parameter int N_LOOP = 300;         // loop rounds
 
   localparam int CODE = 256;  // program words
@@ -207,7 +207,7 @@ module tb_rtos;
 
   edubos5 #(
       .PLUS_3STG    (PLUS_3STG),
-      .RF_SYNC_READ (RF_SYNC_READ),
+      .USE_BRAMRF (USE_BRAMRF),
       .PLUS_HW_MUL  (1'b1),
       .PLUS_IRQ     (1'b1)
   ) uut (
@@ -287,8 +287,8 @@ module tb_rtos;
       $display("FAIL: only %0d interrupts taken", n_ack);
       errors++;
     end
-    $display("%s: PLUS_3STG=%0d STORE_WAIT=%0d RF_SYNC_READ=%0d, %0d interrupts, %0d loop rounds",
-             errors ? "FAIL" : "PASS", PLUS_3STG, STORE_WAIT, RF_SYNC_READ, n_ack, N_LOOP);
+    $display("%s: PLUS_3STG=%0d STORE_WAIT=%0d USE_BRAMRF=%0d, %0d interrupts, %0d loop rounds",
+             errors ? "FAIL" : "PASS", PLUS_3STG, STORE_WAIT, USE_BRAMRF, n_ack, N_LOOP);
     $finish;
   end : _run
 endmodule : tb_rtos

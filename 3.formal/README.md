@@ -4,7 +4,7 @@
 
 riscv-formal checks every instruction against the ISA. A simulation tries the cases you thought of; a proof covers every case, within its bound.
 
-| Proof | 2-state | 3-state | 3-state, `RF_SYNC_READ` | RV32IM (`MUL=1`) |
+| Proof | 2-state | 3-state | 3-state, `USE_BRAMRF` | RV32IM (`MUL=1`) |
 |---|---|---|---|---|
 | riscv-formal, `LEGAL=1`, bound 16 | ✅ 44 of 44 | ✅ 44 of 44 | ✅ 44 of 44 | ✅ 52 of 52 |
 | riscv-formal, the 8 M `insn` checks, `MUL=1 DEPTH=44` | ✅ 8 of 8 | ✅ 8 of 8 | | |

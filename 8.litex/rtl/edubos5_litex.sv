@@ -29,7 +29,7 @@ module edubos5_litex
     parameter bit PLUS_COUNTERS = 1'b1,  // Zicntr
     parameter bit PLUS_HW_MUL   = 1'b1,  // RV32M
     parameter bit USE_MUL17     = 1'b0,  // 1: four 17-bit products, for a 25x18 DSP
-    parameter bit RF_SYNC_READ  = 1'b0   // register file in block RAM
+    parameter bit USE_BRAMRF  = 1'b0   // register file in block RAM
 ) (
     input  logic            clk,
     input  logic            rst,         // LiteX's reset, active high
@@ -101,7 +101,7 @@ module edubos5_litex
       .PLUS_COUNTERS  (PLUS_COUNTERS),
       .PLUS_HW_MUL    (PLUS_HW_MUL),
       .USE_MUL17      (USE_MUL17),
-      .RF_SYNC_READ   (RF_SYNC_READ),
+      .USE_BRAMRF   (USE_BRAMRF),
       .PLUS_IRQ       (1'b0),          // no traps: the BIOS polls
       .PLUS_CFU       (1'b0)
   ) u_cpu (

@@ -5,7 +5,7 @@
 #
 # eduBOS5 before reset acts, in 4-state and 2-state simulators: JanusHDL
 # (the primary, --xprop merge), Icarus Verilog (after sv2v, as Icarus does
-# not read `unique if`) and Verilator (the backup). Both cores, and the 3-state core with RF_SYNC_READ; `define
+# not read `unique if`) and Verilator (the backup). Both cores, and the 3-state core with USE_BRAMRF; `define
 # RISCV_FORMAL (RVFI outputs on). Before the first clock the simulators
 # differ (2.rtl/2.eduBOS5/README.md); after it, reset has acted in all: the
 # last line of each run must show a known state and rvfi_valid=0.
@@ -64,9 +64,9 @@ if use janushdl "$JHDL"; then
   for cfg in 0:0 1:0 1:1; do
     en=${cfg%:*}
     rs=${cfg#*:}
-    echo "== JanusHDL, PLUS_3STG=$en RF_SYNC_READ=$rs"
+    echo "== JanusHDL, PLUS_3STG=$en USE_BRAMRF=$rs"
     "$JHDL" --top tb_power_up --timescale 1ns/10ps "${JHDL_FLAGS[@]}" +define+RISCV_FORMAL \
-      -gPLUS_3STG=$en -gRF_SYNC_READ=$rs "${SRC[@]}" > jh_$en$rs.out 2>&1
+      -gPLUS_3STG=$en -gUSE_BRAMRF=$rs "${SRC[@]}" > jh_$en$rs.out 2>&1
     show jh_$en$rs.out
   done
 fi
@@ -75,11 +75,11 @@ fi
 if use icarus iverilog vvp sv2v; then
   sv2v -DRISCV_FORMAL "${SRC[@]}" > all.v
   echo "+timescale+1ns/10ps" > timescale.cf
-  for cfg in 0:0 1:0 1:1; do  # PLUS_3STG:RF_SYNC_READ
+  for cfg in 0:0 1:0 1:1; do  # PLUS_3STG:USE_BRAMRF
     en=${cfg%:*}
     rs=${cfg#*:}
-    echo "== Icarus, PLUS_3STG=$en RF_SYNC_READ=$rs"
-    iverilog -g2012 -c timescale.cf -P tb_power_up.PLUS_3STG=$en -P tb_power_up.RF_SYNC_READ=$rs \
+    echo "== Icarus, PLUS_3STG=$en USE_BRAMRF=$rs"
+    iverilog -g2012 -c timescale.cf -P tb_power_up.PLUS_3STG=$en -P tb_power_up.USE_BRAMRF=$rs \
       -o ivl_$en$rs.vvp all.v
     vvp -n ivl_$en$rs.vvp > ivl_$en$rs.out 2>&1
     show ivl_$en$rs.out
@@ -90,9 +90,9 @@ if use verilator verilator; then
   for cfg in 0:0 1:0 1:1; do
     en=${cfg%:*}
     rs=${cfg#*:}
-    echo "== Verilator, PLUS_3STG=$en RF_SYNC_READ=$rs"
+    echo "== Verilator, PLUS_3STG=$en USE_BRAMRF=$rs"
     verilator --cc --exe --build --prefix Vtb --timing --timescale 1ns/10ps -Wno-fatal -Wno-lint \
-      -Wno-style -DRISCV_FORMAL -GPLUS_3STG=$en -GRF_SYNC_READ=$rs --top-module tb_power_up \
+      -Wno-style -DRISCV_FORMAL -GPLUS_3STG=$en -GUSE_BRAMRF=$rs --top-module tb_power_up \
       -Mdir vl_$en$rs "${SRC[@]}" "$HERE"/vmain.cpp > vl_$en$rs.log 2>&1
     ./vl_$en$rs/Vtb "${VSEED[@]}" > vl_$en$rs.out 2>&1
     show vl_$en$rs.out

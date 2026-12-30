@@ -725,6 +725,13 @@ run_ram() {
           proc; flatten; write_json ram.$g.json; $steps" >/dev/null 2>&1
       rc=$?
       cat ram.$g.log >> ram.log
+      # a memory the RTL puts in LUT RAM (ram_style) on a family with none
+      # (GateMate): that configuration is not for this family
+      if [ $rc -ne 0 ] && grep -q "forced mapping to distributed RAM" ram.$g.log &&
+         grep -q "ERROR: no valid mapping found for memory" ram.$g.log; then
+        echo "-- ram: $f, top $t: LUT RAM asked for, $f has none: not mapped"
+        continue
+      fi
       [ $rc -eq 0 ] && [ -s ram.$g.json ] && [ -e ram.$g.mem ] && grep -q 'Executing MEMORY_LIBMAP' ram.$g.log ||
         { failed ram "$f, top $t: exit $rc, memory_libmap not reached"; return; }
       "$PYTHON" "$HERE/run-lint-ram.py" ram.$g.log ram.$g.json ram.$g.mem > ram.$g.out 2>> ram.log ||

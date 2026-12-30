@@ -22,7 +22,7 @@ module tb_muldiv;
   parameter bit STORE_WAIT = 1'b0;
   parameter int N_RAND = 2000;
   parameter bit USE_MUL17 = 1'b0;  // 1: four 17-bit partial products, 3 clocks more
-  parameter bit RF_SYNC_READ = 1'b0;  // 1: needs PLUS_3STG = 1
+  parameter bit USE_BRAMRF = 1'b0;  // 1: needs PLUS_3STG = 1
 
   localparam int N_CORNER = 16;
   localparam int N_VEC = N_CORNER * N_CORNER + N_RAND;
@@ -96,7 +96,7 @@ module tb_muldiv;
       .PLUS_3STG    (PLUS_3STG),
       .PLUS_HW_MUL  (1'b1),
       .USE_MUL17    (USE_MUL17),
-      .RF_SYNC_READ (RF_SYNC_READ)
+      .USE_BRAMRF (USE_BRAMRF)
   ) uut (
       .clk,
       .arst_n,

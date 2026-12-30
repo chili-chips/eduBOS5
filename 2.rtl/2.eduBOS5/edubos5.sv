@@ -30,10 +30,10 @@ module edubos5
     // through one DSP (25x18), 7 EXECUTE clocks: Xilinx at 250 MHz
     parameter bit USE_MUL17 = 1'b0,
 
-    // 1: the register file reads on a clock (edubos5_rf SYNC_READ), in
-    // WAIT4REGS, so it maps to block RAM: for an FPGA with no LUT RAM
-    // (GateMate). Needs PLUS_3STG = 1, whose reads are registered anyway
-    parameter bit RF_SYNC_READ = 1'b0,
+    // 1: the register file in block RAM (edubos5_rf USE_BRAM), for an FPGA
+    // with no LUT RAM (GateMate). 0: LUT RAM. Needs PLUS_3STG = 1, whose
+    // register file reads are registered (WAIT4REGS)
+    parameter bit USE_BRAMRF = 1'b0,
 
     // 1: what FreeRTOS needs, and no more: Zicsr on mstatus, mie, mip, mtvec,
     // mepc and mcause (any other CSR reads 0), ecall, mret, and the timer and
@@ -157,7 +157,7 @@ module edubos5
   state_t       state;
 
   logic         go2exec;  // execute register load enable
-  logic         rf_re;  // RF_SYNC_READ: the register file reads (WAIT4REGS)
+  logic         rf_re;  // 3-state: the register file reads (WAIT4REGS)
 
   // A STORE is on the bus in the cycle after its FETCH_INSTR, the next
   // instruction's EXECUTE (2-state) or WAIT4REGS (3-state). Without ready, the
@@ -546,8 +546,8 @@ module edubos5
   //------------------------------------------
   edubos5_rf #(
       .TARGET_IS_ASIC (TARGET_IS_ASIC),
-      .SYNC_READ      (RF_SYNC_READ),
-      .REG_READ       (PLUS_3STG == 1)
+      .PLUS_RD_REG    (PLUS_3STG == 1),
+      .USE_BRAM       (USE_BRAMRF)
   ) u_rf (
       .clk      (clk),                      //i
       .rs1_addr (instr_f.grp.reg2reg.rs1),  //i
@@ -1096,8 +1096,8 @@ module edubos5
   assign rf_re = (state == WAIT4REGS);
 
   generate
-    if (RF_SYNC_READ && PLUS_3STG != 1) begin : g_rf_sync_needs_3stg
-      $error("edubos5: RF_SYNC_READ needs PLUS_3STG = 1 (the 3-state core)");
+    if (USE_BRAMRF && PLUS_3STG != 1) begin : g_bramrf_needs_3stg
+      $error("edubos5: USE_BRAMRF needs PLUS_3STG = 1 (the 3-state core)");
     end
   endgenerate
 

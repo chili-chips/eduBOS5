@@ -22,14 +22,14 @@ from litex.soc.cores.cpu import CPU, CPU_GCC_TRIPLE_RISCV32
 # Each variant is a set of eduBOS5 parameters (2.rtl/2.eduBOS5/README.md).
 CPU_VARIANTS = {
     # 3-state core, RV32IM, Zicntr: what eduSOC runs.
-    "standard": dict(PLUS_3STG=1, PLUS_HW_MUL=1, PLUS_COUNTERS=1, RF_SYNC_READ=0),
+    "standard": dict(PLUS_3STG=1, PLUS_HW_MUL=1, PLUS_COUNTERS=1, USE_BRAMRF=0),
     # 2-state core, RV32I: the fewest features.
-    "minimal":  dict(PLUS_3STG=0, PLUS_HW_MUL=0, PLUS_COUNTERS=0, RF_SYNC_READ=0),
+    "minimal":  dict(PLUS_3STG=0, PLUS_HW_MUL=0, PLUS_COUNTERS=0, USE_BRAMRF=0),
     # 3-state core, RV32I.
-    "lite":     dict(PLUS_3STG=1, PLUS_HW_MUL=0, PLUS_COUNTERS=0, RF_SYNC_READ=0),
+    "lite":     dict(PLUS_3STG=1, PLUS_HW_MUL=0, PLUS_COUNTERS=0, USE_BRAMRF=0),
     # standard, the register file in block RAM: for an FPGA with no LUT RAM (GateMate).
     # The multiply in four 17-bit parts.
-    "bram":     dict(PLUS_3STG=1, PLUS_HW_MUL=1, PLUS_COUNTERS=1, RF_SYNC_READ=1, USE_MUL17=1),
+    "bram":     dict(PLUS_3STG=1, PLUS_HW_MUL=1, PLUS_COUNTERS=1, USE_BRAMRF=1, USE_MUL17=1),
 }
 
 # GCC Flags ----------------------------------------------------------------------------------------

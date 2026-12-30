@@ -40,7 +40,7 @@ module uart
 
     // the Rx FIFO: 2**RX_AWIDTH bytes; 64 hold 5.6 ms of input at 115200
     // baud, while the firmware is busy
-    parameter int RX_AWIDTH    = 6
+    parameter int RX_AWIDTH = 6
 ) (
     input  logic           arst_n,
     input  logic           clk,

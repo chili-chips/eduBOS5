@@ -16,7 +16,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 module lab_2 #(
-    parameter int CNT_WIDTH    = 23,   // a step every 2**CNT_WIDTH clocks (bench: 4)
+    parameter int CNT_WIDTH = 23,  // a step every 2**CNT_WIDTH clocks (bench: 4)
 
     // How the top bit paces the LEDs.
     // 0: a clock enable. An edge detector turns the bit's rise into a

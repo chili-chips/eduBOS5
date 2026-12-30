@@ -142,7 +142,7 @@ module soc_cpu
       .TARGET_IS_ASIC (1'b0),           // x0 = 0 from the register file RAM's initial value
       .PLUS_COUNTERS  (1'b1),           // Zicntr: rdcycle, rdtime, rdinstret
       .PLUS_HW_MUL    (1'b1),           // RV32M, one 33x33 multiply: a Gowin MULT36X36
-      .RF_SYNC_READ   (1'b0),           // Gowin has LUT RAM
+      .USE_BRAMRF     (1'b0),           // Gowin has LUT RAM
       .PLUS_IRQ       (PLUS_RTOS),
       .PLUS_CFU       (PLUS_CFU),
       .PLUS_RVC       (PLUS_RVC_BUILD)  // RV32C (soc_pkg)
@@ -212,8 +212,10 @@ module soc_cpu
       .clk   (bus.clk),
       .rvld  (imem_re),
       .raddr (imem_addr),
+      .rhalf (1'b0),           // PLUS_RVC: the core wires it later
       .rdat  (imem_rdat),
       .we    (imem_wr.we),
+      .lvld  (1'b0),
       .waddr (imem_b_addr),
       .wdat  (imem_wr.data),
       .wrdat (imem_load_rdat)

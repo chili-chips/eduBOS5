@@ -102,7 +102,7 @@ if [ -n "${RISCV_FORMAL:-}" ]; then
     run rvf.legal.$en     env LEGAL=1 bash $R/3.formal/run-riscv-formal.sh $en "$JOBS"
     run rvf.mul-legal.$en env MUL=1 LEGAL=1 bash $R/3.formal/run-riscv-formal.sh $en "$JOBS"
   done
-  run rvf.rfsync-legal.1  env RF_SYNC=1 LEGAL=1 bash $R/3.formal/run-riscv-formal.sh 1 "$JOBS"
+  run rvf.bramrf-legal.1  env BRAMRF=1 LEGAL=1 bash $R/3.formal/run-riscv-formal.sh 1 "$JOBS"
   # the divide retires 36 (3-state 37) clocks after it starts: bound 44 for the M insn checks
   M_INSN=$(printf 'insn_%s_ch0 ' mul mulh mulhsu mulhu div divu rem remu)
   for en in 0 1; do

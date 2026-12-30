@@ -7,7 +7,7 @@
 # OSS CAD Suite or openXC7 (a Yosys with read_slang built in).
 #
 # usage: RISCV_FORMAL=<riscv-formal clone> [LEGAL=1] [ALIGNED=1] [LEGAL_STORES=1]
-#        [NO_SYSTEM=1] [STORE_WAIT=1] [COUNTERS=1] [MUL=1] [MUL17=1] [RF_SYNC=1]
+#        [NO_SYSTEM=1] [STORE_WAIT=1] [COUNTERS=1] [MUL=1] [MUL17=1] [BRAMRF=1]
 #        [HALT=1] [CFU=1] [RVC=1] [EXTRA=1] [DEPTH=<n>] [MODE=cover]
 #        bash run-riscv-formal.sh [PLUS_3STG] [jobs] [checks]
 #   LEGAL=1         assume legal, aligned code (rvfi_wrapper.sv): eduBOS5 has no traps
@@ -21,7 +21,7 @@
 #                   arithmetic). A divide retires 36 (3-state 37) clocks after it
 #                   starts: its insn checks need DEPTH=44 or more
 #   MUL17=1         with MUL=1: USE_MUL17=1, four 17-bit partial products, 3 clocks more
-#   RF_SYNC=1       RF_SYNC_READ=1: the register file reads on a clock (3-state only)
+#   BRAMRF=1        USE_BRAMRF=1: the register file in block RAM (3-state only)
 #   HALT=1          the halt input is free: the core stops between any two
 #                   instructions, for any number of clocks
 #   CFU=1           PLUS_CFU=1: custom-0 goes to a unit outside the core, free in
@@ -59,11 +59,11 @@ CN=0; [ "${COUNTERS:-0}" = 1 ] && CN=1
 MU=0; MUD=""; [ "${MUL:-0}" = 1 ] && MU=1 && MUD="-D RISCV_FORMAL_ALTOPS"
 M7=0; [ "${MUL17:-0}" = 1 ] && M7=1
 [ "$M7" = 1 ] && [ "$MU" = 0 ] && { echo "run-riscv-formal: MUL17=1 needs MUL=1"; exit 1; }
-RS=0; [ "${RF_SYNC:-0}" = 1 ] && RS=1
+RS=0; [ "${BRAMRF:-0}" = 1 ] && RS=1
 CF=0; [ "${CFU:-0}" = 1 ] && CF=1
 RV=0; [ "${RVC:-0}" = 1 ] && RV=1
 [ "$RV" = 1 ] && [ "$EN" != 1 ] && { echo "run-riscv-formal: RVC=1 needs PLUS_3STG=1"; exit 1; }
-sed "s/@slang_defs@/-G PLUS_3STG=$EN -G PLUS_COUNTERS=$CN -G PLUS_HW_MUL=$MU -G USE_MUL17=$M7 -G RF_SYNC_READ=$RS -G PLUS_CFU=$CF -G PLUS_RVC=$RV $MUD/" \
+sed "s/@slang_defs@/-G PLUS_3STG=$EN -G PLUS_COUNTERS=$CN -G PLUS_HW_MUL=$MU -G USE_MUL17=$M7 -G USE_BRAMRF=$RS -G PLUS_CFU=$CF -G PLUS_RVC=$RV $MUD/" \
   "$HERE/checks.cfg" > "$W/cores/edubos5/checks.cfg"
 if [ "$MU" = 1 ]; then
   sed -i -e "s/^isa rv32i$/isa rv32im/" -e "/^\[defines\]$/a \`define RISCV_FORMAL_ALTOPS" "$W/cores/edubos5/checks.cfg"

@@ -22,13 +22,13 @@ eduBOS5 is Chili.CHIPS' compact RV32I RISC-V core, open source under BSD-3-Claus
 | multiply, divide (RV32M) | `PLUS_HW_MUL=1`: all 8 M instructions, each in a fixed count of clocks, whatever its operands; the product in one 33x33 multiply (a Gowin MULT36X36), or with `USE_MUL17=1` in four 17-bit parts, 3 clocks more (one Xilinx DSP48E1, for 250 MHz). 0 (default): RV32I, no logic. openPCIE's SOC sets `PLUS_HW_MUL=1` (`make MUL=0`: 0; [RV32M](#rv32m-multiply-and-divide-plus_hw_mul)) | `ENABLE_MUL`, `ENABLE_DIV`: openPCIE's SOC sets both to 1 (`make MUL=0`: 0) |
 | stopped from outside | `halt` (request) and `halted` (grant), between two instructions ([below](#stopping-the-cpu-halt-halted)). openPCIE's SOC ties `halt` low | none |
 | traps, interrupts (FreeRTOS) | `PLUS_IRQ=1`: Zicsr on the machine CSRs FreeRTOS uses, `ecall`, `mret`, the timer and external interrupts ([below](#plus_rtos-what-freertos-needs)). 0 (default: `PLUS_RTOS` in `edubos5_pkg`): none, no logic | `ENABLE_IRQ`: its own interrupt scheme, not RISC-V's |
-| register file in block RAM | `RF_SYNC_READ=1`, 3-state only: for an FPGA with no LUT RAM, e.g. GateMate ([below](#register-file-in-block-ram-rf_sync_read)). openPCIE's SOC: `` `define SOC_EDUBOS5_RF_SYNC `` | LUT RAM or flip-flops |
+| register file in block RAM | `USE_BRAMRF=1`, 3-state only: for an FPGA with no LUT RAM, e.g. GateMate ([below](#register-file-in-block-ram-use_bramrf)). openPCIE's SOC: `` `define SOC_EDUBOS5_RF_SYNC `` | LUT RAM or flip-flops |
 | custom instructions | `PLUS_CFU=1`: the `custom-0` opcode goes to a unit outside the core, CFU Playground style: `cfu_req` (`funct7`, `funct3`, `rs1`, `rs2`) is held until `cfu_rsp.rdy`, whose `dat` goes to `rd` ([below](#plus_cfu-custom-instructions)). 0 (default): `custom-0` halts, as any unknown opcode; no logic. Lab 22 step 4 uses it for a MAC instruction | `ENABLE_PCPI`: the same idea (PCPI) |
 | compressed instructions (RV32C) | `PLUS_RVC=1`, 3-state only: the 16-bit instructions, each expanded to its 32-bit twin in front of the decoder; jumps to any 2-byte address ([below](#plus_rvc-compressed-instructions)). 0 (default): none, no logic | `COMPRESSED_ISA` |
 
 x0 is never written, so it must read 0 from the start: an FPGA RAM has a power-up value (its INIT), an ASIC does not, hence the mux.
 
-**In eduSOC** ([`soc_cpu.EDUBOS5.sv`](../3.eduSOC/soc_cpu.EDUBOS5.sv)): the 3-state core (`PLUS_3STG=1`, for 108 MHz on the GW2AR-18), RV32M with the 33x33 multiply (a Gowin MULT36X36), the counters on (`PLUS_COUNTERS=1`), the register file in LUT RAM (`RF_SYNC_READ=0`), `TARGET_IS_ASIC=0`. `halt` comes from fCAPZ's EIO (`FCAPZ=1`; else tied low). Firmware: `-march=rv32im_zicsr_zicntr`. `PLUS_RVC` follows `soc_pkg`'s `PLUS_RVC_BUILD`, off. DMEM and IMEM port B answer a load a clock after its request, the CSR two clocks after; a store to DMEM is answered in its request clock.
+**In eduSOC** ([`soc_cpu.EDUBOS5.sv`](../3.eduSOC/soc_cpu.EDUBOS5.sv)): the 3-state core (`PLUS_3STG=1`, for 108 MHz on the GW2AR-18), RV32M with the 33x33 multiply (a Gowin MULT36X36), the counters on (`PLUS_COUNTERS=1`), the register file in LUT RAM (`USE_BRAMRF=0`), `TARGET_IS_ASIC=0`. `halt` comes from fCAPZ's EIO (`FCAPZ=1`; else tied low). Firmware: `-march=rv32im_zicsr_zicntr`. `PLUS_RVC` follows `soc_pkg`'s `PLUS_RVC_BUILD`, off. DMEM and IMEM port B answer a load a clock after its request, the CSR two clocks after; a store to DMEM is answered in its request clock.
 
 openPCIE's `soc_top.sv` connects eduBOS5 to the dual-port SOC RAM, no instruction/data mux: fetch on port B (read-only), loads and stores on port A, through the SOC memory bus shared with the CSR. PicoRV32 has one bus for both, on port A.
 
@@ -36,8 +36,7 @@ openPCIE's `soc_top.sv` connects eduBOS5 to the dual-port SOC RAM, no instructio
 |---|---|
 | `edubos5.sv` | the core: control FSM, decode, load/store; multiply and divide (`PLUS_HW_MUL`) |
 | `edubos5_alu.sv` | ALU, registered output |
-| `edubos5_rf.sv` | register file: 2 read ports, asynchronous (LUT RAM; 3-state: into read registers) or registered (block RAM, `RF_SYNC_READ`), 1 synchronous write port |
-| [`edubos5.rf.xdc`](edubos5.rf.xdc) | Vivado: the register file in LUT RAM ([3-state timing](#3-state-timing-no-multicycle-paths)) |
+| `edubos5_rf.sv` | register file: 2 read ports, combinational (LUT RAM, 2-state) or registered (`PLUS_RD_REG`, 3-state) in LUT RAM or block RAM (`USE_BRAM`), 1 synchronous write port |
 | `edubos5_pkg.sv` | common types and opcodes |
 | `imem.sv` | eduSOC's program memory (IMEM): a dual-port block RAM, the fetch on one port, loads and UART writes on the other; `PLUS_RVC=1`: halfwords, the ports at `h` and `h+1` |
 | [`3.formal/`](../../3.formal) | [riscv-formal](#riscv-formal-every-instruction-against-the-isa): harness and scripts |
@@ -84,9 +83,9 @@ The openPCIE SOC does that: only the CPU writes its RAM, so nothing has to stop 
 
 | Check | Result |
 |---|---|
-| [`5.sim/1.core/run-halt.sh`](../../5.sim/1.core/run-halt.sh): 400 random RV32IM programs per configuration, halted at random, against a core that never is; the bench overwrites the memories while the core is stopped, and changes its next instruction; both cores, `RF_SYNC_READ`, stores answered at once or held at random (`STORE_WAIT`), and `USE_MUL17` 0 and 1 | 0 errors, 12 configurations. With five deliberate faults in the core, it fails |
-| riscv-formal, `HALT=1 LEGAL=1` (`halt` free, the code may change while halted) | 44 pass, both cores, also with `STORE_WAIT=1`, `DEPTH=24`, and `RF_SYNC=1` (3-state); 52 with `MUL=1 COUNTERS=1`; 48 with `EXTRA=1 NO_SYSTEM=1` |
-| `halt` = 0 against the core without `halt`, from reset, any inputs: all outputs and register file writes | proven with a miter of the two cores (ABC `scorr`): both cores, with and without RV32M, counters and `RF_SYNC_READ`. `run-leq.sh`, the whole design: PASS, both cores (the core without `halt` given the `NC_decode_reg` line of the one with it: that no-connect net is a bit narrower) |
+| [`5.sim/1.core/run-halt.sh`](../../5.sim/1.core/run-halt.sh): 400 random RV32IM programs per configuration, halted at random, against a core that never is; the bench overwrites the memories while the core is stopped, and changes its next instruction; both cores, `USE_BRAMRF`, stores answered at once or held at random (`STORE_WAIT`), and `USE_MUL17` 0 and 1 | 0 errors, 12 configurations. With five deliberate faults in the core, it fails |
+| riscv-formal, `HALT=1 LEGAL=1` (`halt` free, the code may change while halted) | 44 pass, both cores, also with `STORE_WAIT=1`, `DEPTH=24`, and `BRAMRF=1` (3-state); 52 with `MUL=1 COUNTERS=1`; 48 with `EXTRA=1 NO_SYSTEM=1` |
+| `halt` = 0 against the core without `halt`, from reset, any inputs: all outputs and register file writes | proven with a miter of the two cores (ABC `scorr`): both cores, with and without RV32M, counters and `USE_BRAMRF`. `run-leq.sh`, the whole design: PASS, both cores (the core without `halt` given the `NC_decode_reg` line of the one with it: that no-connect net is a bit narrower) |
 
 ## Validation
 
@@ -215,7 +214,7 @@ Fmax moves by place-and-route noise. Both meet 108 MHz. This is the core's share
 
 | Check | Result |
 |---|---|
-| [`5.sim/1.core/run-rtos.sh`](../../5.sim/1.core/run-rtos.sh): every Zicsr form, `ecall`, `wfi`, `mret`, and a loop of adds, multiplies, stores, loads and branches under hundreds of random timer and external interrupts, whose sums must match; both cores, `RF_SYNC_READ`, stores held at random (`STORE_WAIT`); JanusHDL, Verilator, Icarus | PASS |
+| [`5.sim/1.core/run-rtos.sh`](../../5.sim/1.core/run-rtos.sh): every Zicsr form, `ecall`, `wfi`, `mret`, and a loop of adds, multiplies, stores, loads and branches under hundreds of random timer and external interrupts, whose sums must match; both cores, `USE_BRAMRF`, stores held at random (`STORE_WAIT`); JanusHDL, Verilator, Icarus | PASS |
 | mutations: `mepc` one instruction on; an interrupt in any `EXECUTE` clock; `mstatus.MIE` not cleared on a trap; `csrrw` written back as an `LH` | each caught |
 | `run-leq.sh`, `PLUS_IRQ=0` against the RTL without `PLUS_RTOS`: every eduBOS5 configuration and `eduSOC_top` | PASS. `PLUS_RTOS` adds 2 bits to `instr_decode_reg`, so the other 12 are paired by hand: `LEQ_EXTRA` with `equiv_add -try \instr_decode_reg_gold \instr_decode_reg_gate[11:0]` |
 
@@ -433,12 +432,12 @@ The failures are expected:
 
 The 3-state core loads what `EXECUTE` needs into registers at the end of `WAIT4REGS` (`rf_re`), so every path is 1 clock:
 
-- the register file reads: LUT RAM with read registers (`edubos5_rf.sv`, `REG_READ`);
+- the register file reads: LUT RAM with read registers (`edubos5_rf.sv`, `PLUS_RD_REG`);
 - the instruction word and its opcode decode (`instr`, `instr_dec`).
 
 The SYSTEM instructions (counter and CSR reads, `ecall`, `mret`, `wfi`) are told apart in `EXECUTE`, from `instr`: that decode is off the fetch path. No multicycle constraint, nothing to prove about one, and a tool without `set_multicycle_path` (nextpnr) times the core right.
 
-Vivado infers block RAM for a 32-word RAM with registered reads, 2 RAMB18 with a 2 ns clock-to-out: 250 MHz missed by 1.4 ns. [`edubos5.rf.xdc`](edubos5.rf.xdc) keeps it in LUT RAM (read in synthesis).
+Vivado may put a 32-word RAM with registered reads in block RAM, 2 RAMB18 with a 2 ns clock-to-out: 250 MHz missed by 1.4 ns. `edubos5_rf.sv` asks each tool for LUT RAM: `ram_style` (Vivado, Yosys), `syn_ramstyle` (Gowin).
 
 | 3-state core | Vivado, xc7a200t-2, 4 ns, OOC | Gowin GW2AR-18 |
 |---|---|---|
@@ -448,20 +447,26 @@ Vivado infers block RAM for a 32-word RAM with registered reads, 2 RAMB18 with a
 
 Vivado: `USE_MUL17=1`, `PLUS_COUNTERS=1`, with the SOC RAM of openPCIE's `soc_top` around it. Gowin: the core alone with eduSOC's options (synthesis), and eduSOC's place and route. The read and instruction registers cost about 106 flip-flops; the 2-state core has none of them.
 
-### Register file in block RAM (`RF_SYNC_READ`)
+### Register file in block RAM (`USE_BRAMRF`)
+
+| `edubos5` | `edubos5_rf` | Register file |
+|---|---|---|
+| `PLUS_3STG=0` | `PLUS_RD_REG=0` | LUT RAM, combinational reads; `USE_BRAM` not looked at |
+| `PLUS_3STG=1` | `PLUS_RD_REG=1`, `USE_BRAM=0` | LUT RAM, reads registered on `rf_re` |
+| `PLUS_3STG=1`, `USE_BRAMRF=1` | `PLUS_RD_REG=1`, `USE_BRAM=1` | block RAM, reads registered on `rf_re` |
 
 An FPGA with no LUT RAM (GateMate) builds the asynchronous register file from 1,024 flip-flops and two 32-bit 32:1 read muxes. Block RAM reads only on a clock, one cycle late for the 2-state core. The 3-state core already has that cycle: the register file reads in `WAIT4REGS`, as with LUT RAM, so the timing is the same. Writes come in `FETCH_INSTR`, one clock before the next read: no bypass, and the RAM's read-during-write mode does not matter.
 
 GateMate (`synth_gatemate`, the core alone, 3-state):
 
-| | LUT RAM read (default) | `RF_SYNC_READ=1` |
+| | LUT RAM read (default) | `USE_BRAMRF=1` |
 |---|---|---|
 | `CC_DFF` | 1,490 | 466 |
 | `CC_MX4` + `CC_MX2` | 1,101 | 405 |
 | `CC_L2T4` + `CC_L2T5` + `CC_LUT1/2` | 555 | 506 |
 | `CC_BRAM_20K` | 0 | 2 (one per read port) |
 
-The GateMate figures predate the read registers of the LUT RAM column.
+The GateMate figures predate the read registers of the LUT RAM column. GateMate has no LUT RAM: the 3-state core there needs `USE_BRAMRF=1`; with 0, Yosys stops (no LUT RAM for `ram_style`).
 
 ## Found by formal
 

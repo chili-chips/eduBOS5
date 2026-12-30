@@ -27,15 +27,15 @@ module lab_12
   import lab_12_pkg::*;
   import sdram_pkg::*;
 #(
-    parameter int BIT_CLKS        = bit_clks(CLK_HZ, BAUD),  // 938 clocks a UART bit
-    parameter int N_WORDS         = 2 ** ADDR_WIDTH,         // the words tested: all 2M (8 MB)
-    parameter int TICK_CLKS       = 540_000,                 // button samples: every 5 ms
+    parameter int BIT_CLKS  = bit_clks(CLK_HZ, BAUD),  // 938 clocks a UART bit
+    parameter int N_WORDS   = 2 ** ADDR_WIDTH,         // the words tested: all 2M (8 MB)
+    parameter int TICK_CLKS = 540_000,                 // button samples: every 5 ms
 
     // sdram_ctrl's, part 2 of the lab: smarter and faster
-    parameter bit OPEN_PAGE       = 1'b0,                    // 1: keep each bank's row open
-    parameter bit LAZY_REFRESH    = 1'b0,                    // 1: refresh while the bus is idle
-    parameter bit BANK_INTERLEAVE = 1'b0,                    // 1: the address is row, bank, column
-    parameter bit BANK_XOR        = 1'b0                     // 1: and the bank XORs the row in
+    parameter bit OPEN_PAGE       = 1'b0,  // 1: keep each bank's row open
+    parameter bit LAZY_REFRESH    = 1'b0,  // 1: refresh while the bus is idle
+    parameter bit BANK_INTERLEAVE = 1'b0,  // 1: the address is row, bank, column
+    parameter bit BANK_XOR        = 1'b0   // 1: and the bank XORs the row in
 ) (
     input  logic        clk_27,         // 27 MHz oscillator
     input  logic        btn_s1,         // S1: 1 while pressed

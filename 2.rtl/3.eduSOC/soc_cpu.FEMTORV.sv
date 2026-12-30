@@ -188,8 +188,10 @@ module soc_cpu
       .clk   (bus.clk),
       .rvld  (imem_read),
       .raddr (mem_addr[31:2]),
+      .rhalf (1'b0),            // words only: FemtoRV has no RV32C
       .rdat  (imem_rdat),
       .we    (imem_wr.we),
+      .lvld  (1'b0),
       .waddr (imem_wr.addr),
       .wdat  (imem_wr.data),
       .wrdat (  /*LINT:OK*/)    // port B only writes here

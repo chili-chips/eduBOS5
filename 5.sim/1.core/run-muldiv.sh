@@ -5,7 +5,7 @@
 #
 # RV32M test of eduBOS5 (PLUS_HW_MUL=1, tb_muldiv.sv): all 8 M instructions on
 # corner and random operands against a reference, and a fixed count of clocks
-# per instruction. Both cores, and the 3-state core with RF_SYNC_READ, each
+# per instruction. Both cores, and the 3-state core with USE_BRAMRF, each
 # with stores answered at once or held at random (STORE_WAIT 0 and 1) and
 # with both multipliers (USE_MUL17 0 and 1): in JanusHDL (the primary;
 # 4-state, --strict, --xprop merge) and in Verilator (the backup), which runs
@@ -84,14 +84,14 @@ sim() {  # log, command: a pass is exit 0, the bench's PASS line and no FAIL
 
 if use janushdl "$JHDL"; then
   for m17 in 0 1; do
-    for cfg in 0:0 1:0 1:1; do  # PLUS_3STG:RF_SYNC_READ
+    for cfg in 0:0 1:0 1:1; do  # PLUS_3STG:USE_BRAMRF
       en=${cfg%:*}
       rs=${cfg#*:}
       for sw in 0 1; do
-        echo "== JanusHDL, PLUS_3STG=$en RF_SYNC_READ=$rs STORE_WAIT=$sw USE_MUL17=$m17"
+        echo "== JanusHDL, PLUS_3STG=$en USE_BRAMRF=$rs STORE_WAIT=$sw USE_MUL17=$m17"
         t=jh_$en${rs}_${sw}_$m17
         sim $t.out "$JHDL" --top tb_muldiv --timescale 1ns/10ps "${JHDL_FLAGS[@]}" "${JSEED[@]}" \
-          +define+RISCV_FORMAL -gPLUS_3STG=$en -gRF_SYNC_READ=$rs -gSTORE_WAIT=$sw \
+          +define+RISCV_FORMAL -gPLUS_3STG=$en -gUSE_BRAMRF=$rs -gSTORE_WAIT=$sw \
           -gUSE_MUL17=$m17 -gN_RAND="$JHDL_RAND" "${SRC[@]}"
       done
     done
@@ -102,12 +102,12 @@ if use icarus iverilog vvp sv2v; then
   sv2v -DRISCV_FORMAL "${SRC[@]}" > all.v
   echo "+timescale+1ns/1ps" > timescale.cf
   for m17 in 0 1; do
-    for cfg in 0:0 1:0 1:1; do  # PLUS_3STG:RF_SYNC_READ
+    for cfg in 0:0 1:0 1:1; do  # PLUS_3STG:USE_BRAMRF
       en=${cfg%:*}
       rs=${cfg#*:}
-      echo "== Icarus, PLUS_3STG=$en RF_SYNC_READ=$rs USE_MUL17=$m17"
+      echo "== Icarus, PLUS_3STG=$en USE_BRAMRF=$rs USE_MUL17=$m17"
       t=ivl_$en${rs}_$m17
-      if iverilog -g2012 -c timescale.cf -P tb_muldiv.PLUS_3STG=$en -P tb_muldiv.RF_SYNC_READ=$rs \
+      if iverilog -g2012 -c timescale.cf -P tb_muldiv.PLUS_3STG=$en -P tb_muldiv.USE_BRAMRF=$rs \
         -P tb_muldiv.N_RAND="$IVL_RAND" -P tb_muldiv.USE_MUL17=$m17 \
         -s tb_muldiv -o $t.vvp all.v > $t.log 2>&1; then
         sim $t.out vvp -n $t.vvp
@@ -120,14 +120,14 @@ fi
 
 if use verilator verilator; then
   for m17 in 0 1; do
-    for cfg in 0:0 1:0 1:1; do  # PLUS_3STG:RF_SYNC_READ
+    for cfg in 0:0 1:0 1:1; do  # PLUS_3STG:USE_BRAMRF
       en=${cfg%:*}
       rs=${cfg#*:}
       for sw in 0 1; do
-        echo "== Verilator, PLUS_3STG=$en RF_SYNC_READ=$rs STORE_WAIT=$sw USE_MUL17=$m17"
+        echo "== Verilator, PLUS_3STG=$en USE_BRAMRF=$rs STORE_WAIT=$sw USE_MUL17=$m17"
         t=vl_$en${rs}_${sw}_$m17
         if verilator --cc --exe --build --prefix Vtb --timing --timescale 1ns/10ps -Wno-fatal \
-          -Wno-lint -Wno-style -DRISCV_FORMAL -GPLUS_3STG=$en -GRF_SYNC_READ=$rs -GSTORE_WAIT=$sw -GUSE_MUL17=$m17 -GN_RAND="$N_RAND" \
+          -Wno-lint -Wno-style -DRISCV_FORMAL -GPLUS_3STG=$en -GUSE_BRAMRF=$rs -GSTORE_WAIT=$sw -GUSE_MUL17=$m17 -GN_RAND="$N_RAND" \
           --top-module tb_muldiv -Mdir $t "${SRC[@]}" "$HERE"/vmain.cpp > $t.log 2>&1; then
           sim $t.out ./$t/Vtb "${VSEED[@]}"
         else

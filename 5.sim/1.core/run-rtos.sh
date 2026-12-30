@@ -6,7 +6,7 @@
 # eduBOS5 with PLUS_RTOS (tb_rtos.sv): Zicsr, ecall, mret, wfi and the two
 # interrupts, raised at random, in JanusHDL (the primary, --xprop merge),
 # Icarus Verilog (after sv2v) and Verilator (the backup). Both cores, the
-# 3-state also with RF_SYNC_READ, and each with a bus that holds stores.
+# 3-state also with USE_BRAMRF, and each with a bus that holds stores.
 #
 # usage: [SEED=<n>|off] [SIMS="<sims>"] bash run-rtos.sh
 #   SEED  the random interrupt times (default: a random seed, printed);
@@ -35,7 +35,7 @@ trap 'echo; echo "run-rtos: stopped"; exit 130' INT TERM
 cd "$W"
 fails=0
 
-# PLUS_3STG:RF_SYNC_READ:STORE_WAIT
+# PLUS_3STG:USE_BRAMRF:STORE_WAIT
 CFGS="0:0:0 1:0:0 1:1:0 0:0:1 1:0:1"
 
 use() {  # simulator, its commands: listed in SIMS and all on PATH
@@ -61,9 +61,9 @@ show() {  # output: its PASS or FAIL lines; no PASS is a fail
 if use janushdl "$JHDL"; then
   for cfg in $CFGS; do
     IFS=: read -r en rs sw <<< "$cfg"
-    echo "== JanusHDL, PLUS_3STG=$en RF_SYNC_READ=$rs STORE_WAIT=$sw"
+    echo "== JanusHDL, PLUS_3STG=$en USE_BRAMRF=$rs STORE_WAIT=$sw"
     "$JHDL" --top tb_rtos --timescale 1ns/10ps "${JHDL_FLAGS[@]}" --seed "$SEED" \
-      -gPLUS_3STG=$en -gRF_SYNC_READ=$rs -gSTORE_WAIT=$sw "${SRC[@]}" > jh_$en$rs$sw.out 2>&1 || true
+      -gPLUS_3STG=$en -gUSE_BRAMRF=$rs -gSTORE_WAIT=$sw "${SRC[@]}" > jh_$en$rs$sw.out 2>&1 || true
     show jh_$en$rs$sw.out
   done
 fi
@@ -74,8 +74,8 @@ if use icarus iverilog vvp sv2v; then
   echo "+timescale+1ns/10ps" > timescale.cf
   for cfg in $CFGS; do
     IFS=: read -r en rs sw <<< "$cfg"
-    echo "== Icarus, PLUS_3STG=$en RF_SYNC_READ=$rs STORE_WAIT=$sw"
-    iverilog -g2012 -c timescale.cf -P tb_rtos.PLUS_3STG=$en -P tb_rtos.RF_SYNC_READ=$rs \
+    echo "== Icarus, PLUS_3STG=$en USE_BRAMRF=$rs STORE_WAIT=$sw"
+    iverilog -g2012 -c timescale.cf -P tb_rtos.PLUS_3STG=$en -P tb_rtos.USE_BRAMRF=$rs \
       -P tb_rtos.STORE_WAIT=$sw -o ivl_$en$rs$sw.vvp all.v
     vvp -n ivl_$en$rs$sw.vvp +seed=$SEED > ivl_$en$rs$sw.out 2>&1 || true
     show ivl_$en$rs$sw.out
@@ -85,9 +85,9 @@ fi
 if use verilator verilator; then
   for cfg in $CFGS; do
     IFS=: read -r en rs sw <<< "$cfg"
-    echo "== Verilator, PLUS_3STG=$en RF_SYNC_READ=$rs STORE_WAIT=$sw"
+    echo "== Verilator, PLUS_3STG=$en USE_BRAMRF=$rs STORE_WAIT=$sw"
     verilator --binary --timing --timescale 1ns/10ps -Wno-fatal -Wno-lint -Wno-style \
-      -GPLUS_3STG=$en -GRF_SYNC_READ=$rs -GSTORE_WAIT=$sw --top-module tb_rtos \
+      -GPLUS_3STG=$en -GUSE_BRAMRF=$rs -GSTORE_WAIT=$sw --top-module tb_rtos \
       -Mdir vl_$en$rs$sw "${SRC[@]}" > vl_$en$rs$sw.log 2>&1
     ./vl_$en$rs$sw/Vtb_rtos "+verilator+seed+$SEED" > vl_$en$rs$sw.out 2>&1 || true
     show vl_$en$rs$sw.out
