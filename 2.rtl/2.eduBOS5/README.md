@@ -39,7 +39,7 @@ openPCIE's `soc_top.sv` connects eduBOS5 to the dual-port SOC RAM, no instructio
 | `edubos5_rf.sv` | register file: 2 read ports, asynchronous (LUT RAM; 3-state: into read registers) or registered (block RAM, `RF_SYNC_READ`), 1 synchronous write port |
 | [`edubos5.rf.xdc`](edubos5.rf.xdc) | Vivado: the register file in LUT RAM ([3-state timing](#3-state-timing-no-multicycle-paths)) |
 | `edubos5_pkg.sv` | common types and opcodes |
-| `imem.sv` | eduSOC's program memory (IMEM): a dual-port block RAM, the fetch on one port, loads and UART writes on the other |
+| `imem.sv` | eduSOC's program memory (IMEM): a dual-port block RAM, the fetch on one port, loads and UART writes on the other; `PLUS_RVC=1`: halfwords, the ports at `h` and `h+1` |
 | [`3.formal/`](../../3.formal) | [riscv-formal](#riscv-formal-every-instruction-against-the-isa): harness and scripts |
 | [`5.sim/5.wavecrux/`](../../5.sim/5.wavecrux) | the CPU's RVFI view and its pictures ([WaveCrux](#watching-the-cpu-in-wavecrux)) |
 | [`5.sim/1.core/`](../../5.sim/1.core) | the core before reset acts, in Icarus and Verilator ([below](#a-retirement-before-reset-seen-only-in-simulation)); the RV32M test ([below](#rv32m-multiply-and-divide-plus_hw_mul)); the [halt test](#stopping-the-cpu-halt-halted); the [PLUS_RTOS test](#plus_rtos-what-freertos-needs); the [PLUS_RVC test](#plus_rvc-compressed-instructions) |
@@ -279,11 +279,14 @@ The programs print the same, apart from the clocks. Code with C runs a little sl
 
 And it sits on the 3-state core's tightest clock: the IMEM data comes in `WAIT4REGS`, which also reads the register file. Gowin's worst path: IMEM block RAM, then 9 levels through the halfword choice and the expander, into the register file read address. Xilinx's: block RAM through the expander to the decode register, 5 levels. To fit, the expander needs a clock of its own: a fetch buffer that registers the word before `WAIT4REGS` (1 clock more on a taken jump), or the register numbers taken from the 16-bit fields directly and the expanded word decoded a clock later.
 
+**The halfword IMEM** (the core does not use it yet). [`imem.sv`](imem.sv) with `PLUS_RVC=1` holds halfwords; port A reads `h`, port B `h+1`, so the 32 bits from any 2-byte address come in one read, with no halfword mux and no `buf_hi`. A load or a UART write takes both ports, on the word's two halves. The same block RAMs as with words (16 DPB, 8 RAMB36); in front of them, the address mux and `h+1`. Its initial value: the halfword form in `imem.INIT.vh`. The halfword array can become the data array of an instruction cache (`PLUS_ICACHE`): a miss fill writes both halves, as the UART does.
+
 | Check | Result |
 |---|---|
 | riscv-formal, `RVC=1 LEGAL=1` (3-state) | 69 of 69, the 25 compressed `insn` checks among them; `MUL=1 COUNTERS=1`: 77; `HALT=1`: 69 |
 | [`tb_rvc.sv`](../../5.sim/1.core/tb_rvc.sv) (`run-rvc.sh`): a 32-bit instruction across words, jumps onto 2-mod-4 addresses (16-bit and 32-bit), `c.jr` back to one, `ecall` and `mret` there, two 16-bit ones in a word, `misa`; the results and the clocks between retirements | PASS: JanusHDL, Icarus, Verilator |
 | eduSOC bench, Verilator: `voice`, `irq`, `freertos`, `tetris` (`TETRIS_SHORT`), built with C | PASS, the same output as without |
+| [`tb_imem.sv`](../../5.sim/3.blocks/tb_imem.sv) (`run-imem.sh`): `imem.sv` in words and halfwords, every word's initial value, random fetches at any alignment, loads, UART writes | PASS: JanusHDL, Icarus, Verilator. Planted: port B at `h`, or the write halves swapped: FAIL |
 | planted: C.ANDI as ORI in the expander | riscv-formal `insn_c_andi` fails |
 | planted: `buf_hi` not loaded on the second `WAIT4REGS` | `tb_rvc` fails; riscv-formal passes (its IMEM is free: it does not check that the word came from the PC) |
 | `run-leq.sh`, `PLUS_RVC=0` against the core without it | PASS: the 10 core configurations of the lint |

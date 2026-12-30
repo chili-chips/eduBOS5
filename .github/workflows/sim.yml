@@ -77,7 +77,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        bench: [power-up, muldiv, halt, rtos, rvc, soc, rtc, mtimer, soc-ram, csr-reads, lab-gpio, lab-rtc, lab-hdmi,
+        bench: [power-up, muldiv, halt, rtos, rvc, soc, rtc, mtimer, soc-ram, imem, csr-reads, lab-gpio, lab-rtc, lab-hdmi,
                 lab-ffb,
                 lab-clock, lab-fcapz, lab-uart, lab-spi, lab-i2c, lab-sdram, lab-storage, lab-i2s,
                 lab-synth, lab-filter, lab-additive, lab-soundsprites, lab-sprites, lab-cpu123,
@@ -215,6 +215,7 @@ jobs:
             rtc)       bash 5.sim/3.blocks/run-rtc.sh ;;
             mtimer)    bash 5.sim/3.blocks/run-mtimer.sh ;;
             soc-ram)   bash 5.sim/3.blocks/run-soc-ram.sh ;;
+            imem)      bash 5.sim/3.blocks/run-imem.sh ;;
             csr-reads) bash 5.sim/3.blocks/run-csr-reads.sh ;;   # under 1 min each
             lab-gpio)
               for s in 1.labs/00.GPIO-LED-PushButton/LAB_[0-3]---*/2.sim/run-sim.sh; do
