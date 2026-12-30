@@ -62,10 +62,10 @@ Programs full of multiplies and arrays (lab 22) shrink least: few of their instr
 | | Without C | With C |
 |---|---|---|
 | expander | — | about 133 LUT (Gowin) |
-| eduSOC on Gowin | 110.9 MHz | 86.1 MHz: misses 108 MHz |
-| clocks | — | about +1 % (the voice frame, TetriSaraj start-up) |
+| eduSOC on Gowin | 113.7 MHz | 103.0 MHz: misses 108 MHz |
+| clocks | — | the same (the voice frame, TetriSaraj start-up) |
 
-**The lesson in the timing:** the decoder is 17 LUTs, the expander 133. Synthesis does not merge them: the expander adds a whole layer of logic between IMEM and the register file. In one clock that path is too long. The fix is a pipeline step: expand in its own clock, from a small fetch buffer. That costs one clock after each taken jump, and buys the 108 MHz back. Which is cheaper, the clock or the bytes, is the lab's last question.
+**The lesson in the timing:** the decoder is 17 LUTs, the expander 133. Put in front of the decoder, the expander adds a whole layer of logic between IMEM and the register file, and eduBOS5 ran at 86 MHz. Moved beside it, it got most of the speed back: the register numbers and the opcode decode come straight from the 16-bit fields, and the expanded word goes only to the instruction register. Only the register number choice is left on the path (is it `c.mv`, which reads x0?). For the last 5 MHz: expand in a clock of its own, from a small fetch buffer. That costs one clock after each taken jump. Which is cheaper, the clock or the bytes, is the lab's last question.
 
 ## Where it goes
 

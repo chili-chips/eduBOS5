@@ -47,7 +47,7 @@ module edubos5
     parameter bit PLUS_CFU = 1'b0,
 
     // 1: RV32C, the 16-bit compressed instructions, each expanded to its
-    // 32-bit twin in front of the decoder; firmware -march=rv32imc. Jumps
+    // 32-bit twin beside the decoder; firmware -march=rv32imc. Jumps
     // to any 2-byte address. The IMEM reads at a halfword (imem.sv with
     // PLUS_RVC). With PLUS_IRQ, misa reads I, C (and M).
     // Needs PLUS_3STG = 1. 0: no logic
@@ -196,6 +196,10 @@ module edubos5
   // from flops. 2-state: instr is instr_f, decoded in EXECUTE
   instr_t              instr_f;
   instr_t              instr;
+  logic          [4:0] rs1_addr;  // the registers instr_f reads
+  logic          [4:0] rs2_addr;
+  opcode_t             op32_f;  // the opcode fetched, of a 32-bit instruction
+  instr_decode_t       dec32_f;  // its decode
   instr_decode_t       instr_dec_f;  // the opcode decode of instr_f
   instr_decode_t       instr_dec;  // the opcode decode of instr
   instr_decode_t       instr_decode;  // the whole decode of instr
@@ -206,27 +210,28 @@ module edubos5
   logic                is_csr;  // a Zicsr access to a machine CSR (not a counter read)
   logic is_ecall, is_mret, is_wfi;
   logic irq_take;  // an interrupt takes the place of the instruction in EXECUTE
+  logic rvc_ill;  // PLUS_RVC: instr is a reserved 16-bit one (expanded to 0)
 
   always_comb begin : _instr_decode
 
-    instr_dec_f = '0;
+    dec32_f = '0;
 
-    unique case (instr_f.opcode)
-      ALUREG:  instr_dec_f.ALUREG = HI;
-      ALUIMM:  instr_dec_f.ALUIMM = HI;
-      BRNCH:   instr_dec_f.BRNCH = HI;
-      JALR:    instr_dec_f.JALR = HI;
-      JAL:     instr_dec_f.JAL = HI;
-      AUIPC:   instr_dec_f.AUIPC = HI;
-      LUI:     instr_dec_f.LUI = HI;
-      LOAD:    instr_dec_f.LOAD = HI;
-      STORE:   instr_dec_f.STORE = HI;
-      FENCE:   instr_dec_f.FENCE = HI;
+    unique case (op32_f)
+      ALUREG:  dec32_f.ALUREG = HI;
+      ALUIMM:  dec32_f.ALUIMM = HI;
+      BRNCH:   dec32_f.BRNCH = HI;
+      JALR:    dec32_f.JALR = HI;
+      JAL:     dec32_f.JAL = HI;
+      AUIPC:   dec32_f.AUIPC = HI;
+      LUI:     dec32_f.LUI = HI;
+      LOAD:    dec32_f.LOAD = HI;
+      STORE:   dec32_f.STORE = HI;
+      FENCE:   dec32_f.FENCE = HI;
       CUSTOM0: begin  // PLUS_CFU: the unit runs it; else a halt
-        instr_dec_f.CFU    = PLUS_CFU;
-        instr_dec_f.SYSTEM = ~PLUS_CFU;
+        dec32_f.CFU    = PLUS_CFU;
+        dec32_f.SYSTEM = ~PLUS_CFU;
       end
-      default: instr_dec_f.SYSTEM = HI;  // a halt; SYSTEM: see _exec_decode
+      default: dec32_f.SYSTEM = HI;  // a halt; SYSTEM: see _exec_decode
     endcase
   end : _instr_decode
 
@@ -240,6 +245,12 @@ module edubos5
       instr_decode.TRAP   = is_ecall;
       instr_decode.MRET   = is_mret;
       instr_decode.FENCE  = is_wfi;  // wfi: a NOP, as FENCE
+    end
+
+    // PLUS_RVC: rvc_decode gave a reserved 16-bit instruction its group's
+    // decode; it halts here, from a flop
+    if (rvc_ill) begin
+      instr_decode = '{SYSTEM: HI, default: LO};
     end
 
     // PLUS_RTOS: an interrupt replaces the instruction in EXECUTE, which then
@@ -285,18 +296,31 @@ module edubos5
 
   generate
     if (PLUS_RVC == 1'b1) begin : g_rvc
-      rvc_t lo;  // the low half, as a 16-bit instruction
-      logic is32;  // lo is the low half of a 32-bit instruction
+      instr_t word;  // the 32 bits fetched
+      rvc_t   lo;  // their low half, as a 16-bit instruction
+      logic   is32;  // lo is the low half of a 32-bit instruction
 
-      assign lo      = rvc_t'(imem_rdat[15:0]);
-      assign is32    = (lo.quadrant == NOT_RVC);
-      assign instr_f = is32 ? instr_t'(imem_rdat) : rvc_expand(lo);
+      assign word        = imem_rdat;
+      assign lo          = word[15:0];
+      assign is32        = (lo.quadrant == NOT_RVC);
+      assign instr_f     = is32 ? word : rvc_expand(lo);
+      assign op32_f      = word.opcode;
+
+      // The register numbers straight from the fetched bits: the expander
+      // and the decode run beside the register file read, and end at the
+      // instruction registers (g_instr_reg)
+      assign rs1_addr    = is32 ? word.grp.reg2reg.rs1 : rvc_rs1(lo);
+      assign rs2_addr    = is32 ? word.grp.reg2reg.rs2 : rvc_rs2(lo);
+
+      // The decode too: a 16-bit one's from its group, beside the expander
+      assign instr_dec_f = is32 ? dec32_f : rvc_decode(lo);
 
       // pc_h moves with pc, pc_imm_h_reg with pc_imm_reg, ret_h with pc4ret
       always_ff @(negedge arst_n or posedge clk) begin : _halfwords
         if (arst_n == LO) begin
           pc_h         <= 1'b0;
           is_c         <= 1'b0;
+          rvc_ill      <= 1'b0;
           pc_imm_h_reg <= 1'b0;
         end
         else begin
@@ -304,7 +328,8 @@ module edubos5
             pc_h <= next_h;
           end
           if (rf_re) begin
-            is_c <= ~is32;
+            is_c    <= ~is32;
+            rvc_ill <= (instr_f.opcode == opcode_t'(0));  // a reserved one
           end
           if (go2exec) begin
             pc_imm_h_reg <= jump_h;
@@ -331,6 +356,11 @@ module edubos5
     else begin : g_no_rvc
       logic  NC_rvc;  // jump_h: no halfword addresses
       assign instr_f      = imem_rdat;
+      assign rs1_addr     = instr_f.grp.reg2reg.rs1;
+      assign rs2_addr     = instr_f.grp.reg2reg.rs2;
+      assign op32_f       = instr_f.opcode;
+      assign instr_dec_f  = dec32_f;
+      assign rvc_ill      = 1'b0;
       assign pc_h         = 1'b0;
       assign is_c         = 1'b0;
       assign ret_h        = 1'b0;
@@ -510,12 +540,12 @@ module edubos5
       .PLUS_RD_REG    (PLUS_3STG == 1),
       .USE_BRAM       (USE_BRAMRF)
   ) u_rf (
-      .clk      (clk),                      //i
-      .rs1_addr (instr_f.grp.reg2reg.rs1),  //i
-      .rs2_addr (instr_f.grp.reg2reg.rs2),  //i
-      .rf_re    (rf_re),                    //i
-      .rd_addr  (instr.grp.reg2reg.rd),     //i
-      .rf_we    (rf_we),                    //i
+      .clk      (clk),                   //i
+      .rs1_addr (rs1_addr),              //i
+      .rs2_addr (rs2_addr),              //i
+      .rf_re    (rf_re),                 //i
+      .rd_addr  (instr.grp.reg2reg.rd),  //i
+      .rf_we    (rf_we),                 //i
 
       .rf_wdat (rf_wdat),  //o
       .rs1     (rs1),      //o

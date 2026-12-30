@@ -24,7 +24,7 @@ eduBOS5 is Chili.CHIPS' compact RV32I RISC-V core, open source under BSD-3-Claus
 | traps, interrupts (FreeRTOS) | `PLUS_IRQ=1`: Zicsr on the machine CSRs FreeRTOS uses, `ecall`, `mret`, the timer and external interrupts ([below](#plus_rtos-what-freertos-needs)). 0 (default: `PLUS_RTOS` in `edubos5_pkg`): none, no logic | `ENABLE_IRQ`: its own interrupt scheme, not RISC-V's |
 | register file in block RAM | `USE_BRAMRF=1`, 3-state only: for an FPGA with no LUT RAM, e.g. GateMate ([below](#register-file-in-block-ram-use_bramrf)). openPCIE's SOC: `` `define SOC_EDUBOS5_RF_SYNC `` | LUT RAM or flip-flops |
 | custom instructions | `PLUS_CFU=1`: the `custom-0` opcode goes to a unit outside the core, CFU Playground style: `cfu_req` (`funct7`, `funct3`, `rs1`, `rs2`) is held until `cfu_rsp.rdy`, whose `dat` goes to `rd` ([below](#plus_cfu-custom-instructions)). 0 (default): `custom-0` halts, as any unknown opcode; no logic. Lab 22 step 4 uses it for a MAC instruction | `ENABLE_PCPI`: the same idea (PCPI) |
-| compressed instructions (RV32C) | `PLUS_RVC=1`, 3-state only: the 16-bit instructions, each expanded to its 32-bit twin in front of the decoder; jumps to any 2-byte address ([below](#plus_rvc-compressed-instructions)). 0 (default): none, no logic | `COMPRESSED_ISA` |
+| compressed instructions (RV32C) | `PLUS_RVC=1`, 3-state only: the 16-bit instructions, each expanded to its 32-bit twin beside the decoder; jumps to any 2-byte address ([below](#plus_rvc-compressed-instructions)). 0 (default): none, no logic | `COMPRESSED_ISA` |
 
 x0 is never written, so it must read 0 from the start: an FPGA RAM has a power-up value (its INIT), an ASIC does not, hence the mux.
 
@@ -245,49 +245,33 @@ Retired, a `custom-0` reports `rs1`, `rs2` used and `rd` written on RVFI, as any
 
 ## `PLUS_RVC`: compressed instructions
 
-`PLUS_RVC=1` adds RV32C, the 16-bit instructions, to the 3-state core. `rvc_expand` ([`edubos5_pkg.sv`](edubos5_pkg.sv)) turns each into its 32-bit twin, a plain table in front of the decoder; a reserved one gives 0, which halts. Firmware: `-march=rv32imc`. `PLUS_RVC=0` (default): no logic, the same core (LEQ).
+`PLUS_RVC=1` adds RV32C, the 16-bit instructions, to the 3-state core. `rvc_expand` ([`edubos5_pkg.sv`](edubos5_pkg.sv)) turns each into its 32-bit twin, a table over typed 16-bit formats. It runs beside the decoder, not in front of it: `rvc_rs1` and `rvc_rs2` take the register numbers straight from the 16-bit fields, `rvc_decode` the opcode decode from the instruction's group, and the expanded word ends at the instruction register. A reserved one expands to 0; the core halts on it (`rvc_ill`). Firmware: `-march=rv32imc`. `PLUS_RVC=0` (default): no logic, the same core (LEQ).
 
-The PC counts halfwords: a jump may go to any 2-byte address, `mepc` keeps bit 1, and with `PLUS_IRQ` `misa` reads I, C (and M). The IMEM stays one word wide. The instruction at the PC comes from the word read, or from `buf_hi`, the upper half of the word before:
+The PC counts halfwords: a jump may go to any 2-byte address, `mepc` keeps bit 1, and with `PLUS_IRQ` `misa` reads I, C (and M). The IMEM holds halfwords ([`imem.sv`](imem.sv) with `PLUS_RVC=1`): port A reads `h`, port B `h+1`, so the 32 bits from any 2-byte address come in one read. So every instruction, 16-bit or 32-bit, at any halfword, in sequence or after a jump, takes the clocks of its 32-bit twin. A load or a UART write takes both ports, on the word's two halves; the same block RAMs as with words (16 DPB, 8 RAMB36). The halfword array can become the data array of an instruction cache (`PLUS_ICACHE`): a miss fill writes both halves, as the UART does.
 
-| Case | Clocks |
-|---|---|
-| 16-bit or 32-bit, in sequence, at any halfword | as its 32-bit twin: `FETCH_INSTR` already reads the word of the next one |
-| a jump onto a 16-bit instruction at 2 mod 4 | as RV32I |
-| a jump onto a 32-bit instruction at 2 mod 4 | 1 more: `WAIT4REGS` again, for the word with its upper half |
-| two 16-bit instructions in one word | one read; it saves no clock, since the core reads a word every instruction anyway |
-
-In eduSOC: `PLUS_RVC_BUILD` in [`soc_pkg.sv`](../3.eduSOC/soc_pkg.sv), off. On, `6.build/Makefile` adds `c` to `-march`. A trap handler is `aligned(4)`: `mtvec` takes a word address.
+In eduSOC: `PLUS_RVC_BUILD` in [`soc_pkg.sv`](../3.eduSOC/soc_pkg.sv), off. On, `6.build/Makefile` adds `c` to `-march`, and the examples' `imem.hex` come in halfwords. A trap handler is `aligned(4)`: `mtvec` takes a word address.
 
 | | `PLUS_RVC=0` | `PLUS_RVC=1` |
 |---|---|---|
-| Gowin, the core alone (synthesis) | 1663 LUT, 322 ALU, 860 FF | 1802 LUT, 355 ALU, 880 FF |
-| Gowin, eduSOC (GW2AR-18, needs 108 MHz) | 110.9 MHz; 8877 LUT, 1443 ALU, 6053 FF | ❌ 86.1 MHz; 9170 LUT, 1477 ALU, 6074 FF |
-| Xilinx OOC, xc7a200t-2 at 4 ns | WNS -0.18 ns (+0.08 in another run: placement); 1252 LUT, 927 FF | ❌ WNS -2.44 ns (about 155 MHz); 1490 LUT, 948 FF |
+| Gowin, the core alone (synthesis; eduSOC's options) | 2038 LUT, 323 ALU, 935 FF | 2258 LUT, 355 ALU, 940 FF |
+| Gowin, eduSOC (GW2AR-18, needs 108 MHz) | 113.7 MHz; 8813 LUT, 1445 ALU, 6053 FF | ❌ 103.0 MHz; 9154 LUT, 1478 ALU, 6058 FF |
+| Xilinx OOC, xc7a200t-2 at 4 ns, with IMEM | WNS -0.11 ns; 1460 LUT, 1021 FF | ❌ WNS -1.37 ns (about 186 MHz); 1466 LUT, 1027 FF |
 | code (`.text`, `-Os`): `main`, `tetris`, `tetris_rtos`, `freertos`, `voice` | 1116, 10264, 15572, 6800, 3956 bytes | 884, 7804, 11852, 4996, 3540: 11 to 27% less |
-| clocks: `voice`, one frame; `freertos`: tick, yield switch, tick switch | 30627; 566, 474, 701 | 30888; 568, 477, 688 |
-| TetriSaraj (HDMI): start to the title line | | 1.0% more |
+| clocks: `voice`, one frame; `freertos`: tick, yield switch, tick switch | 30627; 566, 474, 701 | 30624; 566, 474, 701 |
 
-The programs print the same, apart from the clocks. Code with C runs a little slower: GCC picks other sequences, and a jump onto a 32-bit instruction at 2 mod 4 costs a clock.
+The programs print the same, apart from the clocks, and run as fast: TetriSaraj draws its title line in the same clock.
 
-**Why it misses 108 MHz and 250 MHz.** The table did not merge with the decoder. Synthesized alone:
-
-| LUTs | decode | expander | both, one cone |
-|---|---|---|---|
-| Gowin (LUT4) | 17 | 133 | 184 |
-| Xilinx (LUT6) | 11 | 131 | 189 |
-
-And it sits on the 3-state core's tightest clock: the IMEM data comes in `WAIT4REGS`, which also reads the register file. Gowin's worst path: IMEM block RAM, then 9 levels through the halfword choice and the expander, into the register file read address. Xilinx's: block RAM through the expander to the decode register, 5 levels. To fit, the expander needs a clock of its own: a fetch buffer that registers the word before `WAIT4REGS` (1 clock more on a taken jump), or the register numbers taken from the 16-bit fields directly and the expanded word decoded a clock later.
-
-**The halfword IMEM** (the core does not use it yet). [`imem.sv`](imem.sv) with `PLUS_RVC=1` holds halfwords; port A reads `h`, port B `h+1`, so the 32 bits from any 2-byte address come in one read, with no halfword mux and no `buf_hi`. A load or a UART write takes both ports, on the word's two halves. The same block RAMs as with words (16 DPB, 8 RAMB36); in front of them, the address mux and `h+1`. Its initial value: the halfword form in `imem.INIT.vh`. The halfword array can become the data array of an instruction cache (`PLUS_ICACHE`): a miss fill writes both halves, as the UART does.
+**Why it misses 108 MHz and 250 MHz.** The IMEM data comes in `WAIT4REGS`, which also reads the register file. Without C, the IMEM output is the register file's read address. With C, `rvc_rs1` picks it from the 16-bit fields first: Gowin's worst path is IMEM block RAM, 4 LUT levels, then the LUT RAM read (slack -0.45 ns). The choice needs the quadrant, `funct3` and, for `c.mv` (which reads x0), whether `rs2` is 0. Xilinx's worst paths, all near -1.3 ns: a load address through the halfword IMEM's `h+1` into its block RAM, IMEM to the register file, and IMEM through the expander to the instruction register. What would fit: a fetch buffer, a register in front of `WAIT4REGS`, at 1 clock more on each taken jump.
 
 | Check | Result |
 |---|---|
-| riscv-formal, `RVC=1 LEGAL=1` (3-state) | 69 of 69, the 25 compressed `insn` checks among them; `MUL=1 COUNTERS=1`: 77; `HALT=1`: 69 |
-| [`tb_rvc.sv`](../../5.sim/1.core/tb_rvc.sv) (`run-rvc.sh`): a 32-bit instruction across words, jumps onto 2-mod-4 addresses (16-bit and 32-bit), `c.jr` back to one, `ecall` and `mret` there, two 16-bit ones in a word, `misa`; the results and the clocks between retirements | PASS: JanusHDL, Icarus, Verilator |
+| riscv-formal, `RVC=1 LEGAL=1` (3-state) | 69 of 69, the 25 compressed `insn` checks among them; `MUL=1 COUNTERS=1`: 77 |
+| [`tb_rvc.sv`](../../5.sim/1.core/tb_rvc.sv) (`run-rvc.sh`): a 32-bit instruction across words, jumps onto 2-mod-4 addresses (16-bit and 32-bit), `c.jr` back to one, `ecall` and `mret` there, two 16-bit ones in a word, a jump to IMEM's last halfword and back, `misa`; the results and the clocks between retirements | PASS: JanusHDL, Icarus, Verilator |
 | eduSOC bench, Verilator: `voice`, `irq`, `freertos`, `tetris` (`TETRIS_SHORT`), built with C | PASS, the same output as without |
 | [`tb_imem.sv`](../../5.sim/3.blocks/tb_imem.sv) (`run-imem.sh`): `imem.sv` in words and halfwords, every word's initial value, random fetches at any alignment, loads, UART writes | PASS: JanusHDL, Icarus, Verilator. Planted: port B at `h`, or the write halves swapped: FAIL |
-| planted: C.ANDI as ORI in the expander | riscv-formal `insn_c_andi` fails |
-| planted: `buf_hi` not loaded on the second `WAIT4REGS` | `tb_rvc` fails; riscv-formal passes (its IMEM is free: it does not check that the word came from the PC) |
+| planted: `c.li` reads `rd`, not x0 (`rvc_rs1`) | `tb_rvc` fails; riscv-formal `insn_c_li` and `reg` fail |
+| planted: `c.sw` offset bits 2 and 6 swapped (`sw_off`) | `tb_rvc` fails; riscv-formal `insn_c_sw` fails |
+| planted: `rvc_ill` never set | riscv-formal `ill` fails; `tb_rvc` passes (it runs no reserved instruction) |
 | `run-leq.sh`, `PLUS_RVC=0` against the core without it | PASS: the 10 core configurations of the lint |
 
 ## Watching the CPU in WaveCrux

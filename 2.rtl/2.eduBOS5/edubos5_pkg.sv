@@ -754,6 +754,112 @@ package edubos5_pkg;
     return x;
   endfunction
 
+  // The register numbers a 16-bit instruction reads, as its 32-bit twin
+  // does, taken from its own fields: so the register file reads beside the
+  // expander, not after it. One that reads no register gets any number
+  function automatic logic [4:0] rvc_rs1(rvc_t c);
+    logic [4:0] r;
+    unique case (c.quadrant)
+      C0:      r = (c.grp.ciw.func3.q0 == C_ADDI4SPN) ? SP : xreg(c.grp.cl.rs1);
+      C1: begin
+        unique case (c.grp.ci.func3.q1)
+          C_ADDI, C_LUI: r = c.grp.ci.rd_rs1;  // C.ADDI16SP: rd is sp
+          C_LI:          r = X0;
+          default:       r = xreg(c.grp.cb.rd_rs1);  // C_MISC_ALU, the branches
+        endcase
+      end
+      C2: begin
+        unique case (c.grp.ci.func3.q2)
+          C_LWSP, C_SWSP: r = SP;
+          C_JR_MV_ADD:
+          if (!c.grp.cr.add && (c.grp.cr.rs2 != X0)) begin
+            r = X0;  // C.MV: x0 + rs2
+          end
+          else begin
+            r = c.grp.cr.rd_rs1;
+          end
+          default:        r = c.grp.ci.rd_rs1;  // C_SLLI
+        endcase
+      end
+      default: r = c.grp.ci.rd_rs1;  // NOT_RVC: not used
+    endcase
+    return r;
+  endfunction
+
+  function automatic logic [4:0] rvc_rs2(rvc_t c);
+    logic [4:0] r;
+    unique case (c.quadrant)
+      C0:      r = xreg(c.grp.cs.rs2);  // C.SW
+      C1: begin
+        unique case (c.grp.cb.func3.q1)
+          C_BEQZ, C_BNEZ: r = X0;  // compared with x0
+          default:        r = xreg(c.grp.ca.rs2);  // C_ARITH
+        endcase
+      end
+      default: r = c.grp.cr.rs2;  // C.MV, C.ADD, C.SWSP; NOT_RVC: not used
+    endcase
+    return r;
+  endfunction
+
+  // The decode of the opcode a 16-bit instruction expands to, from its group
+  // alone: beside the expander, not after it. A reserved one gets its
+  // group's; it expands to 0, and the core halts on that (rvc_ill)
+  function automatic instr_decode_t rvc_decode(rvc_t c);
+    instr_decode_t d;
+    d = '0;
+    unique case (c.quadrant)
+      C0: begin
+        unique case (c.grp.ciw.func3.q0)
+          C_ADDI4SPN: d.ALUIMM = HI;
+          C_LW:       d.LOAD = HI;
+          C_SW:       d.STORE = HI;
+          default:    d.SYSTEM = HI;  // F, D, reserved
+        endcase
+      end
+      C1: begin
+        unique case (c.grp.ci.func3.q1)
+          C_ADDI, C_LI:   d.ALUIMM = HI;
+          C_LUI:
+          if (c.grp.ci.rd_rs1 == SP) begin
+            d.ALUIMM = HI;  // C.ADDI16SP
+          end
+          else begin
+            d.LUI = HI;
+          end
+          C_MISC_ALU:
+          if (c.grp.cb.alu == C_ARITH) begin
+            d.ALUREG = HI;
+          end
+          else begin
+            d.ALUIMM = HI;
+          end
+          C_BEQZ, C_BNEZ: d.BRNCH = HI;
+          default:        d.JAL = HI;  // C_JAL, C_J
+        endcase
+      end
+      C2: begin
+        unique case (c.grp.ci.func3.q2)
+          C_SLLI:  d.ALUIMM = HI;
+          C_LWSP:  d.LOAD = HI;
+          C_JR_MV_ADD:
+          if (c.grp.cr.rs2 != X0) begin
+            d.ALUREG = HI;  // C.MV, C.ADD
+          end
+          else if (c.grp.cr.add && (c.grp.cr.rd_rs1 == X0)) begin
+            d.SYSTEM = HI;  // C.EBREAK
+          end
+          else begin
+            d.JALR = HI;  // C.JR, C.JALR
+          end
+          C_SWSP:  d.STORE = HI;
+          default: d.SYSTEM = HI;  // F, D, reserved
+        endcase
+      end
+      default: d.SYSTEM = HI;  // NOT_RVC: not used
+    endcase
+    return d;
+  endfunction
+
   //necessary for the ALU shifts
   function automatic logic [31:0] flip32(input logic [31:0] x);
     logic [31:0] y;
