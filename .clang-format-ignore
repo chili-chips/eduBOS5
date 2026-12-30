@@ -13,4 +13,5 @@
 6.build/csr_build/**
 1.labs/**/src/generated/**
 4.sw/examples/*_table.h
+4.sw/examples/*_aot_net.h
 4.sw/music/scores.h

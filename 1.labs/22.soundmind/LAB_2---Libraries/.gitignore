@@ -2,3 +2,5 @@
 tflm/build/
 # run-libs.sh
 2.sim/output/
+# run-aot.sh
+2.sim/output-aot/

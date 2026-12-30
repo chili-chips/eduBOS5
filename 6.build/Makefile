@@ -118,6 +118,24 @@ ifneq ($(filter $(APP),$(TFLM_APPS)),)
   APP_INC  := -I$(LIB22)/tflm
   APP_LIBS := $(LIB22)/tflm/build/$(TFLM_LIB).a -lm -lc
 endif
+# TFLite Micro's model compiled ahead (LAB_2's aot/aot.py): <app>_net.cc
+# calls TFLite Micro's reference kernel, with no interpreter; libtflm.a
+# gives only its MultiplyByQuantizedMultiplier(). They fit IMEM, but need
+# the TFLite Micro tree, so make apps skips them too. AOT_KERNEL=mac4: the
+# dot products on mac4 (step 5's idea; lab 22 step 4's chip or the ISS)
+AOT_APPS   := composer_aot voice_aot
+AOT_KERNEL ?= ref
+BIG_APPS   += $(AOT_APPS)
+ifneq ($(filter $(APP),$(AOT_APPS)),)
+  AOT_OBJ  := $(OUT)_net.o
+  APP_LIBS := $(AOT_OBJ) $(LIB22)/tflm/build/libtflm.a
+endif
+AOT_CXXFLAGS := -march=rv32im_zicsr -mabi=ilp32 -Os -std=gnu++17 -Wall -Wextra -Werror \
+                -fno-exceptions -fno-rtti -fno-threadsafe-statics -fno-use-cxa-atexit \
+                -ffunction-sections -fdata-sections -fno-asynchronous-unwind-tables -DNDEBUG \
+                -DTF_LITE_STATIC_MEMORY -DTF_LITE_STRIP_ERROR_STRINGS \
+                -isystem $(LIB22)/tflm/build/tree -I$(SW)/drivers \
+                -DAOT_MAC4=$(if $(filter mac4,$(AOT_KERNEL)),1,0)
 
 soc_int = $(shell $(PYTHON) -c "import re,sys; t=open('$(SOC_PKG)').read(); \
   m=re.search(r'localparam\s+int\s+$(1)\s*=\s*([0-9_* ]+);', t); \
@@ -153,11 +171,15 @@ $(SW_BLD)/main.lds: $(SW)/link.lds $(SOC_PKG)
 	@mkdir -p $(SW_BLD)
 	$(CROSS)cpp -P -undef -D IMEM_BYTES=$(IMEM_BYTES) -D DMEM_BYTES=$(DMEM_BYTES) $< -o $@
 
-$(OUT).elf: $(SW)/boot.s $(APP_SRC) $(DRIVERS) $(HEADERS) $(SW_BLD)/main.lds $(MIDI)
+$(OUT).elf: $(SW)/boot.s $(APP_SRC) $(DRIVERS) $(HEADERS) $(SW_BLD)/main.lds $(MIDI) $(AOT_OBJ)
 	@mkdir -p $(dir $@)
 	$(MID2C) --check
 	$(CROSS)gcc $(CFLAGS) $(LDFLAGS) -o $@ $(SW)/boot.s $(APP_SRC) $(DRIVERS) $(APP_LIBS) -lgcc
 	$(CROSS)size $@
+
+$(AOT_OBJ): $(SW)/examples/$(APP)_net.cc $(SW)/examples/$(APP)_net.h
+	@mkdir -p $(dir $@)
+	$(CROSS)g++ $(AOT_CXXFLAGS) -c $< -o $@
 
 $(OUT).bin: $(OUT).elf
 	$(CROSS)objcopy -O binary $< $@

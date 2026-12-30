@@ -150,6 +150,8 @@ case " $APPS " in *" organ "*) TIMEOUT_US=$((TIMEOUT_US + 300000)) ;; esac
 case " $APPS " in *" composer "*) TIMEOUT_US=$((TIMEOUT_US + 300000)) ;; esac
 # voice: 21 lines of 32 gains on the console, about 7.5 ms each
 case " $APPS " in *" voice "*) TIMEOUT_US=$((TIMEOUT_US + 100000)) ;; esac
+# voice_aot: voice's 21 lines, compiled ahead (lab 22, part 2); composer_aot's one tune needs no more
+case " $APPS " in *" voice_aot "*) TIMEOUT_US=$((TIMEOUT_US + 100000)) ;; esac
 WAV_ARGS=()
 if [ "$WAV" = 1 ]; then
   mkdir -p "$W/wav"
@@ -223,7 +225,7 @@ bench() {
   done
 }
 
-bench lcd "-GVIDEO_OUT=0 -GSD_BUS=0" main edid flash rainbow gamepad melody beeps sid organ synth_clocks rules markov composer voice sdcard hspi video rtc \
+bench lcd "-GVIDEO_OUT=0 -GSD_BUS=0" main edid flash rainbow gamepad melody beeps sid organ synth_clocks rules markov composer voice composer_aot voice_aot sdcard hspi video rtc \
   irq freertos freertos_full tetris tetris_rtos
 bench sdbus "-GVIDEO_OUT=0 -GSD_BUS=1" sdcard
 bench hdmi "-GVIDEO_OUT=1 -GSD_BUS=0" video tetris tetris_rtos

@@ -11,6 +11,8 @@
 #      step 4's mac4 (LAB_2's iss/iss-clocks.cpp): its clocks
 #   4. its tune or its gains against its twin in Python (libs.py): both
 #      libraries must give the same, note for note and gain for gain
+#   5. the same model compiled ahead (LAB_2's aot/aot.py), no interpreter,
+#      its dot products on mac4 (AOT_KERNEL=mac4): the same again
 #
 # The programs need more than eduSOC's 32 KB of IMEM (step 2), so the ISS
 # runs them, not the eduSOC bench.
@@ -49,11 +51,14 @@ for app in composer_tflm voice_tflm; do
   else
     want=$(python3 "$LIB22/libs.py" frames tflm)
   fi
-  for lib in libtflm libtflm_mac4; do
-    make -s -C "$REPO/6.build" app APP=$app TFLM_LIB=$lib SW_BLD="$OUT/$lib" \
-      IMEM_BYTES="$IMEM_BYTES" > "$OUT/$app.$lib.log" 2>&1 || { cat "$OUT/$app.$lib.log"; exit 1; }
+  for lib in libtflm libtflm_mac4 aot_mac4; do
+    prog=$app  # aot_mac4: the model compiled ahead, its dot products on mac4
+    [ $lib = aot_mac4 ] && prog=${what}_aot
+    make -s -C "$REPO/6.build" app APP=$prog TFLM_LIB=$lib AOT_KERNEL=mac4 \
+      SW_BLD="$OUT/$lib" IMEM_BYTES="$IMEM_BYTES" > "$OUT/$app.$lib.log" 2>&1 ||
+      { cat "$OUT/$app.$lib.log"; exit 1; }
     log=$OUT/$app.$lib.iss.log
-    "$OUT/iss-clocks" "$OUT/$lib/$app/$app.bin" "$what: done" 2>&1 | tr -d '\r' > "$log" ||
+    "$OUT/iss-clocks" "$OUT/$lib/$prog/$prog.bin" "$what: done" 2>&1 | tr -d '\r' > "$log" ||
       { echo "ERROR: $app ($lib) on the ISS:"; tail -5 "$log"; rc=1; continue; }
     if [ "$what" = composer ]; then
       got=$(grep -a "^tune: " "$log" | sed 's/^tune: //')
@@ -62,7 +67,7 @@ for app in composer_tflm voice_tflm; do
       got=$(grep -ao "voice: [0-9]* -[0-9]*: [0-9 ]*" "$log" | sed 's/ *$//')
       clocks=$(grep -ao "[0-9]* clocks a frame" "$log")
     fi
-    bytes=$(riscv-none-elf-size "$OUT/$lib/$app/$app.elf" | awk 'NR == 2 {print $1}')
+    bytes=$(riscv-none-elf-size "$OUT/$lib/$prog/$prog.elf" | awk 'NR == 2 {print $1}')
     if [ -n "$got" ] && [ "$got" = "$want" ]; then
       echo "ok: $app, $lib: as libs.py, $(echo "$got" | wc -l) line(s); $clocks; $bytes bytes of code"
     else

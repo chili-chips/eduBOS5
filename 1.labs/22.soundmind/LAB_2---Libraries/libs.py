@@ -301,8 +301,9 @@ def rows(a, fmt=str):
 
 
 def c_array(data, name):
-    """A byte array, aligned for TFLite Micro"""
-    return (f"static const uint8_t {name}[{len(data)}] __attribute__((aligned(16))) = {{\n"
+    """A byte array, aligned for TFLite Micro; unused in the AOT programs (aot/aot.py)"""
+    return (f"static const uint8_t {name}[{len(data)}]"
+            " __attribute__((aligned(16), unused)) = {\n"
             f"{numbers([f'0x{b:02x}' for b in data])}}};\n")
 
 

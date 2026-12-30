@@ -4,8 +4,10 @@
 # SPDX-License-Identifier: BSD-3-Clause
 #
 # Lab 22, part 2: the composer and the voice three ways, on eduBOS5's
-# instruction set: our int8 C (step 1), emlearn, TFLite Micro.
-#   1. the C headers are what libs.py makes of composer.pt and voice.pt
+# instruction set: our int8 C (step 1), emlearn, TFLite Micro, and TFLite
+# Micro's model compiled ahead, with no interpreter (aot/aot.py).
+#   1. the C headers are what libs.py makes of composer.pt and voice.pt, and
+#      the AOT nets what aot.py makes of the .tflite files
 #   2. TFLite Micro built for RV32IM (tflm/build.sh), once
 #   3. each program linked for eduSOC's IMEM (soc_pkg.sv, 32 KB): does it fit?
 #   4. and linked with IMEM_BYTES (default 64 KB), for the ISS: wyvernSemi's
@@ -13,9 +15,10 @@
 #   5. its tune or its gains, against its twin in Python, note for note and
 #      gain for gain; its clocks; its bytes (sizes.py)
 #
-# The eduSOC bench runs only our own C (LAB_1's run-sim.sh and
-# run-voice.sh). The ISS counts every program's clocks, ours too, to
-# compare with the bench. emlearn's fit in 32 KB; TFLite Micro's do not.
+# The eduSOC bench runs our own C (LAB_1's run-sim.sh and run-voice.sh)
+# and the AOT programs (run-aot.sh). The ISS counts every program's clocks,
+# ours too, to compare with the bench. emlearn's fit in 32 KB; TFLite
+# Micro's do not; compiled ahead, they do.
 #
 # env:  IMEM_BYTES  IMEM for the ISS builds (default 65536)
 #       OUT         the output folder (default 2.sim/output)
@@ -32,6 +35,7 @@ mkdir -p "$OUT"
 OUT=$(cd "$OUT" && pwd)
 
 python3 "$LAB/libs.py" c --check
+python3 "$LAB/aot/aot.py" c --check
 [ -f "$LAB/tflm/build/libtflm.a" ] || bash "$LAB/tflm/build.sh"
 
 # the ISS, as LAB_11 of CPU123 builds it
@@ -45,7 +49,7 @@ g++ -O2 -std=c++17 -w -I"$OUT/iss-src" -I"$REPO/5.sim/4.soc-vproc/iss" \
 rc=0
 printf "%-14s %-26s %8s %8s %8s %8s %8s %8s %8s\n" program "eduSOC IMEM" weights library \
   float libm/c ours IMEM DMEM > "$OUT/sizes.txt"
-for app in composer voice composer_eml voice_eml composer_tflm voice_tflm; do
+for app in composer voice composer_eml voice_eml composer_tflm voice_tflm composer_aot voice_aot; do
   # eduSOC as it is
   if make -s -C "$REPO/6.build" app APP=$app SW_BLD="$OUT/soc" > "$OUT/$app.soc.log" 2>&1; then
     fit=fits
@@ -64,6 +68,7 @@ for app in composer voice composer_eml voice_eml composer_tflm voice_tflm; do
     { echo "ERROR: $app on the ISS:"; tail -5 "$OUT/$app.iss.log"; rc=1; continue; }
 
   lib=${app#*_}
+  [ "$lib" = aot ] && lib=tflm  # compiled ahead: the same model, the same twin
   case $app in
     composer)
       want=$(python3 "$LAB/../LAB_1---Int8C/quant.py" tune 1)

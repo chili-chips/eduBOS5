@@ -9,8 +9,8 @@
 #
 # IMEM (code and constants), by kind:
 #   weights   the model: its tables, or the .tflite file
-#   library   emlearn's or TFLite Micro's code
-#   float     libgcc's float arithmetic (eduBOS5 has no FPU)
+#   library   emlearn's or TFLite Micro's code (its kernel, inlined, in an AOT net)
+#   float     libgcc: float arithmetic (eduBOS5 has no FPU), 64-bit shifts
 #   libm/c    newlib's maths and C library
 #   ours      the rest: the program, the drivers, the start-up code
 # DMEM: .data and .bss (TFLite Micro's arena in it), without the stack.
@@ -19,10 +19,10 @@ import re
 import sys
 
 KINDS = ("weights", "library", "float", "libm/c", "ours")
-WEIGHTS = re.compile(r"(_layer_\d+_(weights|biases)|^(pitch|length)_(vec|q)$"
+WEIGHTS = re.compile(r"(_layer_\d+_(weights|biases|mul|shift)|^(pitch|length)_(vec|q)$"
                      r"|^v_(features|loud|gain|rows|w2|w3|mul2|mul3|b2|b3)$"
                      r"|^(composer|voice)_model$|^(first|out)_(rows|bias)$|^exp2_q15$|^lens$)")
-LIBRARY = re.compile(r"^(eml_|composer_net|voice_net)")
+LIBRARY = re.compile(r"^(eml_|composer_net|voice_net|\w+_aot_(invoke|input|output)$)")
 
 
 def kind(section, path):
