@@ -314,17 +314,38 @@ def lead(tr, tune, t0, rng, hold_end=None):
             tr.bend(stop, 0)
 
 
+TREM = 12           # saz tremolo strokes a second: real players measure 10 to 14
+
+
+def tremolo(tune, ticks):
+    """How many strokes a tremolo of `ticks` gets: TREM a second, at least one."""
+    return max(1, round(ticks * tune.tempo / TPB / 1e6 * TREM))
+
+
+def strokes(tr, hits, end, pitch):
+    """One note's strokes, hits [(tick, velocity)]: each rings until the next one
+    starts (the string sounds until the plectrum strikes it again), the last until end."""
+    ts = [max(0, int(t)) for t, _ in hits] + [int(end)]
+    for k, (_, v) in enumerate(hits):
+        tr.note(ts[k], ts[k + 1] - ts[k], pitch, v)
+
+
 def saz(tr, tune, t0, rng, soft=0, hold_end=None):
-    """The tune an octave down, light; tremolo sixteenths on notes of a quarter or longer."""
+    """The tune an octave down, light; a tremolo on notes of a quarter or longer."""
     w = METERS[tune.meter['name']][1]
     for i, (s, d, p) in enumerate(tune.notes):
         a = t0 + (s + tune.off) * SIX
         last = i == len(tune.notes) - 1
         if d >= 4 and not (last and hold_end):
-            for k in range(d):
-                pos = (s + tune.off + k) % tune.bar
-                v = (60 if k == 0 else 50 if k % 2 == 0 else 43) + (5 if pos == 0 else 0)
-                tr.note(a + k * SIX + hum(rng, 3, 6), SIX - 14, p - 12, v - soft + rng.uniform(-3, 3))
+            n = tremolo(tune, d * SIX)
+            step = d * SIX / n
+            hits = []
+            for k in range(n):
+                j = int(k * step // SIX)                   # the sixteenth it falls in
+                down = (s + tune.off + j) % tune.bar == 0 and (k == 0 or int((k - 1) * step // SIX) < j)
+                v = (60 if k == 0 else 50 if k % 2 == 0 else 43) + (5 if down else 0)
+                hits.append((a + k * step + hum(rng, 3, 6), v - soft + rng.uniform(-3, 3)))
+            strokes(tr, hits, a + d * SIX - 14, p - 12)
         else:
             pos = (s + tune.off) % tune.bar
             v = 54 + (6 if pos == 0 else 2 if accent(w, pos) >= .5 else 0)
@@ -334,8 +355,8 @@ def saz(tr, tune, t0, rng, soft=0, hold_end=None):
 
 def saz_lead(tr, tune, t0, rng, hold_end=None):
     """The saz as the lead: the tune note for note, an octave down (saz music is written an
-    octave up). A note of a quarter or longer is struck again each sixteenth (tremolo),
-    the first stroke loudest; the last note trembles to the end, dying away."""
+    octave up). A note of a quarter or longer trembles (TREM strokes a second), the first
+    stroke loudest; the last note trembles to the end, dying away."""
     w = METERS[tune.meter['name']][1]
     ph = phrases(tune.notes)
     plen = {k: ph.count(k) for k in set(ph)}
@@ -348,15 +369,17 @@ def saz_lead(tr, tune, t0, rng, hold_end=None):
         pos = (s + tune.off) % tune.bar
         v = 78 + 8 * math.sin(math.pi * (j + .5) / plen[k]) + (7 if pos == 0 else 3 if accent(w, pos) >= .5 else 0)
         last = i == len(tune.notes) - 1
-        n = d if d >= 4 else 1
-        if last and hold_end:
-            n = max(d, int((hold_end - a) // SIX))
+        held = last and hold_end
+        length = max(d * SIX, hold_end - a) if held else d * SIX
+        n = tremolo(tune, length) if d >= 4 or held else 1
+        step = length / n
+        hits = []
         for q in range(n):
             vq = v if q == 0 else v - (14 if q % 2 else 8)
-            if last and hold_end:
+            if held:
                 vq -= 30 * q / n
-            dur = SIX - 14 if n > 1 else d * SIX - 14
-            tr.note(a + q * SIX + (hum(rng, 3, 6) if q else 0), dur, p - 12, vq + rng.uniform(-3, 3))
+            hits.append((a + q * step + (hum(rng, 3, 6) if q else 0), vq + rng.uniform(-3, 3)))
+        strokes(tr, hits, a + length - 14, p - 12)
 
 
 def chord_tone(tune, ch, lo, hi, prefer=1):
@@ -650,9 +673,11 @@ def stats(x):
 
 def cmd_render(a):
     """Each part rendered alone (its own reverb and chorus: both linear, so the sum is the
-    mix), set to MIX dB against the lead, summed, normalised to -1 dBFS peak."""
+    mix; the saz parts get their open strings ringing along, dsp.sympathetic), set to MIX dB
+    against the lead, summed, normalised to -1 dBFS peak."""
     import numpy as np, soundfile as sf
     from concurrent.futures import ThreadPoolExecutor
+    from dsp import sympathetic
     tmp = os.path.join(BUILD, 'render')
     os.makedirs(tmp, exist_ok=True)
     rows = []
@@ -673,6 +698,8 @@ def cmd_render(a):
         for role, sp, sw in jobs:
             s, sr = sf.read(sw)
             stems[role] = s
+            if role in ('saz', 'sazlead'):       # the saz's open strings ring along
+                stems[role] = sympathetic(s, sr)
         n = max(len(s) for s in stems.values())
         for r in stems:
             stems[r] = np.pad(stems[r], ((0, n - len(stems[r])), (0, 0)))

@@ -282,6 +282,64 @@ function roomResponse(c) {
   return buf;
 }
 
+// The saz's open strings ring along with what it plays: a bağlama in bağlama
+// düzeni, A3, D4, G3 and the G3 course's low octave string G2 (MIDI key, cents;
+// a course's two strings a cent or two apart). Each partial a decaying sine,
+// 1/k loud, ringing as long as the recordings do. As dsp.py's saz_strings.
+const SAZ_OPEN = [[57, -1], [57, 1], [62, -1.5], [62, 1], [55, -1], [55, 1.5], [43, 0]];
+const SAZ_SYMP = 0.015;       // a held note keeps the recordings' open-string level
+
+function sazT60(f) {          // s: about 8 dB/s under 300 Hz, 15 near 1 kHz, 20 at 3 kHz
+  const x = Math.log2(f), a = Math.log2(300), b = Math.log2(1000), c = Math.log2(3000);
+  if (x <= a) return 7.5;
+  if (x <= b) return 7.5 + (x - a) / (b - a) * (4.0 - 7.5);
+  if (x <= c) return 4.0 + (x - b) / (c - b) * (3.0 - 4.0);
+  return 3.0;
+}
+
+function sazStrings(c) {
+  const sr = c.sampleRate, n = Math.round(4 * sr);
+  const buf = c.createBuffer(1, n, sr), h = buf.getChannelData(0);
+  const acc = new Float64Array(n);
+  for (const [m, cents] of SAZ_OPEN) {
+    const f0 = 440 * Math.pow(2, (m - 69 + cents / 100) / 12);
+    for (let k = 1; k <= 10 && k * f0 <= 0.45 * sr; k++) {
+      const w = 2 * Math.PI * k * f0 / sr, r = Math.exp(-6.9078 / (sazT60(k * f0) * sr));
+      const cr = r * Math.cos(w), sr2 = r * Math.sin(w);
+      let re = 1 / k, im = 0;                    // a turning, shrinking phasor: no sin a sample
+      for (let i = 0; i < n; i++) {
+        acc[i] += im;
+        const t = re * cr - im * sr2;
+        im = re * sr2 + im * cr;
+        re = t;
+      }
+    }
+  }
+  const fin = Math.round(0.002 * sr), fout = Math.round(0.5 * sr);
+  let e = 0;
+  for (let i = 0; i < n; i++) {
+    let v = acc[i];
+    if (i < fin) v *= i / fin;
+    if (i >= n - fout) v *= Math.pow(Math.cos((i - (n - fout)) / fout * Math.PI / 2), 2);
+    acc[i] = v;
+    e += v * v;
+  }
+  for (let i = 0; i < n; i++) h[i] = acc[i] / Math.sqrt(e);
+  return buf;
+}
+
+let strings = null, ring = null;   // the saz's notes go to strings too
+
+// A fresh set of strings (Stop takes the old ones away, still ringing)
+function newStrings() {
+  if (strings) strings.disconnect();
+  const s = ctx.createConvolver();
+  s.normalize = false;                    // its level is SAZ_SYMP, not the browser's
+  s.buffer = strings ? strings.buffer : sazStrings(ctx);
+  s.connect(ring);
+  strings = s;
+}
+
 function audio() {
   if (!ctx) {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -289,6 +347,10 @@ function audio() {
     master.gain.value = 0.6;
     const comp = ctx.createDynamicsCompressor();   // keeps chords from clipping
     master.connect(comp);
+    ring = ctx.createGain();
+    ring.gain.value = SAZ_SYMP;
+    ring.connect(master);
+    newStrings();
     const room = ctx.createConvolver();            // a small, warm room for every voice
     room.buffer = roomResponse(ctx);
     const wet = ctx.createGain();
@@ -315,7 +377,7 @@ function audio() {
 // down too, in its dark low register, when the whole tune then stays at its
 // lowest note (low: D3) or above: 177 of the 183; the other 6 as printed.
 const SAMPLED = {
-  saz:      { oct: -1, attack: 0.002, release: 0.25 },
+  saz:      { oct: -1, attack: 0.002, release: 0.25, strings: true },
   cello:    { oct: -1, attack: 0.04, release: 0.3 },
   clarinet: { oct: -1, low: 50, attack: 0.012, release: 0.12 },
   male:     { oct: -1, attack: 0.06, release: 0.15 },
@@ -421,6 +483,7 @@ function playSample(n, m, t, dur, v, gain) {
   }
   src.connect(g);
   g.connect(master);
+  if (v.strings) g.connect(strings);           // the saz: its open strings ring along
   src.start(t, n.delay);
   src.stop(stopAt);
   live.push({ gain: g, stopAt });
@@ -463,6 +526,7 @@ function silence() {
     v.gain.gain.setTargetAtTime(0, now, 0.02);
   }
   live = [];
+  newStrings();
 }
 
 // ---------- The player: schedule a little ahead, highlight on time ----------

@@ -10,8 +10,8 @@
 Per voice one velocity layer (the player has no dynamics), resampled to 32 kHz mono,
 as Ogg Vorbis and as MP3 (Safari before 18.4 has no Ogg). A looped note ends 50 ms
 after its loop, on the loop start again: Chrome drops up to a few ms at the end of a
-short Ogg. OUT_DIR/index.json: per voice and note the root key, tuning, loop
-points and onset, in seconds, and per voice the gain (dB) that brings it to
+short Ogg. A saz note rings on past its recording's 2 s (dsp.extend_tail).
+OUT_DIR/index.json: per voice and note the root key, tuning, loop points and onset, in seconds, and per voice the gain (dB) that brings it to
 LEVEL: every voice as loud as the others. Needs ffmpeg."""
 import json, os, re, subprocess, sys, tempfile
 import numpy as np
@@ -20,6 +20,7 @@ from scipy.signal import resample_poly
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from sf2 import read_samples
+from dsp import extend_tail
 
 RATE = 32000
 # voice: bank instrument, the layers it takes (articulation, velocity range), who recorded it
@@ -69,6 +70,8 @@ def main():
                 continue
             pts, rate, root, corr, (ls, le) = smp[u['name']]
             x = pts.astype(np.float64) / 32768
+            if voice == 'saz':           # its recordings stop at 2 s, still ringing: let them die away
+                x = extend_tail(x, rate)[0]
             loop = None
             if u['loop']:
                 loop = [ls / rate, le / rate]

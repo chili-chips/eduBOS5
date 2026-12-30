@@ -1106,8 +1106,8 @@
      "note": "clarinet lead, saz under it, cello drone, def; the lead plays the tune note for note (the saz, the cello and the male voice an octave down; the clarinet too where the tune stays at D3 or above)",
      "file": "sounds/arranged/composer-seed1-1-clarinet.mp3",
      "sec": 51.0,
-     "lufs": -18.3,
-     "gain": -0.7
+     "lufs": -18.7,
+     "gain": -0.3
     },
     {
      "id": "composer-seed1-2-cello",
@@ -1126,8 +1126,8 @@
      "note": "clarinet, then cello lead; saz, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down; the clarinet too where the tune stays at D3 or above)",
      "file": "sounds/arranged/composer-seed1-3-ensemble.mp3",
      "sec": 91.0,
-     "lufs": -18.2,
-     "gain": -0.8
+     "lufs": -18.6,
+     "gain": -0.4
     },
     {
      "id": "composer-seed1-4-saz",
@@ -1136,8 +1136,8 @@
      "note": "saz lead, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down; the clarinet too where the tune stays at D3 or above)",
      "file": "sounds/arranged/composer-seed1-4-saz.mp3",
      "sec": 51.0,
-     "lufs": -18.8,
-     "gain": -0.2
+     "lufs": -19.1,
+     "gain": 0.1
     },
     {
      "id": "composer-seed1-5-saz-clarinet",
@@ -1146,8 +1146,8 @@
      "note": "saz lead, the clarinet answering; then clarinet lead, saz under it; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down; the clarinet too where the tune stays at D3 or above)",
      "file": "sounds/arranged/composer-seed1-5-saz-clarinet.mp3",
      "sec": 91.0,
-     "lufs": -18.1,
-     "gain": -0.9
+     "lufs": -18.2,
+     "gain": -0.8
     },
     {
      "id": "composer-seed1-6-voices",
@@ -1156,8 +1156,8 @@
      "note": "female voice, then male voice, sung on \"a\"; saz under the female voice, the clarinet answering the male; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down; the clarinet too where the tune stays at D3 or above)",
      "file": "sounds/arranged/composer-seed1-6-voices.mp3",
      "sec": 91.0,
-     "lufs": -19.0,
-     "gain": 0.0
+     "lufs": -18.4,
+     "gain": -0.6
     },
     {
      "id": "composer-seed3-1-clarinet",
@@ -1166,8 +1166,8 @@
      "note": "clarinet lead, saz under it, cello drone, def; the lead plays the tune note for note (the saz, the cello and the male voice an octave down; the clarinet too where the tune stays at D3 or above)",
      "file": "sounds/arranged/composer-seed3-1-clarinet.mp3",
      "sec": 31.1,
-     "lufs": -18.4,
-     "gain": -0.6
+     "lufs": -17.2,
+     "gain": -1.8
     },
     {
      "id": "composer-seed3-2-cello",
@@ -1186,8 +1186,8 @@
      "note": "clarinet, then cello lead; saz, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down; the clarinet too where the tune stays at D3 or above)",
      "file": "sounds/arranged/composer-seed3-3-ensemble.mp3",
      "sec": 51.0,
-     "lufs": -18.0,
-     "gain": -1.0
+     "lufs": -19.5,
+     "gain": 0.5
     },
     {
      "id": "composer-seed3-4-saz",
@@ -1196,8 +1196,8 @@
      "note": "saz lead, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down; the clarinet too where the tune stays at D3 or above)",
      "file": "sounds/arranged/composer-seed3-4-saz.mp3",
      "sec": 31.1,
-     "lufs": -19.2,
-     "gain": 0.2
+     "lufs": -18.6,
+     "gain": -0.4
     },
     {
      "id": "composer-seed3-5-saz-clarinet",
@@ -1206,8 +1206,8 @@
      "note": "saz lead, the clarinet answering; then clarinet lead, saz under it; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down; the clarinet too where the tune stays at D3 or above)",
      "file": "sounds/arranged/composer-seed3-5-saz-clarinet.mp3",
      "sec": 51.0,
-     "lufs": -18.2,
-     "gain": -0.8
+     "lufs": -18.0,
+     "gain": -1.0
     },
     {
      "id": "composer-seed3-6-voices",
@@ -1216,8 +1216,8 @@
      "note": "female voice, then male voice, sung on \"a\"; saz under the female voice, the clarinet answering the male; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down; the clarinet too where the tune stays at D3 or above)",
      "file": "sounds/arranged/composer-seed3-6-voices.mp3",
      "sec": 51.0,
-     "lufs": -19.4,
-     "gain": 0.4
+     "lufs": -17.5,
+     "gain": -1.5
     },
     {
      "id": "composer-seed5-1-clarinet",
@@ -1226,8 +1226,8 @@
      "note": "clarinet lead, saz under it, cello drone, def; the lead plays the tune note for note (the saz, the cello and the male voice an octave down; the clarinet too where the tune stays at D3 or above)",
      "file": "sounds/arranged/composer-seed5-1-clarinet.mp3",
      "sec": 31.1,
-     "lufs": -18.6,
-     "gain": -0.4
+     "lufs": -19.0,
+     "gain": 0.0
     },
     {
      "id": "composer-seed5-2-cello",
@@ -1246,8 +1246,8 @@
      "note": "clarinet, then cello lead; saz, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down; the clarinet too where the tune stays at D3 or above)",
      "file": "sounds/arranged/composer-seed5-3-ensemble.mp3",
      "sec": 51.0,
-     "lufs": -17.7,
-     "gain": -1.3
+     "lufs": -17.6,
+     "gain": -1.4
     },
     {
      "id": "composer-seed5-4-saz",
@@ -1256,8 +1256,8 @@
      "note": "saz lead, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down; the clarinet too where the tune stays at D3 or above)",
      "file": "sounds/arranged/composer-seed5-4-saz.mp3",
      "sec": 31.1,
-     "lufs": -18.5,
-     "gain": -0.5
+     "lufs": -17.9,
+     "gain": -1.1
     },
     {
      "id": "composer-seed5-5-saz-clarinet",
@@ -1266,8 +1266,8 @@
      "note": "saz lead, the clarinet answering; then clarinet lead, saz under it; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down; the clarinet too where the tune stays at D3 or above)",
      "file": "sounds/arranged/composer-seed5-5-saz-clarinet.mp3",
      "sec": 51.0,
-     "lufs": -18.9,
-     "gain": -0.1
+     "lufs": -16.5,
+     "gain": -2.5
     },
     {
      "id": "composer-seed5-6-voices",
@@ -1276,8 +1276,8 @@
      "note": "female voice, then male voice, sung on \"a\"; saz under the female voice, the clarinet answering the male; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down; the clarinet too where the tune stays at D3 or above)",
      "file": "sounds/arranged/composer-seed5-6-voices.mp3",
      "sec": 51.0,
-     "lufs": -17.6,
-     "gain": -1.4
+     "lufs": -17.1,
+     "gain": -1.9
     },
     {
      "id": "composer-seed8-1-clarinet",
@@ -1286,8 +1286,8 @@
      "note": "clarinet lead, saz under it, cello drone, def; the lead plays the tune note for note (the saz, the cello and the male voice an octave down; the clarinet too where the tune stays at D3 or above)",
      "file": "sounds/arranged/composer-seed8-1-clarinet.mp3",
      "sec": 42.7,
-     "lufs": -18.3,
-     "gain": -0.7
+     "lufs": -17.6,
+     "gain": -1.4
     },
     {
      "id": "composer-seed8-2-cello",
@@ -1306,8 +1306,8 @@
      "note": "clarinet, then cello lead; saz, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down; the clarinet too where the tune stays at D3 or above)",
      "file": "sounds/arranged/composer-seed8-3-ensemble.mp3",
      "sec": 74.3,
-     "lufs": -18.9,
-     "gain": -0.1
+     "lufs": -17.9,
+     "gain": -1.1
     },
     {
      "id": "composer-seed8-4-saz",
@@ -1316,8 +1316,8 @@
      "note": "saz lead, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down; the clarinet too where the tune stays at D3 or above)",
      "file": "sounds/arranged/composer-seed8-4-saz.mp3",
      "sec": 42.7,
-     "lufs": -18.8,
-     "gain": -0.2
+     "lufs": -18.1,
+     "gain": -0.9
     },
     {
      "id": "composer-seed8-5-saz-clarinet",
@@ -1326,8 +1326,8 @@
      "note": "saz lead, the clarinet answering; then clarinet lead, saz under it; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down; the clarinet too where the tune stays at D3 or above)",
      "file": "sounds/arranged/composer-seed8-5-saz-clarinet.mp3",
      "sec": 74.3,
-     "lufs": -18.0,
-     "gain": -1.0
+     "lufs": -18.9,
+     "gain": -0.1
     },
     {
      "id": "composer-seed8-6-voices",
@@ -1336,8 +1336,8 @@
      "note": "female voice, then male voice, sung on \"a\"; saz under the female voice, the clarinet answering the male; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down; the clarinet too where the tune stays at D3 or above)",
      "file": "sounds/arranged/composer-seed8-6-voices.mp3",
      "sec": 74.3,
-     "lufs": -18.3,
-     "gain": -0.7
+     "lufs": -17.2,
+     "gain": -1.8
     },
     {
      "id": "markov-seed3-1-clarinet",
@@ -1346,8 +1346,8 @@
      "note": "clarinet lead, saz under it, cello drone, def; the lead plays the tune note for note (the saz, the cello and the male voice an octave down; the clarinet too where the tune stays at D3 or above)",
      "file": "sounds/arranged/markov-seed3-1-clarinet.mp3",
      "sec": 29.4,
-     "lufs": -17.8,
-     "gain": -1.2
+     "lufs": -18.9,
+     "gain": -0.1
     },
     {
      "id": "markov-seed3-2-cello",
@@ -1366,8 +1366,8 @@
      "note": "clarinet, then cello lead; saz, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down; the clarinet too where the tune stays at D3 or above)",
      "file": "sounds/arranged/markov-seed3-3-ensemble.mp3",
      "sec": 47.7,
-     "lufs": -17.0,
-     "gain": -2.0
+     "lufs": -17.4,
+     "gain": -1.6
     },
     {
      "id": "markov-seed3-4-saz",
@@ -1376,8 +1376,8 @@
      "note": "saz lead, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down; the clarinet too where the tune stays at D3 or above)",
      "file": "sounds/arranged/markov-seed3-4-saz.mp3",
      "sec": 29.4,
-     "lufs": -18.5,
-     "gain": -0.5
+     "lufs": -19.4,
+     "gain": 0.4
     },
     {
      "id": "markov-seed3-5-saz-clarinet",
@@ -1386,8 +1386,8 @@
      "note": "saz lead, the clarinet answering; then clarinet lead, saz under it; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down; the clarinet too where the tune stays at D3 or above)",
      "file": "sounds/arranged/markov-seed3-5-saz-clarinet.mp3",
      "sec": 47.7,
-     "lufs": -18.0,
-     "gain": -1.0
+     "lufs": -18.3,
+     "gain": -0.7
     },
     {
      "id": "markov-seed3-6-voices",
@@ -1396,8 +1396,8 @@
      "note": "female voice, then male voice, sung on \"a\"; saz under the female voice, the clarinet answering the male; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down; the clarinet too where the tune stays at D3 or above)",
      "file": "sounds/arranged/markov-seed3-6-voices.mp3",
      "sec": 47.7,
-     "lufs": -18.3,
-     "gain": -0.7
+     "lufs": -17.9,
+     "gain": -1.1
     },
     {
      "id": "markov-seed7-1-clarinet",
@@ -1406,8 +1406,8 @@
      "note": "clarinet lead, saz under it, cello drone, def; the lead plays the tune note for note (the saz, the cello and the male voice an octave down; the clarinet too where the tune stays at D3 or above)",
      "file": "sounds/arranged/markov-seed7-1-clarinet.mp3",
      "sec": 36.1,
-     "lufs": -18.9,
-     "gain": -0.1
+     "lufs": -17.9,
+     "gain": -1.1
     },
     {
      "id": "markov-seed7-2-cello",
@@ -1426,8 +1426,8 @@
      "note": "clarinet, then cello lead; saz, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down; the clarinet too where the tune stays at D3 or above)",
      "file": "sounds/arranged/markov-seed7-3-ensemble.mp3",
      "sec": 61.0,
-     "lufs": -17.9,
-     "gain": -1.1
+     "lufs": -17.3,
+     "gain": -1.7
     },
     {
      "id": "markov-seed7-4-saz",
@@ -1436,8 +1436,8 @@
      "note": "saz lead, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down; the clarinet too where the tune stays at D3 or above)",
      "file": "sounds/arranged/markov-seed7-4-saz.mp3",
      "sec": 36.1,
-     "lufs": -19.4,
-     "gain": 0.4
+     "lufs": -19.0,
+     "gain": 0.0
     },
     {
      "id": "markov-seed7-5-saz-clarinet",
@@ -1446,8 +1446,8 @@
      "note": "saz lead, the clarinet answering; then clarinet lead, saz under it; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down; the clarinet too where the tune stays at D3 or above)",
      "file": "sounds/arranged/markov-seed7-5-saz-clarinet.mp3",
      "sec": 61.0,
-     "lufs": -17.6,
-     "gain": -1.4
+     "lufs": -17.9,
+     "gain": -1.1
     },
     {
      "id": "markov-seed7-6-voices",
@@ -1456,8 +1456,8 @@
      "note": "female voice, then male voice, sung on \"a\"; saz under the female voice, the clarinet answering the male; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down; the clarinet too where the tune stays at D3 or above)",
      "file": "sounds/arranged/markov-seed7-6-voices.mp3",
      "sec": 61.0,
-     "lufs": -18.3,
-     "gain": -0.7
+     "lufs": -17.7,
+     "gain": -1.3
     },
     {
      "id": "board-seed1-3-ensemble",

@@ -163,3 +163,95 @@ def seam_click(y, ls, le, sr, reps=3):
         ratios.append(near / loc)
     jump = max(abs(z[s] - z[s - 1]) for s in seams) / (np.abs(np.diff(y[ls:le])).max() + 1e-12)
     return max(ratios), jump
+
+
+# ---- the saz: sympathetic strings and a natural tail
+
+# The open courses of a baglama in baglama duzeni, as the recordings show them ringing
+# along: A3, D4, G3 and the G3 course's low octave (bam) string G2; MIDI key, cents.
+# A course's two strings lie a cent or two apart, as real ones do.
+SAZ_OPEN = [(57, -1.0), (57, 1.0), (62, -1.5), (62, 1.0), (55, -1.0), (55, 1.5), (43, 0.0)]
+SAZ_SYMP = 0.015    # their level: a held note keeps the recordings' open-string partials
+
+
+def saz_t60(f):
+    """Ring time (s) of an open string's partial at f Hz, as the recordings decay:
+    about 8 dB/s under 300 Hz, 15 near 1 kHz, 20 at 3 kHz."""
+    return float(np.interp(math.log2(f), np.log2([300, 1000, 3000]), [7.5, 4.0, 3.0]))
+
+
+def saz_strings(sr, length=4.0, parts=10):
+    """Impulse response of the open strings: each partial a decaying sine (no random
+    numbers), 1/k loud, the last 0.5 s faded; unit energy."""
+    t = np.arange(int(length * sr)) / sr
+    h = np.zeros_like(t)
+    for m, c in SAZ_OPEN:
+        f0 = 440 * 2 ** ((m - 69 + c / 100) / 12)
+        for k in range(1, parts + 1):
+            if k * f0 > 0.45 * sr:
+                break
+            h += np.sin(2 * np.pi * k * f0 * t) * np.exp(-6.9078 * t / saz_t60(k * f0)) / k
+    h[:int(0.002 * sr)] *= np.linspace(0, 1, int(0.002 * sr))
+    nf = int(0.5 * sr)
+    h[-nf:] *= np.cos(np.linspace(0, np.pi / 2, nf)) ** 2
+    return h / np.sqrt(np.sum(h ** 2))
+
+
+def sympathetic(x, sr, g=SAZ_SYMP):
+    """x (n, channels) or (n,): the open strings ringing along, g under the note; same length."""
+    h = saz_strings(sr)
+    if x.ndim == 1:
+        return x + g * fftconvolve(x, h)[:len(x)]
+    return x + g * np.stack([fftconvolve(x[:, c], h)[:len(x)] for c in range(x.shape[1])], axis=1)
+
+
+def bands3(x, sr, edges=(500, 2000)):
+    """x split into 3 bands that sum to x again (zero-phase filters)."""
+    out, prev = [], np.zeros_like(x)
+    for fc in edges:
+        lp = sosfiltfilt(butter(4, fc / (sr / 2), output='sos'), x)
+        out.append(lp - prev)
+        prev = lp
+    out.append(x - prev)
+    return out
+
+
+def db_slope(x, sr, t0, t1):
+    """The level's fall over t0..t1 s, dB/s (a line through the 50 ms envelope)."""
+    e = 20 * np.log10(env(x, sr, 50) + 1e-12)
+    t = np.arange(len(e)) / sr
+    a, b = int(t0 * sr), int(t1 * sr)
+    return float(np.polyfit(t[a:b], e[a:b], 1)[0])
+
+
+def extend_tail(x, sr, max_s=5.0, floor_db=-60, fade_ms=80, seg_s=0.5, xf_ms=60):
+    """A plucked note cut off while it still rings (the saz recordings stop at 2 s, 20 to
+    35 dB down): its last seg_s before the end fade looped, level-flattened, then each of 3
+    bands dying away at the rate it falls in the recording. Ends floor_db under the peak
+    or at max_s, with a fade. Returns y and the bands' slopes (dB/s)."""
+    j = len(x) - int(fade_ms / 1000 * sr)                  # where the fade began
+    whole = db_slope(x[:j], sr, 0.4, j / sr - 0.05)
+    slopes = [min(-3.0, db_slope(b, sr, 0.4, j / sr - 0.05)) for b in bands3(x[:j], sr)]
+    n, xf = int(seg_s * sr), int(xf_ms / 1000 * sr)
+    src = x[j - n:j] * 10 ** (-whole * (np.arange(n) / sr - seg_s) / 20)   # flat, at the join's level
+    w = np.sin(np.linspace(0, np.pi / 2, xf)) ** 2
+    need = int(max_s * sr) - j + xf
+    out, carry = [src[:n - xf]], src[n - xf:]
+    while sum(len(o) for o in out) < need:
+        nxt = src.copy()
+        nxt[:xf] = carry * (1 - w) + nxt[:xf] * w
+        out.append(nxt[:n - xf])
+        carry = nxt[n - xf:]
+    c = np.concatenate(out)[:need]
+    t = np.arange(len(c)) / sr
+    tail = np.zeros_like(c)
+    for b, xb, s in zip(bands3(c, sr), bands3(x[:j], sr), slopes):
+        lvl = np.sqrt(np.mean(xb[-int(0.1 * sr):] ** 2)) / (np.sqrt(np.mean(b[:int(0.1 * sr)] ** 2)) + 1e-12)
+        tail += b * lvl * 10 ** (s * t / 20)
+    y = np.concatenate([x[:j - xf], x[j - xf:j] * (1 - w) + tail[:xf] * w, tail[xf:]])
+    e = 20 * np.log10(env(y, sr, 50) + 1e-12)
+    end = int(np.nonzero(e > e.max() + floor_db)[0][-1]) + 1
+    y = y[:end].copy()
+    nf = int(fade_ms / 1000 * sr)
+    y[-nf:] *= np.cos(np.linspace(0, np.pi / 2, nf)) ** 2
+    return y, slopes

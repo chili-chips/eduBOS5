@@ -2,7 +2,7 @@
 
 The listening test of [lab 22](../README.md), version 2. Six tunes from the models, each arranged six ways for a small sevdah group. They play on real-instrument samples from [`0.data`](../0.data), not on General MIDI. Hear them in the [player](../player/index.html), playlist "Soundmind arranged".
 
-The lead plays the tune note for note. Only timing (a few ms), loudness, legato and vibrato are added; the saz, the cello and the male voice play it an octave below the print, and the saz trembles on long notes. The clarinet lead plays an octave down too where the whole tune then stays at D3 (its lowest note) or above: five tunes of six; `composer-seed5` reaches down to C4, so its clarinet plays as printed. The other parts accompany: no tune notes of their own. The ud only accompanies. An intro of 2 bars of def and drone comes first.
+The lead plays the tune note for note. Only timing (a few ms), loudness, legato and vibrato are added; the saz, the cello and the male voice play it an octave below the print, and the saz trembles on long notes, 12 strokes a second. The clarinet lead plays an octave down too where the whole tune then stays at D3 (its lowest note) or above: five tunes of six; `composer-seed5` reaches down to C4, so its clarinet plays as printed. The other parts accompany: no tune notes of their own. The ud only accompanies. An intro of 2 bars of def and drone comes first.
 
 ## Files
 
@@ -22,7 +22,7 @@ The lead plays the tune note for note. Only timing (a few ms), loudness, legato 
 | `measure.txt` | each instrument against real recordings, and against General MIDI; loop clicks |
 | `prep-log.txt` | per sample: pitch found, loop points, seam check |
 
-Rendered at 24 bits, 48 kHz, peak at -1 dBFS, none clipped; RMS -14 to -17.5 dBFS. The player plays every track at the same loudness (`make_sounds.py`, -19 LUFS). Kept as MP3 only, in [`../player/sounds/arranged`](../player/sounds/arranged) (mono, 32 kHz, 64 kb/s, 14.4 MB); `run-render.sh render` makes the full-quality FLACs again, in `build/flac`.
+Rendered at 24 bits, 48 kHz, peak at -1 dBFS, none clipped; RMS -14.1 to -17.7 dBFS. The player plays every track at the same loudness (`make_sounds.py`, -19 LUFS). Kept as MP3 only, in [`../player/sounds/arranged`](../player/sounds/arranged) (mono, 32 kHz, 64 kb/s, 14.4 MB); `run-render.sh render` makes the full-quality FLACs again, in `build/flac`.
 
 **The bank's presets:**
 
@@ -50,9 +50,24 @@ Rendered at 24 bits, 48 kHz, peak at -1 dBFS, none clipped; RMS -14 to -17.5 dBF
 
 Each loop lasts 1 to 3 s, from the first 5 s of the note: a held note keeps 90 % of its recording's slow change in harmonic levels (loops of 0.6 to 1.6 s kept 57 %). Tried and left out: a second, detuned layer (chorus) took each note further from its recording (distance 0.06 to 0.54 or more); a filter for soft notes (the three layers are real soft and loud playing); a bass clarinet (no free set of notes under CC0 or CC BY found).
 
+**The saz.** Measured on fcerim's notes and on four players in `0.data` (Hybridkin's saz, lopopopooo's riff, Tomlija's šargija and tambura):
+
+| | the arrangements | real |
+|---|---|---|
+| tremolo strokes a second | 11.8 (was 4.8: one a sixteenth at 72 bpm) | 14.3, 12.5, 10.0, 11.1 |
+| level step from stroke to stroke | 1.2 dB | 1.4, 1.8, 3.1 dB |
+| dip between strokes | -4.0 dB (was -5.9) | -3.1, -3.4 dB |
+| open strings' partials, 0.5 to 1.9 s, under the note's strongest | -49.7 dB held 2 s, -56.4 dB after a 0.4 s note (was -153) | -50.7 dB |
+
+- **Tremolo:** 12 strokes a second, evenly spread over the note, each ringing until the next one starts.
+- **Open strings:** the notes show the courses of bağlama düzeni ringing along, A3, D4 and G3 with its low octave string G2. The render puts those seven strings on every saz part (`dsp.sympathetic`: tuned, decaying partials, 7.5 s under 300 Hz, 3 s at 3 kHz), quiet enough that a held note keeps its recording's level and measure.py's distance does not grow (1.35 against 1.36; louder, the open-string G3 rings too long).
+- **Long notes:** each recording stops at 2 s, most 21 to 37 dB under their peak, falling 5 to 16 dB a second (T60 4 to 12 s). The player's saz notes ring on to 5 s (`dsp.extend_tail`: the last 0.5 s looped, each of 3 bands falling at its own rate): 1.9 % of the player's notes last 2 s or more. The bank stays as it is: no saz note in the arrangements lasts 2 s.
+- **Left out:** a body response made in code (air and wood modes) moved every setting further from the real notes (distance 1.44 to 1.99) and from Hybridkin's spectrum: the recordings already carry the body. Held strokes that overlap the next one: FluidSynth's note-off would stop the new stroke too.
+- **Spectrum:** 8.8 dB off Hybridkin's in third octaves, before and after: the samples set the colour; Hybridkin plays higher and has more under 160 Hz.
+
 ## The mix
 
-FluidSynth renders each part alone (gain 0.6, 48 kHz, its reverb and chorus). Each part is then set against the lead, by RMS:
+FluidSynth renders each part alone (gain 0.6, 48 kHz, its reverb and chorus); the saz parts then get their open strings. Each part is then set against the lead, by RMS:
 
 | Part | Level |
 |---|---|
@@ -67,7 +82,7 @@ FluidSynth renders each part alone (gain 0.6, 48 kHz, its reverb and chorus). Ea
 
 - **Voices:** the scale notes last 0.2 to 0.5 s, so most loops are short (0.12 to 0.3 s); a long note holds one vowel colour, with the vibrato `arrange.py` adds (24 cents, 5.4 Hz). The singers' own pitch wanders: 7 cents (female) and 11 cents (male) around the key inside a held note. The worst loop seams click a little (1.8 at most, the clarinet 1.4; `measure.txt`). The female voice measures further from its own notes than General MIDI's choir does (2.46 against 1.66); the male voice closer (1.69 against 3.07).
 - **Cello:** a section, not a solo cello: the only CC0 cello notes with held and short bows on every key found. Its held notes carry their own vibrato, so `arrange.py` bends half as deep on them.
-- **Saz:** fcerim uploaded the notes as MP3, so the samples are lossy. Only six keys have a second take. There are none from Bb2 to D3 and none above E4: those keys stretch a neighbour up to 3 semitones (the saz lead plays C3 to G4). Eb3 is fcerim's koma note, tuned down 55 cents. Freesound has no other CC0 or CC BY saz notes. It still measures closest of the three saz sounds.
+- **Saz:** fcerim uploaded the notes as MP3, so the samples are lossy. Only six keys have a second take. There are none from Bb2 to D3 and none above E4: those keys stretch a neighbour up to 3 semitones (the saz lead plays C3 to G4). Eb3 is fcerim's koma note, tuned down 55 cents. Freesound has no other CC0 or CC BY saz notes (spidervis's CC BY "Etnikbozuntu" keys are tagged as effects). It still measures closest of the three saz sounds.
 - **Ud:** four notes, C2, G2, A2, C3; D2, F2 and D3 stretch a neighbour 2 semitones. The C2 comes from a tuning recording, Freesound's lossy preview.
 
 ## Rebuild
@@ -95,7 +110,7 @@ python3 ../player/make_sounds.py arranged   # the FLACs to the player's MP3s
 | `arrange.py` | `midi`: tunes to arrangements; `render`: MIDI to FLAC and `levels.txt` |
 | `notecheck.py` | two folders of arrangements, compared part by part; or each lead against its tune |
 | `pwtest.py` | loads the bank and checks the cello's pitch bend |
-| `player_samples.py` | the [player](../player/index.html)'s saz, cello, clarinet and two voices: one Ogg and one MP3 a note, cut from the bank; each voice's gain, so all play as loud |
+| `player_samples.py` | the [player](../player/index.html)'s saz, cello, clarinet and two voices: one Ogg and one MP3 a note, cut from the bank (the saz's ringing on to 5 s); each voice's gain, so all play as loud |
 
 The SF2 rebuilds bit for bit; a re-rendered FLAC matches sample for sample.
 
