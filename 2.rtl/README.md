@@ -4,7 +4,7 @@
 
 | Path | What |
 |---|---|
-| [`2.eduBOS5/`](2.eduBOS5) | the eduBOS5 CPU: core, ALU, register file, package. Its options, timing, proofs and lessons: [eduBOS5 README](2.eduBOS5/README.md) |
+| [`2.eduBOS5/`](2.eduBOS5) | the eduBOS5 CPU: core, ALU, register file, package, and eduSOC's IMEM (`imem.sv`). Its options, timing, proofs and lessons: [eduBOS5 README](2.eduBOS5/README.md) |
 | [`3.eduSOC/`](3.eduSOC) | eduSOC on the Sipeed Tang Nano 20K: `eduSOC` (the SoC), its tops `eduSOC_top` (the pins) and `eduSOC_fcapz_top` (with on-chip debug), clock and reset, CPU with IMEM, DMEM, bus fabric, CSR, GPIO |
 | [`1.lib/`](1.lib) | eduSOC's building blocks: UART, FIFO, SDRAM controller, RTC, debounce, the peripherals (I2C, SPI, microSD, WS2812, I2S, HSPI, video), the synthesizer of labs 15 to 17 (`synth`), Gowin wrappers, a dual-port RAM; fCAPZ, the on-chip debug ([`fpgacapZero`](1.lib/fpgacapZero/README.md), vendored) |
 

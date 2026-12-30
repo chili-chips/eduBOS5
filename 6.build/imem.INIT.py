@@ -4,7 +4,7 @@
 #
 # A firmware image (.bin) as IMEM's contents. Every word of IMEM is set,
 # the rest 0.
-#   default  imem.INIT.vh, IMEM's initial value: 2.rtl/3.eduSOC/imem.sv
+#   default  imem.INIT.vh, IMEM's initial value: 2.rtl/2.eduBOS5/imem.sv
 #            includes it (main.c, make -C 6.build sw_all)
 #   --hex    imem.hex, a word a line for $readmemh: the bench loads an
 #            example's image with it (make -C 6.build app APP=<name>)

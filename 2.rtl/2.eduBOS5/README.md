@@ -39,6 +39,7 @@ openPCIE's `soc_top.sv` connects eduBOS5 to the dual-port SOC RAM, no instructio
 | `edubos5_rf.sv` | register file: 2 read ports, asynchronous (LUT RAM; 3-state: into read registers) or registered (block RAM, `RF_SYNC_READ`), 1 synchronous write port |
 | [`edubos5.rf.xdc`](edubos5.rf.xdc) | Vivado: the register file in LUT RAM ([3-state timing](#3-state-timing-no-multicycle-paths)) |
 | `edubos5_pkg.sv` | common types and opcodes |
+| `imem.sv` | eduSOC's program memory (IMEM): a dual-port block RAM, the fetch on one port, loads and UART writes on the other |
 | [`3.formal/`](../../3.formal) | [riscv-formal](#riscv-formal-every-instruction-against-the-isa): harness and scripts |
 | [`5.sim/5.wavecrux/`](../../5.sim/5.wavecrux) | the CPU's RVFI view and its pictures ([WaveCrux](#watching-the-cpu-in-wavecrux)) |
 | [`5.sim/1.core/`](../../5.sim/1.core) | the core before reset acts, in Icarus and Verilator ([below](#a-retirement-before-reset-seen-only-in-simulation)); the RV32M test ([below](#rv32m-multiply-and-divide-plus_hw_mul)); the [halt test](#stopping-the-cpu-halt-halted); the [PLUS_RTOS test](#plus_rtos-what-freertos-needs); the [PLUS_RVC test](#plus_rvc-compressed-instructions) |
