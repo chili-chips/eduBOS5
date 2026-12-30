@@ -174,6 +174,19 @@ SAZ_OPEN = [(57, -1.0), (57, 1.0), (62, -1.5), (62, 1.0), (55, -1.0), (55, 1.5),
 SAZ_SYMP = 0.015    # their level: a held note keeps the recordings' open-string partials
 
 
+# Open courses struck with every stroke: real players strike them along with the melody
+# (Tomlija's sargija, lopopopooo's riff, xserra's baglama ring a drone on the final through
+# 92 to 99 % of their playing). The low final (G2 to F#3), its octave and the fifth above
+# that; dB against the stroke: the level that brings the saz parts' spectrum closest
+# to the recordings' (README).
+SAZ_COURSES = [(0, -6.0), (12, -18.0), (19, -27.0)]
+
+
+def saz_low_final(final):
+    """The low course's key for a tune's final (pitch class): G2 to F#3."""
+    return 43 + (final - 43) % 12
+
+
 def saz_t60(f):
     """Ring time (s) of an open string's partial at f Hz, as the recordings decay:
     about 8 dB/s under 300 Hz, 15 near 1 kHz, 20 at 3 kHz."""

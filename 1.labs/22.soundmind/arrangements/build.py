@@ -8,7 +8,7 @@
       defaults: build/prep, lab22-sevdah.sf2 here; OUT.used.json beside it
 
 Presets, banks 8 and 9 (melodic; GM numbers so a part keeps its program, CC0 picks the bank):
-  8:105 saz (fcerim's baglama; second takes of 5 keys as a soft layer), 8:71 clarinet (D3 to A5),
+  8:105 saz (fcerim's baglama, ajaysm's G3, C4 and D4; fcerim's other takes a soft layer on 7 keys), 8:71 clarinet (D3 to A5),
   8:32 ud (hammondman, hieronyme's C2)
   8:42 cello (VSCO 2 CE cello section): two layers on every key, spiccato (the attack) and
        vibrato sustain (looped); 9:42 the held layer alone, for the drone

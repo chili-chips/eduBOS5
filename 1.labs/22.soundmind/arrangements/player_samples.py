@@ -10,7 +10,8 @@
 Per voice one velocity layer (the player has no dynamics), resampled to 32 kHz mono,
 as Ogg Vorbis and as MP3 (Safari before 18.4 has no Ogg). A looped note ends 50 ms
 after its loop, on the loop start again: Chrome drops up to a few ms at the end of a
-short Ogg. A saz note rings on past its recording's 2 s (dsp.extend_tail).
+short Ogg. A saz note rings on past its recording's 2 s (dsp.extend_tail); a key whose first
+take is short (under 1.5 s) takes its other one.
 OUT_DIR/index.json: per voice and note the root key, tuning, loop points and onset, in seconds, and per voice the gain (dB) that brings it to
 LEVEL: every voice as loud as the others. Needs ffmpeg."""
 import json, os, re, subprocess, sys, tempfile
@@ -25,7 +26,7 @@ from dsp import extend_tail
 RATE = 32000
 # voice: bank instrument, the layers it takes (articulation, velocity range), who recorded it
 VOICES = {
-    'saz': ('saz', [('sus', [0, 127]), ('sus', [61, 127])], 'fcerim'),   # a key's first take
+    'saz': ('saz', [('sus', [0, 127]), ('sus', [61, 127])], 'fcerim, ajaysm'),   # a key's first take
     'cello': ('cello', [('sus', [0, 84]), ('short', [0, 84])], 'sgossner (VSCO 2 CE)'),
     'clarinet': ('clarinet', [('sus', [77, 92])], 'sgossner (VSCO 2 CE)'),
     'male': ('male', [('sus', [85, 127])], 'VocalSet m5'),               # the loud layer: forte
@@ -65,9 +66,11 @@ def main():
     for voice, (inst, layers, author) in VOICES.items():
         os.makedirs(os.path.join(a.out, voice), exist_ok=True)
         notes = []
-        for u in used:
-            if u['inst'] != inst or (u.get('art', 'sus'), u['vel']) not in [(x, v) for x, v in layers]:
-                continue
+        pick = [u for u in used if u['inst'] == inst and (u.get('art', 'sus'), u['vel']) in layers]
+        if voice == 'saz':     # a take too short to ring on (ajaysm's scale notes): the key's other one
+            pick = [next((w for w in used if w['inst'] == inst and w['root'] == u['root'] and w['len'] >= 1.5), u)
+                    if u['len'] < 1.5 else u for u in pick]
+        for u in pick:
             pts, rate, root, corr, (ls, le) = smp[u['name']]
             x = pts.astype(np.float64) / 32768
             if voice == 'saz':           # its recordings stop at 2 s, still ringing: let them die away

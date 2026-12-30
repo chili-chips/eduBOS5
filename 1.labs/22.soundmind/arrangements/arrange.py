@@ -671,13 +671,41 @@ def stats(x):
     return 20 * math.log10(peak), 20 * math.log10(rms)
 
 
+def courses(trk, off):
+    """The saz's open courses for one saz track: at each stroke the course `off` semitones
+    above the low final (the final: the track's last note), struck as hard, ringing until
+    the next stroke."""
+    from dsp import saz_low_final
+    hits, now = {}, 0
+    for m in trk:
+        now += m.time
+        if m.type == 'note_on' and m.velocity > 0:
+            hits[now] = max(hits.get(now, 0), m.velocity)
+            ch, last = m.channel, m.note
+    key = saz_low_final(last % 12) + off
+    ts = sorted(hits)
+    ev = []
+    for i, t in enumerate(ts):
+        end = ts[i + 1] if i + 1 < len(ts) else t + 4 * TPB
+        ev += [(t, 1, mido.Message('note_on', channel=ch, note=key, velocity=hits[t])),
+               (end - 1, 0, mido.Message('note_off', channel=ch, note=key, velocity=0))]
+    out = mido.MidiTrack([m.copy(time=0) for m in trk if m.type in ('track_name', 'control_change',
+                                                                      'program_change')])
+    now = 0
+    for t, _, m in sorted(ev, key=lambda e: e[:2]):
+        out.append(m.copy(time=t - now))
+        now = t
+    return out
+
+
 def cmd_render(a):
     """Each part rendered alone (its own reverb and chorus: both linear, so the sum is the
-    mix; the saz parts get their open strings ringing along, dsp.sympathetic), set to MIX dB
-    against the lead, summed, normalised to -1 dBFS peak."""
+    mix; the saz parts get their open courses struck along, dsp.SAZ_COURSES, and their open
+    strings ringing along, dsp.sympathetic), set to MIX dB against the lead, summed,
+    normalised to -1 dBFS peak."""
     import numpy as np, soundfile as sf
     from concurrent.futures import ThreadPoolExecutor
-    from dsp import sympathetic
+    from dsp import sympathetic, SAZ_COURSES
     tmp = os.path.join(BUILD, 'render')
     os.makedirs(tmp, exist_ok=True)
     rows = []
@@ -692,11 +720,24 @@ def cmd_render(a):
             sp = os.path.join(tmp, f'{base}-{role}.mid')
             sm.save(sp)
             jobs.append((role, sp, sp[:-4] + '.wav'))
+            if role in ('saz', 'sazlead'):
+                for k, (off, _) in enumerate(SAZ_COURSES):
+                    cm = mido.MidiFile(type=1, ticks_per_beat=mf.ticks_per_beat)
+                    cm.tracks += [mf.tracks[0], courses(trk, off)]
+                    cp = os.path.join(tmp, f'{base}-{role}-course{k}.mid')
+                    cm.save(cp)
+                    jobs.append((f'{role}-course{k}', cp, cp[:-4] + '.wav'))
         with ThreadPoolExecutor(8) as ex:
             list(ex.map(lambda j: fluid(a.sf2, j[1], j[2]), jobs))
         stems = {}
         for role, sp, sw in jobs:
             s, sr = sf.read(sw)
+            if '-course' in role:                # a saz's open course: into its part
+                part, k = role.split('-course')
+                n = max(len(s), len(stems[part]))
+                stems[part] = (np.pad(stems[part], ((0, n - len(stems[part])), (0, 0)))
+                               + 10 ** (SAZ_COURSES[int(k)][1] / 20) * np.pad(s, ((0, n - len(s)), (0, 0))))
+                continue
             stems[role] = s
             if role in ('saz', 'sazlead'):       # the saz's open strings ring along
                 stems[role] = sympathetic(s, sr)

@@ -5,6 +5,7 @@ on Zenodo (CC BY 4.0). CC0 needs no credit (given anyway); CC BY needs the attri
 which goes with the SF2 and any recording made with it.
 
 == saz
+  717203  baglama_g                                                  fcerim; CC0 1.0; https://freesound.org/s/717203/; as saz-55
   717182  baglama_bb                                                 fcerim; CC0 1.0; https://freesound.org/s/717182/; as saz-58b
   717186  baglama_bh                                                 fcerim; CC0 1.0; https://freesound.org/s/717186/; as saz-59b
   717188  baglama_ch                                                 fcerim; CC0 1.0; https://freesound.org/s/717188/; as saz-60b
@@ -17,17 +18,15 @@ which goes with the SF2 and any recording made with it.
   717195  baglama_e                                                  fcerim; CC0 1.0; https://freesound.org/s/717195/; as saz-52
   717200  baglama_f                                                  fcerim; CC0 1.0; https://freesound.org/s/717200/; as saz-53
   717201  baglama_fsharp                                             fcerim; CC0 1.0; https://freesound.org/s/717201/; as saz-54
-  717203  baglama_g                                                  fcerim; CC0 1.0; https://freesound.org/s/717203/; as saz-55
   717176  baglama_ab                                                 fcerim; CC0 1.0; https://freesound.org/s/717176/; as saz-56
   717180  baglama_ah                                                 fcerim; CC0 1.0; https://freesound.org/s/717180/; as saz-57
   717199  baglama_eh                                                 fcerim; CC0 1.0; https://freesound.org/s/717199/; as saz-64
   717197  baglama_eb2                                                fcerim; CC0 1.0; https://freesound.org/s/717197/; as saz-51
   717185  baglama_bbh                                                fcerim; CC0 1.0; https://freesound.org/s/717185/; as saz-58
   717181  baglama_b                                                  fcerim; CC0 1.0; https://freesound.org/s/717181/; as saz-59
-  717187  baglama_c                                                  fcerim; CC0 1.0; https://freesound.org/s/717187/; as saz-60
   717189  baglama_cs                                                 fcerim; CC0 1.0; https://freesound.org/s/717189/; as saz-61
-  719281  baglama_d1n                                                fcerim; CC0 1.0; https://freesound.org/s/719281/; as saz-62
   717196  baglama_eb                                                 fcerim; CC0 1.0; https://freesound.org/s/717196/; as saz-63
+  194638  scale-of-huseyni-makam                                     ajaysm (CompMusic); CC BY 4.0; https://freesound.org/s/194638/; as saz-55a, saz-60a, saz-62a
 
 == clarinet
   372924  clarinet-long-sustain-d3-dcclar_suslong_d2_v1_rr1_sumwav   sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/372924/; as clarinet-d3-v1
@@ -132,6 +131,7 @@ which goes with the SF2 and any recording made with it.
 
 == CC BY attribution text
 
+  "scale-of-huseyni-makam" by ajaysm (CompMusic), https://freesound.org/s/194638/, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut and level-matched.
   "fez-ud_tuning" by hieronyme, https://freesound.org/s/162410/, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut and level-matched.
   "f5_long_pp_a" by VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018), https://zenodo.org/records/1203819, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut, tuned, looped and level-matched.
   "f5_scales_c_slow_piano_a" by VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018), https://zenodo.org/records/1203819, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut, tuned, looped and level-matched.
@@ -151,6 +151,8 @@ which goes with the SF2 and any recording made with it.
   "tambourine_hit_10" by pjcohen, https://freesound.org/s/382839/, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut and level-matched.
 
 == Used for measurement only (not in the SF2)
+  717187  baglama_c                                                  fcerim; CC0 1.0; https://freesound.org/s/717187/
+  719281  baglama_d1n                                                fcerim; CC0 1.0; https://freesound.org/s/719281/
   110334  traditional-eastern-instrument-sargija-improvisation-playe Tomlija, played by Boris Todorovic; CC BY 3.0; https://freesound.org/s/110334/
   110333  traditional-eastern-instrument-macedonian-tambura-improvis Tomlija, played by Boris Todorovic; CC BY 3.0; https://freesound.org/s/110333/
    17884  5_8-lent-70                                                ajneye; CC0 1.0; https://freesound.org/s/17884/

@@ -1,5 +1,36 @@
 [
  {
+  "name": "saz-55",
+  "inst": "saz",
+  "rate": 44100,
+  "root": 55,
+  "corr": 1,
+  "vel": [
+   0,
+   60
+  ],
+  "loop": null,
+  "keys": [
+   55,
+   55
+  ],
+  "ref": false,
+  "cut": [
+   null,
+   null
+  ],
+  "len": 1.9968934240362812,
+  "note": "f0 sd 0.7 c",
+  "art": "sus",
+  "file": "saz/717203__fcerim__baglama_g.mp3",
+  "id": 717203,
+  "user": "fcerim",
+  "author": "fcerim",
+  "licence": "CC0 1.0",
+  "title": "baglama_g",
+  "url": "https://freesound.org/s/717203/"
+ },
+ {
   "name": "saz-58b",
   "inst": "saz",
   "rate": 44100,
@@ -372,37 +403,6 @@
   "url": "https://freesound.org/s/717201/"
  },
  {
-  "name": "saz-55",
-  "inst": "saz",
-  "rate": 44100,
-  "root": 55,
-  "corr": 1,
-  "vel": [
-   0,
-   127
-  ],
-  "loop": null,
-  "keys": [
-   55,
-   55
-  ],
-  "ref": false,
-  "cut": [
-   null,
-   null
-  ],
-  "len": 1.9968934240362812,
-  "note": "f0 sd 0.7 c",
-  "art": "sus",
-  "file": "saz/717203__fcerim__baglama_g.mp3",
-  "id": 717203,
-  "user": "fcerim",
-  "author": "fcerim",
-  "licence": "CC0 1.0",
-  "title": "baglama_g",
-  "url": "https://freesound.org/s/717203/"
- },
- {
   "name": "saz-56",
   "inst": "saz",
   "rate": 44100,
@@ -589,37 +589,6 @@
   "url": "https://freesound.org/s/717181/"
  },
  {
-  "name": "saz-60",
-  "inst": "saz",
-  "rate": 44100,
-  "root": 60,
-  "corr": -3,
-  "vel": [
-   61,
-   127
-  ],
-  "loop": null,
-  "keys": [
-   60,
-   60
-  ],
-  "ref": false,
-  "cut": [
-   null,
-   null
-  ],
-  "len": 1.9720861678004535,
-  "note": "f0 sd 0.9 c",
-  "art": "sus",
-  "file": "saz/717187__fcerim__baglama_c.mp3",
-  "id": 717187,
-  "user": "fcerim",
-  "author": "fcerim",
-  "licence": "CC0 1.0",
-  "title": "baglama_c",
-  "url": "https://freesound.org/s/717187/"
- },
- {
   "name": "saz-61",
   "inst": "saz",
   "rate": 44100,
@@ -651,37 +620,6 @@
   "url": "https://freesound.org/s/717189/"
  },
  {
-  "name": "saz-62",
-  "inst": "saz",
-  "rate": 44100,
-  "root": 62,
-  "corr": -2,
-  "vel": [
-   61,
-   127
-  ],
-  "loop": null,
-  "keys": [
-   62,
-   62
-  ],
-  "ref": false,
-  "cut": [
-   null,
-   null
-  ],
-  "len": 2.0007709750566893,
-  "note": "f0 sd 1.1 c",
-  "art": "sus",
-  "file": "saz/719281__fcerim__baglama_d1n.mp3",
-  "id": 719281,
-  "user": "fcerim",
-  "author": "fcerim",
-  "licence": "CC0 1.0",
-  "title": "baglama_d1n",
-  "url": "https://freesound.org/s/719281/"
- },
- {
   "name": "saz-63",
   "inst": "saz",
   "rate": 44100,
@@ -711,6 +649,99 @@
   "licence": "CC0 1.0",
   "title": "baglama_eb",
   "url": "https://freesound.org/s/717196/"
+ },
+ {
+  "name": "saz-55a",
+  "inst": "saz",
+  "rate": 44100,
+  "root": 55,
+  "corr": -2,
+  "vel": [
+   61,
+   127
+  ],
+  "loop": null,
+  "keys": [
+   55,
+   55
+  ],
+  "ref": false,
+  "cut": [
+   7.5,
+   8.11
+  ],
+  "len": 0.61,
+  "note": "f0 sd 1.1 c",
+  "art": "sus",
+  "file": "saz/194638__ajaysm__scale-of-huseyni-makam.ogg",
+  "id": 194638,
+  "user": "ajaysm",
+  "author": "ajaysm (CompMusic)",
+  "licence": "CC BY 4.0",
+  "title": "scale-of-huseyni-makam",
+  "url": "https://freesound.org/s/194638/"
+ },
+ {
+  "name": "saz-60a",
+  "inst": "saz",
+  "rate": 44100,
+  "root": 60,
+  "corr": 1,
+  "vel": [
+   61,
+   127
+  ],
+  "loop": null,
+  "keys": [
+   60,
+   60
+  ],
+  "ref": false,
+  "cut": [
+   9.93,
+   12.06
+  ],
+  "len": 2.13,
+  "note": "f0 sd 3.9 c",
+  "art": "sus",
+  "file": "saz/194638__ajaysm__scale-of-huseyni-makam.ogg",
+  "id": 194638,
+  "user": "ajaysm",
+  "author": "ajaysm (CompMusic)",
+  "licence": "CC BY 4.0",
+  "title": "scale-of-huseyni-makam",
+  "url": "https://freesound.org/s/194638/"
+ },
+ {
+  "name": "saz-62a",
+  "inst": "saz",
+  "rate": 44100,
+  "root": 62,
+  "corr": 42,
+  "vel": [
+   61,
+   127
+  ],
+  "loop": null,
+  "keys": [
+   62,
+   62
+  ],
+  "ref": false,
+  "cut": [
+   0.79,
+   1.36
+  ],
+  "len": 0.57,
+  "note": "f0 sd 2.7 c",
+  "art": "sus",
+  "file": "saz/194638__ajaysm__scale-of-huseyni-makam.ogg",
+  "id": 194638,
+  "user": "ajaysm",
+  "author": "ajaysm (CompMusic)",
+  "licence": "CC BY 4.0",
+  "title": "scale-of-huseyni-makam",
+  "url": "https://freesound.org/s/194638/"
  },
  {
   "name": "ud-g2",

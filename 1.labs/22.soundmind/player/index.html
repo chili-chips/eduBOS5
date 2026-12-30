@@ -328,6 +328,11 @@ function sazStrings(c) {
   return buf;
 }
 
+// Open courses struck with every saz note, as real players strike them: the low
+// final (G2 to F#3), its octave and the fifth above that; dB against the note.
+// As dsp.py's SAZ_COURSES.
+const SAZ_COURSES = [[0, -6], [12, -18], [19, -27]];
+
 let strings = null, ring = null;   // the saz's notes go to strings too
 
 // A fresh set of strings (Stop takes the old ones away, still ringing)
@@ -377,7 +382,7 @@ function audio() {
 // down too, in its dark low register, when the whole tune then stays at its
 // lowest note (low: D3) or above: 177 of the 183; the other 6 as printed.
 const SAMPLED = {
-  saz:      { oct: -1, attack: 0.002, release: 0.25, strings: true },
+  saz:      { oct: -1, attack: 0.002, release: 0.25, strings: true, courses: true },
   cello:    { oct: -1, attack: 0.04, release: 0.3 },
   clarinet: { oct: -1, low: 50, attack: 0.012, release: 0.12 },
   male:     { oct: -1, attack: 0.06, release: 0.15 },
@@ -461,7 +466,7 @@ function nearest(notes, m) {
   return best;
 }
 
-function playSample(n, m, t, dur, v, gain) {
+function playSample(n, m, t, dur, v, gain, course) {
   const src = ctx.createBufferSource();
   src.buffer = n.buf;
   src.playbackRate.value = Math.pow(2, (m - pitchOf(n)) / 12);
@@ -483,10 +488,18 @@ function playSample(n, m, t, dur, v, gain) {
   }
   src.connect(g);
   g.connect(master);
-  if (v.strings) g.connect(strings);           // the saz: its open strings ring along
+  if (v.strings && !course) g.connect(strings);   // the saz: its open strings ring along
   src.start(t, n.delay);
   src.stop(stopAt);
   live.push({ gain: g, stopAt });
+}
+
+// The song's final, its last note (MIDI)
+function songFinal() {
+  if (song.final_p === undefined) {
+    song.bars.forEach((b) => b.ev.forEach((e) => { if (e.p !== null) song.final_p = e.p; }));
+  }
+  return song.final_p;
 }
 
 // The song's lowest note (MIDI)
@@ -509,6 +522,12 @@ function sampled(voice, f, t, dur) {
   for (const art of ["sus", "short"]) {
     const list = v.notes.filter((n) => n.art === art);
     if (list.length) playSample(nearest(list, m), m, t, dur, v, v.gain);
+  }
+  if (v.courses) {                             // the saz: its open courses struck along
+    const low = 43 + ((songFinal() - 43) % 12 + 12) % 12;
+    for (const [off, db] of SAZ_COURSES) {
+      playSample(nearest(v.notes, low + off), low + off, t, dur, v, v.gain * Math.pow(10, db / 20), true);
+    }
   }
 }
 

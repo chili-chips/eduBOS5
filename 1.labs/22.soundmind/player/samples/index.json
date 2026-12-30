@@ -1,10 +1,11 @@
 {
  "saz": {
-  "author": "fcerim",
+  "author": "fcerim, ajaysm",
   "licence": [
+   "CC BY 4.0",
    "CC0 1.0"
   ],
-  "gain": 0.5,
+  "gain": 1.0,
   "notes": [
    {
     "file": "saz/saz-43",
@@ -61,15 +62,6 @@
     "id": 717201
    },
    {
-    "file": "saz/saz-55",
-    "root": 55,
-    "corr": 1,
-    "loop": null,
-    "on": 0.019656,
-    "art": "sus",
-    "id": 717203
-   },
-   {
     "file": "saz/saz-56",
     "root": 56,
     "corr": -4,
@@ -124,15 +116,6 @@
     "id": 717181
    },
    {
-    "file": "saz/saz-60",
-    "root": 60,
-    "corr": -3,
-    "loop": null,
-    "on": 0.009031,
-    "art": "sus",
-    "id": 717187
-   },
-   {
     "file": "saz/saz-61",
     "root": 61,
     "corr": -11,
@@ -142,15 +125,6 @@
     "id": 717189
    },
    {
-    "file": "saz/saz-62",
-    "root": 62,
-    "corr": -2,
-    "loop": null,
-    "on": 3.1e-05,
-    "art": "sus",
-    "id": 719281
-   },
-   {
     "file": "saz/saz-63",
     "root": 63,
     "corr": -8,
@@ -158,6 +132,33 @@
     "on": 0.007812,
     "art": "sus",
     "id": 717196
+   },
+   {
+    "file": "saz/saz-55",
+    "root": 55,
+    "corr": 1,
+    "loop": null,
+    "on": 0.019656,
+    "art": "sus",
+    "id": 717203
+   },
+   {
+    "file": "saz/saz-60a",
+    "root": 60,
+    "corr": 1,
+    "loop": null,
+    "on": 0.015062,
+    "art": "sus",
+    "id": 194638
+   },
+   {
+    "file": "saz/saz-62b",
+    "root": 62,
+    "corr": 27,
+    "loop": null,
+    "on": 0.008688,
+    "art": "sus",
+    "id": 717192
    }
   ]
  },

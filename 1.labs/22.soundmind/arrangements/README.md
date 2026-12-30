@@ -22,13 +22,13 @@ The lead plays the tune note for note. Only timing (a few ms), loudness, legato 
 | `measure.txt` | each instrument against real recordings, and against General MIDI; loop clicks |
 | `prep-log.txt` | per sample: pitch found, loop points, seam check |
 
-Rendered at 24 bits, 48 kHz, peak at -1 dBFS, none clipped; RMS -14.1 to -17.7 dBFS. The player plays every track at the same loudness (`make_sounds.py`, -19 LUFS). Kept as MP3 only, in [`../player/sounds/arranged`](../player/sounds/arranged) (mono, 32 kHz, 64 kb/s, 14.4 MB); `run-render.sh render` makes the full-quality FLACs again, in `build/flac`.
+Rendered at 24 bits, 48 kHz, peak at -1 dBFS, none clipped; RMS -14.1 to -18.3 dBFS. The player plays every track at the same loudness (`make_sounds.py`, -19 LUFS). Kept as MP3 only, in [`../player/sounds/arranged`](../player/sounds/arranged) (mono, 32 kHz, 64 kb/s, 14.4 MB); `run-render.sh render` makes the full-quality FLACs again, in `build/flac`.
 
 **The bank's presets:**
 
 | Preset | Instrument | Samples | From |
 |---|---|---|---|
-| 8:105 | saz (bağlama): G2 to E4; Bb3 to Eb4 with a second take as the soft layer (velocity up to 60) | 23 | fcerim |
+| 8:105 | saz (bağlama): G2 to E4; G3, C4 and D4 from a second player; G3 and Bb3 to Eb4 with a second take as the soft layer (velocity up to 60) | 24 | fcerim, ajaysm |
 | 8:71 | clarinet: D3 to A5, 9 notes, 3 velocity layers, loops of 1 to 3 s | 27 | sgossner (VSCO 2 CE) |
 | 8:42 | cello: short bow and held note, both on every key, E2 to B4, a note every 3 or 4 semitones, 2 velocity layers | 40 | sgossner (VSCO 2 CE, cello section) |
 | 9:42 | cello, the held note alone: the drone | (the same) | |
@@ -50,24 +50,28 @@ Rendered at 24 bits, 48 kHz, peak at -1 dBFS, none clipped; RMS -14.1 to -17.7 d
 
 Each loop lasts 1 to 3 s, from the first 5 s of the note: a held note keeps 90 % of its recording's slow change in harmonic levels (loops of 0.6 to 1.6 s kept 57 %). Tried and left out: a second, detuned layer (chorus) took each note further from its recording (distance 0.06 to 0.54 or more); a filter for soft notes (the three layers are real soft and loud playing); a bass clarinet (no free set of notes under CC0 or CC BY found).
 
-**The saz.** Measured on fcerim's notes and on four players in `0.data` (Hybridkin's saz, lopopopooo's riff, Tomlija's šargija and tambura):
+**The saz.** Measured on the bank's notes and on six players in `0.data`: Hybridkin's saz, lopopopooo's riff, Hamza Zeytinoğlu's bağlama (recorded by Xavier Serra), ajaysm's Hüseyni scale, Tomlija's šargija and tambura:
 
 | | the arrangements | real |
 |---|---|---|
-| tremolo strokes a second | 11.8 (was 4.8: one a sixteenth at 72 bpm) | 14.3, 12.5, 10.0, 11.1 |
+| tremolo strokes a second | 11.8 | 14.3, 12.5, 10.0, 11.1 |
 | level step from stroke to stroke | 1.2 dB | 1.4, 1.8, 3.1 dB |
-| dip between strokes | -4.0 dB (was -5.9) | -3.1, -3.4 dB |
-| open strings' partials, 0.5 to 1.9 s, under the note's strongest | -49.7 dB held 2 s, -56.4 dB after a 0.4 s note (was -153) | -50.7 dB |
+| dip between strokes | -4.0 dB | -3.1, -3.4 dB |
+| open strings' partials, 0.5 to 1.9 s, under the note's strongest | -49.7 dB held 2 s, -56.4 dB after a 0.4 s note | -50.7 dB |
+| a drone on the final under the strongest partial: low final, final, fifth (median) | -25, -9, -12 dB | -11 to -20, 0 to -10, -3 to -16 dB |
+| spectrum off the real playing, third octaves (the 6 saz leads) | 3.2 Zeytinoğlu, 4.1 šargija, 4.8 riff, 5.6 tambura, 5.8 Hybridkin dB | |
+| energy under 160 Hz | 0.4 % | 0.1 % (tambura) to 9 % (riff) |
 
 - **Tremolo:** 12 strokes a second, evenly spread over the note, each ringing until the next one starts.
+- **Second player:** ajaysm's Hüseyni scale (CC BY 4.0, close up, like Zeytinoğlu's) gives G3, C4 and D4 (a koma flat, tuned up 42 cents). At those keys, notes cut from the real players measure closer to them than to fcerim's first takes (per-note distance, notes held out: G3 1.52, C4 1.24, D4 1.01 against 1.87, 1.80, 1.26), so they play the loud layer; fcerim's takes play the soft one. Over all 381 real notes: 1.47 against 1.53. Its F3, A3 (a koma flat) and Bb3 measured further (1.13 to 1.40, 1.03 to 1.21, 1.43 to 1.57) and are left out. G3 and D4 last 0.6 s, enough for the arrangements (no saz stroke is longer); the player rings those keys on fcerim's 2 s takes.
+- **Open courses:** real players strike open courses with the melody: in the šargija, the riff and Zeytinoğlu's bağlama a drone on the final sounds through 92 to 99 % of the playing, often the loudest line. Every saz stroke strikes three too (`dsp.SAZ_COURSES`, the player the same): the low final (G2 to F#3), its octave and the fifth above that, 6, 18 and 27 dB under the stroke, each ringing until the next stroke. That level brings the spectrum closer to Zeytinoğlu's, the riff and Hybridkin's (3.4 to 3.2, 5.0 to 4.8, 6.1 to 5.8 dB), the šargija's stays (4.1) and the tambura's, which has no drone, moves off (5.5 to 5.6); it was chosen on these same recordings, so it is not a held-out result.
 - **Open strings:** the notes show the courses of bağlama düzeni ringing along, A3, D4 and G3 with its low octave string G2. The render puts those seven strings on every saz part (`dsp.sympathetic`: tuned, decaying partials, 7.5 s under 300 Hz, 3 s at 3 kHz), quiet enough that a held note keeps its recording's level and measure.py's distance does not grow (1.35 against 1.36; louder, the open-string G3 rings too long).
 - **Long notes:** each recording stops at 2 s, most 21 to 37 dB under their peak, falling 5 to 16 dB a second (T60 4 to 12 s). The player's saz notes ring on to 5 s (`dsp.extend_tail`: the last 0.5 s looped, each of 3 bands falling at its own rate): 1.9 % of the player's notes last 2 s or more. The bank stays as it is: no saz note in the arrangements lasts 2 s.
-- **Left out:** a body response made in code (air and wood modes) moved every setting further from the real notes (distance 1.44 to 1.99) and from Hybridkin's spectrum: the recordings already carry the body. Held strokes that overlap the next one: FluidSynth's note-off would stop the new stroke too.
-- **Spectrum:** 8.8 dB off Hybridkin's in third octaves, before and after: the samples set the colour; Hybridkin plays higher and has more under 160 Hz.
+- **Left out:** a body response made in code (air and wood modes): further from the real notes (distance 1.44 to 1.99). A fixed EQ from the real notes' spectrum against the bank's (third octaves, ±6 dB): fitted on five recordings, it moved the sixth further away for 5 of 6 (Zeytinoğlu 1.27 to 1.39): the recordings' extra energy under 160 Hz comes from drones and low strings, not from the notes' colour. A second, detuned string a note (3 to 10 cents, 3 to 6 dB down): further (1.54 to 1.56 up to 1.60); fcerim's notes already beat like ajaysm's (2.3 against 2.0 dB of ripple on the partials). The low course's octave string under low notes: 1.544 to 1.532, too small, and the open courses carry that octave. More pick noise in the first 30 ms (+3 dB): 3 of 6 recordings further. Held strokes that overlap the next one: FluidSynth's note-off would stop the new stroke too.
 
 ## The mix
 
-FluidSynth renders each part alone (gain 0.6, 48 kHz, its reverb and chorus); the saz parts then get their open strings. Each part is then set against the lead, by RMS:
+FluidSynth renders each part alone (gain 0.6, 48 kHz, its reverb and chorus); the saz parts then get their open courses and open strings. Each part is then set against the lead, by RMS:
 
 | Part | Level |
 |---|---|
@@ -82,7 +86,7 @@ FluidSynth renders each part alone (gain 0.6, 48 kHz, its reverb and chorus); th
 
 - **Voices:** the scale notes last 0.2 to 0.5 s, so most loops are short (0.12 to 0.3 s); a long note holds one vowel colour, with the vibrato `arrange.py` adds (24 cents, 5.4 Hz). The singers' own pitch wanders: 7 cents (female) and 11 cents (male) around the key inside a held note. The worst loop seams click a little (1.8 at most, the clarinet 1.4; `measure.txt`). The female voice measures further from its own notes than General MIDI's choir does (2.46 against 1.66); the male voice closer (1.69 against 3.07).
 - **Cello:** a section, not a solo cello: the only CC0 cello notes with held and short bows on every key found. Its held notes carry their own vibrato, so `arrange.py` bends half as deep on them.
-- **Saz:** fcerim uploaded the notes as MP3, so the samples are lossy. Only six keys have a second take. There are none from Bb2 to D3 and none above E4: those keys stretch a neighbour up to 3 semitones (the saz lead plays C3 to G4). Eb3 is fcerim's koma note, tuned down 55 cents. Freesound has no other CC0 or CC BY saz notes (spidervis's CC BY "Etnikbozuntu" keys are tagged as effects). It still measures closest of the three saz sounds.
+- **Saz:** fcerim uploaded the notes as MP3, so most samples are lossy. Only six keys have a second take. There are none from Bb2 to D3 and none above E4: those keys stretch a neighbour up to 3 semitones (the saz lead plays C3 to G4). Eb3 is fcerim's koma note, tuned down 55 cents. Other free saz notes are few: ajaysm's scale (three keys used); spidervis's CC BY "Etnikbozuntu" keys are one 3 s tremolo transposed to each key (the same envelope on all seven), not notes; Wikimedia Commons' saz recording is CC BY-SA. It still measures closest of the three saz sounds.
 - **Ud:** four notes, C2, G2, A2, C3; D2, F2 and D3 stretch a neighbour 2 semitones. The C2 comes from a tuning recording, Freesound's lossy preview.
 
 ## Rebuild
@@ -116,7 +120,7 @@ The SF2 rebuilds bit for bit; a re-rendered FLAC matches sample for sample.
 
 ## Licence
 
-The scripts, MIDI and reports: BSD-3-Clause. The SF2 and the renders hold the sample authors' recordings: most are CC0; pjcohen's tambourine, hieronyme's ud C2 and the VocalSet voices are CC BY 4.0. So they are CC BY 4.0 as a whole; [`CREDITS.txt`](CREDITS.txt) has the full attribution.
+The scripts, MIDI and reports: BSD-3-Clause. The SF2 and the renders hold the sample authors' recordings: most are CC0; pjcohen's tambourine, hieronyme's ud C2, ajaysm's three saz notes and the VocalSet voices are CC BY 4.0. So they are CC BY 4.0 as a whole; [`CREDITS.txt`](CREDITS.txt) has the full attribution.
 
 -----------
 #### End-of-Document

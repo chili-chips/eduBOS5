@@ -20,7 +20,7 @@ AUTHOR = {'fcerim': ('fcerim', 'CC0 1.0'), 'justmog': ('JustMog', 'CC0 1.0'),
           'barisbozkurt': ('barisbozkurt (Eren Ergen, CompMusic)', 'CC0 1.0'),
           'pjcohen': ('pjcohen', 'CC BY 4.0'), 'hieronyme': ('hieronyme', 'CC BY 4.0'),
           'tomlija': ('Tomlija, played by Boris Todorovic', 'CC BY 3.0'),
-          'miles-thompson': ('Miles_Thompson', 'CC0 1.0')}
+          'miles-thompson': ('Miles_Thompson', 'CC0 1.0'), 'ajaysm': ('ajaysm (CompMusic)', 'CC BY 4.0')}
 
 
 VOCALSET = ('VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)', 'CC BY 4.0',
@@ -56,6 +56,7 @@ def find(pat):
 OUT = []
 UD_C2 = 18.094          # s: the pluck in hieronyme's ud tuning
 SAZ_SPLIT = 60          # velocity: a saz key's second take up to here, the first above
+SAZ_SECOND = ((55, 7.50, 8.11), (60, 9.93, 12.06), (62, 0.79, 1.36))   # key, cut (s) in ajaysm's scale
 
 
 def put(cache, inst, tag, x, sr, src, root=None, corr=0, vel=(0, 127), loop=None, keys=None,
@@ -269,6 +270,18 @@ def main():
             twin[r] = f
     for r, f in sorted(twin.items()):
         plucked(cache, 'saz', f'{r}b', f, max_s=2.2, at=r)
+    # a second player (ajaysm's Hüseyni scale): its G3, C4 and D4 (a koma flat, tuned up)
+    # measure closer to the real players than fcerim's first takes, so they play the loud
+    # layer; fcerim's second take, or his only one (G3), the soft layer; the others stay
+    # as references
+    hus = find('saz/194638*.ogg')
+    for r, t0, t1 in SAZ_SECOND:
+        old = next(s for s in OUT if s['name'] == f'saz-{r}')
+        if r in twin:
+            old['inst'], old['ref'] = 'ref-saz', True
+        else:
+            old['vel'] = [0, SAZ_SPLIT]
+        plucked(cache, 'saz', f'{r}a', hus, t0, t1, max_s=2.2, at=r, vel=(SAZ_SPLIT + 1, 127))
     # every saz zone: its key range (between its neighbours), and with a twin a velocity split
     roots = sorted({s['root'] for s in OUT if s['inst'] == 'saz'})
     for s in OUT:
