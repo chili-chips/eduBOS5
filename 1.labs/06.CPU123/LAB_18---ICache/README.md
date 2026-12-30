@@ -1,6 +1,6 @@
-[< Prev: CPU123 lab 16: a context switch](../LAB_16---ContextSwitch/README.md) · [Back to **eduBOS5**](../../../README.md) · [Next: 7. UART >](../../07.UART/README.md)<!-- nav -->
+[< Prev: CPU123 lab 17: compressed instructions](../LAB_17---Compressed/README.md) · [Back to **eduBOS5**](../../../README.md) · [Next: 7. UART >](../../07.UART/README.md)<!-- nav -->
 
-# CPU123 lab 17: an instruction cache (planned)
+# CPU123 lab 18: an instruction cache (planned)
 
 **Status:** ⚪ planned. This page is the plan; nothing is built yet.
 

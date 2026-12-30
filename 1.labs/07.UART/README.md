@@ -1,4 +1,4 @@
-[< Prev: CPU123 lab 17: an instruction cache](../06.CPU123/LAB_17---ICache/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: 8. TetriSaraj on bare metal >](../08.TetriSaraj-Bare/README.md)<!-- nav -->
+[< Prev: CPU123 lab 18: an instruction cache](../06.CPU123/LAB_18---ICache/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: 8. TetriSaraj on bare metal >](../08.TetriSaraj-Bare/README.md)<!-- nav -->
 
 # UART
 
