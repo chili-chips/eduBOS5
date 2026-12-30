@@ -19,6 +19,7 @@
 //  - c.beqz on a register that is 0 and c.bnez on one that is not, whose
 //    rs2 field (the offset bits) names a register that is not 0: they must
 //    compare with x0, taken both, to 2-mod-4 targets
+//  - c.jal and c.jalr: their link address is pc + 2, not pc + 4
 //  - c.ebreak at the end: the core halts
 // It checks the results the program stores, and the clocks between
 // retirements (RVFI) at the instructions that matter.
@@ -71,6 +72,9 @@ module tb_rvc;
   function automatic logic [15:0] c_jr(logic [4:0] rs1);
     return {4'b1000, rs1, 5'd0, 2'b10};
   endfunction
+  function automatic logic [15:0] c_jalr(logic [4:0] rs1);  // x1 = pc + 2
+    return {4'b1001, rs1, 5'd0, 2'b10};
+  endfunction
   function automatic logic [15:0] c_sw(logic [4:0] rs2, rs1, logic [6:0] off);
     return {3'b110, off[5:3], rs1[2:0], off[2], off[6], rs2[2:0], 2'b00};
   endfunction
@@ -83,6 +87,11 @@ module tb_rvc;
     logic [11:0] o;
     o = 12'(to - from);
     return {3'b101, o[11], o[4], o[9:8], o[10], o[6], o[7], o[3:1], o[5], 2'b01};
+  endfunction
+  function automatic logic [15:0] c_jal(int from, int to);  // RV32: x1 = pc + 2
+    logic [15:0] j;  // c.j's, with funct3 001
+    j = c_j(from, to);
+    return {3'b001, j[12:0]};
   endfunction
   localparam logic [15:0] C_EBREAK = 16'h9002;
 
@@ -115,6 +124,10 @@ module tb_rvc;
   localparam int BACK = 'h0E2;  // back from the last halfword
   localparam int BEQZ_T = 'h0EE;  // c.beqz's target, 2 mod 4
   localparam int BNEZ_T = 'h0F6;  // c.bnez's
+  localparam int AT_CJAL = 'h0F8;  // the c.jal
+  localparam int CJAL_T = 'h122;  // its target, 2 mod 4
+  localparam int AT_CJALR = 'h12A;  // the c.jalr, 2 mod 4
+  localparam int CJALR_T = 'h140;  // its target
   localparam int LAST = 2 * CODE - 2;  // the last halfword of IMEM
 
   initial begin : _program
@@ -160,7 +173,9 @@ module tb_rvc;
     put16(c_addi(11, 2));
     org(BNEZ_T);
     put16(c_sw(11, 12, 32));  // [8] = 0: both taken
-    put16(C_EBREAK);
+    // 16-bit jumps link to pc + 2: over the handler
+    org(AT_CJAL);
+    put16(c_jal(pc_now(), CJAL_T));
     // the handler: 32-bit ones at 2 mod 4, in a row
     org(HANDLER);
     put16(16'h0001);
@@ -168,6 +183,16 @@ module tb_rvc;
     put32(addi(15, 10, 12'd4));
     put32(csr(CSR_RW, 0, CSR_MEPC, 15));
     put32(priv(MRET));  // MRET
+    org(CJAL_T);
+    put16(c_mv(14, 1));
+    put16(c_sw(14, 12, 36));  // [9] = AT_CJAL + 2
+    put32(addi(15, 0, 12'(CJALR_T)));
+    org(AT_CJALR);
+    put16(c_jalr(15));
+    org(CJALR_T);
+    put16(c_mv(14, 1));
+    put16(c_sw(14, 12, 40));  // [10] = AT_CJALR + 2
+    put16(C_EBREAK);
     // the last halfword: a 16-bit one, whose fetch reads halfword 0 too
     org(LAST);
     put16(c_j(LAST, BACK));
@@ -273,6 +298,8 @@ module tb_rvc;
       BACK:        return 4;
       BEQZ_T:      return 4;  // a taken branch: as a jump
       BNEZ_T:      return 4;
+      CJAL_T:      return 4;  // after c.jal, c.jalr: as after c.j
+      CJALR_T:     return 4;
       default:     return 0;
     endcase
   endfunction
@@ -317,8 +344,10 @@ module tb_rvc;
     check("two 16-bit in a word", data[6], 32'hFFFF_FFFF);
     check("back from the last halfword", data[7], 8);
     check("c.beqz, c.bnez compare with x0", data[8], 0);
-    if (n_gap != 12) begin
-      $display("FAIL: %0d of the 12 timed instructions retired", n_gap);
+    check("c.jal links to pc + 2", data[9], AT_CJAL + 2);
+    check("c.jalr links to pc + 2", data[10], AT_CJALR + 2);
+    if (n_gap != 14) begin
+      $display("FAIL: %0d of the 14 timed instructions retired", n_gap);
       errors++;
     end
     $display("%s: PLUS_RVC, %0d instructions retired, %0d timed", errors ? "FAIL" : "PASS", n_ret,

@@ -266,13 +266,13 @@ The programs print the same, apart from the clocks, and run as fast: TetriSaraj 
 | Check | Result |
 |---|---|
 | riscv-formal, `RVC=1 LEGAL=1` (3-state) | 69 of 69, the 25 compressed `insn` checks among them; `MUL=1 COUNTERS=1`: 77 |
-| [`tb_rvc.sv`](../../5.sim/1.core/tb_rvc.sv) (`run-rvc.sh`): a 32-bit instruction across words, jumps onto 2-mod-4 addresses (16-bit and 32-bit), `c.jr` back to one, `ecall` and `mret` there, two 16-bit ones in a word, a jump to IMEM's last halfword and back, `misa`, `c.beqz` and `c.bnez` whose offset bits name a register that is not 0; the results and the clocks between retirements | PASS: JanusHDL, Icarus, Verilator |
+| [`tb_rvc.sv`](../../5.sim/1.core/tb_rvc.sv) (`run-rvc.sh`): a 32-bit instruction across words, jumps onto 2-mod-4 addresses (16-bit and 32-bit), `c.jr` back to one, `ecall` and `mret` there, two 16-bit ones in a word, a jump to IMEM's last halfword and back, `misa`, `c.beqz` and `c.bnez` whose offset bits name a register that is not 0, `c.jal` and `c.jalr` linking to `pc + 2`; the results and the clocks between retirements | PASS: JanusHDL, Icarus, Verilator |
 | every 16-bit pattern: `rvc_decode`, and `rvc_rs1`, `rvc_rs2` with `rvc_rs1_x0`, `rvc_rs2_x0`, against `rvc_expand` (Verilator) | the same for all 28,823 legal ones of 65,536 |
 | eduSOC bench, Verilator: `voice`, `irq`, `freertos`, `tetris` (`TETRIS_SHORT`), built with C | PASS, the same output as without |
 | [`tb_imem.sv`](../../5.sim/3.blocks/tb_imem.sv) (`run-imem.sh`): `imem.sv` in words and halfwords, every word's initial value, random fetches at any alignment, loads, UART writes | PASS: JanusHDL, Icarus, Verilator. Planted: port B at `h`, or the write halves swapped: FAIL |
 | planted: `c.li`'s rs1 not cleared (`rvc_rs1_x0`) | `tb_rvc` fails; riscv-formal `insn_c_li` and `reg` fail |
 | planted: `c.beqz`, `c.bnez` compare with the register read, not x0 (`rvc_rs2_x0`) | `tb_rvc` fails (both branches not taken); riscv-formal `insn_c_beqz`, `insn_c_bnez` and `reg` fail |
-| planted: the link address always `pc + 4`, also after a 16-bit `c.jal` or `c.jalr` (`link_addr`) | riscv-formal `insn_c_jal`, `insn_c_jalr` fail; `tb_rvc` passes (it runs neither) |
+| planted: the link address always `pc + 4`, also after a 16-bit `c.jal` or `c.jalr` (`link_addr`) | `tb_rvc` fails (`pc + 4` stored); riscv-formal `insn_c_jal`, `insn_c_jalr` fail |
 | planted: `c.sw` offset bits 2 and 6 swapped (`sw_off`) | `tb_rvc` fails; riscv-formal `insn_c_sw` fails |
 | planted: `rvc_ill` never set | riscv-formal `ill` fails; `tb_rvc` passes (it runs no reserved instruction) |
 | `run-leq.sh`, `PLUS_RVC=0` against the core without it | PASS: the 10 core configurations of the lint |

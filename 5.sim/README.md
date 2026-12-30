@@ -45,7 +45,7 @@ Five benches of the core ([`1.core`](1.core)), each over both cores and the core
 | `run-muldiv.sh` | the 8 M instructions on corner and random operands, fixed clock counts | yes, 200 random vectors | yes, 20000 | yes, after sv2v |
 | `run-power-up.sh` | the core before reset acts, 2-state and 4-state | yes | yes | yes, after sv2v |
 | `run-rtos.sh` | `PLUS_IRQ=1`: every Zicsr form, `ecall`, `mret`, `wfi`, and a loop under random timer and external interrupts, whose sums must match | yes | yes | yes, after sv2v |
-| `run-rvc.sh` | `PLUS_RVC=1`: 32-bit instructions across words, jumps onto 2-mod-4 addresses, a trap and `mret` there, two 16-bit ones in a word, a jump to IMEM's last halfword, `c.beqz` and `c.bnez` with x0; the results and the clocks between retirements | yes | yes | yes, after sv2v |
+| `run-rvc.sh` | `PLUS_RVC=1`: 32-bit instructions across words, jumps onto 2-mod-4 addresses, a trap and `mret` there, two 16-bit ones in a word, a jump to IMEM's last halfword, `c.beqz` and `c.bnez` with x0, `c.jal` and `c.jalr` linking to `pc + 2`; the results and the clocks between retirements | yes | yes | yes, after sv2v |
 
 ## The eduSOC bench
 
