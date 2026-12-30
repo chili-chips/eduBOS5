@@ -68,7 +68,7 @@ The arranger makes **one bar ahead** of the music: the notes go into a queue in 
 
 ## The voices
 
-The chip is step 7's (`lab_22_7`) with [lab 18](../../18.soundsprites/README.md)'s wave-table synth in place of the oscillators: **16 voices** ([`wave9_synth.sv`](1.gowin/src/wave9_synth.sv), registers in [`wave9.rdl`](1.gowin/src/wave9.rdl)). Each voice reads a recording from the SDRAM, loops it while the key is down, steps through it faster or slower for the pitch, and scales it by its gain. The firmware ([`arranger.c`](../../../4.sw/examples/arranger.c)):
+The chip is step 7's (`lab_22_7`) with [lab 18](../../18.soundsprites/README.md)'s wave-table synth in place of the oscillators: **16 voices** ([`wave_synth.sv`](../../../2.rtl/1.lib/audio/wave_synth.sv) with `VOICES = 16`, registers in [`wave.rdl`](../../../2.rtl/1.lib/audio/wave.rdl)). Each voice reads a recording from the SDRAM, loops it while the key is down, steps through it faster or slower for the pitch, and scales it by its gain. The firmware ([`arranger.c`](../../../4.sw/examples/arranger.c)):
 - **gives each note a voice:** a silent one; else the one whose key went up first; else the oldest note (*voice stealing*);
 - **every millisecond**, changes each held note's step (vibrato) and gain (swell): what MIDI does with controller messages;
 - **plays one velocity layer** a note: the bank holds one recording a key range, so it fits the 8 MB SDRAM.

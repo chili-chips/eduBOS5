@@ -3,19 +3,27 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 //==========================================================================
-// Lab 22, step 9: the 16 voices' registers, in SystemRDL, as eduSOC's own
-// (6.build/csr_build/csr.rdl). Lab 18 part 3's wave table registers, for
-// 16 voices. They sit on the lab's own bus page, at 0x5000_0000. bash
-// make-csr.sh turns this file into generated/: wave9_csr.sv,
-// wave9_csr_pkg.sv and the firmware's wave9_csr.h.
+// The wave table's registers (wave_synth), in SystemRDL, as eduSOC's own
+// (6.build/csr_build/csr.rdl). A lab puts them on its own bus page and
+// makes them with its make-csr.sh, VOICES and VOICE_BITS its own:
+// wave_csr.sv, wave_csr_pkg.sv and the firmware's wave_csr.h.
+//   lab 18 part 3   8 voices (the defaults)
+//   lab 22 step 9   16 voices: -D VOICES=16 -D VOICE_BITS=4
 //
-// A note: write the recording's four addresses, tone and fade, then order.
-// Wait until status.busy is 0 before the next order.
+// A note: write the recording's four addresses, tone and fade, then
+// order. Wait until status.busy is 0 before the next order.
 //==========================================================================
 
-addrmap wave9_csr {
-   name = "wave9_csr";
-   desc = "Lab 22, step 9: the 16 voices' registers";
+`ifndef VOICES
+`define VOICES 8      // voices: status.sounding's bits
+`endif
+`ifndef VOICE_BITS
+`define VOICE_BITS 3  // order.voice's bits: log2(VOICES)
+`endif
+
+addrmap wave_csr {
+   name = "wave_csr";
+   desc = "The wave table's registers";
 
    littleendian;
    default accesswidth = 32;
@@ -48,7 +56,7 @@ addrmap wave9_csr {
       field { desc = "Samples a sample, x 1024: 1024 plays it as recorded"; sw = rw; hw = r; } step[12:0] = 1024;
       field { desc = "The loudness: 0 to 255 (1.0)"; sw = rw; hw = r; } loudness[23:16] = 0;
       field { desc = "1: loop"; sw = rw; hw = r; } loop[24:24] = 0;
-      field { desc = "1: no line between two samples"; sw = rw; hw = r; } nearest[25:25] = 0;
+      field { desc = "1: no line between two samples, as the Amiga"; sw = rw; hw = r; } nearest[25:25] = 0;
    } tone;
 
    reg {
@@ -58,7 +66,7 @@ addrmap wave9_csr {
 
    reg {
       desc = "Write it to give a voice an order, with the registers above";
-      field { sw = rw; hw = r; swmod = true; } voice[3:0] = 0;
+      field { sw = rw; hw = r; swmod = true; } voice[`VOICE_BITS-1:0] = 0;
       field { desc = "0 play: the note from its start. 1 stop: the key up. 2 change: step and level only, the place kept"; sw = rw; hw = r; } what[9:8] = 0;
    } order;
 
@@ -69,8 +77,8 @@ addrmap wave9_csr {
 
    reg {
       desc = "The voices";
-      field { desc = "A bit a voice: 1 while it sounds"; sw = r; hw = w; } sounding[15:0] = 0;
-      field { desc = "1: the order waits for the sample being made"; sw = r; hw = w; } busy[16:16] = 0;
+      field { desc = "A bit a voice: 1 while it sounds"; sw = r; hw = w; } sounding[`VOICES-1:0] = 0;
+      field { desc = "1: the order waits for the sample being made"; sw = r; hw = w; } busy[`VOICES:`VOICES] = 0;
    } status;
 
    reg {
@@ -82,6 +90,6 @@ addrmap wave9_csr {
 };
 
 // -----------------------------------------------------------------------------
-// Project:     eduBOS5 labs
-// Description: lab 22: soundmind
+// Project:     eduSOC
+// Description: eduBOS5 SoC for teaching, on the Sipeed Tang Nano 20K
 // -----------------------------------------------------------------------------

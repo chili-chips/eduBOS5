@@ -4,9 +4,10 @@
 
 //==========================================================================
 // Description:
-//   Lab 18, part 3: the wave table on eduSOC. Two buses:
+//   The wave table on eduSOC (lab 18 part 3: 8 voices; lab 22 step 9: 16).
+//   Two buses:
 //     bus  the CPU writes a note into registers (wave.rdl), then an order:
-//          play, stop or change, for one of 8 voices
+//          play, stop or change, for one of VOICES voices
 //     mem  the voices read their recordings from the SDRAM
 //
 //   The engine takes an order only between two samples. An order that comes
@@ -14,13 +15,18 @@
 //
 //   tick comes from i2s_audio, once a frame. The sample made on this tick
 //   plays in the next frame.
+//
+//   The lab makes wave_csr from wave.rdl with its own VOICES (make-csr.sh):
+//   its status.sounding has a bit a voice.
 //==========================================================================
 
 module wave_synth
   import soc_pkg::*;
   import wavetable_pkg::*;
   import wave_csr_pkg::*;
-(
+#(
+    parameter int VOICES = 8  // 8 or 16: as wave_csr's status.sounding
+) (
     soc_if.SLV                 bus,     //  the CPU: page 5
     soc_if.MST                 mem,     //  the recordings, in the SDRAM
 
@@ -28,8 +34,6 @@ module wave_synth
     output logic signed [15:0] sample,  //o the voices' sum
     output logic               stall    //o one clock waiting for the SDRAM
 );
-
-  localparam int VOICES = 8;
 
   typedef enum logic [1:0] {
     PLAY   = 2'd0,
@@ -39,6 +43,10 @@ module wave_synth
 
   wave_csr__out_t from_csr;
   wave_csr__in_t  to_csr;
+
+  if ($bits(to_csr.status.sounding.next) != VOICES) begin : g_bad_voices
+    $error("wave_synth: VOICES must match wave_csr's status.sounding");
+  end : g_bad_voices
 
   //--------------------------------------
   // The registers
@@ -173,6 +181,6 @@ module wave_synth
 endmodule : wave_synth
 
 // -----------------------------------------------------------------------------
-// Project:     eduBOS5 labs
-// Description: lab 18: soundsprites
+// Project:     eduSOC
+// Description: eduBOS5 SoC for teaching, on the Sipeed Tang Nano 20K
 // -----------------------------------------------------------------------------

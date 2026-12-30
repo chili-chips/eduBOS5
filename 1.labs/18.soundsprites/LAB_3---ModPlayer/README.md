@@ -31,7 +31,7 @@ The step has 10 bits of fraction. At the lowest note it is 176, so it can be 0.3
 
 ## The orders
 
-The lab adds one page of registers at `0x5000_0000`, from [`wave.rdl`](1.gowin/src/wave.rdl). The program fills in the note, then writes the order:
+The lab adds one page of registers at `0x5000_0000`, from [`wave.rdl`](../../../2.rtl/1.lib/audio/wave.rdl). The program fills in the note, then writes the order:
 
 | Order | What the voice does |
 |---|---|

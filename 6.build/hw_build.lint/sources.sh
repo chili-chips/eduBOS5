@@ -551,12 +551,13 @@ synth18_part_rtl() {
 synth18_part_own_rtl() {
   ls "$(synth18_part "$1" 4)"/1.gowin/src/*.sv "$(synth18_part "$1" 5)"/1.gowin/src/*.sv
 }
-# lab 18, part 3: eduSOC with the wave table, for the MOD player. eduSOC's
-# RTL without its synthesizer, lab 19 part 8's split and arbiter
+# lab 18, part 3: eduSOC with the wave table (the library's wave_synth,
+# 8 voices), for the MOD player. eduSOC's RTL without its synthesizer,
+# lab 19 part 8's split and arbiter
 mod_lab_own_rtl() {
   local s
   s=$(ls -d "$1"/../1.labs/18.soundsprites/LAB_3---*)/1.gowin/src
-  echo "$s/wave_synth.sv $s/lab_18_3.sv"
+  echo "$1/1.lib/audio/wave_synth.sv $s/lab_18_3.sv"
 }
 mod_lab_rtl() {
   local s l
@@ -723,11 +724,12 @@ mac_draw_lab_own_rtl() {
   echo "$s/mac7_soc.sv $s/lab_22_7.sv"
 }
 # lab 22, step 9: step 7's chip with lab 18 part 3's wave table, 16 voices,
-# in place of the synthesizer (its own registers, wave9.rdl)
+# in place of the synthesizer (the library's wave_synth; its registers
+# from wave.rdl, VOICES=16)
 arranger_lab_own_rtl() {
   local s
   s=$1/../1.labs/22.soundmind/LAB_9---Arranger/1.gowin/src
-  echo "$s/wave9_synth.sv $s/lab_22_9.sv"
+  echo "$1/1.lib/audio/wave_synth.sv $s/lab_22_9.sv"
 }
 arranger_lab_rtl() {
   local a g n=$1/1.lib/nn s
@@ -739,8 +741,8 @@ arranger_lab_rtl() {
        "$(csr_rtl "$1") $1/1.lib/audio/wavetable_pkg.sv $1/1.lib/audio/synth_wavetable.sv" \
        "$g/generated/mac7_csr_pkg.sv $g/generated/mac7_csr.sv $s/io_split.sv $s/sdram_arb.sv" \
        "$(nn_mac_rtl "$1")" \
-       "$n/gumbel_pkg.sv $n/mac_draw.sv $g/mac7_soc.sv $a/generated/wave9_csr_pkg.sv" \
-       "$a/generated/wave9_csr.sv $(arranger_lab_own_rtl "$1")"
+       "$n/gumbel_pkg.sv $n/mac_draw.sv $g/mac7_soc.sv $a/generated/wave_csr_pkg.sv" \
+       "$a/generated/wave_csr.sv $(arranger_lab_own_rtl "$1")"
 }
 # lab 22, bonus 3: step 6 with a result queue (the library's array and
 # queue, its own registers)

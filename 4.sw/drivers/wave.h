@@ -3,9 +3,12 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 //==========================================================================
-// The wave table of lab 18, part 3: 8 voices that play recordings from the
-// SDRAM. Its registers are on the lab's own bus page, 0x5000_0000
-// (wave.rdl); only that lab's bitstream has them.
+// The wave table (2.rtl/1.lib/audio/wave_synth.sv): voices that play
+// recordings from the SDRAM. Its registers are on the lab's own bus page,
+// 0x5000_0000 (wave.rdl); only those labs' bitstreams have them:
+//   lab 18 part 3   8 voices (WAVE_VOICES 8, the default)
+//   lab 22 step 9   16 voices: #define WAVE_VOICES 16 before this header
+// Each lab makes its own wave_csr.h: status.busy sits above the voices.
 //
 // An address is in samples of 16 bits: SDRAM byte address / 2.
 //==========================================================================
@@ -13,7 +16,15 @@
 #ifndef WAVE_H
 #define WAVE_H
 
+#ifndef WAVE_VOICES
+#define WAVE_VOICES 8
+#endif
+
+#if WAVE_VOICES == 16
+#include "../../1.labs/22.soundmind/LAB_9---Arranger/1.gowin/src/generated/wave_csr.h"
+#else
 #include "../../1.labs/18.soundsprites/LAB_3---ModPlayer/1.gowin/src/generated/wave_csr.h"
+#endif
 #include "edusoc.h"
 
 #define WAVE(member) (*(volatile uint32_t *)(uintptr_t)(0x50000000u + offsetof(wave_csr_t, member)))

@@ -8,7 +8,7 @@
 
 //==========================================================================
 // Lab 22, step 9: the arranger. Lab 22's step 9 bitstream (lab_22_9: the
-// MAC array with the draw, 16 wave-table voices; wave9.h, mac_draw.h).
+// MAC array with the draw, 16 wave-table voices; wave.h, mac_draw.h).
 //
 //   1. learn: the downbeat model (downbeat.h), a perceptron trained here
 //      on the songs of SONGS.BIN
@@ -31,7 +31,9 @@
 #include "fat.h"
 #include "mac_draw.h"
 #include "sd.h"
-#include "wave9.h"
+
+#define WAVE_VOICES 16  // step 9's chip: 16 voices (wave.h)
+#include "wave.h"
 
 // the SDRAM, in bytes
 #define BANK_AT  0x100000u  // the samples: up to 6 MB
@@ -289,7 +291,7 @@ static const uint32_t SEMI[12] = {65536, 69433, 73562,  77936,  82570,  87480,
                                   92682, 98193, 104032, 110218, 116772, 123715};
 
 // a note's recording and its step (x 1024)
-static uint32_t sound_of(uint32_t inst, int32_t key, wave9_sound_t *s) {
+static uint32_t sound_of(uint32_t inst, int32_t key, wave_sound_t *s) {
   const inst_t *in = &insts[inst];
   uint32_t      z = in->zone, last = in->zone + in->zones - 1u;
   while (z < last && key > (int32_t)((rd32(zones_at + z * 24u) >> 8) & 0xffu)) {
@@ -346,7 +348,7 @@ static uint32_t n_played, n_stolen, late_max;
 
 // a free voice: silent, else the oldest key up, else the oldest note
 static uint32_t take(void) {
-  uint32_t sounding = WAVE9(status) & WAVE9_CSR__STATUS__SOUNDING_bm;
+  uint32_t sounding = WAVE(status) & WAVE_CSR__STATUS__SOUNDING_bm;
   uint32_t best = VOICES, best_up = VOICES;
   for (uint32_t v = 0; v < VOICES; v++) {
     if (!voice[v].key && !(sounding & (1u << v))) {
@@ -388,7 +390,7 @@ static const uint16_t VIB[4][3] = {{0, 0, 0}, {14, 56, 220}, {24, 54, 250}, {10,
 
 static void start(const arr_note_t *n, uint32_t at, uint32_t now) {
   const part_t *p = &parts[n->part];
-  wave9_sound_t s;
+  wave_sound_t  s;
   uint32_t      step = sound_of(p->inst, n->pitch, &s);
   uint32_t      v    = take();
   voice_t      *vo   = &voice[v];
@@ -400,8 +402,8 @@ static void start(const arr_note_t *n, uint32_t at, uint32_t now) {
   vo->key            = 1;
   vo->swell          = n->swell;
   vo->vib            = n->vib;
-  wave9_fade(insts[p->inst].fall);
-  wave9_play(v, &s, step, loudness(vo->level, swell(n->swell, 0)));
+  wave_fade(insts[p->inst].fall);
+  wave_play(v, &s, step, loudness(vo->level, swell(n->swell, 0)));
   n_played++;
   uint32_t late = now - at;
   late_max      = late > late_max ? late : late_max;
@@ -427,7 +429,7 @@ static void modulate(uint32_t now) {
         step          = (uint32_t)((int32_t)step + (int32_t)(((int64_t)step * c16 * 606) >> 24));
       }
     }
-    wave9_change(v, step, loudness(vo->level, swell(vo->swell, x > 256u ? 256u : x)));
+    wave_change(v, step, loudness(vo->level, swell(vo->swell, x > 256u ? 256u : x)));
   }
 }
 
@@ -439,12 +441,12 @@ static void play(void) {
   q_head = q_tail = 0;
   n_played = n_stolen = late_max = 0;
   arr_make(&arr, (int32_t)++made);
-  uint32_t t0 = wave9_ticks() + LEAD;
+  uint32_t t0 = wave_ticks() + LEAD;
   uart_puts("arranger: starts at sample ");
   uart_putdec(t0);
   uart_putc('\n');
   for (;;) {
-    uint32_t now = wave9_ticks() - t0;
+    uint32_t now = wave_ticks() - t0;
     if ((int32_t)now < 0) {
       continue;
     }
@@ -455,7 +457,7 @@ static void play(void) {
     for (uint32_t v = 0; v < VOICES; v++) {
       if (voice[v].key && (int32_t)(now - voice[v].off) >= 0) {
         voice[v].key = 0;
-        wave9_stop(v);
+        wave_stop(v);
       }
       held += voice[v].key;
     }
@@ -471,7 +473,7 @@ static void play(void) {
       break;
     }
   }
-  while (WAVE9(status) & WAVE9_CSR__STATUS__SOUNDING_bm) {  // the last notes fade
+  while (WAVE(status) & WAVE_CSR__STATUS__SOUNDING_bm) {  // the last notes fade
   }
 }
 
