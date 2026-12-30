@@ -22,7 +22,8 @@
 #   make soc-beeps                  beeps, the hardware synth of lab 15: the same
 #                                   (BEEPS_MS, default 1000)
 #   make soc-sid                    sid, the synth with lab 16's filter: the same
-#                                   (SID_MS, default 1000)
+#                                   (SID_MS, default 2900: the tune's first
+#                                   line, all 11 notes, ~21 min)
 #   make soc-organ                  organ, lab 17's partials: drawbars and a bell
 #                                   to a .wav file (ORGAN_MS, default 3000)
 #   make songs                      TetriSaraj's songs to .wav files, on the PC
@@ -118,7 +119,7 @@ soc-beeps:
 	APPS=beeps WAV=1 MELODY_MS=$(or $(BEEPS_MS),1000) bash 2.soc-rtl/run-soc.sh
 
 soc-sid:
-	APPS=sid WAV=1 MELODY_MS=$(or $(SID_MS),1000) bash 2.soc-rtl/run-soc.sh
+	APPS=sid WAV=1 MELODY_MS=$(or $(SID_MS),2900) bash 2.soc-rtl/run-soc.sh
 
 soc-organ:
 	APPS=organ WAV=1 MELODY_MS=$(or $(ORGAN_MS),3000) bash 2.soc-rtl/run-soc.sh

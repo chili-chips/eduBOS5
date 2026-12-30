@@ -125,7 +125,7 @@ aplay 2.sim/output/lab16.wav          # listen
 | [`tb_noise`](2.sim/tb_noise.sv) | the LFSR: 100 000 steps against x<sup>23</sup> + x<sup>18</sup> + 1, with a model of its own; then the period: the seed back after exactly 2<sup>23</sup> − 1 steps, never all zeros |
 | [`tb_filter`](2.sim/tb_filter.sv) | the filter: every sample against an integer model of its own (both filters, the limits, saturation, the modes, the clip); the gain at 3 frequencies a mode against the analytic one (within 2%); the peak of Q 8; damping 0 and cutoff 65 535 asked: stable; a full square at Q 16: saturated, never wrapped |
 | [`tb_lab_16`](2.sim/tb_lab_16.sv) | the chip, from its pins, 1.5 s of sound with a short tune unit: power-up, S2, S1 four times. A scoreboard of its own computes every sample from each `play` and the sweep: lab 15's voice, the noise, ring, sync, the filter, the mix; each voice's phase and LFSR too. Hard sync measured on the chip. The pins must carry the same samples ([`i2s_check`](../14.I2S_master/2.sim/i2s_check.sv) for the I2S rules). Every sound played, no click, PA_EN, the LEDs. Writes `lab16.wav` |
-| [`wav_notes.py`](../../5.sim/0.models/wav_notes.py) | the `.wav`: each of the tune's 11 notes, its pitch from the zero crossings, within 30 cents: the sweep bends the pitch heard (above); a wrong note is 100 cents off |
+| [`wav_notes.py`](../../5.sim/0.models/wav_notes.py) | the `.wav`: each of the tune's 11 notes, its pitch from the zero crossings (a long note: its harmonics), within 30 cents: the sweep bends the pitch heard (above); a wrong note is 100 cents off |
 
 JanusHDL plays only the tune's first 2 notes (`NOTES=2`) and steps the LFSR 100 000 times. Verilator runs it all.
 
