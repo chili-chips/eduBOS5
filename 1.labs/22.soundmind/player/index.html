@@ -293,7 +293,7 @@ let INDEX = null;                 // samples/index.json
 const banks = {};                 // voice -> Promise of its notes, each with its buffer
 
 function fetchIndex() {
-  if (!INDEX) INDEX = fetch("samples/index.json").then((r) => r.json());
+  if (!INDEX) INDEX = fetch("samples/index.json", { cache: "no-cache" }).then((r) => r.json());
   return INDEX;
 }
 
@@ -842,9 +842,9 @@ function init() {
 const START = location.hash.slice(1);
 
 // The board's sounds are a second file: the songs play without it
-const soundsJson = fetch("sounds.json").then((r) => r.json()).catch(() => null);
+const soundsJson = fetch("sounds.json", { cache: "no-cache" }).then((r) => r.json()).catch(() => null);
 
-fetch("melodies.json")
+fetch("melodies.json", { cache: "no-cache" })
   .then((r) => r.json())
   .then((d) => { DATA = d; init(); })
   .then(() => soundsJson)
