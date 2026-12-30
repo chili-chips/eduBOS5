@@ -631,6 +631,18 @@ The ring adds 314 LUTs and ALUs and 130 flip-flops to step 3's array: the row of
 
 **Where the clocks go.** The MAC is busy 13 clocks a sample: 4 chunks, and its pipeline's 9. The other 29 are the push, the read of R that waits for the output, and the loop. The CPU's 1,337: 32 loads of a tap, 32 of a sample with the ring's mask, 32 multiplies, about 42 clocks a tap.
 
+**Why a ring costs the CPU more.** The CPU keeps its ring in instructions, the MAC in wires. Each of the CPU's 32 taps:
+
+| Per tap | The CPU's instructions |
+|---|---|
+| the sample's index, `(head + k) & 63` | an add and an AND: the wrap |
+| its address | an add onto the buffer's base |
+| the sample and the tap | 2 loads, 6 clocks each (an add takes 3) |
+| the product and the sum | a multiply and an add |
+| the loop | an increment, a compare, a taken branch |
+
+A buffer without the wrap would save the AND, but then each new sample shifts the whole window along. The MAC wraps by rotating its 8 lanes: no instruction, and 8 products a clock.
+
 💡 **How to choose:** a ring pays when the data streams, one sample at a time, and each sample is used in many dot products: a filter, a correlator, a convolution over time. For data that arrives as a block, as a layer's inputs do, step 3's copy is as good and simpler.
 
 ### 7. The draw: Amdahl's law
