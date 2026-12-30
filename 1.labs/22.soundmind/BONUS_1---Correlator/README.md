@@ -89,6 +89,5 @@ Up to 16 examples, they tie: with so few, a network can only learn the mean, and
 - [Timbre](https://en.wikipedia.org/wiki/Timbre): what tells two instruments apart on the same note.
 
 [Next: Soundmind bonus 2: a spectrogram on the MAC >](../BONUS_2---Spectrogram/README.md)<!-- nav -->
-
 -----------
 #### End-of-Document
