@@ -49,8 +49,9 @@
 //
 //   HDMI uses the HDMI core of the HDMI labs (2.rtl/1.lib/video/hdmi):
 //   hdmi_pkg (the mode MODE_1280X720_CEA, the types), fpga_hdmi_pll,
-//   hdmi_tmds_enc, fpga_oser10, fpga_olvds. The LCD has its own PLL
-//   (fpga_pll, 27 MHz x 5 / 4 = 33.75 MHz).
+//   hdmi_tmds_enc, fpga_oser10, fpga_olvds. The LCD has its own block
+//   (2.rtl/1.lib/video/lcd/lcd_800x480_rgb565): its PLL (fpga_pll,
+//   27 MHz x 5 / 4 = 33.75 MHz) and its pins.
 //
 //   Pins. HDMI: 4 TMDS pairs (clock, blue, green, red) out of OSER10
 //   serializers and emulated LVDS buffers, on pins 33-40; pins 25 and 26
@@ -448,81 +449,33 @@ module video_blit
   end : g_hdmi
 
   else begin : g_lcd
-    // the pixel clock and the reset of its domain
-    logic pll_rst;  // the system reset, active high
-
-    assign pll_rst = ~bus.arst_n;
-
-    fpga_pll #(
-        .MULT (5),
-        .DIV  (4)
-    ) u_pll (
+    // the panel: its pixel clock, its pins
+    lcd_800x480_rgb565 u_lcd (
         .clk_27    (clk_27),
-        .force_rst (pll_rst),
-        .srst_n    (rst_pix_n),
-        .clk       (clk_pix)
+        .clk       (bus.clk),
+        .arst_n    (bus.arst_n),
+        .backlight (from_csr.video.ctrl.backlight.value),
+        .clk_pix   (clk_pix),
+        .rst_pix_n (rst_pix_n),
+        .rgb       (rgb3),
+        .de        (de3),
+        .hs        (hs3),
+        .vs        (vs3),
+        .vid_p     (vid_p),
+        .vid_n     (vid_n),
+        .lcd_r_lo  (lcd_r_lo),
+        .lcd_g7    (lcd_g7),
+        .lcd_b     (lcd_b),
+        .lcd_de    (lcd_de),
+        .lcd_clk   (lcd_clk),
+        .lcd_bl    (lcd_bl),
+        .lcd_hs    (lcd_hs),
+        .lcd_vs    (lcd_vs)
     );
 
-    // RGB565 from the top bits, each pin from its own flop
-    logic hs_pin, vs_pin;  // the syncs, to their IOBUFs
-
-    always_ff @(negedge rst_pix_n or posedge clk_pix) begin : _pins
-      if (rst_pix_n == 1'b0) begin
-        vid_p    <= '0;
-        vid_n    <= '0;
-        lcd_r_lo <= '0;
-        lcd_g7   <= 1'b0;
-        lcd_b    <= '0;
-        lcd_de   <= 1'b0;
-        hs_pin   <= ~HPOL;
-        vs_pin   <= ~VPOL;
-      end
-      else begin
-        vid_p    <= {rgb3.r[6], rgb3.g[2], rgb3.g[4], rgb3.g[6]};
-        vid_n    <= {rgb3.r[5], rgb3.r[7], rgb3.g[3], rgb3.g[5]};
-        lcd_r_lo <= rgb3.r[4:3];
-        lcd_g7   <= rgb3.g[7];
-        lcd_b    <= rgb3.b[7:3];
-        lcd_de   <= de3;
-        hs_pin   <= hs3 ^ ~HPOL;
-        vs_pin   <= vs3 ^ ~VPOL;
-      end
-    end : _pins
-
-    fpga_iobuf u_hs (
-        .i   (hs_pin),
-        .o   (cec_pad),
-        .hiz (1'b0),
-        .pad (lcd_hs)
-    );
-
-    fpga_iobuf u_vs (
-        .i   (vs_pin),
-        .o   (hpd_pad),
-        .hiz (1'b0),
-        .pad (lcd_vs)
-    );
-
-    // not used: the low colour bits (RGB565)
-    logic [7:0] NC_rgb_lo;
-
-    assign NC_rgb_lo = {rgb3.r[2:0], rgb3.g[1:0], rgb3.b[2:0]};
-
-    // the panel takes the data on the clock's falling edge
-    fpga_oddr u_lcd_clk (
-        .clk (clk_pix),
-        .d   (2'b01),
-        .q   (lcd_clk)
-    );
-
-    always_ff @(negedge bus.arst_n or posedge bus.clk) begin : _bl
-      if (bus.arst_n == 1'b0) begin
-        lcd_bl <= 1'b0;
-      end
-      else begin
-        lcd_bl <= from_csr.video.ctrl.backlight.value;
-      end
-    end : _bl
+    // pins 25, 26 are the syncs: no CEC, no hot plug detect
+    assign cec_pad = 1'b0;
+    assign hpd_pad = 1'b0;
   end : g_lcd
 
   //--------------------------------------------------------

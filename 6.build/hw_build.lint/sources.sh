@@ -745,7 +745,7 @@ edusoc_rtl() {
        "$l/i2c/i2c_pkg.sv $l/i2c/i2c_engine.sv $l/i2c/i2c_master.sv $l/spi/spi_master.sv" \
        "$l/sd/sd_pkg.sv $l/sd/sd_spi.sv $l/sd/sd_bus.sv $l/sd/sd_card.sv" \
        "$l/ws2812.sv $l/audio/i2s_audio.sv $(synth_rtl "$1") $l/audio/synth_audio.sv" \
-       "$l/hspi.sv $l/video/video.sv" \
+       "$l/hspi.sv $l/video/lcd/lcd_800x480_rgb565.sv $l/video/video.sv" \
        "$s/clk_rst_gen.sv $s/imem.sv $s/soc_cpu.EDUBOS5.sv $s/soc_ram.sv $s/soc_fabric.sv" \
        "$s/soc_csr.sv $s/gpio.sv $s/gamepad_port.sv $s/mtimer.sv"
 }
