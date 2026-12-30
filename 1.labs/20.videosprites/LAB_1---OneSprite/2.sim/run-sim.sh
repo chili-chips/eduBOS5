@@ -27,7 +27,7 @@ cd "$(dirname "$0")"
 SIM=$(pwd)
 LAB=$(cd .. && pwd)
 LABS=$(cd ../../.. && pwd)
-HDMI=$LABS/02.HDMI123/0.hdmi-core
+HDMI=$LABS/../2.rtl/1.lib/video/hdmi
 FFB=$LABS/03.fake-frame-buffer
 SIMS=${SIMS:-janushdl}
 JHDL=${JHDL:-jhdl}
@@ -40,12 +40,12 @@ export SIMS JHDL VERILATOR
 
 # 1. lint and the HDMI bench (it makes output/ afresh)
 MODES=1 PICS=0 bash "$HDMI/sim/run-hdmi-sim.sh" .. 1.gowin/src/top.sv \
-  ../../03.fake-frame-buffer/0.ffb-core/ffb_pkg.sv \
-  ../../03.fake-frame-buffer/0.ffb-core/fake_frame_buffer.sv \
-  ../../03.fake-frame-buffer/1.gowin/src/line_fsm.sv \
-  ../../20.videosprites/LAB_1---OneSprite/1.gowin/src/spr_pkg.sv \
-  ../../20.videosprites/LAB_1---OneSprite/1.gowin/src/sprite_engine.sv \
-  ../../20.videosprites/LAB_1---OneSprite/1.gowin/src/bounce_fsm.sv
+  "$LABS"/03.fake-frame-buffer/0.ffb-core/ffb_pkg.sv \
+  "$LABS"/03.fake-frame-buffer/0.ffb-core/fake_frame_buffer.sv \
+  "$LABS"/03.fake-frame-buffer/1.gowin/src/line_fsm.sv \
+  "$LABS"/20.videosprites/LAB_1---OneSprite/1.gowin/src/spr_pkg.sv \
+  "$LABS"/20.videosprites/LAB_1---OneSprite/1.gowin/src/sprite_engine.sv \
+  "$LABS"/20.videosprites/LAB_1---OneSprite/1.gowin/src/bounce_fsm.sv
 
 # 2. the sprite bench, two starts: "name params"
 OUT=$SIM/output

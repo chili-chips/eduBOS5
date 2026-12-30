@@ -47,7 +47,7 @@
 //   the position and its tile colour go out, and the colour to show comes
 //   back in the same clock. Without sprites: pix = tile.
 //
-//   HDMI reuses the core of the HDMI labs (1.labs/02.HDMI123/0.hdmi-core):
+//   HDMI uses the HDMI core of the HDMI labs (2.rtl/1.lib/video/hdmi):
 //   hdmi_pkg (the mode MODE_1280X720_CEA, the types), fpga_hdmi_pll,
 //   hdmi_tmds_enc, fpga_oser10, fpga_olvds. The LCD has its own PLL
 //   (fpga_pll, 27 MHz x 5 / 4 = 33.75 MHz).

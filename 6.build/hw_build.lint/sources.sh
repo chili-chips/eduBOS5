@@ -13,7 +13,7 @@
 #               configuration a user can build (2.rtl/2.eduBOS5/README.md):
 #               2-state, 3-state, register file in block RAM, RV32M with
 #               each multiplier, the counters, stores that wait, ASIC x0,
-#               EN_PLUS_RTOS (2- and 3-state);
+#               PLUS_IRQ (2- and 3-state);
 #               and eduSOC_top, the SoC on the Tang Nano 20K: as built (HDMI,
 #               microSD in SPI mode, I2C at 100 kHz, PLUS_RTOS), and with the
 #               other choices (the RGB LCD, the SD bus, 400 kHz, no
@@ -221,9 +221,8 @@ edusoc_pkg_rtl() {
   echo "$1/3.eduSOC/soc_pkg.sv $(hdmi_pkg_rtl "$1") $1/1.lib/video/video_pkg.sv"
 }
 
-# the HDMI core of the HDMI labs (1.labs/02.HDMI123/0.hdmi-core): eduSOC's video
-# uses it too
-hdmi_core() { echo "$1/../1.labs/02.HDMI123/0.hdmi-core"; }
+# the HDMI core (1.lib/video/hdmi), for the HDMI labs and eduSOC's video
+hdmi_core() { echo "$1/1.lib/video/hdmi"; }
 hdmi_pkg_rtl() { echo "$(hdmi_core "$1")/hdmi_pkg.sv"; }
 hdmi_core_rtl() {
   local c
@@ -912,7 +911,7 @@ top_sdc() {
         *) echo "$b/eduSOC.video_hdmi.sdc" ;;
       esac
       [ "${m##*:}" = eduSOC_top ] || echo "$b/eduSOC.fcapz.sdc" ;;
-    top) echo "$1/1.labs/02.HDMI123/0.hdmi-core/constraints/hdmi.sdc" ;;
+    top) echo "$1/2.rtl/1.lib/video/hdmi/constraints/hdmi.sdc" ;;
     lab_[0-2]) echo "$(gpio_lab_n_dir "$1" "${m##*lab_}")/constraints/timing.sdc" ;;
     lab_3) echo "$(gpio_lab "$1/2.rtl")/1.gowin/constraints/timing.sdc" ;;
     lab_7) echo "$(uart_lab "$1/2.rtl")/1.gowin/constraints/timing.sdc" ;;
@@ -960,7 +959,7 @@ top_sdc_cat() {
 top_cst() {
   local m=${2%%@*}
   case ${m##*:} in
-    top) echo "$1/1.labs/02.HDMI123/0.hdmi-core/constraints/hdmi_tang_nano_20k.cst" ;;
+    top) echo "$1/2.rtl/1.lib/video/hdmi/constraints/hdmi_tang_nano_20k.cst" ;;
     lab_[0-2]) echo "$(gpio_lab_n_dir "$1" "${m##*lab_}")/constraints/pinout.cst" ;;
     lab_3) echo "$(gpio_lab "$1/2.rtl")/1.gowin/constraints/pinout.cst" ;;
     lab_7) echo "$(uart_lab "$1/2.rtl")/1.gowin/constraints/pinout.cst" ;;

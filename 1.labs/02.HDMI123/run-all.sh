@@ -28,6 +28,6 @@ grep -q '^FAIL' "$res" && rc=1
 rm -f "$res"
 # PICS=1: the labs drew their pictures; then one frame of each, side by side
 if [ "${PICS:-0}" = 1 ] && [ $rc = 0 ]; then
-  python3 0.hdmi-core/sim/draw-frames.py mosaic . 0.doc/hdmi-labs-frames.png || rc=1
+  python3 ../../2.rtl/1.lib/video/hdmi/sim/draw-frames.py mosaic . 0.doc/hdmi-labs-frames.png || rc=1
 fi
 exit $rc

@@ -14,13 +14,13 @@ Your first picture on a monitor, and not one byte of it is stored anywhere.
 
 ## How it works
 
-**A video signal is a scan.** The back end ([`hdmi_backend.sv`](../0.hdmi-core/hdmi_backend.sv)) counts `x` (pixels in a line) and `y` (lines in a frame): the visible part first, then the blanking, with the syncs in it. For each `x`, `y` your logic returns the colour, `pix`, in the same clock. That is all a front end does.
+**A video signal is a scan.** The back end ([`hdmi_backend.sv`](../../../2.rtl/1.lib/video/hdmi/hdmi_backend.sv)) counts `x` (pixels in a line) and `y` (lines in a frame): the visible part first, then the blanking, with the syncs in it. For each `x`, `y` your logic returns the colour, `pix`, in the same clock. That is all a front end does.
 
 <div align="center">
   <img alt="A frame is a scan, in 1280x720 RB2. x counts 0 to 1359: visible 0 to 1279, front porch 8 (1280 to 1287), H sync 32 (1288 to 1319), back porch 40 (1320 to 1359). y counts 0 to 740: visible 0 to 719, front porch 7 lines (720 to 726), V sync 8 lines (727 to 734), back porch 6 lines (735 to 740). The blanking is drawn far wider than it is: 80 of 1360 pixels, 21 of 741 lines. The beam runs each line left to right, 1360 clocks, then the next line; after line 740 it goes back to x = 0, y = 0. A red dot at x = 0, y = 720 marks frame_done: the visible part is done, and the square of lab 0 and the game move then, in the blanking, so every frame shows them whole. For each x, y your logic returns pix, 24 bits of r, g, b, in the same clock. RB2 syncs: hsync high for x 1288 to 1319, vsync low for y 727 to 734. At 60.48 MHz a pixel is 16.5 ns, a line 22.49 µs, a frame 16.66 ms: 60.01 frames a second. 1360 x 741 = 1 007 760 clocks a frame, 921 600 of them visible pixels (91%)" width="100%" src="0.doc/scan.png">
 </div>
 
-**Painting with comparators.** [`hdmi_test_pattern.sv`](../0.hdmi-core/hdmi_test_pattern.sv) needs no memory: each region is a comparison of `x` and `y`. The bar is which eighth of the screen `x` is in; the grey ramp is `x` scaled to 0..255 by a multiply and a shift, no divider; the tartan is bits of `x` and `y`.
+**Painting with comparators.** [`hdmi_test_pattern.sv`](../../../2.rtl/1.lib/video/hdmi/hdmi_test_pattern.sv) needs no memory: each region is a comparison of `x` and `y`. The bar is which eighth of the screen `x` is in; the grey ramp is `x` scaled to 0..255 by a multiply and a shift, no divider; the tartan is bits of `x` and `y`.
 
 <div align="center">
   <img alt="Painting with comparators: the test pattern on a monitor, and how hdmi_test_pattern.sv paints each region from x and y alone, with no memory. 1, the white frame: x == 0, x == 1279, y == 0 or y == 719 paints white; it is tested first and wins over the rest. 2, eight colour bars above line 432, three fifths of 720: bar = k where x is at least k x 160, then r = ~bar[1], g = ~bar[2], b = ~bar[0]; a table gives bars 000 to 111 as white, yellow, cyan, green, magenta, red, blue, black. 3, a grey ramp above line 576: grey = (x x 13107) shifted right by 16, which is x x 256 / 1280 with a multiply and a shift and no divider, 0 at the left to 255 at the right. 4, a tartan in the rest, from bits of x and y: r = {y[5], x[5], y[5], x[5], 4'h4}, g = {y[6], x[3], y[6], x[3], 4'h3}, b = {x[7], y[1], x[7], y[1], 4'h2}. 5, the 64x64 square paints the inverse of what is under it, here cyan on the red bar; it moves 2 px a frame on frame_done and bounces inside the white frame; S2 held stops it, S1 sends it back to (1, 1)" width="100%" src="0.doc/test-pattern-recipe.png">
@@ -43,7 +43,7 @@ cd 1.gowin && gw_sh ../../run-gowin.tcl   # or open lab_0.gprj in the Gowin IDE,
 bash 2.sim/run-sim.sh                     # Verilator lint, then the bench in JanusHDL
 ```
 
-The bench ([`tb_hdmi.sv`](../0.hdmi-core/sim/tb_hdmi.sv)) reads the HDMI pins like a monitor: it recovers the bits, decodes the symbols and checks the timing, the white frame and the black bar next to it.
+The bench ([`tb_hdmi.sv`](../../../2.rtl/1.lib/video/hdmi/sim/tb_hdmi.sv)) reads the HDMI pins like a monitor: it recovers the bits, decodes the symbols and checks the timing, the white frame and the black bar next to it.
 
 ## Waves
 

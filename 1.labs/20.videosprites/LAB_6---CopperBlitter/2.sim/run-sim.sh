@@ -46,7 +46,7 @@ rc=0
 
 # 1. the sprites' side: the Copper and the blitter
 if has "$TESTS" copper_blit; then
-  RTL=("$REPO/1.labs/02.HDMI123/0.hdmi-core/hdmi_pkg.sv" "$REPO/2.rtl/3.eduSOC/soc_pkg.sv"
+  RTL=("$REPO/2.rtl/1.lib/video/hdmi/hdmi_pkg.sv" "$REPO/2.rtl/3.eduSOC/soc_pkg.sv"
        "$REPO/2.rtl/1.lib/video/video_pkg.sv" "$REPO/2.rtl/3.eduSOC/soc_if.sv"
        "$S/generated/spr6_csr_pkg.sv" "$S/generated/spr6_csr.sv" "$P4/spr_pkg.sv"
        "$S/cb_pkg.sv" "$P4/line_buffer.sv" "$P4/sprite_engine.sv" "$S/copper.sv"

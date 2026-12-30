@@ -4,7 +4,7 @@
 
 //==========================================================================
 // Simulation models of the Gowin primitives the HDMI core instantiates
-// (0.hdmi-core/GOWIN): only what the benches need. Not for synthesis:
+// (hdmi/GOWIN): only what the benches need. Not for synthesis:
 // Gowin EDA has the real ones.
 //   rPLL        CLKOUT = 27 MHz x (FBDIV_SEL + 1) / (IDIV_SEL + 1), free
 //               running from time 0; LOCK after 1 us. CLKIN only names the

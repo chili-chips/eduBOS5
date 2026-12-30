@@ -52,7 +52,7 @@ PICS=${PICS:-0}
 PARTS=${PARTS:-1 2}
 BUGS=${BUGS:-0}
 
-CORE=$REPO/1.labs/02.HDMI123/0.hdmi-core
+CORE=$REPO/2.rtl/1.lib/video/hdmi
 FFB=$REPO/1.labs/03.fake-frame-buffer/0.ffb-core
 SRC=$LAB/1.gowin/src
 PKGS=("$CORE/hdmi_pkg.sv" "$REPO/2.rtl/3.eduSOC/soc_pkg.sv"

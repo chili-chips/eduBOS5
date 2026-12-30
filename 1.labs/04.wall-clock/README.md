@@ -32,7 +32,7 @@ Five steps, one block each:
 | 4. Cross to the screen's clock | [`hms_sync`](1.gowin/src/hms_sync.sv): a handshake | both |
 | 5. Draw, in the blanking | [`clock_painter`](1.gowin/src/clock_painter.sv) writes the [fake frame buffer](../03.fake-frame-buffer/0.ffb-core) | 60.48 MHz |
 
-The shared blocks are used, not copied: the HDMI core of [02.HDMI123](../02.HDMI123/0.hdmi-core), the frame buffer of [03.fake-frame-buffer](../03.fake-frame-buffer/0.ffb-core), `button_press` of [GPIO lab 3](../00.GPIO-LED-PushButton/LAB_3---PatternsAndButtons/README.md), and `rtc`, `debounce`, `fpga_pll` of [2.rtl](../../2.rtl/README.md). The six LEDs show the seconds in binary.
+The shared blocks are used, not copied: the HDMI core of [02.HDMI123](../../2.rtl/1.lib/video/hdmi), the frame buffer of [03.fake-frame-buffer](../03.fake-frame-buffer/0.ffb-core), `button_press` of [GPIO lab 3](../00.GPIO-LED-PushButton/LAB_3---PatternsAndButtons/README.md), and `rtc`, `debounce`, `fpga_pll` of [2.rtl](../../2.rtl/README.md). The six LEDs show the seconds in binary.
 
 ### Two state machines
 

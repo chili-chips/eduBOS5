@@ -10,7 +10,8 @@
 #   2. sim: tb_hdmi.sv runs the top in each mode of MODES and checks the
 #      HDMI signal at its pins (tb_hdmi.sv says what)
 #
-# usage:  run-hdmi-sim.sh <lab dir> <lab top .sv> [core .sv ...]
+# usage:  run-hdmi-sim.sh <lab dir> <lab top .sv> [.sv ...]
+#         (more sources: in the HDMI core, or absolute paths)
 # env:    SIMS           the simulators: janushdl (default; 4-state, --strict,
 #                        --xprop merge), verilator (the backup), or both:
 #                        "janushdl verilator"
@@ -41,7 +42,9 @@ LAB=$(cd "$1" && pwd)
 TOP_SV=$LAB/$2
 shift 2
 EXTRA=()
-for f in "$@"; do EXTRA+=("$CORE/$f"); done
+for f in "$@"; do
+  case $f in /*) EXTRA+=("$f") ;; *) EXTRA+=("$CORE/$f") ;; esac
+done
 
 MODES=${MODES:-1}
 FRAMES=${FRAMES:-2}
@@ -129,7 +132,7 @@ done
 
 [ "$WAVES" = 1 ] && [ -f tb_hdmi.fst ] && echo "waves: $OUT/tb_hdmi.fst (open it in WaveCrux)"
 if [ "$WAVES" = 1 ] && [ -n "$SESSION" ] && [ $rc = 0 ]; then
-  python3 "$CORE/../../wavecrux-session.py" "$SESSION" tb_hdmi.fst "$LAB/2.sim/tb_hdmi.wavecrux" ||
+  python3 "$CORE/../../../../1.labs/wavecrux-session.py" "$SESSION" tb_hdmi.fst "$LAB/2.sim/tb_hdmi.wavecrux" ||
     echo "no WaveCrux session (see above)"
 fi
 

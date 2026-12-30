@@ -41,7 +41,7 @@ has janushdl || has verilator || { echo "SIMS: janushdl, verilator or both"; exi
 TB=tb_cpu123_lab12
 
 FFB=$REPO/1.labs/03.fake-frame-buffer/0.ffb-core
-HDMI=$REPO/1.labs/02.HDMI123/0.hdmi-core
+HDMI=$REPO/2.rtl/1.lib/video/hdmi
 WS=$REPO/5.sim/0.models/wyvernsemi
 RTL=("$HDMI/hdmi_pkg.sv" "$FFB/ffb_pkg.sv" "$FFB/fake_frame_buffer.sv")
 

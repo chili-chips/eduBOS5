@@ -32,7 +32,7 @@ set -eu
 cd "$(dirname "$0")"
 SIM=$(pwd)
 LAB=$(cd .. && pwd)
-HDMI=$(cd ../../02.HDMI123/0.hdmi-core && pwd)
+HDMI=$(cd ../../../2.rtl/1.lib/video/hdmi && pwd)
 SIMS=${SIMS:-janushdl}
 JHDL=${JHDL:-jhdl}
 VERILATOR=${VERILATOR:-verilator}
@@ -47,9 +47,9 @@ export SIMS JHDL VERILATOR
 
 # 1. lint and the HDMI bench (it makes output/ afresh)
 MODES=1 PICS=0 bash "$HDMI/sim/run-hdmi-sim.sh" .. 1.gowin/src/top.sv \
-  ../../03.fake-frame-buffer/0.ffb-core/ffb_pkg.sv \
-  ../../03.fake-frame-buffer/0.ffb-core/fake_frame_buffer.sv \
-  ../../03.fake-frame-buffer/1.gowin/src/line_fsm.sv
+  "$LAB"/0.ffb-core/ffb_pkg.sv \
+  "$LAB"/0.ffb-core/fake_frame_buffer.sv \
+  "$LAB"/1.gowin/src/line_fsm.sv
 
 # 2. the frame buffer bench
 OUT=$SIM/output
