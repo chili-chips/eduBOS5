@@ -30,7 +30,7 @@ One subtraction, one multiply, one add. Without the line ("nearest"), the voice 
 
 ## A loop and a release
 
-A recording ends, but a held note should not. So a sound has four addresses ([`wavetable_pkg`](../../../2.rtl/1.lib/synth/wavetable_pkg.sv)'s `sound_t`):
+A recording ends, but a held note should not. So a sound has four addresses ([`wavetable_pkg`](../../../2.rtl/1.lib/audio/wavetable_pkg.sv)'s `sound_t`):
 
 | Field | The string | Meaning |
 |---|---|---|
@@ -45,7 +45,7 @@ The attack plays once, then the loop repeats for as long as the note lasts. Its 
 
 ## One datapath, 8 voices
 
-[`synth_wavetable`](../../../2.rtl/1.lib/synth/synth_wavetable.sv) has one datapath for all voices. On each tick it takes voice 0 to 7, one after the other, 8 clocks each:
+[`synth_wavetable`](../../../2.rtl/1.lib/audio/synth_wavetable.sv) has one datapath for all voices. On each tick it takes voice 0 to 7, one after the other, 8 clocks each:
 
 | Step | What it does |
 |---|---|

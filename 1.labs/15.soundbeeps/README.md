@@ -35,15 +35,15 @@ The lab comes in seven steps, each a page. Steps 1, 2 and 4 build a chip of thei
 
 | Block | Its job |
 |---|---|
-| [`synth_voices`](../../2.rtl/1.lib/synth/synth_voices.sv) | the 4 voices: oscillators, waveforms, envelopes, the pan, the mix (left, right) |
-| [`synth_pkg`](../../2.rtl/1.lib/synth/synth_pkg.sv) | the types (`voice_cfg_t`, `env_cfg_t`, `voice_state_t`), the envelope, the simple waves, CORDIC's angles, the note table |
-| [`sine_rom`](../../2.rtl/1.lib/synth/sine_rom.sv), [`sine_interp`](../../2.rtl/1.lib/synth/sine_interp.sv), [`cordic_sine`](../../2.rtl/1.lib/synth/cordic_sine.sv), [`cordic_sine_rolled`](../../2.rtl/1.lib/synth/cordic_sine_rolled.sv), [`cordic_sine_serial`](../../2.rtl/1.lib/synth/cordic_sine_serial.sv) | the sine, five ways; the chip uses the table |
-| [`cordic_rotate`](../../2.rtl/1.lib/synth/cordic_rotate.sv) | the chip's CORDIC: the sine with AM, and each voice's pan |
+| [`synth_voices`](../../2.rtl/1.lib/audio/synth_voices.sv) | the 4 voices: oscillators, waveforms, envelopes, the pan, the mix (left, right) |
+| [`synth_pkg`](../../2.rtl/1.lib/audio/synth_pkg.sv) | the types (`voice_cfg_t`, `env_cfg_t`, `voice_state_t`), the envelope, the simple waves, CORDIC's angles, the note table |
+| [`sine_rom`](../../2.rtl/1.lib/audio/sine_rom.sv), [`sine_interp`](../../2.rtl/1.lib/audio/sine_interp.sv), [`cordic_sine`](../../2.rtl/1.lib/audio/cordic_sine.sv), [`cordic_sine_rolled`](../../2.rtl/1.lib/audio/cordic_sine_rolled.sv), [`cordic_sine_serial`](../../2.rtl/1.lib/audio/cordic_sine_serial.sv) | the sine, five ways; the chip uses the table |
+| [`cordic_rotate`](../../2.rtl/1.lib/audio/cordic_rotate.sv) | the chip's CORDIC: the sine with AM, and each voice's pan |
 | [`tune_player`](1.gowin/src/tune_player.sv) | the CPU's part: the tune, play and wait |
 | [`lab_15`](1.gowin/src/lab_15.sv) | the chip: PLL, S1 and S2, a sample a frame into lab 14's [`i2s_master`](../14.I2S_master/1.gowin/src/i2s_master.sv), the LEDs |
 | [`lab_15_pkg`](1.gowin/src/lab_15_pkg.sv) | the rate, the two envelopes, the voices' pans, the tune |
 
-The synth lives in `2.rtl/1.lib/synth`: eduSOC uses the same files. One clock runs it all, 108 MHz; a frame of the I2S master is a strobe that asks for the next sample.
+The synth lives in `2.rtl/1.lib/audio`: eduSOC uses the same files. One clock runs it all, 108 MHz; a frame of the I2S master is a strobe that asks for the next sample.
 
 | On the board | What it does |
 |---|---|
@@ -60,7 +60,7 @@ Connect a speaker as in [lab 14](../14.I2S_master/README.md#connect-it).
 
 ## The software side: eduSOC
 
-In eduSOC the CPU is the player. [`synth_audio`](../../2.rtl/1.lib/synth/synth_audio.sv) holds the same `synth_voices` behind registers, `csr.synth` at 0xD00. [`i2s_audio`](../../2.rtl/1.lib/i2s_audio.sv) asks for a sample at each frame and adds it to the FIFO's sample, clipped: the CPU's own samples still play.
+In eduSOC the CPU is the player. [`synth_audio`](../../2.rtl/1.lib/audio/synth_audio.sv) holds the same `synth_voices` behind registers, `csr.synth` at 0xD00. [`i2s_audio`](../../2.rtl/1.lib/audio/i2s_audio.sv) asks for a sample at each frame and adds it to the FIFO's sample, clipped: the CPU's own samples still play.
 
 | Register | Fields |
 |---|---|
@@ -97,7 +97,7 @@ The RTL is checked against models, and the models are short Python scripts. Read
 
 <table>
 <tr><th><sub>Script</sub></th><th><sub>What it does</sub></th><th><sub>Libraries</sub></th></tr>
-<tr><td><sub><a href="../../2.rtl/1.lib/synth/sine_rom.py"><code>sine_rom.py</code></a></sub></td><td><sub>writes both tables: <code>sine_rom.sv</code> (256 entries, half a step in) and <code>sine_interp.sv</code> (257 points as slope and point)</sub></td><td><sub><code>math</code>, <code>pathlib</code></sub></td></tr>
+<tr><td><sub><a href="../../2.rtl/1.lib/audio/sine_rom.py"><code>sine_rom.py</code></a></sub></td><td><sub>writes both tables: <code>sine_rom.sv</code> (256 entries, half a step in) and <code>sine_interp.sv</code> (257 points as slope and point)</sub></td><td><sub><code>math</code>, <code>pathlib</code></sub></td></tr>
 <tr><td><sub><a href="2.sim/sine_spectrum.py"><code>sine_spectrum.py</code></a></sub></td><td><sub>bit-true models of the five sines (the table, the line, CORDIC at 8 to 16 steps); a million-sample FFT of each: SINAD, SFDR, the largest error. The accuracy numbers above come from it</sub></td><td><sub><a href="https://numpy.org/doc/stable/reference/routines.fft.html">NumPy FFT</a>, <code>math</code></sub></td></tr>
 <tr><td><sub><a href="2.sim/tricks.py"><code>tricks.py</code></a></sub></td><td><sub>the tricks of the trade (lab 7, lab 18), a few lines each: dithering, coarse and fine tables, a Taylor step, sin − x, CORDIC with half its steps and a multiply; the same FFT as <code>sine_spectrum</code></sub></td><td><sub>NumPy, <code>random</code>, <code>math</code></sub></td></tr>
 <tr><td><sub><a href="../../5.sim/0.models/wav_notes.py"><code>wav_notes.py</code></a></sub></td><td><sub>reads the bench's <code>lab15.wav</code> and measures each note's pitch by its zero crossings, in cents against the tune</sub></td><td><sub><a href="https://docs.python.org/3/library/wave.html"><code>wave</code></a>, <code>struct</code>, <code>math</code></sub></td></tr>

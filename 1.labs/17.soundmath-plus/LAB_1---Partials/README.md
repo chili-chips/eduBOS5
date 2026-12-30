@@ -6,14 +6,14 @@ Fourier says every repeating sound is a sum of sines. So build one: a sine at ea
 
 ## One datapath, 32 partials
 
-Lab 15 made a sine from a phase and a table. Here the same phase accumulator and the same table ([`sine_rom`](../../../2.rtl/1.lib/synth/sine_rom.sv)) serve 32 partials, one after the other, within each sample. Each partial keeps its settings and its state in two small memories:
+Lab 15 made a sine from a phase and a table. Here the same phase accumulator and the same table ([`sine_rom`](../../../2.rtl/1.lib/audio/sine_rom.sv)) serve 32 partials, one after the other, within each sample. Each partial keeps its settings and its state in two small memories:
 
 | Memory | Words | A word |
 |---|---|---|
 | `cfg_ram` | 32 × 101 bits | the voice it follows, the ratio, a detune, the gain, the envelope |
 | `state_ram` | 32 × 57 bits | the phase, the envelope's level and stage |
 
-Each partial takes 7 clocks in [`synth_additive`](../../../2.rtl/1.lib/synth/synth_additive.sv):
+Each partial takes 7 clocks in [`synth_additive`](../../../2.rtl/1.lib/audio/synth_additive.sv):
 
 | Step | What it does |
 |---|---|

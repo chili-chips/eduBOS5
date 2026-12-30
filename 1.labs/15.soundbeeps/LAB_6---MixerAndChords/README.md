@@ -45,7 +45,7 @@ After the fourth voice, `S_OUT` clips the sum: the sample is ready 98 clocks aft
 <tr><td><sub><b><code>cordic_rotate</code></b>, twice a voice: the sine with AM, then the pan (this chip)</sub></td><td><sub>54</sub></td><td><sub>218 (5%)</sub></td><td><sub>82</sub></td></tr>
 </table>
 
-So yes: the 4-voice limit is not the clock's. Four voices leave 95% of each sample idle; the data path could make 82, or 186 without the pan. Polyphony is set by `VOICES` in [`synth_pkg`](../../../2.rtl/1.lib/synth/synth_pkg.sv), and what grows with it is not time but:
+So yes: the 4-voice limit is not the clock's. Four voices leave 95% of each sample idle; the data path could make 82, or 186 without the pan. Polyphony is set by `VOICES` in [`synth_pkg`](../../../2.rtl/1.lib/audio/synth_pkg.sv), and what grows with it is not time but:
 
 - **the voices' numbers:** about 240 bits each (`cfg_r`, `vs`), in registers. 16 voices are 3840 flops; 186 would be 45 Kbit, three block RAMs, read one voice at a time, as the data path already works.
 - **the mix:** `sum` is 20 bits, room for 16 voices at full swing; more voices need more bits, and each a lower level, or the mix clips more often.

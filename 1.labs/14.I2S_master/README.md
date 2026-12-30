@@ -154,7 +154,7 @@ The I2S pins 54 to 56 are also the SSPI pins, which can load the FPGA from a hos
 
 ### The software side
 
-eduSOC has the same I2S side behind registers, [`i2s_audio`](../../2.rtl/1.lib/i2s_audio.sv): a FIFO of 256 samples, `BCLK_HALF` = 70 (24 107 Hz), and `csr.i2s.rate` to tell the program the true rate. The C side is [`audio.h`](../../4.sw/drivers/audio.h): `audio_put(left, right)` waits while the FIFO is full, then writes one sample. [`melody.c`](../../4.sw/examples/melody.c) plays a tune with it, a square wave from a phase accumulator:
+eduSOC has the same I2S side behind registers, [`i2s_audio`](../../2.rtl/1.lib/audio/i2s_audio.sv): a FIFO of 256 samples, `BCLK_HALF` = 70 (24 107 Hz), and `csr.i2s.rate` to tell the program the true rate. The C side is [`audio.h`](../../4.sw/drivers/audio.h): `audio_put(left, right)` waits while the FIFO is full, then writes one sample. [`melody.c`](../../4.sw/examples/melody.c) plays a tune with it, a square wave from a phase accumulator:
 
 ```sh
 cd 6.build && make load APP=melody   # on the board

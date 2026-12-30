@@ -16,7 +16,7 @@ A moving filter also bends the pitch a little. As the cutoff crosses the note, t
 
 ## One voice at a time, and one filter
 
-Lab 15's [`synth_voices`](../../../2.rtl/1.lib/synth/synth_voices.sv) gains a parameter, `SUBTRACTIVE`. With it, each voice also keeps its LFSR and its wrap bit. A voice marked `filt` adds into the **wet** sum, the others into the **dry** one.
+Lab 15's [`synth_voices`](../../../2.rtl/1.lib/audio/synth_voices.sv) gains a parameter, `SUBTRACTIVE`. With it, each voice also keeps its LFSR and its wrap bit. A voice marked `filt` adds into the **wet** sum, the others into the **dry** one.
 
 After the last voice, the wet sum goes to the filter (`f_start`, `f_x`). Its output comes back (`f_y`), is added to the dry sum, and is clipped. That costs about 17 clocks on top of lab 15's 98 a sample. Lab 15 sets `SUBTRACTIVE = 0`: the same voices, no filter.
 

@@ -53,9 +53,9 @@ The lab comes in three steps, each a page. All three use lab 16's chip, below.
 
 | Block | Its job |
 |---|---|
-| [`synth_voices`](../../2.rtl/1.lib/synth/synth_voices.sv) | lab 15's 4 voices, plus noise, ring, sync, the wet and dry sums |
-| [`synth_filter`](../../2.rtl/1.lib/synth/synth_filter.sv) | the one-pole and the state-variable filter, one multiplier |
-| [`synth_pkg`](../../2.rtl/1.lib/synth/synth_pkg.sv) | the types; the LFSR (`lfsr_next`); the filter's settings and limits (`filter_cfg_t`, `filter_limit`); the note table |
+| [`synth_voices`](../../2.rtl/1.lib/audio/synth_voices.sv) | lab 15's 4 voices, plus noise, ring, sync, the wet and dry sums |
+| [`synth_filter`](../../2.rtl/1.lib/audio/synth_filter.sv) | the one-pole and the state-variable filter, one multiplier |
+| [`synth_pkg`](../../2.rtl/1.lib/audio/synth_pkg.sv) | the types; the LFSR (`lfsr_next`); the filter's settings and limits (`filter_cfg_t`, `filter_limit`); the note table |
 | [`sid_player`](1.gowin/src/sid_player.sv) | the CPU's part: the tune, the bars, the cutoff's sweep |
 | [`lab_16`](1.gowin/src/lab_16.sv) | the chip: PLL, S1 and S2, the filter's settings, a sample a frame into lab 14's [`i2s_master`](../14.I2S_master/1.gowin/src/i2s_master.sv), the LEDs |
 | [`lab_16_pkg`](1.gowin/src/lab_16_pkg.sv) | the sounds, the sweep, the modes, the tune |
@@ -73,7 +73,7 @@ Connect a speaker as in [lab 14](../14.I2S_master/README.md#connect-it).
 
 ## The software side: eduSOC
 
-eduSOC's [`synth_audio`](../../2.rtl/1.lib/synth/synth_audio.sv) has the same voices and filter. `csr.synth` gains:
+eduSOC's [`synth_audio`](../../2.rtl/1.lib/audio/synth_audio.sv) has the same voices and filter. `csr.synth` gains:
 
 | Register | Fields |
 |---|---|
@@ -228,7 +228,7 @@ Open `1.gowin/impl/pnr/lab_16_tr_content.html` (or the IDE: Timing Analysis Repo
 3. **Path1, Data Arrival Path:** one row a step. `tC2Q`: the flop's clock to Q. `tINS`: a cell (a LUT, an ALU of the carry chain). `tNET`: a wire. `FANOUT`: the inputs a net drives.
 4. **Path Statistics:** the cell and route shares. Mostly route: think placement, fanout, distance. Mostly cell: think fewer logic levels.
 
-Names come from the RTL: `u_synth/e.dec_1_s0` is bit 1 of `e.dec` in `synth_voices`; `n1786_s45` to `_s64` are the ALUs of one carry chain: `e.dec > e.sus`, in `env_pick` ([`synth_pkg`](../../2.rtl/1.lib/synth/synth_pkg.sv)).
+Names come from the RTL: `u_synth/e.dec_1_s0` is bit 1 of `e.dec` in `synth_voices`; `n1786_s45` to `_s64` are the ALUs of one carry chain: `e.dec > e.sus`, in `env_pick` ([`synth_pkg`](../../2.rtl/1.lib/audio/synth_pkg.sv)).
 
 ### The pipeline stage
 
@@ -255,7 +255,7 @@ Here the voice FSM already spends a clock a step, so the cut is cheap. With `ENV
 
 | File | What it does |
 |---|---|
-| [`synth_voices`](../../2.rtl/1.lib/synth/synth_voices.sv) | parameter `ENV_PIPE`, default 0: `picked_r` and `S_KEEP`. With 0 the code is the same as ever: Gowin builds lab 16 exactly as before (2210 LUT, 108.3 MHz) |
+| [`synth_voices`](../../2.rtl/1.lib/audio/synth_voices.sv) | parameter `ENV_PIPE`, default 0: `picked_r` and `S_KEEP`. With 0 the code is the same as ever: Gowin builds lab 16 exactly as before (2210 LUT, 108.3 MHz) |
 | [`lab_16_bonus`](1.gowin/src/lab_16_bonus.sv) | lab_16 with `ENV_PIPE` 1, the same pins |
 | [`lab_16_bonus.gprj`](1.gowin/lab_16_bonus.gprj), [`timing_bonus.sdc`](1.gowin/constraints/timing_bonus.sdc) | the project; the clocks, one level down (`u_lab/u_pll`) |
 | [`run-gowin-bonus.tcl`](1.gowin/run-gowin-bonus.tcl) | the build: `run-gowin.tcl` with the top `lab_16_bonus` |

@@ -28,9 +28,9 @@ lint_off -rule UNUSEDPARAM -file "*/1.labs/14.I2S_master/1.gowin/src/lab_14_pkg.
 
 // The synth's package, read by lab 17 for the envelope, the sine and the
 // partials: the noise and the CORDIC (labs 15, 16) are unused there
-lint_off -rule UNUSEDPARAM -file "*/2.rtl/1.lib/synth/synth_pkg.sv" -match "*'NOISE_SEED'*"
-lint_off -rule UNUSEDPARAM -file "*/2.rtl/1.lib/synth/synth_pkg.sv" -match "*'CORDIC_X0'*"
-lint_off -rule UNUSEDPARAM -file "*/2.rtl/1.lib/synth/synth_pkg.sv" -match "*'CORDIC_LAT'*"
+lint_off -rule UNUSEDPARAM -file "*/2.rtl/1.lib/audio/synth_pkg.sv" -match "*'NOISE_SEED'*"
+lint_off -rule UNUSEDPARAM -file "*/2.rtl/1.lib/audio/synth_pkg.sv" -match "*'CORDIC_X0'*"
+lint_off -rule UNUSEDPARAM -file "*/2.rtl/1.lib/audio/synth_pkg.sv" -match "*'CORDIC_LAT'*"
 
 // Lab 18, part 4: the voices' address covers the SDRAM; the ROM has 2048
 // words. Part 5: noise carries from the phase's low 22 bits, then they go

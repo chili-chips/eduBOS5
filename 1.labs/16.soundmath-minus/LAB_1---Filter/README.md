@@ -26,7 +26,7 @@ band += f × high
 
 f = 2 sin(π f<sub>c</sub> / rate) sets the cutoff f<sub>c</sub>, and q = 1/Q sets the resonance. Low-, band- and high-pass come out at once, and low + high is a notch. The low- and high-pass take away 12 dB an octave. With a small q the loop rings at the cutoff, a peak of Q times the input.
 
-[`synth_filter`](../../../2.rtl/1.lib/synth/synth_filter.sv) runs both filters on the same input. The mode bits pick the outputs, which are added:
+[`synth_filter`](../../../2.rtl/1.lib/audio/synth_filter.sv) runs both filters on the same input. The mode bits pick the outputs, which are added:
 
 | Mode bit | Output | LED |
 |---|---|---|
@@ -45,7 +45,7 @@ The loop feeds band back to itself through f twice, and q damps it. It is stable
 
 q > 0 and f² + 2fq < 4
 
-At q = 0 nothing damps, and a click rings forever. That is a sine oscillator, not a filter. Past the curve the ringing grows each sample until the states saturate. So `filter_limit` in [`synth_pkg`](../../../2.rtl/1.lib/synth/synth_pkg.sv) keeps what the player asks inside a box:
+At q = 0 nothing damps, and a click rings forever. That is a sine oscillator, not a filter. Past the curve the ringing grows each sample until the states saturate. So `filter_limit` in [`synth_pkg`](../../../2.rtl/1.lib/audio/synth_pkg.sv) keeps what the player asks inside a box:
 
 | Number | Limit | Why |
 |---|---|---|

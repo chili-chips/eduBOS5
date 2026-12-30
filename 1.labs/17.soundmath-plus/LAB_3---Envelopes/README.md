@@ -6,7 +6,7 @@ An organ holds its sound. A plucked string or a bell does not: its high partials
 
 ## One envelope a partial
 
-Lab 15's ADSR, from [`synth_pkg`](../../../2.rtl/1.lib/synth/synth_pkg.sv), serves every partial: the same `env_prep` and `env_pick`, a level and a stage in each partial's `state_ram` word. Only the length is the note's, so a partial's envelope is attack, decay, sustain, release (`part_env_t`). The note's key goes down and up for all partials of its voice at once; each then moves at its own pace.
+Lab 15's ADSR, from [`synth_pkg`](../../../2.rtl/1.lib/audio/synth_pkg.sv), serves every partial: the same `env_prep` and `env_pick`, a level and a stage in each partial's `state_ram` word. Only the length is the note's, so a partial's envelope is attack, decay, sustain, release (`part_env_t`). The note's key goes down and up for all partials of its voice at once; each then moves at its own pace.
 
 Two kinds in this lab:
 

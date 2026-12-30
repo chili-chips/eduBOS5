@@ -6,7 +6,7 @@ In eduSOC the CPU sets the partials and plays the notes. The hardware adds the s
 
 ## The registers
 
-eduSOC's [`synth_audio`](../../../2.rtl/1.lib/synth/synth_audio.sv) holds lab 15's voices and lab 16's filter; now also `synth_additive`, with 4 voices of its own. The two sums are added and clipped. `csr.synth` ([`csr.rdl`](../../../6.build/csr_build/csr.rdl), through the PeakRDL flow) gains:
+eduSOC's [`synth_audio`](../../../2.rtl/1.lib/audio/synth_audio.sv) holds lab 15's voices and lab 16's filter; now also `synth_additive`, with 4 voices of its own. The two sums are added and clipped. `csr.synth` ([`csr.rdl`](../../../6.build/csr_build/csr.rdl), through the PeakRDL flow) gains:
 
 | Register | Fields |
 |---|---|

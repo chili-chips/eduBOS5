@@ -51,8 +51,8 @@ Five steps, each a page. Steps 1 and 2 are lab 18's chip; step 3 is eduSOC with 
 
 | Block | Its job |
 |---|---|
-| [`synth_wavetable`](../../2.rtl/1.lib/synth/synth_wavetable.sv) | the 8 voices: the fetcher, a FIFO a voice, the datapath |
-| [`wavetable_pkg`](../../2.rtl/1.lib/synth/wavetable_pkg.sv) | the types: a sound (`sound_t`), a note (`wt_note_t`), the step's fixed point |
+| [`synth_wavetable`](../../2.rtl/1.lib/audio/synth_wavetable.sv) | the 8 voices: the fetcher, a FIFO a voice, the datapath |
+| [`wavetable_pkg`](../../2.rtl/1.lib/audio/wavetable_pkg.sv) | the types: a sound (`sound_t`), a note (`wt_note_t`), the step's fixed point |
 | [`wave_mem`](1.gowin/src/wave_mem.sv) | the recordings: [`wave_rom`](1.gowin/src/wave_rom.sv) in block RAM, a copy in the SDRAM through lab 12's [`sdram_ctrl`](../../2.rtl/1.lib/sdram/sdram_ctrl.sv); the loader; S2's switch |
 | [`wave_player`](1.gowin/src/wave_player.sv) | the CPU's part: the tune, the step of each note, the scenes |
 | [`lab_18`](1.gowin/src/lab_18.sv) | the chip: PLL, S1 and S2, a sample a frame into lab 14's [`i2s_master`](../14.I2S_master/1.gowin/src/i2s_master.sv), the LEDs |

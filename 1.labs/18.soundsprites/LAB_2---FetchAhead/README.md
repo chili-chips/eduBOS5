@@ -6,7 +6,7 @@ Block RAM answers the next clock, but the chip has only 46 of them, 2 KB each. T
 
 ## A FIFO a voice
 
-[`synth_wavetable`](../../../2.rtl/1.lib/synth/synth_wavetable.sv) is two machines that meet at a FIFO per voice, 16 samples deep:
+[`synth_wavetable`](../../../2.rtl/1.lib/audio/synth_wavetable.sv) is two machines that meet at a FIFO per voice, 16 samples deep:
 
 - **the fetcher** takes the voices in turn. A voice with room for two more samples gets a word, 32 bits, two samples. Its address follows the voice's recording: past `loop_end` it goes back to `loop_start`, so the FIFO holds the samples in the order they play.
 - **the datapath** ([step 1](../LAB_1---Voice/README.md)) reads only the FIFO: its first two samples, the line, and then it drops the ones the step went past.

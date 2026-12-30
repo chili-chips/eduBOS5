@@ -42,7 +42,7 @@ has janushdl || has verilator || { echo "SIMS: janushdl, verilator or both"; exi
 . "$REPO/5.sim/jhdl-flags.sh"
 
 SRC=$LAB/1.gowin/src
-SYN=$REPO/2.rtl/1.lib/synth
+SYN=$REPO/2.rtl/1.lib/audio
 I2S=$REPO/1.labs/14.I2S_master
 ENGINE=("$SYN/synth_pkg.sv" "$SYN/sine_rom.sv" "$SYN/synth_additive.sv")
 RTL=("${ENGINE[@]}" "$I2S/1.gowin/src/lab_14_pkg.sv" "$I2S/1.gowin/src/i2s_master.sv"

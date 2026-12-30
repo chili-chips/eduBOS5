@@ -6,7 +6,7 @@ The same CORDIC in a sixth of the logic, how clean each sine is, and what else a
 
 ## CORDIC, folded: rolled and serial
 
-**CORDIC, rolled:** [`cordic_sine_rolled`](../../../2.rtl/1.lib/synth/cordic_sine_rolled.sv) builds the step once and runs it 16 times, a step a clock. A counter `i` says which step it is; x, y and z go back into the same step:
+**CORDIC, rolled:** [`cordic_sine_rolled`](../../../2.rtl/1.lib/audio/cordic_sine_rolled.sv) builds the step once and runs it 16 times, a step a clock. A counter `i` says which step it is; x, y and z go back into the same step:
 
 ```systemverilog
 if (turn == 1'b1) begin  // up while z >= 0
@@ -18,7 +18,7 @@ end
 
 The same steps in the same order on the same widths: the same sine for every phase (`tb_sine` checks all 65 536). It also comes 18 clocks after its phase, but a new phase goes in only every 17 clocks. [`cordic_rotate`](#cordic-does-more-than-sines), which the chip uses, is built on it.
 
-**CORDIC, bit-serial:** [`cordic_sine_serial`](../../../2.rtl/1.lib/synth/cordic_sine_serial.sv) folds once more: not a step a clock, but one bit of a step. x, y and z are shift registers, lowest bit first. Each clock adds their bit 0 in three adders of one bit, and shifts the new bit in at the top; the carry waits in a flop for the next bit:
+**CORDIC, bit-serial:** [`cordic_sine_serial`](../../../2.rtl/1.lib/audio/cordic_sine_serial.sv) folds once more: not a step a clock, but one bit of a step. x, y and z are shift registers, lowest bit first. Each clock adds their bit 0 in three adders of one bit, and shifts the new bit in at the top; the carry waits in a flop for the next bit:
 
 ```systemverilog
 x  <= {xa ^ xb ^ x_sub ^ xc_in, x[L-1:1]};  // the new bit in at the top
@@ -68,7 +68,7 @@ Folding by 16 did not make it 16 times smaller, and folding by 21 more did not e
 
 So each fold pays less than the one before: what remains is the part that does not fold. Folding the serial CORDIC's three adders into one would take 3 × 379 clocks a sample, too slow for 4 voices in a sample (Try it yourself, 7), and save only a few LUTs.
 
-What the job needs decides. Four voices want one sine sample each per output sample: 96 428 sine samples a second. The pipelined CORDIC takes a new phase every clock and gets one every 24: 1119 of its 1120 sines are never asked for. The rolled one still makes 66 times what is needed, the serial one 3 times: the smallest that does the job. The same trade runs through this lab: [`synth_voices`](../../../2.rtl/1.lib/synth/synth_voices.sv) folds four voices onto one data path (below). A filter, an FFT or a modem's mixer is built the same way: as parallel as the throughput needs, no more.
+What the job needs decides. Four voices want one sine sample each per output sample: 96 428 sine samples a second. The pipelined CORDIC takes a new phase every clock and gets one every 24: 1119 of its 1120 sines are never asked for. The rolled one still makes 66 times what is needed, the serial one 3 times: the smallest that does the job. The same trade runs through this lab: [`synth_voices`](../../../2.rtl/1.lib/audio/synth_voices.sv) folds four voices onto one data path (below). A filter, an FFT or a modem's mixer is built the same way: as parallel as the throughput needs, no more.
 
 ## Accuracy: how clean a sine
 
@@ -100,7 +100,7 @@ The note barely matters. Across the tune's range, 220 Hz to 2 kHz, the table's l
 
 ## CORDIC does more than sines
 
-The sine is one use of CORDIC. It turns a vector, any vector, by any angle, with shifts and adds. [`cordic_rotate`](../../../2.rtl/1.lib/synth/cordic_rotate.sv) is the rolled CORDIC made general. The chip uses it for everything below, in three steps, each building on the one before; a fourth, the stereo pan, is an effect: [lab 7](../LAB_7---EffectsAndTricks/README.md#stereo-pan-a-turn-between-two-speakers).
+The sine is one use of CORDIC. It turns a vector, any vector, by any angle, with shifts and adds. [`cordic_rotate`](../../../2.rtl/1.lib/audio/cordic_rotate.sv) is the rolled CORDIC made general. The chip uses it for everything below, in three steps, each building on the one before; a fourth, the stereo pan, is an effect: [lab 7](../LAB_7---EffectsAndTricks/README.md#stereo-pan-a-turn-between-two-speakers).
 
 <p align="center">
   <img alt="CORDIC does more than sines: cordic_rotate. A vector (a, 0) turned by an angle ends at (a cos, a sin): x = a cos, y = a sin. 1, the cosine for free: x was there all along; past 90 degrees the angle is folded to 180 minus it, the sine stays, the cosine flips, so x is negated. 2, the gain by the same adder: x = x plus or minus x shifted by k, five times, (1 - 1/2)(1 + 1/4)(1 - 1/32)(1 + 1/512)(1 + 1/1024) = 0.60724, the bars from 1 to 0.5, 0.625, 0.60547, 0.60665, 0.60724, against 1 / 1.6468 = 0.60725. 3, AM with no multiplier: start at (envelope, 0), y = envelope times sin. 4, the pan: a voice's sample turned by its pan angle, 0 left, 90 degrees right: left = s cos, right = s sin. The pan law: left squared plus right squared is 1, as loud anywhere; a straight pan gives 0.5 each in the middle, -6 dB, this one 0.71, -3 dB; voice 1 at 22.5 degrees, voices 0 and 2 at 45, voice 3 at 67.5. One voice, 54 clocks: LOAD, PREP, PICK, SINE, WAIT 23, VCA, LEVEL, PAN, PANW 23, MIX; four voices 218 of 4480 clocks, room for 82. One block, four jobs: 522 LUT, 186 ALU against the rolled sine's 341, 137" width="100%" src="../0.doc/lab15-rotate.png">

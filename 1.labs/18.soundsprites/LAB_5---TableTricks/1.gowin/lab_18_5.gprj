@@ -10,8 +10,8 @@
         <File path="../../../../2.rtl/1.lib/debounce.sv" type="file.verilog" enable="1"/>
         <File path="../../../00.GPIO-LED-PushButton/LAB_3---PatternsAndButtons/1.gowin/src/button_press.sv" type="file.verilog" enable="1"/>
         <File path="../../../14.I2S_master/1.gowin/src/i2s_master.sv" type="file.verilog" enable="1"/>
-        <File path="../../../../2.rtl/1.lib/synth/sine_rom.sv" type="file.verilog" enable="1"/>
-        <File path="../../../../2.rtl/1.lib/synth/sine_interp.sv" type="file.verilog" enable="1"/>
+        <File path="../../../../2.rtl/1.lib/audio/sine_rom.sv" type="file.verilog" enable="1"/>
+        <File path="../../../../2.rtl/1.lib/audio/sine_interp.sv" type="file.verilog" enable="1"/>
         <File path="src/tables_pkg.sv" type="file.verilog" enable="1"/>
         <File path="src/sine_dither.sv" type="file.verilog" enable="1"/>
         <File path="src/sine_sunder.sv" type="file.verilog" enable="1"/>

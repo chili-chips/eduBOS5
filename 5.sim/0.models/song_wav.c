@@ -28,7 +28,7 @@
 
 #include "tetris_music.h"
 
-// the I2S rate (2.rtl/1.lib/i2s_audio.sv: 108 MHz / (2 x 70 x 32) = 24107 Hz,
+// the I2S rate (2.rtl/1.lib/audio/i2s_audio.sv: 108 MHz / (2 x 70 x 32) = 24107 Hz,
 // csr.i2s.rate); the firmware reads it, here it is given
 #define RATE 24107
 

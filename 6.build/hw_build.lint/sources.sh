@@ -36,7 +36,7 @@
 #               module lab_13_1; sd_lab13_2, top module lab_13_2); the I2S
 #               lab (1.labs/14.I2S_master, i2s_lab14, top module lab_14); the
 #               soundbeeps lab (1.labs/15.soundbeeps, synth_lab15, top module
-#               lab_15: the synth of 2.rtl/1.lib/synth, lab 14's I2S); the
+#               lab_15: the synth of 2.rtl/1.lib/audio, lab 14's I2S); the
 #               soundmath-minus lab (1.labs/16.soundmath-minus, synth_lab16,
 #               top module lab_16: the same, with the filter; its timing-closure
 #               bonus, synth_lab16b, top module lab_16_bonus); the
@@ -406,7 +406,7 @@ i2s_lab_rtl() {
 # and package, its tune player; the PLL, the debouncer, GPIO lab 3's buttons
 synth_lab() { echo "$1/../1.labs/15.soundbeeps"; }
 synth_rtl() {
-  local y=$1/1.lib/synth
+  local y=$1/1.lib/audio
   echo "$y/synth_pkg.sv $y/sine_rom.sv $y/cordic_sine.sv $y/cordic_sine_rolled.sv $y/cordic_sine_serial.sv $y/cordic_rotate.sv $y/synth_filter.sv $y/synth_voices.sv $y/synth_additive.sv"
 }
 synth_lab_own_rtl() {
@@ -468,18 +468,18 @@ synth18_lab() { echo "$1/../1.labs/18.soundsprites"; }
 synth18_lab_own_rtl() {
   local s
   s=$(synth18_lab "$1")/1.gowin/src
-  echo "$1/1.lib/synth/wavetable_pkg.sv $1/1.lib/synth/synth_wavetable.sv $s/sounds_pkg.sv" \
+  echo "$1/1.lib/audio/wavetable_pkg.sv $1/1.lib/audio/synth_wavetable.sv $s/sounds_pkg.sv" \
        "$s/lab_18_pkg.sv $s/wave_rom.sv $s/wave_mem.sv $s/wave_player.sv $s/lab_18.sv"
 }
 synth18_lab_rtl() {
   local l=$1/1.lib s i
   s=$(synth18_lab "$1")/1.gowin/src
   i=$(i2s_lab "$1")/1.gowin/src
-  echo "$l/synth/synth_pkg.sv $l/synth/wavetable_pkg.sv $s/sounds_pkg.sv" \
+  echo "$l/audio/synth_pkg.sv $l/audio/wavetable_pkg.sv $s/sounds_pkg.sv" \
        "$l/sdram/sdram_pkg.sv $l/sdram/sdram_if.sv $i/lab_14_pkg.sv $s/lab_18_pkg.sv" \
        "$l/0.vendor/GOWIN/fpga_pll.sv $l/0.vendor/GOWIN/fpga_iobuf.sv $l/debounce.sv" \
        "$(gpio_lab "$1")/1.gowin/src/button_press.sv $l/sdram/sdram_ctrl.sv" \
-       "$l/synth/synth_wavetable.sv $i/i2s_master.sv $s/wave_rom.sv $s/wave_mem.sv" \
+       "$l/audio/synth_wavetable.sv $i/i2s_master.sv $s/wave_rom.sv $s/wave_mem.sv" \
        "$s/wave_player.sv $s/lab_18.sv"
 }
 # lab 19, OPL3, part <n>: its folder; its files, as its Gowin project lists
@@ -558,8 +558,8 @@ mod_lab_rtl() {
   l=$(ls -d "$1"/../1.labs/18.soundsprites/LAB_3---*)/1.gowin/src
   s=$(opl3_lab "$1" 8)/1.gowin/src
   echo "$(edusoc_pkg_rtl "$1") $(csr_pkg_rtl "$1") $(edubos5_rtl "$1")" \
-       "$(edusoc_rtl "$1" | sed 's| [^ ]*/synth/[^ ]*\.sv||g')" \
-       "$(csr_rtl "$1") $1/1.lib/synth/wavetable_pkg.sv $1/1.lib/synth/synth_wavetable.sv" \
+       "$(edusoc_rtl "$1" | sed -E 's@ [^ ]*/audio/(synth|cordic|sine)[^ ]*\.sv@@g')" \
+       "$(csr_rtl "$1") $1/1.lib/audio/wavetable_pkg.sv $1/1.lib/audio/synth_wavetable.sv" \
        "$l/generated/wave_csr_pkg.sv $l/generated/wave_csr.sv" \
        "$s/io_split.sv $s/sdram_arb.sv $(mod_lab_own_rtl "$1")"
 }
@@ -745,7 +745,7 @@ edusoc_rtl() {
        "$l/sdram/sdram_ctrl.sv $l/sdram/soc_sdram.sv" \
        "$l/i2c/i2c_pkg.sv $l/i2c/i2c_engine.sv $l/i2c/i2c_master.sv $l/spi/spi_master.sv" \
        "$l/sd/sd_pkg.sv $l/sd/sd_spi.sv $l/sd/sd_bus.sv $l/sd/sd_card.sv" \
-       "$l/ws2812.sv $l/i2s_audio.sv $(synth_rtl "$1") $l/synth/synth_audio.sv" \
+       "$l/ws2812.sv $l/audio/i2s_audio.sv $(synth_rtl "$1") $l/audio/synth_audio.sv" \
        "$l/hspi.sv $l/video/video.sv" \
        "$s/clk_rst_gen.sv $s/imem.sv $s/soc_cpu.EDUBOS5.sv $s/soc_ram.sv $s/soc_fabric.sv" \
        "$s/soc_csr.sv $s/gpio.sv $s/gamepad_port.sv $s/mtimer.sv"

@@ -27,7 +27,7 @@ A pluck has a short attack and no sustain: it dies away by itself. An organ hold
   <img alt="The envelope in hardware. The stages, as stage holds them: IDLE, play, ATTACK, full, DECAY, at sustain, SUSTAIN; key up from ATTACK, DECAY or SUSTAIN to RELEASE; RELEASE at 0 to IDLE; play again goes up from the level now. Key up: the player's stop, or left, the samples the key is down, reaching 0. Each voice keeps level (22 bits), stage, key, left (24 bits). Two clocks a sample in synth_voices: S_PREP, env_prep, every next level at once: level + attack_step, level - decay_step, level - release_step, the sustain level, and the key; registered; S_PICK, env_pick, the stage chooses one; the state written back, the level's top 16 bits times the wave. From a time to a step: step = 2^22 / (t x 24107): pluck attack 3 ms 58254, pluck decay 400 ms 435, organ attack 10 ms 17399, organ release 50 ms 3480" width="100%" src="../0.doc/lab15-envelope.png">
 </div>
 
-The envelope is a number and a small state machine for each voice, brought one sample on each time the voice is made. A voice keeps four things (`voice_state_t` in [`synth_pkg`](../../../2.rtl/1.lib/synth/synth_pkg.sv)):
+The envelope is a number and a small state machine for each voice, brought one sample on each time the voice is made. A voice keeps four things (`voice_state_t` in [`synth_pkg`](../../../2.rtl/1.lib/audio/synth_pkg.sv)):
 
 <table>
 <tr><th><sub>Field</sub></th><th><sub>Bits</sub></th><th><sub>What it is</sub></th></tr>

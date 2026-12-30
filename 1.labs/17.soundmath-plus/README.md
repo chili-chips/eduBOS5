@@ -41,9 +41,9 @@ The lab comes in four steps, each a page. The first three use lab 17's chip, bel
 
 | Block | Its job |
 |---|---|
-| [`synth_additive`](../../2.rtl/1.lib/synth/synth_additive.sv) | the 32 partials: settings, state, the datapath, 4 voices of their own |
-| [`sine_rom`](../../2.rtl/1.lib/synth/sine_rom.sv) | lab 15's sine table |
-| [`synth_pkg`](../../2.rtl/1.lib/synth/synth_pkg.sv) | the types (`partial_cfg_t`, `partial_state_t`, `part_env_t`); lab 15's envelope; the note table |
+| [`synth_additive`](../../2.rtl/1.lib/audio/synth_additive.sv) | the 32 partials: settings, state, the datapath, 4 voices of their own |
+| [`sine_rom`](../../2.rtl/1.lib/audio/sine_rom.sv) | lab 15's sine table |
+| [`synth_pkg`](../../2.rtl/1.lib/audio/synth_pkg.sv) | the types (`partial_cfg_t`, `partial_state_t`, `part_env_t`); lab 15's envelope; the note table |
 | [`drawbar_player`](1.gowin/src/drawbar_player.sv) | the CPU's part: the presets' ROM, the tune |
 | [`lab_17`](1.gowin/src/lab_17.sv) | the chip: PLL, S1 and S2, a sample a frame into lab 14's [`i2s_master`](../14.I2S_master/1.gowin/src/i2s_master.sv), the LEDs |
 | [`lab_17_pkg`](1.gowin/src/lab_17_pkg.sv) | the presets, the drawbars, the bell, the tune |

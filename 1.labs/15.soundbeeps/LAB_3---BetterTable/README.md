@@ -24,7 +24,7 @@ Lab 2's two sines work, and each was the first idea that did. Here and in lab 4 
 
 The purity is the same for the first two: half a step late is the same tone, only delayed. The gain is hardware: a power-of-two table and no adder in the address. A phase that must match another (two voices in quadrature, a sine against its cosine) also wants the lag gone. Negation needs no such care: the third and fourth quarters are the first two, negated, so all three tables cancel every even harmonic and have no DC.
 
-In the code, the offset is the `+ 0.5` in [`sine_rom.py`](../../../2.rtl/1.lib/synth/sine_rom.py), and the free mirror is one line of [`sine_rom`](../../../2.rtl/1.lib/synth/sine_rom.sv):
+In the code, the offset is the `+ 0.5` in [`sine_rom.py`](../../../2.rtl/1.lib/audio/sine_rom.py), and the free mirror is one line of [`sine_rom`](../../../2.rtl/1.lib/audio/sine_rom.sv):
 
 ```python
 values = [round(32767 * math.sin(2 * math.pi * (i + 0.5) / (4 * N))) for i in range(N)]
@@ -34,7 +34,7 @@ values = [round(32767 * math.sin(2 * math.pi * (i + 0.5) / (4 * N))) for i in ra
 assign addr = phase[8] ? ~phase[7:0] : phase[7:0];  // the second quarter: read backwards
 ```
 
-Entry 0 is 101, not 0, and entry 255 is 32767: sin(2π × 255.5 / 1024) rounds to it. [`sine_interp`](../../../2.rtl/1.lib/synth/sine_interp.sv) does the opposite, on purpose: a line needs both its ends, so its points sit on the grid, sin(2π j / 1024), and the 257th, sin 90°, lives in entry 255's slope. Its mirror is still `~j`, with the way along the line reversed: 1024 − f.
+Entry 0 is 101, not 0, and entry 255 is 32767: sin(2π × 255.5 / 1024) rounds to it. [`sine_interp`](../../../2.rtl/1.lib/audio/sine_interp.sv) does the opposite, on purpose: a line needs both its ends, so its points sit on the grid, sin(2π j / 1024), and the 257th, sin 90°, lives in entry 255's slope. Its mirror is still `~j`, with the way along the line reversed: 1024 − f.
 
 <div align="center">
   <img alt="What accuracy costs a table: memory, or a line. SINAD bars: 256 a quarter 55.0 dB, 1 block RAM; 1024 67.1 dB; 4096 79.1 dB, 4 block RAMs; 16 384 90.4 dB, 14 block RAMs; 65 536 97.0 dB, more than the chip has; 256 and a line (sine_interp) 95.7 dB, 1 block RAM and 1 multiplier. A line between two points: sine = t(j) + d(j) times f / 1024" width="100%" src="../0.doc/lab15-lookup.png">
@@ -52,7 +52,7 @@ Entry 0 is 101, not 0, and entry 255 is 32767: sin(2π × 255.5 / 1024) rounds t
 <tr><td><sub><b>256 and a line</b> (<code>sine_interp</code>)</sub></td><td><sub>6 Kbit</sub></td><td><sub>1, and 1 multiplier</sub></td><td><sub>1.0</sub></td><td><sub>95.7</sub></td></tr>
 </table>
 
-**A table and a line:** [`sine_interp`](../../../2.rtl/1.lib/synth/sine_interp.sv) keeps 256 entries, but draws a straight line between two of them. Its entry j holds a point, t(j), and the slope to the next, d(j) = t(j + 1) − t(j), so one read gives both ends of the line. The phase's low 10 bits, f, say how far along:
+**A table and a line:** [`sine_interp`](../../../2.rtl/1.lib/audio/sine_interp.sv) keeps 256 entries, but draws a straight line between two of them. Its entry j holds a point, t(j), and the slope to the next, d(j) = t(j + 1) − t(j), so one read gives both ends of the line. The phase's low 10 bits, f, say how far along:
 
 ```systemverilog
 e    <= entry(j);                          // 1: the ROM: {d, t}
