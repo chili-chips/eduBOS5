@@ -32,7 +32,7 @@ def arranger():
             "learned on the board, composed by the network, arranged by rules, played on 16 voices")
     # the card
     f.box(60, 150, 220, 150, "microSD card\n\nSONGS.BIN: 165 songs\nBANK.BIN: 7 instruments,\n"
-          "72 recordings, 5.3 MB", GRY)
+          "72 recordings, 5.2 MB", GRY)
     # 1. learn
     f.head(340, 110, 400, "<b>1. Learn</b>: once, at start")
     f.box(340, 150, 300, 150, "the downbeat perceptron\n20 facts x 36 guesses a song,\n"
@@ -56,7 +56,7 @@ def arranger():
     # 4. play
     f.head(340, 420, 600, "<b>4. Play</b>: the firmware")
     f.box(340, 460, 300, 170, "a voice for each note:\na free one, else the oldest\nkey up, "
-          "else the oldest note\n\nswell and vibrato:\nloudness and pitch, each ms", YEL)
+          "else the oldest note;\nan open course: its own\n\nswell and vibrato:\nloudness and pitch, each ms", YEL)
     f.line([(1430, 300), (1430, 400), (300, 400), (300, 545), (340, 545)], db.INK, 2, arrow=True)
     f.head(700, 420, 600, "<b>The chip</b>: lab_22_9")
     f.box(700, 460, 300, 170, "16 voices (wave table, lab 18)\neach: a recording, its loop,\n"
@@ -71,7 +71,7 @@ def arranger():
     f.line([(170, 300), (170, 700), (1570, 700), (1570, 497), (1540, 497)], db.INK, 2, arrow=True, dashed=True)
     f.text(500, 705, 700, 24, "BANK.BIN into the SDRAM, once", fs=14, align="center")
     f.text(60, 760, 1480, 90, "Chip: 13,135 of 20,736 logic cells, 35 of 46 block RAMs, 8 of 24 "
-           "DSPs, 108 MHz met. Firmware: 27.6 of 32 KB IMEM, 2 of 4 KB DMEM (the rest: stack).",
+           "DSPs, 108 MHz met. Firmware: 28.1 of 32 KB IMEM, 2 of 4 KB DMEM (the rest: stack).",
            fs=16, align="left")
     f.save()
 

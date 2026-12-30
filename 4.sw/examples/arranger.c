@@ -16,8 +16,9 @@
 //   3. arrange: its meter by the model, then the parts by rules
 //      (arrange.h), a bar ahead of the music
 //   4. play: 16 voices from the samples of BANK.BIN (bank2board.py) in
-//      the SDRAM; a voice taken from the oldest note when all sound;
-//      swells and vibrato a millisecond at a time
+//      the SDRAM; a voice taken from the oldest note when all sound; an
+//      open course struck again on its own voice; swells and vibrato a
+//      millisecond at a time
 //
 // The microSD card: BANK.BIN, SONGS.BIN (downbeat.py data), and
 // ARRANGE.TXT if wanted: "songs N", "seed N", "version N", "tempo N"
@@ -340,16 +341,22 @@ static uint32_t samples_of(uint32_t t) {
 typedef struct {
   uint32_t on, off, vib_to;  // samples: start, key up, the vibrato's end
   uint16_t step, level;      // as played: the pitch, the loudness before the swell
-  uint8_t  key, swell, vib;
+  uint8_t  key, swell, vib, part;
 } voice_t;
 
 static voice_t  voice[VOICES];
 static uint32_t n_played, n_stolen, late_max;
 
-// a free voice: silent, else the oldest key up, else the oldest note
-static uint32_t take(void) {
+// a voice for note n: an open course struck again, its own (a string rings
+// once); else a silent one, else the oldest key up, else the oldest note
+static uint32_t take(const arr_note_t *n) {
   uint32_t sounding = WAVE(status) & WAVE_CSR__STATUS__SOUNDING_bm;
   uint32_t best = VOICES, best_up = VOICES;
+  for (uint32_t v = 0; v < VOICES && n->swell >= SW_COURSE; v++) {
+    if (voice[v].part == n->part && voice[v].swell == n->swell) {
+      return v;
+    }
+  }
   for (uint32_t v = 0; v < VOICES; v++) {
     if (!voice[v].key && !(sounding & (1u << v))) {
       return v;
@@ -365,9 +372,15 @@ static uint32_t take(void) {
   return best_up < VOICES ? best_up : best;
 }
 
+// an open course: 100 x 10^(dB / 40), 6, 18 and 27 dB under its stroke (100)
+static const uint8_t COURSE_SWELL[ARR_COURSES] = {71, 35, 21};
+
 // a swell's value at x (0 to 256 over the note), of 127 (arrange.py's CC11)
 static uint32_t swell(uint32_t kind, uint32_t x) {
   uint32_t s;
+  if (kind >= SW_COURSE) {
+    return COURSE_SWELL[kind - SW_COURSE];
+  }
   switch (kind) {
     case SW_STEADY: return 104;
     case SW_LEAD:
@@ -392,8 +405,9 @@ static void start(const arr_note_t *n, uint32_t at, uint32_t now) {
   const part_t *p = &parts[n->part];
   wave_sound_t  s;
   uint32_t      step = sound_of(p->inst, n->pitch, &s);
-  uint32_t      v    = take();
+  uint32_t      v    = take(n);
   voice_t      *vo   = &voice[v];
+  vo->part           = n->part;
   vo->on             = at;
   vo->off            = at + samples_of(n->dur);
   vo->vib_to         = at + samples_of(n->vib_stop);
@@ -412,8 +426,9 @@ static void start(const arr_note_t *n, uint32_t at, uint32_t now) {
 // a millisecond on: each held note's swell and vibrato
 static void modulate(uint32_t now) {
   for (uint32_t v = 0; v < VOICES; v++) {
-    voice_t *vo = &voice[v];
-    if (!vo->key || (vo->swell <= SW_STEADY && vo->vib == VIB_NONE)) {
+    voice_t *vo     = &voice[v];
+    int32_t  steady = vo->swell <= SW_STEADY || vo->swell >= SW_COURSE;
+    if (!vo->key || (steady && vo->vib == VIB_NONE)) {
       continue;
     }
     uint32_t len  = vo->off - vo->on;

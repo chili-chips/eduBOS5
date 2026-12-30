@@ -15,13 +15,16 @@ same set of rules in integers, as arrange.c runs them:
   loudness         integer velocities
   swells, vibrato  not as MIDI events: a modulator per note (its kind and
                    numbers); the board runs it on the note's voice
+  open courses     each saz stroke strikes three more notes, the courses (their
+                   level a swell kind); a course struck again takes its voice back
 
   arranger.py events TUNE.mid VERSION [--seed N] [--meter model|rule|M:OFF]
                                          the notes, one a line (arrange.c prints the same)
   arranger.py midi TUNE.mid VERSION OUT.mid [..]   the notes as MIDI, to hear
   arranger.py check TUNE_DIR             against arrange.py's float MIDI: same parts,
                                          pitches and grid, timing within 9 ms; the saz's
-                                         tremolo strokes in time order, near arrange.py's
+                                         tremolo strokes and open courses in time order,
+                                         near arrange.py's
   arranger.py native [TUNE_DIR]          arrange.h on the PC (arrange_native.c): note for note
   arranger.py table [OUT.h]              the sine table for arrange.h
   arranger.py bench [OUT_DIR]            tb_lab_22_9's notes against arrange.h on the PC
@@ -66,8 +69,16 @@ PASSES = {1: ['clarinet'], 2: ['cello'], 3: ['clarinet', 'cello'], 4: ['sazlead'
           5: ['sazlead', 'clarinet'], 6: ['female', 'male']}
 INTRO = 2
 
-# a note's swell: its loudness over its length (CC11 in arrange.py)
-SW_FLAT, SW_STEADY, SW_LEAD, SW_FADE, SW_COUNTER, SW_ANSWER = range(6)
+# a note's swell: its loudness over its length (CC11 in arrange.py); from
+# SW_COURSE on, an open course, steady under its stroke
+SW_FLAT, SW_STEADY, SW_LEAD, SW_FADE, SW_COUNTER, SW_ANSWER, SW_COURSE = range(7)
+
+# the saz's open courses (arrange.py's dsp.SAZ_COURSES): semitones above the low
+# final (G2 to F#3), dB under the stroke. A course rings until its next stroke,
+# the part's last one 4 beats; HUM_MAX: the most a stroke comes after its sixteenth
+COURSES = ((0, -6), (12, -18), (19, -27))
+RING = 4 * TPB - 1
+HUM_MAX = 6
 # a note's vibrato: none, or the lead's kind
 VIB_NONE, VIB_CELLO, VIB_VOICE, VIB_CLARINET = range(4)
 # width in cents, rate in 1/10 Hz, delay in ms (arrange.py's numbers; the
@@ -369,20 +380,38 @@ class Arranger:
                 v, stop = vib, (end if last else on_next) - 6 - start
             self.note(start, end - start, PART[role], p + sh, v16 >> 4, swell, v, stop)
 
-    def strokes(self, part, pitch, hits, end):
+    def strokes(self, part, pitch, hits, end, until):
         """A tremolo's strokes, hits [(tick, velocity)]: each rings until the
-        next one starts, the last until end."""
+        next one starts, the last until end; each strikes the open courses."""
         ts = [t for t, _ in hits] + [end]
         for k, (t, v) in enumerate(hits):
             self.note(t, ts[k + 1] - t, part, pitch, v)
+            self.courses(part, t, v, until)
+
+    def courses(self, part, t, vel, until):
+        """The open courses a stroke strikes: the low final, its octave, the
+        fifth above. until: by when the next stroke comes (None: the part's
+        last note); the board cuts a course there, where it is struck again."""
+        low = 43 + (self.tune.mode['final'] - 43) % 12
+        for k, (iv, _) in enumerate(COURSES):
+            self.note(t, until - t if until else RING, part, low + iv, vel, SW_COURSE + k)
+
+    def saz_until(self, nxt, t0, i):
+        """For note i of a saz part: by when its next note's first stroke comes.
+        nxt: the next pass's start, if the part plays there too."""
+        tune = self.tune
+        if i + 1 < len(tune.notes):
+            return t0 + (tune.notes[i + 1][0] + tune.off) * SIX + HUM_MAX
+        return nxt + (tune.notes[0][0] + tune.off) * SIX + HUM_MAX if nxt else None
 
     # the saz under a lead: the tune an octave down, a tremolo on long notes
-    def saz(self, t0, soft, hold_end):
+    def saz(self, t0, soft, hold_end, nxt):
         tune, rng = self.tune, self.rng['saz']
         w = METERS[tune.meter][1]
         for i, (s, d, p) in enumerate(tune.notes):
             a = t0 + (s + tune.off) * SIX
             last = i == len(tune.notes) - 1
+            until = self.saz_until(nxt, t0, i)
             if d >= 4 and not (last and hold_end):
                 ln = d * SIX
                 n = tremolo(tune.tempo, ln)
@@ -393,16 +422,18 @@ class Arranger:
                     v = (60 if k == 0 else 50 if k % 2 == 0 else 43) + (5 if down else 0)
                     t = a + k * ln // n + rng.hum(48, 6)
                     hits.append((t, v - soft + rng.spread(3)))
-                self.strokes(PART['saz'], p - 12, hits, a + ln - 14)
+                self.strokes(PART['saz'], p - 12, hits, a + ln - 14, until)
             else:
                 pos = (s + tune.off) % tune.bar
                 v = 54 + (6 if pos == 0 else 2 if accent(w, pos) >= 50 else 0)
                 dur = (hold_end - a) if (last and hold_end) else d * SIX - 14
                 t = a + rng.hum(48, 6)
-                self.note(t, dur, PART['saz'], p - 12, v - soft + rng.spread(3))
+                v += rng.spread(3) - soft
+                self.note(t, dur, PART['saz'], p - 12, v)
+                self.courses(PART['saz'], t, v, until)
 
     # the saz as the lead: an octave down, a long note trembles (TREM strokes a second)
-    def saz_lead(self, t0, hold_end):
+    def saz_lead(self, t0, hold_end, nxt):
         tune, rng = self.tune, self.rng['sazlead']
         w = METERS[tune.meter][1]
         ph = phrases(tune.notes)
@@ -426,7 +457,7 @@ class Arranger:
                     vq -= (16 * 30 * q) // n                 # dying away, floored
                 t = a + q * ln // n + (rng.hum(48, 6) if q else 0)
                 hits.append((t, (vq >> 4) + rng.spread(3)))
-            self.strokes(PART['sazlead'], p - 12, hits, a + ln - 14)
+            self.strokes(PART['sazlead'], p - 12, hits, a + ln - 14, self.saz_until(nxt, t0, i))
 
     def chord_tone(self, ch, lo, hi, prefer):
         iv = (0, ch[1], 7)[prefer]
@@ -551,17 +582,19 @@ class Arranger:
         end_t = total_bars * bt - 30
         tonic = ((0, tune.mode['scale'][2]), False)
         harm_all = [tonic] * INTRO
+        saz_soft = [(6 if inst == 'cello' else 0) if v == 3 else          # the saz under it, how soft
+                    10 if (inst == 'clarinet' and v in (1, 5)) or inst == 'female' else None
+                    for inst in passes]
         for k, inst in enumerate(passes):
             t0 = (INTRO + k * nb) * bt
             hold = end_t if k == len(passes) - 1 else None
+            more = k + 1 < len(passes)          # the next pass, if the same saz part plays there
             if inst == 'sazlead':
-                self.saz_lead(t0, hold)
+                self.saz_lead(t0, hold, t0 + nb * bt if more and passes[k + 1] == 'sazlead' else None)
             else:
                 self.lead(inst, t0, hold)
-            if v == 3:
-                self.saz(t0, 6 if inst == 'cello' else 0, hold)
-            elif (inst == 'clarinet' and v in (1, 5)) or inst == 'female':
-                self.saz(t0, 10, hold)
+            if saz_soft[k] is not None:
+                self.saz(t0, saz_soft[k], hold, t0 + nb * bt if more and saz_soft[k + 1] is not None else None)
             if v >= 3:
                 self.bass(t0)
             if v == 2:
@@ -586,8 +619,21 @@ def arrange(tune, version, seed):
 
 
 # ---------------------------------------------------------------- output
+def course_cut(notes):
+    """Each note's length as the board plays it: an open course ends where it
+    is struck again (the board gives it its voice back)."""
+    out, nxt = {}, {}
+    for n in sorted(notes, key=lambda n: -n.t):
+        key = (n.part, n.swell) if n.swell >= SW_COURSE else None
+        out[id(n)] = min(n.dur, nxt[key] - n.t) if key in nxt else n.dur
+        if key:
+            nxt[key] = n.t
+    return out
+
+
 def write_midi(tune, notes, path):
-    """The notes as MIDI, a track a part (no swells or vibrato: those are the board's)."""
+    """The notes as MIDI, a track a part and one an open course (no swells or
+    vibrato: those are the board's)."""
     import mido
     mf = mido.MidiFile(type=1, ticks_per_beat=TPB)
     num, den = map(int, tune.meter.split('/'))
@@ -595,22 +641,25 @@ def write_midi(tune, notes, path):
     meta += [mido.MetaMessage('set_tempo', tempo=tune.tempo, time=0),
              mido.MetaMessage('time_signature', numerator=num, denominator=den, time=0)]
     mf.tracks.append(meta)
+    dur = course_cut(notes)
     for k, role in enumerate(PARTS):
-        ev = []
         ch = 9 if role in ('drums', 'def2') else k if k < 9 else k + 1
-        for n in notes:
-            if n.part == k:
-                ev.append((n.t, 1, mido.Message('note_on', channel=ch, note=n.pitch, velocity=n.vel)))
-                ev.append((n.t + n.dur, 0, mido.Message('note_off', channel=ch, note=n.pitch, velocity=0)))
-        if not ev:
-            continue
-        mt = mido.MidiTrack()
-        mt.append(mido.MetaMessage('track_name', name=role, time=0))
-        now = 0
-        for t, o, msg in sorted(ev, key=lambda e: (e[0], e[1])):
-            mt.append(msg.copy(time=t - now))
-            now = t
-        mf.tracks.append(mt)
+        for c in range(1 + (len(COURSES) if role in SAZ else 0)):
+            ev = []
+            for n in notes:
+                track = n.swell - SW_COURSE + 1 if n.swell >= SW_COURSE else 0    # 0: the part's own
+                if n.part == k and track == c:
+                    ev.append((n.t, 1, mido.Message('note_on', channel=ch, note=n.pitch, velocity=n.vel)))
+                    ev.append((n.t + dur[id(n)], 0, mido.Message('note_off', channel=ch, note=n.pitch, velocity=0)))
+            if not ev:
+                continue
+            mt = mido.MidiTrack()
+            mt.append(mido.MetaMessage('track_name', name=role if c == 0 else f'{role}-course{c - 1}', time=0))
+            now = 0
+            for t, o, msg in sorted(ev, key=lambda e: (e[0], e[1])):
+                mt.append(msg.copy(time=t - now))
+                now = t
+            mf.tracks.append(mt)
     mf.save(path)
 
 
@@ -641,27 +690,37 @@ def cmd_midi(a):
 
 
 # ---------------------------------------------------------------- the checks
-def strikes(path):
-    """A MIDI file's notes per part: (on, pitch, length, velocity) in ticks."""
+def track_notes(tr):
+    """A MIDI track's notes: (on, pitch, length, velocity) in ticks."""
+    t, on, ns = 0, {}, []
+    for m in tr:
+        t += m.time
+        if m.type == 'note_on' and m.velocity:
+            on.setdefault(m.note, []).append((t, m.velocity))
+        elif m.type in ('note_on', 'note_off') and on.get(m.note):
+            s, v = on[m.note].pop(0)
+            ns.append((s, m.note, t - s, v))
+    return sorted(ns)
+
+
+def strikes(path, ref=None):
+    """A MIDI file's notes per part. ref: arrange.py, whose render adds the
+    saz parts' open courses (arrange.courses): those too, as 'saz-course0' .."""
     import mido
     mf = mido.MidiFile(path)
     out = {}
     for tr in mf.tracks[1:]:
         if not tr or tr[0].type != 'track_name':
             continue
-        t, on, ns = 0, {}, []
-        for m in tr:
-            t += m.time
-            if m.type == 'note_on' and m.velocity:
-                on.setdefault(m.note, []).append((t, m.velocity))
-            elif m.type in ('note_on', 'note_off') and on.get(m.note):
-                s, v = on[m.note].pop(0)
-                ns.append((s, m.note, t - s, v))
-        out[tr[0].name] = sorted(ns)
+        out[tr[0].name] = track_notes(tr)
+        if ref and tr[0].name in SAZ and out[tr[0].name]:
+            for k, (iv, _) in enumerate(COURSES):
+                out[f'{tr[0].name}-course{k}'] = track_notes(ref.courses(tr, iv))
     return out
 
 
 SAZ = ('saz', 'sazlead')
+ROLES = [r for p in PARTS for r in [p] + ([f'{p}-course{k}' for k in range(len(COURSES))] if p in SAZ else [])]
 # how far a stroke may lie from arrange.py's: each side's clamps (a stroke 6 ticks, the
 # lead's note 5), and arrange.py's int()
 SAZ_DT = {'saz': 2 * 6 + 1, 'sazlead': 2 * (5 + 6) + 1}
@@ -676,9 +735,13 @@ def cmd_check(a):
     stroke count: tremolo() as arrange.py's, every length up to 4 bars of 4/4."""
     sys.path.insert(0, os.path.join(LAB, 'arrangements'))
     import arrange as ref
+    from dsp import SAZ_COURSES, saz_low_final
     tmp = tempfile.mkdtemp(prefix='arranger-')
     ref.SB_ROLES.update(PARTS)
     bad, per = [], {}
+    if [tuple(c) for c in SAZ_COURSES] != list(COURSES) or \
+            any(saz_low_final(f) != 43 + (f - 43) % 12 for f in range(12)):
+        bad.append(f'open courses {COURSES}, arrange.py\'s {SAZ_COURSES}')
     for path in sorted(glob.glob(os.path.join(a.tunes, '*.mid'))):
         ft = ref.Tune(path)
         tune = tune_of(path, 'rule')
@@ -695,7 +758,7 @@ def cmd_check(a):
             ref.arrange(ft, v, 104, seed=zlib.crc32(f'{ft.name}-{v}'.encode())).save(fp)
             ip = os.path.join(tmp, 'int.mid')
             write_midi(tune, arrange(tune, v, name_seed(tune.name, v))[0], ip)
-            fa = {r: ns for r, ns in strikes(fp).items() if ns}
+            fa = {r: ns for r, ns in strikes(fp, ref).items() if ns}
             ia = strikes(ip)
             if set(fa) != set(ia):
                 bad.append(f'{tune.name}-{v}: parts {sorted(fa)} against {sorted(ia)}')
@@ -703,14 +766,15 @@ def cmd_check(a):
             key = lambda e: (round(e[0] / SIX), e[1], e[0])
             for role in fa:
                 st = per.setdefault(role, dict(n=0, ft=0, it=0, dv=0, sv=0, dd=[]))
-                if role in SAZ:          # tremolo strokes lie off the grid: paired in time order
+                saz = role.split('-')[0]
+                if saz in SAZ:           # tremolo strokes lie off the grid: paired in time order
                     f, i = sorted(fa[role]), sorted(ia[role])
                     if [e[1] for e in f] != [e[1] for e in i]:
                         bad.append(f'{tune.name}-{v} {role}: strokes or pitches differ')
                         continue
                     dt = max(abs(x[0] - y[0]) for x, y in zip(f, i))
                     st['ft'] = max(st['ft'], dt)
-                    if dt > SAZ_DT[role]:
+                    if dt > SAZ_DT[saz]:
                         bad.append(f'{tune.name}-{v} {role}: a stroke {dt} ticks from arrange.py\'s')
                 elif [key(e)[:2] for e in sorted(fa[role], key=key)] != \
                         [key(e)[:2] for e in sorted(ia[role], key=key)]:
@@ -720,7 +784,7 @@ def cmd_check(a):
                     f, i = sorted(fa[role], key=key), sorted(ia[role], key=key)
                 for x, y in zip(f, i):
                     st['n'] += 1
-                    if role not in SAZ:
+                    if saz not in SAZ:
                         st['ft'] = max(st['ft'], abs(x[0] - round(x[0] / SIX) * SIX))
                         st['it'] = max(st['it'], abs(y[0] - round(y[0] / SIX) * SIX))
                     st['dv'] = max(st['dv'], abs(x[3] - y[3]))
@@ -730,23 +794,24 @@ def cmd_check(a):
         os.remove(f)
     os.rmdir(tmp)
     ms = 832000 / 1000 / TPB
-    print(f'{"part":9s} {"notes":>6s}  {"off the grid, ticks: float":>27s} {"twin":>5s}  '
+    print(f'{"part":16s} {"notes":>6s}  {"off the grid, ticks: float":>27s} {"twin":>5s}  '
           f'{"velocity: mean, worst":>21s}  {"length, ms: median, worst":>25s}')
     total = 0
-    for role in PARTS:
+    for role in ROLES:
         if role not in per:
             continue
         st = per[role]
         dd = sorted(st['dd'])
         total += st['n']
-        grid = f'{st["ft"]:27d} {st["it"]:5d}' if role not in SAZ else f'{"strokes, at most":>21s} {st["ft"]:2d} off'
-        print(f'{role:9s} {st["n"]:6d}  {grid}  {st["sv"] / st["n"]:+13.2f} {st["dv"]:7d}'
+        saz = role.split('-')[0] in SAZ
+        grid = f'{st["ft"]:27d} {st["it"]:5d}' if not saz else f'{"strokes, at most":>21s} {st["ft"]:2d} off'
+        print(f'{role:16s} {st["n"]:6d}  {grid}  {st["sv"] / st["n"]:+13.2f} {st["dv"]:7d}'
               f'  {dd[len(dd) // 2]:17.1f} {dd[-1]:7.1f}')
-        if role not in SAZ and st['it'] > st['ft']:
+        if not saz and st['it'] > st['ft']:
             bad.append(f'{role}: {st["it"]} ticks off the grid, arrange.py {st["ft"]}')
     print(f'check: {total} notes, {len(PASSES)} versions of each tune; a tick is {ms:.2f} ms at 72 a minute')
-    print(f'check: the saz\'s strokes in time order, each at most {SAZ_DT["saz"]} ticks (saz) or '
-          f'{SAZ_DT["sazlead"]} (lead) from arrange.py\'s')
+    print(f'check: the saz\'s strokes and open courses in time order, each at most {SAZ_DT["saz"]} '
+          f'ticks (saz) or {SAZ_DT["sazlead"]} (lead) from arrange.py\'s')
     if bad:
         print('check: FAIL\n  ' + '\n  '.join(bad))
         sys.exit(1)
@@ -843,6 +908,9 @@ RATE_NUM, RATE_DEN = 168750, 7          # the board's sample rate: 108 MHz / 448
 SEMI = (65536, 69433, 73562, 77936, 82570, 87480, 92682, 98193, 104032, 110218, 116772, 123715)
 VIB = ((0, 0, 0), (14, 56, 220), (24, 54, 250), (10, 50, 350))  # cents, 1/10 Hz, ms delay
 MOD_EVERY = 24                          # samples between two swell and vibrato steps: 1 ms
+# an open course's swell: its dB under the stroke (whose swell is 100), loudness
+# going with the swell squared
+COURSE_SWELL = tuple(round(100 * 10 ** (db / 40)) for _, db in COURSES)    # 71, 35, 21
 
 
 def board_bank(path):
@@ -864,6 +932,8 @@ def board_bank(path):
 
 def board_swell(kind, x):
     """arranger.c's swell(): of 127, x 0 to 256 over the note."""
+    if kind >= SW_COURSE:
+        return COURSE_SWELL[kind - SW_COURSE]
     if kind == SW_STEADY:
         return 104
     if kind == SW_LEAD:
@@ -934,7 +1004,7 @@ def board_run(notes, bank, tempo):
         on = key = False
         k = frac = gain = step = rel = 0
         first = last = ls = le = 0
-        t_on = t_off = vib_to = level = swell = vib = pitch = 0
+        t_on = t_off = vib_to = level = swell = vib = pitch = part = 0
         held_step = 0
 
     vs = [V() for _ in range(16)]
@@ -945,7 +1015,11 @@ def board_run(notes, bank, tempo):
             return v.first + k
         return v.ls + (k - intro) % (v.le - v.ls)
 
-    def take():
+    def take(n):
+        if n['swell'] >= SW_COURSE:                 # an open course struck again: its own voice
+            for i, v in enumerate(vs):
+                if v.part == n['part'] and v.swell == n['swell']:
+                    return i
         best = best_up = None
         for i, v in enumerate(vs):
             if not v.key and not v.on:
@@ -968,8 +1042,9 @@ def board_run(notes, bank, tempo):
             nxt += 1
             inst, plevel = parts[n['part']]
             (first, last, ls, le), step = board_sound(bank, inst, n['pitch'])
-            i = take()
+            i = take(n)
             v = vs[i]
+            v.part = n['part']
             v.t_on, v.t_off = now, now + board_samples(n['dur'], tempo)
             v.vib_to = now + board_samples(n['vib_stop'], tempo)
             v.level = (plevel * n['vel'] * n['vel'] + 8064) // 16129
@@ -982,7 +1057,7 @@ def board_run(notes, bank, tempo):
             orders.append((now, i, 0, step, lv, first))
         if now >= next_mod:                         # swell and vibrato
             for i, v in enumerate(vs):
-                if not v.key or (v.swell <= SW_STEADY and v.vib == 0):
+                if not v.key or ((v.swell <= SW_STEADY or v.swell >= SW_COURSE) and v.vib == 0):
                     continue
                 ln = v.t_off - v.t_on
                 x = min(256, (now - v.t_on) * 256 // ln if ln else 0)

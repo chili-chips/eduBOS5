@@ -26,7 +26,7 @@ static const char *const part_names[P_COUNT] = {"clarinet", "cello", "female", "
                                                 "bass",     "drums", "def2"};
 static const char *const meter_names[4]      = {"2/4", "3/4", "4/4", "7/8"};
 
-static arr_note_t got[8192];
+static arr_note_t got[32768];
 static uint32_t   n_got;
 
 static void keep(const arr_note_t *n) {

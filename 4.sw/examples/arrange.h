@@ -19,7 +19,8 @@
 //               before a bar to the caller's list (arr_emit)
 //
 // Swells and vibrato are not events here: each note carries their kind,
-// and the player runs them on the note's voice.
+// and the player runs them on the note's voice. Each saz stroke also
+// strikes the open courses: three more notes, their level a swell kind.
 //
 // Plain C with stdint only: the same file runs on the PC (arrange_native.c,
 // the check against arranger.py) and on eduBOS5 (arranger.c).
@@ -38,6 +39,10 @@
 #define ARR_CLAR_LOW  50   // D3: the clarinet's lowest note
 #define ARR_INTRO     2    // bars of def and drone before the tune
 #define ARR_TREM      12   // saz tremolo strokes a second
+#define ARR_COURSES   3    // the saz's open courses, struck with every stroke
+
+#define ARR_RING    (16 * ARR_SIX - 1)  // the part's last course rings 4 beats
+#define ARR_HUM_MAX 6                   // the most a saz stroke comes after its sixteenth
 
 // the parts: their random streams, the bank's instruments, the mix
 enum {
@@ -62,8 +67,12 @@ enum {
   SW_LEAD    = 2,  // a long lead note: up and down
   SW_FADE    = 3,  // the held last note: dying away
   SW_COUNTER = 4,  // the second clarinet's bar
-  SW_ANSWER  = 5   // the clarinet's answer
+  SW_ANSWER  = 5,  // the clarinet's answer
+  SW_COURSE  = 6   // 6 to 8: an open course, steady, under its stroke
 };
+
+// the open courses: semitones above the low final (G2 to F#3)
+static const uint8_t arr_course_iv[ARR_COURSES] = {0, 12, 19};
 
 // a note's vibrato
 enum { VIB_NONE = 0, VIB_CELLO = 1, VIB_VOICE = 2, VIB_CLARINET = 3 };
@@ -530,6 +539,35 @@ static inline void arr_stroke(const arr_t *a, arr_stroke_t *prev, uint32_t part,
   prev->vel = vel;
 }
 
+// the open courses a stroke strikes: the low final, its octave, the fifth
+// above, as loud. until: by when the next stroke comes, 0: the part's last
+// note. The player cuts a course where it is struck again
+static inline void arr_courses(const arr_t *a, uint32_t part, int32_t t, int32_t vel,
+                               int32_t until) {
+  int32_t low = 43 + arr_mod(a->tu->final - 43, 12);
+  for (uint32_t k = 0; k < ARR_COURSES; k++) {
+    arr_note(a, t, until ? until - t : ARR_RING, part, low + arr_course_iv[k], vel, SW_COURSE + k,
+             VIB_NONE, 0);
+  }
+}
+
+// a saz part in pass k?
+static inline int32_t arr_saz_in(const arr_t *a, uint32_t part, int32_t k) {
+  return part == P_SAZ ? arr_saz_soft(a, k) >= 0 : arr_lead_of(a, k) == P_SAZLEAD;
+}
+
+// note i of pass k: by when the part's next note has its first stroke; 0: none
+static inline int32_t arr_saz_until(const arr_t *a, uint32_t part, int32_t k, int32_t i) {
+  const arr_tune_t *tu = a->tu;
+  if (i + 1 < (int32_t)tu->count) {
+    return arr_t0(a, k) + (tu->n[i + 1].s + tu->off) * ARR_SIX + ARR_HUM_MAX;
+  }
+  if (k + 1 < a->passes && arr_saz_in(a, part, k + 1)) {
+    return arr_t0(a, k + 1) + (tu->n[0].s + tu->off) * ARR_SIX + ARR_HUM_MAX;
+  }
+  return 0;
+}
+
 //--------------------------------------
 // The saz as the lead: an octave down, a long note trembles
 //--------------------------------------
@@ -553,14 +591,17 @@ static inline void arr_saz_lead_note(arr_t *a, int32_t k, int32_t i) {
     len = hold - at;
   }
   int32_t      strokes = n->d >= 4u || held ? arr_tremolo(a, len) : 1;
+  int32_t      until   = arr_saz_until(a, P_SAZLEAD, k, i);
   arr_stroke_t prev    = {-1, 0};
   for (int32_t q = 0; q < strokes; q++) {
     int32_t vq = q == 0 ? v16 : v16 - 16 * (q % 2 ? 14 : 8);
     if (held) {
       vq -= 16 * 30 * q / strokes;  // dying away; positive: floor
     }
-    int32_t t = at + q * len / strokes + (q ? arr_hum(rng, 48, 6) : 0);
-    arr_stroke(a, &prev, P_SAZLEAD, n->p - 12, t, (vq >> 4) + arr_spread(rng, 3));
+    int32_t t   = at + q * len / strokes + (q ? arr_hum(rng, 48, 6) : 0);
+    int32_t vel = (vq >> 4) + arr_spread(rng, 3);
+    arr_stroke(a, &prev, P_SAZLEAD, n->p - 12, t, vel);
+    arr_courses(a, P_SAZLEAD, t, vel, until);
   }
   arr_stroke(a, &prev, P_SAZLEAD, n->p - 12, at + len - 14, 0);  // the last ends here
 }
@@ -569,13 +610,14 @@ static inline void arr_saz_lead_note(arr_t *a, int32_t k, int32_t i) {
 // The saz under a lead: the tune an octave down, a tremolo on long notes
 //--------------------------------------
 static inline void arr_saz_note(arr_t *a, int32_t k, int32_t i) {
-  const arr_tune_t  *tu   = a->tu;
-  uint32_t          *rng  = &a->rng[P_SAZ];
-  const arr_tnote_t *n    = &tu->n[i];
-  int32_t            soft = arr_saz_soft(a, k);
-  int32_t            hold = arr_hold(a, k);
-  int32_t            last = i == (int32_t)tu->count - 1;
-  int32_t            at   = arr_t0(a, k) + (n->s + tu->off) * ARR_SIX;
+  const arr_tune_t  *tu    = a->tu;
+  uint32_t          *rng   = &a->rng[P_SAZ];
+  const arr_tnote_t *n     = &tu->n[i];
+  int32_t            soft  = arr_saz_soft(a, k);
+  int32_t            hold  = arr_hold(a, k);
+  int32_t            last  = i == (int32_t)tu->count - 1;
+  int32_t            at    = arr_t0(a, k) + (n->s + tu->off) * ARR_SIX;
+  int32_t            until = arr_saz_until(a, P_SAZ, k, i);
   if (n->d >= 4u && !(last && hold)) {
     int32_t      len     = n->d * ARR_SIX;
     int32_t      strokes = arr_tremolo(a, len);
@@ -584,9 +626,11 @@ static inline void arr_saz_note(arr_t *a, int32_t k, int32_t i) {
       int32_t six  = q * len / (strokes * ARR_SIX);  // the sixteenth it falls in
       int32_t down = (n->s + tu->off + six) % tu->bar == 0 &&
                      (q == 0 || (q - 1) * len / (strokes * ARR_SIX) < six);
-      int32_t v    = (q == 0 ? 60 : q % 2 == 0 ? 50 : 43) + (down ? 5 : 0);
-      int32_t t    = at + q * len / strokes + arr_hum(rng, 48, 6);
-      arr_stroke(a, &prev, P_SAZ, n->p - 12, t, v - soft + arr_spread(rng, 3));
+      int32_t v   = (q == 0 ? 60 : q % 2 == 0 ? 50 : 43) + (down ? 5 : 0);
+      int32_t t   = at + q * len / strokes + arr_hum(rng, 48, 6);
+      int32_t vel = v - soft + arr_spread(rng, 3);
+      arr_stroke(a, &prev, P_SAZ, n->p - 12, t, vel);
+      arr_courses(a, P_SAZ, t, vel, until);
     }
     arr_stroke(a, &prev, P_SAZ, n->p - 12, at + len - 14, 0);  // the last ends here
     return;
@@ -595,7 +639,9 @@ static inline void arr_saz_note(arr_t *a, int32_t k, int32_t i) {
   int32_t v   = 54 + (pos == 0 ? 6 : arr_accent(tu->meter, pos) >= 50 ? 2 : 0);
   int32_t dur = last && hold ? hold - at : n->d * ARR_SIX - 14;
   int32_t t   = at + arr_hum(rng, 48, 6);
-  arr_note(a, t, dur, P_SAZ, n->p - 12, v - soft + arr_spread(rng, 3), SW_FLAT, VIB_NONE, 0);
+  int32_t vel = v - soft + arr_spread(rng, 3);
+  arr_note(a, t, dur, P_SAZ, n->p - 12, vel, SW_FLAT, VIB_NONE, 0);
+  arr_courses(a, P_SAZ, t, vel, until);
 }
 
 //--------------------------------------
