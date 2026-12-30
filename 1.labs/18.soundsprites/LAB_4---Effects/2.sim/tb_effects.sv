@@ -14,7 +14,7 @@
 //==========================================================================
 
 module tb_effects
-  import lab_18_4_pkg::*;
+  import fx_pkg::*;
   import fx_model::*;
 #(
     parameter int CLICK   = 48000,   // samples of each part

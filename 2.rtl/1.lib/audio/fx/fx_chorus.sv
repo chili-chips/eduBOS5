@@ -12,7 +12,7 @@
 //==========================================================================
 
 module fx_chorus
-  import lab_18_4_pkg::*;
+  import fx_pkg::*;
 (
     input  logic    clk,
     input  logic    srst_n,
@@ -88,6 +88,6 @@ module fx_chorus
 endmodule : fx_chorus
 
 // -----------------------------------------------------------------------------
-// Project:     eduBOS5 labs
-// Description: lab 18: soundsprites
+// Project:     eduSOC
+// Description: eduBOS5 SoC for teaching, on the Sipeed Tang Nano 20K
 // -----------------------------------------------------------------------------

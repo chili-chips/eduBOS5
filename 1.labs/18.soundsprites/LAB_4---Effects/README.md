@@ -12,7 +12,7 @@ This lab plays lab 18's tune through three effects. S1 picks one, S2 adds the ch
 
 ## The delay line
 
-[`delay_line`](1.gowin/src/delay_line.sv) keeps the last 2ᴺ samples in block RAM. Moving them all by one each sample would take thousands of writes. Instead the samples stay, and the start moves. Tap d is always the sample from d samples ago.
+[`delay_line`](../../../2.rtl/1.lib/audio/fx/delay_line.sv) keeps the last 2ᴺ samples in block RAM. Moving them all by one each sample would take thousands of writes. Instead the samples stay, and the start moves. Tap d is always the sample from d samples ago.
 
 RAM holds anything at power-up, and in a feedback loop that would sound for seconds. So the line writes zeros everywhere first, 76 µs for the longest.
 
@@ -20,7 +20,7 @@ RAM holds anything at power-up, and in a feedback loop that would sound for seco
 
 y = x + y[−300 ms] / 2
 
-[`fx_echo`](1.gowin/src/fx_echo.sv) feeds its **output** back, so each echo has an echo. The half is a shift, no multiplier.
+[`fx_echo`](../../../2.rtl/1.lib/audio/fx/fx_echo.sv) feeds its **output** back, so each echo has an echo. The half is a shift, no multiplier.
 
 **Rounding matters here.** A plain shift rounds down: −1 / 2 gives −1 again, and that −1 goes round for ever. Ours rounds towards 0, and the tail ends in true silence.
 
@@ -28,13 +28,13 @@ y = x + y[−300 ms] / 2
 
 y = (x + x[−d]) / 2
 
-[`fx_chorus`](1.gowin/src/fx_chorus.sv) mixes in one copy, 16 to 24 ms late. A slow triangle moves the delay, there and back in 2 s. While the delay grows, the copy plays a little flat; while it shrinks, a little sharp: 14 cents at most. The ear hears two players.
+[`fx_chorus`](../../../2.rtl/1.lib/audio/fx/fx_chorus.sv) mixes in one copy, 16 to 24 ms late. A slow triangle moves the delay, there and back in 2 s. While the delay grows, the copy plays a little flat; while it shrinks, a little sharp: 14 cents at most. The ear hears two players.
 
 The delay moves by parts of a sample, so the copy is read the way [a voice](../LAB_1---Voice/README.md) is: two samples, and a line between them.
 
 ## Reverb
 
-A room sends back thousands of echoes. [`fx_reverb`](1.gowin/src/fx_reverb.sv) makes them from six delays, as Schroeder did in 1962:
+A room sends back thousands of echoes. [`fx_reverb`](../../../2.rtl/1.lib/audio/fx/fx_reverb.sv) makes them from six delays, as Schroeder did in 1962:
 
 | Part | Delays | What it does |
 |---|---|---|
@@ -56,10 +56,10 @@ A room sends back thousands of echoes. [`fx_reverb`](1.gowin/src/fx_reverb.sv) m
 <table>
 <tr><th><sub>Bug</sub></th><th><sub>Result</sub></th></tr>
 <tr><td><sub>the echo's half rounds down: <code>fx_echo.sv</code></sub></td><td><sub><img src="../../../0.doc/images/caught.svg" height="16" alt="caught"> sample 55 260: −11 628, not −11 627</sub></td></tr>
-<tr><td><sub>no clipping: <code>lab_18_4_pkg.sv</code></sub></td><td><sub><img src="../../../0.doc/images/caught.svg" height="16" alt="caught"> full-scale noise wraps to the other end</sub></td></tr>
+<tr><td><sub>no clipping: <code>fx_pkg.sv</code></sub></td><td><sub><img src="../../../0.doc/images/caught.svg" height="16" alt="caught"> full-scale noise wraps to the other end</sub></td></tr>
 <tr><td><sub>the chorus drops the fraction: <code>fx_chorus.sv</code></sub></td><td><sub><img src="../../../0.doc/images/caught.svg" height="16" alt="caught"> sample 387 differs</sub></td></tr>
 <tr><td><sub>the delay lines are not cleared: <code>delay_line.sv</code></sub></td><td><sub><img src="../../../0.doc/images/caught.svg" height="16" alt="caught"> the first sample differs</sub></td></tr>
-<tr><td><sub>two of the reverb's delays overlap: <code>lab_18_4_pkg.sv</code></sub></td><td><sub><img src="../../../0.doc/images/caught.svg" height="16" alt="caught"> sample 16: 1960, not 0</sub></td></tr>
+<tr><td><sub>two of the reverb's delays overlap: <code>fx_pkg.sv</code></sub></td><td><sub><img src="../../../0.doc/images/caught.svg" height="16" alt="caught"> sample 16: 1960, not 0</sub></td></tr>
 </table>
 
 ## Results

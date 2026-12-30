@@ -15,7 +15,7 @@
 //==========================================================================
 
 module delay_line
-  import lab_18_4_pkg::*;
+  import fx_pkg::*;
 #(
     parameter int AW = 12
 ) (
@@ -69,6 +69,6 @@ module delay_line
 endmodule : delay_line
 
 // -----------------------------------------------------------------------------
-// Project:     eduBOS5 labs
-// Description: lab 18: soundsprites
+// Project:     eduSOC
+// Description: eduBOS5 SoC for teaching, on the Sipeed Tang Nano 20K
 // -----------------------------------------------------------------------------

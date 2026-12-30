@@ -38,7 +38,7 @@ for f in ${RTL:-}; do
 done
 FX=()
 for f in "${RTLS[@]}"; do
-  case $f in */lab_18_4_pkg.sv | */delay_line.sv | */fx_*.sv) FX+=("$f") ;; esac
+  case $f in */delay_line.sv | */fx_*.sv) FX+=("$f") ;; esac  # the .gprj's order: fx_pkg first
 done
 
 OUT=${OUT:-$SIM/output}

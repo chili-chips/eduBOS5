@@ -549,7 +549,8 @@ synth18_part_rtl() {
     tr '\n' ' '
 }
 synth18_part_own_rtl() {
-  ls "$(synth18_part "$1" 4)"/1.gowin/src/*.sv "$(synth18_part "$1" 5)"/1.gowin/src/*.sv
+  ls "$1"/1.lib/audio/fx/*.sv "$(synth18_part "$1" 4)"/1.gowin/src/*.sv \
+    "$(synth18_part "$1" 5)"/1.gowin/src/*.sv
 }
 # lab 18, part 3: eduSOC with the wave table (the library's wave_synth,
 # 8 voices), for the MOD player. eduSOC's RTL without its synthesizer,

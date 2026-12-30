@@ -12,6 +12,7 @@
 module tb_lab_18_4
   import wavetable_pkg::*;
   import lab_18_pkg::*;
+  import fx_pkg::*;
   import lab_18_4_pkg::*;
   import fx_model::*;
 #(

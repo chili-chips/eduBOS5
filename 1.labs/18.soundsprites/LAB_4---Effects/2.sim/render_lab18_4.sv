@@ -16,6 +16,7 @@ module render_lab18_4
   import synth_pkg::*;
   import wavetable_pkg::*;
   import lab_18_pkg::*;
+  import fx_pkg::*;
   import lab_18_4_pkg::*;
 #(
     parameter int    UNIT_SAMPLES = UNIT   // the board's; fewer to compare with the bench

@@ -10,7 +10,7 @@
 
 package fx_model;
 
-  import lab_18_4_pkg::*;
+  import fx_pkg::*;
 
   int  m_x[$];  // the input
   int  m_e[$];  // the echo's output
