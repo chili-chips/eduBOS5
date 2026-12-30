@@ -148,7 +148,9 @@ def read_yosys(log_path, mem_path, prims_path=None):
                 cur = {"src": cur.get("src")} if w[1] == "$mem_v2" else {}
             elif w[0] == "parameter" and w[1] in ("\\MEMID", "\\SIZE", "\\WIDTH"):
                 v = w[2].strip('"')
-                cur[w[1][1:]] = v.lstrip("\\") if w[1] == "\\MEMID" else (
+                # a string in the dump escapes its backslashes; the log does not
+                # ($flatten\\u_soc.$auto$proc_rom... there, $flatten\u_soc... here)
+                cur[w[1][1:]] = v.replace("\\\\", "\\").lstrip("\\") if w[1] == "\\MEMID" else (
                     int(v.split("'")[1], 2) if "'" in v else int(v))
             elif w[0] == "end" and "MEMID" in cur:
                 c = via.get(cur["MEMID"])
@@ -238,15 +240,19 @@ def compare(vg, ylog, ymem, yprims=None):
 # ---- a Gowin project: its files, then Yosys ----
 
 def win2wsl(p, base):
-    """A .gprj path: relative to the project, or a Windows path in this repo."""
+    """A .gprj path: relative to the project, or a Windows path in this repo:
+    a drive (Z:/...) or a share (//host/share/..., gw_sh run from the share)."""
     p = p.replace("\\", "/")
-    if not re.match(r"^[A-Za-z]:/", p):
+    unc = p.startswith("//")
+    if not unc and not re.match(r"^[A-Za-z]:/", p):
         return (base / p).resolve()
-    parts = p[3:].split("/")
+    parts = p[2:].split("/")[1:] if unc else p[3:].split("/")
     for i in range(len(parts)):  # the longest tail that is in the repo
         q = REPO.joinpath(*parts[i:])
         if q.exists():
             return q.resolve()
+    if unc:
+        return Path("/" + "/".join(parts))  # not in the repo: left to fail visibly
     return Path(f"/mnt/{p[0].lower()}/{p[3:]}")
 
 
@@ -287,6 +293,11 @@ def check_build(gprj, work):
         files = [(base.parent.parent / f.strip()).resolve()
                  for f in fl.read_text().splitlines() if f.strip()]
     top, _, _ = read_vg(vg)
+    # eduSOC: the list is for the top in top.txt; the netlist may be another's
+    tt = base / "top.txt"
+    if fl.exists() and tt.exists() and tt.read_text().strip() != top:
+        raise RuntimeError(f"the netlist is of {top}, filelist.f of {tt.read_text().strip()}:"
+                           " rebuild, or make filelist with the build's FCAPZ")
     rel = lambda p: os.path.relpath(p, REPO)
     stale = [rel(f) for f in files if f.exists() and f.stat().st_mtime > vg.stat().st_mtime]
     # stubs of the Gowin primitives the sources name

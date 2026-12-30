@@ -304,7 +304,9 @@ fi
 # check-gowin-ram.py: a Gowin netlist against Yosys. A 64x19 memory Gowin put
 # in an SDPB, Yosys in LUT RAM (a finding, and shallow: rule LUTRAM); a 1024x8
 # one Gowin put in a DPB, Yosys in flops (a finding); a FIFO in LUT RAM on
-# both (fine); a shift register in a RAM16 (a note). Then both waived
+# both (fine); a case ROM in a pROM on both (fine; the dump escapes its
+# name's backslash, the log does not); a shift register in a RAM16 (a note).
+# Then both waived
 cat > "$BASE/gw.vg" <<'EOF'
 module ph (clk);
   input clk;
@@ -312,8 +314,17 @@ module ph (clk);
     .CLKA(clk)
   );
 endmodule
+module sine_rom (clk);
+  input clk;
+  pROM q_0_s1 (
+    .CLK(clk)
+  );
+endmodule
 module top (clk);
   input clk;
+  sine_rom u_rom (
+    .clk(clk)
+  );
   ph u_ph (
     .clk(clk)
   );
@@ -329,9 +340,11 @@ module top (clk);
 endmodule
 EOF
 printf '%s\n' 'mapping memory top.u_ph.acc via $__GOWIN_LUTRAM_' \
-  'using FF mapping for memory top.dm' 'mapping memory top.fifo via $__GOWIN_LUTRAM_' > "$BASE/gw.log"
+  'using FF mapping for memory top.dm' 'mapping memory top.fifo via $__GOWIN_LUTRAM_' \
+  'mapping memory top.$flatten\u_rom.$auto$proc_rom.cc:155:do_switch$1 via $__GOWIN_SP_' > "$BASE/gw.log"
 { mem_cell top.sv:9.15 '\\dm' 1024 8; mem_cell top.sv:19.15 '\\u_ph.acc' 64 19
   mem_cell top.sv:29.15 '\\fifo' 16 8
+  mem_cell '2.rtl/1.lib/audio/sine_rom.sv:30.5-287.12' '$flatten\\u_rom.$auto$proc_rom.cc:155:do_switch$1' 256 15
 } > "$BASE/gw.mem"
 : > "$BASE/gw.none"
 GW=(python3 "$HERE/../check-gowin-ram.py" --vg "$BASE/gw.vg" --ylog "$BASE/gw.log" --ymem "$BASE/gw.mem")
