@@ -139,14 +139,17 @@ static inline uint32_t db_guess(uint32_t m, uint32_t off) {
   return (m > 0 ? 8u : 0u) + (m > 1 ? 12u : 0u) + off;
 }
 
-// the neuron: the best guess's number; ties to the first
+// the neuron: the best guess's number; ties to the first. x: 4-byte aligned
 static inline uint32_t db_best(const uint8_t *x, const int32_t *w) {
-  int32_t  top  = 0;
-  uint32_t pick = 0;
-  for (uint32_t g = 0; g < DB_GUESSES; g++, x += DB_FACTS) {
+  int32_t         top  = 0;
+  uint32_t        pick = 0;
+  const uint32_t *x4   = (const uint32_t *)x;  // 4 facts a load: the SDRAM is slow
+  for (uint32_t g = 0; g < DB_GUESSES; g++) {
     int32_t sc = 0;
-    for (uint32_t k = 0; k < DB_FACTS; k++) {
-      sc += w[k] * x[k];
+    for (uint32_t k = 0; k < DB_FACTS; k += 4u) {
+      uint32_t f = *x4++;  // little-endian: fact k in the low byte
+      sc += w[k] * (int32_t)(f & 0xffu) + w[k + 1u] * (int32_t)((f >> 8) & 0xffu) +
+            w[k + 2u] * (int32_t)((f >> 16) & 0xffu) + w[k + 3u] * (int32_t)(f >> 24);
     }
     if (g == 0 || sc > top) {
       top  = sc;

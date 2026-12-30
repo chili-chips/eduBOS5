@@ -21,7 +21,10 @@ same set of rules in integers, as arrange.c runs them:
   arranger.py midi TUNE.mid VERSION OUT.mid [..]   the notes as MIDI, to hear
   arranger.py check TUNE_DIR             against arrange.py's float MIDI: same parts,
                                          pitches and grid; timing within 9 ms
-  arranger.py meters                     the meter rule against the songs' bar lines
+  arranger.py native [TUNE_DIR]          arrange.h on the PC (arrange_native.c): note for note
+  arranger.py table [OUT.h]              the sine table for arrange.h
+  arranger.py bench [OUT_DIR]            tb_lab_22_9's notes against arrange.h on the PC
+  arranger.py render SEED VERSION OUT.wav [--bank BANK.BIN]   a tune as the board plays it
 
 arrange.py's own output stays as it is: this file only reads it.
 """
@@ -784,6 +787,280 @@ def cmd_native(a):
     print('native: PASS, note for note')
 
 
+# ---------------------------------------------------------------- the board
+RATE_NUM, RATE_DEN = 168750, 7          # the board's sample rate: 108 MHz / 4480
+SEMI = (65536, 69433, 73562, 77936, 82570, 87480, 92682, 98193, 104032, 110218, 116772, 123715)
+VIB = ((0, 0, 0), (14, 56, 220), (24, 54, 250), (10, 50, 350))  # cents, 1/10 Hz, ms delay
+MOD_EVERY = 24                          # samples between two swell and vibrato steps: 1 ms
+
+
+def board_bank(path):
+    """BANK.BIN (bank2board.py): the parts (instrument, level), the
+    instruments (first zone, zones, release fall), the zones (lo, hi, root,
+    0, step0, start, stop, loop start, loop end) and the samples."""
+    import struct
+    import numpy as np
+    d = open(path, 'rb').read()
+    ni, nz, np_ = struct.unpack_from('<HHH', d, 4)
+    at = 20
+    parts = [struct.unpack_from('<BB', d, at + 4 * k) for k in range(np_)]
+    at += 4 * np_
+    insts = [struct.unpack_from('<HHH', d, at + 8 * k) for k in range(ni)]
+    at += 8 * ni
+    zones = [struct.unpack_from('<BBBBIIIII', d, at + 24 * k) for k in range(nz)]
+    return parts, insts, zones, np.frombuffer(d[:len(d) // 2 * 2], '<i2').astype(int).tolist()
+
+
+def board_swell(kind, x):
+    """arranger.c's swell(): of 127, x 0 to 256 over the note."""
+    if kind == SW_STEADY:
+        return 104
+    if kind == SW_LEAD:
+        return 92 + 20 * SIN[min(256, x * 256 // 230) // 2] // 16384
+    if kind == SW_FADE:
+        return 104 - 34 * x // 256
+    if kind == SW_COUNTER:
+        return 70 + 30 * SIN[x // 2] // 16384
+    if kind == SW_ANSWER:
+        return 60 + 50 * SIN[x // 2] // 16384
+    return 100
+
+
+def board_loud(level, sw):
+    return (level * sw * sw + 8064) // 16129
+
+
+def board_sound(bank, inst, key):
+    """arranger.c's sound_of(): (start, stop, loop start, loop end), step."""
+    _, insts, zones, _ = bank
+    z0, nz, _ = insts[inst]
+    z = z0
+    while z < z0 + nz - 1 and key > zones[z][1]:
+        z += 1
+    _, _, root, _, step0, start, stop, ls, le = zones[z]
+    d = key - root
+    r = SEMI[d % 12] << (d // 12) if d >= 0 else SEMI[d % 12] >> -(d // 12)
+    loop = (ls, le) if le else (0, 0)
+    return (start, stop) + loop, max(1, min(8191, (step0 * r + (1 << 21)) >> 22))
+
+
+def board_samples(t, tempo):
+    return t * tempo * RATE_NUM // (480 * 1000000 * RATE_DEN)
+
+
+def native_notes(notes, version, seed, tempo, meter, off, bars=0):
+    """arrange.h on the PC (arrange_native.c): the notes as dicts."""
+    import subprocess
+    tmp = tempfile.mkdtemp(prefix='arranger-')
+    try:
+        exe = os.path.join(tmp, 'arrange_native')
+        subprocess.run(['gcc', '-O2', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-I',
+                        os.path.join(LAB, '..', '..', '4.sw', 'examples'), '-o', exe,
+                        os.path.join(HERE, 'arrange_native.c')], check=True)
+        tp = os.path.join(tmp, 'tune.txt')
+        with open(tp, 'w') as f:
+            f.write(f'tempo {tempo}\nmeter {meter} {off}\nbars {bars}\n')
+            f.writelines(f'{s} {d} {p}\n' for s, d, p in notes)
+        out = subprocess.run([exe, tp, str(version), str(seed)], check=True, capture_output=True,
+                             text=True).stdout.splitlines()
+    finally:
+        for fn in os.listdir(tmp):
+            os.remove(os.path.join(tmp, fn))
+        os.rmdir(tmp)
+    keys = ('t', 'part', 'pitch', 'vel', 'dur', 'swell', 'vib', 'vib_stop')
+    return [dict(zip(keys, [PART[x] if k == 1 else int(x) for k, x in enumerate(line.split())]))
+            for line in out if not line.startswith('#')]
+
+
+def board_run(notes, bank, tempo):
+    """arranger.c's play() and the 16 voices (wavetable_model.sv), sample
+    by sample: the orders it gives and the samples the chip makes. The
+    firmware starts each note on its sample, not up to 8 samples late."""
+    parts, insts, _, ram = bank
+    notes = sorted(notes, key=lambda n: n['t'])
+
+    class V:
+        on = key = False
+        k = frac = gain = step = rel = 0
+        first = last = ls = le = 0
+        t_on = t_off = vib_to = level = swell = vib = pitch = 0
+        held_step = 0
+
+    vs = [V() for _ in range(16)]
+
+    def addr(v, k):
+        intro = v.le - v.first
+        if not v.le or k < intro:
+            return v.first + k
+        return v.ls + (k - intro) % (v.le - v.ls)
+
+    def take():
+        best = best_up = None
+        for i, v in enumerate(vs):
+            if not v.key and not v.on:
+                return i
+            if not v.key and (best_up is None or v.t_off < vs[best_up].t_off):
+                best_up = i
+            if best is None or v.t_on < vs[best].t_on:
+                best = i
+        return best_up if best_up is not None else best
+
+    orders, out = [], []
+    nxt, next_mod, now = 0, 0, 0
+    while True:
+        for i, v in enumerate(vs):                  # key up
+            if v.key and now >= v.t_off:
+                v.key = False
+                orders.append((now, i, 1, 0, 0, 0))
+        while nxt < len(notes) and board_samples(notes[nxt]['t'], tempo) <= now:
+            n = notes[nxt]
+            nxt += 1
+            inst, plevel = parts[n['part']]
+            (first, last, ls, le), step = board_sound(bank, inst, n['pitch'])
+            i = take()
+            v = vs[i]
+            v.t_on, v.t_off = now, now + board_samples(n['dur'], tempo)
+            v.vib_to = now + board_samples(n['vib_stop'], tempo)
+            v.level = (plevel * n['vel'] * n['vel'] + 8064) // 16129
+            v.swell, v.vib, v.held_step = n['swell'], n['vib'], step
+            lv = board_loud(v.level, board_swell(v.swell, 0))
+            v.on = v.key = True
+            v.k = v.frac = 0
+            v.step, v.gain, v.rel = step, lv * 257, insts[inst][2]
+            v.first, v.last, v.ls, v.le = first, last, ls, le
+            orders.append((now, i, 0, step, lv, first))
+        if now >= next_mod:                         # swell and vibrato
+            for i, v in enumerate(vs):
+                if not v.key or (v.swell <= SW_STEADY and v.vib == 0):
+                    continue
+                ln = v.t_off - v.t_on
+                x = min(256, (now - v.t_on) * 256 // ln if ln else 0)
+                step = v.held_step
+                if v.vib:
+                    frm = v.t_on + VIB[v.vib][2] * RATE_NUM // (1000 * RATE_DEN)
+                    if frm <= now < v.vib_to:
+                        ms = (now - frm) * 1000 * RATE_DEN // RATE_NUM
+                        amp = VIB[v.vib][0] * min(ms, 350)
+                        sine = SIN[(VIB[v.vib][1] * ms * 256 // 10000) & 255]
+                        c16 = int(amp * sine / (350 * 1024))      # C: toward 0
+                        step += (step * c16 * 606) >> 24
+                lv = board_loud(v.level, board_swell(v.swell, x))
+                v.step, v.gain = step, lv * 257
+                orders.append((now, i, 2, step, lv, 0))
+            next_mod = now + MOD_EVERY
+        total = 0                                   # the sample
+        for v in vs:
+            if not v.on:
+                continue
+            adv = v.frac + v.step
+            m = adv >> 10
+            rem = m + 2 if v.le else v.last - v.first - v.k
+            end = False
+            if rem < m + 2:
+                if rem < 2:
+                    v.on = False
+                    continue
+                end = True
+            s0, s1 = ram[addr(v, v.k)], ram[addr(v, v.k + 1)]
+            total += ((s0 + (((s1 - s0) * v.frac + 512) >> 10)) * v.gain) >> 16
+            v.k += m
+            v.frac = adv & 1023
+            if not v.key:
+                v.gain = max(v.gain - v.rel, 0)
+            if end or (not v.key and v.gain == 0):
+                v.on = False
+        out.append(max(-32767, min(32767, total)))
+        now += 1
+        if nxt == len(notes) and not any(v.on or v.key for v in vs):
+            return orders, out
+
+
+def board_tune(seed):
+    """step 7's tune for a seed (gumbel.py tune: the board's own, checked
+    by step 7's bench), as (start, length, pitch) in sixteenths."""
+    import subprocess
+    codes = subprocess.run([sys.executable, '-B', os.path.join(LAB, 'LAB_7---GumbelDraw', 'gumbel.py'),
+                            'tune', str(seed)], check=True, capture_output=True, text=True).stdout
+    return from_codes(' '.join(f'{max(1, int(p))}.{d}' for p, d in
+                               (t.split('.') for t in codes.split())))
+
+
+def cmd_render(a):
+    """A tune as the board plays it, with the whole bank: step 7's tune,
+    the downbeat model's meter, arrange.h's notes, the firmware's voices."""
+    import wave
+    import downbeat
+    notes = board_tune(a.seed)
+    m, off = downbeat.predict(notes)
+    arr = native_notes(notes, a.version, a.seed, a.tempo, METER_IDS.index(m), off)
+    _, out = board_run(arr, board_bank(a.bank), a.tempo)
+    with wave.open(a.out, 'wb') as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(round(RATE_NUM / RATE_DEN))
+        w.writeframes(b''.join(int(s).to_bytes(2, 'little', signed=True) for s in out))
+    print(f'render: seed {a.seed} version {a.version}, {m} off {off}, {len(arr)} notes, '
+          f'{len(out) * RATE_DEN / RATE_NUM:.1f} s: {a.out}')
+
+
+def cmd_bench(a):
+    """tb_lab_22_9's run against the PC: the board's weights are
+    downbeat.py's on the same songs, its meter the model's, its tune
+    gumbel.py's, and each note it played is arrange.h's note
+    (arrange_native.c), as board_run starts it: the same recording,
+    step and level, at most 1 ms later."""
+    import re
+    import downbeat
+    log = open(os.path.join(a.out, 'tb_lab_22_9.log')).read()
+    cfg = dict(re.findall(r'(\w+) (\d+)', open(os.path.join(a.out, 'sd', 'ARRANGE.TXT')).read()))
+    w = [int(x) for x in re.search(r'arranger: weights (.*)', log).group(1).split()]
+    codes = re.search(r'arranger: tune (.*)', log).group(1)
+    m = re.search(r'arranger: seed (\d+) version (\d+) tempo (\d+) meter (\d+) off (\d+)', log)
+    seed, version, tempo, meter, off = map(int, m.groups())
+    t0 = int(re.search(r'arranger: starts at sample (\d+)', log).group(1))
+    bad = []
+    songs = downbeat.songs()[:int(cfg.get('songs', 9999))]
+    want_w = downbeat.train(songs)
+    if w != want_w:
+        bad.append(f'weights {w}, downbeat.py {want_w}')
+    notes = from_codes(codes)
+    if notes != board_tune(seed):
+        bad.append('the tune is not gumbel.py\'s')
+    pm, poff = downbeat.predict(notes, w)
+    if (METER_IDS.index(pm), poff) != (meter, off):
+        bad.append(f'meter {meter} off {off}, the model {pm} {poff}')
+    bank = board_bank(os.path.join(a.out, 'sd', 'BANK.BIN'))
+    arr = native_notes(notes, version, seed, tempo, meter, off, int(cfg.get('bars', 0)))
+    want, _ = board_run(arr, bank, tempo)
+    base = 0x100000 // 2                                  # arranger.c's BANK_AT, in samples
+    # notes on one sample may take their voices in another order: matched by sound
+    free = [(t, step, lv, first + base) for t, v, what, step, lv, first in want if what == 0]
+    plays = []
+    for line in open(os.path.join(a.out, 'orders.txt')):
+        tick, v, what, step, lv, first = map(int, line.split()[:6])
+        if what == 0:
+            plays.append((tick - t0, step, lv, first))
+    n_want, worst = len(free), 0
+    for got in plays:
+        k = next((k for k, exp in enumerate(free)
+                  if exp[1:] == got[1:] and 0 <= got[0] - exp[0] <= 24), None)
+        if k is None:
+            bad.append(f'a note at sample {got[0]}: step {got[1]}, level {got[2]}, recording '
+                       f'{got[3]}: not the PC\'s')
+            continue
+        worst = max(worst, got[0] - free.pop(k)[0])
+    if free:
+        bad.append(f'{len(free)} of the PC\'s notes not played, the first {free[0]}')
+    print(f'bench: {len(songs)} songs learned, weights as downbeat.py\'s: {w == want_w}; '
+          f'meter {METER_IDS[meter]} off {off}, as the model')
+    print(f'bench: {len(plays)} notes played, {n_want} by the PC; each at '
+          f'most {worst} samples ({worst * 1000 * RATE_DEN / RATE_NUM:.2f} ms) late')
+    if bad:
+        print('bench: FAIL\n  ' + '\n  '.join(bad[:10]))
+        sys.exit(1)
+    print('bench: PASS')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest='cmd', required=True)
@@ -800,11 +1077,19 @@ def main():
     p.add_argument('tunes', nargs='?', default=os.path.join(LAB, 'arrangements', 'tunes'))
     p = sp.add_parser('native')
     p.add_argument('tunes', nargs='?', default=os.path.join(LAB, 'arrangements', 'tunes'))
+    p = sp.add_parser('bench')
+    p.add_argument('out', nargs='?', default=os.path.join(HERE, '2.sim', 'output'))
+    p = sp.add_parser('render')
+    p.add_argument('seed', type=int)
+    p.add_argument('version', type=int)
+    p.add_argument('out')
+    p.add_argument('--bank', default='BANK.BIN')
+    p.add_argument('--tempo', type=int, default=832000)
     p = sp.add_parser('table')
     p.add_argument('out', nargs='?', default=os.path.normpath(os.path.join(LAB, '..', '..', '4.sw', 'examples', 'arrange_table.h')))
     a = ap.parse_args()
     {'events': cmd_events, 'midi': cmd_midi, 'tune': cmd_tune, 'check': cmd_check, 'native': cmd_native,
-     'table': cmd_table}[a.cmd](a)
+     'table': cmd_table, 'bench': cmd_bench, 'render': cmd_render}[a.cmd](a)
 
 
 if __name__ == '__main__':

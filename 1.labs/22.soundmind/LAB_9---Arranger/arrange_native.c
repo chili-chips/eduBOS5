@@ -10,7 +10,8 @@
 //   arrange_native TUNE.txt VERSION SEED
 //
 // TUNE.txt: "tempo T"; "meter rule", "meter M OFF" or "weights W0 .. W19"
-// (the downbeat model, downbeat.h); then "s d p" a note.
+// (the downbeat model, downbeat.h); "bars B" if only the first B bars;
+// then "s d p" a note.
 //==========================================================================
 
 #include <stdio.h>
@@ -45,7 +46,7 @@ int main(int argc, char **argv) {
   static arr_tune_t tu;
   static arr_t      arr;
   char              line[128], word[16];
-  int               rule = 1, model = 0, m, off, s, d, p;
+  int               rule = 1, model = 0, bars = 0, m, off, s, d, p;
   int32_t           w[DB_FACTS];
   if (argc != 4) {
     fprintf(stderr, "usage: arrange_native TUNE.txt VERSION SEED\n");
@@ -70,6 +71,9 @@ int main(int argc, char **argv) {
       tu.meter = (uint8_t)m;
       tu.off   = (uint8_t)off;
     }
+    else if (sscanf(line, "bars %d", &bars) == 1) {
+      continue;  // stop there, as the board can
+    }
     else if (sscanf(line, "%15s", word) == 1 && strcmp(word, "tempo") && strcmp(word, "meter") &&
              sscanf(line, "%d %d %d", &s, &d, &p) == 3 && tu.count < ARR_MAX_NOTES) {
       tu.n[tu.count++] = (arr_tnote_t){(uint16_t)s, (uint8_t)d, (uint8_t)p};
@@ -83,7 +87,8 @@ int main(int argc, char **argv) {
   }
   arr_analyse(&tu, rule);
   arr_start(&arr, &tu, version, seed, keep);
-  for (int32_t b = 1; b <= arr.total; b++) {  // bar by bar, as the board
+  int32_t last = bars > 0 && bars < arr.total ? bars : arr.total;
+  for (int32_t b = 1; b <= last; b++) {  // bar by bar, as the board
     arr_make(&arr, b);
   }
   qsort(got, n_got, sizeof got[0], by_time);
