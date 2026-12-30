@@ -16,6 +16,9 @@
 //  - an ecall at a 2-mod-4 address, its mepc, and an mret at a 2-mod-4
 //    address back to one
 //  - misa: I and C
+//  - c.beqz on a register that is 0 and c.bnez on one that is not, whose
+//    rs2 field (the offset bits) names a register that is not 0: they must
+//    compare with x0, taken both, to 2-mod-4 targets
 //  - c.ebreak at the end: the core halts
 // It checks the results the program stores, and the clocks between
 // retirements (RVFI) at the instructions that matter.
@@ -71,6 +74,11 @@ module tb_rvc;
   function automatic logic [15:0] c_sw(logic [4:0] rs2, rs1, logic [6:0] off);
     return {3'b110, off[5:3], rs1[2:0], off[2], off[6], rs2[2:0], 2'b00};
   endfunction
+  function automatic logic [15:0] c_bz(logic ne, logic [4:0] rs1, int from, int to);
+    logic [8:0] o;  // c.beqz, c.bnez (ne): offset bits [4:2] are the rs2 field
+    o = 9'(to - from);
+    return {2'b11, ne, o[8], o[4:3], rs1[2:0], o[7:6], o[2:1], o[5], 2'b01};
+  endfunction
   function automatic logic [15:0] c_j(int from, int to);
     logic [11:0] o;
     o = 12'(to - from);
@@ -105,6 +113,8 @@ module tb_rvc;
   localparam int HANDLER = 'h100;  // mtvec
   localparam int AT_MRET = 'h10E;  // the mret, 2 mod 4
   localparam int BACK = 'h0E2;  // back from the last halfword
+  localparam int BEQZ_T = 'h0EE;  // c.beqz's target, 2 mod 4
+  localparam int BNEZ_T = 'h0F6;  // c.bnez's
   localparam int LAST = 2 * CODE - 2;  // the last halfword of IMEM
 
   initial begin : _program
@@ -141,6 +151,15 @@ module tb_rvc;
     put16(c_j(pc_now(), LAST));
     org(BACK);
     put16(c_sw(8, 12, 28));  // [7] = 8: back from LAST
+    // x0, not the register the offset bits name: x8 (8) both times
+    put16(c_li(11, 0));
+    put16(c_bz(0, 12, pc_now(), BEQZ_T));  // x12 is 0: taken
+    put16(c_li(11, 1));
+    org(BEQZ_T);
+    put16(c_bz(1, 8, pc_now(), BNEZ_T));  // x8 is 8: taken
+    put16(c_addi(11, 2));
+    org(BNEZ_T);
+    put16(c_sw(11, 12, 32));  // [8] = 0: both taken
     put16(C_EBREAK);
     // the handler: 32-bit ones at 2 mod 4, in a row
     org(HANDLER);
@@ -252,6 +271,8 @@ module tb_rvc;
       AT_MRET:     return 3;
       LAST:        return 4;
       BACK:        return 4;
+      BEQZ_T:      return 4;  // a taken branch: as a jump
+      BNEZ_T:      return 4;
       default:     return 0;
     endcase
   endfunction
@@ -295,8 +316,9 @@ module tb_rvc;
     check("misa", data[5], 32'h4000_0104);
     check("two 16-bit in a word", data[6], 32'hFFFF_FFFF);
     check("back from the last halfword", data[7], 8);
-    if (n_gap != 10) begin
-      $display("FAIL: %0d of the 10 timed instructions retired", n_gap);
+    check("c.beqz, c.bnez compare with x0", data[8], 0);
+    if (n_gap != 12) begin
+      $display("FAIL: %0d of the 12 timed instructions retired", n_gap);
       errors++;
     end
     $display("%s: PLUS_RVC, %0d instructions retired, %0d timed", errors ? "FAIL" : "PASS", n_ret,
