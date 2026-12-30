@@ -183,10 +183,6 @@ verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/\.\./1\.labs/22\.soundmind/LAB_3---MacA
 verilator ^%Warning-VARHIDDEN: 2\.rtl/3\.eduSOC/soc_cpu\.(EDUBOS5|FEMTORV)\.sv:[0-9:]+ .*'PLUS_RTOS'$
 verilator ^%Warning-VARHIDDEN: 2\.rtl/\.\./1\.labs/22\.soundmind/LAB_4---MacInstruction/1\.gowin/src/lab_22_4\.sv:[0-9:]+ .*'PLUS_RTOS'$
 
-# verible: eduBOS5's RAM styles stay untyped: Vivado reads a string-typed
-# localparam in an attribute as 2'b00 and drops the attribute
-verible ^2\.rtl/2\.eduBOS5/edubos5_rf\.sv:[0-9]+:[0-9-]+: .*\((RAM_STYLE|GW_STYLE)\)\. .*\[explicit-parameter-storage-type\]$
-
 # verible: eduSOC's SDRAM ports (eduSOC and its two tops) keep the names Gowin requires for the
 # SDRAM inside the GW2AR-18 package (O_sdram_*, IO_sdram_dq; they have no
 # IO_LOC): their upper-case prefix breaks our signal-name rule; so do lab

@@ -15,6 +15,21 @@ lint_off -file "*/hw_build.lint/generated/*"
 // only its own fields (the RTC in the wall clock lab)
 lint_off -rule UNUSEDSIGNAL -file "*/2.rtl/*" -match "Bits of signal are not used: 'from_csr'*"
 
+// eduBOS5's RAM styles are read in an attribute, which Verilator does not
+// count as a use
+lint_off -rule UNUSEDPARAM -file "*/2.rtl/2.eduBOS5/edubos5_rf.sv" -match "*'RAM_STYLE'*"
+lint_off -rule UNUSEDPARAM -file "*/2.rtl/2.eduBOS5/edubos5_rf.sv" -match "*'GW_STYLE'*"
+
+// PLUS_RVC's immediate functions take their whole 16-bit format, as the ISA
+// draws it, and read only the immediate's fields
+lint_off -rule UNUSEDSIGNAL -file "*/2.rtl/2.eduBOS5/edubos5_pkg.sv" -match "Bits of function variable are not used: 'ci'*"
+lint_off -rule UNUSEDSIGNAL -file "*/2.rtl/2.eduBOS5/edubos5_pkg.sv" -match "Bits of function variable are not used: 'cb'*"
+lint_off -rule UNUSEDSIGNAL -file "*/2.rtl/2.eduBOS5/edubos5_pkg.sv" -match "Bits of function variable are not used: 'ciw'*"
+lint_off -rule UNUSEDSIGNAL -file "*/2.rtl/2.eduBOS5/edubos5_pkg.sv" -match "Bits of function variable are not used: 'cl'*"
+lint_off -rule UNUSEDSIGNAL -file "*/2.rtl/2.eduBOS5/edubos5_pkg.sv" -match "Bits of function variable are not used: 'cs'*"
+lint_off -rule UNUSEDSIGNAL -file "*/2.rtl/2.eduBOS5/edubos5_pkg.sv" -match "Bits of function variable are not used: 'css'*"
+lint_off -rule UNUSEDSIGNAL -file "*/2.rtl/2.eduBOS5/edubos5_pkg.sv" -match "Bits of function variable are not used: 'cj'*"
+
 // eduSOC's package, read by a lab for its types (the wall clock: the RTC's):
 // the parameters eduSOC uses are unused there. run-lint.sh reports a package
 // parameter only when no top that reads the package uses it; a lab project

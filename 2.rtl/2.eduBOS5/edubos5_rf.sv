@@ -32,12 +32,16 @@ module edubos5_rf
     output cpu_data_t       rs2
 );
 
+  // An attribute's text, up to 15 characters, as bytes. Not a string:
+  // Vivado reads a string localparam in an attribute as 2'b00 and drops it
+  typedef bit [8*15-1:0] attr_text_t;
+
   // The RAM type, for each tool: ram_style (Vivado, Yosys), syn_ramstyle
   // (Gowin). Without it, Gowin and Vivado may put a LUT RAM with registered
   // reads in block RAM, which is slower (Vivado: 250 MHz missed by 1.4 ns).
   // Combinational reads: "auto", as only LUT RAM or flops can do them
-  localparam RAM_STYLE = PLUS_RD_REG ? (USE_BRAM ? "block" : "distributed") : "auto";
-  localparam GW_STYLE  = (PLUS_RD_REG & USE_BRAM) ? "block_ram" : "distributed_ram";
+  localparam attr_text_t RAM_STYLE = PLUS_RD_REG ? (USE_BRAM ? "block" : "distributed") : "auto";
+  localparam attr_text_t GW_STYLE  = (PLUS_RD_REG & USE_BRAM) ? "block_ram" : "distributed_ram";
 
   (* ram_style = RAM_STYLE, syn_ramstyle = GW_STYLE *)
   cpu_data_t rf[32];
