@@ -21,7 +21,7 @@ L = ['lab22-sevdah.sf2: samples and their sources', '',
 by = collections.OrderedDict()
 for s in u:
     by.setdefault((s['author'], s['licence'], s['id'], s['title'], s['url']), []).append(s['name'])
-for inst in ('saz', 'clarinet', 'violin', 'accordion', 'ud', 'def'):
+for inst in ('saz', 'clarinet', 'violin', 'ud', 'def'):
     L.append(f'== {inst}')
     for (au, lic, fid, title, url), names in by.items():
         if any(n.startswith(inst + '-') for n in names):

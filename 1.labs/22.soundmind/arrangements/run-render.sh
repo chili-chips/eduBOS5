@@ -3,11 +3,11 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
-# Lab 22 listening test: rebuild the sample bank and the 18 arrangements.
+# Lab 22 listening test: rebuild the sample bank and the 30 arrangements.
 #
 #   run-render.sh [step...]   default: sf2 midi render
 #     sf2      prep.py, build.py, credits.py, measure.py: the SF2 and its reports
-#     midi     arrange.py midi: tunes/*.mid -> the 18 arrangements (MIDI)
+#     midi     arrange.py midi: tunes/*.mid -> the 30 arrangements (MIDI)
 #     render   arrange.py render: the MIDI -> FLAC and levels.txt
 #     check    midi into build/midi, notecheck.py against the MIDI here
 # Work files go to build/ (not in git). Needs fluidsynth and fluid-soundfont-gm.
@@ -15,7 +15,7 @@
 set -eu
 cd "$(dirname "$0")"
 GM=/usr/share/sounds/sf2/FluidR3_GM.sf2
-ROLES=clarinet,violin,saz,bass,drums,def2
+ROLES=clarinet,violin,saz,sazlead,clar2,bass,drums,def2
 [ -f "$GM" ] || { echo "run-render.sh: needs $GM (apt install fluid-soundfont-gm)" >&2; exit 1; }
 [ $# -gt 0 ] || set -- sf2 midi render
 mkdir -p build

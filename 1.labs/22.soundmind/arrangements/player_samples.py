@@ -23,10 +23,9 @@ from sf2 import read_samples
 RATE = 32000
 # voice: bank instrument, the layers it takes (articulation, velocity range), who recorded it
 VOICES = {
-    'accordion': ('accordion', [('sus', [0, 127])], 'Miles_Thompson'),
     'clarinet': ('clarinet', [('sus', [77, 92])], 'sgossner (VSCO 2 CE)'),
     'violin': ('violin', [('sus', [0, 84]), ('short', [0, 84])], 'sgossner (VSCO 2 CE)'),
-    'saz': ('saz', [('sus', [0, 127])], 'fcerim'),
+    'saz': ('saz', [('sus', [0, 127]), ('sus', [61, 127])], 'fcerim'),   # a key's first take
 }
 TAIL = 0.05       # s after a loop's end: the loop's start again
 

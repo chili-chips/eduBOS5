@@ -29,36 +29,35 @@ DEG = ['1', 'b2', '2', 'b3', '3', '4', '#4', '5', 'b6', '6', 'b7', '7']
 ROLES = {
     'clarinet': (0, 71, 112, 64, 50, 0),    # GM 72 Clarinet
     'violin':   (1, 40, 112, 64, 56, 6),    # GM 41 Violin
-    'accordion': (6, 21, 112, 64, 44, 12),  # GM 22 Accordion, as the lead
+    'sazlead':  (6, 104, 112, 64, 40, 0),   # GM 105 Sitar (set by --saz), as the lead
     'saz':      (2, 104, 70, 44, 34, 0),    # GM 105 Sitar (set by --saz)
+    'clar2':    (5, 71, 90, 84, 50, 0),     # GM 72 Clarinet, a second voice
     'drone':    (3, 42, 64, 76, 44, 0),     # GM 43 Cello
     'bass':     (4, 32, 82, 60, 20, 0),     # GM 33 Acoustic Bass
-    'pad':      (5, 21, 50, 86, 52, 24),    # GM 22 Accordion
     'drums':    (9, 0, 76, 56, 30, 0),      # GM kit, channel 10
     'def2':     (9, 0, 76, 56, 30, 0),      # a second def player, same channel and setup
 }
 GM_NAME = {71: 'clarinet (GM 72)', 40: 'violin (GM 41)', 104: 'sitar (GM 105)',
            24: 'nylon guitar (GM 25)', 25: 'steel guitar (GM 26)', 105: 'banjo (GM 106)',
-           106: 'shamisen (GM 107)', 42: 'cello (GM 43)', 32: 'acoustic bass (GM 33)',
-           21: 'accordion (GM 22)'}
+           106: 'shamisen (GM 107)', 42: 'cello (GM 43)', 32: 'acoustic bass (GM 33)'}
 
 # def: dum = low conga + a soft kick for weight, tek = muted high conga + a breath of tambourine
 DUM, DUM_LOW, TEK, JINGLE = 64, 35, 62, 54
 
 # lab22-sevdah.sf2 (build.py): role -> (bank, program). Bank 8 keeps the GM program
 # numbers; the def kit is drum bank 128, program 100, keyed to DUM, DUM_LOW, TEK, JINGLE.
-SB = {'clarinet': (8, 71), 'violin': (8, 40), 'accordion': (8, 21), 'saz': (8, 105), 'pad': (8, 21),
+SB = {'clarinet': (8, 71), 'violin': (8, 40), 'saz': (8, 105), 'sazlead': (8, 105), 'clar2': (8, 71),
       'bass': (8, 32), 'drums': (0, 100), 'def2': (0, 100)}
 SB_ROLES = set()            # set by --sb
 SB_NAME = {'clarinet': 'clarinet (sgossner)', 'violin': 'violin (sgossner)',
-           'accordion': 'accordion (Miles_Thompson)',
-           'saz': 'saz (fcerim baglama)', 'pad': 'accordion (Miles_Thompson)', 'bass': 'ud (hammondman)',
+           'saz': 'saz (fcerim baglama)', 'sazlead': 'saz (fcerim baglama)', 'clar2': 'clarinet (sgossner)',
+           'bass': 'ud (hammondman)',
            'drums': 'def kit (ajneye daf, bendir, pjcohen tambourine)', 'def2': 'def kit, second player'}
 
 # mix: each part's RMS against the lead's, dB (render)
-MIX = {'clarinet': 0, 'violin': 0, 'accordion': 0, 'saz': -5, 'drums': -7, 'bass': -10, 'drone': -15,
-       'pad': -15}
-LEADS = ('clarinet', 'violin', 'accordion')
+MIX = {'clarinet': 0, 'violin': 0, 'sazlead': 0, 'saz': -5, 'clar2': -7, 'drums': -7, 'bass': -10,
+       'drone': -15}
+LEADS = ('clarinet', 'violin', 'sazlead')
 # parts mixed as one group: member -> (group, dB against the group's first part)
 GROUP = {'def2': ('drums', -3)}
 
@@ -281,11 +280,11 @@ def lead(tr, tune, t0, rng, hold_end=None):
             tr.cc(start - 1, 11, 104)
         tr.bend(start - 1, 0)
         tr.note(start, length, p, v)
-        # vibrato: violin on notes >= a quarter, clarinet light on longer ones, accordion none
+        # vibrato: violin on notes >= a quarter, clarinet light on longer ones
         dmin, depth, rate, delay = (4, 28, 5.6, .22) if violin else (6, 10, 5.0, .35)
         if violin and 'violin' in SB_ROLES:
             depth = 14          # the bank's violin samples carry their own vibrato
-        if (d >= dmin or (last and hold_end)) and tr.role != 'accordion':
+        if d >= dmin or (last and hold_end):
             spt = tune.tempo / TPB / 1e6           # seconds a tick
             t = start + delay / spt
             stop = (end if last else on[i + 1]) - 6
@@ -314,6 +313,84 @@ def saz(tr, tune, t0, rng, soft=0, hold_end=None):
             v = 54 + (6 if pos == 0 else 2 if accent(w, pos) >= .5 else 0)
             dur = (hold_end - a) if (last and hold_end) else d * SIX - 14
             tr.note(a + hum(rng, 3, 6), dur, p - 12, v - soft + rng.uniform(-3, 3))
+
+
+def saz_lead(tr, tune, t0, rng, hold_end=None):
+    """The saz as the lead: the tune note for note, an octave down (saz music is written an
+    octave up). A note of a quarter or longer is struck again each sixteenth (tremolo),
+    the first stroke loudest; the last note trembles to the end, dying away."""
+    w = METERS[tune.meter['name']][1]
+    ph = phrases(tune.notes)
+    plen = {k: ph.count(k) for k in set(ph)}
+    pidx = {}
+    for i, (s, d, p) in enumerate(tune.notes):
+        k = ph[i]
+        j = pidx.get(k, 0)
+        pidx[k] = j + 1
+        a = t0 + (s + tune.off) * SIX + (hum(rng) if i else 0)
+        pos = (s + tune.off) % tune.bar
+        v = 78 + 8 * math.sin(math.pi * (j + .5) / plen[k]) + (7 if pos == 0 else 3 if accent(w, pos) >= .5 else 0)
+        last = i == len(tune.notes) - 1
+        n = d if d >= 4 else 1
+        if last and hold_end:
+            n = max(d, int((hold_end - a) // SIX))
+        for q in range(n):
+            vq = v if q == 0 else v - (14 if q % 2 else 8)
+            if last and hold_end:
+                vq -= 30 * q / n
+            dur = SIX - 14 if n > 1 else d * SIX - 14
+            tr.note(a + q * SIX + (hum(rng, 3, 6) if q else 0), dur, p - 12, vq + rng.uniform(-3, 3))
+
+
+def chord_tone(tune, ch, lo, hi, prefer=1):
+    """A tone of chord ch (root, third) in lo..hi: the third (prefer 1), the fifth (2) or the root (0)."""
+    iv = (0, ch[1], 7)[prefer]
+    return low_pitch((ch[0] + iv) % 12, tune.mode['final'], lo, hi)
+
+
+def counter(tr, tune, t0, harm, rng, lo, hi, vel=56):
+    """A second voice: a held chord tone a bar, its third (the root at a cadence), in lo..hi;
+    soft swells. It plays no tune notes: the lead keeps the tune."""
+    bt = tune.bar * SIX
+    prev = None
+    for b, (ch, cad) in enumerate(harm):
+        p = chord_tone(tune, ch, lo, hi, 0 if cad else 1)
+        if prev is not None and abs(p - prev) > 7:          # stay near the last tone
+            p += -12 if p > prev else 12
+            if not lo <= p <= hi:
+                p = chord_tone(tune, ch, lo, hi, 2)
+        prev = p
+        a = t0 + b * bt + hum(rng)
+        length = bt - 24
+        steps = max(2, int(length // 60))
+        for q in range(steps + 1):
+            x = q / steps
+            tr.cc(a + x * length - (1 if q == 0 else 0), 11, 70 + 30 * math.sin(math.pi * x))
+        tr.note(a, length, p, vel + rng.uniform(-3, 3))
+
+
+def answer(tr, tune, t0, rng, lo, hi):
+    """The clarinet answering the saz: while the lead holds a phrase's long note, a swell on
+    the tone a sixth below it (a tone of the mode), up and away. Only between the lead's
+    phrases; the tune itself stays with the lead."""
+    scale = [(tune.mode['final'] + x) % 12 for x in tune.mode['scale']]
+    for i, (s, d, p) in enumerate(tune.notes[:-1]):
+        if d < 6:
+            continue
+        q = p - 8
+        while q % 12 not in scale:
+            q -= 1
+        while q < lo:
+            q += 12
+        while q > hi:
+            q -= 12
+        a = t0 + (s + tune.off + 1) * SIX + hum(rng)
+        length = (d - 1) * SIX - 30
+        steps = max(2, int(length // 40))
+        for k in range(steps + 1):
+            x = k / steps
+            tr.cc(a + x * length - (1 if k == 0 else 0), 11, 60 + 50 * math.sin(math.pi * x))
+        tr.note(a, length, q, 62 + rng.uniform(-3, 3))
 
 
 def drums(tr, meter, b0, kind, rng):
@@ -392,24 +469,6 @@ def drone(tr, tune, t0, nbars, harm, rng, tonic_only=False, vel=50):
         b += n
 
 
-def pad(tr, tune, t0, harm, end_t):
-    """Accordion, soft held close chords from the mode's notes, re-struck on a change."""
-    bt = tune.bar * SIX
-    fin = tune.mode['final']
-    tr.cc(t0 - 2, 11, 84)
-    b, n = 0, len(harm)
-    while b < n:
-        ch = harm[b][0]
-        k = 1
-        while b + k < n and harm[b + k][0] == ch:
-            k += 1
-        root = low_pitch(ch[0], fin, 50, 61)
-        stop = t0 + (b + k) * bt - 20 if b + k < n else end_t
-        for p in (root, root + ch[1], root + 7):
-            tr.note(t0 + b * bt, stop - t0 - b * bt, p, 40)
-        b += k
-
-
 def bass(tr, tune, t0, harm, rng):
     bt = tune.bar * SIX
     fin = tune.mode['final']
@@ -423,28 +482,33 @@ def bass(tr, tune, t0, harm, rng):
 
 
 # ---------------------------------------------------------------- arrangement
-VERSIONS = {1: ('clarinet', 'clarinet lead + cello drone + def'),
-            2: ('violin', 'violin lead + cello drone + def'),
+VERSIONS = {1: ('clarinet', 'clarinet lead, saz under it, cello drone, def'),
+            2: ('violin', 'violin lead, a second clarinet voice under it, cello drone, def'),
             3: ('ensemble', 'clarinet then violin lead, saz, two def players, acoustic bass, cello drone'),
-            # trials, not in the default set
-            4: ('accordion', 'accordion lead, saz, two def players, acoustic bass, cello drone'),
-            5: ('pad', 'clarinet then violin lead, accordion pad, saz, two def players, acoustic bass, cello drone')}
+            4: ('saz', 'saz lead, ud bass, two def players, cello drone'),
+            5: ('saz-clarinet', 'saz lead, the clarinet answering; then clarinet lead, saz under it; '
+                                'ud bass, def, cello drone')}
+# each version: its leads in turn, and the parts it adds (3: the ensemble's own)
+PASSES = {1: ['clarinet'], 2: ['violin'], 3: ['clarinet', 'violin'], 4: ['sazlead'], 5: ['sazlead', 'clarinet']}
 INTRO = 2
 
 
 def arrange(tune, version, saz_prog, seed):
     rng = random.Random(seed)
     bar, bt = tune.bar, tune.bar * SIX
-    passes = {1: ['clarinet'], 2: ['violin'], 4: ['accordion']}.get(version, ['clarinet', 'violin'])
-    tracks = {r: Track(r) for r in passes}
+    rng2 = random.Random(seed + 7)       # the second voices: their own draws, the other parts unchanged
+    passes = PASSES[version]
+    tracks = {r: Track(r, saz_prog if r == 'sazlead' else None) for r in passes}
     tracks['drone'] = Track('drone')
     tracks['drums'] = Track('drums')
-    if version >= 3:
+    if version in (1, 3, 5):
         tracks['saz'] = Track('saz', saz_prog)
+    if version >= 3:
         tracks['bass'] = Track('bass')
+    if version in (3, 4):
         tracks['def2'] = Track('def2')
-    if version == 5:
-        tracks['pad'] = Track('pad')
+    if version in (2, 5):
+        tracks['clar2'] = Track('clar2')
     nb = tune.bars
     total_bars = INTRO + nb * len(passes) + 1          # + the held ending bar
     end_t = total_bars * bt - 30
@@ -453,12 +517,20 @@ def arrange(tune, version, saz_prog, seed):
         t0 = (INTRO + k * nb) * bt
         last = k == len(passes) - 1
         hold = end_t if last else None
-        lead(tracks[inst], tune, t0, rng, hold)
-        if version >= 3:
+        if inst == 'sazlead':
+            saz_lead(tracks[inst], tune, t0, rng, hold)
+        else:
+            lead(tracks[inst], tune, t0, rng, hold)
+        if version == 3:
             saz(tracks['saz'], tune, t0, rng, soft=6 if inst == 'violin' else 0, hold_end=hold)
+        elif inst == 'clarinet' and version in (1, 5):
+            saz(tracks['saz'], tune, t0, rng2, soft=10, hold_end=hold)
+        if version >= 3:
             bass(tracks['bass'], tune, t0, tune.harm, rng)
-        if version == 5:
-            pad(tracks['pad'], tune, t0, tune.harm, end_t if last else t0 + nb * bt - 20)
+        if version == 2:
+            counter(tracks['clar2'], tune, t0, tune.harm, rng2, 50, 62)
+        if version == 5 and inst == 'sazlead':
+            answer(tracks['clar2'], tune, t0, rng2, 62, 74)
         harm_all += tune.harm
     harm_all.append(((0, tune.mode['scale'][2]), False))
     # ending bar: bass root held
@@ -468,7 +540,7 @@ def arrange(tune, version, saz_prog, seed):
     for b in range(total_bars):
         kind = 'end' if b == total_bars - 1 else 'fill' if b == total_bars - 2 else 'beat'
         drums(tracks['drums'], tune.meter['name'], b * bt, kind, rng)
-    if version >= 3:
+    if 'def2' in tracks:
         def2(tracks['def2'], tune.meter['name'], total_bars, harm_all, random.Random(seed + 1))
     return write_midi(tune, tracks, end_t + 2400)   # 2400 ticks = 4 s for the reverb tail
 
@@ -517,16 +589,17 @@ def cmd_midi(a):
             mf = arrange(tune, v, a.saz, seed=zlib.crc32(f"{tune.name}-{v}".encode()))
             fn = f'{tune.name}-{v}-{tag}'
             mf.save(os.path.join(a.out, fn + '.mid'))
-            if v >= 3:
-                desc = desc.replace('saz', 'saz = ' + GM_NAME.get(a.saz, str(a.saz)))
+            if 'saz' not in SB_ROLES:
+                desc = desc.replace('saz', 'saz = ' + GM_NAME.get(a.saz, str(a.saz)), 1)
             lines.append(f'{fn}.flac  {tune.name}, version {v}: {desc}; mode {m["name"]} on '
                          f'{NAMES[m["final"]]} ({" ".join(NAMES[(m["final"] + x) % 12] for x in m["scale"])}); '
                          f'meter {me["name"]}, pickup {me["off"]}/16; {mf.length:.1f} s')
     hdr = ['Lab 22 listening test: each tune arranged for a small sevdah ensemble (arrange.py).',
            'Lead plays the tune note for note (only timing of a few ms, loudness, legato, vibrato and a held last note added).',
-           'Intro: 2 bars of def + cello drone. Version 3 plays the tune twice: clarinet, then violin.',
+           'Intro: 2 bars of def + cello drone. Versions 3 and 5 play the tune twice: 3 clarinet, then violin; '
+           '5 saz, then clarinet. The saz plays the tune an octave below the print.',
            'Rendered with FluidSynth 0.6 gain, FluidR3_GM, its reverb and chorus, 48 kHz, normalised to -1 dBFS peak.',
-           'Programs: clarinet GM 72, violin GM 41, cello GM 43 (drone), acoustic bass GM 33, accordion GM 22 (pad), '
+           'Programs: clarinet GM 72, violin GM 41, cello GM 43 (drone), acoustic bass GM 33, '
            f'saz = {GM_NAME.get(a.saz, a.saz)}; def = low conga + soft kick (dum), muted high conga + soft tambourine (tek).', '']
     print('\n'.join(hdr + lines))
 
@@ -701,8 +774,8 @@ def main():
     sp = ap.add_subparsers(dest='cmd', required=True)
     p = sp.add_parser('midi'); p.add_argument('inp'); p.add_argument('out')
     p.add_argument('--saz', type=int, default=104)
-    p.add_argument('--sb', default='', help='roles on lab22-sevdah.sf2, e.g. clarinet,violin,saz,pad,bass,drums')
-    p.add_argument('--versions', default='1,2,3', help='4: accordion lead, 5: ensemble + accordion pad (trials)')
+    p.add_argument('--sb', default='', help='roles on lab22-sevdah.sf2, e.g. clarinet,violin,saz,sazlead,clar2,bass,drums')
+    p.add_argument('--versions', default='1,2,3,4,5', help='1 clarinet, 2 violin, 3 ensemble, 4 saz, 5 saz and clarinet')
     p = sp.add_parser('render'); p.add_argument('out'); p.add_argument('sf2', nargs='+')
     p.add_argument('--only', default='', help='render only the MIDI files whose name has this')
     p = sp.add_parser('saztest'); p.add_argument('out'); p.add_argument('sf2'); p.add_argument('sample')

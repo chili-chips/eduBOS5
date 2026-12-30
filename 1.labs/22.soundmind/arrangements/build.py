@@ -8,10 +8,10 @@
       defaults: build/prep, lab22-sevdah.sf2 here; OUT.used.json beside it
 
 Presets, bank 8 (melodic; GM numbers so a part keeps its program, CC0 = 8 picks them):
-  8:105 saz (fcerim's baglama), 8:71 clarinet, 8:32 ud (hammondman, hieronyme's C2)
+  8:105 saz (fcerim's baglama; second takes of 5 keys as a soft layer), 8:71 clarinet (D3 to A5),
+  8:32 ud (hammondman, hieronyme's C2)
   8:40 violin: two layers on every key, spiccato (the attack) and vibrato sustain (looped)
   8:106 bouzouki (JustMog, 4 layers; only with --bouzouki: a candidate saz)
-  8:21 accordion (Miles_Thompson's Cellini: one note a key, F2 to A5, looped)
   128:100 def kit: 64 dum, 62 tek (ajneye daf), 35 dum low (bendir), 54 jingle (tambourine)."""
 import json, os, sys
 import numpy as np
@@ -28,7 +28,6 @@ SPEC = {
     'ud':        ('Ud', 32, dict(releaseVolEnv=tc(0.35)), 0),
     'clarinet':  ('Clarinet', 71, dict(attackVolEnv=tc(0.012), releaseVolEnv=tc(0.12)), 1),
     'violin':    ('Violin', 40, dict(attackVolEnv=tc(0.04), releaseVolEnv=tc(0.25)), 1),
-    'accordion': ('Accordion', 21, dict(attackVolEnv=tc(0.03), releaseVolEnv=tc(0.15)), 1),
 }
 # the short layer of an instrument with two articulations: its own envelope, no loop
 SHORT_ENV = {'violin': dict(releaseVolEnv=tc(0.2))}
@@ -62,16 +61,20 @@ def build(cache, exclude=(), bouzouki=False, only=None):
             continue
         ss = [s for s in man if s['inst'] == inst and s['name'] not in exclude]
         zones = []
+        # an instrument with velocity layers on some keys only (prep.py gives them 'keys'):
+        # key ranges from all its roots, so the layers line up
+        whole = key_ranges([s['root'] for s in ss])
         # a layer: one articulation, one velocity range; key ranges split per layer
         for art, vel in sorted({(s.get('art', 'sus'), tuple(s['vel'])) for s in ss}):
             layer = [s for s in ss if (s.get('art', 'sus'), tuple(s['vel'])) == (art, vel)]
             kr = key_ranges([s['root'] for s in layer])
             for s in layer:
                 load(s)
+                keys = whole[s['root']] if s.get('keys') else kr[s['root']]
                 if art == 'short':
-                    g = dict(keyRange=kr[s['root']], velRange=vel, **SHORT_ENV[inst])
+                    g = dict(keyRange=keys, velRange=vel, **SHORT_ENV[inst])
                 else:
-                    g = dict(keyRange=kr[s['root']], velRange=vel, **env)
+                    g = dict(keyRange=keys, velRange=vel, **env)
                     if mode:
                         g['sampleModes'] = mode
                 zones.append(dict(sample=s['name'], gens=g))

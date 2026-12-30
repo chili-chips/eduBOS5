@@ -4,6 +4,12 @@ Every sample is from Freesound; licence as given on its page. CC0 needs no credi
 CC BY needs the attribution below, which goes with the SF2 and any recording made with it.
 
 == saz
+  717182  baglama_bb                                                 fcerim; CC0 1.0; https://freesound.org/s/717182/; as saz-58b
+  717186  baglama_bh                                                 fcerim; CC0 1.0; https://freesound.org/s/717186/; as saz-59b
+  717188  baglama_ch                                                 fcerim; CC0 1.0; https://freesound.org/s/717188/; as saz-60b
+  717191  baglama_cs3h                                               fcerim; CC0 1.0; https://freesound.org/s/717191/; as saz-61b
+  717192  baglama_csh                                                fcerim; CC0 1.0; https://freesound.org/s/717192/; as saz-62b
+  717198  baglama_ebh                                                fcerim; CC0 1.0; https://freesound.org/s/717198/; as saz-63b
   717204  baglama_gl                                                 fcerim; CC0 1.0; https://freesound.org/s/717204/; as saz-43
   717179  baglama_abl                                                fcerim; CC0 1.0; https://freesound.org/s/717179/; as saz-44
   717175  baglama_a                                                  fcerim; CC0 1.0; https://freesound.org/s/717175/; as saz-45
@@ -13,16 +19,18 @@ CC BY needs the attribution below, which goes with the SF2 and any recording mad
   717203  baglama_g                                                  fcerim; CC0 1.0; https://freesound.org/s/717203/; as saz-55
   717176  baglama_ab                                                 fcerim; CC0 1.0; https://freesound.org/s/717176/; as saz-56
   717180  baglama_ah                                                 fcerim; CC0 1.0; https://freesound.org/s/717180/; as saz-57
+  717199  baglama_eh                                                 fcerim; CC0 1.0; https://freesound.org/s/717199/; as saz-64
+  717197  baglama_eb2                                                fcerim; CC0 1.0; https://freesound.org/s/717197/; as saz-51
   717185  baglama_bbh                                                fcerim; CC0 1.0; https://freesound.org/s/717185/; as saz-58
   717181  baglama_b                                                  fcerim; CC0 1.0; https://freesound.org/s/717181/; as saz-59
   717187  baglama_c                                                  fcerim; CC0 1.0; https://freesound.org/s/717187/; as saz-60
   717189  baglama_cs                                                 fcerim; CC0 1.0; https://freesound.org/s/717189/; as saz-61
   719281  baglama_d1n                                                fcerim; CC0 1.0; https://freesound.org/s/719281/; as saz-62
   717196  baglama_eb                                                 fcerim; CC0 1.0; https://freesound.org/s/717196/; as saz-63
-  717199  baglama_eh                                                 fcerim; CC0 1.0; https://freesound.org/s/717199/; as saz-64
-  717197  baglama_eb2                                                fcerim; CC0 1.0; https://freesound.org/s/717197/; as saz-51
 
 == clarinet
+  372924  clarinet-long-sustain-d3-dcclar_suslong_d2_v1_rr1_sumwav   sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/372924/; as clarinet-d3-v1
+  372929  clarinet-long-sustain-e3-dcclar_suslong_f2_v1_rr1_sumwav   sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/372929/; as clarinet-e3-v1
   372921  clarinet-long-sustain-a3-dcclar_suslong_a2_v1_rr1_sumwav   sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/372921/; as clarinet-a3-v1
   372925  clarinet-long-sustain-d4-dcclar_suslong_d3_v1_rr1_sumwav   sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/372925/; as clarinet-d4-v1
   372930  clarinet-long-sustain-e4-dcclar_suslong_f3_v1_rr1_sumwav   sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/372930/; as clarinet-e4-v1
@@ -30,6 +38,8 @@ CC BY needs the attribution below, which goes with the SF2 and any recording mad
   372926  clarinet-long-sustain-d5-dcclar_suslong_d4_v1_rr1_sumwav   sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/372926/; as clarinet-d5-v1
   372931  clarinet-long-sustain-e5-dcclar_suslong_f4_v1_rr1_sumwav   sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/372931/; as clarinet-e5-v1
   372923  clarinet-long-sustain-a5-dcclar_suslong_a4_v1_rr1_sumwav   sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/372923/; as clarinet-a5-v1
+  372935  clarinet-long-sustain-d3-dcclar_suslong_d2_v2_rr1_sumwav   sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/372935/; as clarinet-d3-v2
+  372940  clarinet-long-sustain-e3-dcclar_suslong_f2_v2_rr1_sumwav   sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/372940/; as clarinet-e3-v2
   372932  clarinet-long-sustain-a3-dcclar_suslong_a2_v2_rr1_sumwav   sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/372932/; as clarinet-a3-v2
   372936  clarinet-long-sustain-d4-dcclar_suslong_d3_v2_rr1_sumwav   sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/372936/; as clarinet-d4-v2
   372941  clarinet-long-sustain-e4-dcclar_suslong_f3_v2_rr1_sumwav   sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/372941/; as clarinet-e4-v2
@@ -37,6 +47,8 @@ CC BY needs the attribution below, which goes with the SF2 and any recording mad
   372937  clarinet-long-sustain-d5-dcclar_suslong_d4_v2_rr1_sumwav   sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/372937/; as clarinet-d5-v2
   372942  clarinet-long-sustain-e5-dcclar_suslong_f4_v2_rr1_sumwav   sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/372942/; as clarinet-e5-v2
   372934  clarinet-long-sustain-a5-dcclar_suslong_a4_v2_rr1_sumwav   sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/372934/; as clarinet-a5-v2
+  372946  clarinet-long-sustain-d3-dcclar_suslong_d2_v3_rr1_sumwav   sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/372946/; as clarinet-d3-v3
+  372951  clarinet-long-sustain-e3-dcclar_suslong_f2_v3_rr1_sumwav   sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/372951/; as clarinet-e3-v3
   372943  clarinet-long-sustain-a3-dcclar_suslong_a2_v3_rr1_sumwav   sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/372943/; as clarinet-a3-v3
   372947  clarinet-long-sustain-d4-dcclar_suslong_d3_v3_rr1_sumwav   sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/372947/; as clarinet-d4-v3
   372952  clarinet-long-sustain-e4-dcclar_suslong_f3_v3_rr1_sumwav   sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/372952/; as clarinet-e4-v3
@@ -87,49 +99,6 @@ CC BY needs the attribution below, which goes with the SF2 and any recording mad
   373776  solo-violin-vibrato-sustain-f5-llvln_arcovib_g5_fwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373776/; as violin-g5-f
   373765  solo-violin-vibrato-sustain-a5-llvln_arcovib_a5_fwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373765/; as violin-a5-f
 
-== accordion
-  560804  accordion-keyboard-octave-f3                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560804/; as accordion-53
-  560805  accordion-keyboard-octave-e5b                              Miles_Thompson; CC0 1.0; https://freesound.org/s/560805/; as accordion-75
-  560806  accordion-keyboard-octave-f2                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560806/; as accordion-41
-  560807  accordion-keyboard-octave-c5                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560807/; as accordion-72
-  560808  accordion-keyboard-octave-d3                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560808/; as accordion-50
-  560809  accordion-keyboard-octave-f5                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560809/; as accordion-77
-  560810  accordion-keyboard-octave-g2                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560810/; as accordion-43
-  560811  accordion-keyboard-octave-g2b                              Miles_Thompson; CC0 1.0; https://freesound.org/s/560811/; as accordion-42
-  560812  accordion-keyboard-octave-g3                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560812/; as accordion-55
-  560813  accordion-keyboard-octave-b3                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560813/; as accordion-59
-  560814  accordion-keyboard-octave-b3b                              Miles_Thompson; CC0 1.0; https://freesound.org/s/560814/; as accordion-58
-  560815  accordion-keyboard-octave-b2                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560815/; as accordion-47
-  560816  accordion-keyboard-octave-b2b                              Miles_Thompson; CC0 1.0; https://freesound.org/s/560816/; as accordion-46
-  560817  accordion-keyboard-octave-c3                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560817/; as accordion-48
-  560818  accordion-keyboard-octave-c4                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560818/; as accordion-60
-  560819  accordion-keyboard-octave-b4                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560819/; as accordion-71
-  560820  accordion-keyboard-octave-b4b                              Miles_Thompson; CC0 1.0; https://freesound.org/s/560820/; as accordion-70
-  560824  accordion-keyboard-octave-g4b                              Miles_Thompson; CC0 1.0; https://freesound.org/s/560824/; as accordion-66
-  560827  accordion-keyboard-octave-f4                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560827/; as accordion-65
-  560829  accordion-keyboard-octave-g3b                              Miles_Thompson; CC0 1.0; https://freesound.org/s/560829/; as accordion-54
-  560831  accordion-keyboard-octave-g4                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560831/; as accordion-67
-  560834  accordion-keyboard-octave-a2b                              Miles_Thompson; CC0 1.0; https://freesound.org/s/560834/; as accordion-44
-  560835  accordion-keyboard-octave-a2                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560835/; as accordion-45
-  560838  accordion-keyboard-octave-a4b                              Miles_Thompson; CC0 1.0; https://freesound.org/s/560838/; as accordion-68
-  560839  accordion-keyboard-octave-a4                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560839/; as accordion-69
-  560840  accordion-keyboard-octave-a3b                              Miles_Thompson; CC0 1.0; https://freesound.org/s/560840/; as accordion-56
-  560841  accordion-keyboard-octave-a3                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560841/; as accordion-57
-  560843  accordion-keyboard-octave-a5b                              Miles_Thompson; CC0 1.0; https://freesound.org/s/560843/; as accordion-80
-  560844  accordion-keyboard-octave-a5                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560844/; as accordion-81
-  560846  accordion-keyboard-octave-g5b                              Miles_Thompson; CC0 1.0; https://freesound.org/s/560846/; as accordion-78
-  560847  accordion-keyboard-octave-e5                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560847/; as accordion-76
-  560848  accordion-keyboard-octave-e4b                              Miles_Thompson; CC0 1.0; https://freesound.org/s/560848/; as accordion-63
-  560851  accordion-keyboard-octave-g5                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560851/; as accordion-79
-  560854  accordion-keyboard-octave-d4                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560854/; as accordion-62
-  560855  accordion-keyboard-octave-d3b                              Miles_Thompson; CC0 1.0; https://freesound.org/s/560855/; as accordion-49
-  560856  accordion-keyboard-octave-d5                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560856/; as accordion-74
-  560857  accordion-keyboard-octave-d4b                              Miles_Thompson; CC0 1.0; https://freesound.org/s/560857/; as accordion-61
-  560858  accordion-keyboard-octave-e3                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560858/; as accordion-52
-  560859  accordion-keyboard-octave-d5b                              Miles_Thompson; CC0 1.0; https://freesound.org/s/560859/; as accordion-73
-  560860  accordion-keyboard-octave-e4                               Miles_Thompson; CC0 1.0; https://freesound.org/s/560860/; as accordion-64
-  560861  accordion-keyboard-octave-e3b                              Miles_Thompson; CC0 1.0; https://freesound.org/s/560861/; as accordion-51
-
 == ud
   172682  g2                                                         hammondman; CC0 1.0; https://freesound.org/s/172682/; as ud-g2
   172683  a2                                                         hammondman; CC0 1.0; https://freesound.org/s/172683/; as ud-a2
@@ -162,9 +131,6 @@ CC BY needs the attribution below, which goes with the SF2 and any recording mad
   373771  solo-violin-vibrato-sustain-e4-llvln_arcovib_e4_fwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373771/
   373753  solo-violin-vibrato-sustain-c5-llvln_arcovib_c5_pwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373753/
   373761  solo-violin-vibrato-sustain-f5-llvln_arcovib_g5_pwav       sgossner (VSCO 2 CE); CC0 1.0; https://freesound.org/s/373761/
-  484693  accordion-high-pitch-1                                     PhonosUPF; CC0 1.0; https://freesound.org/s/484693/
-  485615  accordion-4                                                PhonosUPF; CC0 1.0; https://freesound.org/s/485615/
-  485688  accordion-pitches-2                                        PhonosUPF; CC0 1.0; https://freesound.org/s/485688/
    17884  5_8-lent-70                                                ajneye; CC0 1.0; https://freesound.org/s/17884/
   382837  tambourine_hit_06                                          pjcohen; CC BY 4.0; https://freesound.org/s/382837/
   382840  tambourine_hit_09                                          pjcohen; CC BY 4.0; https://freesound.org/s/382840/

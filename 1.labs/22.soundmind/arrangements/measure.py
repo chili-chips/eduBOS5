@@ -94,14 +94,12 @@ TESTS = {
                 ('ref-violin-g5-p', 'violin-g5-'),
                 ('violin-a4-s2', 'violin-a4-', 0.3), ('violin-e5-s1', 'violin-e5-', 0.3),
                 ('violin-c4-s2', 'violin-c4-', 0.3)]),
-    'accordion': ('sus', 21, [21], 40, 1.5,
-                  [('ref-accordion-61', None), ('ref-accordion-75', None), ('ref-accordion-54b', None)]),
     'ud': ('pluck', 32, [32], 70, 1.5, [('ud-a2', 'ud-a2'), ('ud-c3', 'ud-c3')]),
     'def': ('perc', None, [0], None, 0.5,
             [('ref-def-dum0', None), ('ref-def-dum1', None), ('ref-def-tek0', None), ('ref-def-tek1', None),
              ('ref-def-jingle06', None), ('ref-def-jingle09', None)]),
 }
-GM_NAME = {105: 'GM banjo', 104: 'GM sitar', 71: 'GM clarinet', 40: 'GM violin', 21: 'GM accordion',
+GM_NAME = {105: 'GM banjo', 104: 'GM sitar', 71: 'GM clarinet', 40: 'GM violin',
            32: 'GM acoustic bass', 0: 'GM kit (conga 64/62, tambourine 54)'}
 
 
@@ -172,7 +170,7 @@ def main():
     sfp = os.path.join(tmp, 'full.sf2')
     open(sfp, 'wb').write(full.bytes())
     worst = []
-    for inst in ('clarinet', 'violin', 'accordion'):
+    for inst in ('clarinet', 'violin'):
         prog = SPEC[inst][1]
         for s in [m for m in man.values() if m['inst'] == inst and m['loop']]:
             v = mid_vel(s)

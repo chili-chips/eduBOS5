@@ -42,6 +42,7 @@ def find(pat):
 OUT = []
 UD_C2 = 18.094          # s: the pluck in hieronyme's ud tuning
 VN_SKIP_DB = 10         # dB: where the violin sustain starts, below its steady level
+SAZ_SPLIT = 60          # velocity: a saz key's second take up to here, the first above
 
 
 def put(cache, inst, tag, x, sr, src, root=None, corr=0, vel=(0, 127), loop=None, keys=None,
@@ -147,6 +148,27 @@ def main():
         near = [(abs(m - r), f) for f, m in allf if f not in used and abs(m - r) < 0.6]
         if near:
             plucked(cache, 'saz', f'{r}', min(near)[1], max_s=2.2, at=r)
+            used.add(min(near)[1])
+    # a second take of a key (fcerim's "h" names, the same pitch): the soft layer, so a
+    # tremolo's weaker strokes alternate between two recordings
+    twin = {}
+    for f, m in allf:
+        r = int(round(m))
+        if f not in used and r in best and abs(m - r) <= 0.3 and r not in twin:
+            twin[r] = f
+    for r, f in sorted(twin.items()):
+        plucked(cache, 'saz', f'{r}b', f, max_s=2.2, at=r)
+    # every saz zone: its key range (between its neighbours), and with a twin a velocity split
+    roots = sorted({s['root'] for s in OUT if s['inst'] == 'saz'})
+    for s in OUT:
+        if s['inst'] != 'saz':
+            continue
+        i = roots.index(s['root'])
+        lo = 0 if i == 0 else (roots[i - 1] + s['root']) // 2 + 1
+        hi = 127 if i == len(roots) - 1 else (s['root'] + roots[i + 1]) // 2
+        s['keys'] = [lo, hi]
+        if s['root'] in twin:
+            s['vel'] = [0, SAZ_SPLIT] if s['name'].endswith('b') else [SAZ_SPLIT + 1, 127]
     # held-out saz references (measurement only): Tomlija's sargija and tambura notes
     sarg = find('saz/110334*.flac')
     tamb = find('saz/110333*.flac')
@@ -173,9 +195,9 @@ def main():
     # C2 from hieronyme's ud tuning (Freesound preview, Ogg): one pluck, before the next one
     plucked(cache, 'ud', 'c2', find('ud/162410*.ogg'), UD_C2, UD_C2 + 0.98, max_s=0.98, fade_ms=60)
 
-    # ---- clarinet (sgossner VSCO 2): 7 notes x 3 layers; v1 soft .. v3 loud
-    cl = {'a3': 58, 'd4': 62, 'e4': 65, 'a4': 70, 'd5': 74, 'e5': 77, 'a5': 82}
-    for tagn in cl:
+    # ---- clarinet (sgossner VSCO 2): 9 notes x 3 layers, D3 to A5; v1 soft .. v3 loud
+    # (the low two for a second voice under a lead)
+    for tagn in ('d3', 'e3', 'a3', 'd4', 'e4', 'a4', 'd5', 'e5', 'a5'):
         for v, vr, lv in ((1, (0, 76), -17), (2, (77, 92), -15), (3, (93, 127), -13)):
             f = find(f'clarinet/*clarinet-long-sustain-{tagn}-*_v{v}_rr1_sumwav.wav')
             sustained(cache, 'clarinet', f'{tagn}-v{v}', f, vel=vr, lo=0.6, hi=2.8, minl=0.6, maxl=1.6, lvl=lv)
@@ -203,23 +225,6 @@ def main():
             f = find(f'violin/*solo-violin-spiccato-*-llvln_spic_{fn}_v{v}_rr1wav.wav')
             plucked(cache, 'violin', f'{tagn}-s{v}', f, vel=vr, max_s=1.2, f0_win=(0.03, 0.4),
                     lvl=lv, floor_db=-50, fade_ms=120, art='short', how='rms_peak')
-
-    # ---- accordion (Miles_Thompson's Cellini): one note a key, F2 to A5, each looped.
-    # The notes are short (0.75 to 1.8 s), so the loop sits in the steady middle.
-    # The root comes from the name ("g2b" = Gb2); the pitch found must agree.
-    pat = 'accordion/*__miles-thompson__accordion-keyboard-octave-*.ogg'
-    for f in sorted(glob.glob(os.path.join(DATA, pat))):
-        nm = re.search(r'octave-([a-g])(\d)(b?)\.ogg$', f)
-        key = 12 * (int(nm.group(2)) + 1) + 'c d ef g a b'.index(nm.group(1)) - (nm.group(3) == 'b')
-        dur = sf.info(f).duration
-        root, corr, _ = sustained(cache, 'accordion', f'{key}', f, lo=0.12, hi=dur - 0.15, minl=0.25,
-                                  maxl=0.8, lvl=-14, xf_ms=40, at=key)
-        assert abs(corr) < 50, (f, corr)
-    # accordion references (not in the SF2): PhonosUPF's accordion, another instrument
-    for tagn, pat, a, b in (('61', 'accordion/484693*.wav', 1.55, 2.95), ('75', 'accordion/485615*.wav', 2.0, 4.0),
-                            ('54b', 'accordion/485688*.wav', 6.7, 8.05)):
-        sustained(cache, 'ref-accordion', tagn, find(pat), a, b, lo=0.25, hi=b - a - 0.1, minl=0.3,
-                  maxl=1.0, ref=True)
 
     # ---- def kit: ajneye's daf (dum, tek, two layers each), bendir dum low, pjcohen tambourine
     daf = find('def/17884*.wav')
