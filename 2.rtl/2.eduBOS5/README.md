@@ -60,7 +60,7 @@ Cycles per instruction (`PLUS_3STG` selects the core):
 
 The 3-state core is built for Fmax: `FETCH_INSTR` fetches `pc + 1`, so the RAM address never waits for the ALU, and a jump refetches from its target (`FETCH_TARGET`, 1 cycle); the ALU registers the shift result, like add and sub; the register file reads and the instruction load into registers at the end of `WAIT4REGS`, so every path is 1 clock ([3-state timing](#3-state-timing-no-multicycle-paths)). The 2-state core has none of these.
 
-Both take the `jal`/`jalr` return address from a register (`pc4ret`, 30 flops), not from `pc + 4` in the write clock: no adder before the register file write, no extra clock. A Gowin GW2A design at 108 MHz needed it.
+Both take the values that need no ALU from a register, `rd_early`: the link address of `jal` and `jalr` (the return address, `pc + 4`, or `pc + 2` after a 16-bit one), `auipc`'s `pc + imm` and `lui`'s immediate. It loads with the execute registers (`go2exec`), so the register file write picks only the ALU result, `rd_early` or a load: no adder and no next-PC logic in front of it, no extra clock. Gowin eduSOC at 108 MHz needs it.
 
 eduBOS5 registers `dmem_vld`, so a load requests in `WAIT_DATA`; openPCIE's SOC adds one `WAIT_DATA` cycle (SOC figures measured on the RTL). A store waits for `dmem_rdy`: none more when it comes in the request cycle, one for each clock after.
 
@@ -253,15 +253,15 @@ In eduSOC: `PLUS_RVC_BUILD` in [`soc_pkg.sv`](../3.eduSOC/soc_pkg.sv), off. On, 
 
 | | `PLUS_RVC=0` | `PLUS_RVC=1` |
 |---|---|---|
-| Gowin, the core in eduSOC (synthesis) | 2095 LUT, 323 ALU, 935 FF | 2321 LUT, 355 ALU, 940 FF |
-| Gowin, eduSOC (GW2AR-18, needs 108 MHz) | 113.7 MHz; 8813 LUT, 1445 ALU, 6053 FF | 109.0 MHz; 8978 LUT, 1478 ALU, 6058 FF |
-| Xilinx OOC, xc7a200t-2 at 4 ns, eduSOC's `soc_cpu` (the core and IMEM) | WNS -0.79 ns; 1534 LUT, 1037 FF | ❌ WNS -1.23 ns (about 192 MHz); 1687 LUT, 1047 FF |
+| Gowin, the core in eduSOC (synthesis) | 2127 LUT, 323 ALU, 922 FF | 2435 LUT, 355 ALU, 927 FF |
+| Gowin, eduSOC (GW2AR-18, needs 108 MHz) | 113.9 MHz; 8789 LUT, 1446 ALU, 6040 FF | 110.1 MHz; 9266 LUT, 1476 ALU, 6045 FF |
+| Xilinx OOC, xc7a200t-2 at 4 ns, eduSOC's `soc_cpu` (the core and IMEM) | WNS -0.79 ns; 1525 LUT, 1022 FF | ❌ WNS -1.39 ns (about 186 MHz); 1704 LUT, 1032 FF |
 | code (`.text`, `-Os`): `main`, `tetris`, `tetris_rtos`, `freertos`, `voice` | 1116, 10264, 15572, 6800, 3956 bytes | 884, 7804, 11852, 4996, 3540: 11 to 27% less |
 | clocks: `voice`, one frame; `freertos`: tick, yield switch, tick switch | 30627; 566, 474, 701 | 30624; 566, 474, 701 |
 
 The programs print the same, apart from the clocks, and run as fast: TetriSaraj draws its title line in the same clock.
 
-**The register numbers.** The IMEM data comes in `WAIT4REGS`, which also reads the register file. Without C, the IMEM output is the register file's read address. With C, `rvc_rs1` picks it from the 16-bit fields first: the 5-bit field, the 3-bit one (x8-x15) or sp, by the quadrant and one `funct3` bit (`rvc_rs1_src`). x0 is not among them: `c.li` and `c.mv` read it as rs1, `c.beqz` and `c.bnez` as rs2. `rvc_rs1_x0` and `rvc_rs2_x0` tell those beside the address, and clear the read register (`rs1_x0`, `rs2_x0` of [`edubos5_rf.sv`](edubos5_rf.sv)), after the RAM. Gowin's worst path is now the ALU to the next PC and the register file write (+0.09 ns); IMEM to the register file is off the list. Xilinx's worst paths, all near -1.2 ns: the fetch address `pc + 1` into the halfword IMEM, and IMEM through the `c.mv` test (3 LUTs) to the read register's clear. 250 MHz with C would take a clock more: a fetch buffer in front of `WAIT4REGS`, 1 clock more on each taken jump.
+**The register numbers.** The IMEM data comes in `WAIT4REGS`, which also reads the register file. Without C, the IMEM output is the register file's read address. With C, `rvc_rs1` picks it from the 16-bit fields first: the 5-bit field, the 3-bit one (x8-x15) or sp, by the quadrant and one `funct3` bit (`rvc_rs1_src`). x0 is not among them: `c.li` and `c.mv` read it as rs1, `c.beqz` and `c.bnez` as rs2. `rvc_rs1_x0` and `rvc_rs2_x0` tell those beside the address, and clear the read register (`rs1_x0`, `rs2_x0` of [`edubos5_rf.sv`](edubos5_rf.sv)), after the RAM. Gowin's worst path is now a load address into the halfword IMEM (+0.17 ns); IMEM to the register file is off the list, and so is the ALU to the register file write (`rd_early`). Xilinx's worst paths, near -1.4 ns: the fetch address `pc + 1` and a load address, into the halfword IMEM. 250 MHz with C would take a clock more: a fetch buffer in front of `WAIT4REGS`, 1 clock more on each taken jump.
 
 | Check | Result |
 |---|---|
@@ -272,6 +272,7 @@ The programs print the same, apart from the clocks, and run as fast: TetriSaraj 
 | [`tb_imem.sv`](../../5.sim/3.blocks/tb_imem.sv) (`run-imem.sh`): `imem.sv` in words and halfwords, every word's initial value, random fetches at any alignment, loads, UART writes | PASS: JanusHDL, Icarus, Verilator. Planted: port B at `h`, or the write halves swapped: FAIL |
 | planted: `c.li`'s rs1 not cleared (`rvc_rs1_x0`) | `tb_rvc` fails; riscv-formal `insn_c_li` and `reg` fail |
 | planted: `c.beqz`, `c.bnez` compare with the register read, not x0 (`rvc_rs2_x0`) | `tb_rvc` fails (both branches not taken); riscv-formal `insn_c_beqz`, `insn_c_bnez` and `reg` fail |
+| planted: the link address always `pc + 4`, also after a 16-bit `c.jal` or `c.jalr` (`link_addr`) | riscv-formal `insn_c_jal`, `insn_c_jalr` fail; `tb_rvc` passes (it runs neither) |
 | planted: `c.sw` offset bits 2 and 6 swapped (`sw_off`) | `tb_rvc` fails; riscv-formal `insn_c_sw` fails |
 | planted: `rvc_ill` never set | riscv-formal `ill` fails; `tb_rvc` passes (it runs no reserved instruction) |
 | `run-leq.sh`, `PLUS_RVC=0` against the core without it | PASS: the 10 core configurations of the lint |

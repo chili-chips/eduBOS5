@@ -132,14 +132,13 @@ module edubos5
   logic      rf_we;  // write enable for the register file
 
   cpu_pc_t   pc;
-  cpu_pc_t inc_pc, next_pc, pc_imm, pc_auipc;
-  cpu_pc_t pc4ret;  // inc_pc, registered: the JAL/JALR return address
-  logic    pc_jump;  // next_pc is not inc_pc: JAL, JALR, a taken branch
-  logic    trap_jump;  // PLUS_RTOS: a trap or mret retires, next_pc is mtvec or mepc
+  cpu_pc_t inc_pc, next_pc, pc_imm;
+  logic pc_jump;  // next_pc is not inc_pc: JAL, JALR, a taken branch
+  logic trap_jump;  // PLUS_RTOS: a trap or mret retires, next_pc is mtvec or mepc
 
   // PLUS_RVC: bit 1 of each address above, its halfword ("Compressed
   // instructions" below). Without it they are 0, and inc_pc is pc + 1
-  logic pc_h, inc_h, next_h, pc_imm_h, ret_h;
+  logic pc_h, inc_h, next_h, pc_imm_h;
   logic jump_h, pc_imm_h_reg;  // jump_target's, and the flop it loads
   logic is_c;  // instr is a 16-bit one: the next is 2 bytes on, not 4
 
@@ -184,7 +183,7 @@ module edubos5
   // no-connects: IMEM ready, the low bits of the word-aligned immediates and
   // the decode bits nothing reads after the decode cycle
   logic                NC_imem_rdy;
-  logic          [5:0] NC_imm_low;
+  logic          [3:0] NC_imm_low;
   logic                NC_decode_reg;
 
   //-------------------------------------------------
@@ -321,7 +320,7 @@ module edubos5
       // The decode too: a 16-bit one's from its group, beside the expander
       assign instr_dec_f = is32 ? dec32_f : rvc_decode(lo);
 
-      // pc_h moves with pc, pc_imm_h_reg with pc_imm_reg, ret_h with pc4ret
+      // pc_h moves with pc, pc_imm_h_reg with pc_imm_reg
       always_ff @(negedge arst_n or posedge clk) begin : _halfwords
         if (arst_n == LO) begin
           pc_h         <= 1'b0;
@@ -342,10 +341,6 @@ module edubos5
           end
         end
       end : _halfwords
-
-      always_ff @(posedge clk) begin : _ret_h
-        ret_h <= inc_h;
-      end : _ret_h
 
 `ifdef RISCV_FORMAL
       always_ff @(posedge clk) begin : _insn_raw
@@ -371,7 +366,6 @@ module edubos5
       assign rvc_ill      = 1'b0;
       assign pc_h         = 1'b0;
       assign is_c         = 1'b0;
-      assign ret_h        = 1'b0;
       assign pc_imm_h_reg = 1'b0;
       assign NC_rvc       = jump_h;
 `ifdef RISCV_FORMAL
@@ -493,11 +487,10 @@ module edubos5
   funct3_load_t  funct3_imm;
   logic          funct7_alu;
 
-  cpu_data_t     imm_uload_reg;
   cpu_pc_t       pc_imm_reg;
   cpu_pc_t       jump_target;  // what pc_imm_reg loads: pc_imm, or (PLUS_RTOS) mtvec, mepc
 
-  assign NC_imm_low = {imm_brnch[1:0], imm_jump[1:0], imm_uload_reg[1:0]};
+  assign NC_imm_low = {imm_brnch[1:0], imm_jump[1:0]};
 
   // the functs select: reset; the immediates are data
   always_ff @(negedge arst_n or posedge clk) begin
@@ -517,8 +510,7 @@ module edubos5
 
   always_ff @(posedge clk) begin
     if (go2exec) begin
-      pc_imm_reg    <= jump_target;  // pc_imm, or (PLUS_RTOS) mtvec or mepc
-      imm_uload_reg <= imm_uload;
+      pc_imm_reg <= jump_target;  // pc_imm, or (PLUS_RTOS) mtvec or mepc
     end
   end
 
@@ -699,7 +691,6 @@ module edubos5
     // pc + 4 bytes; PLUS_RVC: + 2 after a 16-bit instruction, in halfwords
     {inc_pc, inc_h} = {pc, pc_h} + (is_c ? 31'd1 : 31'd2);
 
-    pc_auipc = pc + imm_uload_reg[31:2];
     // in halfwords; pc_imm_h, bit 1 of the target, counts only with PLUS_RVC
     {pc_imm, pc_imm_h} = {pc, pc_h} + (instr[3] ? imm_jump[31:1] : imm_brnch[31:1]);
 
@@ -725,14 +716,38 @@ module edubos5
     end
   end : _next_pc
 
-  // The JAL/JALR return address from a flop, so no adder before the register
-  // file write. It loads every clock; pc changes only at the edge that ends
-  // FETCH_INSTR, and FETCH_INSTR never follows FETCH_INSTR (store_stall holds
-  // pc and the state alike), so in FETCH_INSTR, the write, pc4ret is inc_pc
-  // of this instruction. No extra clock
-  always_ff @(posedge clk) begin : _pc4ret
-    pc4ret <= inc_pc;
-  end : _pc4ret
+  //-----------------------------------------------------
+  // The link address is ready before EXECUTE ends
+  //-----------------------------------------------------
+  // JAL and JALR link: rd gets the return address, the instruction after
+  // them (pc + 4, or with PLUS_RVC pc + 2 after a 16-bit one). AUIPC writes
+  // pc + its immediate, LUI the immediate. None of the three waits for the
+  // ALU: rd_early, one flop loaded with the execute registers (go2exec),
+  // holds what the instruction writes. So the register file write picks only
+  // the ALU result, rd_early or a load, and no adder is in front of it
+  cpu_data_t link_addr;  // JAL, JALR: the return address
+  cpu_data_t auipc_val;  // AUIPC: pc + the upper immediate
+  cpu_data_t rd_early;  // the flop: link_addr, auipc_val or LUI's immediate
+
+  always_comb begin : _rd_early_next
+    link_addr = {inc_pc, inc_h, 1'b0};
+    auipc_val = {pc + imm_uload[31:2], pc_h, 1'b0};
+  end : _rd_early_next
+
+  // instr_dec, the opcode decode: an interrupt (irq_take) writes no rd
+  always_ff @(posedge clk) begin : _rd_early
+    if (go2exec) begin
+      unique if (instr_dec.JAL | instr_dec.JALR) begin
+        rd_early <= link_addr;
+      end
+      else if (instr_dec.AUIPC) begin
+        rd_early <= auipc_val;
+      end
+      else begin
+        rd_early <= imm_uload;  // LUI, and the rest: not written
+      end
+    end
+  end : _rd_early
 
   always_comb begin : _rf_writeback
     rf_we = (state == FETCH_INSTR) & (instr.grp.reg2reg.rd != '0)  //RF[0] is not writable!
@@ -741,17 +756,12 @@ module edubos5
               instr_decode_reg.AUIPC, instr_decode_reg.LUI, instr_decode_reg.CNT,
               PLUS_CFU & instr_decode_reg.CFU,  // no logic without the unit
     instr_decode_reg.LOAD & dmem_rdy_reg};  //Dont change to FETCH_INSTR
-    unique if (instr_decode_reg.JAL | instr_decode_reg.JALR) begin
-      rf_wdat = {pc4ret, ret_h, 1'b0};  // JUMP: Save return PC address
-    end
-    else if (instr_decode_reg.AUIPC) begin
-      rf_wdat = {pc_auipc, pc_h, 1'b0};
-    end
-    else if (instr_decode_reg.LUI) begin
-      rf_wdat = imm_uload;  //KEEP AS IS, affects timing
-    end
-    else if (instr_decode_reg.ALUIMM | instr_decode_reg.ALUREG) begin
+    unique if (instr_decode_reg.ALUIMM | instr_decode_reg.ALUREG) begin
       rf_wdat = alu_md_out;  // ALU*: Save the result of ALU operation (or M)
+    end
+    else if (|{instr_decode_reg.JAL, instr_decode_reg.JALR, instr_decode_reg.AUIPC,
+               instr_decode_reg.LUI}) begin
+      rf_wdat = rd_early;  // the link address, AUIPC's or LUI's value
     end
     else begin
       rf_wdat = load_to_reg;  // LOAD: Save the data read from memory, and other (CNT, CFU: as LW)
@@ -1606,13 +1616,14 @@ module edubos5
     $error("EDUBOS5_CHECK: go2exec outside the 1st EXECUTE clock, pc %h", {pc, 2'b00});
   end
 
-  // The return address register holds the next pc when the register file
-  // is written
-  a_pc4ret :
+  // rd_early holds the link address when JAL or JALR writes the register
+  // file
+  a_link_addr :
   assert property (@(posedge clk) disable iff (!arst_n)
-      state == FETCH_INSTR |-> pc4ret == inc_pc)
+      state == FETCH_INSTR && (instr_decode_reg.JAL || instr_decode_reg.JALR)
+      |-> rd_early == {inc_pc, inc_h, 1'b0})
   else begin
-    $error("EDUBOS5_CHECK: pc4ret is not the next pc in FETCH_INSTR, pc %h", {pc, 2'b00});
+    $error("EDUBOS5_CHECK: rd_early is not the link address in FETCH_INSTR, pc %h", {pc, 2'b00});
   end
 
   // halted is a grant: it stays as long as halt does

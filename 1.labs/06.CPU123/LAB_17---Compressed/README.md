@@ -62,7 +62,7 @@ Programs full of multiplies and arrays (lab 22) shrink least: few of their instr
 | | Without C | With C |
 |---|---|---|
 | expander | — | about 133 LUT (Gowin) |
-| eduSOC on Gowin | 113.7 MHz | 109.0 MHz: meets 108 MHz |
+| eduSOC on Gowin | 113.9 MHz | 110.1 MHz: meets 108 MHz |
 | clocks | — | the same (the voice frame, TetriSaraj start-up) |
 
 **The lesson in the timing:** the decoder is 17 LUTs, the expander 133. Put in front of the decoder, the expander adds a whole layer of logic between IMEM and the register file, and eduBOS5 ran at 86 MHz. Moved beside it, it got most of the speed back: the register numbers and the opcode decode come straight from the 16-bit fields, and the expanded word goes only to the instruction register. That left 103 MHz: the register number choice still asked "is it `c.mv`, which reads x0?". The last step takes x0 off the address. The read address picks only among the 5-bit field, the 3-bit one and sp, one `funct3` bit per quadrant; whether the operand is x0 (`c.li`, `c.mv`, `c.beqz`, `c.bnez`) is worked out beside it and clears the register file's read register. 109 MHz, and not a clock more. The lab's last question: what else in a design waits on a choice it could make beside the path, not in it?
