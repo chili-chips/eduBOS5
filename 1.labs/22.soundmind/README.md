@@ -86,7 +86,7 @@ Our own C first, then hardware, with libraries only to compare against. The mode
 | 4 | the same MAC as a RISC-V `custom-0` instruction | coprocessor or instruction: which wins, and why | ✅ output layer 4.4x, 168 LUTs; the array 44x |
 | 5 | TFLite Micro on our MAC: its dense-layer kernel swapped for ours | how a chip vendor accelerates the industry's runtime | ✅ TFLite Micro 2.5x faster, bit for bit |
 | 6 | the MAC's inputs X as a ring: one sample in, one dot product over a sliding window out; demo: an FIR on a clarinet recording | a sliding dot product is a convolution: one block for a filter, a 1D convolution layer or a correlator | ✅ an FIR 32x faster than the CPU, bit for bit |
-| 7 | the draw, 60 % of a note after step 3: profile it, the Gumbel-max trick in C, then its argmax in the MAC's output stage | the part we did not speed up sets the floor (Amdahl's law), and how to move it | ✅ the draw in the MAC: a note 3.6x faster, the same odds |
+| 7 | the draw, 59 % of a note after step 3: profile it, the Gumbel-max trick in C, then its argmax in the MAC's output stage | the part we did not speed up sets the floor (Amdahl's law), and how to move it | ✅ the draw in the MAC: a note 3.6x faster, the same odds |
 | 8 | the MAC's outputs Y as a ring with a read pointer: the MAC writes, the CPU reads at the read pointer plus an offset, pops, or frees N; the add, the wrap and the level interrupt in RTL; demo: step 6's FIR drained by interrupt | four ways for a CPU to take a stream (read each output, ping-pong, FIFO, ring with a read pointer): capacity, random access, handshake, clocks a sample | ⬜ planned |
 | 9 | [the arranger](LAB_9---Arranger/README.md): the board composes (step 7), arranges for a sevdah group by rules, plays on 16 wave-table voices; a perceptron (one neuron), learned on the board, finds the downbeat | rules, a network and a one-neuron learner side by side, each for the job it fits; what voice stealing and a bar-ahead queue cost | ✅ downbeat 87.3 % held out (rules 70.3 % and 78.2 %); the chip plays the PC's notes within 1 ms |
 
@@ -663,15 +663,15 @@ A buffer without the wrap would save the AND, but then each new sample shifts th
 Step 3 made the network fast. Now profile a note again: most of its clocks are in the draw, the part still in C. Speeding up only the network can never beat that floor. This is Amdahl's law: the part you did not speed up sets the limit.
 
 <div align="center">
-  <img alt="The draw: the part we did not speed up. 1. Where step 3's note goes: 5,138 clocks, the network 1,900, the draw 3,102 (60%), the rest 136. Step 3 made the network 23 times faster; the draw stayed C. Make the network free and a note still takes 3,238: Amdahl's law. Step 1's draw adds up 2^(logit/16) for all codes, takes a random number below the sum, then walks the sum. 2. The Gumbel-max trick: each logit times 16, plus noise -ln(-ln u) from one random u per code; the largest wins. Each code wins with odds 2^(logit/16), as step 1's draw: no sum, no walk, one pass. The noise is an 832-entry table; proven with 20 million draws, chi-square p = 0.03. 3. In the MAC's output stage: each output as it leaves the array, plus noise from xorshift32 and the noise ROM (1 block RAM); if 16 y + noise beats the best, keep its row; the CPU reads one number, the pick. Clocks a note: step 3 5,138, Gumbel-max in C 6,269, Gumbel-max in the MAC 1,439: 3.6 times step 3" width="100%" src="0.doc/lab22-gumbel-draw.png">
+  <img alt="The draw: the part we did not speed up. 1. Where step 3's note goes: 5,228 clocks, the network 1,990, the draw 3,102 (59%), the rest 136. Step 3 made the network 22 times faster; the draw stayed C. Make the network free and a note still takes 3,238: Amdahl's law. Step 1's draw adds up 2^(logit/16) for all codes, takes a random number below the sum, then walks the sum. 2. The Gumbel-max trick: each logit times 16, plus noise -ln(-ln u) from one random u per code; the largest wins. Each code wins with odds 2^(logit/16), as step 1's draw: no sum, no walk, one pass. The noise is an 832-entry table; proven with 20 million draws, chi-square p = 0.03. 3. In the MAC's output stage: each output as it leaves the array, plus noise from xorshift32 and the noise ROM (1 block RAM); if 16 y + noise beats the best, keep its row; the CPU reads one number, the pick. Clocks a note: step 3 5,228, Gumbel-max in C 6,360, Gumbel-max in the MAC 1,530: 3.4 times step 3" width="100%" src="0.doc/lab22-gumbel-draw.png">
 </div>
 
 **1. Profile first.** [`composer_gumbel.c`](../../4.sw/examples/composer_gumbel.c) times step 3's composer with `cycles()`, part by part:
 
 | A note, step 3 | Clocks | Share |
 |---|---|---|
-| ⚡ the network, on the MAC array | 1,900 | 37% |
-| 🛠️ the draw, step 1's C | 3,102 | 60% |
+| ⚡ the network, on the MAC array | 1,990 | 38% |
+| 🛠️ the draw, step 1's C | 3,102 | 59% |
 | the rest | 136 | 3% |
 
 Step 1's draw makes three passes over the codes: the weight of each, 2^(logit/16) from a table; a random number below their sum; then a walk until the sum passes it. The build is RV32IM, so the 64-bit scale is one `mulhu`: the clocks are in the loops.
@@ -682,7 +682,7 @@ Step 1's draw makes three passes over the codes: the weight of each, 2^(logit/16
 - **The proof** (`gumbel.py prove`): the composer's own logits, 200 windows, 100,000 draws each. Chi-square against 2^(logit/16): p = 0.03 over all 20 million draws, above the test's limit of 0.001; the 200 p-values are uniform (Kolmogorov-Smirnov D = 0.084, limit 0.138). A wrong draw, noise 5% too small, fails (D = 1.0). Step 1's own rounding, its 16-entry table, shows as 4.3 sigma off the exact odds: 20 million draws see it.
 - **p is random too:** for a fair draw it is uniform between 0 and 1, so one low p is no failure. With 10 seeds for the test's random numbers, p runs from 0.03 to 0.92 (median 0.64), and step 1's rounding from 0.3 to 4.3 sigma (1.8 expected).
 
-On the CPU the trick is *slower*: 6,269 clocks a note, a random number and a table read per code. Its win is elsewhere: a draw that is one pass, one compare per code, is a draw hardware can do in passing.
+On the CPU the trick is *slower*: 6,360 clocks a note, a random number and a table read per code. Its win is elsewhere: a draw that is one pass, one compare per code, is a draw hardware can do in passing.
 
 **3. The argmax in the MAC's output stage** ([`mac_draw.sv`](../../2.rtl/1.lib/nn/mac_draw.sv)):
 - **The outputs** leave the array one by one, row 0 first, on their way into R. The draw watches them.
@@ -712,14 +712,14 @@ The same 4 tunes from the C and from the MAC, note for note, and as `gumbel.py`'
 
 <table>
   <tr><th></th><th>⏱️ A note</th><th>🧮 DSP blocks</th><th>🗃️ Block RAMs</th><th>🔲 LUTs and ALUs</th></tr>
-  <tr><td>🔌 step 3: the network on the MAC, step 1's draw in C</td><td>5,138</td><td>5</td><td>4</td><td>1,260</td></tr>
-  <tr><td>🛠️ step 3's network, Gumbel-max in C</td><td>6,269</td><td>5</td><td>4</td><td>1,260</td></tr>
-  <tr><td>⚡ <b>Gumbel-max in the MAC</b></td><td><b>1,439: 3.6x</b></td><td><b>5</b></td><td><b>5</b></td><td><b>1,628</b></td></tr>
+  <tr><td>🔌 step 3: the network on the MAC, step 1's draw in C</td><td>5,228</td><td>5</td><td>4</td><td>1,260</td></tr>
+  <tr><td>🛠️ step 3's network, Gumbel-max in C</td><td>6,360</td><td>5</td><td>4</td><td>1,260</td></tr>
+  <tr><td>⚡ <b>Gumbel-max in the MAC</b></td><td><b>1,530: 3.4x</b></td><td><b>5</b></td><td><b>5</b></td><td><b>1,628</b></td></tr>
 </table>
 
 The draw adds 368 LUTs and ALUs, 149 flip-flops and one block RAM, the noise ROM, to step 3's array. No DSP block: 16 × y is a shift. eduSOC still meets 108 MHz: 109.3 MHz.
 
-**Where the clocks went.** The draw in the MAC costs no clocks: it runs while the outputs go into R. The CPU no longer reads the 30 logits back either, only the two picks. So a note takes less than the network did alone in step 3 (1,900). What is left is the hidden layer, the window's inputs, and the bus.
+**Where the clocks went.** The draw in the MAC costs no clocks: it runs while the outputs go into R. The CPU no longer reads the 30 logits back either, only the two picks. So a note takes less than the network did alone in step 3 (1,990). What is left is the hidden layer, the window's inputs, and the bus.
 
 💡 **How to choose:** profile before you build. A faster block only helps the part it runs; the rest is the floor. Then ask which form of the work suits the hardware. Here a sum-and-walk became an argmax: worse on a CPU, free in a pipeline. The same move is why NPUs fuse ReLU, pooling and top-K into their output stage.
 

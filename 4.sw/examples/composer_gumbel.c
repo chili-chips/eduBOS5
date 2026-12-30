@@ -83,9 +83,10 @@ static void mac_load(void) {
 
 // the window, as 1s in X
 static void window(const uint8_t *pitch, const uint8_t *length) {
+  for (uint32_t j = 0; j < 2u * WINDOW; j++) {  // the last window's 1s out first:
+    mac_x(hot[j], 0);                           // a 1 just set may share a place with an old one
+  }
   for (uint32_t j = 0; j < WINDOW; j++) {
-    mac_x(hot[2u * j], 0);
-    mac_x(hot[2u * j + 1u], 0);
     hot[2u * j]      = (uint8_t)(j * CODES + pitch[j]);
     hot[2u * j + 1u] = (uint8_t)(j * CODES + PITCHES + length[j]);
     mac_x(hot[2u * j], 1);

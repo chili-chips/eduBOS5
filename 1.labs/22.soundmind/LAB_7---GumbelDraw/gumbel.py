@@ -278,6 +278,7 @@ def sv():
 package gumbel_pkg;
 
   typedef logic [9:0] entry_t;
+
   typedef logic signed [15:0] noise_t;
 
   // u < 2^31: u >> 23. Else, of v = ~u: the zeros before its leading
