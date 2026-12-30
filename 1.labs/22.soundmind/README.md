@@ -72,6 +72,8 @@ Each song's mode comes from its notes above the final. These are makam families 
 
 **The real-life concept:** inference on a small chip (TinyML): quantized weights, multiply-accumulate as the one operation that matters, and an accelerator sized to its budget of multipliers, memory and clocks.
 
+**Final versions:** the MAC blocks in [`2.rtl/1.lib/nn`](../../2.rtl/1.lib/nn/README.md), the 16 voices' `wave_synth` in [`2.rtl/1.lib/audio`](../../2.rtl/1.lib/audio/README.md).
+
 ## Plan
 
 Our own C first, then hardware, with libraries only to compare against. The models are small enough that the code stays readable: a dense layer is about 30 lines of C, and that inner loop is what the hardware replaces.

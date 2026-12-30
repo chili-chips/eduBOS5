@@ -23,6 +23,8 @@ a sample: 8 voices in 64 clocks of 4480; at the top step the SDRAM is busy 6.8% 
   <img alt="Block diagram of lab_18. The 27 MHz oscillator feeds fpga_pll, 108 MHz. S1 picks the next scene, S2 block RAM or the SDRAM, through button_press. wave_player, in the CPU's place, plays the tune: a note on the next voice, play then stop, a drum on voice 7, four scenes. synth_wavetable plays 8 voices, one after the other: the fetcher reads a word of 2 samples for any voice with room, following the loop, into a FIFO of 16 samples a voice; the datapath takes the FIFO's first two samples, draws the line between them, times the gain (with the release after the key), adds to the sum, and drops the samples the step went past; 8 clocks a voice, 64 of a sample's 4480. The words come from wave_mem: wave_rom, 4096 samples in block RAM, or sdram_ctrl (lab 12) and the 8 MB SDRAM in the package; at power-up the loader copies the ROM into the SDRAM. The sample goes to lab 14's i2s_master, 24 107 Hz, on pins 56, 55, 54, 51 to the MAX98357A and the speaker. LED0-1 the scene, LED2 the SDRAM, LED3 the recordings loaded, LED4 a voice sounds, LED5 a click" width="100%" src="0.doc/lab18-blocks.png">
 </div>
 
+**Final versions:** the voices, `wave_synth` and the effects in [`2.rtl/1.lib/audio`](../../2.rtl/1.lib/audio/README.md).
+
 ## The recordings
 
 Two sounds, made by [`sounds.py`](1.gowin/src/sounds.py), 4096 samples of 16 bits, ours (BSD-3-Clause, like the code):
