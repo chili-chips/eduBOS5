@@ -20,9 +20,12 @@
 //
 //   The presets are a ROM, as the CPU's program would hold them: 16 x 32
 //   words, one a preset and partial (lab_17_pkg's voicing, computed when
-//   the chip is built; presets 9 to 15 silent). One block RAM's worth, and
-//   no logic between S1 and the synth. S2's percussion takes the last
-//   partial over.
+//   the chip is built; presets 9 to 15 silent). No logic between S1 and
+//   the synth. S2's percussion takes the last partial over.
+//
+//   A ROM word keeps a partial in short (rom_word_t): its envelope is one
+//   of three shapes, so 63 bits, not 101. Two block RAMs, not three: a
+//   tool keeps every bit that changes, also bits that repeat others.
 //
 //   ready: in S_WAIT, between notes. The synth makes a sample only then, so
 //   a note and its partials always change at a sample's edge.
@@ -59,9 +62,71 @@ module drawbar_player
     S_WAIT  = 3'd5
   } state_t;
 
+  // a partial's envelope, in the ROM
+  typedef enum logic [1:0] {
+    SHAPE_NONE   = 2'd0,  // all 0: a silent preset
+    SHAPE_ORGAN  = 2'd1,  // ENV_ORGAN
+    SHAPE_STRUCK = 2'd2   // env_struck(decay)
+  } env_shape_t;
+
+  // a partial, as the ROM keeps it
+  typedef struct packed {
+    logic [VW-1:0]      voice;   // [62:61]
+    wave_t              wave;    // [60:58]
+    logic [15:0]        ratio;   // [57:42]
+    logic signed [15:0] detune;  // [41:26]
+    logic [7:0]         gain;    // [25:18]
+    env_shape_t         shape;   // [17:16]
+    logic [15:0]        decay;   // [15:0] SHAPE_STRUCK's, else 0
+  } rom_word_t;
+
   localparam int CNT_W = 24;
-  localparam int ROM_N = 16 * PARTIALS;         // a preset_t and a partial: 9 bits
-  localparam int CFG_W = $bits(partial_cfg_t);
+  localparam int ROM_N = 16 * PARTIALS;      // a preset_t and a partial: 9 bits
+  localparam int ROM_W = $bits(rom_word_t);
+
+  // a partial into a ROM word: voicing's envelopes are the three shapes
+  function automatic rom_word_t to_rom(input partial_cfg_t c);
+    rom_word_t w;
+    w.voice  = c.voice;
+    w.wave   = c.wave;
+    w.ratio  = c.ratio;
+    w.detune = c.detune;
+    w.gain   = c.gain;
+    w.shape  = SHAPE_STRUCK;
+    w.decay  = c.env.decay_step;
+    if (c.env == ENV_ORGAN) begin
+      w.shape = SHAPE_ORGAN;
+      w.decay = '0;
+    end
+    else if (c.env == '0) begin
+      w.shape = SHAPE_NONE;
+      w.decay = '0;
+    end
+    return w;
+  endfunction : to_rom
+
+  // a ROM word back into the partial
+  function automatic partial_cfg_t from_rom(input rom_word_t w);
+    partial_cfg_t c;
+    c        = '0;
+    c.voice  = w.voice;
+    c.wave   = w.wave;
+    c.ratio  = w.ratio;
+    c.detune = w.detune;
+    c.gain   = w.gain;
+    unique case (w.shape)
+      SHAPE_ORGAN: begin
+        c.env = ENV_ORGAN;
+      end
+      SHAPE_STRUCK: begin
+        c.env = env_struck(w.decay);
+      end
+      default: begin  // SHAPE_NONE
+        c.env = '0;
+      end
+    endcase
+    return c;
+  endfunction : from_rom
 
   state_t                    state;
   logic         [TUNE_W-1:0] i;  // the step
@@ -71,20 +136,24 @@ module drawbar_player
   preset_t                   have;  // the preset the partials hold
   logic                      have_perc;
 
-  // the presets
-  logic         [ CFG_W-1:0] rom                                    [ROM_N];
-  partial_cfg_t              word;  // partial p of the preset, read
+  // the presets: rom_word_t words, declared as plain vectors. Gowin then
+  // names the block RAMs after rom, so check-gowin-ram.py finds them
+  logic         [ ROM_W-1:0] rom                                     [ROM_N];
+  rom_word_t                 rom_q;  // partial p of the preset, read
+  partial_cfg_t              word;  // ... in full
 
   initial begin
     for (int a = 0; a < ROM_N; a++) begin
       rom[a] = (a / PARTIALS < PRESETS) ?
-          voicing(preset_t'(a / PARTIALS), 1'b0, part_t'(a % PARTIALS)) : '0;
+          to_rom(voicing(preset_t'(a / PARTIALS), 1'b0, part_t'(a % PARTIALS))) : '0;
     end
   end
 
   always_ff @(posedge clk) begin : _rom
-    word <= rom[{have, p}];
+    rom_q <= rom[{have, p}];
   end : _rom
+
+  assign word  = from_rom(rom_q);
 
   assign ready = (state == S_WAIT);
 

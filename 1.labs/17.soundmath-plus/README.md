@@ -109,10 +109,10 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04, OSS CA
 | `tb_lab_17`, JanusHDL, the first note | ✅ 2400 samples against the model; 2368 frames at the pins, 0 errors; 9 spectrum checks |
 | eduSOC bench (Verilator): `organ`, `synth_clocks` | ✅ `organ`: drawbars 16', 5⅓', 8' at 3072.0, 3071.5, 3071.8 (want 3071.9), the other six under 0.3; `synth_clocks`: the clocks in [part 4](LAB_4---eduSOC/README.md) |
 | eduBOS5 `run-lint.sh`, all phases; `run-format.sh`; LintCrux; `reuse lint` | 0 findings; clean; clean; compliant |
-| Gowin, timing | met: 108 MHz, Fmax 118.5 MHz |
-| Gowin, resources | 1188 LUT (222 of them ALU), 92 RAM16 (cfg_ram, state_ram, the I2S FIFO), 750 registers (11 in the I/O blocks), 4 block RAMs (the sine table, 3 for the presets), 4 multipliers 18×18 (3 DSP blocks), 1 PLL |
-| Apicula, timing | met: Fmax 120.2 MHz (seed 1). Seeds 1 to 10 give 103.5 to 120.2 MHz; 3, 5, 6, 7 miss, each worst path starting at the reset, timed as data: [nextpnr#1864](https://github.com/YosysHQ/nextpnr/issues/1864) |
-| Apicula, resources | 1415 LUT (446 of them ALU), 98 RAM16, 835 registers, 3 block RAMs, 6 multipliers 18×18, 1 PLL. The extra ALUs: constant compares on carry chains ([yosys#6698](https://github.com/YosysHQ/yosys/issues/6698)) and a 32×16 multiply without `MULTALU36X18` ([yosys#6699](https://github.com/YosysHQ/yosys/issues/6699)) |
+| Gowin, timing | met: 108 MHz, Fmax 115.9 MHz |
+| Gowin, resources | 1164 LUT (222 of them ALU), 92 RAM16 (cfg_ram, state_ram, the I2S FIFO), 726 registers (11 in the I/O blocks), 3 block RAMs (the sine table, 2 for the presets), 4 multipliers 18×18 (3 DSP blocks), 1 PLL |
+| Apicula, timing | met: Fmax 110.9 MHz (seed 6). Seeds 1 to 10 give 99.1 to 110.9 MHz; all but 6 and 10 miss, each worst path starting at the reset, timed as data: [nextpnr#1864](https://github.com/YosysHQ/nextpnr/issues/1864) |
+| Apicula, resources | 1388 LUT (446 of them ALU), 98 RAM16, 807 registers, 2 block RAMs, 6 multipliers 18×18, 1 PLL. The extra ALUs: constant compares on carry chains ([yosys#6698](https://github.com/YosysHQ/yosys/issues/6698)) and a 32×16 multiply without `MULTALU36X18` ([yosys#6699](https://github.com/YosysHQ/yosys/issues/6699)). ❌ The presets' ROM is wrong: `read_slang` fills 98 of its 512 words with the case default of `voicing` ([yosys#6700](https://github.com/YosysHQ/yosys/issues/6700)), so it takes 1 block RAM, not 2 |
 | eduSOC with the partials, Gowin (HDMI) | met: 108 MHz, Fmax 110.0 MHz; 10 351 LUT (1433 ALU), 5932 registers, 25 block RAMs, 6 DSP blocks. The partials add about 1380 LUT, 870 registers, 1 block RAM and 2 DSP blocks to lab 16's |
 
 **Status:** simulated; board test pending.

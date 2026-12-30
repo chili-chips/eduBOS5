@@ -9,9 +9,9 @@
 # with openFPGALoader -b tangnano20k build/lab_17.fs
 #==========================================================================
 cd "$(dirname "$0")"
-# Seed 1: 120.2 MHz. Seeds 1 to 10 reach 103.5 to 120.2 MHz; 3, 5, 6 and 7
-# miss 108, their worst paths starting at the reset, timed as data
+# Seed 6: 110.9 MHz. Seeds 1 to 10 reach 99.1 to 110.9 MHz; all but 6 and
+# 10 miss 108, their worst paths starting at the reset, timed as data
 # (nextpnr#1864)
-export SEED=${SEED:-1}
+export SEED=${SEED:-6}
 exec bash "$(git rev-parse --show-toplevel)/6.build/top_build.Apicula/run-apicula.sh" \
   ../1.gowin/lab_17.gprj lab_17 build

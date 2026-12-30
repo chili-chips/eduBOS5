@@ -425,6 +425,10 @@ verilator ^%Warning-UNUSEDSIGNAL: 2\.rtl/3\.eduSOC/soc_cpu\.FEMTORV\.sv:[0-9:]+ 
 # 32 words wants. Only an attribute in FemtoRV's file would move Gowin
 # EDA, and the file stays as upstream has it
 gowin-ram ^2\.rtl/1\.lib/femtorv/femtorv32_electron\.v:[0-9]+: memory (u_soc[/.])?u_cpu\.u_cpu\.registerFile \(32x32\): Gowin BSRAM, Yosys LUTRAM
+# gowin-ram: lab 17's presets ROM has 41 distinct changing bit columns: 2
+# block RAMs, as Gowin EDA builds it. read_slang fills 98 of its words with
+# voicing's case default (yosys#6700), and the wrong contents fit 1
+gowin-ram ^1\.labs/17\.soundmath-plus/1\.gowin/src/drawbar_player\.sv:[0-9]+: memory u_player\.rom \(512x[0-9]+\): Gowin 2 block RAMs, Yosys 1, minimum 1$
 
 # -----------------------------------------------------------------------------
 # Project:     eduBOS5
