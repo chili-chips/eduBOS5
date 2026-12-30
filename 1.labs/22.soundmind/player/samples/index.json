@@ -4,6 +4,7 @@
   "licence": [
    "CC0 1.0"
   ],
+  "gain": -0.3,
   "notes": [
    {
     "file": "saz/saz-43",
@@ -165,6 +166,7 @@
   "licence": [
    "CC0 1.0"
   ],
+  "gain": -2.9,
   "notes": [
    {
     "file": "cello/cello-e2-s1",
@@ -383,6 +385,7 @@
   "licence": [
    "CC0 1.0"
   ],
+  "gain": -3.6,
   "notes": [
    {
     "file": "clarinet/clarinet-d3-v2",
@@ -499,6 +502,7 @@
   "licence": [
    "CC BY 4.0"
   ],
+  "gain": -5.9,
   "notes": [
    {
     "file": "male/male-47-f",
@@ -675,6 +679,7 @@
   "licence": [
    "CC BY 4.0"
   ],
+  "gain": -6.1,
   "notes": [
    {
     "file": "female/female-60-f",

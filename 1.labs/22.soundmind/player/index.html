@@ -277,16 +277,17 @@ function audio() {
 // the nearest recorded pitch, sped up or slowed down to the note. Held notes
 // loop the sample's steady part. A voice loads on first use.
 
-// voice: octave shift, gain, attack and release (s). Every tune lies in B3
+// voice: octave shift, attack and release (s); its gain (dB) comes from
+// samples/index.json, measured, so every voice plays as loud. Every tune lies in B3
 // to G5, so one octave fits all 183: the saz, the cello and the male voice
 // play it an octave below the print (B2 to G4), the clarinet and the female
 // voice as printed; the singers' samples span B2 to G4 and C4 to G5.
 const SAMPLED = {
-  saz:      { oct: -1, gain: 0.6, attack: 0.002, release: 0.25 },
-  cello:    { oct: -1, gain: 1.1, attack: 0.04, release: 0.3 },
-  clarinet: { oct: 0, gain: 1.0, attack: 0.012, release: 0.12 },
-  male:     { oct: -1, gain: 1.0, attack: 0.06, release: 0.15 },
-  female:   { oct: 0, gain: 1.0, attack: 0.06, release: 0.15 },
+  saz:      { oct: -1, attack: 0.002, release: 0.25 },
+  cello:    { oct: -1, attack: 0.04, release: 0.3 },
+  clarinet: { oct: 0, attack: 0.012, release: 0.12 },
+  male:     { oct: -1, attack: 0.06, release: 0.15 },
+  female:   { oct: 0, attack: 0.06, release: 0.15 },
 };
 let INDEX = null;                 // samples/index.json
 const banks = {};                 // voice -> Promise of its notes, each with its buffer
@@ -345,10 +346,11 @@ function ready() {
   if (!SAMPLED[v]) return Promise.resolve();
   audio();
   const shown = setTimeout(() => { $("msg").textContent = "Loading the " + v + " samples…"; }, 150);
-  return loadVoice(v).then((notes) => {
+  return Promise.all([loadVoice(v), fetchIndex()]).then(([notes, idx]) => {
     clearTimeout(shown);
     $("msg").textContent = "";
     SAMPLED[v].notes = notes;
+    SAMPLED[v].gain = Math.pow(10, (idx[v].gain || 0) / 20);
   }).catch(() => {
     clearTimeout(shown);
     $("msg").textContent = "Could not load the " + v + " samples.";
@@ -678,6 +680,35 @@ let SOUNDS = null;     // sounds.json, or null
 let slist = null;      // the list shown
 let sitem = null;      // the sound shown
 
+// Every track at the same loudness: make_sounds.py measured each MP3 and gave
+// it a gain (dB). The <audio> plays through Web Audio, so a gain may also lift;
+// a track marked "limit" passes a limiter that holds its peaks at -1 dBFS.
+let clipGain = null, clipLimit = null;
+
+function clipLevel() {
+  if (!sitem || !clipGain) return;
+  clipGain.gain.value = Math.pow(10, (sitem.gain || 0) / 20);
+  clipGain.disconnect();
+  clipGain.connect(sitem.limit ? clipLimit : ctx.destination);
+}
+
+function clipAudio() {
+  audio();
+  if (!clipGain) {
+    const src = ctx.createMediaElementSource($("clip"));
+    clipGain = ctx.createGain();
+    clipLimit = ctx.createDynamicsCompressor();
+    clipLimit.threshold.value = -1;
+    clipLimit.knee.value = 0;
+    clipLimit.ratio.value = 20;
+    clipLimit.attack.value = 0.001;
+    clipLimit.release.value = 0.1;
+    clipLimit.connect(ctx.destination);
+    src.connect(clipGain);
+  }
+  clipLevel();
+}
+
 function fillLists() {
   const sel = $("list");
   sel.options[0].textContent = "Human-composed songs (" + DATA.songs.length + ")";
@@ -756,7 +787,8 @@ function showSound(id, playIt) {
   document.querySelectorAll("#soundTable tr").forEach((r) => r.classList.toggle("now", r.dataset.id === id));
   const clip = $("clip");
   clip.src = sitem.file;
-  if (playIt) clip.play().catch(() => {});
+  clipLevel();
+  if (playIt) { clipAudio(); clip.play().catch(() => {}); }
 }
 
 function stepSound(by, playIt) {
@@ -773,6 +805,7 @@ function initSounds() {
   $("prev").addEventListener("click", () => stepSound(-1, true));
   $("next").addEventListener("click", () => stepSound(1, true));
   $("clip").addEventListener("ended", () => { if ($("playOn").checked) stepSound(1, true); });
+  $("clip").addEventListener("play", clipAudio);     // the player's own play button too
   const [l, s] = START.split("/");
   if (s !== undefined && SOUNDS && SOUNDS.lists.some((x) => x.id === l)) showList(l, s);
 }

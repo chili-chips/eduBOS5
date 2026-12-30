@@ -15,7 +15,9 @@
      "by": "lab_15 chip: power-up",
      "note": "a 256-entry quarter table; the tune, then 4 chords; the speaker's (left) channel",
      "file": "sounds/lab15/wave4-pluck.mp3",
-     "sec": 6.5
+     "sec": 6.5,
+     "lufs": -15.0,
+     "gain": -4.0
     },
     {
      "id": "wave4-organ",
@@ -23,7 +25,9 @@
      "by": "lab_15 chip: power-up, S2",
      "note": "a 256-entry quarter table; the tune, then 4 chords; the speaker's (left) channel",
      "file": "sounds/lab15/wave4-organ.mp3",
-     "sec": 6.5
+     "sec": 6.5,
+     "lufs": -10.0,
+     "gain": -9.0
     },
     {
      "id": "wave5-pluck",
@@ -31,7 +35,9 @@
      "by": "lab_15 chip: S1 once",
      "note": "cordic_rotate: the envelope in its start vector; the tune, then 4 chords; the speaker's (left) channel",
      "file": "sounds/lab15/wave5-pluck.mp3",
-     "sec": 6.5
+     "sec": 6.5,
+     "lufs": -15.0,
+     "gain": -4.0
     },
     {
      "id": "wave5-organ",
@@ -39,7 +45,9 @@
      "by": "lab_15 chip: S1 once, S2",
      "note": "cordic_rotate: the envelope in its start vector; the tune, then 4 chords; the speaker's (left) channel",
      "file": "sounds/lab15/wave5-organ.mp3",
-     "sec": 6.5
+     "sec": 6.5,
+     "lufs": -10.0,
+     "gain": -9.0
     },
     {
      "id": "wave0-pluck",
@@ -47,7 +55,9 @@
      "by": "lab_15 chip: S1 twice",
      "note": "the phase's top bit; hear the aliasing on high notes; the tune, then 4 chords; the speaker's (left) channel",
      "file": "sounds/lab15/wave0-pluck.mp3",
-     "sec": 6.5
+     "sec": 6.5,
+     "lufs": -11.5,
+     "gain": -7.5
     },
     {
      "id": "wave0-organ",
@@ -55,7 +65,9 @@
      "by": "lab_15 chip: S1 twice, S2",
      "note": "the phase's top bit; hear the aliasing on high notes; the tune, then 4 chords; the speaker's (left) channel",
      "file": "sounds/lab15/wave0-organ.mp3",
-     "sec": 6.5
+     "sec": 6.5,
+     "lufs": -6.8,
+     "gain": -12.2
     },
     {
      "id": "wave1-pluck",
@@ -63,7 +75,9 @@
      "by": "lab_15 chip: S1 3 times",
      "note": "the phase itself; the tune, then 4 chords; the speaker's (left) channel",
      "file": "sounds/lab15/wave1-pluck.mp3",
-     "sec": 6.5
+     "sec": 6.5,
+     "lufs": -15.0,
+     "gain": -4.0
     },
     {
      "id": "wave1-organ",
@@ -71,7 +85,9 @@
      "by": "lab_15 chip: S1 3 times, S2",
      "note": "the phase itself; the tune, then 4 chords; the speaker's (left) channel",
      "file": "sounds/lab15/wave1-organ.mp3",
-     "sec": 6.5
+     "sec": 6.5,
+     "lufs": -9.9,
+     "gain": -9.1
     },
     {
      "id": "wave2-pluck",
@@ -79,7 +95,9 @@
      "by": "lab_15 chip: S1 4 times",
      "note": "the phase folded; the tune, then 4 chords; the speaker's (left) channel",
      "file": "sounds/lab15/wave2-pluck.mp3",
-     "sec": 6.5
+     "sec": 6.5,
+     "lufs": -16.8,
+     "gain": -2.2
     },
     {
      "id": "wave2-organ",
@@ -87,7 +105,9 @@
      "by": "lab_15 chip: S1 4 times, S2",
      "note": "the phase folded; the tune, then 4 chords; the speaker's (left) channel",
      "file": "sounds/lab15/wave2-organ.mp3",
-     "sec": 6.5
+     "sec": 6.5,
+     "lufs": -11.7,
+     "gain": -7.3
     },
     {
      "id": "wave3-pluck",
@@ -95,7 +115,9 @@
      "by": "lab_15 chip: S1 5 times",
      "note": "a quarter of the period high; the tune, then 4 chords; the speaker's (left) channel",
      "file": "sounds/lab15/wave3-pluck.mp3",
-     "sec": 6.5
+     "sec": 6.5,
+     "lufs": -12.0,
+     "gain": -7.0
     },
     {
      "id": "wave3-organ",
@@ -103,7 +125,9 @@
      "by": "lab_15 chip: S1 5 times, S2",
      "note": "a quarter of the period high; the tune, then 4 chords; the speaker's (left) channel",
      "file": "sounds/lab15/wave3-organ.mp3",
-     "sec": 6.5
+     "sec": 6.5,
+     "lufs": -7.5,
+     "gain": -11.5
     },
     {
      "id": "soc-beeps",
@@ -111,7 +135,9 @@
      "by": "eduSOC: make load APP=beeps",
      "note": "beeps.c: the tune, plucked sines, then saw chords under a pulse; one loop, 6.52 s",
      "file": "sounds/lab15/soc-beeps.mp3",
-     "sec": 6.5
+     "sec": 6.5,
+     "lufs": -7.9,
+     "gain": -11.1
     }
    ]
   },
@@ -128,7 +154,9 @@
      "by": "lab_16 chip: power-up",
      "note": "a swept saw lead, then pulse bass, hard sync, ring-mod bell, noise hi-hat",
      "file": "sounds/lab16/mode0-soft.mp3",
-     "sec": 6.5
+     "sec": 6.5,
+     "lufs": -11.2,
+     "gain": -7.8
     },
     {
      "id": "mode0-peak",
@@ -136,7 +164,9 @@
      "by": "lab_16 chip: power-up, S2",
      "note": "a swept saw lead, then pulse bass, hard sync, ring-mod bell, noise hi-hat",
      "file": "sounds/lab16/mode0-peak.mp3",
-     "sec": 6.5
+     "sec": 6.5,
+     "lufs": -7.5,
+     "gain": -11.5
     },
     {
      "id": "mode1-soft",
@@ -144,7 +174,9 @@
      "by": "lab_16 chip: S1 once",
      "note": "a swept saw lead, then pulse bass, hard sync, ring-mod bell, noise hi-hat",
      "file": "sounds/lab16/mode1-soft.mp3",
-     "sec": 6.5
+     "sec": 6.5,
+     "lufs": -14.8,
+     "gain": -4.2
     },
     {
      "id": "mode1-peak",
@@ -152,7 +184,9 @@
      "by": "lab_16 chip: S1 once, S2",
      "note": "a swept saw lead, then pulse bass, hard sync, ring-mod bell, noise hi-hat",
      "file": "sounds/lab16/mode1-peak.mp3",
-     "sec": 6.5
+     "sec": 6.5,
+     "lufs": -8.6,
+     "gain": -10.4
     },
     {
      "id": "mode2-soft",
@@ -160,7 +194,9 @@
      "by": "lab_16 chip: S1 twice",
      "note": "a swept saw lead, then pulse bass, hard sync, ring-mod bell, noise hi-hat",
      "file": "sounds/lab16/mode2-soft.mp3",
-     "sec": 6.5
+     "sec": 6.5,
+     "lufs": -13.2,
+     "gain": -5.8
     },
     {
      "id": "mode2-peak",
@@ -168,7 +204,9 @@
      "by": "lab_16 chip: S1 twice, S2",
      "note": "a swept saw lead, then pulse bass, hard sync, ring-mod bell, noise hi-hat",
      "file": "sounds/lab16/mode2-peak.mp3",
-     "sec": 6.5
+     "sec": 6.5,
+     "lufs": -8.1,
+     "gain": -10.9
     },
     {
      "id": "mode3-soft",
@@ -176,7 +214,9 @@
      "by": "lab_16 chip: S1 3 times",
      "note": "a swept saw lead, then pulse bass, hard sync, ring-mod bell, noise hi-hat",
      "file": "sounds/lab16/mode3-soft.mp3",
-     "sec": 6.5
+     "sec": 6.5,
+     "lufs": -11.8,
+     "gain": -7.2
     },
     {
      "id": "mode3-peak",
@@ -184,7 +224,9 @@
      "by": "lab_16 chip: S1 3 times, S2",
      "note": "a swept saw lead, then pulse bass, hard sync, ring-mod bell, noise hi-hat",
      "file": "sounds/lab16/mode3-peak.mp3",
-     "sec": 6.5
+     "sec": 6.5,
+     "lufs": -11.5,
+     "gain": -7.5
     },
     {
      "id": "mode4-soft",
@@ -192,7 +234,9 @@
      "by": "lab_16 chip: S1 4 times",
      "note": "a swept saw lead, then pulse bass, hard sync, ring-mod bell, noise hi-hat",
      "file": "sounds/lab16/mode4-soft.mp3",
-     "sec": 6.5
+     "sec": 6.5,
+     "lufs": -12.3,
+     "gain": -6.7
     },
     {
      "id": "mode4-peak",
@@ -200,7 +244,9 @@
      "by": "lab_16 chip: S1 4 times, S2",
      "note": "a swept saw lead, then pulse bass, hard sync, ring-mod bell, noise hi-hat",
      "file": "sounds/lab16/mode4-peak.mp3",
-     "sec": 6.5
+     "sec": 6.5,
+     "lufs": -12.3,
+     "gain": -6.7
     },
     {
      "id": "soc-sid",
@@ -208,7 +254,9 @@
      "by": "eduSOC: make load APP=sid",
      "note": "sid.c: the low-pass, swept by the CPU; one loop, 6.52 s",
      "file": "sounds/lab16/soc-sid.mp3",
-     "sec": 6.5
+     "sec": 6.5,
+     "lufs": -11.1,
+     "gain": -7.9
     }
    ]
   },
@@ -225,7 +273,9 @@
      "by": "lab_17 chip: power-up",
      "note": "drawbars 88 8000 000",
      "file": "sounds/lab17/preset0.mp3",
-     "sec": 3.9
+     "sec": 3.9,
+     "lufs": -20.8,
+     "gain": 1.8
     },
     {
      "id": "preset0-perc",
@@ -233,7 +283,9 @@
      "by": "lab_17 chip: power-up, S2",
      "note": "drawbars 88 8000 000; a struck 2 2/3' on each note",
      "file": "sounds/lab17/preset0-perc.mp3",
-     "sec": 3.9
+     "sec": 3.9,
+     "lufs": -20.3,
+     "gain": 1.3
     },
     {
      "id": "preset1",
@@ -241,7 +293,9 @@
      "by": "lab_17 chip: S1 once",
      "note": "drawbars 88 8888 888",
      "file": "sounds/lab17/preset1.mp3",
-     "sec": 3.9
+     "sec": 3.9,
+     "lufs": -14.3,
+     "gain": -4.7
     },
     {
      "id": "preset1-perc",
@@ -249,7 +303,9 @@
      "by": "lab_17 chip: S1 once, S2",
      "note": "drawbars 88 8888 888; a struck 2 2/3' on each note",
      "file": "sounds/lab17/preset1-perc.mp3",
-     "sec": 3.9
+     "sec": 3.9,
+     "lufs": -13.9,
+     "gain": -5.1
     },
     {
      "id": "preset2",
@@ -257,7 +313,9 @@
      "by": "lab_17 chip: S1 twice",
      "note": "drawbars 00 8080 800: odd harmonics, a clarinet",
      "file": "sounds/lab17/preset2.mp3",
-     "sec": 3.9
+     "sec": 3.9,
+     "lufs": -19.4,
+     "gain": 0.4
     },
     {
      "id": "preset2-perc",
@@ -265,7 +323,9 @@
      "by": "lab_17 chip: S1 twice, S2",
      "note": "drawbars 00 8080 800: odd harmonics, a clarinet; a struck 2 2/3' on each note",
      "file": "sounds/lab17/preset2-perc.mp3",
-     "sec": 3.9
+     "sec": 3.9,
+     "lufs": -18.0,
+     "gain": -1.0
     },
     {
      "id": "preset3",
@@ -273,7 +333,9 @@
      "by": "lab_17 chip: S1 3 times",
      "note": "odd harmonics 1/3, 1/5 ... 1/15",
      "file": "sounds/lab17/preset3.mp3",
-     "sec": 3.9
+     "sec": 3.9,
+     "lufs": -7.8,
+     "gain": -11.2
     },
     {
      "id": "preset3-perc",
@@ -281,7 +343,9 @@
      "by": "lab_17 chip: S1 3 times, S2",
      "note": "odd harmonics 1/3, 1/5 ... 1/15; a struck 2 2/3' on each note",
      "file": "sounds/lab17/preset3-perc.mp3",
-     "sec": 3.9
+     "sec": 3.9,
+     "lufs": -7.6,
+     "gain": -11.4
     },
     {
      "id": "preset4",
@@ -289,7 +353,9 @@
      "by": "lab_17 chip: S1 4 times",
      "note": "from the phase, to compare",
      "file": "sounds/lab17/preset4.mp3",
-     "sec": 3.9
+     "sec": 3.9,
+     "lufs": -7.5,
+     "gain": -11.5
     },
     {
      "id": "preset4-perc",
@@ -297,7 +363,9 @@
      "by": "lab_17 chip: S1 4 times, S2",
      "note": "from the phase, to compare; a struck 2 2/3' on each note",
      "file": "sounds/lab17/preset4-perc.mp3",
-     "sec": 3.9
+     "sec": 3.9,
+     "lufs": -7.3,
+     "gain": -11.7
     },
     {
      "id": "preset5",
@@ -305,7 +373,9 @@
      "by": "lab_17 chip: S1 5 times",
      "note": "16 harmonics 1/2, 1/3 ... 1/16",
      "file": "sounds/lab17/preset5.mp3",
-     "sec": 3.9
+     "sec": 3.9,
+     "lufs": -10.4,
+     "gain": -8.6
     },
     {
      "id": "preset5-perc",
@@ -313,7 +383,9 @@
      "by": "lab_17 chip: S1 5 times, S2",
      "note": "16 harmonics 1/2, 1/3 ... 1/16; a struck 2 2/3' on each note",
      "file": "sounds/lab17/preset5-perc.mp3",
-     "sec": 3.9
+     "sec": 3.9,
+     "lufs": -10.2,
+     "gain": -8.8
     },
     {
      "id": "preset6",
@@ -321,7 +393,9 @@
      "by": "lab_17 chip: S1 6 times",
      "note": "from the phase, to compare",
      "file": "sounds/lab17/preset6.mp3",
-     "sec": 3.9
+     "sec": 3.9,
+     "lufs": -10.1,
+     "gain": -8.9
     },
     {
      "id": "preset6-perc",
@@ -329,7 +403,9 @@
      "by": "lab_17 chip: S1 6 times, S2",
      "note": "from the phase, to compare; a struck 2 2/3' on each note",
      "file": "sounds/lab17/preset6-perc.mp3",
-     "sec": 3.9
+     "sec": 3.9,
+     "lufs": -10.2,
+     "gain": -8.8
     },
     {
      "id": "preset7",
@@ -337,7 +413,9 @@
      "by": "lab_17 chip: S1 7 times",
      "note": "8 harmonics, the high ones die first",
      "file": "sounds/lab17/preset7.mp3",
-     "sec": 3.9
+     "sec": 3.9,
+     "lufs": -10.7,
+     "gain": -8.3
     },
     {
      "id": "preset7-perc",
@@ -345,7 +423,9 @@
      "by": "lab_17 chip: S1 7 times, S2",
      "note": "8 harmonics, the high ones die first; a struck 2 2/3' on each note",
      "file": "sounds/lab17/preset7-perc.mp3",
-     "sec": 3.9
+     "sec": 3.9,
+     "lufs": -10.4,
+     "gain": -8.6
     },
     {
      "id": "preset8",
@@ -353,7 +433,9 @@
      "by": "lab_17 chip: S1 8 times",
      "note": "Risset's bell: 11 partials, not whole multiples",
      "file": "sounds/lab17/preset8.mp3",
-     "sec": 3.9
+     "sec": 3.9,
+     "lufs": -16.8,
+     "gain": -2.2
     },
     {
      "id": "preset8-perc",
@@ -361,7 +443,9 @@
      "by": "lab_17 chip: S1 8 times, S2",
      "note": "Risset's bell: 11 partials, not whole multiples; a struck 2 2/3' on each note",
      "file": "sounds/lab17/preset8-perc.mp3",
-     "sec": 3.9
+     "sec": 3.9,
+     "lufs": -16.2,
+     "gain": -2.8
     },
     {
      "id": "soc-organ",
@@ -369,7 +453,9 @@
      "by": "eduSOC: make load APP=organ",
      "note": "organ.c: jazz, hollow, bell, then a chord of 27 partials; one loop, 12.78 s",
      "file": "sounds/lab17/soc-organ.mp3",
-     "sec": 12.8
+     "sec": 12.8,
+     "lufs": -18.2,
+     "gain": -0.8
     }
    ]
   },
@@ -386,7 +472,9 @@
      "by": "lab_18 chip (parts 1, 2): power-up",
      "note": "the string recording, a drum on each note; block RAM or SDRAM (S2) sound the same",
      "file": "sounds/lab18/scene0.mp3",
-     "sec": 3.9
+     "sec": 3.9,
+     "lufs": -17.9,
+     "gain": -1.1
     },
     {
      "id": "scene1",
@@ -394,7 +482,9 @@
      "by": "lab_18 chip (parts 1, 2): S1 once",
      "note": "each note a major chord: 3 voices and the drum; block RAM or SDRAM (S2) sound the same",
      "file": "sounds/lab18/scene1.mp3",
-     "sec": 3.9
+     "sec": 3.9,
+     "lufs": -17.8,
+     "gain": -1.2
     },
     {
      "id": "scene2",
@@ -402,7 +492,9 @@
      "by": "lab_18 chip (parts 1, 2): S1 twice",
      "note": "the step near 4: aliasing; block RAM or SDRAM (S2) sound the same",
      "file": "sounds/lab18/scene2.mp3",
-     "sec": 3.9
+     "sec": 3.9,
+     "lufs": -15.9,
+     "gain": -3.1
     },
     {
      "id": "scene3",
@@ -410,7 +502,9 @@
      "by": "lab_18 chip (parts 1, 2): S1 3 times",
      "note": "no line between samples; block RAM or SDRAM (S2) sound the same",
      "file": "sounds/lab18/scene3.mp3",
-     "sec": 3.9
+     "sec": 3.9,
+     "lufs": -19.2,
+     "gain": 0.2
     },
     {
      "id": "fx0",
@@ -418,7 +512,9 @@
      "by": "part 4 chip: power-up",
      "note": "the effect from a delay line in block RAM",
      "file": "sounds/lab18/fx0.mp3",
-     "sec": 3.9
+     "sec": 3.9,
+     "lufs": -17.9,
+     "gain": -1.1
     },
     {
      "id": "fx0-chords",
@@ -426,7 +522,9 @@
      "by": "part 4 chip: power-up, S2",
      "note": "the effect from a delay line in block RAM",
      "file": "sounds/lab18/fx0-chords.mp3",
-     "sec": 3.9
+     "sec": 3.9,
+     "lufs": -17.8,
+     "gain": -1.2
     },
     {
      "id": "fx1",
@@ -434,7 +532,9 @@
      "by": "part 4 chip: S1 once: the tune again, late",
      "note": "the effect from a delay line in block RAM",
      "file": "sounds/lab18/fx1.mp3",
-     "sec": 3.9
+     "sec": 3.9,
+     "lufs": -16.3,
+     "gain": -2.7
     },
     {
      "id": "fx1-chords",
@@ -442,7 +542,9 @@
      "by": "part 4 chip: S1 once: the tune again, late, S2",
      "note": "the effect from a delay line in block RAM",
      "file": "sounds/lab18/fx1-chords.mp3",
-     "sec": 3.9
+     "sec": 3.9,
+     "lufs": -16.9,
+     "gain": -2.1
     },
     {
      "id": "fx2",
@@ -450,7 +552,9 @@
      "by": "part 4 chip: S1 twice",
      "note": "the effect from a delay line in block RAM",
      "file": "sounds/lab18/fx2.mp3",
-     "sec": 3.9
+     "sec": 3.9,
+     "lufs": -21.0,
+     "gain": 2.0
     },
     {
      "id": "fx2-chords",
@@ -458,7 +562,9 @@
      "by": "part 4 chip: S1 twice, S2",
      "note": "the effect from a delay line in block RAM",
      "file": "sounds/lab18/fx2-chords.mp3",
-     "sec": 3.9
+     "sec": 3.9,
+     "lufs": -21.0,
+     "gain": 2.0
     },
     {
      "id": "fx3",
@@ -466,7 +572,9 @@
      "by": "part 4 chip: S1 3 times",
      "note": "the effect from a delay line in block RAM",
      "file": "sounds/lab18/fx3.mp3",
-     "sec": 3.9
+     "sec": 3.9,
+     "lufs": -22.5,
+     "gain": 3.5
     },
     {
      "id": "fx3-chords",
@@ -474,7 +582,9 @@
      "by": "part 4 chip: S1 3 times, S2",
      "note": "the effect from a delay line in block RAM",
      "file": "sounds/lab18/fx3-chords.mp3",
-     "sec": 3.9
+     "sec": 3.9,
+     "lufs": -21.5,
+     "gain": 2.5
     },
     {
      "id": "sine0",
@@ -482,7 +592,9 @@
      "by": "part 5 chip: power-up",
      "note": "a tone glides 110 to 440 Hz and back",
      "file": "sounds/lab18/sine0.mp3",
-     "sec": 16.0
+     "sec": 16.0,
+     "lufs": -10.3,
+     "gain": -8.7
     },
     {
      "id": "sine0-error",
@@ -490,7 +602,9 @@
      "by": "part 5 chip: power-up, S2",
      "note": "a tone glides 110 to 440 Hz and back; only the error against a true sine",
      "file": "sounds/lab18/sine0-error.mp3",
-     "sec": 16.0
+     "sec": 16.0,
+     "lufs": -19.6,
+     "gain": -8.7
     },
     {
      "id": "sine1",
@@ -498,7 +612,9 @@
      "by": "part 5 chip: S1 once",
      "note": "a tone glides 110 to 440 Hz and back",
      "file": "sounds/lab18/sine1.mp3",
-     "sec": 16.0
+     "sec": 16.0,
+     "lufs": -10.3,
+     "gain": -8.7
     },
     {
      "id": "sine1-error",
@@ -506,7 +622,9 @@
      "by": "part 5 chip: S1 once, S2",
      "note": "a tone glides 110 to 440 Hz and back; only the error against a true sine",
      "file": "sounds/lab18/sine1-error.mp3",
-     "sec": 16.0
+     "sec": 16.0,
+     "lufs": -14.4,
+     "gain": -8.7
     },
     {
      "id": "sine2",
@@ -514,7 +632,9 @@
      "by": "part 5 chip: S1 twice",
      "note": "a tone glides 110 to 440 Hz and back",
      "file": "sounds/lab18/sine2.mp3",
-     "sec": 16.0
+     "sec": 16.0,
+     "lufs": -10.3,
+     "gain": -8.7
     },
     {
      "id": "sine2-error",
@@ -522,7 +642,9 @@
      "by": "part 5 chip: S1 twice, S2",
      "note": "a tone glides 110 to 440 Hz and back; only the error against a true sine",
      "file": "sounds/lab18/sine2-error.mp3",
-     "sec": 16.0
+     "sec": 16.0,
+     "lufs": -42.8,
+     "gain": -8.7
     },
     {
      "id": "sine3",
@@ -530,7 +652,9 @@
      "by": "part 5 chip: S1 3 times",
      "note": "a tone glides 110 to 440 Hz and back",
      "file": "sounds/lab18/sine3.mp3",
-     "sec": 16.0
+     "sec": 16.0,
+     "lufs": -10.3,
+     "gain": -8.7
     },
     {
      "id": "sine3-error",
@@ -538,7 +662,9 @@
      "by": "part 5 chip: S1 3 times, S2",
      "note": "a tone glides 110 to 440 Hz and back; only the error against a true sine",
      "file": "sounds/lab18/sine3-error.mp3",
-     "sec": 16.0
+     "sec": 16.0,
+     "lufs": -56.9,
+     "gain": -8.7
     },
     {
      "id": "string",
@@ -546,7 +672,9 @@
      "by": "sounds.py: the ROM's samples",
      "note": "its attack, then its loop 40 times: what every voice plays from",
      "file": "sounds/lab18/string.mp3",
-     "sec": 1.6
+     "sec": 1.6,
+     "lufs": -14.6,
+     "gain": -4.4
     },
     {
      "id": "drum",
@@ -554,7 +682,9 @@
      "by": "sounds.py: the ROM's samples",
      "note": "a hit of 42 ms, made from numbers: a skin's three modes and noise; here 8 times, an eighth apart",
      "file": "sounds/lab18/drum.mp3",
-     "sec": 2.6
+     "sec": 2.6,
+     "lufs": -30.8,
+     "gain": 4.1
     },
     {
      "id": "banjaluka-mod",
@@ -562,7 +692,9 @@
      "by": "part 3: mod_player.c, BANJALUK.MOD",
      "note": "make_tune.py: the tune, a bass, a drum and a late, softer copy of the tune on 4 voices",
      "file": "sounds/lab18/banjaluka-mod.mp3",
-     "sec": 23.8
+     "sec": 23.8,
+     "lufs": -20.2,
+     "gain": 1.2
     }
    ]
   },
@@ -583,7 +715,9 @@
      "by": "part 1 chip: the port as it is",
      "note": "9.5 s, 11 sections; 197 909 samples differ from Nuked-OPL3",
      "file": "sounds/lab19/part1.mp3",
-     "sec": 9.5
+     "sec": 9.5,
+     "lufs": -18.3,
+     "gain": -2.9
     },
     {
      "id": "part2",
@@ -591,7 +725,9 @@
      "by": "part 2 chip: host bus, registers, timers",
      "note": "9.5 s, 11 sections; the OPL2 section 6 dB quieter, as the chip",
      "file": "sounds/lab19/part2.mp3",
-     "sec": 9.5
+     "sec": 9.5,
+     "lufs": -18.4,
+     "gain": -2.9
     },
     {
      "id": "part3",
@@ -599,7 +735,9 @@
      "by": "part 3 chip: the phase generator (part 4, the tables: the same samples)",
      "note": "9.5 s, 11 sections; every note's phase a step late; part 5's envelope differs a step",
      "file": "sounds/lab19/part3.mp3",
-     "sec": 9.5
+     "sec": 9.5,
+     "lufs": -18.5,
+     "gain": -3.5
     },
     {
      "id": "part6",
@@ -607,7 +745,9 @@
      "by": "part 6 chip: the operator, rhythm",
      "note": "9.5 s, 11 sections; the drums: the left side exact",
      "file": "sounds/lab19/part6.mp3",
-     "sec": 9.5
+     "sec": 9.5,
+     "lufs": -18.5,
+     "gain": -3.4
     },
     {
      "id": "part7",
@@ -615,7 +755,9 @@
      "by": "part 7 chip: the channels, the mix (part 11, the small chip: the same samples)",
      "note": "9.5 s, 11 sections; bit-exact with Nuked-OPL3",
      "file": "sounds/lab19/part7.mp3",
-     "sec": 9.5
+     "sec": 9.5,
+     "lufs": -18.7,
+     "gain": -2.0
     },
     {
      "id": "part7-waveforms",
@@ -623,7 +765,9 @@
      "by": "part 7 chip (and 11)",
      "note": "one section of the test tune",
      "file": "sounds/lab19/part7-waveforms.mp3",
-     "sec": 1.3
+     "sec": 1.3,
+     "lufs": -20.8,
+     "gain": 1.8
     },
     {
      "id": "part7-fm-pair",
@@ -631,7 +775,9 @@
      "by": "part 7 chip (and 11)",
      "note": "one section of the test tune",
      "file": "sounds/lab19/part7-fm-pair.mp3",
-     "sec": 0.4
+     "sec": 0.4,
+     "lufs": -15.8,
+     "gain": -3.2
     },
     {
      "id": "part7-feedback",
@@ -639,7 +785,9 @@
      "by": "part 7 chip (and 11)",
      "note": "one section of the test tune",
      "file": "sounds/lab19/part7-feedback.mp3",
-     "sec": 0.5
+     "sec": 0.5,
+     "lufs": -15.6,
+     "gain": -3.4
     },
     {
      "id": "part7-ksl-ksr",
@@ -647,7 +795,9 @@
      "by": "part 7 chip (and 11)",
      "note": "one section of the test tune",
      "file": "sounds/lab19/part7-ksl-ksr.mp3",
-     "sec": 0.2
+     "sec": 0.2,
+     "lufs": -60.7,
+     "gain": 41.7
     },
     {
      "id": "part7-vib-trem",
@@ -655,7 +805,9 @@
      "by": "part 7 chip (and 11)",
      "note": "one section of the test tune",
      "file": "sounds/lab19/part7-vib-trem.mp3",
-     "sec": 0.5
+     "sec": 0.5,
+     "lufs": -18.5,
+     "gain": -0.5
     },
     {
      "id": "part7-4op",
@@ -663,7 +815,9 @@
      "by": "part 7 chip (and 11)",
      "note": "one section of the test tune",
      "file": "sounds/lab19/part7-4op.mp3",
-     "sec": 0.6
+     "sec": 0.6,
+     "lufs": -15.0,
+     "gain": -4.0
     },
     {
      "id": "part7-outputs",
@@ -671,7 +825,9 @@
      "by": "part 7 chip (and 11)",
      "note": "one section of the test tune",
      "file": "sounds/lab19/part7-outputs.mp3",
-     "sec": 0.4
+     "sec": 0.4,
+     "lufs": -20.3,
+     "gain": 1.3
     },
     {
      "id": "part7-rhythm",
@@ -679,7 +835,9 @@
      "by": "part 7 chip (and 11)",
      "note": "one section of the test tune",
      "file": "sounds/lab19/part7-rhythm.mp3",
-     "sec": 0.7
+     "sec": 0.7,
+     "lufs": -16.9,
+     "gain": -2.1
     },
     {
      "id": "part7-opl2",
@@ -687,7 +845,9 @@
      "by": "part 7 chip (and 11)",
      "note": "one section of the test tune",
      "file": "sounds/lab19/part7-opl2.mp3",
-     "sec": 0.2
+     "sec": 0.2,
+     "lufs": -23.0,
+     "gain": 4.0
     },
     {
      "id": "part7-sevdalinka",
@@ -695,7 +855,9 @@
      "by": "part 7 chip (and 11)",
      "note": "one section of the test tune",
      "file": "sounds/lab19/part7-sevdalinka.mp3",
-     "sec": 4.7
+     "sec": 4.7,
+     "lufs": -20.2,
+     "gain": 1.2
     },
     {
      "id": "fx-start",
@@ -703,7 +865,9 @@
      "by": "part 9: START.RAW by DMA",
      "note": "a game starts: E5, then A5, two bells; 8 bits, 22 050 Hz",
      "file": "sounds/lab19/fx-start.mp3",
-     "sec": 0.4
+     "sec": 0.4,
+     "lufs": -15.5,
+     "gain": -3.5
     },
     {
      "id": "fx-lock",
@@ -711,7 +875,9 @@
      "by": "part 9: LOCK.RAW by DMA",
      "note": "a piece lands: a thud, a falling low tone, a click; 8 bits, 22 050 Hz",
      "file": "sounds/lab19/fx-lock.mp3",
-     "sec": 0.1
+     "sec": 0.1,
+     "lufs": -23.0,
+     "gain": 0.7
     },
     {
      "id": "fx-line",
@@ -719,7 +885,9 @@
      "by": "part 9: LINE.RAW by DMA",
      "note": "a column clears: a rising whoosh, three bells; 8 bits, 22 050 Hz",
      "file": "sounds/lab19/fx-line.mp3",
-     "sec": 0.5
+     "sec": 0.5,
+     "lufs": -15.0,
+     "gain": -4.0
     },
     {
      "id": "fx-level",
@@ -727,7 +895,9 @@
      "by": "part 9: LEVEL.RAW by DMA",
      "note": "a new level: A4 C#5 E5 A5, rising bells; 8 bits, 22 050 Hz",
      "file": "sounds/lab19/fx-level.mp3",
-     "sec": 0.6
+     "sec": 0.6,
+     "lufs": -15.2,
+     "gain": -3.8
     },
     {
      "id": "fx-over",
@@ -735,7 +905,9 @@
      "by": "part 9: OVER.RAW by DMA",
      "note": "a life is lost: A4 E4 A3, a reedy tone that falls; 8 bits, 22 050 Hz",
      "file": "sounds/lab19/fx-over.mp3",
-     "sec": 1.0
+     "sec": 1.0,
+     "lufs": -11.2,
+     "gain": -7.8
     }
    ]
   },
@@ -754,7 +926,9 @@
      "by": "part 0a: rules.c",
      "note": "rules that a person wrote; the seed picks the range (voice, accordion, saz, violin, clarinet); seed 1",
      "file": "sounds/lab22/rules-1.mp3",
-     "sec": 13.3
+     "sec": 13.3,
+     "lufs": -25.9,
+     "gain": 6.9
     },
     {
      "id": "rules-2",
@@ -762,7 +936,9 @@
      "by": "part 0a: rules.c",
      "note": "rules that a person wrote; the seed picks the range (voice, accordion, saz, violin, clarinet); seed 2",
      "file": "sounds/lab22/rules-2.mp3",
-     "sec": 13.3
+     "sec": 13.3,
+     "lufs": -25.9,
+     "gain": 6.9
     },
     {
      "id": "rules-3",
@@ -770,7 +946,9 @@
      "by": "part 0a: rules.c",
      "note": "rules that a person wrote; the seed picks the range (voice, accordion, saz, violin, clarinet); seed 3",
      "file": "sounds/lab22/rules-3.mp3",
-     "sec": 13.3
+     "sec": 13.3,
+     "lufs": -26.3,
+     "gain": 7.3
     },
     {
      "id": "rules-4",
@@ -778,7 +956,9 @@
      "by": "part 0a: rules.c",
      "note": "rules that a person wrote; the seed picks the range (voice, accordion, saz, violin, clarinet); seed 4",
      "file": "sounds/lab22/rules-4.mp3",
-     "sec": 13.3
+     "sec": 13.3,
+     "lufs": -25.9,
+     "gain": 6.9
     },
     {
      "id": "rules-5",
@@ -786,7 +966,9 @@
      "by": "part 0a: rules.c",
      "note": "rules that a person wrote; the seed picks the range (voice, accordion, saz, violin, clarinet); seed 5",
      "file": "sounds/lab22/rules-5.mp3",
-     "sec": 13.3
+     "sec": 13.3,
+     "lufs": -25.9,
+     "gain": 6.9
     },
     {
      "id": "markov-1",
@@ -794,7 +976,9 @@
      "by": "part 0b: markov.c",
      "note": "a Markov chain: the next note from counts of the songs; seed 1",
      "file": "sounds/lab22/markov-1.mp3",
-     "sec": 7.1
+     "sec": 7.1,
+     "lufs": -26.9,
+     "gain": 7.9
     },
     {
      "id": "markov-2",
@@ -802,7 +986,9 @@
      "by": "part 0b: markov.c",
      "note": "a Markov chain: the next note from counts of the songs; seed 2",
      "file": "sounds/lab22/markov-2.mp3",
-     "sec": 8.3
+     "sec": 8.3,
+     "lufs": -27.2,
+     "gain": 8.2
     },
     {
      "id": "markov-3",
@@ -810,7 +996,9 @@
      "by": "part 0b: markov.c",
      "note": "a Markov chain: the next note from counts of the songs; seed 3",
      "file": "sounds/lab22/markov-3.mp3",
-     "sec": 17.9
+     "sec": 17.9,
+     "lufs": -25.5,
+     "gain": 6.5
     },
     {
      "id": "markov-4",
@@ -818,7 +1006,9 @@
      "by": "part 0b: markov.c",
      "note": "a Markov chain: the next note from counts of the songs; seed 4",
      "file": "sounds/lab22/markov-4.mp3",
-     "sec": 1.5
+     "sec": 1.5,
+     "lufs": -26.7,
+     "gain": 7.7
     },
     {
      "id": "composer-1",
@@ -826,7 +1016,9 @@
      "by": "parts 1, 3, 4: composer.c, composer_mac.c, composer_cfu.c",
      "note": "the int8 network: the same notes on the CPU, the MAC array, the MAC instruction; seed 1",
      "file": "sounds/lab22/composer-1.mp3",
-     "sec": 38.3
+     "sec": 38.3,
+     "lufs": -26.8,
+     "gain": 7.8
     },
     {
      "id": "composer-2",
@@ -834,7 +1026,9 @@
      "by": "parts 1, 3, 4: composer.c, composer_mac.c, composer_cfu.c",
      "note": "the int8 network: the same notes on the CPU, the MAC array, the MAC instruction; seed 2",
      "file": "sounds/lab22/composer-2.mp3",
-     "sec": 26.0
+     "sec": 26.0,
+     "lufs": -26.3,
+     "gain": 7.3
     },
     {
      "id": "composer-3",
@@ -842,7 +1036,9 @@
      "by": "parts 1, 3, 4: composer.c, composer_mac.c, composer_cfu.c",
      "note": "the int8 network: the same notes on the CPU, the MAC array, the MAC instruction; seed 3",
      "file": "sounds/lab22/composer-3.mp3",
-     "sec": 19.2
+     "sec": 19.2,
+     "lufs": -25.5,
+     "gain": 6.5
     },
     {
      "id": "composer-4",
@@ -850,7 +1046,9 @@
      "by": "parts 1, 3, 4: composer.c, composer_mac.c, composer_cfu.c",
      "note": "the int8 network: the same notes on the CPU, the MAC array, the MAC instruction; seed 4",
      "file": "sounds/lab22/composer-4.mp3",
-     "sec": 14.2
+     "sec": 14.2,
+     "lufs": -26.2,
+     "gain": 7.2
     },
     {
      "id": "gumbel-1",
@@ -858,7 +1056,9 @@
      "by": "part 7: composer_gumbel.c",
      "note": "the network, its next note drawn with Gumbel noise; seed 1",
      "file": "sounds/lab22/gumbel-1.mp3",
-     "sec": 58.1
+     "sec": 58.1,
+     "lufs": -26.1,
+     "gain": 7.1
     },
     {
      "id": "gumbel-2",
@@ -866,7 +1066,9 @@
      "by": "part 7: composer_gumbel.c",
      "note": "the network, its next note drawn with Gumbel noise; seed 2",
      "file": "sounds/lab22/gumbel-2.mp3",
-     "sec": 16.7
+     "sec": 16.7,
+     "lufs": -26.3,
+     "gain": 7.3
     },
     {
      "id": "gumbel-3",
@@ -874,7 +1076,9 @@
      "by": "part 7: composer_gumbel.c",
      "note": "the network, its next note drawn with Gumbel noise; seed 3",
      "file": "sounds/lab22/gumbel-3.mp3",
-     "sec": 8.7
+     "sec": 8.7,
+     "lufs": -25.9,
+     "gain": 6.9
     },
     {
      "id": "gumbel-4",
@@ -882,7 +1086,9 @@
      "by": "part 7: composer_gumbel.c",
      "note": "the network, its next note drawn with Gumbel noise; seed 4",
      "file": "sounds/lab22/gumbel-4.mp3",
-     "sec": 36.2
+     "sec": 36.2,
+     "lufs": -26.2,
+     "gain": 7.2
     }
    ]
   },
@@ -899,7 +1105,9 @@
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
      "note": "clarinet lead, saz under it, cello drone, def; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed1-1-clarinet.mp3",
-     "sec": 51.0
+     "sec": 51.0,
+     "lufs": -17.9,
+     "gain": -1.1
     },
     {
      "id": "composer-seed1-2-cello",
@@ -907,7 +1115,9 @@
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
      "note": "cello lead, a second clarinet voice over it, cello drone, def; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed1-2-cello.mp3",
-     "sec": 51.0
+     "sec": 51.0,
+     "lufs": -17.4,
+     "gain": -1.6
     },
     {
      "id": "composer-seed1-3-ensemble",
@@ -915,7 +1125,9 @@
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
      "note": "clarinet, then cello lead; saz, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed1-3-ensemble.mp3",
-     "sec": 91.0
+     "sec": 91.0,
+     "lufs": -18.3,
+     "gain": -0.7
     },
     {
      "id": "composer-seed1-4-saz",
@@ -923,7 +1135,9 @@
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
      "note": "saz lead, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed1-4-saz.mp3",
-     "sec": 51.0
+     "sec": 51.0,
+     "lufs": -18.8,
+     "gain": -0.2
     },
     {
      "id": "composer-seed1-5-saz-clarinet",
@@ -931,7 +1145,9 @@
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
      "note": "saz lead, the clarinet answering; then clarinet lead, saz under it; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed1-5-saz-clarinet.mp3",
-     "sec": 91.0
+     "sec": 91.0,
+     "lufs": -18.2,
+     "gain": -0.8
     },
     {
      "id": "composer-seed1-6-voices",
@@ -939,7 +1155,9 @@
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
      "note": "female voice, then male voice, sung on \"a\"; saz under the female voice, the clarinet answering the male; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed1-6-voices.mp3",
-     "sec": 91.0
+     "sec": 91.0,
+     "lufs": -19.0,
+     "gain": 0.0
     },
     {
      "id": "composer-seed3-1-clarinet",
@@ -947,7 +1165,9 @@
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
      "note": "clarinet lead, saz under it, cello drone, def; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed3-1-clarinet.mp3",
-     "sec": 31.1
+     "sec": 31.1,
+     "lufs": -18.2,
+     "gain": -0.8
     },
     {
      "id": "composer-seed3-2-cello",
@@ -955,7 +1175,9 @@
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
      "note": "cello lead, a second clarinet voice over it, cello drone, def; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed3-2-cello.mp3",
-     "sec": 31.1
+     "sec": 31.1,
+     "lufs": -18.3,
+     "gain": -0.7
     },
     {
      "id": "composer-seed3-3-ensemble",
@@ -963,7 +1185,9 @@
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
      "note": "clarinet, then cello lead; saz, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed3-3-ensemble.mp3",
-     "sec": 51.0
+     "sec": 51.0,
+     "lufs": -18.0,
+     "gain": -1.0
     },
     {
      "id": "composer-seed3-4-saz",
@@ -971,7 +1195,9 @@
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
      "note": "saz lead, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed3-4-saz.mp3",
-     "sec": 31.1
+     "sec": 31.1,
+     "lufs": -19.2,
+     "gain": 0.2
     },
     {
      "id": "composer-seed3-5-saz-clarinet",
@@ -979,7 +1205,9 @@
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
      "note": "saz lead, the clarinet answering; then clarinet lead, saz under it; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed3-5-saz-clarinet.mp3",
-     "sec": 51.0
+     "sec": 51.0,
+     "lufs": -18.0,
+     "gain": -1.0
     },
     {
      "id": "composer-seed3-6-voices",
@@ -987,7 +1215,9 @@
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
      "note": "female voice, then male voice, sung on \"a\"; saz under the female voice, the clarinet answering the male; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed3-6-voices.mp3",
-     "sec": 51.0
+     "sec": 51.0,
+     "lufs": -19.4,
+     "gain": 0.4
     },
     {
      "id": "composer-seed5-1-clarinet",
@@ -995,7 +1225,9 @@
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
      "note": "clarinet lead, saz under it, cello drone, def; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed5-1-clarinet.mp3",
-     "sec": 31.1
+     "sec": 31.1,
+     "lufs": -19.4,
+     "gain": 0.4
     },
     {
      "id": "composer-seed5-2-cello",
@@ -1003,7 +1235,9 @@
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
      "note": "cello lead, a second clarinet voice over it, cello drone, def; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed5-2-cello.mp3",
-     "sec": 31.1
+     "sec": 31.1,
+     "lufs": -18.0,
+     "gain": -1.0
     },
     {
      "id": "composer-seed5-3-ensemble",
@@ -1011,7 +1245,9 @@
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
      "note": "clarinet, then cello lead; saz, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed5-3-ensemble.mp3",
-     "sec": 51.0
+     "sec": 51.0,
+     "lufs": -17.7,
+     "gain": -1.3
     },
     {
      "id": "composer-seed5-4-saz",
@@ -1019,7 +1255,9 @@
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
      "note": "saz lead, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed5-4-saz.mp3",
-     "sec": 31.1
+     "sec": 31.1,
+     "lufs": -18.5,
+     "gain": -0.5
     },
     {
      "id": "composer-seed5-5-saz-clarinet",
@@ -1027,7 +1265,9 @@
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
      "note": "saz lead, the clarinet answering; then clarinet lead, saz under it; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed5-5-saz-clarinet.mp3",
-     "sec": 51.0
+     "sec": 51.0,
+     "lufs": -18.1,
+     "gain": -0.9
     },
     {
      "id": "composer-seed5-6-voices",
@@ -1035,7 +1275,9 @@
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
      "note": "female voice, then male voice, sung on \"a\"; saz under the female voice, the clarinet answering the male; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed5-6-voices.mp3",
-     "sec": 51.0
+     "sec": 51.0,
+     "lufs": -17.6,
+     "gain": -1.4
     },
     {
      "id": "composer-seed8-1-clarinet",
@@ -1043,7 +1285,9 @@
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
      "note": "clarinet lead, saz under it, cello drone, def; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed8-1-clarinet.mp3",
-     "sec": 42.7
+     "sec": 42.7,
+     "lufs": -17.9,
+     "gain": -1.1
     },
     {
      "id": "composer-seed8-2-cello",
@@ -1051,7 +1295,9 @@
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
      "note": "cello lead, a second clarinet voice over it, cello drone, def; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed8-2-cello.mp3",
-     "sec": 42.7
+     "sec": 42.7,
+     "lufs": -16.7,
+     "gain": -2.3
     },
     {
      "id": "composer-seed8-3-ensemble",
@@ -1059,7 +1305,9 @@
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
      "note": "clarinet, then cello lead; saz, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed8-3-ensemble.mp3",
-     "sec": 74.3
+     "sec": 74.3,
+     "lufs": -18.1,
+     "gain": -0.9
     },
     {
      "id": "composer-seed8-4-saz",
@@ -1067,7 +1315,9 @@
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
      "note": "saz lead, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed8-4-saz.mp3",
-     "sec": 42.7
+     "sec": 42.7,
+     "lufs": -18.8,
+     "gain": -0.2
     },
     {
      "id": "composer-seed8-5-saz-clarinet",
@@ -1075,7 +1325,9 @@
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
      "note": "saz lead, the clarinet answering; then clarinet lead, saz under it; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed8-5-saz-clarinet.mp3",
-     "sec": 74.3
+     "sec": 74.3,
+     "lufs": -18.1,
+     "gain": -0.9
     },
     {
      "id": "composer-seed8-6-voices",
@@ -1083,7 +1335,9 @@
      "by": "parts 1 to 4's composer's tune, arranged by arrange.py",
      "note": "female voice, then male voice, sung on \"a\"; saz under the female voice, the clarinet answering the male; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/composer-seed8-6-voices.mp3",
-     "sec": 74.3
+     "sec": 74.3,
+     "lufs": -18.3,
+     "gain": -0.7
     },
     {
      "id": "markov-seed3-1-clarinet",
@@ -1091,7 +1345,9 @@
      "by": "part 0b's tune, arranged by arrange.py",
      "note": "clarinet lead, saz under it, cello drone, def; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/markov-seed3-1-clarinet.mp3",
-     "sec": 29.4
+     "sec": 29.4,
+     "lufs": -17.1,
+     "gain": -1.9
     },
     {
      "id": "markov-seed3-2-cello",
@@ -1099,7 +1355,9 @@
      "by": "part 0b's tune, arranged by arrange.py",
      "note": "cello lead, a second clarinet voice over it, cello drone, def; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/markov-seed3-2-cello.mp3",
-     "sec": 29.4
+     "sec": 29.4,
+     "lufs": -16.9,
+     "gain": -2.1
     },
     {
      "id": "markov-seed3-3-ensemble",
@@ -1107,7 +1365,9 @@
      "by": "part 0b's tune, arranged by arrange.py",
      "note": "clarinet, then cello lead; saz, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/markov-seed3-3-ensemble.mp3",
-     "sec": 47.7
+     "sec": 47.7,
+     "lufs": -16.6,
+     "gain": -2.4
     },
     {
      "id": "markov-seed3-4-saz",
@@ -1115,7 +1375,9 @@
      "by": "part 0b's tune, arranged by arrange.py",
      "note": "saz lead, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/markov-seed3-4-saz.mp3",
-     "sec": 29.4
+     "sec": 29.4,
+     "lufs": -18.5,
+     "gain": -0.5
     },
     {
      "id": "markov-seed3-5-saz-clarinet",
@@ -1123,7 +1385,9 @@
      "by": "part 0b's tune, arranged by arrange.py",
      "note": "saz lead, the clarinet answering; then clarinet lead, saz under it; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/markov-seed3-5-saz-clarinet.mp3",
-     "sec": 47.7
+     "sec": 47.7,
+     "lufs": -17.9,
+     "gain": -1.1
     },
     {
      "id": "markov-seed3-6-voices",
@@ -1131,7 +1395,9 @@
      "by": "part 0b's tune, arranged by arrange.py",
      "note": "female voice, then male voice, sung on \"a\"; saz under the female voice, the clarinet answering the male; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/markov-seed3-6-voices.mp3",
-     "sec": 47.7
+     "sec": 47.7,
+     "lufs": -18.3,
+     "gain": -0.7
     },
     {
      "id": "markov-seed7-1-clarinet",
@@ -1139,7 +1405,9 @@
      "by": "part 0b's tune, arranged by arrange.py",
      "note": "clarinet lead, saz under it, cello drone, def; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/markov-seed7-1-clarinet.mp3",
-     "sec": 36.1
+     "sec": 36.1,
+     "lufs": -18.4,
+     "gain": -0.6
     },
     {
      "id": "markov-seed7-2-cello",
@@ -1147,7 +1415,9 @@
      "by": "part 0b's tune, arranged by arrange.py",
      "note": "cello lead, a second clarinet voice over it, cello drone, def; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/markov-seed7-2-cello.mp3",
-     "sec": 36.1
+     "sec": 36.1,
+     "lufs": -17.4,
+     "gain": -1.6
     },
     {
      "id": "markov-seed7-3-ensemble",
@@ -1155,7 +1425,9 @@
      "by": "part 0b's tune, arranged by arrange.py",
      "note": "clarinet, then cello lead; saz, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/markov-seed7-3-ensemble.mp3",
-     "sec": 61.0
+     "sec": 61.0,
+     "lufs": -18.4,
+     "gain": -0.6
     },
     {
      "id": "markov-seed7-4-saz",
@@ -1163,7 +1435,9 @@
      "by": "part 0b's tune, arranged by arrange.py",
      "note": "saz lead, ud bass, two def players, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/markov-seed7-4-saz.mp3",
-     "sec": 36.1
+     "sec": 36.1,
+     "lufs": -19.4,
+     "gain": 0.4
     },
     {
      "id": "markov-seed7-5-saz-clarinet",
@@ -1171,7 +1445,9 @@
      "by": "part 0b's tune, arranged by arrange.py",
      "note": "saz lead, the clarinet answering; then clarinet lead, saz under it; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/markov-seed7-5-saz-clarinet.mp3",
-     "sec": 61.0
+     "sec": 61.0,
+     "lufs": -17.5,
+     "gain": -1.5
     },
     {
      "id": "markov-seed7-6-voices",
@@ -1179,7 +1455,9 @@
      "by": "part 0b's tune, arranged by arrange.py",
      "note": "female voice, then male voice, sung on \"a\"; saz under the female voice, the clarinet answering the male; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down)",
      "file": "sounds/arranged/markov-seed7-6-voices.mp3",
-     "sec": 61.0
+     "sec": 61.0,
+     "lufs": -18.3,
+     "gain": -0.7
     }
    ]
   }

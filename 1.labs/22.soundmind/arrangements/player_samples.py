@@ -11,8 +11,9 @@ Per voice one velocity layer (the player has no dynamics), resampled to 32 kHz m
 as Ogg Vorbis and as MP3 (Safari before 18.4 has no Ogg). A looped note ends 50 ms
 after its loop, on the loop start again: Chrome drops up to a few ms at the end of a
 short Ogg. OUT_DIR/index.json: per voice and note the root key, tuning, loop
-points and onset, in seconds. Needs ffmpeg."""
-import json, os, subprocess, sys, tempfile
+points and onset, in seconds, and per voice the gain (dB) that brings it to
+LEVEL: every voice as loud as the others. Needs ffmpeg."""
+import json, os, re, subprocess, sys, tempfile
 import numpy as np
 import soundfile as sf
 from scipy.signal import resample_poly
@@ -30,6 +31,14 @@ VOICES = {
     'female': ('female', [('sus', [85, 127])], 'VocalSet f5'),
 }
 TAIL = 0.05       # s after a loop's end: the loop's start again
+LEVEL = -20.0     # LUFS: a voice's notes, each played once, as the player plays them
+
+
+def lufs(path):
+    """Integrated loudness of a note's file, played 10 times over (a note is short)."""
+    r = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-stream_loop', '9', '-i', path,
+                        '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True)
+    return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', r.stderr)[-1])
 
 
 def encode(x, rate, base):
@@ -74,8 +83,14 @@ def main():
             notes.append(dict(file=f'{voice}/{u["name"]}', root=root, corr=corr, loop=loop,
                               on=round(on, 6), art=u.get('art', 'sus'), id=u['id']))
             print(f'{u["name"]:18s} root {root} {corr:+d}c {len(y) / RATE:.2f}s ogg {n[0]} mp3 {n[1]}')
+        # its loudness: each articulation's median note; the cello sounds two at once, so they add
+        arts = {}
+        for n in notes:
+            arts.setdefault(n['art'], []).append(lufs(os.path.join(a.out, n['file'] + '.mp3')))
+        level = 10 * np.log10(sum(10 ** (np.median(v) / 10) for v in arts.values()))
         index[voice] = dict(author=author, licence=sorted({u['licence'] for u in used if u['inst'] == inst}),
-                            notes=notes)
+                            gain=round(float(LEVEL - level), 1), notes=notes)
+        print(f'{voice}: {level:.1f} LUFS, gain {LEVEL - level:+.1f} dB')
     json.dump(index, open(os.path.join(a.out, 'index.json'), 'w'), indent=1)
     print(f'{a.out}: ogg {total[0]} B, mp3 {total[1]} B')
 

@@ -31,7 +31,7 @@ The sound labs so far made the sound; the notes came from MIDI files people wrot
 - **Online:** https://chili-chips.github.io/eduBOS5/1.labs/22.soundmind/player/
 - **Locally:** `python3 -m http.server` in the repo root, then open http://localhost:8000/1.labs/22.soundmind/player/ (opened as a file, the page can't load its song list).
 - **The song list:** `python3 player/make_list.py` rebuilds `melodies.json` from the note files, with the library's own parser.
-- **The sampled voices:** `python3 arrangements/player_samples.py` cuts `player/samples/` from the sample bank: one Ogg and one MP3 a note, 2.0 MB in all.
+- **The sampled voices:** `python3 arrangements/player_samples.py` cuts `player/samples/` from the sample bank: one Ogg and one MP3 a note, 2.0 MB in all, and each voice's gain, so all five play as loud.
 - **The board's sounds:** the Playlist menu also holds every sound the board makes in labs 15 to 19 and here: each chip at each button setting, the eduSOC programs, the OPL3 parts, TetriSaraj's effects, the composers' tunes. `python3 player/make_sounds.py` makes them from the labs' own code, then MP3 (`player/sounds/`, `sounds.json`):
 
   | Lab | From | Exact? |
@@ -43,7 +43,7 @@ The sound labs so far made the sound; the notes came from MIDI files people wrot
   | 22 | the models' notes (the C's own) through the firmware's `synth.h` ([`tune_wav.c`](player/render/tune_wav.c)) | the samples |
 
   Not here yet: `voice.c`'s phrase (its partials follow the CPU's timing), lab 19's MIDI songs and TetriSaraj's FM music (no renderer of their writes yet).
-- **The models' tunes, arranged:** [`arrangements`](arrangements/README.md): six tunes, six versions each (clarinet, cello, ensemble, saz, saz and clarinet, two voices), 36 on lab 22's own instrument samples, the listening test. In the player as the playlist "Soundmind arranged", MP3 (`make_sounds.py arranged`, 14.4 MB): not the board's sound, so apart from the board's lists.
+- **The models' tunes, arranged:** [`arrangements`](arrangements/README.md): six tunes, six versions each (clarinet, cello, ensemble, saz, saz and clarinet, two voices), 36 on lab 22's own instrument samples, the listening test. In the player as the playlist "Soundmind arranged", MP3 (`make_sounds.py arranged`, 14.4 MB): not the board's sound, so apart from the board's lists. Every track of every list plays at the same loudness, -19 LUFS: `make_sounds.py` measures each MP3 and the page applies the gain.
 
 Each song's mode comes from its notes above the final. These are makam families squeezed onto 12 steps, so each is only "-like"; step 0a's rules count Kürdi as minor.
 

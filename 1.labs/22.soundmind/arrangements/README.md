@@ -22,7 +22,7 @@ The lead plays the tune note for note. Only timing (a few ms), loudness, legato 
 | `measure.txt` | each instrument against real recordings, and against General MIDI; loop clicks |
 | `prep-log.txt` | per sample: pitch found, loop points, seam check |
 
-Rendered at 24 bits, 48 kHz, peak at -1 dBFS, none clipped; RMS -14 to -17.5 dBFS. Kept as MP3 only, in [`../player/sounds/arranged`](../player/sounds/arranged) (mono, 32 kHz, 64 kb/s, 14.4 MB); `run-render.sh render` makes the full-quality FLACs again, in `build/flac`.
+Rendered at 24 bits, 48 kHz, peak at -1 dBFS, none clipped; RMS -14 to -17.5 dBFS. The player plays every track at the same loudness (`make_sounds.py`, -19 LUFS). Kept as MP3 only, in [`../player/sounds/arranged`](../player/sounds/arranged) (mono, 32 kHz, 64 kb/s, 14.4 MB); `run-render.sh render` makes the full-quality FLACs again, in `build/flac`.
 
 **The bank's presets:**
 
@@ -84,7 +84,7 @@ python3 ../player/make_sounds.py arranged   # the FLACs to the player's MP3s
 | `arrange.py` | `midi`: tunes to arrangements; `render`: MIDI to FLAC and `levels.txt` |
 | `notecheck.py` | two folders of arrangements, compared part by part; or each lead against its tune |
 | `pwtest.py` | loads the bank and checks the cello's pitch bend |
-| `player_samples.py` | the [player](../player/index.html)'s saz, cello, clarinet and two voices: one Ogg and one MP3 a note, cut from the bank |
+| `player_samples.py` | the [player](../player/index.html)'s saz, cello, clarinet and two voices: one Ogg and one MP3 a note, cut from the bank; each voice's gain, so all play as loud |
 
 The SF2 rebuilds bit for bit; a re-rendered FLAC matches sample for sample.
 

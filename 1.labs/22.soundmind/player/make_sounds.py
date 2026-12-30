@@ -10,6 +10,7 @@ sounds.json.
   python3 make_sounds.py --benches    # and lab 19's benches first: 13 more
   python3 make_sounds.py lab15 lab22  # only these lists (the rest kept)
   python3 make_sounds.py arranged     # the arrangements (../arrangements/build/flac)
+  python3 make_sounds.py --levels     # only the loudness of the MP3s here, again
 
 Needs Verilator, a C compiler, ffmpeg (libmp3lame), Python 3 with NumPy
 and PyTorch (lab 22's composers). The work goes to $WORK (default
@@ -40,6 +41,15 @@ How each list is made (the samples are the board's, then MP3):
                sample bank of real instruments), mono, 32 kHz.
 MP3: mono, 64 kb/s, resampled (soxr) to the nearest MP3 rate: 24 107 Hz
 to 24 000, 49 716 to 48 000. Every browser plays it.
+
+Loudness: every track plays at -19 LUFS (EBU R128, integrated). Each MP3 is
+measured (ffmpeg ebur128, true peak too) and its item in sounds.json gets
+the gain in dB the page applies: linear, the samples' shape kept. Where the
+gain would lift the true peak above -1 dBTP, the board's tracks take less
+gain (they stay a little quieter); the arrangements keep the gain and the
+page limits their peaks ("limit"). A clip under 1 s is measured played 10
+times over; an "-error" track (a residual) takes its sound's gain, so it
+stays as small as it is.
 """
 
 import json
@@ -89,6 +99,47 @@ def read_wav(path):
     else:
         s = list(struct.unpack(f"<{n * ch}h", raw))
     return s[::ch], rate
+
+
+TARGET = -19.0      # LUFS, integrated
+CEILING = -1.0      # dBTP
+SHAPED = {"arranged"}   # lists not made by the board: a limiter may hold their peaks
+
+
+def loudness(mp3, sec):
+    """Integrated loudness (LUFS) and true peak (dBTP) of an MP3."""
+    loop = ["-stream_loop", "9"] if sec < 1 else []
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", *loop, "-i", mp3, "-af", "ebur128=peak=true",
+                        "-f", "null", "-"], capture_output=True, text=True)
+    i = re.findall(r"I:\s+(-?[\d.]+) LUFS", r.stderr)
+    tp = re.findall(r"Peak:\s+(-?[\d.]+|-inf) dBFS", r.stderr)
+    return float(i[-1]), float(tp[-1])
+
+
+def levels(lst, items):
+    """Each item's gain to TARGET (dB), its loudness before; see the header."""
+    def one(it):
+        it["lufs"], it["tp"] = loudness(os.path.join(HERE, it["file"]), it["sec"])
+    with ThreadPoolExecutor(JOBS) as pool:
+        list(pool.map(one, items))
+    by_id = {it["id"]: it for it in items}
+    for it in items:
+        g = TARGET - it["lufs"]
+        it.pop("limit", None)
+        if it["tp"] + g > CEILING:
+            if lst in SHAPED:
+                it["limit"] = 1
+            else:
+                g = CEILING - it["tp"]
+        it["gain"] = round(g, 1)
+    for it in items:
+        base = by_id.get(it["id"].removesuffix("-error"))
+        if it["id"].endswith("-error") and base:
+            it["gain"] = base["gain"]
+            it.pop("limit", None)
+    for it in items:
+        it["lufs"] = round(it["lufs"], 1)
+        del it["tp"]
 
 
 def encode(wav, mp3):
@@ -575,6 +626,15 @@ LISTS = {
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     benches = "--benches" in sys.argv
+    if "--levels" in sys.argv:
+        path = os.path.join(HERE, "sounds.json")
+        data = json.load(open(path, encoding="utf-8"))
+        for x in data["lists"]:
+            levels(x["id"], x["items"])
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=1)
+        report(data)
+        return
     if "--clean" in sys.argv:
         shutil.rmtree(WORK, ignore_errors=True)
     lists = args or list(LISTS)
@@ -608,6 +668,7 @@ def main():
             encode(wav, os.path.join(HERE, it["file"]))
             s, rate = read_wav(wav)
             it["sec"] = round(len(s) / rate, 1)
+        levels(lst, items[lst])
         keep[lst] = {"id": lst, "name": name, "lab": GH + lab, "how": how, "missing": missing,
                      "items": items[lst]}
     data = {"lists": [keep[k] for k in LISTS if k in keep]}
@@ -617,6 +678,17 @@ def main():
     for x in data["lists"]:
         print(f"{x['id']}: {len(x['items'])} sounds, {sum(i['sec'] for i in x['items']):.0f} s")
     print(f"sounds/: {size / 1e6:.1f} MB")
+    report(data)
+
+
+def report(data):
+    """Loudness as played (the MP3's and the page's gain): its spread, and who stays under."""
+    out = [(it["lufs"] + it["gain"], x["id"] + "/" + it["id"]) for x in data["lists"] for it in x["items"]
+           if "lufs" in it and not it["id"].endswith("-error")]
+    lim = [x["id"] + "/" + it["id"] for x in data["lists"] for it in x["items"] if it.get("limit")]
+    low = [f"{n} {v:.1f}" for v, n in sorted(out) if v < TARGET - 0.5]
+    print(f"loudness as played: {min(out)[0]:.1f} to {max(out)[0]:.1f} LUFS; limited: {', '.join(lim) or 'none'}; "
+          f"under {TARGET - 0.5:g} (peak-bound): {', '.join(low) or 'none'}")
 
 
 if __name__ == "__main__":
