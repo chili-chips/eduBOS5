@@ -89,8 +89,8 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04, OSS CA
 <tr><td><sub><code>tb_lab_20_3</code>, JanusHDL <code>--strict --xprop merge</code>, both runs</sub></td><td><sub>✅ the same, 5 min and 71 s; HDMI pin bench 4.4 min</sub></td></tr>
 <tr><td><sub>Planted bugs: no mirror; the stretch left out of the hit test; behind ignored; no clock budget</sub></td><td><sub><img src="../../../0.doc/images/caught.svg" height="16" alt="caught"> all four fail the bench: the first three at the first frame, the last at the time over scene</sub></td></tr>
 <tr><td><sub>eduBOS5 <code>run-lint.sh</code>, all phases; <code>run-format.sh --check</code>; LintCrux</sub></td><td><sub>✅ 0 findings in every phase (3 waived, with their reason); ✅ formatted; ✅ LintCrux clean</sub></td></tr>
-<tr><td><sub>Gowin, 1280 x 720 RB2</sub></td><td><sub>✅ timing met: pixel clock 60.48 MHz, Fmax 75.4 MHz; 1519 LUT+ALU, 34 RAM16, 451 FF, 24 BSRAM (13 lab 3, 8 images, 3 line buffers), 3 DSP; memories mapped as by Yosys (<code>check-gowin-ram.py</code>)</sub></td></tr>
-<tr><td><sub>Apicula (Yosys, nextpnr-himbaechel)</sub></td><td><sub>✅ timing met, Fmax 64.1 MHz; 2472 LUT4, 1014 ALU, 670 DFF, 34 RAM16SDP4, 21 BSRAM, 4 MULT9X9</sub></td></tr>
+<tr><td><sub>Gowin, 1280 x 720 RB2</sub></td><td><sub>✅ timing met: pixel clock 60.48 MHz, Fmax 70.4 MHz; 1536 LUT+ALU, 34 RAM16, 453 FF, 21 BSRAM (10 lab 3, 8 images, 3 line buffers), 3 DSP; memories mapped as by Yosys (<code>check-gowin-ram.py</code>)</sub></td></tr>
+<tr><td><sub>Apicula (Yosys, nextpnr-himbaechel)</sub></td><td><sub>✅ timing met, Fmax 65.8 MHz; 2464 LUT4, 1006 ALU, 670 DFF, 34 RAM16SDP4, 21 BSRAM, 4 MULT9X9</sub></td></tr>
 </table>
 
 **Status:** simulated and built; board test pending.

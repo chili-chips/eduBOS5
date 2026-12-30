@@ -271,7 +271,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04, OSS CA
 | Gowin resources | 1431 LUT+ALU (7%), 929 registers | 1600 LUT+ALU (8%), 1091 registers |
 | Apicula, seeds 1 to 4: system clock | 71 to 82 MHz ❌ | 79 to 82 MHz ❌ |
 
-Both: 14 BSRAM (13 frame buffer, 1 pieces ROM), 2 PLLs. The slowest path at 108 MHz is the shared RTC's 64-bit seconds counter in Gowin EDA, its nanosecond step in nextpnr (Part 1, [Find the critical path](#find-the-critical-path)).
+Both: 11 BSRAM (10 frame buffer, 1 pieces ROM), 2 PLLs. The slowest path at 108 MHz is the shared RTC's 64-bit seconds counter in Gowin EDA, its nanosecond step in nextpnr (Part 1, [Find the critical path](#find-the-critical-path)).
 
 **Status:** simulated; board test pending.
 

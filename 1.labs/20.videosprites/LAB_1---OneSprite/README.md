@@ -75,8 +75,8 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04, OSS CA
 <tr><td><sub><code>tb_lab_20_1</code>, JanusHDL <code>--strict --xprop merge</code>, both runs</sub></td><td><sub>✅ the same 10 frames, pixels and checks; 6 min with the lint and the pin bench (the runs: 69 s and 46 s)</sub></td></tr>
 <tr><td><sub>Planted bugs: <code>LAT</code> = 1; index 0 not transparent</sub></td><td><sub><img src="../../../0.doc/images/caught.svg" height="16" alt="caught"> both fail the bench at the first sprite pixel</sub></td></tr>
 <tr><td><sub>eduBOS5 <code>run-lint.sh</code>, all phases; <code>run-format.sh --check</code>; LintCrux</sub></td><td><sub>0 findings; clean; clean</sub></td></tr>
-<tr><td><sub>Gowin, 1280 x 720 RB2</sub></td><td><sub>timing met: pixel clock 60.48 MHz, Fmax 69.9 MHz; 722 LUT+ALU, 3 RAM16, 261 FF, 14 BSRAM (lab 3's 13 and the image), 2 DSP</sub></td></tr>
-<tr><td><sub>Apicula (Yosys, nextpnr-himbaechel)</sub></td><td><sub>timing met: Fmax 91.1 MHz; 1169 LUT4, 602 ALU, 280 DFF, 3 RAM16SDP4, 11 BSRAM, 4 MULT9X9</sub></td></tr>
+<tr><td><sub>Gowin, 1280 x 720 RB2</sub></td><td><sub>timing met: pixel clock 60.48 MHz, Fmax 72.7 MHz; 754 LUT+ALU, 3 RAM16, 263 FF, 11 BSRAM (lab 3's 10 and the image), 2 DSP</sub></td></tr>
+<tr><td><sub>Apicula (Yosys, nextpnr-himbaechel)</sub></td><td><sub>timing met: Fmax 94.1 MHz; 1167 LUT4, 602 ALU, 280 DFF, 3 RAM16SDP4, 11 BSRAM, 4 MULT9X9</sub></td></tr>
 </table>
 
 The slowest path in Gowin is not the sprite: it is the ball painter's squares (`u * u + v * v`, in the 2 DSP blocks), used only at power-up. A 64 x 64 ROM would take a block RAM instead.

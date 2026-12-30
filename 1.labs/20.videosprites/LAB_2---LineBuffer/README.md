@@ -92,8 +92,8 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04, OSS CA
 <tr><td><sub><code>tb_lab_20_2</code>, JanusHDL <code>--strict --xprop merge</code>, both runs</sub></td><td><sub>✅ the same counts as Verilator, both runs; 10 min with the lint and the pin bench</sub></td></tr>
 <tr><td><sub>Planted bugs: the scan from sprite 31 down; transparent pixels written; 17 kept a line; no clearing</sub></td><td><sub><img src="../../../0.doc/images/caught.svg" height="16" alt="caught"> all four fail the bench, at the first frame</sub></td></tr>
 <tr><td><sub>eduBOS5 <code>run-lint.sh</code>, all phases; <code>run-format.sh --check</code>; LintCrux</sub></td><td><sub>✅ 0 findings (1 waived: the image RAM's read register needs no reset); ✅; ✅ 0 findings</sub></td></tr>
-<tr><td><sub>Gowin, 1280 x 720 RB2</sub></td><td><sub>timing met: pixel clock 60.48 MHz, Fmax 63.2 MHz; 1327 LUT+ALU, 42 RAM16, 355 FF, 20 BSRAM (lab 3's 13, 4 images, 3 line buffers), 2 DSP</sub></td></tr>
-<tr><td><sub>Apicula (Yosys, nextpnr-himbaechel)</sub></td><td><sub>timing met: Fmax 67.1 MHz; 2193 LUT4, 798 ALU, 625 DFF, 44 RAM16SDP4, 17 BSRAM, 4 MULT9X9</sub></td></tr>
+<tr><td><sub>Gowin, 1280 x 720 RB2</sub></td><td><sub>timing met: pixel clock 60.48 MHz, Fmax 64.5 MHz; 1301 LUT+ALU, 42 RAM16, 357 FF, 17 BSRAM (lab 3's 10, 4 images, 3 line buffers), 2 DSP</sub></td></tr>
+<tr><td><sub>Apicula (Yosys, nextpnr-himbaechel)</sub></td><td><sub>timing met: Fmax 66.6 MHz; 2179 LUT4, 798 ALU, 625 DFF, 44 RAM16SDP4, 17 BSRAM, 4 MULT9X9</sub></td></tr>
 </table>
 
 The slowest path in Gowin is still the image painter's squares, used only at power-up, as in part 1.

@@ -90,7 +90,19 @@ module fake_frame_buffer
   localparam int CS_AW = PY_W + ID_W + PX_W;  // charset RAM: {py, id, px}
   localparam int CS_DEPTH = TILE_H * N_CHARS * TILE_W;  // py < TILE_H: no hole
 
-  localparam int LAT = 2;  // clocks from the tile counters to pix
+  // The charset in banks of a power-of-two depth, picked by the top two
+  // address bits. A tool builds such a bank from wide block RAM slices;
+  // 12288 words in one piece took twelve 16K x 1 slices in Gowin.
+  // Defaults: 3 banks of 4096 x 12, 3 block RAMs each
+  localparam int BANK_W = 2;  // the bank: the top address bits
+  localparam int BANK_AW = CS_AW - BANK_W;  // a word in its bank
+  localparam int BANKS = (CS_DEPTH + (1 << BANK_AW) - 1) >> BANK_AW;  // ceiling: every word fits
+
+  typedef logic [DW-1:0] word_t;  // a charset word: RGB
+
+  typedef logic [BANK_W-1:0] bank_t;  // a bank's number
+
+  localparam int LAT        = 2;             // clocks from the tile counters to pix
   localparam int X_LINE_END = HT - 1 - LAT;  // x when the counters start the next line
 
   //--------------------------------------
@@ -181,17 +193,19 @@ module fake_frame_buffer
   // The RAMs: port A the writer's (write, else read), port B the video's
   //--------------------------------------
   // port A: the bus address in its fields
-  logic              region;  // 0 map, 1 charset
-  logic [  PX_W-1:0] a_px;
-  logic [  PY_W-1:0] a_py;
-  logic [  ID_W-1:0] a_id;
-  logic              a_cs_ok;  // a_py < TILE_H: a stored line
-  logic              map_a_en;
-  logic              cs_a_en;
-  logic [MAP_AW-1:0] map_a_addr;
-  logic [ CS_AW-1:0] cs_a_addr;
-  logic [  ID_W-1:0] map_a_rdata;
-  logic [    DW-1:0] cs_a_rdata;
+  logic                region;  // 0 map, 1 charset
+  logic  [   PX_W-1:0] a_px;
+  logic  [   PY_W-1:0] a_py;
+  logic  [   ID_W-1:0] a_id;
+  logic                a_cs_ok;  // a_py < TILE_H: a stored line
+  logic                map_a_en;
+  logic                cs_a_en;
+  logic  [ MAP_AW-1:0] map_a_addr;
+  logic  [  CS_AW-1:0] cs_a_addr;
+  logic  [   ID_W-1:0] map_a_rdata;
+  word_t               cs_a_rdata;
+  bank_t               cs_a_bank;  // the charset bank
+  logic  [BANK_AW-1:0] cs_a_off;  // the word in it
 
   assign region     = addr[AW-1];
   assign a_px       = addr[PX_W-1:0];
@@ -202,10 +216,11 @@ module fake_frame_buffer
   assign cs_a_addr  = {a_py, a_id, a_px};  // the bus's {id, py, px}, py on top: no hole
   assign map_a_en   = req & ~region;
   assign cs_a_en    = req & region & a_cs_ok;
+  assign cs_a_bank  = cs_a_addr[CS_AW-1-:BANK_W];
+  assign cs_a_off   = cs_a_addr[BANK_AW-1:0];
 
-  // the RAMs
+  // the map RAM; the charset banks are below, with the video's port
   logic [ID_W-1:0] map_mem[1 << MAP_AW];  // {row, col}
-  logic [  DW-1:0] cs_mem [   CS_DEPTH];  // {py, id, px}
 
   always_ff @(posedge clk) begin
     if (map_a_en == 1'b1) begin
@@ -218,31 +233,27 @@ module fake_frame_buffer
     end
   end
 
-  always_ff @(posedge clk) begin
-    if (cs_a_en == 1'b1) begin
-      if (we == 1'b1) begin
-        cs_mem[cs_a_addr] <= wdata;
-      end
-      else begin
-        cs_a_rdata <= cs_mem[cs_a_addr];
-      end
-    end
-  end
-
-  // read data: the region and the line check of the read, one clock later
-  logic rd_cs;
-  logic rd_cs_ok;
+  // read data: the region, the line check and the bank of the read, one
+  // clock later. The bank picks among the banks' read registers
+  logic  rd_cs;
+  logic  rd_cs_ok;
+  bank_t rd_bank;
+  word_t cs_a_q   [BANKS];  // each bank's port A read
 
   always_ff @(negedge srst_n or posedge clk) begin
     if (srst_n == 1'b0) begin
       rd_cs    <= 1'b0;
       rd_cs_ok <= 1'b0;
+      rd_bank  <= '0;
     end
     else if ((req == 1'b1) && (we == 1'b0)) begin
       rd_cs    <= region;
       rd_cs_ok <= a_cs_ok;
+      rd_bank  <= cs_a_bank;
     end
   end
+
+  assign cs_a_rdata = cs_a_q[rd_bank];
 
   always_comb begin
     if (rd_cs == 1'b0) begin
@@ -265,17 +276,28 @@ module fake_frame_buffer
   // that one tears anyway. So the two ports never read and write in the
   // same clock, and the RAM needs no read-first logic around it
   //--------------------------------------
-  logic [ID_W-1:0] id;
-  logic [PX_W-1:0] px_q;
-  logic [PY_W-1:0] py_q;
-  logic            vis_q;
-  logic            vis_qq;
-  logic [  DW-1:0] rgb;
-  logic            map_a_wr;
-  logic            cs_a_wr;
+  logic  [ID_W-1:0] id;
+  logic  [PX_W-1:0] px_q;
+  logic  [PY_W-1:0] py_q;
+  logic             vis_q;
+  logic             vis_qq;
+  word_t            rgb;
+  logic             map_a_wr;
+  logic             cs_a_wr;
 
   assign map_a_wr = map_a_en & we;
   assign cs_a_wr  = cs_a_en & we;
+
+  // the charset address of the video's read, and its bank one clock later
+  logic  [  CS_AW-1:0] cs_v_addr;
+  bank_t               cs_v_bank;
+  logic  [BANK_AW-1:0] cs_v_off;
+  bank_t               v_bank;
+  word_t               cs_v_q    [BANKS];  // each bank's port B read
+
+  assign cs_v_addr = {py_q, id, px_q};
+  assign cs_v_bank = cs_v_addr[CS_AW-1-:BANK_W];
+  assign cs_v_off  = cs_v_addr[BANK_AW-1:0];
 
   always_ff @(posedge clk) begin
     if (map_a_wr == 1'b0) begin
@@ -283,11 +305,47 @@ module fake_frame_buffer
     end
   end
 
-  always_ff @(posedge clk) begin
-    if (cs_a_wr == 1'b0) begin
-      rgb <= cs_mem[{py_q, id, px_q}];
+  always_ff @(negedge srst_n or posedge clk) begin
+    if (srst_n == 1'b0) begin
+      v_bank <= '0;
+    end
+    else if (cs_a_wr == 1'b0) begin
+      v_bank <= cs_v_bank;
     end
   end
+
+  assign rgb = cs_v_q[v_bank];
+
+  // the charset banks: port A the bus's, port B the video's. Both read
+  // into a register, the mux comes after it
+  for (genvar b = 0; b < BANKS; b++) begin : g_cs_bank
+    word_t cs_mem[1 << BANK_AW];  // {py, id, px}, from b x 2^BANK_AW on
+    logic  a_en;
+    word_t a_q;
+    word_t v_q;
+
+    assign a_en = cs_a_en & (cs_a_bank == bank_t'(b));
+
+    always_ff @(posedge clk) begin
+      if (a_en == 1'b1) begin
+        if (we == 1'b1) begin
+          cs_mem[cs_a_off] <= wdata;
+        end
+        else begin
+          a_q <= cs_mem[cs_a_off];
+        end
+      end
+    end
+
+    always_ff @(posedge clk) begin
+      if (cs_a_wr == 1'b0) begin
+        v_q <= cs_mem[cs_v_off];
+      end
+    end
+
+    assign cs_a_q[b] = a_q;
+    assign cs_v_q[b] = v_q;
+  end : g_cs_bank
 
   always_ff @(negedge srst_n or posedge clk) begin
     if (srst_n == 1'b0) begin

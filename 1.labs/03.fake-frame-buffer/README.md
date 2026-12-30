@@ -99,7 +99,7 @@ A `+1` and a compare per counter. Then the two RAM addresses are the counters si
 | RAM | Size | Address |
 |---|---|---|
 | map | 2048 x 4 bit (1 block RAM) | `{row, col}` |
-| character set | 12288 x 12 bit | `{py, id, px}`: `py` on top, so no hole, 12288 words exactly |
+| character set | 12288 x 12 bit (9 block RAMs) | `{py, id, px}`: `py` on top, so no hole, 12288 words exactly |
 
 `id` is the map's answer. The bus side sees the character set as `{id, py, px}`; the IP just reorders the wires.
 
@@ -214,9 +214,10 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04:
 | `tb_ffb`, Verilator: 34 frames, 31 334 400 pixels, 33 line steps, 18 435 bus reads | ✅ |
 | `tb_ffb`, JanusHDL `--xprop merge`: the same 34 frames | ✅ |
 | eduBOS5 `run-lint.sh`, all phases; `run-format.sh --check`; LintCrux | 0 findings; clean; clean |
-| Gowin, 1280 x 720 RB2 | timing met: pixel clock 60.48 MHz, Fmax 93.6 MHz; 506 LUT+ALU, 179 FF, 13 BSRAM (1 map, 12 character set) |
+| Gowin, 1280 x 720 RB2 | timing met: pixel clock 60.48 MHz, Fmax 98.6 MHz; 538 LUT+ALU, 181 FF, 10 BSRAM (1 map, 9 character set); memories mapped as by Yosys (`check-gowin-ram.py`) |
+| Apicula (Yosys, nextpnr-himbaechel) | timing met: Fmax 97.3 MHz; 720 LUT4, 316 ALU, 173 DFF, 10 BSRAM |
 
-Gowin builds the 12288-word character set from 12 block RAMs of 16K x 1 (the depth is not a power of 2). Not yet seen on a monitor.
+12288 words is no power of 2. In one piece, Gowin built it from twelve 16K x 1 slices. So the IP splits it into 3 banks of 4096 words, picked by the top two address bits: 3 block RAMs of 4K x 4 each, and a 3-way mux after the read registers. Not yet seen on a monitor.
 
 ## Try it yourself
 
