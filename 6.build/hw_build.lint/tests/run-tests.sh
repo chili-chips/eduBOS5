@@ -305,7 +305,8 @@ fi
 # in an SDPB, Yosys in LUT RAM (a finding, and shallow: rule LUTRAM); a 1024x8
 # one Gowin put in a DPB, Yosys in flops (a finding); a FIFO in LUT RAM on
 # both (fine); a case ROM in a pROM on both (fine; the dump escapes its
-# name's backslash, the log does not); a shift register in a RAM16 (a note).
+# name's backslash, the log does not); a shift register in a RAM16 (a note);
+# a ROM in Gowin's ROM16 LUTs that Yosys made logic of too (a note).
 # Then both waived
 cat > "$BASE/gw.vg" <<'EOF'
 module ph (clk);
@@ -337,6 +338,9 @@ module top (clk);
   RAM16SDP4 \out[2]_0_s1 (
     .CLK(clk)
   );
+  ROM16 n148_n148_0_1_s (
+    .AD(clk)
+  );
 endmodule
 EOF
 printf '%s\n' 'mapping memory top.u_ph.acc via $__GOWIN_LUTRAM_' \
@@ -351,6 +355,7 @@ GW=(python3 "$HERE/../check-gowin-ram.py" --vg "$BASE/gw.vg" --ylog "$BASE/gw.lo
 "${GW[@]}" --waivers "$BASE/gw.none" > "$BASE/gw.out" 2>&1
 rc=$?
 want="  note: out[2]: Gowin RAM16SDP4 with no RTL memory (a shift register or logic)
+  note: n148: Gowin logic (1 ROM16), Yosys logic
 top.sv:9: memory dm (1024x8): Gowin BSRAM, Yosys logic
 top.sv:19: memory u_ph.acc (64x19): Gowin BSRAM, Yosys LUTRAM, rule LUTRAM"
 if [ $rc -eq 1 ] && [ "$(cat "$BASE/gw.out")" = "$want" ]; then

@@ -348,6 +348,9 @@ def compare(vg, ylog, ymem, yprims=None, ycells=None):
                 notes.append(f"note: {src_line(s)}: memory {memid} ({d}x{w}): Gowin {n} RAM16,"
                              f" Yosys {m}")
     for k, cells in sorted(named.items()):  # Gowin names a memory Yosys does not have
+        if {kind(c) for c in cells} == {"logic"}:  # a ROM in LUTs: Yosys made logic of it too
+            notes.append(f"note: {k}: Gowin logic ({cell_list(cells)}), Yosys logic")
+            continue
         lines.append(f"?:0: memory {k}: Gowin {'+'.join(sorted({kind(c) for c in cells}))}, "
                      "Yosys none (no such memory)")
     summary = []
