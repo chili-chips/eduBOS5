@@ -47,7 +47,7 @@ Upstream spread the phase over three files. `opl3_phase` does it all, in our sty
 <tr><td><sub><code>phase_generator.sv</code>: a 64 × 20 RAM, an adder, a 20-bit register before the write</sub></td><td><sub><code>opl3_phase</code>, p2: 64 × 19 bits of LUT RAM, written straight from the adder</sub></td></tr>
 </table>
 
-The registers it reads come in as one struct, `pitch_t`; the operator as `op_id_t`. Both live in [`opl3_regs_pkg.sv`](../0.common/opl3/opl3_regs_pkg.sv). The rest of upstream's `phase_generator` (rhythm, modulation, waveform, tables) stays for steps 4 and 6. Its copy, `phase_generator.sv`, and `operator.sv` change a few lines, marked in their headers.
+The registers it reads come in as one struct, `pitch_t`; the operator as `op_id_t`. Both live in [`opl3_regs_pkg.sv`](../../../2.rtl/1.lib/audio/opl3.CHILI/opl3_regs_pkg.sv). The rest of upstream's `phase_generator` (rhythm, modulation, waveform, tables) stays for steps 4 and 6. Its copy, `phase_generator.sv`, and `operator.sv` change a few lines, marked in their headers.
 
 **The pace stays upstream's:** the sweep starts an operator every 2 clocks. At 105 MHz a slot would have 58 clocks, and one adder could do all of this in turn. Step 7 keeps the 2 clocks: FM needs the slots back to back. So register writes still land between two sweeps, as Nuked-OPL3 expects them.
 

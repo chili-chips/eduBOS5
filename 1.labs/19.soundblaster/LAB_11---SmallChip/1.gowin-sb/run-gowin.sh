@@ -22,11 +22,11 @@ B=$REPO/6.build
 mkdir -p build
 
 # part 8's list; part 7's chip out, the small chip in, after its package
-S=../../../../1.labs/19.soundblaster/0.common/opl3-small
+S=../../../../2.rtl/1.lib/audio/opl3.CHILI
 (cd "$REPO" && top_rtl 2.rtl sb_lab8) | tr ' ' '\n' | grep . | sed 's|^|../../../../|' |
   while IFS= read -r f; do
     case $f in
-      */0.common/opl3/opl3_regs_pkg.sv)
+      */opl3.CHILI/opl3_regs_pkg.sv)
         printf '%s\n' "$f" $S/opl3s_pkg.sv $S/opl3s_sdp.sv $S/opl3s_regs.sv $S/opl3s_op.sv \
           $S/opl3s_mix.sv ;;
       */0.common/opl3/opl3.sv) echo $S/opl3.sv ;;

@@ -17,7 +17,7 @@ Parts 3 to 5 built an operator's pieces: the phase, the tables, the envelope. Th
 - **p2** the phase (part 3) or a drum's ([`opl3_rhythm.sv`](../0.common/opl3/opl3_rhythm.sv)), + the modulation.
 - **p3 to p6** part 4's `opl3_wave`, with part 5's `opl3_env`: log-sine, + the envelope, exponent, sign.
 
-The registers come in as the struct `op_regs_t`: the note, the envelope, the waveform and the channel's `ch_regs_t` (key, FB, CNT). The source is the enum `mod_src_e` ([`opl3_regs_pkg.sv`](../0.common/opl3/opl3_regs_pkg.sv)).
+The registers come in as the struct `op_regs_t`: the note, the envelope, the waveform and the channel's `ch_regs_t` (key, FB, CNT). The source is the enum `mod_src_e` ([`opl3_regs_pkg.sv`](../../../2.rtl/1.lib/audio/opl3.CHILI/opl3_regs_pkg.sv)).
 
 ## FM, feedback, the connections
 

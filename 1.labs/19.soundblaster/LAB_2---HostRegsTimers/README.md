@@ -40,7 +40,7 @@ Two banks of up to 256 registers. Bank 1 repeats bank 0's operator and channel r
 
 The operator registers have holes: 18 operators sit at offsets 0-5, 8-D and 10-15.
 
-Upstream decoded the chip-wide registers in four places. `opl3_regs` decodes them once, into typed structs: `glb.timer.t1`, `glb.bd.ryt`, `ch_out[bank][ch].cha`. A write's data is a union, `reg_data_t`: one view per register, so `d.tctrl.irq_rst` reads 04 bit 7. Register numbers are an enum, `reg_e`. All of them live in [`opl3_regs_pkg.sv`](../0.common/opl3/opl3_regs_pkg.sv).
+Upstream decoded the chip-wide registers in four places. `opl3_regs` decodes them once, into typed structs: `glb.timer.t1`, `glb.bd.ryt`, `ch_out[bank][ch].cha`. A write's data is a union, `reg_data_t`: one view per register, so `d.tctrl.irq_rst` reads 04 bit 7. Register numbers are an enum, `reg_e`. All of them live in [`opl3_regs_pkg.sv`](../../../2.rtl/1.lib/audio/opl3.CHILI/opl3_regs_pkg.sv).
 
 Two fixes, both as the real chip and Nuked-OPL3 do:
 - **C0..C8 in OPL2 mode** (NEW = 0): a channel goes to A and B, whatever bits 7..4 say. Upstream sent each channel to all four outputs and added C into the left: **6 dB too loud**. Now the mode at the write decides what the register keeps; the mix just reads it.

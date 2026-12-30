@@ -53,6 +53,7 @@ has janushdl || has verilator || { echo "SIMS: janushdl, verilator or both"; exi
 . "$REPO/5.sim/jhdl-flags.sh"
 
 COM=$L19/0.common
+CHILI=$REPO/2.rtl/1.lib/audio/opl3.CHILI
 OPL=$COM/opl3
 UP=$L19/opl3_fpga
 I2S=$REPO/1.labs/14.I2S_master
@@ -68,8 +69,8 @@ UPSTREAM=("$UP/top_level/pkg/opl3_pkg.sv"
 CHANGED=("$OPL/phase_generator.sv" "$LAB/1.gowin/src/operator.sv"
   "$OPL/control_operators.sv" "$OPL/channels.sv")
 # our blocks, the chip's top, and the board around it
-OURS=("$OPL/opl3_regs_pkg.sv" "$OPL/opl3_phase.sv" "$OPL/opl3_wave.sv" "$OPL/opl3_strobes.sv"
-  "$OPL/opl3_host_if.sv" "$OPL/opl3_regs.sv" "$OPL/opl3_timers.sv" "$LAB/1.gowin/src/opl3.sv"
+OURS=("$CHILI/opl3_regs_pkg.sv" "$OPL/opl3_phase.sv" "$OPL/opl3_wave.sv" "$OPL/opl3_strobes.sv"
+  "$CHILI/opl3_host_if.sv" "$CHILI/opl3_regs.sv" "$CHILI/opl3_timers.sv" "$LAB/1.gowin/src/opl3.sv"
   "$I2S/1.gowin/src/lab_14_pkg.sv" "$I2S/1.gowin/src/i2s_master.sv"
   "$COM/opl3_pll.sv" "$COM/vgm_player.sv"
   "$LAB/1.gowin/src/lab_19_4.sv")
@@ -109,9 +110,9 @@ echo "== lint: lab_19_4"
   printf '`verilator_config\n'
   for f in "$MODELS" "${UPSTREAM[@]}" "${CHANGED[@]}"; do printf 'lint_off -file "%s"\n' "$f"; done
   printf 'lint_off -rule UNUSEDPARAM -file "%s"\n' "$I2S/1.gowin/src/lab_14_pkg.sv"
-  printf 'lint_off -rule UNUSEDPARAM -file "%s"\n' "$OPL/opl3_regs_pkg.sv"
+  printf 'lint_off -rule UNUSEDPARAM -file "%s"\n' "$CHILI/opl3_regs_pkg.sv"
 } > models.vlt
-"$VERILATOR" --lint-only -Wall --timing --timescale 1ns/1ps --top-module lab_19_4 -I"$COM" \
+"$VERILATOR" --lint-only -Wall --timing --timescale 1ns/1ps --top-module lab_19_4 -I"$COM" -I"$CHILI" \
   models.vlt "$MODELS" "${UPSTREAM[@]}" "${OURS[@]:0:1}" "${CHANGED[@]}" "${OURS[@]:1}" \
   > lint.log 2>&1 || true
 found=0
@@ -147,7 +148,7 @@ WAVE=("${OURS[0]}" "${OURS[2]}" "$SIM/tb_opl3_wave.sv")
 if has verilator; then
   echo "== sim: tb_opl3_wave, Verilator"
   "$VERILATOR" --binary --timing --timescale 1ns/1ps -O2 -Wno-fatal --top-module tb_opl3_wave \
-    --x-assign unique --x-initial unique -I"$COM" -CFLAGS "-I$COM -O2" \
+    --x-assign unique --x-initial unique -I"$COM" -I"$CHILI" -CFLAGS "-I$COM -O2" \
     --Mdir obj_tb_opl3_wave -o Vtb "${WAVE[@]}" "$COM/opl3_ref.cpp" \
     > tb_opl3_wave.build.log 2>&1 ||
     { echo "build failed: $OUT/tb_opl3_wave.build.log"; exit 1; }
@@ -157,7 +158,7 @@ fi
 if has janushdl; then
   echo "== sim: tb_opl3_wave -gN=65536, JanusHDL ${JHDL_FLAGS[*]}"
   "$JHDL" --top tb_opl3_wave "${JHDL_FLAGS[@]}" --timescale 1ns/1ps --sv-lib ./libmodels.so \
-    +incdir+"$COM" -gN=65536 "${WAVE[@]}" 2>&1 | tee tb_opl3_wave.jhdl.log
+    +incdir+"$COM" +incdir+"$CHILI" -gN=65536 "${WAVE[@]}" 2>&1 | tee tb_opl3_wave.jhdl.log
   grep -q '^PASS' tb_opl3_wave.jhdl.log || rc=1
 fi
 
@@ -172,14 +173,14 @@ for s in verilator janushdl; do
       -gTRACE="$t" -gWAVES="$w")
     echo "== sim: tb_lab_19_4 ${P[*]}, JanusHDL ${JHDL_FLAGS[*]}"
     "$JHDL" --top tb_lab_19_4 "${JHDL_FLAGS[@]}" --timescale 1ns/1ps --sv-lib ./libmodels.so \
-      +incdir+"$COM" "${P[@]}" "${FILES[@]}" 2>&1 | tee tb_lab_19_4.jhdl.log
+      +incdir+"$COM" +incdir+"$CHILI" "${P[@]}" "${FILES[@]}" 2>&1 | tee tb_lab_19_4.jhdl.log
     grep -q '^PASS' tb_lab_19_4.jhdl.log || rc=1
   else
     P=(-GSAMPLES="$VSAMPLES" -GBASELINE="\"$BASELINE\"" -GLAG_L="$LAG_L" -GLAG_R="$LAG_R"
       -GTRACE="$t" -GWAVES="$w")
     echo "== sim: tb_lab_19_4 ${P[*]}, Verilator"
     "$VERILATOR" --binary --timing --timescale 1ns/1ps -O2 -Wno-fatal --top-module tb_lab_19_4 \
-      --x-assign unique --x-initial unique -I"$COM" -CFLAGS "-I$COM -O2" \
+      --x-assign unique --x-initial unique -I"$COM" -I"$CHILI" -CFLAGS "-I$COM -O2" \
       $([ "$w" = 1 ] && echo --trace-fst) "${P[@]}" \
       --Mdir obj_tb_lab_19_4 -o Vtb "${FILES[@]}" "${CPP[@]}" > tb_lab_19_4.build.log 2>&1 ||
       { echo "build failed: $OUT/tb_lab_19_4.build.log"; exit 1; }

@@ -40,7 +40,7 @@ add_file [file join $B lab_19_8.sdc]
 set REPO [file normalize [file join $HERE .. .. .. ..]]
 set_option -top_module            lab_19_8
 set_option -output_base_name      lab_19_8
-set_option -include_path          "$B;[file join $REPO 6.build sw_build];[file join $REPO 1.labs 19.soundblaster 0.common]"
+set_option -include_path          "$B;[file join $REPO 6.build sw_build];[file join $REPO 1.labs 19.soundblaster 0.common];[file join $REPO 2.rtl 1.lib audio opl3.CHILI]"
 set_option -verilog_std           sysv2017
 set_option -print_all_synthesis_warning 1
 set_option -opt_goal              timing

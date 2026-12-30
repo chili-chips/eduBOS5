@@ -4,7 +4,7 @@
 
 //==========================================================================
 // Description:
-//   Lab 19, part 11: the small OPL3 (0.common/opl3-small), on the
+//   Lab 19, part 11: the small OPL3 (2.rtl/1.lib/audio/opl3.CHILI), on the
 //   Tang Nano 20K. A player in the CPU's place plays lab 19's test music
 //   into the OPL3. Its outputs A and B, left and right as on a Sound
 //   Blaster, are summed to mono and go over lab 14's I2S master to the

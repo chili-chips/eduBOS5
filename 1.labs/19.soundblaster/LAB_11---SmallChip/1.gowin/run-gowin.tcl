@@ -21,7 +21,7 @@ set_option -top_module            lab_19_11
 set_option -output_base_name      lab_19_11
 set_option -verilog_std           sysv2017
 # vgm_player.sv includes the music, opl3-test.INIT.vh
-set_option -include_path          [file normalize ../../0.common]
+set_option -include_path          "[file normalize ../../0.common];[file normalize ../../../../2.rtl/1.lib/audio/opl3.CHILI]"
 set_option -print_all_synthesis_warning 1
 set_option -timing_driven         1
 set_option -rpt_auto_place_io_info 1

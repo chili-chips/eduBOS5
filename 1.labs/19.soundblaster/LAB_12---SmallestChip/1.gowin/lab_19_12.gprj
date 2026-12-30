@@ -6,14 +6,14 @@
     <Device name="GW2AR-18C" pn="GW2AR-LV18QN88C8/I7">gw2ar18c-000</Device>
     <FileList>
         <File path="src/opl3_pll_108.sv" type="file.verilog" enable="1"/>
-        <File path="../../opl3_fpga/top_level/pkg/opl3_pkg.sv" type="file.verilog" enable="1"/>
-        <File path="../../0.common/opl3/opl3_regs_pkg.sv" type="file.verilog" enable="1"/>
+        <File path="../../../../2.rtl/1.lib/audio/opl3.CHILI/opl3_pkg.sv" type="file.verilog" enable="1"/>
+        <File path="../../../../2.rtl/1.lib/audio/opl3.CHILI/opl3_regs_pkg.sv" type="file.verilog" enable="1"/>
         <File path="../opl3-serial/opl3b_pkg.sv" type="file.verilog" enable="1"/>
         <File path="../opl3-serial/opl3b_ram.sv" type="file.verilog" enable="1"/>
         <File path="../opl3-serial/opl3b_lutram.sv" type="file.verilog" enable="1"/>
-        <File path="../../0.common/opl3/opl3_host_if.sv" type="file.verilog" enable="1"/>
-        <File path="../../0.common/opl3/opl3_regs.sv" type="file.verilog" enable="1"/>
-        <File path="../../0.common/opl3/opl3_timers.sv" type="file.verilog" enable="1"/>
+        <File path="../../../../2.rtl/1.lib/audio/opl3.CHILI/opl3_host_if.sv" type="file.verilog" enable="1"/>
+        <File path="../../../../2.rtl/1.lib/audio/opl3.CHILI/opl3_regs.sv" type="file.verilog" enable="1"/>
+        <File path="../../../../2.rtl/1.lib/audio/opl3.CHILI/opl3_timers.sv" type="file.verilog" enable="1"/>
         <File path="../opl3-serial/opl3b_log.sv" type="file.verilog" enable="1"/>
         <File path="../opl3-serial/opl3b_regs.sv" type="file.verilog" enable="1"/>
         <File path="../opl3-serial/opl3b_core.sv" type="file.verilog" enable="1"/>

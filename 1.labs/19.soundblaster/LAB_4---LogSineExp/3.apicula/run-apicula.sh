@@ -11,5 +11,5 @@
 #==========================================================================
 cd "$(dirname "$0")"
 export SEED=${SEED:-1}
-INC=../../0.common exec bash "$(git rev-parse --show-toplevel)/6.build/top_build.Apicula/run-apicula.sh" \
+INC="../../0.common ../../../../2.rtl/1.lib/audio/opl3.CHILI" exec bash "$(git rev-parse --show-toplevel)/6.build/top_build.Apicula/run-apicula.sh" \
   ../1.gowin/lab_19_4.gprj lab_19_4 build

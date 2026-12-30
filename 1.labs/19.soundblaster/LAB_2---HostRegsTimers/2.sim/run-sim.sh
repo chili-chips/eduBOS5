@@ -52,6 +52,7 @@ has janushdl || has verilator || { echo "SIMS: janushdl, verilator or both"; exi
 . "$REPO/5.sim/jhdl-flags.sh"
 
 COM=$L19/0.common
+CHILI=$REPO/2.rtl/1.lib/audio/opl3.CHILI
 OPL=$COM/opl3
 UP=$L19/opl3_fpga
 I2S=$REPO/1.labs/14.I2S_master
@@ -70,8 +71,8 @@ UPSTREAM=("$UP/top_level/pkg/opl3_pkg.sv"
 # srst_n
 CHANGED=("$LAB/1.gowin/src/operator.sv" "$OPL/control_operators.sv" "$OPL/channels.sv")
 # part 2's blocks, the chip's top, and the board around it
-OURS=("$OPL/opl3_regs_pkg.sv" "$OPL/opl3_strobes.sv" "$OPL/opl3_host_if.sv"
-  "$OPL/opl3_regs.sv" "$OPL/opl3_timers.sv" "$LAB/1.gowin/src/opl3.sv"
+OURS=("$CHILI/opl3_regs_pkg.sv" "$OPL/opl3_strobes.sv" "$CHILI/opl3_host_if.sv"
+  "$CHILI/opl3_regs.sv" "$CHILI/opl3_timers.sv" "$LAB/1.gowin/src/opl3.sv"
   "$I2S/1.gowin/src/lab_14_pkg.sv" "$I2S/1.gowin/src/i2s_master.sv"
   "$COM/opl3_pll.sv" "$COM/vgm_player.sv"
   "$LAB/1.gowin/src/lab_19_2.sv")
@@ -110,7 +111,7 @@ echo "== lint: lab_19_2"
   printf '`verilator_config\n'
   for f in "$MODELS" "${UPSTREAM[@]}" "${CHANGED[@]}"; do printf 'lint_off -file "%s"\n' "$f"; done
   printf 'lint_off -rule UNUSEDPARAM -file "%s"\n' "$I2S/1.gowin/src/lab_14_pkg.sv"
-  printf 'lint_off -rule UNUSEDPARAM -file "%s"\n' "$OPL/opl3_regs_pkg.sv"
+  printf 'lint_off -rule UNUSEDPARAM -file "%s"\n' "$CHILI/opl3_regs_pkg.sv"
 } > models.vlt
 "$VERILATOR" --lint-only -Wall --timing --timescale 1ns/1ps --top-module lab_19_2 -I"$COM" \
   models.vlt "$MODELS" "${UPSTREAM[@]}" "${OURS[@]:0:1}" "${CHANGED[@]}" "${OURS[@]:1}" \

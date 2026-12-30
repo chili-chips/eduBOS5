@@ -86,7 +86,8 @@
 #               fCAPZ's version and build-ID headers (2.rtl/1.lib/fpgacapZero);
 #               the pieces ROM of the wall clock lab
 #               (1.labs/04.wall-clock/1.gowin/src); the OPL3 tables and
-#               test tune (1.labs/19.soundblaster/0.common). One -I each
+#               test tune (1.labs/19.soundblaster/0.common,
+#               2.rtl/1.lib/audio/opl3.CHILI). One -I each
 #   top_rtl <2.rtl> <label or top>   the files of a top, in compile order;
 #               the HDMI labs by their label (hdmi_lab<n>), lab 3 as ffb_lab3,
 #               the GPIO labs as gpio_lab0 to gpio_lab3, the wall clock as
@@ -198,7 +199,7 @@ GOWIN_TOPS="eduSOC_top eduSOC_fcapz_top top lab_0 lab_1 lab_2 lab_3 lab_7 lab_10
   cpu123_lab5 cpu123_lab6 cpu123_lab7 cpu123_lab8 cpu123_lab9 cpu123_lab13 cpu123_lab14
   cpu123_lab15"
 INC_DIRS="6.build/sw_build 2.rtl/1.lib/fpgacapZero 1.labs/04.wall-clock/1.gowin/src
-  1.labs/19.soundblaster/0.common"
+  1.labs/19.soundblaster/0.common 2.rtl/1.lib/audio/opl3.CHILI"
 
 XILINX_PRIMS=""
 GOWIN_PRIMS="rPLL CLKDIV IOBUF OBUF ODDR OSER10 ELVDS_OBUF TLVDS_OBUF GW_JTAG"
@@ -487,6 +488,15 @@ synth18_lab_rtl() {
        "$l/audio/synth_wavetable.sv $i/i2s_master.sv $s/wave_rom.sv $s/wave_mem.sv" \
        "$s/wave_player.sv $s/lab_18.sv"
 }
+# the small OPL3 (2.rtl/1.lib/audio/opl3.CHILI, from lab 19): ours, without
+# its copy of opl3_fpga's package
+opl3_chili_own_rtl() {
+  local c n
+  c=$1/1.lib/audio/opl3.CHILI
+  for n in regs_pkg host_if regs timers; do echo "$c/opl3_$n.sv"; done
+  for n in pkg sdp regs op mix; do echo "$c/opl3s_$n.sv"; done
+  echo "$c/opl3.sv"
+}
 # lab 19, OPL3, part <n>: its folder; its files, as its Gowin project lists
 # them (upstream opl3_fpga, our blocks, lab 14's I2S master); ours alone
 opl3_lab_root() { echo "$1/../1.labs/19.soundblaster"; }
@@ -496,31 +506,33 @@ opl3_lab_rtl() {
   r=$(opl3_lab_root "$1")
   d=$(opl3_lab "$1" "$2")
   grep -o 'path="[^"]*\.s\?v"' "$d/1.gowin/lab_19_$2.gprj" | sed -E 's/^path="//; s/"$//' |
-    sed -E "s|^\.\./\.\./\.\./|$1/../1.labs/|; t; s|^\.\./\.\./|$r/|; t; s|^|$d/1.gowin/|" |
+    sed -E "s|^\.\./\.\./\.\./\.\./2\.rtl/|$1/|; t; s|^\.\./\.\./\.\./|$1/../1.labs/|; t
+            s|^\.\./\.\./|$r/|; t; s|^|$d/1.gowin/|" |
     tr '\n' ' '
 }
 opl3_lab_own_rtl() {
   local c n
   c=$(opl3_lab_root "$1")/0.common
   echo "$c/opl3_pll.sv $c/vgm_player.sv"
-  for n in regs_pkg strobes host_if regs timers phase wave env rhythm operator op_regs mix; do
+  for n in strobes phase wave env rhythm operator op_regs mix; do
     echo "$c/opl3/opl3_$n.sv"
   done
   echo "$c/opl3/opl3.sv"
-  for n in regs mix op sdp pkg; do echo "$c/opl3-small/opl3s_$n.sv"; done
-  echo "$c/opl3-small/opl3.sv"
+  opl3_chili_own_rtl "$1"
   for n in 2 3 4 5 6 7 11; do echo "$(opl3_lab "$1" $n)/1.gowin/src/lab_19_$n.sv"; done
 }
 # lab 19, part 8: the OPL3 chip of part 7 (upstream's package for its bus
 # type, our blocks, its top); the card and the lab's top; all of it, with
 # eduSOC's blocks
 opl3_chip_rtl() {
-  local r n
+  local r c n
   r=$(opl3_lab_root "$1")
-  echo "$r/opl3_fpga/top_level/pkg/opl3_pkg.sv"
-  for n in regs_pkg phase wave env rhythm operator op_regs mix strobes host_if regs timers; do
+  c=$1/1.lib/audio/opl3.CHILI
+  echo "$r/opl3_fpga/top_level/pkg/opl3_pkg.sv $c/opl3_regs_pkg.sv"
+  for n in phase wave env rhythm operator op_regs mix strobes; do
     echo "$r/0.common/opl3/opl3_$n.sv"
   done
+  echo "$c/opl3_host_if.sv $c/opl3_regs.sv $c/opl3_timers.sv"
   echo "$r/0.common/opl3/opl3.sv"
 }
 sb_lab_own_rtl() {

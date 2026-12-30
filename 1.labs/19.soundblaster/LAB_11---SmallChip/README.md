@@ -19,10 +19,10 @@ Part 7's chip works, but it is big: 2305 logic, 120 RAM16. Too much to drop into
 
 <table>
 <tr><th><sub>Part 7</sub></th><th><sub>Part 11</sub></th><th><sub>Why it is smaller</sub></th></tr>
-<tr><td><sub>registers by slot: 8 LUT RAMs of 64 words</sub></td><td><sub><a href="../0.common/opl3-small/opl3s_regs.sv"><code>opl3s_regs</code></a>: one block RAM, 192 words of 4 bytes</sub></td><td><sub>no LUT RAM; a byte write per register</sub></td></tr>
+<tr><td><sub>registers by slot: 8 LUT RAMs of 64 words</sub></td><td><sub><a href="../../../2.rtl/1.lib/audio/opl3.CHILI/opl3s_regs.sv"><code>opl3s_regs</code></a>: one block RAM, 192 words of 4 bytes</sub></td><td><sub>no LUT RAM; a byte write per register</sub></td></tr>
 <tr><td><sub>phase, envelope, feedback, the last outputs: 5 LUT RAMs</sub></td><td><sub>one block RAM: a phase-and-envelope word and an output word per slot</sub></td><td><sub>whole-word writes: no byte enables</sub></td></tr>
 <tr><td><sub>attenuation: 4 adders</sub></td><td><sub>one 15-bit adder, a term a step</sub></td><td><sub>the terms come from flops that are there anyway</sub></td></tr>
-<tr><td><sub>mix: 4 adders of 20 bits</sub></td><td><sub><a href="../0.common/opl3-small/opl3s_mix.sv"><code>opl3s_mix</code></a>: a ring of 4 sums past one adder</sub></td><td><sub>a ring needs no multiplexer: the sum it needs is always in front</sub></td></tr>
+<tr><td><sub>mix: 4 adders of 20 bits</sub></td><td><sub><a href="../../../2.rtl/1.lib/audio/opl3.CHILI/opl3s_mix.sv"><code>opl3s_mix</code></a>: a ring of 4 sums past one adder</sub></td><td><sub>a ring needs no multiplexer: the sum it needs is always in front</sub></td></tr>
 <tr><td><sub>phase: a barrel shifter, then the multiplier</sub></td><td><sub>f × (MULT × 2 &lt;&lt; block) on the DSP block</sub></td><td><sub>the shift goes into the small operand, 12 bits</sub></td></tr>
 </table>
 
@@ -30,7 +30,7 @@ The phase step is part 7's, `(f << block >> 1) × MULT × 2 >> 1`. Shift MULT in
 
 ## One slot, 4 steps
 
-[`opl3.sv`](../0.common/opl3-small/opl3.sv) runs 38 slots of 4 steps after each sample strobe. In slot s, operator s is in **R** (its reads), operator s − 1 in **C** (its sums and tables), operator s − 2 in **M** (the mix). Each unit has one job a step:
+[`opl3.sv`](../../../2.rtl/1.lib/audio/opl3.CHILI/opl3.sv) runs 38 slots of 4 steps after each sample strobe. In slot s, operator s is in **R** (its reads), operator s − 1 in **C** (its sums and tables), operator s − 2 in **M** (the mix). Each unit has one job a step:
 
 <table>
 <tr><th><sub>Step</sub></th><th><sub>R: register RAM</sub></th><th><sub>R: the math</sub></th><th><sub>C</sub></th><th><sub>M</sub></th></tr>
@@ -89,7 +89,7 @@ The whole chip on the Tang Nano 20K, with its VGM player and I2S:
 
 The 8 RAM16 and one block RAM are the board's: the I2S FIFO and the test tune. Part 7's chip had 112 RAM16 and one block RAM, its tables.
 
-**Block RAMs.** The chip needs three: registers, state, tables; both tools map three. The register RAM writes a byte at a time, and its write port clocks only when a byte goes in ([`opl3s_sdp.sv`](../0.common/opl3-small/opl3s_sdp.sv)). Without that clock enable, and with `ce` tied to 1 as on this board, Gowin EDA makes one block per byte: 6 for the chip. Yosys does not.
+**Block RAMs.** The chip needs three: registers, state, tables; both tools map three. The register RAM writes a byte at a time, and its write port clocks only when a byte goes in ([`opl3s_sdp.sv`](../../../2.rtl/1.lib/audio/opl3.CHILI/opl3s_sdp.sv)). Without that clock enable, and with `ce` tied to 1 as on this board, Gowin EDA makes one block per byte: 6 for the chip. Yosys does not.
 
 **108 MHz in part 8.** The chip's paths get 4 clocks there, but only from flop to flop: a block RAM's address gets one. So every read address comes from a flop, the operator's register offset and its two channels too.
 
@@ -140,7 +140,7 @@ bash 3.apicula/run-apicula.sh                         # -> 3.apicula/build/lab_1
 bash 1.gowin-sb/run-gowin.sh prep; cd 1.gowin-sb; gw_sh run-gowin.tcl   # part 8 with the small chip; fails if timing or the multicycle check fails
 ```
 
-**Licenses:** [`opl3s_regs.sv`](../0.common/opl3-small/opl3s_regs.sv), [`opl3s_op.sv`](../0.common/opl3-small/opl3s_op.sv), [`opl3s_mix.sv`](../0.common/opl3-small/opl3s_mix.sv) and the chip's top derive from opl3_fpga by way of part 7: LGPL-3.0-or-later. [`opl3s_pkg.sv`](../0.common/opl3-small/opl3s_pkg.sv), [`opl3s_sdp.sv`](../0.common/opl3-small/opl3s_sdp.sv), the board's top, benches and scripts: BSD-3-Clause.
+**Licenses:** [`opl3s_regs.sv`](../../../2.rtl/1.lib/audio/opl3.CHILI/opl3s_regs.sv), [`opl3s_op.sv`](../../../2.rtl/1.lib/audio/opl3.CHILI/opl3s_op.sv), [`opl3s_mix.sv`](../../../2.rtl/1.lib/audio/opl3.CHILI/opl3s_mix.sv) and the chip's top derive from opl3_fpga by way of part 7: LGPL-3.0-or-later. [`opl3s_pkg.sv`](../../../2.rtl/1.lib/audio/opl3.CHILI/opl3s_pkg.sv), [`opl3s_sdp.sv`](../../../2.rtl/1.lib/audio/opl3.CHILI/opl3s_sdp.sv), the board's top, benches and scripts: BSD-3-Clause.
 
 [Next: Soundblaster lab 12: the smallest OPL3 >](../LAB_12---SmallestChip/README.md)<!-- nav -->
 

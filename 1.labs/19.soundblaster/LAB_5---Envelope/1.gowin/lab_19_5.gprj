@@ -7,7 +7,7 @@
     <FileList>
         <File path="../../0.common/opl3_pll.sv" type="file.verilog" enable="1"/>
         <File path="../../opl3_fpga/top_level/pkg/opl3_pkg.sv" type="file.verilog" enable="1"/>
-        <File path="../../0.common/opl3/opl3_regs_pkg.sv" type="file.verilog" enable="1"/>
+        <File path="../../../../2.rtl/1.lib/audio/opl3.CHILI/opl3_regs_pkg.sv" type="file.verilog" enable="1"/>
         <File path="../../opl3_fpga/misc/src/pipeline_sr.sv" type="file.verilog" enable="1"/>
         <File path="../../opl3_fpga/misc/src/mem_simple_dual_port.sv" type="file.verilog" enable="1"/>
         <File path="../../opl3_fpga/misc/src/mem_simple_dual_port_async_read.sv" type="file.verilog" enable="1"/>
@@ -24,9 +24,9 @@
         <File path="../../0.common/opl3/control_operators.sv" type="file.verilog" enable="1"/>
         <File path="../../0.common/opl3/channels.sv" type="file.verilog" enable="1"/>
         <File path="../../0.common/opl3/opl3_strobes.sv" type="file.verilog" enable="1"/>
-        <File path="../../0.common/opl3/opl3_host_if.sv" type="file.verilog" enable="1"/>
-        <File path="../../0.common/opl3/opl3_regs.sv" type="file.verilog" enable="1"/>
-        <File path="../../0.common/opl3/opl3_timers.sv" type="file.verilog" enable="1"/>
+        <File path="../../../../2.rtl/1.lib/audio/opl3.CHILI/opl3_host_if.sv" type="file.verilog" enable="1"/>
+        <File path="../../../../2.rtl/1.lib/audio/opl3.CHILI/opl3_regs.sv" type="file.verilog" enable="1"/>
+        <File path="../../../../2.rtl/1.lib/audio/opl3.CHILI/opl3_timers.sv" type="file.verilog" enable="1"/>
         <File path="src/opl3.sv" type="file.verilog" enable="1"/>
         <File path="../../../14.I2S_master/1.gowin/src/lab_14_pkg.sv" type="file.verilog" enable="1"/>
         <File path="../../../14.I2S_master/1.gowin/src/i2s_master.sv" type="file.verilog" enable="1"/>

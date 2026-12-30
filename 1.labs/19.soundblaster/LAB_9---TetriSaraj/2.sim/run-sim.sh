@@ -38,13 +38,14 @@ has janushdl || has verilator || { echo "SIMS: janushdl, verilator or both"; exi
 . "$REPO/6.build/hw_build.lint/sources.sh"
 
 COM=$L19/0.common
+CHILI=$REPO/2.rtl/1.lib/audio/opl3.CHILI
 M=$REPO/5.sim/0.models
 BANK=$L19/LAB_8---eduSOC/4.sdcard/GENMIDI.OP2
 mapfile -t RTLS < <(cd "$REPO" && top_rtl 2.rtl sb_lab8 | tr ' ' '\n' | grep . |
   sed "s|^|$REPO/|")
 MODELS=("$M/gowin_prims.sv" "$M/sdram_model.sv" "$M/sd_card_model.sv" "$M/i2s_rx.sv"
   "$M/i2s_wav.sv")
-INC=(-I"$REPO/6.build/sw_build" -I"$COM")
+INC=(-I"$REPO/6.build/sw_build" -I"$COM" -I"$CHILI")
 
 OUT=$SIM/output
 rm -rf "$OUT"
@@ -93,7 +94,7 @@ for s in verilator janushdl; do
       { cat libmodels.log; exit 1; }
     echo "== sim: tb_lab_19_9 -gSHORT=1, JanusHDL ${JHDL_FLAGS[*]}"
     "$JHDL" --top tb_lab_19_9 "${JHDL_FLAGS[@]}" --timescale 1ns/1ps --sv-lib ./libmodels.so \
-      +incdir+"$REPO/6.build/sw_build" +incdir+"$COM" -gSHORT=1 -gFILES=sd_short/files.lst \
+      +incdir+"$REPO/6.build/sw_build" +incdir+"$COM" +incdir+"$CHILI" -gSHORT=1 -gFILES=sd_short/files.lst \
       -gSD_DIR=sd_short -gTRACE="$TRACE" -gWAVES="$w" "${FILES[@]}" 2>&1 | tee tb_lab_19_9.jhdl.log
     grep -q '^PASS' tb_lab_19_9.jhdl.log || rc=1
   else

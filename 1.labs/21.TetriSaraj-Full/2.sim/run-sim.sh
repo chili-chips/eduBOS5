@@ -38,6 +38,7 @@ has "$SIMS" janushdl || has "$SIMS" verilator || { echo "SIMS: janushdl, verilat
 . "$REPO/6.build/hw_build.lint/sources.sh"
 
 COM=$L19/0.common
+CHILI=$REPO/2.rtl/1.lib/audio/opl3.CHILI
 M=$REPO/5.sim/0.models
 OUT=${OUT:-$SIM/output}
 rm -rf "$OUT"
@@ -92,14 +93,14 @@ sim() {  # sim <janushdl|verilator> <bench> <file>... [-- <param>...]
   if [ "$s" = janushdl ]; then
     echo "== sim: $tb $*, JanusHDL ${JHDL_FLAGS[*]}"
     "$JHDL" --top "$tb" "${JHDL_FLAGS[@]}" --timescale 1ns/1ps --sv-lib ./libmodels.so \
-      +incdir+"$REPO/6.build/sw_build" +incdir+"$COM" "${g[@]}" "${f[@]}" 2>&1 | tee "$tb.jhdl.log"
+      +incdir+"$REPO/6.build/sw_build" +incdir+"$COM" +incdir+"$CHILI" "${g[@]}" "${f[@]}" 2>&1 | tee "$tb.jhdl.log"
     grep -q '^PASS' "$tb.jhdl.log" || rc=1
   else
     echo "== sim: $tb $*, Verilator"
     # vmain.cpp: the assertions off until the bench's reset is over
     "$VERILATOR" --cc --exe --build -j 4 --prefix Vtb --timing --timescale 1ns/1ps -Wno-fatal \
       -Wno-lint -Wno-style -Wno-MULTIDRIVEN --top-module "$tb" --x-assign unique \
-      --x-initial unique -I"$REPO/6.build/sw_build" -I"$COM" -MAKEFLAGS OPT_FAST=-O3 \
+      --x-initial unique -I"$REPO/6.build/sw_build" -I"$COM" -I"$CHILI" -MAKEFLAGS OPT_FAST=-O3 \
       -CFLAGS "-I$COM -I$M -O2 -march=native" $([ "$WAVES" = 1 ] && echo --trace-fst) \
       "${g[@]/#-g/-G}" -LDFLAGS -lz --Mdir "obj_$tb" "${f[@]}" "${CPP[@]}" "$REPO/5.sim/1.core/vmain.cpp" \
       > "$tb.build.log" 2>&1 || { echo "build failed: $OUT/$tb.build.log"; exit 1; }

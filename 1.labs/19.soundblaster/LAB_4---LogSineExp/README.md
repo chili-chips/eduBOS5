@@ -53,7 +53,7 @@ Upstream had a ROM for each table: two block RAMs. Waveforms 6 and 7 were logic,
 
 **The log-saw in the ROM too:** a third table, 512 words of x × 8, holds waveform 7. Waveform 6 reads its word 0. Now every waveform is one read and one add: no mux, and 10 flops fewer. The block RAM has room: 1024 × 12 of its 18 Kbit.
 
-All of it is [`opl3_wave.sv`](../0.common/opl3/opl3_wave.sv): p3 to p6 of upstream's `phase_generator`, with its two table files. The waveform comes in as the enum `wave_e`, the envelope as `env_t` ([`opl3_regs_pkg.sv`](../0.common/opl3/opl3_regs_pkg.sv)). The ROM's contents are an include, [`opl3-tables.INIT.vh`](../0.common/opl3-tables.INIT.vh), as the music's.
+All of it is [`opl3_wave.sv`](../0.common/opl3/opl3_wave.sv): p3 to p6 of upstream's `phase_generator`, with its two table files. The waveform comes in as the enum `wave_e`, the envelope as `env_t` ([`opl3_regs_pkg.sv`](../../../2.rtl/1.lib/audio/opl3.CHILI/opl3_regs_pkg.sv)). The ROM's contents are an include, [`opl3-tables.INIT.vh`](../../../2.rtl/1.lib/audio/opl3.CHILI/opl3-tables.INIT.vh), as the music's.
 
 **The block alone, against Carlos's.** Upstream targets Xilinx LUT6, so its sizes are no fair yardstick here. [opl3-tang20k](https://github.com/carlosbravoa/opl3-tang20k/tree/5688d10) targets this board. It builds p3 to p6 of opl3_fpga [491a4dc](https://github.com/gtaylormb/opl3_fpga/tree/491a4dc) as they are, with both table files. Both blocks are fed by the same 25-flop input chain (not counted below). Gowin and nextpnr run at 105 MHz; Yosys `synth_gowin` takes the block by itself:
 

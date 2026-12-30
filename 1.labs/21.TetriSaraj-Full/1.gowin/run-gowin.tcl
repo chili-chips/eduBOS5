@@ -36,11 +36,11 @@ add_file [file join $B lab_21.cst]
 add_file [file join $B lab_21.sdc]
 
 #--- synthesis: build/ first, for its imem.INIT.vh (tetris_full.c); the font
-# from sw_build; the OPL3's tables from 0.common
+# from sw_build; the OPL3's tables from 2.rtl/1.lib/audio/opl3.CHILI
 set REPO [file normalize [file join $HERE .. .. ..]]
 set_option -top_module            lab_21
 set_option -output_base_name      lab_21
-set_option -include_path          "$B;[file join $REPO 6.build sw_build];[file join $REPO 1.labs 19.soundblaster 0.common]"
+set_option -include_path          "$B;[file join $REPO 6.build sw_build];[file join $REPO 1.labs 19.soundblaster 0.common];[file join $REPO 2.rtl 1.lib audio opl3.CHILI]"
 set_option -verilog_std           sysv2017
 set_option -print_all_synthesis_warning 1
 set_option -opt_goal              timing

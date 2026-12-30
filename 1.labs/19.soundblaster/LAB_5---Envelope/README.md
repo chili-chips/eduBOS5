@@ -39,7 +39,7 @@ Upstream had four modules: `envelope_generator`, `calc_envelope_shift`, `ksl_add
 - **p2** writes the new phase and level back, and tells `opl3_phase` of a key-on.
 - **p3** puts out the sum.
 
-The chip-wide timers (`eg_timer`, the tremolo) move once a sample, after the last operator, as Nuked's do. The registers come in as the struct `env_regs_t`, the note as `note_t`, the phase as the enum `eg_gen_e` ([`opl3_regs_pkg.sv`](../0.common/opl3/opl3_regs_pkg.sv)).
+The chip-wide timers (`eg_timer`, the tremolo) move once a sample, after the last operator, as Nuked's do. The registers come in as the struct `env_regs_t`, the note as `note_t`, the phase as the enum `eg_gen_e` ([`opl3_regs_pkg.sv`](../../../2.rtl/1.lib/audio/opl3.CHILI/opl3_regs_pkg.sv)).
 
 **The block alone, against Carlos's.** [opl3-tang20k](https://github.com/carlosbravoa/opl3-tang20k/tree/5688d10) builds opl3_fpga [491a4dc](https://github.com/gtaylormb/opl3_fpga/tree/491a4dc)'s envelope with its own fixes (`FIXES=1`). Both blocks are fed by the same 50-flop input chain (not counted below). Gowin and nextpnr run at 105 MHz; Yosys `synth_gowin` takes the block by itself:
 

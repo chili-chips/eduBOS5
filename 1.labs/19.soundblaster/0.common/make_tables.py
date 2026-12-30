@@ -7,7 +7,8 @@
 #
 #   usage: make_tables.py [--check] [-o <dir>]
 #
-# Writes opl3-tables.INIT.vh into <dir> (default: this folder).
+# Writes opl3-tables.INIT.vh into <dir> (default: the library's opl3.CHILI,
+# 2.rtl/1.lib/audio/opl3.CHILI).
 # --check: write nothing; exit 1 if the file differs from what it would be.
 #
 # One ROM of 1024 words, 12 bits each:
@@ -60,7 +61,7 @@ def vh():
 
 def main():
     check = "--check" in sys.argv
-    out = HERE
+    out = os.path.join(HERE, "..", "..", "..", "2.rtl", "1.lib", "audio", "opl3.CHILI")
     if "-o" in sys.argv:
         out = sys.argv[sys.argv.index("-o") + 1]
     p = os.path.join(out, "opl3-tables.INIT.vh")

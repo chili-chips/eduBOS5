@@ -32,16 +32,16 @@ has janushdl || has verilator || { echo "SIMS: janushdl, verilator or both"; exi
 . "$REPO/6.build/hw_build.lint/sources.sh"
 
 COM=$L19/0.common
-SMALL=$COM/opl3-small
+CHILI=$REPO/2.rtl/1.lib/audio/opl3.CHILI
 M=$REPO/5.sim/0.models
 # part 8's list; part 7's chip out, the small chip in, after its package
 RTLS=()
 while IFS= read -r f; do
   case $f in
-    */0.common/opl3/opl3_regs_pkg.sv)
-      RTLS+=("$f" "$SMALL/opl3s_pkg.sv" "$SMALL/opl3s_sdp.sv" "$SMALL/opl3s_regs.sv"
-        "$SMALL/opl3s_op.sv" "$SMALL/opl3s_mix.sv") ;;
-    */0.common/opl3/opl3.sv) RTLS+=("$SMALL/opl3.sv") ;;
+    */opl3.CHILI/opl3_regs_pkg.sv)
+      RTLS+=("$f" "$CHILI/opl3s_pkg.sv" "$CHILI/opl3s_sdp.sv" "$CHILI/opl3s_regs.sv"
+        "$CHILI/opl3s_op.sv" "$CHILI/opl3s_mix.sv") ;;
+    */0.common/opl3/opl3.sv) RTLS+=("$CHILI/opl3.sv") ;;
     */0.common/opl3/opl3_strobes.sv | */0.common/opl3/opl3_phase.sv | \
       */0.common/opl3/opl3_wave.sv | */0.common/opl3/opl3_env.sv | \
       */0.common/opl3/opl3_rhythm.sv | */0.common/opl3/opl3_operator.sv | \
@@ -51,7 +51,7 @@ while IFS= read -r f; do
 done < <(cd "$REPO" && top_rtl 2.rtl sb_lab8 | tr ' ' '\n' | grep . | sed "s|^|$REPO/|")
 MODELS=("$M/gowin_prims.sv" "$M/sdram_model.sv" "$M/sd_card_model.sv" "$M/i2s_rx.sv"
   "$M/i2s_wav.sv")
-INC=(-I"$REPO/6.build/sw_build" -I"$COM")
+INC=(-I"$REPO/6.build/sw_build" -I"$COM" -I"$CHILI")
 
 OUT=$SIM/output/sb
 rm -rf "$OUT"
@@ -76,7 +76,7 @@ echo "== lint: lab_19_8, the small chip"
 {
   printf '`verilator_config\n'
   for f in "${MODELS[@]}" "${RTLS[@]}"; do
-    case $f in "$SMALL"/* | */0.common/opl3/opl3*.sv) ;; *) printf 'lint_off -file "%s"\n' "$f" ;; esac
+    case $f in */opl3.CHILI/* | */0.common/opl3/opl3*.sv) ;; *) printf 'lint_off -file "%s"\n' "$f" ;; esac
   done
   for f in "${RTLS[@]}"; do
     case $f in */opl3_regs_pkg.sv) printf 'lint_off -rule UNUSEDPARAM -file "%s"\n' "$f" ;; esac
@@ -112,7 +112,7 @@ rc=0
 CARD=()
 for f in "${RTLS[@]}"; do
   case $f in
-    */opl3_fpga/* | */0.common/opl3/* | "$SMALL"/* | */sb_*.sv | */isa_dma.sv | */soc_pkg.sv | \
+    */opl3_fpga/* | */0.common/opl3/* | */opl3.CHILI/* | */sb_*.sv | */isa_dma.sv | */soc_pkg.sv | \
       */soc_if.sv)
       CARD+=("$f") ;;
   esac
@@ -128,7 +128,7 @@ if has verilator; then
 fi
 if has janushdl; then
   echo "== sim: tb_sb_card, JanusHDL ${JHDL_FLAGS[*]}"
-  "$JHDL" --top tb_sb_card "${JHDL_FLAGS[@]}" --timescale 1ns/1ps +incdir+"$COM" "${CARD[@]}" \
+  "$JHDL" --top tb_sb_card "${JHDL_FLAGS[@]}" --timescale 1ns/1ps +incdir+"$COM" +incdir+"$CHILI" "${CARD[@]}" \
     2>&1 | tee tb_sb_card.jhdl.log
   grep -q '^PASS' tb_sb_card.jhdl.log || rc=1
 fi
@@ -140,7 +140,7 @@ for s in verilator janushdl; do
   if [ "$s" = janushdl ]; then
     echo "== sim: tb_lab_19_8 -gMIDI_MS=$MIDI_MS, JanusHDL ${JHDL_FLAGS[*]}"
     "$JHDL" --top tb_lab_19_8 "${JHDL_FLAGS[@]}" --timescale 1ns/1ps --sv-lib ./libmodels.so \
-      +incdir+"$REPO/6.build/sw_build" +incdir+"$COM" -gMIDI_MS="$MIDI_MS" \
+      +incdir+"$REPO/6.build/sw_build" +incdir+"$COM" +incdir+"$CHILI" -gMIDI_MS="$MIDI_MS" \
       "${FILES[@]}" 2>&1 | tee tb_lab_19_8.jhdl.log
     grep -q '^PASS' tb_lab_19_8.jhdl.log || rc=1
   else

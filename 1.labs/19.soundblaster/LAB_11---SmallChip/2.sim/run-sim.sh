@@ -53,17 +53,16 @@ has janushdl || has verilator || { echo "SIMS: janushdl, verilator or both"; exi
 . "$REPO/5.sim/jhdl-flags.sh"
 
 COM=$L19/0.common
+CHILI=$REPO/2.rtl/1.lib/audio/opl3.CHILI
 OPL=$COM/opl3
-SMALL=$COM/opl3-small
-UP=$L19/opl3_fpga
 I2S=$REPO/1.labs/14.I2S_master
-# opl3_fpga: only its package is left, for the host bus's write type
-UPSTREAM=("$UP/top_level/pkg/opl3_pkg.sv")
+# opl3_fpga's package (opl3.CHILI's copy), for the host bus's write type
+UPSTREAM=("$CHILI/opl3_pkg.sv")
 # the small chip: part 7's package, host bus, registers and timers; its
 # own blocks and top. The chip bench takes these
-CHIP=("$OPL/opl3_regs_pkg.sv" "$SMALL/opl3s_pkg.sv" "$SMALL/opl3s_sdp.sv"
-  "$OPL/opl3_host_if.sv" "$OPL/opl3_regs.sv" "$OPL/opl3_timers.sv" "$SMALL/opl3s_regs.sv"
-  "$SMALL/opl3s_op.sv" "$SMALL/opl3s_mix.sv" "$SMALL/opl3.sv")
+CHIP=("$CHILI/opl3_regs_pkg.sv" "$CHILI/opl3s_pkg.sv" "$CHILI/opl3s_sdp.sv"
+  "$CHILI/opl3_host_if.sv" "$CHILI/opl3_regs.sv" "$CHILI/opl3_timers.sv" "$CHILI/opl3s_regs.sv"
+  "$CHILI/opl3s_op.sv" "$CHILI/opl3s_mix.sv" "$CHILI/opl3.sv")
 # the board around it
 BOARD=("$I2S/1.gowin/src/lab_14_pkg.sv" "$I2S/1.gowin/src/i2s_master.sv"
   "$COM/opl3_pll.sv" "$COM/vgm_player.sv" "$LAB/1.gowin/src/lab_19_11.sv")
@@ -102,10 +101,10 @@ echo "== lint: lab_19_11"
   printf '`verilator_config\n'
   for f in "$MODELS" "${UPSTREAM[@]}"; do printf 'lint_off -file "%s"\n' "$f"; done
   printf 'lint_off -rule UNUSEDPARAM -file "%s"\n' "$I2S/1.gowin/src/lab_14_pkg.sv"
-  printf 'lint_off -rule UNUSEDPARAM -file "%s"\n' "$OPL/opl3_regs_pkg.sv"
+  printf 'lint_off -rule UNUSEDPARAM -file "%s"\n' "$CHILI/opl3_regs_pkg.sv"
 } > models.vlt
 RTLS=("${UPSTREAM[@]}" "${CHIP[@]}" "${BOARD[@]}")
-"$VERILATOR" --lint-only -Wall --timing --timescale 1ns/1ps --top-module lab_19_11 -I"$COM" \
+"$VERILATOR" --lint-only -Wall --timing --timescale 1ns/1ps --top-module lab_19_11 -I"$COM" -I"$CHILI" \
   models.vlt "$MODELS" "${RTLS[@]}" > lint.log 2>&1 || true
 found=0
 while IFS= read -r l; do
@@ -137,7 +136,7 @@ UNIT=("${UPSTREAM[@]}" "${CHIP[@]}" "$L19/LAB_7---Mix/2.sim/tb_opl3_chip.sv")
 if has verilator; then
   echo "== sim: tb_opl3_chip, Verilator"
   "$VERILATOR" --binary --timing --timescale 1ns/1ps -O2 -Wno-fatal --top-module tb_opl3_chip \
-    --x-assign unique --x-initial unique -I"$COM" -CFLAGS "-I$COM -O2" \
+    --x-assign unique --x-initial unique -I"$COM" -I"$CHILI" -CFLAGS "-I$COM -O2" \
     --Mdir obj_tb_opl3_chip -o Vtb "${UNIT[@]}" "$COM/opl3_ref.cpp" \
     > tb_opl3_chip.build.log 2>&1 ||
     { echo "build failed: $OUT/tb_opl3_chip.build.log"; exit 1; }
@@ -147,7 +146,7 @@ fi
 if has janushdl; then
   echo "== sim: tb_opl3_chip -gN=500, JanusHDL ${JHDL_FLAGS[*]}"
   "$JHDL" --top tb_opl3_chip "${JHDL_FLAGS[@]}" --timescale 1ns/1ps --sv-lib ./libmodels.so \
-    +incdir+"$COM" -gN=500 "${UNIT[@]}" 2>&1 | tee tb_opl3_chip.jhdl.log
+    +incdir+"$COM" +incdir+"$CHILI" -gN=500 "${UNIT[@]}" 2>&1 | tee tb_opl3_chip.jhdl.log
   grep -q '^PASS' tb_opl3_chip.jhdl.log || rc=1
 fi
 # 4. the bench, in each simulator of SIMS
@@ -161,14 +160,14 @@ for s in verilator janushdl; do
       -gTRACE="$t" -gWAVES="$w")
     echo "== sim: tb_lab_19_11 ${P[*]}, JanusHDL ${JHDL_FLAGS[*]}"
     "$JHDL" --top tb_lab_19_11 "${JHDL_FLAGS[@]}" --timescale 1ns/1ps --sv-lib ./libmodels.so \
-      +incdir+"$COM" "${P[@]}" "${FILES[@]}" 2>&1 | tee tb_lab_19_11.jhdl.log
+      +incdir+"$COM" +incdir+"$CHILI" "${P[@]}" "${FILES[@]}" 2>&1 | tee tb_lab_19_11.jhdl.log
     grep -q '^PASS' tb_lab_19_11.jhdl.log || rc=1
   else
     P=(-GSAMPLES="$VSAMPLES" -GBASELINE="\"$BASELINE\"" -GLAG_L="$LAG_L" -GLAG_R="$LAG_R"
       -GTRACE="$t" -GWAVES="$w")
     echo "== sim: tb_lab_19_11 ${P[*]}, Verilator"
     "$VERILATOR" --binary --timing --timescale 1ns/1ps -O2 -Wno-fatal --top-module tb_lab_19_11 \
-      --x-assign unique --x-initial unique -I"$COM" -CFLAGS "-I$COM -O2" \
+      --x-assign unique --x-initial unique -I"$COM" -I"$CHILI" -CFLAGS "-I$COM -O2" \
       $([ "$w" = 1 ] && echo --trace-fst) "${P[@]}" \
       --Mdir obj_tb_lab_19_11 -o Vtb "${FILES[@]}" "${CPP[@]}" > tb_lab_19_11.build.log 2>&1 ||
       { echo "build failed: $OUT/tb_lab_19_11.build.log"; exit 1; }

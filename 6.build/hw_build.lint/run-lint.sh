@@ -292,14 +292,13 @@ mkdir -p "$W/1.labs/18.soundsprites/1.gowin" &&
   { echo "run-lint.sh: cannot copy lab 18 (soundsprites)" >&2; exit 2; }
 # lab 19, OPL3: upstream opl3_fpga, our blocks and tables (0.common), and
 # parts 2 to 7 and 11: their Gowin projects (the file lists), RTL and
-# constraints; part 11's chip (0.common/opl3-small);
+# constraints (part 11's chip and the tables: 2.rtl/1.lib/audio/opl3.CHILI);
 # part 8 (eduSOC): its RTL and constraints
 O=1.labs/19.soundblaster
-mkdir -p "$W/$O/0.common/opl3" "$W/$O/0.common/opl3-small" &&
+mkdir -p "$W/$O/0.common/opl3" &&
   cp -r "$REPO/$O/opl3_fpga" "$W/$O/" &&
   cp "$REPO/$O"/0.common/*.sv "$REPO/$O"/0.common/*.vh "$W/$O/0.common/" &&
   cp "$REPO/$O"/0.common/opl3/*.sv "$W/$O/0.common/opl3/" &&
-  cp "$REPO/$O"/0.common/opl3-small/*.sv "$W/$O/0.common/opl3-small/" &&
   for d in "$REPO/$O"/LAB_[2-7]---*/ "$REPO/$O"/LAB_11---*/; do
     mkdir -p "$W/$O/$(basename "$d")/1.gowin" &&
       cp -r "$d/1.gowin/src" "$d/1.gowin/constraints" "$d"/1.gowin/*.gprj \

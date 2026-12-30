@@ -43,6 +43,7 @@ has janushdl || has verilator || { echo "SIMS: janushdl, verilator or both"; exi
 . "$REPO/6.build/hw_build.lint/sources.sh"
 
 COM=$L19/0.common
+CHILI=$REPO/2.rtl/1.lib/audio/opl3.CHILI
 SRC=$LAB/1.gowin/src
 M=$REPO/5.sim/0.models
 # eduSOC, the OPL3, the card: sources.sh's list (top_rtl lab_19_8)
@@ -56,7 +57,7 @@ for f in ${RTL:-}; do
 done
 MODELS=("$M/gowin_prims.sv" "$M/sdram_model.sv" "$M/sd_card_model.sv" "$M/i2s_rx.sv"
   "$M/i2s_wav.sv")
-INC=(-I"$REPO/6.build/sw_build" -I"$COM")
+INC=(-I"$REPO/6.build/sw_build" -I"$COM" -I"$CHILI")
 
 OUT=$SIM/output
 rm -rf "$OUT"
@@ -83,9 +84,9 @@ echo "== lint: lab_19_8"
 {
   printf '`verilator_config\n'
   for f in "${MODELS[@]}" "${RTLS[@]}"; do
-    case $f in "$SRC"/* | */0.common/opl3/opl3*.sv) ;; *) printf 'lint_off -file "%s"\n' "$f" ;; esac
+    case $f in "$SRC"/* | */0.common/opl3/opl3*.sv | */opl3.CHILI/opl3*.sv) ;; *) printf 'lint_off -file "%s"\n' "$f" ;; esac
   done
-  printf 'lint_off -rule UNUSEDPARAM -file "%s"\n' "$COM/opl3/opl3_regs_pkg.sv"
+  printf 'lint_off -rule UNUSEDPARAM -file "%s"\n' "$CHILI/opl3_regs_pkg.sv"
 } > models.vlt
 "$VERILATOR" --lint-only -Wall --timing --timescale 1ns/1ps --top-module lab_19_8 "${INC[@]}" \
   models.vlt "$M/gowin_prims.sv" "${RTLS[@]}" > lint.log 2>&1 || true
@@ -117,7 +118,7 @@ rc=0
 CARD=()
 for f in "${RTLS[@]}"; do
   case $f in
-    */opl3_fpga/* | */0.common/opl3/* | */sb_*.sv | */isa_dma.sv | */soc_pkg.sv | */soc_if.sv)
+    */opl3_fpga/* | */0.common/opl3/* | */opl3.CHILI/* | */sb_*.sv | */isa_dma.sv | */soc_pkg.sv | */soc_if.sv)
       CARD+=("$f") ;;
   esac
 done
@@ -132,7 +133,7 @@ if has verilator; then
 fi
 if has janushdl; then
   echo "== sim: tb_sb_card, JanusHDL ${JHDL_FLAGS[*]}"
-  "$JHDL" --top tb_sb_card "${JHDL_FLAGS[@]}" --timescale 1ns/1ps +incdir+"$COM" "${CARD[@]}" \
+  "$JHDL" --top tb_sb_card "${JHDL_FLAGS[@]}" --timescale 1ns/1ps +incdir+"$COM" +incdir+"$CHILI" "${CARD[@]}" \
     2>&1 | tee tb_sb_card.jhdl.log
   grep -q '^PASS' tb_sb_card.jhdl.log || rc=1
 fi
@@ -145,7 +146,7 @@ for s in verilator janushdl; do
   if [ "$s" = janushdl ]; then
     echo "== sim: tb_lab_19_8 -gMIDI_MS=$MIDI_MS, JanusHDL ${JHDL_FLAGS[*]}"
     "$JHDL" --top tb_lab_19_8 "${JHDL_FLAGS[@]}" --timescale 1ns/1ps --sv-lib ./libmodels.so \
-      +incdir+"$REPO/6.build/sw_build" +incdir+"$COM" -gMIDI_MS="$MIDI_MS" -gTRACE="$TRACE" -gWAVES="$w" \
+      +incdir+"$REPO/6.build/sw_build" +incdir+"$COM" +incdir+"$CHILI" -gMIDI_MS="$MIDI_MS" -gTRACE="$TRACE" -gWAVES="$w" \
       "${FILES[@]}" 2>&1 | tee tb_lab_19_8.jhdl.log
     grep -q '^PASS' tb_lab_19_8.jhdl.log || rc=1
   else
