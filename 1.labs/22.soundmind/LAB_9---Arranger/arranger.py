@@ -64,8 +64,8 @@ INTRO = 2
 SW_FLAT, SW_STEADY, SW_LEAD, SW_FADE, SW_COUNTER, SW_ANSWER = range(6)
 # a note's vibrato: none, or the lead's kind
 VIB_NONE, VIB_CELLO, VIB_VOICE, VIB_CLARINET = range(4)
-# depth in cents, rate in 1/10 Hz, delay in ms (arrange.py's numbers; the
-# cello's samples carry their own vibrato, so its depth is halved there)
+# width in cents, rate in 1/10 Hz, delay in ms (arrange.py's numbers; the
+# cello's samples carry their own vibrato, so its width is halved there)
 VIBRATO = {VIB_CELLO: (14, 56, 220), VIB_VOICE: (24, 54, 250), VIB_CLARINET: (10, 50, 350)}
 
 
@@ -689,21 +689,106 @@ def cmd_check(a):
     print('check: PASS')
 
 
+def cmd_table(a):
+    """The board's tables: arrange_table.h (the sine)."""
+    rows = [', '.join(f'{v:6d}' for v in SIN[k:k + 8]) for k in range(0, 256, 8)]
+    body = ',\n    '.join(rows)
+    text = f'''// SPDX-FileCopyrightText: 2026 Chili.CHIPS
+//
+// SPDX-License-Identifier: BSD-3-Clause
+
+// Made by 1.labs/22.soundmind/LAB_9---Arranger/arranger.py table: do not edit.
+// sin(2 pi k / 256), Q14: the arranger's swells and vibrato (arrange.h).
+
+#ifndef ARRANGE_TABLE_H
+#define ARRANGE_TABLE_H
+
+#include <stdint.h>
+
+static const int16_t arr_sin[256] = {{
+    {body}}};
+
+#endif  // ARRANGE_TABLE_H
+'''
+    with open(a.out, 'w', newline='\n') as f:
+        f.write(text)
+    print(f'table: {a.out}')
+
+
+def write_tune(tune, path, meter_fixed=True):
+    """A tune for arrange_native: tempo, the meter (or 'rule'), the notes."""
+    with open(path, 'w') as f:
+        f.write(f'tempo {tune.tempo}\n')
+        f.write(f'meter {METER_IDS.index(tune.meter)} {tune.off}\n' if meter_fixed else 'meter rule\n')
+        for s, d, p in tune.notes:
+            f.write(f'{s} {d} {p}\n')
+
+
+def cmd_tune(a):
+    write_tune(tune_of(a.tune, a.meter), a.out, a.meter != 'rule')
+
+
+def cmd_native(a):
+    """arrange.h on the PC (arrange_native.c) against the twin: each tune,
+    each version, a few seeds; the notes must be the same, line for line."""
+    import subprocess
+    tmp = tempfile.mkdtemp(prefix='arranger-')
+    exe = os.path.join(tmp, 'arrange_native')
+    inc = os.path.join(LAB, '..', '..', '4.sw', 'examples')
+    subprocess.run(['gcc', '-O2', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-I', inc, '-o', exe,
+                    os.path.join(HERE, 'arrange_native.c')], check=True)
+    runs = notes = 0
+    bad = []
+    for path in sorted(glob.glob(os.path.join(a.tunes, '*.mid'))):
+        meters = ['rule', '3/4:5', '4/4:3', '7/8:2'] + (['model'] if a.model else [])
+        for meter in meters:
+            tune = tune_of(path, meter)
+            tp = os.path.join(tmp, 'tune.txt')
+            write_tune(tune, tp, meter != 'rule')
+            for v in PASSES:
+                for seed in (1, 2, name_seed(tune.name, v)):
+                    want = sorted(n.line() for n in arrange(tune, v, seed)[0])
+                    out = subprocess.run([exe, tp, str(v), str(seed)], check=True, capture_output=True,
+                                         text=True).stdout.splitlines()
+                    got = sorted(l for l in out if not l.startswith('#'))
+                    runs += 1
+                    notes += len(want)
+                    if got != want:
+                        diff = next((w, g) for w, g in zip(want + [''], got + ['']) if w != g)
+                        bad.append(f'{tune.name} {meter} v{v} seed {seed}: {len(want)} notes against '
+                                   f'{len(got)}; first: {diff}')
+    for f in os.listdir(tmp):
+        os.remove(os.path.join(tmp, f))
+    os.rmdir(tmp)
+    print(f'native: {runs} arrangements, {notes} notes; arrange.h on the PC against the twin')
+    if bad:
+        print('native: FAIL\n  ' + '\n  '.join(bad[:10]))
+        sys.exit(1)
+    print('native: PASS, note for note')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest='cmd', required=True)
-    for name in ('events', 'midi'):
+    for name in ('events', 'midi', 'tune'):
         p = sp.add_parser(name)
         p.add_argument('tune')
-        p.add_argument('version', type=int)
-        if name == 'midi':
+        if name != 'tune':
+            p.add_argument('version', type=int)
+        if name != 'events':
             p.add_argument('out')
         p.add_argument('--seed', type=int)
         p.add_argument('--meter', default='rule', help='rule (arrange.py\'s), model (the downbeat model), or M:OFF')
     p = sp.add_parser('check')
     p.add_argument('tunes', nargs='?', default=os.path.join(LAB, 'arrangements', 'tunes'))
+    p = sp.add_parser('native')
+    p.add_argument('tunes', nargs='?', default=os.path.join(LAB, 'arrangements', 'tunes'))
+    p.add_argument('--model', action='store_true', help='also with the downbeat model\'s meter')
+    p = sp.add_parser('table')
+    p.add_argument('out', nargs='?', default=os.path.normpath(os.path.join(LAB, '..', '..', '4.sw', 'examples', 'arrange_table.h')))
     a = ap.parse_args()
-    {'events': cmd_events, 'midi': cmd_midi, 'check': cmd_check}[a.cmd](a)
+    {'events': cmd_events, 'midi': cmd_midi, 'tune': cmd_tune, 'check': cmd_check, 'native': cmd_native,
+     'table': cmd_table}[a.cmd](a)
 
 
 if __name__ == '__main__':

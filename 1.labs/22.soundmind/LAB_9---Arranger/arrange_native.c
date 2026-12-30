@@ -1,0 +1,84 @@
+// SPDX-FileCopyrightText: 2026 Chili.CHIPS
+//
+// SPDX-License-Identifier: BSD-3-Clause
+
+//==========================================================================
+// Lab 22, step 9: the arranger's C (4.sw/examples/arrange.h) on the PC, for
+// the check against arranger.py. Reads a tune as arranger.py tune writes
+// it, arranges it bar by bar, prints the notes as arranger.py events does.
+//
+//   arrange_native TUNE.txt VERSION SEED
+//
+// TUNE.txt: "tempo T", "meter rule" or "meter M OFF", then "s d p" a note.
+//==========================================================================
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "arrange.h"
+
+static const char *const part_names[P_COUNT] = {"clarinet", "cello", "female", "male",
+                                                "sazlead",  "saz",   "clar2",  "drone",
+                                                "bass",     "drums", "def2"};
+static const char *const meter_names[4]      = {"2/4", "3/4", "4/4", "7/8"};
+
+static arr_note_t got[8192];
+static uint32_t   n_got;
+
+static void keep(const arr_note_t *n) {
+  if (n_got < sizeof got / sizeof got[0]) {
+    got[n_got++] = *n;
+  }
+}
+
+static int by_time(const void *x, const void *y) {
+  const arr_note_t *a = x, *b = y;
+  if (a->t != b->t) return a->t < b->t ? -1 : 1;
+  if (a->part != b->part) return a->part - b->part;
+  return a->pitch - b->pitch;
+}
+
+int main(int argc, char **argv) {
+  static arr_tune_t tu;
+  static arr_t      arr;
+  char              line[128], word[16];
+  int               rule = 1, m, off, s, d, p;
+  if (argc != 4) {
+    fprintf(stderr, "usage: arrange_native TUNE.txt VERSION SEED\n");
+    return 2;
+  }
+  FILE *f = fopen(argv[1], "r");
+  if (!f) {
+    perror(argv[1]);
+    return 1;
+  }
+  while (fgets(line, sizeof line, f)) {
+    if (sscanf(line, "meter %d %d", &m, &off) == 2) {
+      rule     = 0;
+      tu.meter = (uint8_t)m;
+      tu.off   = (uint8_t)off;
+    }
+    else if (sscanf(line, "%15s", word) == 1 && strcmp(word, "tempo") && strcmp(word, "meter") &&
+             sscanf(line, "%d %d %d", &s, &d, &p) == 3 && tu.count < ARR_MAX_NOTES) {
+      tu.n[tu.count++] = (arr_tnote_t){(uint16_t)s, (uint8_t)d, (uint8_t)p};
+    }
+  }
+  fclose(f);
+  uint32_t version = (uint32_t)atoi(argv[2]);
+  uint32_t seed    = (uint32_t)strtoul(argv[3], 0, 0);
+  arr_analyse(&tu, rule);
+  arr_start(&arr, &tu, version, seed, keep);
+  for (int32_t b = 1; b <= arr.total; b++) {  // bar by bar, as the board
+    arr_make(&arr, b);
+  }
+  qsort(got, n_got, sizeof got[0], by_time);
+  printf("# version %u seed %u: %s pickup-off %u, %d bars, %u notes\n", version, seed,
+         meter_names[tu.meter], tu.off, arr.total, n_got);
+  for (uint32_t i = 0; i < n_got; i++) {
+    const arr_note_t *n = &got[i];
+    printf("%u %s %u %u %u %u %u %u\n", n->t, part_names[n->part], n->pitch, n->vel, n->dur,
+           n->swell, n->vib, n->vib_stop);
+  }
+  return 0;
+}
