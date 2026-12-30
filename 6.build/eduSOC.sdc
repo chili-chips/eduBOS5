@@ -6,7 +6,7 @@
 // eduSOC timing: the 27 MHz oscillator, the PLL's 108 MHz system clock, and
 // the multicycle paths of eduBOS5's 3-state core.
 //
-// The 3-state core (EN_WAIT4REGS=1) holds the fetched instruction and
+// The 3-state core (PLUS_3STG=1) holds the fetched instruction and
 // the register file read it addresses stable for two clocks: paths from the
 // IMEM fetch port and from the register file LUT RAMs get 2 cycles
 // (2.rtl/2.eduBOS5/README.md; proven: 3.formal/run-mcp-formal.sh). The

@@ -18,18 +18,18 @@
 //   word at address 0 is in; LiteX must put the reset address there.
 //
 //   Loads and stores go to dbus as they are: the core holds a request
-//   until its rdy (STORE_WAITS_RDY).
+//   until its rdy.
 //==========================================================================
 
 module edubos5_litex
   import soc_pkg::*;
   import edubos5_pkg::*;
 #(
-    parameter int EN_WAIT4REGS = 1,     // 1: 3-state core; 0: 2-state
-    parameter bit EN_COUNTERS  = 1'b1,  // Zicntr
-    parameter bit USE_HW_MUL   = 1'b1,  // RV32M
-    parameter bit MUL_33X33    = 1'b0,  // one 33x33 multiply, for a wide DSP
-    parameter bit RF_SYNC_READ = 1'b0   // register file in block RAM
+    parameter int PLUS_3STG     = 1,     // 1: 3-state core; 0: 2-state
+    parameter bit PLUS_COUNTERS = 1'b1,  // Zicntr
+    parameter bit PLUS_HW_MUL   = 1'b1,  // RV32M
+    parameter bit USE_MUL17     = 1'b0,  // 1: four 17-bit products, for a 25x18 DSP
+    parameter bit RF_SYNC_READ  = 1'b0   // register file in block RAM
 ) (
     input  logic            clk,
     input  logic            rst,         // LiteX's reset, active high
@@ -96,16 +96,14 @@ module edubos5_litex
   assign NC_dmem_addr = dmem_addr[1:0];
 
   edubos5 #(
-      .EN_WAIT4REGS    (EN_WAIT4REGS),
-      .TARGET_IS_ASIC  (1'b0),          // x0 = 0 from the register file's initial value
-      .STORE_WAITS_RDY (1'b1),          // a Wishbone write takes several clocks
-      .EN_COUNTERS     (EN_COUNTERS),
-      .USE_HW_MUL      (USE_HW_MUL),
-      .USE_DSP48E1     (1'b0),          // plain RTL, for any FPGA
-      .MUL_33X33       (MUL_33X33),
-      .RF_SYNC_READ    (RF_SYNC_READ),
-      .EN_PLUS_RTOS    (1'b0),          // no traps: the BIOS polls
-      .EN_CFU          (1'b0)
+      .PLUS_3STG      (PLUS_3STG),
+      .TARGET_IS_ASIC (1'b0),          // x0 = 0 from the register file's initial value
+      .PLUS_COUNTERS  (PLUS_COUNTERS),
+      .PLUS_HW_MUL    (PLUS_HW_MUL),
+      .USE_MUL17      (USE_MUL17),
+      .RF_SYNC_READ   (RF_SYNC_READ),
+      .PLUS_IRQ       (1'b0),          // no traps: the BIOS polls
+      .PLUS_CFU       (1'b0)
   ) u_cpu (
       .clk       (clk),
       .arst_n    (cpu_arst_n),

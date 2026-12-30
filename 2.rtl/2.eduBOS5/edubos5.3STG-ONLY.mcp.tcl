@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
-# eduBOS5 3-state core (EN_WAIT4REGS=1) only: multicycle paths, Vivado.
+# eduBOS5 3-state core (PLUS_3STG=1) only: multicycle paths, Vivado.
 # Derived from the RTL, for openPCIE's Vivado build: the hierarchy of its
 # soc_top.sv (u_soc/ram_reg*, u_soc/cpu/u_rf). Not used by eduSOC (Gowin).
 #

@@ -105,7 +105,7 @@ def main():
                 'bindings': {'rvfi_' + n: {'ref': ref[n]} for n in RVFI},
                 'x': 0.0, 'y': 0.0, 'width': 603.2, 'height': 445.6}]}]},
         'activeTheme': 'wavecrux-dark',
-        # RV32IM: eduBOS5 with USE_HW_MUL=1, as the halt bench builds it
+        # RV32IM: eduBOS5 with PLUS_HW_MUL=1, as the halt bench builds it
         'decoders': [{'decoderId': 'riscv', 'instanceNumber': 2, 'config': {
             'bindings': {'clk': ref['clk'], 'instruction': ref['insn'], 'valid': ref['valid'],
                          'pc': ref['pc_rdata']},

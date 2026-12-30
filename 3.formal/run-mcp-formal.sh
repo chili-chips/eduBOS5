@@ -6,16 +6,16 @@
 # Static proof of edubos5.3STG-ONLY.mcp.tcl with Yosys (read_slang) and ABC,
 # from the OSS CAD Suite or openXC7: a Yosys with read_slang built in.
 #
-# usage: [RF_SYNC=1] [MUL=1 [MUL33=1]] bash run-mcp-formal.sh [source|miter] [EN_WAIT4REGS] [engine]
+# usage: [RF_SYNC=1] [MUL=1 [MUL17=1]] bash run-mcp-formal.sh [source|miter] [PLUS_3STG] [engine]
 #   RF_SYNC=1  RF_SYNC_READ=1 (source only): the register file reads on a clock,
 #              at the edge that ends WAIT4REGS, and is not a source
-#   MUL=1      USE_HW_MUL=1 (source only): RV32M, its registers in the capture side
-#   MUL33=1    with MUL=1: MUL_33X33=1, as eduSOC builds it
+#   MUL=1      PLUS_HW_MUL=1 (source only): RV32M, its registers in the capture side
+#   MUL17=1    with MUL=1: USE_MUL17=1, four 17-bit partial products
 #   source  edubos5_mcp_formal.sv: the sources change only at launch, hold 2 clocks,
 #           and nothing loads at the 1st edge after it (go2exec)
 #   miter   edubos5_mcp_miter.sv:  what is captured at the 1st edge is never used
 #           (two cores: slow; use a bounded engine, e.g. "bmc3 -F 12")
-#   EN_WAIT4REGS  1 (default): the 3-state core, must pass
+#   PLUS_3STG  1 (default): the 3-state core, must pass
 #                 0: the 2-state core; both must fail (clock 6)
 #   engine  ind (default for source): k-induction in Yosys (sat -tempinduct), an
 #           unbounded proof in seconds; or an ABC engine: pdr (default for miter,
@@ -29,22 +29,22 @@ C=$HERE/../2.rtl/2.eduBOS5
 CHECK=${1:-source}
 RS=""; [ "${RF_SYNC:-0}" = 1 ] && RS="-G RF_SYNC_READ=1"  # source only
 if [ "${MUL:-0}" = 1 ]; then  # source only
-  RS="$RS -G USE_HW_MUL=1"; [ "${MUL33:-0}" = 1 ] && RS="$RS -G MUL_33X33=1"
-elif [ "${MUL33:-0}" = 1 ]; then
-  echo "run-mcp-formal: MUL33=1 needs MUL=1"; exit 1
+  RS="$RS -G PLUS_HW_MUL=1"; [ "${MUL17:-0}" = 1 ] && RS="$RS -G USE_MUL17=1"
+elif [ "${MUL17:-0}" = 1 ]; then
+  echo "run-mcp-formal: MUL17=1 needs MUL=1"; exit 1
 fi
 EN=${2:-1}
 case $CHECK in
   source) TOP=edubos5_mcp_formal DEFS="-D EDUBOS5_MCP_FORMAL" ENGINE=${3:-ind} ;;
   miter) TOP=edubos5_mcp_miter DEFS="" ENGINE=${3:-pdr} ;;  # without the core's own checks: B sees junk on purpose
-  *) echo "usage: $0 [source|miter] [EN_WAIT4REGS] [engine]" && exit 1 ;;
+  *) echo "usage: $0 [source|miter] [PLUS_3STG] [engine]" && exit 1 ;;
 esac
 W=$(mktemp -d)
 trap 'rm -rf "$W"' EXIT
 cd "$W"
 # Every flip-flop starts at 0, also the hidden $past ones; the harness then
 # resets the core for 2 clocks.
-PREP="read_slang $DEFS -G EN_WAIT4REGS=$EN $RS --top $TOP \
+PREP="read_slang $DEFS -G PLUS_3STG=$EN $RS --top $TOP \
         $C/edubos5_pkg.sv $C/edubos5_rf.sv $C/edubos5_alu.sv $C/edubos5.sv $HERE/$TOP.sv; \
       prep -flatten -top $TOP; memory_map; opt -fast; \
       async2sync; chformal -lower; chformal -assume -early; \
@@ -77,7 +77,7 @@ case $ENGINE in
 esac
 grep -a -E "$SHOW" log || true
 if [ $rc != 0 ] || ! grep -a -q -F "$OK" log || grep -a -q -E "was asserted|model found for base case" log; then
-  echo "run-mcp-formal: not proven ($CHECK, EN_WAIT4REGS=$EN, $ENGINE; tool exit $rc)"
+  echo "run-mcp-formal: not proven ($CHECK, PLUS_3STG=$EN, $ENGINE; tool exit $rc)"
   exit 1
 fi
 

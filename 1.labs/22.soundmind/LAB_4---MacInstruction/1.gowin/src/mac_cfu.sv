@@ -5,7 +5,7 @@
 //==========================================================================
 // Description:
 //   Lab 22, step 4: the MAC as an instruction. A Custom Function Unit
-//   (CFU) for eduBOS5's custom-0 opcode (EN_CFU): 4 int8 products added
+//   (CFU) for eduBOS5's custom-0 opcode (PLUS_CFU): 4 int8 products added
 //   to an int32 accumulator, which goes to rd.
 //
 //     mac4   rd, rs1, rs2   funct3 0: acc = acc + rs1 . rs2

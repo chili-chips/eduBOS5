@@ -16,7 +16,9 @@ package edubos5_pkg;
   } bin_t;
 
   typedef logic [31:0] cpu_data_t;
+
   typedef logic [31:2] cpu_pc_t;  // program counter for up to 4GByte code space in 4-byte words
+
   typedef logic [31:0] cpu_addr_t;  // data address for up to 4GByte, 2 LSBs select the byte
 
   //instruction opcode with corresponding decode
@@ -35,16 +37,16 @@ package edubos5_pkg;
 
     FENCE = 7'b0001111,  //- memory ordering, nop for now
 
-    CUSTOM0 = 7'b0001011,  //- custom-0: the CFU (EN_CFU), else a halt
+    CUSTOM0 = 7'b0001011,  //- custom-0: the CFU (PLUS_CFU), else a halt
 
     SYSTEM = 7'b1110011  //- special
   } opcode_t;
 
   typedef struct packed {
-    logic CFU;     //[14] EN_CFU: a custom-0 instruction, for the CFU
+    logic CFU;     //[14] PLUS_CFU: a custom-0 instruction, for the CFU
     logic MRET;    //[13] PLUS_RTOS: back from a trap, to mepc
     logic TRAP;    //[12] PLUS_RTOS: ecall, or an interrupt taken in place of the instruction
-    logic CNT;     //[11] a CSR read: a counter (EN_COUNTERS) or a machine CSR (PLUS_RTOS); no halt
+    logic CNT;     //[11] a CSR read: a counter (PLUS_COUNTERS) or machine CSR (PLUS_IRQ); no halt
     logic ALUREG;  //[10]
     logic ALUIMM;  //[9]
 
@@ -83,6 +85,7 @@ package edubos5_pkg;
     BLTU = 3'b110,
     BGEU = 3'b111
   } funct3_brnch_t;
+
   //funct3 types for LOAD instructions
   typedef enum logic [2:0] {
     LB  = 3'b000,
@@ -91,12 +94,14 @@ package edubos5_pkg;
     LBU = 3'b100,
     LHU = 3'b101
   } funct3_load_t;
+
   //funct3 types for STORE instructions
   typedef enum logic [2:0] {
     SB = 3'b000,
     SH = 3'b001,
     SW = 3'b010
   } funct3_store_t;
+
   //Write-enable, byte select
   typedef enum logic [3:0] {
     NOWR      = 4'b0000,
@@ -108,12 +113,14 @@ package edubos5_pkg;
     HALFWORD2 = 4'b1100,
     WORD      = 4'b1111
   } we_bs_t;
+
   //funct7 types
   typedef enum logic [6:0] {
     SEL_FIRST  = 7'b000_0000,  //default, or selects first (ADD_SUB ADD would be selected)
     SEL_SECOND = 7'b010_0000,
-    SEL_MULDIV = 7'b000_0001   //RV32M, ALUREG only (USE_HW_MUL)
+    SEL_MULDIV = 7'b000_0001   //RV32M, ALUREG only (PLUS_HW_MUL)
   } funct7_t;  //only ALUREG and ALUIMM instr
+
   //shared func3 fields differentiated in grp_imm_t
   // 6 instruction type groups (part that's selected by opcode)
   typedef struct packed {
@@ -219,7 +226,7 @@ package edubos5_pkg;
   } instr_t;
 
   //------------------------------------------------------------------
-  // EN_CFU: a Custom Function Unit, outside the core, runs custom-0
+  // PLUS_CFU: a Custom Function Unit, outside the core, runs custom-0
   //------------------------------------------------------------------
   // The core sends an R-type custom-0 instruction's operands and functs,
   // then waits in EXECUTE for the answer, which goes to rd. The core
@@ -240,7 +247,7 @@ package edubos5_pkg;
   //------------------------------------------------------------------
   // PLUS_RTOS: machine-mode traps and interrupts, what FreeRTOS needs
   //------------------------------------------------------------------
-  // The project default; edubos5 takes it as its EN_PLUS_RTOS parameter,
+  // The project default; edubos5 takes it as its PLUS_IRQ parameter,
   // which a bench or a SoC may override
   localparam bit PLUS_RTOS = 1'b0;
 

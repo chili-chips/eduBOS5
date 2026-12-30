@@ -22,7 +22,7 @@ It loads `<module>.sv` from `-dir` for each black box of that name, and makes a 
 |---|---|---|
 | `CLKDIV` (Gowin) | [`CLKDIV.sv`](CLKDIV.sv) | the output is a divided clock, synchronous to the input (the HDMI pixel clock is a fifth of the serial clock); `RESETN` an asynchronous reset |
 | `OSER10` (Gowin) | [`OSER10.sv`](OSER10.sv) | `PCLK` samples `D0`-`D9`: data from another clock; `RESET` an asynchronous reset: logic on it |
-| `ODDR` (Gowin), `DSP48E1` (AMD, `USE_DSP48E1`) | clocked shell, [`one-clock.txt`](one-clock.txt) | any input from another clock |
+| `ODDR` (Gowin), `DSP48E1` (AMD) | clocked shell, [`one-clock.txt`](one-clock.txt) | any input from another clock |
 
 Black boxes on purpose: `rPLL` (it makes clocks; the plugin's `-clock-generators` has it), `IOBUF`, `OBUF`, `TLVDS_OBUF` (pads, no clock), `GW_JTAG` (the chip's JTAG TAP, `eduSOC_fcapz_top`; not in the Yosys Gowin library).
 

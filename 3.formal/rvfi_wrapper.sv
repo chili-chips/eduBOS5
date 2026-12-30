@@ -7,11 +7,10 @@
 // memories, as a SoC connects it (eduSOC: 2.rtl/3.eduSOC/soc_cpu.EDUBOS5.sv).
 //  - IMEM: synchronous read; the word changes only if the address changed.
 //  - halt: 0, or free with EDUBOS5_HALT; the word may change while halted.
-//  - DMEM: free read data; dmem_rdy only answers a read request, in its
-//    request clock (a memory that is always ready) or any clock after it
-//    (load_wait: eduSOC's DMEM, openPCIE's SOC), never with no read pending.
-//    EDUBOS5_STORE_WAIT (STORE_WAITS_RDY=1): it also answers a store, after
-//    any number of clocks.
+//  - DMEM: free read data; dmem_rdy answers a read request, in its request
+//    clock (a memory that is always ready) or any clock after it (load_wait:
+//    eduSOC's DMEM), never with no read pending. A store is answered in its
+//    request clock; with EDUBOS5_STORE_WAIT, after any number of clocks.
 // Plain Verilog with the riscv-formal macros; the core is read by read_slang.
 //==========================================================================
 module rvfi_wrapper (
@@ -62,11 +61,11 @@ module rvfi_wrapper (
   always @(posedge clock) begin
     load_wait <= !reset && read_req && !dmem_ready;
   end
-`ifdef EDUBOS5_STORE_WAIT
   wire store_req = dmem_vld && dmem_we != 4'b0000;
+`ifdef EDUBOS5_STORE_WAIT
   assign dmem_rdy = dmem_ready & (load_wait | read_req | store_req);
 `else
-  assign dmem_rdy = dmem_ready & (load_wait | read_req);
+  assign dmem_rdy = dmem_ready & (load_wait | read_req) | store_req;
 `endif
 
 // Legal, aligned code: eduBOS5 has no illegal-instruction and no misaligned
@@ -123,7 +122,7 @@ module rvfi_wrapper (
 `endif
 `endif
 
-// CFU=1 (EN_CFU): custom-0 instructions go to a unit, which answers any
+// CFU=1 (PLUS_CFU): custom-0 instructions go to a unit, which answers any
 // value after any number of clocks: free here. It answers only a request.
 // riscv-formal has no spec for custom-0, so its insn checks skip it; the
 // rest (reg, pc_fwd, pc_bwd, causal, unique, liveness) see it retire as an

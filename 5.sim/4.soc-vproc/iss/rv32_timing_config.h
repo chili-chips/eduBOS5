@@ -6,7 +6,7 @@
 // The rv32 ISS's timing: the clocks of each kind of instruction, per core.
 // Ported from openPCIE (models/rv32/usercode), which measured eduBOS5 and
 // PicoRV32 on the RTL, fetch included: linear, jump or taken branch, load,
-// store. eduSOC's eduBOS5 (3-state, MUL_33X33): a multiply 6 clocks, a
+// store. eduSOC's eduBOS5 (3-state, the 33x33 multiply): a multiply 6 clocks, a
 // divide 37; the ISS has one count for both, the multiply's.
 //==========================================================================
 

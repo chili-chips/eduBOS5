@@ -15,14 +15,14 @@
 //   The UART loader writes IMEM (imem_wr) while it holds the CPU in reset
 //   (cpu_rst_n low); the CPU starts at address 0 when it lets go.
 //
-//   eduBOS5 options: the 3-state core (EN_WAIT4REGS: 108 MHz on the
+//   eduBOS5 options: the 3-state core (PLUS_3STG: 108 MHz on the
 //   GW2AR-18; the 2-state core does not make it), RV32M with one 33x33 multiply
 //   (a Gowin DSP), the Zicntr counters, stores that wait for their rdy (the
 //   fabric takes several clocks). Firmware: -march=rv32im_zicsr_zicntr.
-//   PLUS_RTOS (eduBOS5's EN_PLUS_RTOS): the machine CSRs, ecall, mret and
+//   PLUS_RTOS (eduBOS5's PLUS_IRQ): the machine CSRs, ecall, mret and
 //   the interrupts irq_timer (mtimer) and irq_ext, what FreeRTOS needs.
 //   Any other SYSTEM instruction halts the core (halted): it stops for good,
-//   until the next reset. PLUS_CFU (eduBOS5's EN_CFU): custom-0 instructions
+//   until the next reset. PLUS_CFU: custom-0 instructions
 //   go to a unit outside, on cfu_req and cfu_rsp (lab 22, step 4); without
 //   it they halt the core too.
 //
@@ -137,16 +137,13 @@ module soc_cpu
 `endif
 
   edubos5 #(
-      .EN_WAIT4REGS    (1),          // 3-state: makes 108 MHz
-      .TARGET_IS_ASIC  (1'b0),       // x0 = 0 from the register file RAM's initial value
-      .STORE_WAITS_RDY (1'b1),       // the fabric takes several clocks
-      .EN_COUNTERS     (1'b1),       // Zicntr: rdcycle, rdtime, rdinstret
-      .USE_HW_MUL      (1'b1),       // RV32M
-      .USE_DSP48E1     (1'b0),       // AMD only
-      .MUL_33X33       (1'b1),       // one 33x33 multiply: a Gowin MULT36X36
-      .RF_SYNC_READ    (1'b0),       // Gowin has LUT RAM
-      .EN_PLUS_RTOS    (PLUS_RTOS),
-      .EN_CFU          (PLUS_CFU)
+      .PLUS_3STG      (1),          // 3-state: makes 108 MHz
+      .TARGET_IS_ASIC (1'b0),       // x0 = 0 from the register file RAM's initial value
+      .PLUS_COUNTERS  (1'b1),       // Zicntr: rdcycle, rdtime, rdinstret
+      .PLUS_HW_MUL    (1'b1),       // RV32M, one 33x33 multiply: a Gowin MULT36X36
+      .RF_SYNC_READ   (1'b0),       // Gowin has LUT RAM
+      .PLUS_IRQ       (PLUS_RTOS),
+      .PLUS_CFU       (PLUS_CFU)
   ) u_cpu (
       .clk           (bus.clk),
       .arst_n        (cpu_arst_n),

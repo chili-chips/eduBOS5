@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 //==========================================================================
-// The MAC as an instruction: lab 22, step 4 (mac_cfu, eduBOS5's EN_CFU);
+// The MAC as an instruction: lab 22, step 4 (mac_cfu, eduBOS5's PLUS_CFU);
 // only that lab's bitstream has it. Elsewhere custom-0 halts the CPU.
 //
 // Two R-type instructions on the custom-0 opcode:

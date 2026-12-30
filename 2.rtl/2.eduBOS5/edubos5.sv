@@ -4,47 +4,48 @@
 
 //==========================================================================
 // eduBOS5: a small RV32I / RV32IM RISC-V core, Harvard, 2- or 3-state
-// (EN_WAIT4REGS). Parameters and options: README.md in this folder
+// (PLUS_3STG). Parameters and options: README.md in this folder
 //==========================================================================
 
 module edubos5
   import edubos5_pkg::*;
 #(
-    parameter int EN_WAIT4REGS    = 0,          // 0 for 2-state core
-    parameter bit TARGET_IS_ASIC  = 1'b0,       // 1: x0 forced to 0 by a read mux, not RAM init
-    // 1: a STORE holds its request until dmem_rdy, stalling the core; for a
-    // bus that can make a store wait. 0: a STORE is a one-cycle request
-    parameter bit STORE_WAITS_RDY = 1'b0,
+    parameter int PLUS_3STG = 0,  // 1: 3-state core (WAIT4REGS), 0: 2-state
+
+    parameter bit TARGET_IS_ASIC = 1'b0,  // 1: x0 forced to 0 by a read mux, not RAM init
     // 1: the Zicntr counters, read with csrrs/csrrc rd, csr, x0 (rdcycle,
     // rdtime, rdinstret and the h halves; time is cycle, at the fixed clock).
     // Any other SYSTEM instruction halts the core, as with 0
-    parameter bit EN_COUNTERS     = 1'b0,
+
+    parameter bit PLUS_COUNTERS = 1'b0,
     // 1: RV32M (mul, mulh, mulhsu, mulhu, div, divu, rem, remu), each in a
     // fixed count of clocks whatever its operands; firmware -march=rv32im.
     // 0: RV32I only, no logic
-    parameter bit USE_HW_MUL      = 1'b0,
-    // USE_HW_MUL: 1 multiplies in a DSP48E1 primitive (Xilinx 7-series), 0 in
-    // plain RTL with the same registers and timing
-    parameter bit USE_DSP48E1     = 1'b0,
-    // USE_HW_MUL: 1 forms the product in one 33x33 multiply in plain RTL,
-    // with operand, product and output registers, for a DSP that takes it in
-    // one primitive (Gowin MULT36X36): 4 EXECUTE clocks, not 7. Overrides
-    // USE_DSP48E1. 0: four 17-bit partial products, as above
-    parameter bit MUL_33X33       = 1'b0,
+
+    parameter bit PLUS_HW_MUL = 1'b0,
+    // How PLUS_HW_MUL multiplies; without PLUS_HW_MUL it does nothing.
+    // 0: one 33x33 multiply, 4 EXECUTE clocks: one Gowin MULT36X36, or 4
+    // Xilinx DSP48E1 at about 210 MHz. 1: four 17-bit partial products
+    // through one DSP (25x18), 7 EXECUTE clocks: Xilinx at 250 MHz
+
+    parameter bit USE_MUL17 = 1'b0,
     // 1: the register file reads on a clock (edubos5_rf SYNC_READ), in
     // WAIT4REGS, so it maps to block RAM: for an FPGA with no LUT RAM
-    // (GateMate). Needs EN_WAIT4REGS = 1. Reset enters WAIT4REGS, 1 clock
+    // (GateMate). Needs PLUS_3STG = 1. Reset enters WAIT4REGS, 1 clock
     // later than EXECUTE, so the first instruction reads its registers too
-    parameter bit RF_SYNC_READ    = 1'b0,
+
+    parameter bit RF_SYNC_READ = 1'b0,
     // 1: what FreeRTOS needs, and no more: Zicsr on mstatus, mie, mip, mtvec,
     // mepc and mcause (any other CSR reads 0), ecall, mret, and the timer and
     // external interrupts. wfi is a NOP; ebreak still halts. 0: no logic.
     // The default is edubos5_pkg's PLUS_RTOS, the project's setting
-    parameter bit EN_PLUS_RTOS    = PLUS_RTOS,
+
+    parameter bit PLUS_IRQ = PLUS_RTOS,
     // 1: custom-0 instructions (R-type) go to a Custom Function Unit outside
     // the core (cfu_req, cfu_rsp); the core waits in EXECUTE for its answer,
     // which goes to rd. 0: custom-0 halts the core, as any unknown opcode
-    parameter bit EN_CFU          = 1'b0
+
+    parameter bit PLUS_CFU = 1'b0
 ) (
     input logic clk,
     input logic arst_n, // reset button
@@ -112,7 +113,7 @@ module edubos5
     input  logic halt,
     output logic halted,
 
-    // EN_CFU: a custom-0 instruction to the unit, and its answer. Unused
+    // PLUS_CFU: a custom-0 instruction to the unit, and its answer. Unused
     // without it
     output cfu_req_t cfu_req,
     input  cfu_rsp_t cfu_rsp = '0
@@ -129,7 +130,7 @@ module edubos5
   logic    pc_jump;  // next_pc is not inc_pc: JAL, JALR, a taken branch
   logic    trap_jump;  // PLUS_RTOS: a trap or mret retires, next_pc is mtvec or mepc
 
-  // STOREs wait on dmem_rdy only with STORE_WAITS_RDY (store_stall below)
+  // STOREs wait on dmem_rdy (store_stall below)
   typedef enum logic [2:0] {
     FETCH_INSTR  = 3'd0,
     WAIT4REGS    = 3'd1,
@@ -155,11 +156,11 @@ module edubos5
 
   logic eq, lt, ltu;
 
-  // RV32M (USE_HW_MUL): an M instruction stays in EXECUTE while md_hold
+  // RV32M (PLUS_HW_MUL): an M instruction stays in EXECUTE while md_hold
   logic                md_hold;
   cpu_data_t           alu_md_out;  // to the register file: alu_out, or the M result
 
-  // EN_CFU: a custom-0 instruction stays in EXECUTE while cfu_hold; cfu_done:
+  // PLUS_CFU: a custom-0 instruction stays in EXECUTE while cfu_hold; cfu_done:
   // the unit's answer, in the clock it comes
   logic                cfu_hold;
   logic                cfu_done;
@@ -201,9 +202,9 @@ module edubos5
       LOAD:    instr_decode.LOAD = HI;
       STORE:   instr_decode.STORE = HI;
       FENCE:   instr_decode.FENCE = HI;
-      CUSTOM0: begin  // EN_CFU: the unit runs it; else a halt
-        instr_decode.CFU    = EN_CFU;
-        instr_decode.SYSTEM = ~EN_CFU;
+      CUSTOM0: begin  // PLUS_CFU: the unit runs it; else a halt
+        instr_decode.CFU    = PLUS_CFU;
+        instr_decode.SYSTEM = ~PLUS_CFU;
       end
       SYSTEM: begin
         instr_decode.SYSTEM = ~(cnt_rd | is_csr | is_ecall | is_mret | is_wfi);  // a halt
@@ -228,13 +229,13 @@ module edubos5
   assign NC_decode_reg = instr_decode_reg.FENCE;
 
   //-------------------------------------------------
-  // Zicntr counters (EN_COUNTERS)
+  // Zicntr counters (PLUS_COUNTERS)
   //-------------------------------------------------
   cpu_data_t cnt_rdat;  // the counter the instruction reads
   cpu_data_t csr_rdat;  // the CSR it reads: that counter, or (PLUS_RTOS) a machine CSR
 
   generate
-    if (EN_COUNTERS == 1'b1) begin : g_cnt
+    if (PLUS_COUNTERS == 1'b1) begin : g_cnt
       // 64-bit cycle and instret as 32-bit halves: the high half takes the
       // carry flagged a clock ahead (*_max: the low half is all ones), so no
       // 64-bit carry chain, and the halves are never out of step
@@ -351,11 +352,10 @@ module edubos5
     end
     else if (go2exec) begin
       funct3_brnch <= instr.grp.brnch.func3;
-      funct7_alu <= instr.grp.reg2reg.func7[5];
+      funct7_alu   <= instr.grp.reg2reg.func7[5];
       // PLUS_RTOS: a CSR read is written back as a LW, else csrrw (funct3
-      // 001) would be an LH. EN_CFU: the unit's answer, too
-      funct3_imm   <= ((EN_PLUS_RTOS & instr_decode.CNT) | instr_decode.CFU) ? LW
-                    : instr.grp.imm.func3;
+      // 001) would be an LH. PLUS_CFU: the unit's answer, too
+      funct3_imm   <= ((PLUS_IRQ & instr_decode.CNT) | instr_decode.CFU) ? LW : instr.grp.imm.func3;
     end
   end
 
@@ -375,7 +375,7 @@ module edubos5
   // address never waits for the ALU (1 more cycle per jump or taken branch).
   always_comb begin : _fetch_regs_instr
     if (state == FETCH_INSTR) begin
-      imem_addr = (EN_WAIT4REGS == 1) ? inc_pc : next_pc[31:2];
+      imem_addr = (PLUS_3STG == 1) ? inc_pc : next_pc[31:2];
     end
     else begin
       imem_addr = pc;
@@ -543,9 +543,9 @@ module edubos5
 
     // PLUS_RTOS: a trap or mret jumps as JAL does, to pc_imm_reg, which holds
     // mtvec or mepc: no new input on the next_pc mux, the imem address path.
-    // EN_PLUS_RTOS = 0: no logic, provably (run-leq.sh), even though the
+    // PLUS_IRQ = 0: no logic, provably (run-leq.sh), even though the
     // decode flops of TRAP and MRET are only 0 from reset on
-    trap_jump = EN_PLUS_RTOS & (instr_decode_reg.TRAP | instr_decode_reg.MRET);
+    trap_jump = PLUS_IRQ & (instr_decode_reg.TRAP | instr_decode_reg.MRET);
     pc_jump  = |{instr_decode_reg.JAL, instr_decode_reg.BRNCH & take_brnch, instr_decode_reg.JALR,
                  trap_jump};
 
@@ -574,7 +574,7 @@ module edubos5
     & |{instr_decode_reg.ALUIMM, instr_decode_reg.ALUREG,
               instr_decode_reg.JALR, instr_decode_reg.JAL,
               instr_decode_reg.AUIPC, instr_decode_reg.LUI, instr_decode_reg.CNT,
-              EN_CFU & instr_decode_reg.CFU,  // no logic without the unit
+              PLUS_CFU & instr_decode_reg.CFU,  // no logic without the unit
     instr_decode_reg.LOAD & dmem_rdy_reg};  //Dont change to FETCH_INSTR
     unique if (instr_decode_reg.JAL | instr_decode_reg.JALR) begin
       rf_wdat = {pc4ret, 2'd0};  // JUMP: Save return PC address
@@ -611,7 +611,7 @@ module edubos5
           // IMEM expected to always output in one cycle
           // imem_rdy used just for reading to dmem_rdat from imem_rdat
           pc <= next_pc;
-          if (EN_WAIT4REGS == 1) begin
+          if (PLUS_3STG == 1) begin
             state    <= (halt | pc_jump) ? FETCH_TARGET : WAIT4REGS;
             imem_vld <= 1'b0;
           end
@@ -623,7 +623,7 @@ module edubos5
 
         FETCH_TARGET: begin  // the RAM reads the instruction at pc, once halt is low
           if (!halt) begin
-            state <= (EN_WAIT4REGS == 1) ? WAIT4REGS : EXECUTE;
+            state <= (PLUS_3STG == 1) ? WAIT4REGS : EXECUTE;
           end
         end
 
@@ -656,7 +656,7 @@ module edubos5
 
         EXECUTE: begin
 
-          if (instr_decode.LOAD & ((!dmem_rdy & EN_WAIT4REGS == 1) | EN_WAIT4REGS == 0)) begin
+          if (instr_decode.LOAD & ((!dmem_rdy & PLUS_3STG == 1) | PLUS_3STG == 0)) begin
             state <= LOAD_DATA;
           end
           else begin
@@ -694,7 +694,7 @@ module edubos5
 
   assign halted = ~dmem_vld
                 & (((state == FETCH_TARGET) & halt)
-                 | ((state == EXECUTE) & (exec_q | (EN_WAIT4REGS == 1)) & instr_decode_reg.SYSTEM));
+                 | ((state == EXECUTE) & (exec_q | (PLUS_3STG == 1)) & instr_decode_reg.SYSTEM));
 
   //-------------------------------------------------
   // Machine mode: CSRs, traps, interrupts (PLUS_RTOS)
@@ -707,7 +707,7 @@ module edubos5
   // as the execute registers do (EDUBOS5_MCP_CAPTURE): the multicycle paths
   // hold for them too
   generate
-    if (EN_PLUS_RTOS == 1'b1) begin : g_rtos
+    if (PLUS_IRQ == 1'b1) begin : g_rtos
       mstatus_t  mstatus;
       irq_bits_t mie;  // the interrupts enabled
       irq_bits_t mip;  // the interrupts requested: irq_ext, irq_timer
@@ -718,7 +718,7 @@ module edubos5
       logic      exec_step;  // EXECUTE ends at this edge: no store holds it
       logic csr_write, trap_take, mret_take;
       logic ext_pend, timer_pend;  // requested and enabled
-      logic      store_pend;  // the store before may still hold EXECUTE (STORE_WAITS_RDY)
+      logic      store_pend;  // the store before may still hold EXECUTE
       csr_addr_t csr_addr;
       cpu_data_t csr_src;  // rs1, or the 5-bit uimm
       csr_t      csr_wdat;  // the CSR's new value
@@ -743,7 +743,7 @@ module edubos5
       // next instruction. Then exec_step is high whenever irq_take is
       assign ext_pend = mie.mei & mip.mei;
       assign timer_pend = mie.mti & mip.mti;
-      assign store_pend = STORE_WAITS_RDY & dmem_vld & (dmem_we != NOWR);
+      assign store_pend = dmem_vld & (dmem_we != NOWR);
       assign irq_take   = (state == EXECUTE)
                         & ~exec_q
                         & ~store_pend
@@ -754,7 +754,7 @@ module edubos5
       assign mret_take = exec_step & instr_decode.MRET;
       assign csr_write = exec_step & instr_decode.CNT & ~cnt_rd;  // an interrupt clears CNT
 
-      // CSR read: the old value, written back to rd. A counter (EN_COUNTERS)
+      // CSR read: the old value, written back to rd. A counter (PLUS_COUNTERS)
       // or a machine CSR; any other reads 0 (mhartid: hart 0)
       always_comb begin : _csr_read
         csr_addr = csr_addr_t'(instr.grp.csr.csr);
@@ -883,7 +883,7 @@ module edubos5
   // Execute register load enable
   //-------------------------------------------------
   generate
-    if (EN_WAIT4REGS == 1) begin : g_ce_3stg
+    if (PLUS_3STG == 1) begin : g_ce_3stg
       // A flop, high in the 1st EXECUTE cycle: the execute registers load at
       // the edge that ends it, the 2nd after the instruction arrives
       // (edubos5.3STG-ONLY.mcp.tcl relies on it). EXECUTE is entered from
@@ -906,8 +906,8 @@ module edubos5
   assign rf_re = (state == WAIT4REGS);
 
   generate
-    if (RF_SYNC_READ && EN_WAIT4REGS != 1) begin : g_rf_sync_needs_3stg
-      $error("edubos5: RF_SYNC_READ needs EN_WAIT4REGS = 1 (the 3-state core)");
+    if (RF_SYNC_READ && PLUS_3STG != 1) begin : g_rf_sync_needs_3stg
+      $error("edubos5: RF_SYNC_READ needs PLUS_3STG = 1 (the 3-state core)");
     end
   endgenerate
 
@@ -934,7 +934,7 @@ module edubos5
   end : _alu_inputs
 
   edubos5_alu #(
-      .SHIFT_PRE_REG (EN_WAIT4REGS == 1)  //3-state: shift before the register
+      .SHIFT_PRE_REG (PLUS_3STG == 1)  //3-state: shift before the register
   ) u_alu (
       .clk            (clk),                         //i
       .arst_n         (arst_n),                      //i
@@ -954,17 +954,17 @@ module edubos5
   );
 
   //-------------------------------------------------
-  // RV32M: multiply and divide (USE_HW_MUL)
+  // RV32M: multiply and divide (PLUS_HW_MUL)
   //-------------------------------------------------
   generate
-    if (USE_HW_MUL == 1'b1) begin : g_md
+    if (PLUS_HW_MUL == 1'b1) begin : g_md
       // An M instruction stays in EXECUTE for a fixed count of clocks, the same
       // for any operands (constant time), then retires in FETCH_INSTR like an
       // ALU one. md_cnt counts its EXECUTE clocks from 0; at 0 the operands
       // load into rs1_reg, rs2_reg and the funct3 into funct3_imm.
-      // MUL_33X33: operand, product and output registers. Else 4 partial
+      // 33x33: operand, product and output registers. USE_MUL17: 4 partial
       // products, + M and P registers
-      localparam int MUL_END = MUL_33X33 ? 3 : 6;
+      localparam int MUL_END = USE_MUL17 ? 6 : 3;
       localparam int DIV_END = 34;                 // setup, 32 steps, sign
 
       logic       md_op;  // decode: ALUREG with funct7 0000001
@@ -980,8 +980,8 @@ module edubos5
       // next one with the same rs1 and rs2 register numbers, while neither
       // register was written since, reuses it: it retires after 2 EXECUTE
       // clocks (MUL_HIT_END), not MUL_END + 1. So "mul lo, a, b; mulh hi, a,
-      // b", as gcc emits a 32x32->64 multiply, costs 7 + 2 clocks, not 7 + 7
-      // (MUL_33X33: 4 + 2, not 4 + 4). The match is on register numbers and
+      // b", as gcc emits a 32x32->64 multiply, costs 4 + 2 clocks, not 4 + 4
+      // (USE_MUL17: 7 + 2, not 7 + 7). The match is on register numbers and
       // the instruction stream, never on values: the clock count depends on
       // the code, not on the data, and constant-time code stays constant
       // time. MUL and MULH both form the signed x signed product (the low
@@ -1073,7 +1073,7 @@ module edubos5
       assign a_sx   = rs1_reg[31] & (md_f3[1:0] != 2'b11);  // MUL, MULH, MULHSU
       assign b_sx   = rs2_reg[31] & ~md_f3[1];  // MUL, MULH: the same product
 
-      if (MUL_33X33 == 1'b1) begin : g_mul33
+      if (USE_MUL17 == 1'b0) begin : g_mul33
         // The whole product at once, in the DSP template: the operand
         // registers, the product register, the output register, one clock
         // enable, no reset, nothing between a register and the multiply, so
@@ -1098,8 +1098,8 @@ module edubos5
         assign mul_res = (md_f3[1:0] == 2'b00) ? mul_p[31:0] : mul_p[63:32];
       end : g_mul33
       else begin : g_mul17
-        // As four 17-bit partial products through one DSP48E1 (25x18),
-        // one per clock, summed in its post-adder (P = Z + M):
+        // As four 17-bit partial products through one DSP (25x18: Xilinx
+        // DSP48E1), one per clock, summed in its post-adder (P = Z + M):
         //   p1 = al*bl, p2 = (p1 >>> 17) + al*bh, p3 = p2 + ah*bl,
         //   p4 = (p3 >>> 17) + ah*bh
         // al, bl: the low 17 bits (unsigned); ah, bh: the high 16 (signed).
@@ -1144,120 +1144,34 @@ module edubos5
           end
         end : _mul_bits
 
-        if (USE_DSP48E1 == 1'b1) begin : g_dsp48e1
-          // the Xilinx 7-series primitive: A/B, M, OPMODE and P registers
-          logic [29:0] NC_acout;
-          logic [17:0] NC_bcout;
-          logic [47:0] NC_pcout;
-          logic [ 3:0] NC_carryout;
-          logic NC_carrycascout, NC_multsignout, NC_overflow, NC_underflow;
-          logic NC_patterndetect, NC_patternbdetect;
+        // the A, B, M, OPMODE and P registers, as a DSP48E1 takes them
+        logic signed [24:0] mul_a_reg;
+        logic signed [17:0] mul_b_reg;
+        logic signed [42:0] mul_m;
+        mul_z_t             mul_z_reg;
 
-          logic [29:0] mul_a_dsp;  // A: 30 bits, mul_a sign-extended
-          assign       mul_a_dsp = {{5{mul_a[24]}}, mul_a};
+        // OPMODE: selects the sum, reset
+        always_ff @(negedge arst_n or posedge clk) begin : _mul_z_reg
+          if (arst_n == LO) begin
+            mul_z_reg <= Z_ZERO;
+          end
+          else if (mul_ce) begin
+            mul_z_reg <= mul_z;
+          end
+        end : _mul_z_reg
 
-          DSP48E1 #(
-              .A_INPUT       ("DIRECT"),
-              .B_INPUT       ("DIRECT"),
-              .USE_DPORT     ("FALSE"),
-              .USE_MULT      ("MULTIPLY"),
-              .USE_SIMD      ("ONE48"),
-              .AREG          (1),
-              .ACASCREG      (1),
-              .BREG          (1),
-              .BCASCREG      (1),
-              .MREG          (1),
-              .PREG          (1),
-              .OPMODEREG     (1),
-              .ALUMODEREG    (1),
-              .INMODEREG     (1),
-              .CARRYINREG    (1),
-              .CARRYINSELREG (1),
-              .CREG          (0),
-              .DREG          (0),
-              .ADREG         (0)
-          ) u_dsp (
-              .CLK            (clk),
-              .A              (mul_a_dsp),
-              .B              (mul_b),
-              .C              (48'd0),
-              .D              (25'd0),
-              .OPMODE         ({mul_z, 4'b0101}),  // X = M, Y = M
-              .ALUMODE        (4'b0000),           // Z + X + Y + CIN
-              .INMODE         (5'b00000),          // A2 * B2
-              .CARRYIN        (1'b0),
-              .CARRYINSEL     (3'b000),
-              .CEA1           (1'b0),
-              .CEA2           (mul_ce),
-              .CEB1           (1'b0),
-              .CEB2           (mul_ce),
-              .CEM            (mul_ce),
-              .CEP            (mul_ce),
-              .CECTRL         (mul_ce),
-              .CEALUMODE      (1'b1),
-              .CEINMODE       (1'b1),
-              .CECARRYIN      (1'b1),
-              .CEC            (1'b0),
-              .CED            (1'b0),
-              .CEAD           (1'b0),
-              .RSTA           (1'b0),
-              .RSTB           (1'b0),
-              .RSTM           (1'b0),
-              .RSTP           (1'b0),
-              .RSTC           (1'b0),
-              .RSTD           (1'b0),
-              .RSTCTRL        (1'b0),
-              .RSTALUMODE     (1'b0),
-              .RSTINMODE      (1'b0),
-              .RSTALLCARRYIN  (1'b0),
-              .ACIN           (30'd0),
-              .BCIN           (18'd0),
-              .PCIN           (48'd0),
-              .CARRYCASCIN    (1'b0),
-              .MULTSIGNIN     (1'b0),
-              .P              (mul_p),             //o
-              .ACOUT          (NC_acout),          //o
-              .BCOUT          (NC_bcout),          //o
-              .PCOUT          (NC_pcout),          //o
-              .CARRYOUT       (NC_carryout),       //o
-              .CARRYCASCOUT   (NC_carrycascout),   //o
-              .MULTSIGNOUT    (NC_multsignout),    //o
-              .OVERFLOW       (NC_overflow),       //o
-              .UNDERFLOW      (NC_underflow),      //o
-              .PATTERNDETECT  (NC_patterndetect),  //o
-              .PATTERNBDETECT (NC_patternbdetect)  //o
-          );
-        end : g_dsp48e1
-        else begin : g_mul_rtl
-          // portable: the same registers and timing in plain RTL
-          logic signed [24:0] mul_a_reg;
-          logic signed [17:0] mul_b_reg;
-          logic signed [42:0] mul_m;
-          mul_z_t             mul_z_reg;
-
-          // OPMODE: selects the sum, reset
-          always_ff @(negedge arst_n or posedge clk) begin : _mul_z_reg
-            if (arst_n == LO) begin
-              mul_z_reg <= Z_ZERO;
-            end
-            else if (mul_ce) begin
-              mul_z_reg <= mul_z;
-            end
-          end : _mul_z_reg
-
-          always_ff @(posedge clk) begin : _mul
-            if (mul_ce) begin
-              mul_a_reg <= mul_a;
-              mul_b_reg <= mul_b;
-              mul_m     <= mul_a_reg * mul_b_reg;
-              unique case (mul_z_reg)
-                Z_P:     mul_p <= mul_p + 48'(mul_m);
-                Z_P17:   mul_p <= ($signed(mul_p) >>> 17) + 48'(mul_m);
-                default: mul_p <= 48'(mul_m);
-              endcase
-            end
-          end : _mul
-        end : g_mul_rtl
+        always_ff @(posedge clk) begin : _mul
+          if (mul_ce) begin
+            mul_a_reg <= mul_a;
+            mul_b_reg <= mul_b;
+            mul_m     <= mul_a_reg * mul_b_reg;
+            unique case (mul_z_reg)
+              Z_P:     mul_p <= mul_p + 48'(mul_m);
+              Z_P17:   mul_p <= ($signed(mul_p) >>> 17) + 48'(mul_m);
+              default: mul_p <= 48'(mul_m);
+            endcase
+          end
+        end : _mul
 
         always_comb begin : _mul_res
           if (md_f3[1:0] == 2'b00) begin
@@ -1356,7 +1270,7 @@ module edubos5
   endgenerate
 
   //-------------------------------------------------
-  // custom-0: a Custom Function Unit (EN_CFU)
+  // custom-0: a Custom Function Unit (PLUS_CFU)
   //-------------------------------------------------
   // The instruction's way, clock by clock (3-state; 2-state the same from
   // EXECUTE on):
@@ -1366,13 +1280,15 @@ module edubos5
   //   ...        the unit takes as many clocks as it needs
   //   rdy        its answer into dmem_rdat_reg; EXECUTE ends
   //   FETCH      rd written, as a load's (funct3 forced to LW)
-  // A store before it may hold the bus (STORE_WAITS_RDY, 2-state): the
+  // A store before it may hold the bus (2-state): the
   // request waits for it, so the unit never answers a stalled core. No
   // store can start while the instruction is in EXECUTE.
   // An interrupt (PLUS_RTOS) comes only in EXECUTE 1: it turns the
   // instruction into a trap before any request
   generate
-    if (EN_CFU == 1'b1) begin : g_cfu
+
+    //---
+    if (PLUS_CFU == 1'b1) begin : g_cfu
       logic [6:0] cfu_f7;
       logic [2:0] cfu_f3;
 
@@ -1400,6 +1316,8 @@ module edubos5
       assign cfu_done = cfu_req.vld & cfu_rsp.rdy;
       assign cfu_hold = (state == EXECUTE) & instr_decode.CFU & ~cfu_done;
     end : g_cfu
+
+    //---
     else begin : g_no_cfu
       cfu_rsp_t NC_cfu_rsp;  // no unit: its answer unused
       assign NC_cfu_rsp = cfu_rsp;
@@ -1407,20 +1325,21 @@ module edubos5
       assign cfu_done   = 1'b0;
       assign cfu_hold   = 1'b0;
     end : g_no_cfu
+
   endgenerate
+
 
   //---------------------------------------------------------------------
   // Flopping the interface to dmem: avoid circular logic, increase Fmax
   //---------------------------------------------------------------------
-
-
   logic dmem_vld_next;
-  assign dmem_vld_next = (|EN_WAIT4REGS & state != WAIT4REGS | ~|EN_WAIT4REGS)
+  assign dmem_vld_next = (|PLUS_3STG & state != WAIT4REGS | ~|PLUS_3STG)
                        & (instr_decode_reg.LOAD & (state == LOAD_DATA | state == WAIT_DATA)
                             & ~dmem_rdy
-                          | instr_decode_reg.STORE & state == FETCH_INSTR);
+                            | instr_decode_reg.STORE & state == FETCH_INSTR
+                          );
 
-  assign store_stall = STORE_WAITS_RDY & dmem_vld & (dmem_we != NOWR) & ~dmem_rdy;
+  assign store_stall = dmem_vld & (dmem_we != NOWR) & ~dmem_rdy;
 
   // the request and its write strobes: reset, as store_stall feeds back on them
   always_ff @(negedge arst_n or posedge clk) begin : _dmem_vld
@@ -1460,10 +1379,22 @@ module edubos5
       dmem_rdat_reg <= csr_rdat;
     end
     else if (cfu_done) begin
-      dmem_rdat_reg <= cfu_rsp.dat;  // EN_CFU: the same way, as a LW
+      dmem_rdat_reg <= cfu_rsp.dat;  // PLUS_CFU: the same way, as a LW
     end
   end : _dmem_connection
 
+  // The MCP proofs' views only: simulation (EDUBOS5_MCP_CHECK) and formal
+  // (EDUBOS5_MCP_FORMAL)
+`ifdef EDUBOS5_MCP_CHECK
+  `define EDUBOS5_MCP_VIEW
+`endif
+`ifdef EDUBOS5_MCP_FORMAL
+`ifndef EDUBOS5_MCP_VIEW
+  `define EDUBOS5_MCP_VIEW
+`endif
+`endif
+
+`ifdef EDUBOS5_MCP_VIEW
   // MCP capture side: the registers the sources feed (pc and the FSM load
   // nothing from them at the 1st edge either)
   // MCP sources: the instruction port, and the register file reads when they
@@ -1479,6 +1410,7 @@ module edubos5
       u_alu.shifter, u_alu.aluin_1_31_reg, u_alu.aluin_2_31_reg, \
       u_alu.alu_and_reg, u_alu.alu_xor_reg, u_alu.alu_or_reg, u_alu.funct3_alu_reg, \
       u_alu.alu_plus_reg, u_alu.alu_minus_reg}
+`endif
 
 `ifdef EDUBOS5_MCP_CHECK
   // Proof of edubos5.3STG-ONLY.mcp.tcl (simulation; 5.sim, CORE=edubos5_3stg):
@@ -1577,8 +1509,8 @@ module edubos5
     // the load enable: 2-state always; 3-state only in EXECUTE, and always
     // on entering it from WAIT4REGS
     if (fv_on) begin
-      assert (EN_WAIT4REGS == 1 || go2exec);
-      assert (EN_WAIT4REGS == 0 || !go2exec || state == EXECUTE);
+      assert (PLUS_3STG == 1 || go2exec);
+      assert (PLUS_3STG == 0 || !go2exec || state == EXECUTE);
     end
     if ($past(fv_on) && $past(state) == WAIT4REGS && state == EXECUTE) begin
       assert (go2exec);
@@ -1598,8 +1530,12 @@ module edubos5
     end
   end
 `endif
+
+`ifdef EDUBOS5_MCP_VIEW
   `undef EDUBOS5_MCP_CAPTURE
   `undef EDUBOS5_MCP_SOURCE
+  `undef EDUBOS5_MCP_VIEW
+`endif
 
 `ifdef RISCV_FORMAL
   // An instruction retires in FETCH_INSTR: the register file is written there,
@@ -1608,7 +1544,7 @@ module edubos5
   // SYSTEM instruction halts the core in EXECUTE and never retires. No traps,
   // no interrupts; machine mode, 32-bit. Memory: word-aligned address, masks.
   // PLUS_RTOS's CSRs, traps and interrupts are not shown here: riscv-formal
-  // runs without it. EN_CFU: a custom-0 instruction retires as an R-type
+  // runs without it. PLUS_CFU: a custom-0 instruction retires as an R-type
   // one, rs1 and rs2 read, rd written with the unit's answer.
   logic rvfi_rs1_used, rvfi_rs2_used;
 
@@ -1666,7 +1602,7 @@ module edubos5
     end
   end : _rvfi_order
 
-  // EN_COUNTERS: a counter read returns the counter of its EXECUTE clock, the
+  // PLUS_COUNTERS: a counter read returns the counter of its EXECUTE clock, the
   // one before it retires: cycle is the clocks since reset less 1, instret the
   // instructions retired before it (rvfi_order). Insn bit 21: instret; 27: the
   // high half. riscv-formal has no Zicntr check of its own
@@ -1680,7 +1616,7 @@ module edubos5
     else begin
       fv_cycle <= fv_cycle + 64'd1;
       // a counter, at 0xCxx: PLUS_RTOS's machine CSRs are CNT too
-      if (EN_COUNTERS && rvfi_valid && instr_decode_reg.CNT && rvfi_insn[31:28] == 4'hC &&
+      if (PLUS_COUNTERS && rvfi_valid && instr_decode_reg.CNT && rvfi_insn[31:28] == 4'hC &&
           rvfi_rd_addr != 5'd0) begin
         assert (rvfi_rd_wdata == (rvfi_insn[27] ? fv_cnt[63:32] : fv_cnt[31:0]));
       end

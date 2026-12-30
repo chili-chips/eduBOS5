@@ -242,7 +242,7 @@ checkrtl ^1\.labs/19\.soundblaster/LAB_10---ExactClock/1\.gowin/src/async_fifo\.
 # checkrtl rule xctrl, kind unreset_self (false positives, as on
 # wireguard-fpga, reported to the checkrtl author): a data register with no
 # reset whose own value reaches the condition of its load, but the X cannot
-# stay. eduBOS5's dmem_addr: loaded unless store_stall = STORE_WAITS_RDY &
+# stay. eduBOS5's dmem_addr: loaded unless store_stall =
 # dmem_vld & (dmem_we != NOWR) & ~dmem_rdy, and dmem_rdy decodes the address;
 # dmem_vld and dmem_we reset to 0, so store_stall is 0 from the reset on
 checkrtl ^2\.rtl/2\.eduBOS5/edubos5\.sv:[0-9]+: '([a-z0-9_]+\.)*dmem_addr \[[0-9:]+\]' xctrl/unreset_self:

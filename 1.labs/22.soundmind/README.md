@@ -485,7 +485,7 @@ eduBOS5 gets an option, a `custom-0` instruction: 4 int8 products added to a reg
 
 GCC needs no patch: `.insn r CUSTOM_0, 0, 0, rd, rs1, rs2` writes any R-type word. The driver, [`mac_cfu.h`](../../4.sw/drivers/mac_cfu.h), wraps it in `mac4()`, `mac4z()` and `mac_row()`, a dot product of word-aligned int8 rows.
 
-**The core** ([`edubos5.sv`](../../2.rtl/2.eduBOS5/edubos5.sv), `EN_CFU=1`; [the core's README](../../2.rtl/2.eduBOS5/README.md#en_cfu-custom-instructions)):
+**The core** ([`edubos5.sv`](../../2.rtl/2.eduBOS5/edubos5.sv), `PLUS_CFU=1`; [the core's README](../../2.rtl/2.eduBOS5/README.md#plus_cfu-custom-instructions)):
 - **Decode:** `custom-0` sets a decode bit, `CFU`, where it set `SYSTEM` (the halt) before.
 - **The port:** `cfu_req` carries `funct7`, `funct3`, `rs1` and `rs2`, from flops only, from the 2nd clock of `EXECUTE`. The core holds it, and stays in `EXECUTE`, until `cfu_rsp.rdy`. So any unit fits, however many clocks it takes.
 - **The answer** goes to `rd` the way a load's word does. The write-back mux gets no new input.

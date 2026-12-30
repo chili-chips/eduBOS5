@@ -22,22 +22,23 @@ from litex.soc.cores.cpu import CPU, CPU_GCC_TRIPLE_RISCV32
 # Each variant is a set of eduBOS5 parameters (2.rtl/2.eduBOS5/README.md).
 CPU_VARIANTS = {
     # 3-state core, RV32IM, Zicntr: what eduSOC runs.
-    "standard": dict(EN_WAIT4REGS=1, USE_HW_MUL=1, EN_COUNTERS=1, RF_SYNC_READ=0),
+    "standard": dict(PLUS_3STG=1, PLUS_HW_MUL=1, PLUS_COUNTERS=1, RF_SYNC_READ=0),
     # 2-state core, RV32I: the fewest features.
-    "minimal":  dict(EN_WAIT4REGS=0, USE_HW_MUL=0, EN_COUNTERS=0, RF_SYNC_READ=0),
+    "minimal":  dict(PLUS_3STG=0, PLUS_HW_MUL=0, PLUS_COUNTERS=0, RF_SYNC_READ=0),
     # 3-state core, RV32I.
-    "lite":     dict(EN_WAIT4REGS=1, USE_HW_MUL=0, EN_COUNTERS=0, RF_SYNC_READ=0),
+    "lite":     dict(PLUS_3STG=1, PLUS_HW_MUL=0, PLUS_COUNTERS=0, RF_SYNC_READ=0),
     # standard, the register file in block RAM: for an FPGA with no LUT RAM (GateMate).
-    "bram":     dict(EN_WAIT4REGS=1, USE_HW_MUL=1, EN_COUNTERS=1, RF_SYNC_READ=1),
+    # The multiply in four 17-bit parts.
+    "bram":     dict(PLUS_3STG=1, PLUS_HW_MUL=1, PLUS_COUNTERS=1, RF_SYNC_READ=1, USE_MUL17=1),
 }
 
 # GCC Flags ----------------------------------------------------------------------------------------
 
 def gcc_march(params):
     march = "rv32i2p0"
-    if params["USE_HW_MUL"]:
+    if params["PLUS_HW_MUL"]:
         march += "_m"
-    if params["EN_COUNTERS"]:
+    if params["PLUS_COUNTERS"]:
         march += "_zicsr_zicntr"
     return f"-march={march} -mabi=ilp32"
 

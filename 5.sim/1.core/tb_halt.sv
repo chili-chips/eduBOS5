@@ -19,10 +19,10 @@
 //==========================================================================
 module tb_halt;
   import edubos5_pkg::*;
-  parameter int EN_WAIT4REGS = 0;
+  parameter int PLUS_3STG = 0;
   parameter bit STORE_WAIT = 1'b0;    // 1: a bus that holds stores at random
-  parameter bit RF_SYNC_READ = 1'b0;  // 1: needs EN_WAIT4REGS = 1
-  parameter bit MUL_33X33 = 1'b0;
+  parameter bit RF_SYNC_READ = 1'b0;  // 1: needs PLUS_3STG = 1
+  parameter bit USE_MUL17 = 1'b0;
   parameter int N_PROG = 400;         // programs
   parameter int N_RET = 1500;         // instructions per program, at most
   parameter bit WAVES = 1'b0;          // 1: the reference core's RVFI to tb_halt.fst (WaveCrux)
@@ -99,15 +99,14 @@ module tb_halt;
       end
     end
     assign dmem_rdy = (ram_ready & load_wait)
-                    | (STORE_WAIT & dmem_vld[g] & (dmem_we != NOWR) & store_ok);
+                    | (dmem_vld[g] & (dmem_we != NOWR) & (store_ok | ~STORE_WAIT));
 
     edubos5 #(
-        .EN_WAIT4REGS    (EN_WAIT4REGS),
-        .STORE_WAITS_RDY (STORE_WAIT),
-        .EN_COUNTERS     (1'b1),
-        .USE_HW_MUL      (1'b1),
-        .MUL_33X33       (MUL_33X33),
-        .RF_SYNC_READ    (RF_SYNC_READ)
+        .PLUS_3STG     (PLUS_3STG),
+        .PLUS_COUNTERS (1'b1),
+        .PLUS_HW_MUL   (1'b1),
+        .USE_MUL17     (USE_MUL17),
+        .RF_SYNC_READ  (RF_SYNC_READ)
     ) uut (
         .clk            (cclk[g]),
         .arst_n,

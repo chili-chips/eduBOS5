@@ -118,7 +118,7 @@ bash 8.litex/run-board.sh sipeed_tang_nano_20k standard --toolchain apicula --bu
 
 - **A board:** load the Tang Nano 20K bitstream and see the BIOS on its UART; then a GateMate board with its SDRAM (`bram` variant).
 - **Speed:** an instruction cache, under a parameter, so a fetch from SDRAM does not cost a bus read each time.
-- **Interrupts:** a variant with `EN_PLUS_RTOS`, its trap entry in `crt0.S`.
+- **Interrupts:** a variant with `PLUS_IRQ`, its trap entry in `crt0.S`.
 - **Upstream:** this folder as `litex/soc/cores/cpu/edubos5/` in a LiteX pull request, the RTL from a `pythondata-cpu-edubos5` package.
 
 -----------

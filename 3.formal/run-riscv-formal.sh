@@ -7,30 +7,30 @@
 # OSS CAD Suite or openXC7 (a Yosys with read_slang built in).
 #
 # usage: RISCV_FORMAL=<riscv-formal clone> [LEGAL=1] [ALIGNED=1] [LEGAL_STORES=1]
-#        [NO_SYSTEM=1] [STORE_WAIT=1] [COUNTERS=1] [MUL=1] [MUL33=1] [RF_SYNC=1]
+#        [NO_SYSTEM=1] [STORE_WAIT=1] [COUNTERS=1] [MUL=1] [MUL17=1] [RF_SYNC=1]
 #        [HALT=1] [CFU=1] [EXTRA=1] [DEPTH=<n>] [MODE=cover]
-#        bash run-riscv-formal.sh [EN_WAIT4REGS] [jobs] [checks]
+#        bash run-riscv-formal.sh [PLUS_3STG] [jobs] [checks]
 #   LEGAL=1         assume legal, aligned code (rvfi_wrapper.sv): eduBOS5 has no traps
 #   ALIGNED=1       only the alignment half of LEGAL (natural alignment, word-aligned targets)
 #   LEGAL_STORES=1  only the store half of LEGAL (stores have a legal funct3)
 #   NO_SYSTEM=1     IMEM holds no SYSTEM or unknown opcode (both halt eduBOS5 without rvfi_halt)
-#   STORE_WAIT=1    STORE_WAITS_RDY=1: the bus may hold a store for any number of clocks
-#   COUNTERS=1      EN_COUNTERS=1: counter reads retire (the other checks see them)
-#   MUL=1           USE_HW_MUL=1: RV32IM, with RISCV_FORMAL_ALTOPS (riscv-formal's
+#   STORE_WAIT=1    the bus may hold a store for any number of clocks (else: none)
+#   COUNTERS=1      PLUS_COUNTERS=1: counter reads retire (the other checks see them)
+#   MUL=1           PLUS_HW_MUL=1: RV32IM, with RISCV_FORMAL_ALTOPS (riscv-formal's
 #                   stand-in results for M: decode, timing, write-back, not the
 #                   arithmetic). A divide retires 36 (3-state 37) clocks after it
 #                   starts: its insn checks need DEPTH=44 or more
-#   MUL33=1         with MUL=1: MUL_33X33=1, a multiply in 3 clocks fewer
+#   MUL17=1         with MUL=1: USE_MUL17=1, four 17-bit partial products, 3 clocks more
 #   RF_SYNC=1       RF_SYNC_READ=1: the register file reads on a clock (3-state only)
 #   HALT=1          the halt input is free: the core stops between any two
 #                   instructions, for any number of clocks
-#   CFU=1           EN_CFU=1: custom-0 goes to a unit outside the core, free in
+#   CFU=1           PLUS_CFU=1: custom-0 goes to a unit outside the core, free in
 #                   rvfi_wrapper.sv (any answer, after any number of clocks)
 #   EXTRA=1         also run liveness, hang, causal_mem and causal_io
 #   DEPTH=<n>       bound of the standard checks (default 16 clocks, checks.cfg)
 #   MODE=cover      check that each check's cover statement is reachable, instead
 #                   of proving its asserts; FAIL = never exercised within the bound
-#   EN_WAIT4REGS  0 (default): the 2-state core; 1: the 3-state core
+#   PLUS_3STG  0 (default): the 2-state core; 1: the 3-state core
 #   jobs          parallel checks (default: all CPUs)
 #   checks        make targets, e.g. "insn_add_ch0 reg_ch0" (default: all)
 # Results: the work folder, one folder per check, kept and printed at the end
@@ -53,14 +53,13 @@ ln -s "$RVF/checks" "$RVF/insns" "$W/"
 mkdir -p "$W/cores/edubos5"
 cp "$C"/edubos5_pkg.sv "$C"/edubos5_rf.sv "$C"/edubos5_alu.sv "$C"/edubos5.sv \
    "$HERE/rvfi_wrapper.sv" "$W/cores/edubos5/"
-SW=0; [ "${STORE_WAIT:-0}" = 1 ] && SW=1
 CN=0; [ "${COUNTERS:-0}" = 1 ] && CN=1
 MU=0; MUD=""; [ "${MUL:-0}" = 1 ] && MU=1 && MUD="-D RISCV_FORMAL_ALTOPS"
-M3=0; [ "${MUL33:-0}" = 1 ] && M3=1
-[ "$M3" = 1 ] && [ "$MU" = 0 ] && { echo "run-riscv-formal: MUL33=1 needs MUL=1"; exit 1; }
+M7=0; [ "${MUL17:-0}" = 1 ] && M7=1
+[ "$M7" = 1 ] && [ "$MU" = 0 ] && { echo "run-riscv-formal: MUL17=1 needs MUL=1"; exit 1; }
 RS=0; [ "${RF_SYNC:-0}" = 1 ] && RS=1
 CF=0; [ "${CFU:-0}" = 1 ] && CF=1
-sed "s/@slang_defs@/-G EN_WAIT4REGS=$EN -G STORE_WAITS_RDY=$SW -G EN_COUNTERS=$CN -G USE_HW_MUL=$MU -G MUL_33X33=$M3 -G RF_SYNC_READ=$RS -G EN_CFU=$CF $MUD/" \
+sed "s/@slang_defs@/-G PLUS_3STG=$EN -G PLUS_COUNTERS=$CN -G PLUS_HW_MUL=$MU -G USE_MUL17=$M7 -G RF_SYNC_READ=$RS -G PLUS_CFU=$CF $MUD/" \
   "$HERE/checks.cfg" > "$W/cores/edubos5/checks.cfg"
 if [ "$MU" = 1 ]; then
   sed -i -e "s/^isa rv32i$/isa rv32im/" -e "/^\[defines\]$/a \`define RISCV_FORMAL_ALTOPS" "$W/cores/edubos5/checks.cfg"

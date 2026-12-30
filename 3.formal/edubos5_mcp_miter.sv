@@ -12,7 +12,7 @@
 module edubos5_mcp_miter
   import edubos5_pkg::*;
 #(
-    parameter bit EN_WAIT4REGS = 1  // 0: the 2-state core, which must fail
+    parameter bit PLUS_3STG = 1  // 0: the 2-state core, which must fail
 ) (
     input logic      clk,
     input cpu_data_t imem_word,  // the RAM contents at the address, free
@@ -69,8 +69,8 @@ module edubos5_mcp_miter
   end
 
   edubos5 #(
-      .EN_WAIT4REGS(EN_WAIT4REGS),
-      .EN_COUNTERS (1'b1)           // as the SOC builds it
+      .PLUS_3STG     (PLUS_3STG),
+      .PLUS_COUNTERS (1'b1)           // as the SOC builds it
   ) u_a (
       .clk        (clk),
       .arst_n     (arst_n),
@@ -90,8 +90,8 @@ module edubos5_mcp_miter
   );
 
   edubos5 #(
-      .EN_WAIT4REGS(EN_WAIT4REGS),
-      .EN_COUNTERS (1'b1)           // as the SOC builds it
+      .PLUS_3STG     (PLUS_3STG),
+      .PLUS_COUNTERS (1'b1)           // as the SOC builds it
   ) u_b (
       .clk        (clk),
       .arst_n     (arst_n),

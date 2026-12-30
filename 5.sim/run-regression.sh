@@ -111,7 +111,8 @@ run lab.soundsprites  bash $R/1.labs/18.soundsprites/2.sim/run-sim.sh
 
 run mcp.3stg          bash $R/3.formal/run-mcp-formal.sh source 1
 run mcp.3stg-rfsync   env RF_SYNC=1 bash $R/3.formal/run-mcp-formal.sh source 1
-run mcp.3stg-mul33    env MUL=1 MUL33=1 bash $R/3.formal/run-mcp-formal.sh source 1
+run mcp.3stg-mul      env MUL=1 bash $R/3.formal/run-mcp-formal.sh source 1
+run mcp.3stg-mul17    env MUL=1 MUL17=1 bash $R/3.formal/run-mcp-formal.sh source 1
 fails_run mcp.2stg    bash $R/3.formal/run-mcp-formal.sh source 0
 
 if [ -n "${RISCV_FORMAL:-}" ]; then

@@ -3,18 +3,17 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
-# RV32M test of eduBOS5 (USE_HW_MUL=1, tb_muldiv.sv): all 8 M instructions on
+# RV32M test of eduBOS5 (PLUS_HW_MUL=1, tb_muldiv.sv): all 8 M instructions on
 # corner and random operands against a reference, and a fixed count of clocks
 # per instruction. Both cores, and the 3-state core with RF_SYNC_READ, each
-# with STORE_WAITS_RDY 0 and 1 and with both multipliers (MUL_33X33 0 and 1),
-# in RTL (USE_DSP48E1=0): in JanusHDL (the primary; 4-state, --strict,
-# --xprop merge) and in Verilator (the backup), which runs more random
-# vectors (it is about 50 times faster here). Icarus (after sv2v) runs fewer
-# vectors, with both RTL multipliers and, given AMD's simulation model, with
-# the DSP48E1 primitive (USE_DSP48E1=1).
+# with stores answered at once or held at random (STORE_WAIT 0 and 1) and
+# with both multipliers (USE_MUL17 0 and 1): in JanusHDL (the primary;
+# 4-state, --strict, --xprop merge) and in Verilator (the backup), which runs
+# more random vectors (it is about 50 times faster here). Icarus (after sv2v)
+# runs fewer vectors, with both multipliers.
 #
 # usage: [N_RAND=<n>] [IVL_RAND=<n>] [JHDL_RAND=<n>] [SIMS="<sims>"]
-#        [UNISIMS=<Vivado>/data/verilog/src] [SEED=<n>|off] [SIM_TIMEOUT=<s>]
+#        [SEED=<n>|off] [SIM_TIMEOUT=<s>]
 #        bash run-muldiv.sh
 #   N_RAND, IVL_RAND, JHDL_RAND  random vectors in Verilator (20000), Icarus
 #                (500) and JanusHDL (200)
@@ -24,7 +23,6 @@
 #   SIMS         the simulators to run: janushdl, icarus, verilator (default
 #                "janushdl icarus"; add verilator for the backup); one listed
 #                but not on PATH fails the run, but Icarus is skipped, said so
-#   UNISIMS      holds unisims/DSP48E1.v and glbl.v; default: from XILINX_VIVADO
 #   SIM_TIMEOUT  seconds a simulation may take (1200)
 # Exits 1 if any configuration does not build, crashes, hangs, reports a
 # failure or does not end in its PASS line.
@@ -46,7 +44,6 @@ JSEED=(--seed "$SEED")
 echo "SEED=$SEED"
 IVL_RAND=${IVL_RAND:-500}
 JHDL_RAND=${JHDL_RAND:-200}
-UNISIMS=${UNISIMS:-${XILINX_VIVADO:+$XILINX_VIVADO/data/verilog/src}}
 SIM_TIMEOUT=${SIM_TIMEOUT:-1200}
 W=$(mktemp -d "${TMPDIR:-/tmp}/muldiv_edubos5.XXXX")
 # the work folder goes when the run passes; when it fails or is stopped, it
@@ -86,16 +83,16 @@ sim() {  # log, command: a pass is exit 0, the bench's PASS line and no FAIL
 }
 
 if use janushdl "$JHDL"; then
-  for m33 in 0 1; do
-    for cfg in 0:0 1:0 1:1; do  # EN_WAIT4REGS:RF_SYNC_READ
+  for m17 in 0 1; do
+    for cfg in 0:0 1:0 1:1; do  # PLUS_3STG:RF_SYNC_READ
       en=${cfg%:*}
       rs=${cfg#*:}
       for sw in 0 1; do
-        echo "== JanusHDL, EN_WAIT4REGS=$en RF_SYNC_READ=$rs STORE_WAIT=$sw MUL_33X33=$m33"
-        t=jh_$en${rs}_${sw}_$m33
+        echo "== JanusHDL, PLUS_3STG=$en RF_SYNC_READ=$rs STORE_WAIT=$sw USE_MUL17=$m17"
+        t=jh_$en${rs}_${sw}_$m17
         sim $t.out "$JHDL" --top tb_muldiv --timescale 1ns/10ps "${JHDL_FLAGS[@]}" "${JSEED[@]}" \
-          +define+RISCV_FORMAL -gEN_WAIT4REGS=$en -gRF_SYNC_READ=$rs -gSTORE_WAIT=$sw \
-          -gMUL_33X33=$m33 -gN_RAND="$JHDL_RAND" "${SRC[@]}"
+          +define+RISCV_FORMAL -gPLUS_3STG=$en -gRF_SYNC_READ=$rs -gSTORE_WAIT=$sw \
+          -gUSE_MUL17=$m17 -gN_RAND="$JHDL_RAND" "${SRC[@]}"
       done
     done
   done
@@ -104,21 +101,15 @@ fi
 if use icarus iverilog vvp sv2v; then
   sv2v -DRISCV_FORMAL "${SRC[@]}" > all.v
   echo "+timescale+1ns/1ps" > timescale.cf
-  MULS="0:0 0:1"  # USE_DSP48E1:MUL_33X33
-  [ -n "$UNISIMS" ] && [ -f "$UNISIMS/unisims/DSP48E1.v" ] && MULS="$MULS 1:0"
-  for mul in $MULS; do
-    dsp=${mul%:*}
-    m33=${mul#*:}
-    for cfg in 0:0 1:0 1:1; do  # EN_WAIT4REGS:RF_SYNC_READ
+  for m17 in 0 1; do
+    for cfg in 0:0 1:0 1:1; do  # PLUS_3STG:RF_SYNC_READ
       en=${cfg%:*}
       rs=${cfg#*:}
-      echo "== Icarus, EN_WAIT4REGS=$en RF_SYNC_READ=$rs USE_DSP48E1=$dsp MUL_33X33=$m33"
-      t=ivl_$en${rs}_$dsp$m33
-      lib=()
-      [ "$dsp" = 1 ] && lib=(-s glbl "$UNISIMS/unisims/DSP48E1.v" "$UNISIMS/glbl.v")
-      if iverilog -g2012 -c timescale.cf -P tb_muldiv.EN_WAIT4REGS=$en -P tb_muldiv.RF_SYNC_READ=$rs \
-        -P tb_muldiv.N_RAND="$IVL_RAND" -P tb_muldiv.USE_DSP48E1=$dsp -P tb_muldiv.MUL_33X33=$m33 \
-        -s tb_muldiv -o $t.vvp all.v "${lib[@]}" > $t.log 2>&1; then
+      echo "== Icarus, PLUS_3STG=$en RF_SYNC_READ=$rs USE_MUL17=$m17"
+      t=ivl_$en${rs}_$m17
+      if iverilog -g2012 -c timescale.cf -P tb_muldiv.PLUS_3STG=$en -P tb_muldiv.RF_SYNC_READ=$rs \
+        -P tb_muldiv.N_RAND="$IVL_RAND" -P tb_muldiv.USE_MUL17=$m17 \
+        -s tb_muldiv -o $t.vvp all.v > $t.log 2>&1; then
         sim $t.out vvp -n $t.vvp
       else
         build_failed $t.log
@@ -128,15 +119,15 @@ if use icarus iverilog vvp sv2v; then
 fi
 
 if use verilator verilator; then
-  for m33 in 0 1; do
-    for cfg in 0:0 1:0 1:1; do  # EN_WAIT4REGS:RF_SYNC_READ
+  for m17 in 0 1; do
+    for cfg in 0:0 1:0 1:1; do  # PLUS_3STG:RF_SYNC_READ
       en=${cfg%:*}
       rs=${cfg#*:}
       for sw in 0 1; do
-        echo "== Verilator, EN_WAIT4REGS=$en RF_SYNC_READ=$rs STORE_WAIT=$sw MUL_33X33=$m33"
-        t=vl_$en${rs}_${sw}_$m33
+        echo "== Verilator, PLUS_3STG=$en RF_SYNC_READ=$rs STORE_WAIT=$sw USE_MUL17=$m17"
+        t=vl_$en${rs}_${sw}_$m17
         if verilator --cc --exe --build --prefix Vtb --timing --timescale 1ns/10ps -Wno-fatal \
-          -Wno-lint -Wno-style -DRISCV_FORMAL -GEN_WAIT4REGS=$en -GRF_SYNC_READ=$rs -GSTORE_WAIT=$sw -GMUL_33X33=$m33 -GN_RAND="$N_RAND" \
+          -Wno-lint -Wno-style -DRISCV_FORMAL -GPLUS_3STG=$en -GRF_SYNC_READ=$rs -GSTORE_WAIT=$sw -GUSE_MUL17=$m17 -GN_RAND="$N_RAND" \
           --top-module tb_muldiv -Mdir $t "${SRC[@]}" "$HERE"/vmain.cpp > $t.log 2>&1; then
           sim $t.out ./$t/Vtb "${VSEED[@]}"
         else

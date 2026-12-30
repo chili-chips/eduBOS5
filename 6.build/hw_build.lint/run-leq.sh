@@ -28,7 +28,7 @@
 #                             change that moves logic between modules, e.g.
 #                             's|^u_x\.||'
 #
-# The vendor primitives (XILINX_PRIMS, GOWIN_PRIMS in sources.sh: DSP48E1)
+# The vendor primitives (XILINX_PRIMS, GOWIN_PRIMS in sources.sh)
 # are black boxes. Their modules are copied into the equiv design: without
 # them equiv_make does not know their port directions, takes their outputs
 # for inputs, and the outputs, undriven, become x, which SAT takes as 0 on

@@ -19,9 +19,9 @@
 //==========================================================================
 module tb_rtos;
   import edubos5_pkg::*;
-  parameter int EN_WAIT4REGS = 0;
+  parameter int PLUS_3STG = 0;
   parameter bit STORE_WAIT = 1'b0;    // 1: a bus that holds stores at random
-  parameter bit RF_SYNC_READ = 1'b0;  // 1: needs EN_WAIT4REGS = 1
+  parameter bit RF_SYNC_READ = 1'b0;  // 1: needs PLUS_3STG = 1
   parameter int N_LOOP = 300;         // loop rounds
 
   localparam int CODE = 256;  // program words
@@ -202,14 +202,14 @@ module tb_rtos;
       end
     end
   end
-  assign dmem_rdy = (ram_ready & load_wait) | (STORE_WAIT & dmem_vld & (dmem_we != NOWR) & store_ok);
+  assign dmem_rdy = (ram_ready & load_wait)
+                  | (dmem_vld & (dmem_we != NOWR) & (store_ok | ~STORE_WAIT));
 
   edubos5 #(
-      .EN_WAIT4REGS    (EN_WAIT4REGS),
-      .STORE_WAITS_RDY (STORE_WAIT),
-      .RF_SYNC_READ    (RF_SYNC_READ),
-      .USE_HW_MUL      (1'b1),
-      .EN_PLUS_RTOS    (1'b1)
+      .PLUS_3STG    (PLUS_3STG),
+      .RF_SYNC_READ (RF_SYNC_READ),
+      .PLUS_HW_MUL  (1'b1),
+      .PLUS_IRQ     (1'b1)
   ) uut (
       .clk,
       .arst_n,
@@ -287,8 +287,8 @@ module tb_rtos;
       $display("FAIL: only %0d interrupts taken", n_ack);
       errors++;
     end
-    $display("%s: EN_WAIT4REGS=%0d STORE_WAIT=%0d RF_SYNC_READ=%0d, %0d interrupts, %0d loop rounds",
-             errors ? "FAIL" : "PASS", EN_WAIT4REGS, STORE_WAIT, RF_SYNC_READ, n_ack, N_LOOP);
+    $display("%s: PLUS_3STG=%0d STORE_WAIT=%0d RF_SYNC_READ=%0d, %0d interrupts, %0d loop rounds",
+             errors ? "FAIL" : "PASS", PLUS_3STG, STORE_WAIT, RF_SYNC_READ, n_ack, N_LOOP);
     $finish;
   end : _run
 endmodule : tb_rtos

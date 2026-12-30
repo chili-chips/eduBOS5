@@ -4,7 +4,7 @@
 
 //==========================================================================
 // Formal harness for the eduBOS5 3-state MCP proof (run-mcp-formal.sh):
-// the core with EN_WAIT4REGS=1 and `define EDUBOS5_MCP_FORMAL. Inputs are
+// the core with PLUS_3STG=1 and `define EDUBOS5_MCP_FORMAL. Inputs are
 // free, after a 2-clock reset. One assumption models a synchronous
 // instruction RAM: the read data changes only if the address changed,
 // or the agent that halted the core may have written it.
@@ -12,10 +12,10 @@
 module edubos5_mcp_formal
   import edubos5_pkg::*;
 #(
-    parameter bit EN_WAIT4REGS = 1,  // 0: the 2-state core (must fail: the capture side)
+    parameter bit PLUS_3STG    = 1,  // 0: the 2-state core (must fail: the capture side)
     parameter bit RF_SYNC_READ = 0,  // 1: the register file reads on a clock (3-state)
-    parameter bit USE_HW_MUL   = 0,  // 1: RV32M, as eduSOC builds it
-    parameter bit MUL_33X33    = 0   // 1: with USE_HW_MUL, one 33x33 multiply (eduSOC)
+    parameter bit PLUS_HW_MUL  = 0,  // 1: RV32M, as eduSOC builds it
+    parameter bit USE_MUL17    = 0   // 1: with PLUS_HW_MUL, four 17-bit partial products
 ) (
     input logic      clk,
     input cpu_data_t imem_word,  // the RAM contents at the address, free
@@ -47,11 +47,11 @@ module edubos5_mcp_formal
   end
 
   edubos5 #(
-      .EN_WAIT4REGS(EN_WAIT4REGS),
-      .EN_COUNTERS (1'b1),          // as the SoCs build it
-      .USE_HW_MUL  (USE_HW_MUL),
-      .MUL_33X33   (MUL_33X33),
-      .RF_SYNC_READ(RF_SYNC_READ)
+      .PLUS_3STG     (PLUS_3STG),
+      .PLUS_COUNTERS (1'b1),          // as the SoCs build it
+      .PLUS_HW_MUL   (PLUS_HW_MUL),
+      .USE_MUL17     (USE_MUL17),
+      .RF_SYNC_READ  (RF_SYNC_READ)
   ) u_cpu (
       .clk        (clk),
       .arst_n     (arst_n),
@@ -78,15 +78,23 @@ module edubos5_mcp_formal
     if (arst_n && $past(arst_n) && u_cpu.state != 3'd0 && u_cpu.state != 3'd5) begin
       assert (imem_addr == $past(imem_addr));
     end
-    if (arst_n && EN_WAIT4REGS && u_cpu.instr_decode_reg.SYSTEM) begin
+    if (arst_n && PLUS_3STG && u_cpu.instr_decode_reg.SYSTEM) begin
       assert (u_cpu.state == 3'd4 && !u_cpu.go2exec && u_cpu.instr_decode.SYSTEM);
+    end
+  end
+
+  // 3-state: a store the bus still holds waits in WAIT4REGS (1) or
+  // FETCH_TARGET (5), the next instruction's first state
+  always @(posedge clk) begin
+    if (arst_n && PLUS_3STG && u_cpu.dmem_vld && u_cpu.dmem_we != 4'b0) begin
+      assert (u_cpu.state == 3'd1 || u_cpu.state == 3'd5);
     end
   end
 
   // RV32M: the registers it loads from the instruction port (the rest of the
   // capture side: EDUBOS5_MCP_CAPTURE in edubos5.sv) load nothing at the 1st
   // edge after launch either. FETCH_INSTR is state 0, FETCH_TARGET 5
-  if (USE_HW_MUL) begin : g_md_capture
+  if (PLUS_HW_MUL) begin : g_md_capture
     always @(posedge clk) begin
       if ($past(u_cpu.fv_on, 2) && ($past(u_cpu.state, 2) == 3'd0 || $past(u_cpu.state, 2) == 3'd5)
           && $past(u_cpu.state) != 3'd5) begin

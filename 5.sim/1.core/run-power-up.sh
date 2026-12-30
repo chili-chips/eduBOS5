@@ -64,9 +64,9 @@ if use janushdl "$JHDL"; then
   for cfg in 0:0 1:0 1:1; do
     en=${cfg%:*}
     rs=${cfg#*:}
-    echo "== JanusHDL, EN_WAIT4REGS=$en RF_SYNC_READ=$rs"
+    echo "== JanusHDL, PLUS_3STG=$en RF_SYNC_READ=$rs"
     "$JHDL" --top tb_power_up --timescale 1ns/10ps "${JHDL_FLAGS[@]}" +define+RISCV_FORMAL \
-      -gEN_WAIT4REGS=$en -gRF_SYNC_READ=$rs "${SRC[@]}" > jh_$en$rs.out 2>&1
+      -gPLUS_3STG=$en -gRF_SYNC_READ=$rs "${SRC[@]}" > jh_$en$rs.out 2>&1
     show jh_$en$rs.out
   done
 fi
@@ -75,11 +75,11 @@ fi
 if use icarus iverilog vvp sv2v; then
   sv2v -DRISCV_FORMAL "${SRC[@]}" > all.v
   echo "+timescale+1ns/10ps" > timescale.cf
-  for cfg in 0:0 1:0 1:1; do  # EN_WAIT4REGS:RF_SYNC_READ
+  for cfg in 0:0 1:0 1:1; do  # PLUS_3STG:RF_SYNC_READ
     en=${cfg%:*}
     rs=${cfg#*:}
-    echo "== Icarus, EN_WAIT4REGS=$en RF_SYNC_READ=$rs"
-    iverilog -g2012 -c timescale.cf -P tb_power_up.EN_WAIT4REGS=$en -P tb_power_up.RF_SYNC_READ=$rs \
+    echo "== Icarus, PLUS_3STG=$en RF_SYNC_READ=$rs"
+    iverilog -g2012 -c timescale.cf -P tb_power_up.PLUS_3STG=$en -P tb_power_up.RF_SYNC_READ=$rs \
       -o ivl_$en$rs.vvp all.v
     vvp -n ivl_$en$rs.vvp > ivl_$en$rs.out 2>&1
     show ivl_$en$rs.out
@@ -90,9 +90,9 @@ if use verilator verilator; then
   for cfg in 0:0 1:0 1:1; do
     en=${cfg%:*}
     rs=${cfg#*:}
-    echo "== Verilator, EN_WAIT4REGS=$en RF_SYNC_READ=$rs"
+    echo "== Verilator, PLUS_3STG=$en RF_SYNC_READ=$rs"
     verilator --cc --exe --build --prefix Vtb --timing --timescale 1ns/10ps -Wno-fatal -Wno-lint \
-      -Wno-style -DRISCV_FORMAL -GEN_WAIT4REGS=$en -GRF_SYNC_READ=$rs --top-module tb_power_up \
+      -Wno-style -DRISCV_FORMAL -GPLUS_3STG=$en -GRF_SYNC_READ=$rs --top-module tb_power_up \
       -Mdir vl_$en$rs "${SRC[@]}" "$HERE"/vmain.cpp > vl_$en$rs.log 2>&1
     ./vl_$en$rs/Vtb "${VSEED[@]}" > vl_$en$rs.out 2>&1
     show vl_$en$rs.out
