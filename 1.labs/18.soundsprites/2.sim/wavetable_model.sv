@@ -24,7 +24,7 @@ package wavetable_model;
   import wavetable_pkg::*;
   import sounds_pkg::*;
 
-  localparam int  MV = 8;  // voices, at most
+  localparam int  MV = 16;  // voices, at most (lab 22 step 9: 16)
   localparam real RATE = 108.0e6 / (64.0 * 70.0);  // 24 107.14 Hz
 
   wt_note_t mn   [MV];

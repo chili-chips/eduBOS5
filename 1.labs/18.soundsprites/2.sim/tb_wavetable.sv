@@ -25,7 +25,7 @@
 // Writes wavetable.txt (the samples) and wavetable-partials.txt (the
 // checks for 5.sim/0.models/wav_partials.py).
 //
-// SRC: 0 block RAM, 1 SDRAM. VOICES: 4 or 8. WAVES=1: tb_wavetable.fst.
+// SRC: 0 block RAM, 1 SDRAM. VOICES: 4, 8 or 16. WAVES=1: tb_wavetable.fst.
 //==========================================================================
 
 module tb_wavetable

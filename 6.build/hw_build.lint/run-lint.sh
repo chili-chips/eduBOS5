@@ -332,6 +332,11 @@ mkdir -p "$W/1.labs/22.soundmind/LAB_7---GumbelDraw/1.gowin" &&
   cp -r "$REPO/1.labs/22.soundmind/LAB_7---GumbelDraw/1.gowin/src" \
     "$W/1.labs/22.soundmind/LAB_7---GumbelDraw/1.gowin/" ||
   { echo "run-lint.sh: cannot copy lab 22 (the draw)" >&2; exit 2; }
+# lab 22, step 9: the arranger's 16 voices (their registers generated)
+mkdir -p "$W/1.labs/22.soundmind/LAB_9---Arranger/1.gowin" &&
+  cp -r "$REPO/1.labs/22.soundmind/LAB_9---Arranger/1.gowin/src" \
+    "$W/1.labs/22.soundmind/LAB_9---Arranger/1.gowin/" ||
+  { echo "run-lint.sh: cannot copy lab 22 (the arranger)" >&2; exit 2; }
 # lab 22, bonus 3: the result queue (its registers generated)
 mkdir -p "$W/1.labs/22.soundmind/BONUS_3---RingCounters/1.gowin" &&
   cp -r "$REPO/1.labs/22.soundmind/BONUS_3---RingCounters/1.gowin/src" \
