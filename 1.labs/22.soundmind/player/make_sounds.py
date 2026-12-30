@@ -9,6 +9,7 @@ sounds.json.
   python3 make_sounds.py              # all: about 2 minutes on 16 cores
   python3 make_sounds.py --benches    # and lab 19's benches first: 13 more
   python3 make_sounds.py lab15 lab22  # only these lists (the rest kept)
+  python3 make_sounds.py arranged     # the arrangements' FLACs (../arrangements)
 
 Needs Verilator, a C compiler, ffmpeg (libmp3lame), Python 3 with NumPy
 and PyTorch (lab 22's composers). The work goes to $WORK (default
@@ -28,12 +29,15 @@ How each list is made (the samples are the board's, then MP3):
                TetriSaraj's effects from make_fx.py.
   eduSOC       beeps, sid, organ: the eduSOC bench's speaker, one loop
                each, from $SOC_WORK (default $WORK/soc), made first by
-                 APPS="beeps sid organ" WAV=1 MELODY_MS=9300 \
+                 APPS="beeps sid organ" WAV=1 MELODY_MS=13300 \
                  WORK=$SOC_WORK bash 5.sim/2.soc-rtl/run-soc.sh
-               (Verilator; left out when missing).
+               (Verilator; left out when missing). Their tune: the chips'
+               tempo, a unit 163 ms.
   lab22        the models' tunes (rules.py, markov.py, quant.py,
                gumbel.py: the C's own notes) through render/tune_wav.c,
                the firmware's synth.h.
+  arranged     not the board: ../arrangements' FLACs (arrange.py, the
+               sample bank of real instruments), mono, 32 kHz.
 MP3: mono, 64 kb/s, resampled (soxr) to the nearest MP3 rate: 24 107 Hz
 to 24 000, 49 716 to 48 000. Every browser plays it.
 """
@@ -206,7 +210,7 @@ def lab15_to_18(lists, jobs):
         for p, (name, note) in enumerate(PRESETS17):
             for perc in (0, 1):
                 add("lab17", f"preset{p}" + ("-perc" if perc else ""),
-                    name + (", percussion" if perc else ""),
+                    name + (", organ percussion" if perc else ""),
                     f"lab_17 chip: {presses(p)}" + (", S2" if perc else ""),
                     note + ("; a struck 2 2/3' on each note" if perc else ""),
                     "render_lab17", {"preset": p, "perc": perc})
@@ -247,6 +251,15 @@ def lab18_extra(jobs):
         shutil.rmtree(tmp, ignore_errors=True)
         shutil.copytree(src, tmp)
         run([sys.executable, "-B", "sounds.py", "--wav", w], cwd=tmp)
+        # the drum is one hit of 42 ms: alone, too short to hear as a drum; so 8 hits, an
+        # eighth (326 ms, the chips' tempo) apart
+        hit, rate = read_wav(os.path.join(w, "drum.wav"))
+        gap = round(2 * 3929)
+        out = [0] * (8 * gap)
+        for k in range(8):
+            for i, v in enumerate(hit):
+                out[k * gap + i] = v if k % 4 == 0 else v * 3 // 4
+        write_wav(os.path.join(w, "drum.wav"), out, rate)
 
     def song():
         tmp = os.path.join(WORK, "mod")
@@ -264,7 +277,8 @@ def lab18_extra(jobs):
         {"id": "string", "title": "The string recording", "by": "sounds.py: the ROM's samples",
          "note": "its attack, then its loop 40 times: what every voice plays from"},
         {"id": "drum", "title": "The drum recording", "by": "sounds.py: the ROM's samples",
-         "note": "a short hit, made from numbers"},
+         "note": "a hit of 42 ms, made from numbers: a skin's three modes and noise; here 8 times, "
+                 "an eighth apart"},
         {"id": "banjaluka-mod", "title": "Banjaluka, as a MOD", "by": "part 3: mod_player.c, BANJALUK.MOD",
          "note": "make_tune.py: the tune, a bass, a drum and a late, softer copy of the tune on 4 voices"},
     ]
@@ -417,9 +431,9 @@ def lab19(jobs, benches):
 # eduSOC: beeps, sid, organ, from the eduSOC bench's speaker
 #--------------------------------------
 
-SOC = {"lab15": ("beeps", 4.0, "beeps.c: the tune, plucked sines, then saw chords under a pulse"),
-       "lab16": ("sid", 4.0, "sid.c: the low-pass, swept by the CPU"),
-       "lab17": ("organ", 9.0, "organ.c: jazz, hollow, bell, then a chord of 27 partials")}
+SOC = {"lab15": ("beeps", 6.52, "beeps.c: the tune, plucked sines, then saw chords under a pulse"),
+       "lab16": ("sid", 6.52, "sid.c: the low-pass, swept by the CPU"),
+       "lab17": ("organ", 12.78, "organ.c: jazz, hollow, bell, then a chord of 27 partials")}
 
 
 def soc(lst, jobs):
@@ -482,6 +496,41 @@ def lab22(jobs):
 
 
 #--------------------------------------
+# Arranged: the models' tunes on real instruments (not the board)
+#--------------------------------------
+
+ARR = os.path.join(L22, "arrangements")
+ARR_TUNES = {"composer": ("The network", "parts 1 to 4's composer"), "markov": ("The Markov chain", "part 0b")}
+ARR_VERSIONS = {"1-clarinet": ("clarinet", "clarinet lead, saz under it, cello drone, def"),
+                "2-violin": ("violin", "violin lead, a second clarinet voice under it, cello drone, def"),
+                "3-ensemble": ("ensemble", "clarinet, then violin lead; saz, ud bass, two def players, cello drone"),
+                "4-saz": ("saz", "saz lead, ud bass, two def players, cello drone"),
+                "5-saz-clarinet": ("saz and clarinet", "saz lead, the clarinet answering; then clarinet "
+                                   "lead, saz under it; ud bass, def, cello drone")}
+
+
+def arranged(jobs):
+    w = os.path.join(WORK, "wav", "arranged")
+    items = []
+    for flac in sorted(f for f in os.listdir(ARR) if f.endswith(".flac")):
+        sid = flac[:-5]
+        model, seed, ver = re.match(r"(composer|markov)-seed(\d+)-(.*)$", sid).groups()
+        who, by = ARR_TUNES[model]
+        name, desc = ARR_VERSIONS[ver]
+        items.append({"id": sid, "title": f"{who}, seed {seed}: {name}",
+                      "by": f"{by}'s tune, arranged by arrange.py", "note": desc + "; the lead plays the "
+                      "tune note for note (the saz an octave down)"})
+
+        def to_wav(flac=flac, sid=sid):
+            os.makedirs(w, exist_ok=True)
+            run(["ffmpeg", "-y", "-v", "error", "-i", os.path.join(ARR, flac), "-ac", "1",
+                 "-af", "aresample=resampler=soxr:osr=32000", "-c:a", "pcm_s16le",
+                 os.path.join(w, sid + ".wav")])
+        jobs.append(to_wav)
+    return items
+
+
+#--------------------------------------
 # The lists
 #--------------------------------------
 
@@ -513,6 +562,11 @@ LISTS = {
               "The seeds the board plays first.",
               ["voice.c's phrase on lab 17's partials: the gains follow the CPU's timing; only "
                "an eduSOC run gives it, and tb_soc stops recording at \"voice: done\"."]),
+    "arranged": ("Soundmind arranged: the models' tunes on real instruments", "22.soundmind/arrangements",
+                 "Not the board's sound. Six of the models' tunes (the network, seeds 1, 3, 5, 8; the "
+                 "Markov chain, seeds 3, 7), each arranged five ways by arrange.py for a small sevdah "
+                 "group and played on lab 22's bank of real-instrument samples (CC0 and CC BY 4.0, "
+                 "CREDITS.txt). The lead plays the tune note for note; the others accompany.", []),
 }
 
 
@@ -531,6 +585,8 @@ def main():
         items["lab19"] = lab19(jobs, benches)
     if "lab22" in lists:
         items["lab22"] = lab22(jobs)
+    if "arranged" in lists:
+        items["arranged"] = arranged(jobs)
     for lst in SOC:
         if lst in lists:
             items[lst] += soc(lst, jobs)

@@ -5,18 +5,20 @@ SPDX-FileCopyrightText: 2026 Chili.CHIPS
 SPDX-License-Identifier: BSD-3-Clause
 
 The sevdah player of eduBOS5 lab 22: hear the training songs before a
-model learns them, and every sound the board makes in labs 15 to 22.
+model learns them, every sound the board makes in labs 15 to 22, and the
+models' tunes arranged on real-instrument samples.
 One page, plain JS, Web Audio; the songs come from melodies.json
 (make_list.py), the sampled voices from samples/
 (../arrangements/player_samples.py), the board's sounds from sounds.json
-and sounds/ (make_sounds.py: the labs' own RTL, firmware and models).
+and sounds/ (make_sounds.py: the labs' own RTL, firmware and models;
+the arrangements from ../arrangements).
 Serve it over http: a file:// page can't fetch them.
 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sevdah player: the songs of lab 22, the sounds of labs 15 to 22</title>
+<title>Sevdah player: the songs of lab 22, the sounds of labs 15 to 22, the models' tunes arranged</title>
 <style>
   :root {
     --ink: #2b2118; --soft: #6b5d50; --paper: #fbf7f0; --card: #ffffff;
@@ -103,7 +105,7 @@ Serve it over http: a file:// page can't fetch them.
 <body>
 <header>
   <h1>Sevdah player</h1>
-  <p>The songs that lab 22's models learn from, as printed over 100 years ago, and every sound the board makes in labs 15 to 22. Pick a playlist, then a song or a sound.</p>
+  <p>The songs that lab 22's models learn from, as printed over 100 years ago; every sound the board makes in labs 15 to 22; and the models' tunes, arranged for clarinet, saz, violin and def. Pick a playlist, then a song or a sound.</p>
 </header>
 <main>
 
@@ -135,11 +137,10 @@ Serve it over http: a file:// page can't fetch them.
     <button id="same" title="A song of the same mode">Same mode</button>
     <label for="voice">Voice</label>
     <select id="voice">
-      <option value="ud">Ud (plucked lute)</option>
-      <option value="accordion">Accordion (samples)</option>
-      <option value="clarinet">Clarinet (samples)</option>
+      <option value="clarinet" selected>Clarinet (samples)</option>
       <option value="saz">Saz (samples)</option>
       <option value="violin">Violin (samples)</option>
+      <option value="ud">Ud (plucked lute)</option>
     </select>
     <label for="tempo">Tempo</label>
     <input id="tempo" type="range" min="50" max="150" step="5" value="100">
@@ -224,6 +225,7 @@ Serve it over http: a file:// page can't fetch them.
     <a href="https://freesound.org/people/sgossner/packs/21040/">violin short bow</a>).
     Saz: fcerim's <a href="https://freesound.org/people/fcerim/packs/40093/">bağlama notes</a>.
     All CC0 (public domain), cut from lab 22's <a href="https://github.com/chili-chips/eduBOS5/tree/main/1.labs/22.soundmind/arrangements">sample bank</a>.</p>
+  <p><b>Arranged.</b> The "Soundmind arranged" playlist is not the board: <a href="https://github.com/chili-chips/eduBOS5/tree/main/1.labs/22.soundmind/arrangements">arrange.py</a> sets the models' tunes for a small sevdah group, played on lab 22's sample bank. CC BY 4.0 as a whole (most samples are CC0; pjcohen's tambourine and hieronyme's ud C2 are CC BY 4.0; the cello is FluidR3_GM, MIT): every sample's author in <a href="https://github.com/chili-chips/eduBOS5/tree/main/1.labs/22.soundmind/arrangements/CREDITS.txt">CREDITS.txt</a>.</p>
   <p><b>The board's sounds.</b> Made by <a href="https://github.com/chili-chips/eduBOS5/tree/main/1.labs/22.soundmind/player/make_sounds.py">make_sounds.py</a> from the labs' own RTL, firmware code and models: the samples the board makes, then MP3. Their tunes are the labs' (Kuhač's songs, public domain); their recordings are made from numbers. BSD-3-Clause, 2026 Chili.CHIPS.</p>
   <p>Part of <a href="https://github.com/chili-chips/eduBOS5/tree/main/1.labs/22.soundmind">eduBOS5 lab 22</a>.
     The idea of a song player with "same makam" comes from Şenol Gülgönül's <a href="https://senolgulgonul.github.io/udcalar/">udçalar</a>.</p>
@@ -322,7 +324,6 @@ function pluck(f, t, dur) {
 
 // voice: octave shift, gain, attack and release (s)
 const SAMPLED = {
-  accordion: { oct: 0, gain: 0.9, attack: 0.03, release: 0.15 },
   clarinet: { oct: 0, gain: 1.0, attack: 0.012, release: 0.12 },
   violin:   { oct: 0, gain: 1.1, attack: 0.04, release: 0.25 },
   saz:      { oct: -1, gain: 0.6, attack: 0.002, release: 0.25 },

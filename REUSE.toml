@@ -299,6 +299,14 @@ precedence = "override"
 SPDX-FileCopyrightText = ["2026 Chili.CHIPS", "pjcohen (freesound.org)", "hieronyme (freesound.org)", "Frank Wen (FluidR3_GM)", "CC0 sample authors: see 1.labs/22.soundmind/arrangements/CREDITS.txt"]
 SPDX-License-Identifier = "CC-BY-4.0 AND MIT"
 
+# Lab 22 player: those renders as MP3 (make_sounds.py arranged); after the
+# board's sounds above, so this one applies
+[[annotations]]
+path = "1.labs/22.soundmind/player/sounds/arranged/*.mp3"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Chili.CHIPS", "pjcohen (freesound.org)", "hieronyme (freesound.org)", "Frank Wen (FluidR3_GM)", "CC0 sample authors: see 1.labs/22.soundmind/arrangements/CREDITS.txt"]
+SPDX-License-Identifier = "CC-BY-4.0 AND MIT"
+
 # FemtoRV32 electron (Bruno Levy, Matthias Koch), lab 8's bonus core: as
 # upstream, learn-fpga commit f5ada24 (2026-10-30), BSD-3-Clause. The file
 # has no header of its own
