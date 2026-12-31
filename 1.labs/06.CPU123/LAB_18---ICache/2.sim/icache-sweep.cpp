@@ -36,8 +36,8 @@
 // one cache: sets of WAYS lines; 2-way replaces the one used least lately
 struct cache_model {
   int                   kb, line, ways, sets;
-  std::vector<uint32_t> tag;   // [set * ways + way]: the line's address, +1 (0: empty)
-  std::vector<uint8_t>  old;   // 2-way: the way to replace next, per set
+  std::vector<uint32_t> tag;  // [set * ways + way]: the line's address, +1 (0: empty)
+  std::vector<uint8_t>  old;  // 2-way: the way to replace next, per set
   uint64_t              misses = 0;
 
   cache_model(int k, int l, int w)
