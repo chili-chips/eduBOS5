@@ -8,10 +8,13 @@
 // it, arranges it bar by bar, prints the notes as arranger.py events does.
 //
 //   arrange_native TUNE.txt VERSION SEED
+//   arrange_native take CASES.txt     the voice choice (arr_take): a voice
+//                                     and how, a case a line
 //
 // TUNE.txt: "tempo T"; "meter rule", "meter M OFF" or "weights W0 .. W19"
 // (the downbeat model, downbeat.h); "bars B" if only the first B bars;
-// then "s d p" a note.
+// then "s d p" a note. CASES.txt: a case is 16 voices, "on off level key
+// sounding part swell" each, then "note part swell".
 //==========================================================================
 
 #include <stdio.h>
@@ -42,6 +45,40 @@ static int by_time(const void *x, const void *y) {
   return a->pitch - b->pitch;
 }
 
+// the voice choice: each case's voice and how (arr_take_t)
+static int take_cases(const char *path) {
+  FILE *f = fopen(path, "r");
+  if (!f) {
+    perror(path);
+    return 1;
+  }
+  arr_voice_t vo[ARR_VOICES];
+  uint32_t    sounding = 0, k = 0;
+  unsigned    on, off, level, key, heard, part, swell;
+  char        line[128];
+  while (fgets(line, sizeof line, f)) {
+    if (sscanf(line, "note %u %u", &part, &swell) == 2) {
+      arr_note_t n = {.part = (uint8_t)part, .swell = (uint8_t)swell};
+      arr_take_t how;
+      uint32_t   v = arr_take(vo, sounding, &n, &how);
+      printf("%u %u\n", v, how);
+      sounding = k = 0;
+    }
+    else if (k < ARR_VOICES && sscanf(line, "%u %u %u %u %u %u %u", &on, &off, &level, &key, &heard,
+                                      &part, &swell) == 7) {
+      vo[k] = (arr_voice_t){.on    = on,
+                            .off   = off,
+                            .level = (uint16_t)level,
+                            .key   = (uint8_t)key,
+                            .part  = (uint8_t)part,
+                            .swell = (uint8_t)swell};
+      sounding |= (uint32_t)(heard != 0) << k++;
+    }
+  }
+  fclose(f);
+  return 0;
+}
+
 int main(int argc, char **argv) {
   static arr_tune_t tu;
   static arr_t      arr;
@@ -49,8 +86,11 @@ int main(int argc, char **argv) {
   int               rule = 1, model = 0, bars = 0, m, off, s, d, p;
   unsigned          tempo = 832000;  // us a quarter
   int32_t           w[DB_FACTS];
+  if (argc == 3 && !strcmp(argv[1], "take")) {
+    return take_cases(argv[2]);
+  }
   if (argc != 4) {
-    fprintf(stderr, "usage: arrange_native TUNE.txt VERSION SEED\n");
+    fprintf(stderr, "usage: arrange_native TUNE.txt VERSION SEED | take CASES.txt\n");
     return 2;
   }
   FILE *f = fopen(argv[1], "r");

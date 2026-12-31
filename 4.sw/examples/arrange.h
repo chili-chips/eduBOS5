@@ -21,6 +21,7 @@
 // Swells and vibrato are not events here: each note carries their kind,
 // and the player runs them on the note's voice. Each saz stroke also
 // strikes the open courses: three more notes, their level a swell kind.
+// The player's voice choice is here too (arr_take), so the PC checks it.
 //
 // Plain C with stdint only: the same file runs on the PC (arrange_native.c,
 // the check against arranger.py) and on eduBOS5 (arranger.c).
@@ -940,6 +941,84 @@ static inline void arr_make(arr_t *a, int32_t upto) {
   while ((a->version == 3u || a->version == 4u) && a->def2_b < a->total - 2 && a->def2_b < upto) {
     arr_def2_bar(a, a->def2_b++);
   }
+}
+
+//--------------------------------------
+// The player's voice choice (arranger.c), here so the PC checks it too
+//--------------------------------------
+#define ARR_VOICES 16u
+#define ARR_FIFTH  (SW_COURSE + 2)  // the open fifth: the faintest course, 27 dB down
+
+// a voice, as the player keeps it
+typedef struct {
+  uint32_t on, off, vib_to;  // samples: start, key up, the vibrato's end
+  uint16_t step, level;      // as played: the pitch, the loudness before the swell
+  uint8_t  key, swell, vib, part;
+} arr_voice_t;
+
+// how a note got its voice; from ARR_TAKE_FIFTH on, a sounding note is cut
+typedef enum {
+  ARR_TAKE_OWN    = 0,  // an open course struck again: its own (a string rings once)
+  ARR_TAKE_FREE   = 1,  // a silent voice
+  ARR_TAKE_FIFTH  = 2,  // a sounding open fifth: the quietest, then the oldest
+  ARR_TAKE_KEY_UP = 3,  // the oldest key up, still ringing
+  ARR_TAKE_OLDEST = 4   // the oldest note
+} arr_take_t;
+
+// the voice an open course rings on, else ARR_VOICES
+static inline uint32_t arr_own_course(const arr_voice_t *vo, const arr_note_t *n) {
+  for (uint32_t v = 0; v < ARR_VOICES && n->swell >= SW_COURSE; v++) {
+    if (vo[v].part == n->part && vo[v].swell == n->swell) {
+      return v;
+    }
+  }
+  return ARR_VOICES;
+}
+
+// the open fifth to give up when all voices sound: the quietest, of those
+// the oldest; else ARR_VOICES
+static inline uint32_t arr_quiet_fifth(const arr_voice_t *vo) {
+  uint32_t best = ARR_VOICES;
+  for (uint32_t v = 0; v < ARR_VOICES; v++) {
+    if (vo[v].swell != ARR_FIFTH) {
+      continue;
+    }
+    if (best == ARR_VOICES || vo[v].level < vo[best].level ||
+        (vo[v].level == vo[best].level && vo[v].on < vo[best].on)) {
+      best = v;
+    }
+  }
+  return best;
+}
+
+// a voice for note n. sounding: a bit a voice still heard (the chip's status)
+static inline uint32_t arr_take(const arr_voice_t *vo, uint32_t sounding, const arr_note_t *n,
+                                arr_take_t *how) {
+  uint32_t v = arr_own_course(vo, n);
+  if (v < ARR_VOICES) {
+    *how = ARR_TAKE_OWN;
+    return v;
+  }
+  uint32_t oldest = ARR_VOICES, up = ARR_VOICES;
+  for (v = 0; v < ARR_VOICES; v++) {
+    if (!vo[v].key && !(sounding & (1u << v))) {
+      *how = ARR_TAKE_FREE;
+      return v;
+    }
+    if (!vo[v].key && (up == ARR_VOICES || vo[v].off < vo[up].off)) {
+      up = v;
+    }
+    if (oldest == ARR_VOICES || vo[v].on < vo[oldest].on) {
+      oldest = v;
+    }
+  }
+  v = arr_quiet_fifth(vo);  // all sound: the fifth goes first
+  if (v < ARR_VOICES) {
+    *how = ARR_TAKE_FIFTH;
+    return v;
+  }
+  *how = up < ARR_VOICES ? ARR_TAKE_KEY_UP : ARR_TAKE_OLDEST;
+  return up < ARR_VOICES ? up : oldest;
 }
 
 #endif  // ARRANGE_H

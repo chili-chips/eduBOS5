@@ -16,9 +16,9 @@
 //   3. arrange: its meter by the model, then the parts by rules
 //      (arrange.h), a bar ahead of the music
 //   4. play: 16 voices from the samples of BANK.BIN (bank2board.py) in
-//      the SDRAM; a voice taken from the oldest note when all sound; an
-//      open course struck again on its own voice; swells and vibrato a
-//      millisecond at a time
+//      the SDRAM; when all sound, a voice taken from an open fifth, else
+//      from the oldest note; an open course struck again on its own voice;
+//      swells and vibrato a millisecond at a time
 //
 // The microSD card: BANK.BIN, SONGS.BIN (downbeat.py data), and
 // ARRANGE.TXT if wanted: "songs N", "seed N", "version N", "tempo N"
@@ -338,38 +338,21 @@ static uint32_t samples_of(uint32_t t) {
 //--------------------------------------
 // 4. The voices
 //--------------------------------------
-typedef struct {
-  uint32_t on, off, vib_to;  // samples: start, key up, the vibrato's end
-  uint16_t step, level;      // as played: the pitch, the loudness before the swell
-  uint8_t  key, swell, vib, part;
-} voice_t;
+typedef arr_voice_t voice_t;  // arrange.h: the voice choice runs on the PC too
+_Static_assert(VOICES == ARR_VOICES, "arrange.h chooses among as many voices");
 
 static voice_t  voice[VOICES];
-static uint32_t n_played, n_stolen, late_max;
+static uint32_t n_played, n_stolen, n_fifths, late_max;
 
-// a voice for note n: an open course struck again, its own (a string rings
-// once); else a silent one, else the oldest key up, else the oldest note
+// a voice for note n (arrange.h's arr_take): an open course struck again,
+// its own; else a silent one; else a sounding open fifth; else the oldest
+// key up; else the oldest note
 static uint32_t take(const arr_note_t *n) {
-  uint32_t sounding = WAVE(status) & WAVE_CSR__STATUS__SOUNDING_bm;
-  uint32_t best = VOICES, best_up = VOICES;
-  for (uint32_t v = 0; v < VOICES && n->swell >= SW_COURSE; v++) {
-    if (voice[v].part == n->part && voice[v].swell == n->swell) {
-      return v;
-    }
-  }
-  for (uint32_t v = 0; v < VOICES; v++) {
-    if (!voice[v].key && !(sounding & (1u << v))) {
-      return v;
-    }
-    if (!voice[v].key && (best_up == VOICES || voice[v].off < voice[best_up].off)) {
-      best_up = v;
-    }
-    if (best == VOICES || voice[v].on < voice[best].on) {
-      best = v;
-    }
-  }
-  n_stolen++;
-  return best_up < VOICES ? best_up : best;
+  arr_take_t how;
+  uint32_t   v = arr_take(voice, WAVE(status) & WAVE_CSR__STATUS__SOUNDING_bm, n, &how);
+  n_fifths += how == ARR_TAKE_FIFTH;
+  n_stolen += how >= ARR_TAKE_FIFTH;
+  return v;
 }
 
 // an open course: 100 x 10^(dB / 40), 6, 18 and 27 dB under its stroke (100)
@@ -454,7 +437,7 @@ static void play(void) {
   uint32_t bar   = samples_of((uint32_t)arr.bt);
   uint32_t made = 0, next_mod = 0;
   q_head = q_tail = 0;
-  n_played = n_stolen = late_max = 0;
+  n_played = n_stolen = n_fifths = late_max = 0;
   arr_make(&arr, (int32_t)++made);
   uint32_t t0 = wave_ticks() + LEAD;
   uart_puts("arranger: starts at sample ");
@@ -529,7 +512,9 @@ int main(void) {
     uart_putdec(n_played);
     uart_puts(" notes, ");
     uart_putdec(n_stolen);
-    uart_puts(" voices taken, at most ");
+    uart_puts(" voices taken (");
+    uart_putdec(n_fifths);
+    uart_puts(" from an open fifth), at most ");
     uart_putdec(late_max);
     uart_puts(" samples late\n");
   }

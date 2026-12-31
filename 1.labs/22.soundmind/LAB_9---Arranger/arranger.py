@@ -17,6 +17,7 @@ same set of rules in integers, as arrange.c runs them:
                    numbers); the board runs it on the note's voice
   open courses     each saz stroke strikes three more notes, the courses (their
                    level a swell kind); a course struck again takes its voice back
+  voices           when all 16 sound, a sounding open fifth gives up its voice first
 
   arranger.py events TUNE.mid VERSION [--seed N] [--meter model|rule|M:OFF]
                                          the notes, one a line (arrange.c prints the same)
@@ -25,7 +26,8 @@ same set of rules in integers, as arrange.c runs them:
                                          pitches and grid, timing within 9 ms; the saz's
                                          tremolo strokes and open courses in time order,
                                          near arrange.py's
-  arranger.py native [TUNE_DIR]          arrange.h on the PC (arrange_native.c): note for note
+  arranger.py native [TUNE_DIR]          arrange.h on the PC (arrange_native.c): note for note;
+                                         the voice choice when all 16 voices are busy
   arranger.py table [OUT.h]              the sine table for arrange.h
   arranger.py bench [OUT_DIR]            tb_lab_22_9's notes against arrange.h on the PC
   arranger.py render SEED VERSION OUT.wav [--bank BANK.BIN]   a tune as the board plays it
@@ -866,7 +868,8 @@ def cmd_tune(a):
 
 def cmd_native(a):
     """arrange.h on the PC (arrange_native.c) against the twin: each tune,
-    each version, a few seeds; the notes must be the same, line for line."""
+    each version, a few seeds; the notes must be the same, line for line;
+    then the voice choice, when all 16 voices are busy (check_take)."""
     import subprocess
     tmp = tempfile.mkdtemp(prefix='arranger-')
     exe = os.path.join(tmp, 'arrange_native')
@@ -893,6 +896,7 @@ def cmd_native(a):
                         diff = next((w, g) for w, g in zip(want + [''], got + ['']) if w != g)
                         bad.append(f'{tune.name} {meter} v{v} seed {seed}: {len(want)} notes against '
                                    f'{len(got)}; first: {diff}')
+    bad += check_take(exe, tmp)
     for f in os.listdir(tmp):
         os.remove(os.path.join(tmp, f))
     os.rmdir(tmp)
@@ -993,10 +997,99 @@ def native_notes(notes, version, seed, tempo, meter, off, bars=0):
             for line in out if not line.startswith('#')]
 
 
-def board_run(notes, bank, tempo):
+# how a note gets its voice (arrange.h's arr_take); from TAKE_FIFTH on, a
+# sounding note is cut
+TAKE_OWN, TAKE_FREE, TAKE_FIFTH, TAKE_KEY_UP, TAKE_OLDEST = range(5)
+FIFTH = SW_COURSE + 2                       # the open fifth: the faintest course
+
+
+def board_take(vs, n):
+    """arrange.h's arr_take(): a voice for note n, and how. vs: the voices
+    (key held, on still heard, t_on, t_off, level, part, swell)."""
+    if n['swell'] >= SW_COURSE:                 # an open course struck again: its own
+        for i, v in enumerate(vs):
+            if v.part == n['part'] and v.swell == n['swell']:
+                return i, TAKE_OWN
+    oldest = up = None
+    for i, v in enumerate(vs):
+        if not v.key and not v.on:
+            return i, TAKE_FREE
+        if not v.key and (up is None or v.t_off < vs[up].t_off):
+            up = i
+        if oldest is None or v.t_on < vs[oldest].t_on:
+            oldest = i
+    fifths = [i for i, v in enumerate(vs) if v.swell == FIFTH]
+    if fifths:                                  # all sound: the quietest fifth, the oldest
+        return min(fifths, key=lambda i: (vs[i].level, vs[i].t_on, i)), TAKE_FIFTH
+    return (up, TAKE_KEY_UP) if up is not None else (oldest, TAKE_OLDEST)
+
+
+class BoardVoice:
+    """A voice as board_take() reads it."""
+    def __init__(self, t_on, key=True, on=True, level=50, part='clarinet', swell=SW_FLAT, t_off=None):
+        self.t_on, self.t_off = t_on, t_on + 1000 if t_off is None else t_off
+        self.key, self.on, self.level = key, on, level
+        self.part, self.swell = PART[part], swell
+
+
+def take_cases():
+    """All 16 voices busy and a 17th note: (what, the voices, the note, the
+    voice it must get, how)."""
+    def busy(**change):                         # 16 held notes, the oldest first
+        vs = [BoardVoice(10 * i) for i in range(16)]
+        for i, kw in change.items():
+            vs[int(i[1:])] = BoardVoice(**kw)
+        return vs
+    fifth = dict(part='saz', swell=FIFTH, level=20)
+    note = dict(part=PART['clarinet'], swell=SW_FLAT)
+    return [
+        ('a 17th note, a fifth sounds: the fifth', busy(v9=dict(t_on=30, **fifth)), note, 9, TAKE_FIFTH),
+        ('two fifths: the quieter', busy(v3=dict(t_on=5, part='sazlead', swell=FIFTH, level=30),
+                                         v12=dict(t_on=100, part='saz', swell=FIFTH, level=18)),
+         note, 12, TAKE_FIFTH),
+        ('two fifths as loud: the older', busy(v3=dict(t_on=40, **fifth), v12=dict(t_on=20, **fifth)),
+         note, 12, TAKE_FIFTH),
+        ('the fifth\'s key up: still the fifth', busy(v5=dict(t_on=1, key=False, t_off=2),
+                                                     v9=dict(t_on=30, key=False, **fifth)),
+         note, 9, TAKE_FIFTH),
+        ('a voice silent: that one', busy(v9=dict(t_on=30, **fifth), v14=dict(t_on=0, key=False, on=False)),
+         note, 14, TAKE_FREE),
+        ('a fifth struck again: its own', busy(v2=dict(t_on=0, part='sazlead', swell=FIFTH, level=10),
+                                              v9=dict(t_on=30, **fifth)),
+         dict(part=PART['saz'], swell=FIFTH), 9, TAKE_OWN),
+        ('no fifth: the oldest key up', busy(v5=dict(t_on=50, key=False, t_off=60),
+                                            v7=dict(t_on=70, key=False, t_off=80)), note, 5, TAKE_KEY_UP),
+        ('no fifth, all held: the oldest note', busy(), note, 0, TAKE_OLDEST),
+    ]
+
+
+def check_take(exe, tmp):
+    """The voice choice, the twin's and arrange.h's on the PC, when all 16
+    voices are busy: a sounding fifth goes first."""
+    import subprocess
+    cases = take_cases()
+    path = os.path.join(tmp, 'take.txt')
+    with open(path, 'w') as f:
+        for _, vs, n, _, _ in cases:
+            f.writelines(f'{v.t_on} {v.t_off} {v.level} {int(v.key)} {int(v.on)} {v.part} {v.swell}\n'
+                         for v in vs)
+            f.write(f'note {n["part"]} {n["swell"]}\n')
+    out = subprocess.run([exe, 'take', path], check=True, capture_output=True, text=True).stdout.split('\n')
+    bad = []
+    for (what, vs, n, want, how), line in zip(cases, out):
+        twin, c = board_take(vs, n), tuple(map(int, line.split()))
+        if twin != (want, how) or c != (want, how):
+            bad.append(f'{what}: voice {want} ({how}), the twin {twin}, arrange.h {c}')
+        print(f'take: {what:40s} voice {want:2d}  twin {"ok" if twin == (want, how) else "BAD"}  '
+              f'arrange.h {"ok" if c == (want, how) else "BAD"}')
+    return bad
+
+
+def board_run(notes, bank, tempo, taken=None):
     """arranger.c's play() and the 16 voices (wavetable_model.sv), sample
     by sample: the orders it gives and the samples the chip makes. The
-    firmware starts each note on its sample, not up to 8 samples late."""
+    firmware starts each note on its sample, not up to 8 samples late.
+    taken: a dict, counts how the notes got their voices (TAKE_*)."""
     parts, insts, _, ram = bank
     notes = sorted(notes, key=lambda n: n['t'])
 
@@ -1015,21 +1108,6 @@ def board_run(notes, bank, tempo):
             return v.first + k
         return v.ls + (k - intro) % (v.le - v.ls)
 
-    def take(n):
-        if n['swell'] >= SW_COURSE:                 # an open course struck again: its own voice
-            for i, v in enumerate(vs):
-                if v.part == n['part'] and v.swell == n['swell']:
-                    return i
-        best = best_up = None
-        for i, v in enumerate(vs):
-            if not v.key and not v.on:
-                return i
-            if not v.key and (best_up is None or v.t_off < vs[best_up].t_off):
-                best_up = i
-            if best is None or v.t_on < vs[best].t_on:
-                best = i
-        return best_up if best_up is not None else best
-
     orders, out = [], []
     nxt, next_mod, now = 0, 0, 0
     while True:
@@ -1042,7 +1120,9 @@ def board_run(notes, bank, tempo):
             nxt += 1
             inst, plevel = parts[n['part']]
             (first, last, ls, le), step = board_sound(bank, inst, n['pitch'])
-            i = take(n)
+            i, how = board_take(vs, n)
+            if taken is not None:
+                taken[how] = taken.get(how, 0) + 1
             v = vs[i]
             v.part = n['part']
             v.t_on, v.t_off = now, now + board_samples(n['dur'], tempo)

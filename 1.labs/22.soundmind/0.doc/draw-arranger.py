@@ -55,8 +55,8 @@ def arranger():
     f.arrow(1260, 185, 1320, 225)
     # 4. play
     f.head(340, 420, 600, "<b>4. Play</b>: the firmware")
-    f.box(340, 460, 300, 170, "a voice for each note:\na free one, else the oldest\nkey up, "
-          "else the oldest note;\nan open course: its own\n\nswell and vibrato:\nloudness and pitch, each ms", YEL)
+    f.box(340, 460, 300, 170, "a voice for each note:\na free one, else an open fifth,\n"
+          "else the oldest key up or note;\nan open course: its own\n\nswell and vibrato:\nloudness and pitch, each ms", YEL)
     f.line([(1430, 300), (1430, 400), (300, 400), (300, 545), (340, 545)], db.INK, 2, arrow=True)
     f.head(700, 420, 600, "<b>The chip</b>: lab_22_9")
     f.box(700, 460, 300, 170, "16 voices (wave table, lab 18)\neach: a recording, its loop,\n"
@@ -71,7 +71,7 @@ def arranger():
     f.line([(170, 300), (170, 700), (1570, 700), (1570, 497), (1540, 497)], db.INK, 2, arrow=True, dashed=True)
     f.text(500, 705, 700, 24, "BANK.BIN into the SDRAM, once", fs=14, align="center")
     f.text(60, 760, 1480, 90, "Chip: 13,135 of 20,736 logic cells, 35 of 46 block RAMs, 8 of 24 "
-           "DSPs, 108 MHz met. Firmware: 28.1 of 32 KB IMEM, 2 of 4 KB DMEM (the rest: stack).",
+           "DSPs, 108 MHz met. Firmware: 28.2 of 32 KB IMEM, 2 of 4 KB DMEM (the rest: stack).",
            fs=16, align="left")
     f.save()
 

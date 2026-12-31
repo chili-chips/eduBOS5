@@ -13,7 +13,7 @@ Three ways of knowing work side by side, each where it fits best:
 | the meter, and where bar 1 starts | 🧠 a perceptron, learned on the board | rules miss a third of the songs; the songs' bar lines can teach it |
 
 <div align="center">
-  <img alt="The arranger: one chip, from songs to sound. The microSD card holds SONGS.BIN, 165 songs, and BANK.BIN, 7 instruments in 72 recordings, 5.2 MB. 1. Learn, once at start: the downbeat perceptron, 20 facts times 36 guesses a song, 40 rounds over the songs, nudging the weights on each miss. 2. Compose: step 7's network on the MAC array, its draw in the MAC, a tune note by note. 3. Arrange, by rules, a bar ahead: the meter and the first bar line are the perceptron's guess, the parts are lead, saz, clarinet, ud, cello drone and two def; the notes go into a queue in the SDRAM in time order. 4. Play: the firmware gives each note a voice, a free one, else the oldest key up, else the oldest note (an open course its own), and moves each note's loudness and pitch every millisecond (swell and vibrato). The chip, lab_22_9: 16 wave-table voices from lab 18, each a recording, its loop, a step for the pitch and a gain for the loudness, at most 1,248 clocks a sample; the recordings in the SDRAM, out on I2S at 24,107 samples a second" width="100%" src="../0.doc/lab22-arranger.png">
+  <img alt="The arranger: one chip, from songs to sound. The microSD card holds SONGS.BIN, 165 songs, and BANK.BIN, 7 instruments in 72 recordings, 5.2 MB. 1. Learn, once at start: the downbeat perceptron, 20 facts times 36 guesses a song, 40 rounds over the songs, nudging the weights on each miss. 2. Compose: step 7's network on the MAC array, its draw in the MAC, a tune note by note. 3. Arrange, by rules, a bar ahead: the meter and the first bar line are the perceptron's guess, the parts are lead, saz, clarinet, ud, cello drone and two def; the notes go into a queue in the SDRAM in time order. 4. Play: the firmware gives each note a voice, a free one, else an open fifth, else the oldest key up, else the oldest note (an open course its own), and moves each note's loudness and pitch every millisecond (swell and vibrato). The chip, lab_22_9: 16 wave-table voices from lab 18, each a recording, its loop, a step for the pitch and a gain for the loudness, at most 1,248 clocks a sample; the recordings in the SDRAM, out on I2S at 24,107 samples a second" width="100%" src="../0.doc/lab22-arranger.png">
 </div>
 
 ## Perceptron (one neuron network) for the downbeat
@@ -73,12 +73,12 @@ The arranger makes **one bar ahead** of the music: the notes go into a queue in 
 ## The voices
 
 The chip is step 7's (`lab_22_7`) with [lab 18](../../18.soundsprites/README.md)'s wave-table synth in place of the oscillators: **16 voices** ([`wave_synth.sv`](../../../2.rtl/1.lib/audio/wave_synth.sv) with `VOICES = 16`, registers in [`wave.rdl`](../../../2.rtl/1.lib/audio/wave.rdl)). Each voice reads a recording from the SDRAM, loops it while the key is down, steps through it faster or slower for the pitch, and scales it by its gain. The firmware ([`arranger.c`](../../../4.sw/examples/arranger.c)):
-- **gives each note a voice:** a silent one; else the one whose key went up first; else the oldest note (*voice stealing*);
+- **gives each note a voice:** a silent one; else a sounding open fifth, the faintest course (27 dB down; the quietest, then the oldest); else the one whose key went up first; else the oldest note (*voice stealing*);
 - **gives an open course its own voice back** when a stroke strikes it again: a string rings once, so the three courses take three voices, not three a stroke;
 - **every millisecond**, changes each held note's step (vibrato) and gain (swell): what MIDI does with controller messages;
 - **plays one velocity layer** a note: the bank holds one recording a key range, so it fits the 8 MB SDRAM.
 
-16 voices are just enough for these tunes: in the 165 songs and the six tunes, all six versions, at most 16 sound at once (the ensemble, its saz trembling under the lead, its three courses, the strokes' tails), and no voice is taken from a sounding note. With a fresh voice for every course stroke, voices would be taken in 849 of the 1,026 runs.
+16 voices are just enough for these tunes: in the 165 songs and the six tunes, all six versions (1,026 runs), a 17th note comes once (a song's ensemble: its saz trembling under the lead, its three courses, the strokes' tails). It takes an open fifth's voice; no other note is cut. With a fresh voice for every course stroke, voices would be taken in 849 of the 1,026 runs.
 
 [`bank2board.py`](bank2board.py) makes `BANK.BIN` from the arrangements' sample bank (`lab22-sevdah.sf2`): one layer each, resampled to the board's 24,107 Hz, loops found again, each part's level from the mix. 5.2 MB of 6. The saz plays the loud layer: ajaysm's G3, C4 and D4, fcerim's other keys. The render's faint ringing of the other open strings (gain 0.015) stays on the PC.
 
@@ -126,7 +126,7 @@ The chip, from Gowin EDA:
 | step 7, `lab_22_7` | 13,468 | 30 | 11 |
 | **step 9, `lab_22_9`** | **13,135** of 20,736 | **35** of 46 | **8** of 24 |
 
-The oscillators, their sine and the CORDIC leave; the 16 voices, their FIFOs and the SDRAM arbiter come in. 7,119 registers; 108 MHz met (Fmax 108.2 MHz). Firmware ([`arranger.c`](../../../4.sw/examples/arranger.c)): 28,736 of 32,768 bytes of IMEM; 1,976 of 4,096 bytes of DMEM, the rest the stack.
+The oscillators, their sine and the CORDIC leave; the 16 voices, their FIFOs and the SDRAM arbiter come in. 7,119 registers; 108 MHz met (Fmax 108.2 MHz). Firmware ([`arranger.c`](../../../4.sw/examples/arranger.c)): 28,924 of 32,768 bytes of IMEM; 1,980 of 4,096 bytes of DMEM, the rest the stack.
 
 ## Try it yourself
 
