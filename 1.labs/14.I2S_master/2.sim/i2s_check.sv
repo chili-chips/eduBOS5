@@ -17,7 +17,6 @@
 
 module i2s_check
   import i2s_pkg::*;
-  import lab_14_pkg::*;
 #(
     parameter int BCLK_HALF = 35
 ) (
