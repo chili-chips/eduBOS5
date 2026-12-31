@@ -6,13 +6,13 @@ Notes for AI coding agents (Claude Code reads them through [CLAUDE.md](CLAUDE.md
 
 ## What is here
 
-eduBOS5, a RISC-V CPU (RV32I, optional M and Zicntr), and eduSOC around it. Layout: [README.md#file-structure](README.md#file-structure). The core in depth: [2.rtl/2.eduBOS5/README.md](2.rtl/2.eduBOS5/README.md).
+eduBOS5, a RISC-V CPU (RV32I, optional M, C and Zicntr), and eduSOC around it. Layout: [README.md#file-structure](README.md#file-structure). The core in depth: [2.rtl/2.eduBOS5/README.md](2.rtl/2.eduBOS5/README.md).
 
 ## Objectives
 
 - **Teach hardware to engineering students** (3rd year of college and up): a CPU, a SoC and a game they can build, simulate and play on a Tang Nano 20K. Every lab must be correct (a bug is fixed in the lab's own design), but a lab never tracks the production CPU of our other projects.
 - **Algorithm acceleration** is the thread through the labs, and our specialty: a function starts in C on eduBOS5, then moves one for one into RTL, with the CPU clocks it costs measured before and after. Keep software split into small functions named after the hardware blocks that will replace them.
-- **Open tools end to end:** JanusHDL is the primary simulator (the eduSOC bench: Verilator by default, for speed), Verilator the backup, Icarus for learning and completeness; WaveCrux is the waveform viewer; Gowin EDA builds today, Apicula (Yosys, nextpnr-himbaechel) is planned.
+- **Open tools end to end:** JanusHDL is the primary simulator (the eduSOC bench: Verilator by default, for speed), Verilator the backup, Icarus for learning and completeness; WaveCrux is the waveform viewer; Gowin EDA builds today, Apicula (Yosys, nextpnr-himbaechel) is in progress.
 - **A light, engaging read:** each lab opens with a hook, says what you build and where the idea lives in the real world, and ends with challenges and links. Short sentences: engaging is not long. Planned labs stay marked "(planned)".
 - **Every lab is illustrated:** each idea that can be drawn gets a picture: a block diagram, an FSM, timing and waves from the lab's own simulation, the screen or board it drives. A draw.io source next to each diagram's PNG, in the house style. A lab is not done until its README has them.
 
@@ -41,7 +41,7 @@ Pushes to `main` and Pull Requests run, except for `.md` or `.drawio` changes al
 | `lint` | `run-lint.sh`: tags, Verilator, Yosys, reset, init (no initial values), RAM, IOB, strobe (ticks and clock enables from flops), checkrtl (clock and reset crossings, clocks against the SDC; its model tests first), slang; each eduBOS5 configuration, `eduSOC_top` and the lab tops; first its own self-tests (`tests/run-tests.sh`) |
 | `Verible` | `run-format.sh --check`, Verible lint, `run-clang-format.sh --check` |
 | `LintCrux` | LintCrux on eduBOS5 and each lab top; a new finding fails the job and goes to code scanning |
-| `sim` | on `main` and Pull Requests, not for `.md` or `.drawio` changes alone: the benches `power-up`, `muldiv`, `halt`, `rtos`, `rtc`, `mtimer`, `soc-ram`, `csr-reads`, `soc`, and the lab benches: GPIO labs 0 to 3, RTC, HDMI, fake frame buffer, wall clock, debug (fCAPZ), UART, SPI, I2C, SDRAM, storage, I2S, the synth (lab 15), the filter (lab 16), the partials (lab 17), the wave tables (lab 18, all 5 parts), the Sound Blaster (lab 19, all 10 parts), the sprites (lab 20), the full game (lab 21), the ML lab (22, parts 2 to 7; the firmware of 0a, 0b and 1 runs in `soc`), CPU123 labs 1 to 16, TetriSaraj (labs 8 and 9). The whole games in Verilator (labs 8, 9 and 21, 70 to 115 min each) run nightly only, the short games on every push |
+| `sim` | on `main` and Pull Requests, not for `.md` or `.drawio` changes alone: the benches `power-up`, `muldiv`, `halt`, `rtos`, `rvc`, `rtc`, `mtimer`, `soc-ram`, `imem`, `icache`, `csr-reads`, `soc`, and the lab benches: GPIO labs 0 to 3, RTC, HDMI, fake frame buffer, wall clock, debug (fCAPZ), UART, SPI, I2C, SDRAM, storage, I2S, the synth (lab 15), the filter (lab 16), the partials (lab 17), the wave tables (lab 18, all 5 parts), the Sound Blaster (lab 19, parts 1 to 11), the sprites (lab 20), the full game (lab 21), the ML lab (22, parts 2 to 7; the firmware of 0a, 0b and 1 runs in `soc`), CPU123 labs 1 to 16 (17 and 18: `rvc`, `icache`), TetriSaraj (labs 8 and 9). The whole games in Verilator (labs 8, 9 and 21, 70 to 115 min each) run nightly only, the short games on every push |
 | `formal` | the 3-state multicycle proof (the 2-state core must fail it), riscv-formal per configuration |
 | `pages` | on a push to `main` that changes it: lab 22's sevdah player on GitHub Pages |
 | `Mirror to GitLab` | a one-way copy of `main` to GitLab; `Import GitLab merge requests` turns GitLab merge requests into Pull Requests (daily) and starts the checks above on them |

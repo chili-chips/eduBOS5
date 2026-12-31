@@ -32,7 +32,7 @@
   <img alt="ETFPGA logo" width="22%" src="0.doc/artwork/ETFPGA.logo.png">
 </div>
 
-**eduBOS5 is a small RISC-V CPU (RV32I, optional M and Zicntr) in plain SystemVerilog, made for teaching and for FPGA SoCs.** It runs on any FPGA: no vendor primitive is needed. It is the default CPU of [openPCIE](https://github.com/chili-chips/openPCIE) and [wireguard-fpga](https://github.com/chili-chips/wireguard-fpga), and runs in [openCologne-PCIE](https://github.com/chili-chips/openCologne-PCIE).
+**eduBOS5 is a small RISC-V CPU (RV32I, optional M, C and Zicntr) in plain SystemVerilog, made for teaching and for FPGA SoCs.** It runs on any FPGA: no vendor primitive is needed. It is the default CPU of [openPCIE](https://github.com/chili-chips/openPCIE) and [wireguard-fpga](https://github.com/chili-chips/wireguard-fpga), and runs in [openCologne-PCIE](https://github.com/chili-chips/openCologne-PCIE).
 
 - **Multicycle, one instruction at a time:** the 2-state core (2 clocks per instruction) or the 3-state core, built for Fmax: every path 1 clock, no multicycle constraint.
 - **Options by parameter:** RV32M in a fixed clock count, Zicntr counters, the traps and interrupts FreeRTOS needs (`PLUS_RTOS`), `custom-0` instructions to a unit of your own (`PLUS_CFU`), 16-bit compressed instructions (`PLUS_RVC`), a fetch that waits for a cache (`imem_rdy`, 3-state), register file in LUT RAM or block RAM, halt/halted for a debugger, x0 by RAM init (FPGA) or mux (ASIC).
@@ -543,7 +543,7 @@ Posts' sampler, looking back:
 [2] [TangNano-20K-example](https://github.com/sipeed/TangNano-20K-example), Sipeed: example designs for the board: LEDs, UART, HDMI, RGB LCD, WS2812, audio, NESTang, Linux on LiteX\
 [3] [The FPGA Chronicles: Exploring the Tang Nano 20K](https://hackaday.com/2026/09/28/the-fpga-chronicles-exploring-the-tang-nano-20k/), Hackaday: a friendly first look at the board and its FPGA, with a first design and its pin constraints\
 [4] [nand2mario's projects](https://nand2mario.github.io/projects): open-source retro cores for the Tang boards (NESTang, SNESTang, TangCore)\
-[5] [RISC-V ISA specifications](https://riscv.org/technical/specifications/): RV32I, M, Zicntr\
+[5] [RISC-V ISA specifications](https://riscv.org/technical/specifications/): RV32I, M, C, Zicntr\
 [6] [riscv-formal](https://github.com/YosysHQ/riscv-formal), YosysHQ: the formal checks of RISC-V cores through RVFI\
 [7] [riscv-tests](https://github.com/riscv-software-src/riscv-tests): the ISA tests of CPU123 lab 10\
 [8] [NandTier](https://www.nandtier.com) ([GitHub](https://github.com/NandTier/nandtier)): "Gates to Games", a course from one logic gate to an RV32IM SoC with HDMI, SD card and games on the Tang Nano 9K\

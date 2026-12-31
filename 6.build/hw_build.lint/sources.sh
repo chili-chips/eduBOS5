@@ -730,9 +730,9 @@ mac_draw_lab_own_rtl() {
   s=$1/../1.labs/22.soundmind/LAB_7---GumbelDraw/1.gowin/src
   echo "$s/mac7_soc.sv $s/lab_22_7.sv"
 }
-# lab 22, step 9: step 7's chip with lab 18 part 3's wave table, 16 voices,
+# lab 22, step 9: step 7's chip with lab 18 part 3's wave table, 32 voices,
 # in place of the synthesizer (the library's wave_synth; its registers
-# from wave.rdl, VOICES=16)
+# from wave.rdl, VOICES=32)
 arranger_lab_own_rtl() {
   local s
   s=$1/../1.labs/22.soundmind/LAB_9---Arranger/1.gowin/src

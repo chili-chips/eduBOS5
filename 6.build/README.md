@@ -12,6 +12,8 @@ make apps           # ../4.sw/examples/*.c -> sw_build/<name>/: .elf, .bin, .dum
 make hw_all         # Gowin EDA, batch: top_build.GowinEDA/hw_build/impl/pnr/eduSOC.fs (HDMI; VIDEO_OUT=LCD: the LCD)
 make hw_all FCAPZ=1 # eduSOC_fcapz_top: the same, with on-chip debug (fCAPZ on JTAG)
 make hw_all CPU=femtorv  # FemtoRV in eduBOS5's place: lab 8's bonus (it misses 108 MHz)
+make hw_all ICACHE=1    # with the instruction cache (PLUS_ICACHE, CPU123 lab 18)
+make app APP=tetris SDRAM_CODE=1 SW_BLD=sw_sdram  # its code in the SDRAM, through the cache
 make load           # sw_build/main.bin into a running board, over the UART
 make load APP=edid  # an example instead
 ```
@@ -20,7 +22,7 @@ make load APP=edid  # an example instead
 |---|---|
 | [`csr_build/csr.rdl`](csr_build/csr.rdl) | the registers, SystemRDL. `make csr_all` writes `generated-files/`: `csr.sv`, `csr_pkg.sv` (RTL), `csr.h` (firmware), `html/` (the map; not tracked). Never edit them by hand |
 | [`MakefileCSR`](MakefileCSR) | the PeakRDL steps; clock and memory sizes from [`soc_pkg.sv`](../2.rtl/3.eduSOC/soc_pkg.sv) |
-| [`../4.sw/`](../4.sw) | the firmware: `boot.s` (start-up), `link.lds` (IMEM, DMEM), `edusoc.h` (register access, console, delays), `main.c`; `drivers/` (one per peripheral, FAT), `examples/` (one program per peripheral) |
+| [`../4.sw/`](../4.sw) | the firmware: `boot.s` (start-up), `link.lds` (IMEM, DMEM; with `SDRAM_CODE=1` the SDRAM too), `edusoc.h` (register access, console, delays), `main.c`; `drivers/` (one per peripheral, FAT), `examples/` (one program per peripheral) |
 | [`imem.INIT.py`](imem.INIT.py) | `main.bin` to `sw_build/imem.INIT.vh`, IMEM's initial value, in words and in halfwords (`PLUS_RVC`) (tracked: lint, bench and bitstream use it); an example's `.bin` to `sw_build/<name>/imem.hex` (tracked: the bench loads it) |
 | [`font.INIT.py`](font.INIT.py) | `sw_build/font_pkg.sv`, the video glyphs (a package, `FONT`): ASCII from the console font Lat15-VGA16 (its notice: `LICENSES/LicenseRef-u-vga16.txt`), our tiles (tracked) |
 | [`imem.UART.py`](imem.UART.py) | loads a program over the UART, no new bitstream |

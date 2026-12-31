@@ -38,6 +38,8 @@ Five builds: the LCD with microSD in SPI mode and I2C at 100 kHz (every program 
 
 `CPU=native` or `CPU=iss`: VProc runs the firmware in eduBOS5's place, the same checks ([`4.soc-vproc`](../4.soc-vproc/README.md)).
 
+**Code in the SDRAM** ([CPU123 lab 18](../../1.labs/06.CPU123/LAB_18---ICache/README.md)): `SW=<dir> TB_PARAMS=-GPLUS_ICACHE=1 APPS=tetris` runs a program linked with `SDRAM_CODE=1`, through the instruction cache; the bench counts its fetches, fills and waits (`ICACHE_TRACE=<file>`: each fetch from the SDRAM).
+
 ## See the screen, hear the speaker
 
 ```sh
