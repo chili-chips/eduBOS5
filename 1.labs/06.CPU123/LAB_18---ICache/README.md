@@ -88,7 +88,6 @@ eduSOC on the Tang Nano 20K, Gowin EDA, HDMI, the default build (`PLUS_RTOS`, no
 
 The 3 block RAMs: 2 for the data (2048 halfwords), 1 for the 512 tags. Without `PLUS_RVC` no instruction crosses a line, so the tags' second port goes unused. [`check-gowin-ram.py`](../../../6.build/hw_build.lint/check-gowin-ram.py): Gowin and Yosys map every memory alike (34 block RAMs, 134 RAM16).
 
-
 ## Where it goes
 
 The fetch wait is in eduBOS5 ([the core's README](../../../2.rtl/2.eduBOS5/README.md#imem_rdy-a-fetch-that-waits)). The cache is in eduSOC's [`soc_cpu`](../../../2.rtl/3.eduSOC/soc_cpu.EDUBOS5.sv), under `PLUS_ICACHE_BUILD` in [`soc_pkg.sv`](../../../2.rtl/3.eduSOC/soc_pkg.sv), with `ICACHE_KB_BUILD` and `ICACHE_LINE_BUILD`:
