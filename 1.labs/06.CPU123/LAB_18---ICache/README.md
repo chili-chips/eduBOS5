@@ -88,6 +88,14 @@ eduSOC on the Tang Nano 20K, Gowin EDA, HDMI, the default build (`PLUS_RTOS`, no
 
 The 3 block RAMs: 2 for the data (2048 halfwords), 1 for the 512 tags. Without `PLUS_RVC` no instruction crosses a line, so the tags' second port goes unused. [`check-gowin-ram.py`](../../../6.build/hw_build.lint/check-gowin-ram.py): Gowin and Yosys map every memory alike (34 block RAMs, 134 RAM16).
 
+💡 **A lesson from the build: Gowin wants plain words.** The tags first were an array of `tag_t`, a packed struct. Gowin built no RAM from it: 512 tags in flops, and 87.7 MHz. Declared as plain words (`logic [TAG_BITS-1:0] tags [SETS]`) and cast to `tag_t` on the read, they fit one block RAM.
+
+## Limits
+
+- **The 3-state core only.** The 2-state core takes the fetched word in `EXECUTE`, straight from the RAM: it cannot wait on `imem_rdy`. eduSOC always builds the 3-state core.
+- **The code must fit IMEM first.** `boot.s` copies the code from the 32 KB IMEM image to SDRAM. TFLite Micro's 52 KB does not fit: it would need a loader that writes straight to SDRAM. So the sweep runs those programs on the ISS.
+- **No burst read yet.** A fill asks the SDRAM for one word at a time, 10.3 clocks each.
+
 ## Where it goes
 
 The fetch wait is in eduBOS5 ([the core's README](../../../2.rtl/2.eduBOS5/README.md#imem_rdy-a-fetch-that-waits)). The cache is in eduSOC's [`soc_cpu`](../../../2.rtl/3.eduSOC/soc_cpu.EDUBOS5.sv), under `PLUS_ICACHE_BUILD` in [`soc_pkg.sv`](../../../2.rtl/3.eduSOC/soc_pkg.sv), with `ICACHE_KB_BUILD` and `ICACHE_LINE_BUILD`:
@@ -101,6 +109,15 @@ The fetch wait is in eduBOS5 ([the core's README](../../../2.rtl/2.eduBOS5/READM
 | [`run-soc.sh`](../../../5.sim/2.soc-rtl/run-soc.sh) with `SW=<dir> TB_PARAMS=-GPLUS_ICACHE=1 APPS=tetris` | TetriSaraj from SDRAM: every check of the eduSOC bench, and the cache's counts |
 | [`2.sim/run-sweep.sh`](2.sim/run-sweep.sh) | the sweep above (`output/sweep.txt`) |
 
+Run it (WSL, from the repo):
+
+```bash
+bash 5.sim/3.blocks/run-icache.sh                     # BUG=1 or BUG=2 must fail
+make -C 6.build app APP=tetris SDRAM_CODE=1 SW_BLD=sw_sdram
+SW=6.build/sw_sdram TB_PARAMS=-GPLUS_ICACHE=1 APPS=tetris bash 5.sim/2.soc-rtl/run-soc.sh
+bash 1.labs/06.CPU123/LAB_18---ICache/2.sim/run-sweep.sh
+```
+
 ## Questions
 
 1. A loop of 20 instructions runs 1000 times from SDRAM. How many misses with 8-byte lines? With 32-byte lines?
@@ -111,6 +128,8 @@ The fetch wait is in eduBOS5 ([the core's README](../../../2.rtl/2.eduBOS5/READM
 
 ## Go further
 
+- **A burst read** in `sdram_ctrl` ([lab 12](../../12.SDRAM/README.md)): one row open, a word a clock. Then longer lines may win.
+- **2-way:** a second tag RAM and a bit per set for the line used least lately. Does the hit still make one clock at 108 MHz?
 - [CPU cache](https://en.wikipedia.org/wiki/CPU_cache): lines, tags, sets and why they work.
 - [Locality of reference](https://en.wikipedia.org/wiki/Locality_of_reference): why a few KB of cache serve megabytes of code.
 - [The RISC-V "Zifencei" extension](https://github.com/riscv/riscv-isa-manual): the Unprivileged spec, chapter "Zifencei".
