@@ -2,7 +2,7 @@
 
 # CPU123 lab 17: compressed instructions
 
-**Status:** 🔵 simulated, timing met (Gowin, 110.1 MHz); not yet on a board. eduBOS5 has it as `PLUS_RVC` (off by default).
+**Status:** 🟢 eduBOS5 runs on the openPCIE and openCologne-PCIE boards; timing met on Gowin (110.1 MHz). eduBOS5 has it as `PLUS_RVC` (off by default).
 
 Every RISC-V instruction so far is 32 bits. Most programs use a few of them over and over: add a small constant, move a register, load from the stack, jump a short way. The C extension gives those a second, 16-bit form. The same program gets 7 to 27 % smaller, and the CPU still runs exactly the same 32-bit instructions inside.
 

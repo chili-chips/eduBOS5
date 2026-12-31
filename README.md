@@ -134,7 +134,7 @@ The labs, in order; each one's level, hours, prerequisites and parts, and a seme
 <tr>
 <td width="25%">🔵 <b>4</b> <a href="1.labs/04.wall-clock/README.md">wall-clock</a><br><sub>a big HH:MM:SS clock, a clock crossing</sub></td>
 <td width="25%">🔵 <b>5</b> <a href="1.labs/05.debug-bringup/README.md">debug-bringup</a><br><sub>inside the chip: fCAPZ, virtual I/O</sub></td>
-<td width="25%">🔵 <b>6</b> <a href="#cpu123">CPU123</a><br><sub><b>suite of 18 labs:</b> the CPU, step by step (below)</sub><table><tr><td><sub><a href="1.labs/06.CPU123/LAB_01---MemoryPreloadedPatterns/README.md" title="Memory Preloaded Patterns"><code>1</code></a></sub></td><td><sub><a href="1.labs/06.CPU123/LAB_02---InstructionDecoder/README.md" title="Instruction Decoder"><code>2</code></a></sub></td><td><sub><a href="1.labs/06.CPU123/LAB_03---RegBank%26Pipeline/README.md" title="Reg Bank & Pipeline"><code>3</code></a></sub></td><td><sub><a href="1.labs/06.CPU123/LAB_04---ALU/README.md" title="ALU"><code>4</code></a></sub></td></tr><tr><td><sub><a href="1.labs/06.CPU123/LAB_05---JUMP%26BRANCH/README.md" title="JUMP & BRANCH"><code>5</code></a></sub></td><td><sub><a href="1.labs/06.CPU123/LAB_06---LUI%26AUIPC%26TimingAnalysis/README.md" title="LUI & AUIPC & Timing Analysis"><code>6</code></a></sub></td><td><sub><a href="1.labs/06.CPU123/LAB_07---SOC%26Memory/README.md" title="SOC & Memory"><code>7</code></a></sub></td><td><sub><a href="1.labs/06.CPU123/LAB_08---LOAD%26STOREunaligned/README.md" title="LOAD & STOREunaligned"><code>8</code></a></sub></td></tr><tr><td><sub><a href="1.labs/06.CPU123/LAB_09---SizeOptimization%26Compiling/README.md" title="Size Optimization & Compiling"><code>9</code></a></sub></td><td><sub><a href="1.labs/06.CPU123/LAB_10---Verification/README.md" title="Verification"><code>10</code></a></sub></td><td><sub><a href="1.labs/06.CPU123/LAB_11---ISS/README.md" title="ISS"><code>11</code></a></sub></td><td><sub><a href="1.labs/06.CPU123/LAB_12---VProc/README.md" title="VProc"><code>12</code></a></sub></td></tr><tr><td><sub><a href="1.labs/06.CPU123/LAB_13---CSRs%26Traps/README.md" title="CSRs & Traps"><code>13</code></a></sub></td><td><sub><a href="1.labs/06.CPU123/LAB_14---Interrupts/README.md" title="Interrupts"><code>14</code></a></sub></td><td><sub><a href="1.labs/06.CPU123/LAB_15---Timer/README.md" title="Timer"><code>15</code></a></sub></td><td><sub><a href="1.labs/06.CPU123/LAB_16---ContextSwitch/README.md" title="Context Switch"><code>16</code></a></sub></td></tr><tr><td><sub><a href="1.labs/06.CPU123/LAB_17---Compressed/README.md" title="Compressed instructions"><code>17</code></a></sub></td><td><sub><a href="1.labs/06.CPU123/LAB_18---ICache/README.md" title="Instruction cache"><code>18</code></a></sub></td></tr></table></td>
+<td width="25%">🟢 <b>6</b> <a href="#cpu123">CPU123</a><br><sub><b>suite of 18 labs:</b> the CPU, step by step (below)</sub><table><tr><td><sub><a href="1.labs/06.CPU123/LAB_01---MemoryPreloadedPatterns/README.md" title="Memory Preloaded Patterns"><code>1</code></a></sub></td><td><sub><a href="1.labs/06.CPU123/LAB_02---InstructionDecoder/README.md" title="Instruction Decoder"><code>2</code></a></sub></td><td><sub><a href="1.labs/06.CPU123/LAB_03---RegBank%26Pipeline/README.md" title="Reg Bank & Pipeline"><code>3</code></a></sub></td><td><sub><a href="1.labs/06.CPU123/LAB_04---ALU/README.md" title="ALU"><code>4</code></a></sub></td></tr><tr><td><sub><a href="1.labs/06.CPU123/LAB_05---JUMP%26BRANCH/README.md" title="JUMP & BRANCH"><code>5</code></a></sub></td><td><sub><a href="1.labs/06.CPU123/LAB_06---LUI%26AUIPC%26TimingAnalysis/README.md" title="LUI & AUIPC & Timing Analysis"><code>6</code></a></sub></td><td><sub><a href="1.labs/06.CPU123/LAB_07---SOC%26Memory/README.md" title="SOC & Memory"><code>7</code></a></sub></td><td><sub><a href="1.labs/06.CPU123/LAB_08---LOAD%26STOREunaligned/README.md" title="LOAD & STOREunaligned"><code>8</code></a></sub></td></tr><tr><td><sub><a href="1.labs/06.CPU123/LAB_09---SizeOptimization%26Compiling/README.md" title="Size Optimization & Compiling"><code>9</code></a></sub></td><td><sub><a href="1.labs/06.CPU123/LAB_10---Verification/README.md" title="Verification"><code>10</code></a></sub></td><td><sub><a href="1.labs/06.CPU123/LAB_11---ISS/README.md" title="ISS"><code>11</code></a></sub></td><td><sub><a href="1.labs/06.CPU123/LAB_12---VProc/README.md" title="VProc"><code>12</code></a></sub></td></tr><tr><td><sub><a href="1.labs/06.CPU123/LAB_13---CSRs%26Traps/README.md" title="CSRs & Traps"><code>13</code></a></sub></td><td><sub><a href="1.labs/06.CPU123/LAB_14---Interrupts/README.md" title="Interrupts"><code>14</code></a></sub></td><td><sub><a href="1.labs/06.CPU123/LAB_15---Timer/README.md" title="Timer"><code>15</code></a></sub></td><td><sub><a href="1.labs/06.CPU123/LAB_16---ContextSwitch/README.md" title="Context Switch"><code>16</code></a></sub></td></tr><tr><td><sub><a href="1.labs/06.CPU123/LAB_17---Compressed/README.md" title="Compressed instructions"><code>17</code></a></sub></td><td><sub><a href="1.labs/06.CPU123/LAB_18---ICache/README.md" title="Instruction cache"><code>18</code></a></sub></td></tr></table></td>
 <td width="25%">🔵 <b>7</b> <a href="1.labs/07.UART/README.md">UART</a><br><sub>baud divider, mid-bit sampling, a FIFO</sub></td>
 </tr>
 <tr>
@@ -183,31 +183,31 @@ The tools setup and the first blinkers are in [0. GPIO-LED-PushButton](1.labs/00
 
 <table>
 <tr>
-<td width="25%">🔵 <b>1</b> <a href="1.labs/06.CPU123/LAB_01---MemoryPreloadedPatterns/README.md">Memory</a><br><sub>preloaded patterns, a PLL, a clock divider</sub></td>
-<td width="25%">🔵 <b>2</b> <a href="1.labs/06.CPU123/LAB_02---InstructionDecoder/README.md">Decoder</a><br><sub>RV32I formats, opcodes, immediates</sub></td>
-<td width="25%">🔵 <b>3</b> <a href="1.labs/06.CPU123/LAB_03---RegBank&amp;Pipeline/README.md">Registers</a><br><sub>the register file, fetch / read / execute</sub></td>
-<td width="25%">🔵 <b>4</b> <a href="1.labs/06.CPU123/LAB_04---ALU/README.md">ALU</a><br><sub>arithmetic, logic, shifts</sub></td>
+<td width="25%">🟢 <b>1</b> <a href="1.labs/06.CPU123/LAB_01---MemoryPreloadedPatterns/README.md">Memory</a><br><sub>preloaded patterns, a PLL, a clock divider</sub></td>
+<td width="25%">🟢 <b>2</b> <a href="1.labs/06.CPU123/LAB_02---InstructionDecoder/README.md">Decoder</a><br><sub>RV32I formats, opcodes, immediates</sub></td>
+<td width="25%">🟢 <b>3</b> <a href="1.labs/06.CPU123/LAB_03---RegBank&amp;Pipeline/README.md">Registers</a><br><sub>the register file, fetch / read / execute</sub></td>
+<td width="25%">🟢 <b>4</b> <a href="1.labs/06.CPU123/LAB_04---ALU/README.md">ALU</a><br><sub>arithmetic, logic, shifts</sub></td>
 </tr>
 <tr>
-<td width="25%">🔵 <b>5</b> <a href="1.labs/06.CPU123/LAB_05---JUMP&amp;BRANCH/README.md">Jumps, branches</a><br><sub>JAL, JALR, the six branches</sub></td>
-<td width="25%">🔵 <b>6</b> <a href="1.labs/06.CPU123/LAB_06---LUI&amp;AUIPC&amp;TimingAnalysis/README.md">LUI, AUIPC, timing</a><br><sub>the path that sets Fmax</sub></td>
-<td width="25%">🔵 <b>7</b> <a href="1.labs/06.CPU123/LAB_07---SOC&amp;Memory/README.md">SoC</a><br><sub>the core and its program in block RAM</sub></td>
-<td width="25%">🔵 <b>8</b> <a href="1.labs/06.CPU123/LAB_08---LOAD&amp;STOREunaligned/README.md">Loads, stores</a><br><sub>byte lanes, misaligned accesses</sub></td>
+<td width="25%">🟢 <b>5</b> <a href="1.labs/06.CPU123/LAB_05---JUMP&amp;BRANCH/README.md">Jumps, branches</a><br><sub>JAL, JALR, the six branches</sub></td>
+<td width="25%">🟢 <b>6</b> <a href="1.labs/06.CPU123/LAB_06---LUI&amp;AUIPC&amp;TimingAnalysis/README.md">LUI, AUIPC, timing</a><br><sub>the path that sets Fmax</sub></td>
+<td width="25%">🟢 <b>7</b> <a href="1.labs/06.CPU123/LAB_07---SOC&amp;Memory/README.md">SoC</a><br><sub>the core and its program in block RAM</sub></td>
+<td width="25%">🟢 <b>8</b> <a href="1.labs/06.CPU123/LAB_08---LOAD&amp;STOREunaligned/README.md">Loads, stores</a><br><sub>byte lanes, misaligned accesses</sub></td>
 </tr>
 <tr>
-<td width="25%">🔵 <b>9</b> <a href="1.labs/06.CPU123/LAB_09---SizeOptimization&amp;Compiling/README.md">Smaller, and C</a><br><sub>shared adder, memory-mapped I/O, GCC</sub></td>
-<td width="25%">🔵 <b>10</b> <a href="1.labs/06.CPU123/LAB_10---Verification/README.md">Verification</a><br><sub>39 riscv-tests against a reference model</sub></td>
-<td width="25%">🔵 <b>11</b> <a href="1.labs/06.CPU123/LAB_11---ISS/README.md">ISS</a><br><sub>traces against wyvernSemi's rv32; a planted bug found</sub></td>
-<td width="25%">🔵 <b>12</b> <a href="1.labs/06.CPU123/LAB_12---VProc/README.md">VProc</a><br><sub>a C driver on the RTL, no CPU</sub></td>
+<td width="25%">🟢 <b>9</b> <a href="1.labs/06.CPU123/LAB_09---SizeOptimization&amp;Compiling/README.md">Smaller, and C</a><br><sub>shared adder, memory-mapped I/O, GCC</sub></td>
+<td width="25%">🟢 <b>10</b> <a href="1.labs/06.CPU123/LAB_10---Verification/README.md">Verification</a><br><sub>39 riscv-tests against a reference model</sub></td>
+<td width="25%">🟢 <b>11</b> <a href="1.labs/06.CPU123/LAB_11---ISS/README.md">ISS</a><br><sub>traces against wyvernSemi's rv32; a planted bug found</sub></td>
+<td width="25%">🟢 <b>12</b> <a href="1.labs/06.CPU123/LAB_12---VProc/README.md">VProc</a><br><sub>a C driver on the RTL, no CPU</sub></td>
 </tr>
 <tr>
-<td width="25%">🔵 <b>13</b> <a href="1.labs/06.CPU123/LAB_13---CSRs&amp;Traps/README.md">CSRs, traps</a><br><sub>Zicsr, <code>ecall</code>, a console; 51 tests pass</sub></td>
-<td width="25%">🔵 <b>14</b> <a href="1.labs/06.CPU123/LAB_14---Interrupts/README.md">Interrupts</a><br><sub><code>mie</code>, <code>mip</code>, WFI; the latency measured</sub></td>
-<td width="25%">🔵 <b>15</b> <a href="1.labs/06.CPU123/LAB_15---Timer/README.md">Timer</a><br><sub><code>mtime</code>, <code>mtimecmp</code>, a 1 ms tick</sub></td>
-<td width="25%">🔵 <b>16</b> <a href="1.labs/06.CPU123/LAB_16---ContextSwitch/README.md">Context switch</a><br><sub>three tasks, round robin, yield by <code>ecall</code></sub></td>
+<td width="25%">🟢 <b>13</b> <a href="1.labs/06.CPU123/LAB_13---CSRs&amp;Traps/README.md">CSRs, traps</a><br><sub>Zicsr, <code>ecall</code>, a console; 51 tests pass</sub></td>
+<td width="25%">🟢 <b>14</b> <a href="1.labs/06.CPU123/LAB_14---Interrupts/README.md">Interrupts</a><br><sub><code>mie</code>, <code>mip</code>, WFI; the latency measured</sub></td>
+<td width="25%">🟢 <b>15</b> <a href="1.labs/06.CPU123/LAB_15---Timer/README.md">Timer</a><br><sub><code>mtime</code>, <code>mtimecmp</code>, a 1 ms tick</sub></td>
+<td width="25%">🟢 <b>16</b> <a href="1.labs/06.CPU123/LAB_16---ContextSwitch/README.md">Context switch</a><br><sub>three tasks, round robin, yield by <code>ecall</code></sub></td>
 </tr>
 <tr>
-<td width="25%">🔵 <b>17</b> <a href="1.labs/06.CPU123/LAB_17---Compressed/README.md">Compressed</a><br><sub>16-bit instructions: an expander, a halfword fetch; 7-27 % smaller code</sub></td>
+<td width="25%">🟢 <b>17</b> <a href="1.labs/06.CPU123/LAB_17---Compressed/README.md">Compressed</a><br><sub>16-bit instructions: an expander, a halfword fetch; 7-27 % smaller code</sub></td>
 <td width="25%">🔵 <b>18</b> <a href="1.labs/06.CPU123/LAB_18---ICache/README.md">Instruction cache</a><br><sub>code from SDRAM: 4 KB, 99.97 % hits on TetriSaraj; <code>fence.i</code></sub></td>
 </tr>
 </table>
