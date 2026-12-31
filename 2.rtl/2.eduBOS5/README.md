@@ -25,6 +25,7 @@ eduBOS5 is Chili.CHIPS' compact RV32I RISC-V core, open source under BSD-3-Claus
 | register file in block RAM | `USE_BRAMRF=1`, 3-state only: for an FPGA with no LUT RAM, e.g. GateMate ([below](#register-file-in-block-ram-use_bramrf)). openPCIE's SOC: `` `define SOC_EDUBOS5_RF_SYNC `` | LUT RAM or flip-flops |
 | custom instructions | `PLUS_CFU=1`: the `custom-0` opcode goes to a unit outside the core, CFU Playground style: `cfu_req` (`funct7`, `funct3`, `rs1`, `rs2`) is held until `cfu_rsp.rdy`, whose `dat` goes to `rd` ([below](#plus_cfu-custom-instructions)). 0 (default): `custom-0` halts, as any unknown opcode; no logic. Lab 22 step 4 uses it for a MAC instruction | `ENABLE_PCPI`: the same idea (PCPI) |
 | compressed instructions (RV32C) | `PLUS_RVC=1`, 3-state only: the 16-bit instructions, each expanded to its 32-bit twin beside the decoder; jumps to any 2-byte address ([below](#plus_rvc-compressed-instructions)). 0 (default): none, no logic | `COMPRESSED_ISA` |
+| a fetch that waits | 3-state: `imem_rdy` low holds `WAIT4REGS`, with the same address, until the word is there: an instruction cache's miss ([below](#imem_rdy-a-fetch-that-waits)). No clock lost while it is 1. 2-state: the word must come in one clock, `imem_rdy` is not used | `mem_ready` |
 
 x0 is never written, so it must read 0 from the start: an FPGA RAM has a power-up value (its INIT), an ASIC does not, hence the mux.
 
@@ -276,6 +277,17 @@ The programs print the same, apart from the clocks, and run as fast: TetriSaraj 
 | planted: `c.sw` offset bits 2 and 6 swapped (`sw_off`) | `tb_rvc` fails; riscv-formal `insn_c_sw` fails |
 | planted: `rvc_ill` never set | riscv-formal `ill` fails; `tb_rvc` passes (it runs no reserved instruction) |
 | `run-leq.sh`, `PLUS_RVC=0` against the core without it | PASS: the 10 core configurations of the lint |
+
+## `imem_rdy`: a fetch that waits
+
+The 3-state core takes the fetched word at the end of `WAIT4REGS` (`rf_re`). `imem_rdy` low holds it there: the address stays, and the register file reads again each clock. `imem_vld` says the core takes the word this clock. eduSOC's instruction cache (`PLUS_ICACHE`, [lab 18](../../1.labs/06.CPU123/LAB_18---ICache/README.md)) holds it low on a miss. IMEM keeps it at 1, and no clock is lost: the same core (LEQ). The 2-state core reads the word in `EXECUTE`, straight from the RAM: it cannot wait, and `imem_rdy` goes unused.
+
+| Check | Result |
+|---|---|
+| riscv-formal, the 3-state configurations of the CI, `imem_rdy` free (`EDUBOS5_IMEM_WAIT` in [`rvfi_wrapper.sv`](../../3.formal/rvfi_wrapper.sv)) | PASS: `LEGAL` 44, `MUL` 52, `MUL17` 52, `BRAMRF` 44, `RVC` 69, `DEPTH44` 8 |
+| the core benches ([`5.sim/1.core`](../../5.sim/1.core)), 3-state: an IMEM that holds `imem_rdy` low one clock in four, at random, with a junk word | PASS: `run-halt`, `run-muldiv`, `run-rtos`, `run-rvc` (JanusHDL, Verilator; `tb_rvc` Icarus too) |
+| planted: the fetch ignores `imem_rdy` | `tb_rvc` and every 3-state `tb_halt` run fail. riscv-formal cannot see it: its IMEM gives any word |
+| `run-leq.sh`, eduSOC's `soc_cpu` (the core and IMEM) with `PLUS_ICACHE=0` against the core before: `imem_rdy` is 1 there | PASS: 3359 of 3359 proven |
 
 ## Watching the CPU in WaveCrux
 
