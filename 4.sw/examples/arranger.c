@@ -382,7 +382,7 @@ static uint32_t loudness(uint32_t level, uint32_t sw) {
 }
 
 // vibrato: width in cents, rate in 1/10 Hz, delay in ms (arrange.h's kinds)
-static const uint16_t VIB[4][3] = {{0, 0, 0}, {14, 56, 220}, {24, 54, 250}, {10, 50, 350}};
+static const uint16_t VIB[4][3] = {{0, 0, 0}, {14, 56, 220}, {12, 47, 250}, {10, 50, 350}};
 
 static void start(const arr_note_t *n, uint32_t at, uint32_t now) {
   const part_t *p = &parts[n->part];

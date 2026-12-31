@@ -84,8 +84,9 @@ HUM_MAX = 6
 # a note's vibrato: none, or the lead's kind
 VIB_NONE, VIB_CELLO, VIB_VOICE, VIB_CLARINET = range(4)
 # width in cents, rate in 1/10 Hz, delay in ms (arrange.py's numbers; the
-# cello's samples carry their own vibrato, so its width is halved there)
-VIBRATO = {VIB_CELLO: (14, 56, 220), VIB_VOICE: (24, 54, 250), VIB_CLARINET: (10, 50, 350)}
+# cello's samples carry their own vibrato, so its width is halved there; the
+# voices' is about half, slower: a calmer sung vibrato)
+VIBRATO = {VIB_CELLO: (14, 56, 220), VIB_VOICE: (12, 47, 250), VIB_CLARINET: (10, 50, 350)}
 
 
 # ---------------------------------------------------------------- integers
@@ -910,7 +911,7 @@ def cmd_native(a):
 # ---------------------------------------------------------------- the board
 RATE_NUM, RATE_DEN = 168750, 7          # the board's sample rate: 108 MHz / 4480
 SEMI = (65536, 69433, 73562, 77936, 82570, 87480, 92682, 98193, 104032, 110218, 116772, 123715)
-VIB = ((0, 0, 0), (14, 56, 220), (24, 54, 250), (10, 50, 350))  # cents, 1/10 Hz, ms delay
+VIB = ((0, 0, 0), (14, 56, 220), (12, 47, 250), (10, 50, 350))  # cents, 1/10 Hz, ms delay
 MOD_EVERY = 24                          # samples between two swell and vibrato steps: 1 ms
 VOICES_N = 32                           # the chip's voices (arranger.c, arrange.h's ARR_VOICES)
 # an open course's swell: its dB under the stroke (whose swell is 100), loudness
