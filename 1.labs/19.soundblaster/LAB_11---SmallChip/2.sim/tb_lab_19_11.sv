@@ -208,6 +208,26 @@ module tb_lab_19_11
     $finish;
   end
 
+  // A hang: no sample for two sample times. Ends the run long before the
+  // timeout above
+  int idle = 0;  // clocks since the last sample
+  int n_valid = 0;  // samples so far
+
+  always @(posedge dut.clk) begin : sample_watchdog
+    if ((dut.srst_n !== 1'b1) || (dut.opl_valid === 1'b1)) begin
+      n_valid += int'(dut.opl_valid === 1'b1);
+      idle = 0;
+    end
+    else begin
+      idle++;
+      if (idle > 2 * CLK_DIV_COUNT) begin
+        $display("ERROR: timeout, no sample %0d in %0d clocks", n_valid, idle);
+        $display("FAIL: tb_lab_19_11");
+        $finish;
+      end
+    end
+  end : sample_watchdog
+
 endmodule : tb_lab_19_11
 
 // -----------------------------------------------------------------------------

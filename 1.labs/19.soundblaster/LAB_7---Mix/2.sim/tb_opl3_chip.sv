@@ -205,4 +205,23 @@ module tb_opl3_chip
     $finish;
   end
 
+  // A hang: no sample for two sample times, as a sweep that never ends
+  int idle = 0;  // clocks since the last sample
+  int n_valid = 0;  // samples so far
+
+  always @(posedge clk) begin : watchdog
+    if ((ic_n !== 1'b1) || (valid === 1'b1)) begin
+      n_valid += int'(valid === 1'b1);
+      idle = 0;
+    end
+    else begin
+      idle++;
+      if (idle > 2 * SAMPLE_CLKS) begin
+        $display("ERROR: timeout, no sample %0d in %0d clocks", n_valid, idle);
+        $display("FAIL: tb_opl3_chip");
+        $finish;
+      end
+    end
+  end : watchdog
+
 endmodule : tb_opl3_chip
