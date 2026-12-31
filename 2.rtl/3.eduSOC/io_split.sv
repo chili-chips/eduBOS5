@@ -4,9 +4,9 @@
 
 //==========================================================================
 // Description:
-//   Lab 19, part 8: the CPU's bus in two. Page 5 (IO_PAGE), the PC's I/O
-//   ports, goes to the Sound Blaster (sb_card); the rest to the fabric, as
-//   in eduSOC. The CPU holds its request until rdy, so a request goes to
+//   The CPU's bus in two: one page (IO_PAGE) to a lab's own block, the
+//   rest to eduSOC's fabric. Lab 19's Sound Blaster takes page 5, the PC's
+//   I/O ports. The CPU holds its request until rdy, so a request goes to
 //   one side, by its page, and the answer comes from that side.
 //==========================================================================
 

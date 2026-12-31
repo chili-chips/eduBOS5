@@ -181,7 +181,7 @@ def draw():
     d.line([(1205, 480), (1205, 520)], wire_style(arrow=True))
     d.line([(920, 314), (920, 575), (1080, 575)], wire_style("#82B366", 2, arrow=True))
     d.text(928, 529, 145, 42, "start<br>an effect", 14, "center")
-    d.box(1430, 520, 250, 110, "<b>Sound Blaster</b> (lab 19)<br>OPL3: the music<br>"
+    d.box(1430, 520, 250, 110, "<b>Sound Blaster</b> (lab 19)<br>opl3.CHILI: the music<br>"
           "DSP + DMA: the effects", box_style(LAV, 15))
     d.line([(1330, 575), (1430, 575)], wire_style(arrow=True))
     d.line([(1555, 480), (1555, 520)], wire_style("#6C8EBF", 3, arrow=True), "DMA")

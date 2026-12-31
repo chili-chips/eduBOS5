@@ -644,7 +644,7 @@ def soc():
     """Part 8: eduSOC with a Sound Blaster Pro 2: the ports, the card's blocks, the paths."""
     d = Drawing("lab19-soc", 1500, 880)
     d.banner("lab_19_8: eduSOC with a Sound Blaster Pro 2",
-             "the CPU at the PC's I/O ports; the OPL3 of part 7, a DSP, a mixer, an 8237; "
+             "the CPU at the PC's I/O ports; part 11's small OPL3, a DSP, a mixer, an 8237; "
              "one I2S frame a sample: 49 632 Hz")
 
     # the CPU side
@@ -668,13 +668,13 @@ def soc():
     # the card
     cx, cw = 560, 900
     d.box(cx, y - 10, cw, 460, "", box_style(GRY, 14, "dashed=1;verticalAlign=top;"))
-    d.text(cx + 15, y - 5, cw - 30, 30, "<b>sb_card</b>: the ports decoded; a store waits "
-           "while the OPL3 is busy (IOCHRDY)", 15)
+    d.text(cx + 15, y - 5, cw - 30, 30, "<b>sb_card</b> (1.lib/audio/sb): the ports decoded; "
+           "a store waits while the OPL3 is busy (IOCHRDY)", 15)
     d.line([(500, y + 55), (cx, y + 55)], wire_style())
     bx = cx + 20
-    d.box(bx, y + 35, 280, 120, "<b>sb_fm</b>: 220..223, 228, 229, 388..38B<br>the OPL3 of "
-          "part 7, a step every 4th clock;<br>a data write held until<br>the chip is between "
-          "sweeps", box_style(YEL, 13))
+    d.box(bx, y + 35, 280, 120, "<b>sb_fm</b>: 220..223, 228, 229, 388..38B<br>part 11's "
+          "small OPL3 (opl3.CHILI),<br>a step every 4th clock;<br>a data write held until"
+          "<br>the chip is between sweeps", box_style(YEL, 13))
     d.box(bx, y + 175, 280, 120, "<b>sb_dsp</b>: 226, 22A, 22C, 22E<br>DSP 3.02: reset, E1, "
           "40, 48,<br>14, 1C, 90, 91, D0..DA;<br>a 4-byte FIFO, the DAC", box_style(YEL, 13))
     d.box(bx, y + 345, 280, 90, "<b>isa_dma</b>: 02, 03, 08..0F, 83<br>the 8237's channel 1:"
@@ -755,8 +755,9 @@ def clock():
     d.line([(240, 510), (320, 510)], wire_style())
 
     # right: the sound
-    d.box(930, 275, 330, 130, "<b>OPL3</b> (sb_fm, part 8's)<br>a step every 2nd clock, 288 a "
-          "sample:<br>14.31818 MHz / 288<br><b>= 49 715.9 Hz</b>", box_style(BLU, 14))
+    d.box(930, 275, 330, 130, "<b>OPL3</b> (sb_fm: part 11's chip)<br>a step every 2nd "
+          "clock, 288 a sample:<br>14.31818 MHz / 288<br><b>= 49 715.9 Hz</b>",
+          box_style(BLU, 14))
     d.box(930, 540, 330, 90, "<b>i2s_exact</b><br>18 clocks a BCLK, 576 a frame:<br>one frame, "
           "one sample", box_style(LAV, 14))
     d.box(1310, 540, 140, 90, "<b>MAX98357A</b><br>speaker", box_style(DARK, 13,

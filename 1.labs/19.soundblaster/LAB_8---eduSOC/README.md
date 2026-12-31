@@ -5,7 +5,7 @@
 Parts 1 to 7 built the OPL3 and checked it against Nuked-OPL3. This part puts it on a card, the Sound Blaster Pro 2, and the card on eduSOC's bus. The CPU sees the ports a DOS game saw: the OPL3 at 220 and 388, the DSP at 226 to 22E, the mixer at 224, a DMA channel and IRQ 5. Its firmware reads a MIDI song from the microSD card and plays it on the OPL3, with an effect through the DSP. A VGM player comes as a bonus.
 
 <div align="center">
-  <img alt="lab_19_8: eduBOS5 runs sb_player.c; io_split sends page 5 to the card, pages 1 to 4 to soc_fabric. sb_card decodes the ports: sb_fm (the OPL3 of part 7, a data write held until the chip is between sweeps), sb_dsp (DSP 3.02, a 4-byte FIFO, the DAC), isa_dma (the 8237's channel 1, reading the SDRAM through sdram_arb), sb_mixer (the CT1345: master, voice, FM; the mix, clipped), ports 20 (IRQ 5) and 80 (POST). i2s_audio sends the mix to the MAX98357A at 49 632 Hz; synth_audio is the PC speaker. The bench checks the OPL3 against Nuked-OPL3, the writes against sb_player_ref.py, the DMA bytes, the DAC timing and every I2S frame" width="100%" src="../0.doc/lab19-soc.png">
+  <img alt="lab_19_8: eduBOS5 runs sb_player.c; io_split sends page 5 to the card, pages 1 to 4 to soc_fabric. sb_card (2.rtl/1.lib/audio/sb) decodes the ports: sb_fm (part 11's small OPL3, opl3.CHILI, a data write held until the chip is between sweeps), sb_dsp (DSP 3.02, a 4-byte FIFO, the DAC), isa_dma (the 8237's channel 1, reading the SDRAM through sdram_arb), sb_mixer (the CT1345: master, voice, FM; the mix, clipped), ports 20 (IRQ 5) and 80 (POST). i2s_audio sends the mix to the MAX98357A at 49 632 Hz; synth_audio is the PC speaker. The bench checks the OPL3 against Nuked-OPL3, the writes against sb_player_ref.py, the DMA bytes, the DAC timing and every I2S frame" width="100%" src="../0.doc/lab19-soc.png">
 </div>
 
 ## The card's ports
@@ -142,7 +142,7 @@ The card (DSP, mixer, 8237, the port decode and the SDRAM arbiter) is about 1450
 <tr><td><sub><code>tb_sb_card</code>: 150 checks</sub></td><td><sub>✅</sub></td><td><sub>✅</sub></td></tr>
 <tr><td><sub><code>tb_lab_19_8</code>: the SoC, 0.98 s (Verilator), to 15 ms into the song (JanusHDL)</sub></td><td><sub>✅ 0.98 s in 295 s</sub></td><td><sub>✅ 51 ms in 59 min</sub></td></tr>
 <tr><td><sub>Nuked-OPL3, all sections</sub></td><td><sub>✅ 0 samples differ</sub></td><td><sub>✅ 0 of 2525 differ</sub></td></tr>
-<tr><td><sub>lint (<code>run-lint.sh</code>, the lab's top); Gowin: timing at 108 MHz</sub></td><td colspan="2"><sub>✅ 0 findings; ✅ met, 112.3 MHz</sub></td></tr>
+<tr><td><sub>lint (<code>run-lint.sh</code>, the lab's top); Gowin: timing at 108 MHz</sub></td><td colspan="2"><sub>✅ 0 findings; ✅ met, 109.6 MHz</sub></td></tr>
 </table>
 
 **Status:** simulated; board test pending.
@@ -193,7 +193,7 @@ openFPGALoader -b tangnano20k build/lab_19_8/impl/pnr/lab_19_8.fs
 
 Copy `4.sdcard/GENMIDI.OP2` and your `.MID`, `.VGM` and `FX.RAW` (8-bit unsigned, 22 050 Hz) to a FAT32 microSD card. The console (115 200 baud) names each song.
 
-**Licenses:** the OPL3 (`0.common/opl3`) derives from opl3_fpga: LGPL-3.0-or-later. `GENMIDI.OP2`: Freedoom, BSD-3-Clause. The card, the firmware, benches and scripts: BSD-3-Clause.
+**Licenses:** the OPL3 ([`opl3.CHILI`](../../../2.rtl/1.lib/audio/opl3.CHILI)) derives from opl3_fpga: LGPL-3.0-or-later. `GENMIDI.OP2`: Freedoom, BSD-3-Clause. The card, the firmware, benches and scripts: BSD-3-Clause.
 
 **References:** Creative Labs, [Sound Blaster Series Hardware Programming Guide](https://pdos.csail.mit.edu/6.1810/2004/readings/hardware/SoundBlaster.pdf) (the ports, the DSP commands, the CT1345); [DOSBox-X `sblaster.cpp`](https://github.com/joncampbell123/dosbox-x/blob/master/src/hardware/sblaster.cpp) (the read-backs, F2); [Freedoom](https://github.com/freedoom/freedoom) (the GENMIDI bank); [VGM 1.71](https://vgmrips.net/wiki/VGM_Specification).
 

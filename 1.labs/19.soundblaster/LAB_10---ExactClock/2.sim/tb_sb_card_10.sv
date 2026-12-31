@@ -93,8 +93,10 @@ module tb_sb_card_10;
       .underrun (underrun)
   );
 
-  // the assertions: from the audio side's first reset on. Until then the
-  // chip holds Verilator's random start, opl_arst_n too
+  // the assertions: on from the audio side's first reset. Before it, the
+  // flops (opl_arst_n too) hold Verilator's random start, as real flops
+  // at power-up: no state is known yet, so nothing can be checked. Not a
+  // tool bug; the reset is what makes the state known
   initial begin
     $assertcontrol(4, 255, 255);  // off: unique case too
     wait (opl_arst_n === 1'b0);

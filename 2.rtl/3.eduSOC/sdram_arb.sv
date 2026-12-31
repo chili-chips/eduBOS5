@@ -4,10 +4,10 @@
 
 //==========================================================================
 // Description:
-//   Lab 19, part 8: two masters on the SDRAM. The fabric (the CPU, the
-//   UART) and the DMA (isa_dma); one request at a time, the DMA first
-//   when both wait. A master holds its request until rdy, so the grant
-//   (a flop) picks whose request the SDRAM sees until its rdy.
+//   Two masters on the SDRAM: eduSOC's fabric (the CPU, the UART) and a
+//   lab's DMA, such as the Sound Blaster's isa_dma. One request at a time,
+//   the DMA first when both wait. A master holds its request until rdy,
+//   so the grant (a flop) picks whose request the SDRAM sees until its rdy.
 //==========================================================================
 
 module sdram_arb

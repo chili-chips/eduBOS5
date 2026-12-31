@@ -150,7 +150,7 @@ The game takes 16 280 of IMEM's 32 768 bytes.
 4. Let a new high score play its own song: one address, one line of C.
 5. **Bold:** run it as FreeRTOS tasks, as [lab 9](../09.TetriSaraj-RTOS/README.md) does. How much of IMEM's 32 KB do the kernel and its tasks take?
 
-**Licenses:** ours, BSD-3-Clause; the OPL3: LGPL-3.0-or-later ([lab 19, part 8](../19.soundblaster/LAB_8---eduSOC/README.md)); the instruments: Freedoom, BSD-3-Clause.
+**Licenses:** ours, BSD-3-Clause; the OPL3: LGPL-3.0-or-later ([`opl3.CHILI`](../../2.rtl/1.lib/audio/opl3.CHILI), lab 19 part 11); the instruments: Freedoom, BSD-3-Clause.
 
 [Next: 22. Soundmind: music by machine learning >](../22.soundmind/README.md)<!-- nav -->
 

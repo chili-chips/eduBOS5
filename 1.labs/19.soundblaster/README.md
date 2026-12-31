@@ -22,7 +22,7 @@ It brings the sound labs before it together:
 **Software:** a MIDI player from the microSD card, on a free patch bank; a player for VGM files, register writes with their timing. Sampled effects. And [TetriSaraj with a Sound Blaster](LAB_9---TetriSaraj/README.md): the game of [lab 8](../08.TetriSaraj-Bare), its music on the OPL3, its effects through the DSP.
 
 <div align="center">
-  <img alt="Where the steps lead, part 8: eduBOS5 runs the player; io_split gives the card page 5. sb_card holds sb_fm (the OPL3 of part 7), sb_dsp (DSP 3.02 and its DAC), isa_dma (the 8237, reading the SDRAM) and sb_mixer (the CT1345), with ports 20 (IRQ 5) and 80 (POST). i2s_audio sends the mix to the MAX98357A at 49 632 Hz. The bench checks the OPL3 against Nuked-OPL3, the writes against a Python twin, the DMA bytes and every I2S frame" width="100%" src="0.doc/lab19-soc.png">
+  <img alt="Where the steps lead, part 8: eduBOS5 runs the player; io_split gives the card page 5. sb_card (2.rtl/1.lib/audio/sb) holds sb_fm (part 11's small OPL3, opl3.CHILI), sb_dsp (DSP 3.02 and its DAC), isa_dma (the 8237, reading the SDRAM) and sb_mixer (the CT1345), with ports 20 (IRQ 5) and 80 (POST). i2s_audio sends the mix to the MAX98357A at 49 632 Hz. The bench checks the OPL3 against Nuked-OPL3, the writes against a Python twin, the DMA bytes and every I2S frame" width="100%" src="0.doc/lab19-soc.png">
 </div>
 
 **Final versions:** part 11's OPL3 in [`2.rtl/1.lib/audio/opl3.CHILI`](../../2.rtl/1.lib/audio/opl3.CHILI/README.md), the card in [`2.rtl/1.lib/audio/sb`](../../2.rtl/1.lib/audio/README.md#sound-blaster-lab-19), `io_split` and `sdram_arb` in [`2.rtl/3.eduSOC`](../../2.rtl/3.eduSOC).

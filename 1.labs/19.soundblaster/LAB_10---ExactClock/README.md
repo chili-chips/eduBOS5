@@ -5,7 +5,7 @@
 Part 8's Sound Blaster plays every note 3 cents flat: 108 MHz does not divide down to the OPL3's rate. The board has a clock chip that can make the right one. This part runs the OPL3 from it, at exactly 49 716 Hz, and builds the bridge between two clocks that know nothing of each other.
 
 <div align="center">
-  <img alt="lab_19_10. The MS5351M clock chip makes 28.63636 MHz (25 MHz x (35 + 28/55) / 31) for FPGA pin 10. The 108 MHz side holds the PC and the card: eduBOS5, the ports, the DSP, the mixer. The clk_opl side holds the OPL3 (a step every 2nd clock, 288 a sample, 49 715.9 Hz) and the I2S (18 clocks a BCLK, 576 a frame). Between them: an async FIFO of 16 for the register writes, two flops for each timer flag, an async FIFO of 4 for the samples (their arrival is the tick that starts the mix) and one of 4 for the mix. opl_clk_mon measures clk_opl for 16 ms and holds the sound in reset while it is missing or wrong" width="100%" src="../0.doc/lab19-clock.png">
+  <img alt="lab_19_10. The MS5351M clock chip makes 28.63636 MHz (25 MHz x (35 + 28/55) / 31) for FPGA pin 10. The 108 MHz side holds the PC and the card: eduBOS5, the ports, the DSP, the mixer. The clk_opl side holds the OPL3 (part 11's chip, a step every 2nd clock, 288 a sample, 49 715.9 Hz) and the I2S (18 clocks a BCLK, 576 a frame). Between them: an async FIFO of 16 for the register writes, two flops for each timer flag, an async FIFO of 4 for the samples (their arrival is the tick that starts the mix) and one of 4 for the mix. opl_clk_mon measures clk_opl for 16 ms and holds the sound in reset while it is missing or wrong" width="100%" src="../0.doc/lab19-clock.png">
 </div>
 
 **What you'll build:** two clock domains, and four crossings between them. The program, the songs and the card's ports stay part 8's.
@@ -74,7 +74,7 @@ The program can ask, on three new ports:
 <tr><th><sub>Check</sub></th><th><sub>Verilator 5.055</sub></th><th><sub>JanusHDL 0.41.0</sub></th></tr>
 <tr><td><sub><code>tb_sb_card_10</code></sub></td><td><sub>✅ 5 clock phases</sub></td><td><sub>✅</sub></td></tr>
 <tr><td><sub><code>tb_lab_19_10</code></sub></td><td><sub>✅ 0.98 s in 255 s</sub></td><td><sub>✅ 50 ms in 63 min</sub></td></tr>
-<tr><td><sub>lint (<code>run-lint.sh</code>, the lab's top); Gowin: timing</sub></td><td colspan="2"><sub>✅ 0 findings; ✅ met: clk 108.9 MHz (108), clk_opl 64.9 MHz (28.6), the crossings 9.26 ns</sub></td></tr>
+<tr><td><sub>lint (<code>run-lint.sh</code>, the lab's top); Gowin: timing</sub></td><td colspan="2"><sub>✅ 0 findings; ✅ met: clk 108.7 MHz (108), clk_opl 92.3 MHz (28.6), the crossings 9.26 ns</sub></td></tr>
 </table>
 
 **Status:** simulated; board test pending.
