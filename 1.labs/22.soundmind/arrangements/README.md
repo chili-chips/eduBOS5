@@ -22,7 +22,7 @@ The lead plays the tune note for note. Only timing (a few ms), loudness, legato 
 | `measure.txt` | each instrument against real recordings, and against General MIDI; loop clicks |
 | `prep-log.txt` | per sample: pitch found, loop points, seam check |
 
-Rendered at 24 bits, 48 kHz, peak at -1 dBFS, none clipped; RMS -14.1 to -18.3 dBFS. The player plays every track at the same loudness (`make_sounds.py`, -19 LUFS). Kept as MP3 only, in [`../player/sounds/arranged`](../player/sounds/arranged) (mono, 32 kHz, 64 kb/s, 14.4 MB); `run-render.sh render` makes the full-quality FLACs again, in `build/flac`.
+Rendered at 24 bits, 48 kHz, peak at -1 dBFS, none clipped; RMS -14.1 to -18.3 dBFS. The player plays every track at the same loudness (`make_sounds.py`, -19 LUFS). Kept as MP3 only, in [`../player/sounds/arranged`](../player/sounds/arranged) (mono, 32 kHz, 64 kb/s, 15.4 MB); `run-render.sh render` makes the full-quality FLACs again, in `build/flac`.
 
 **The bank's presets:**
 

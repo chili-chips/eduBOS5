@@ -43,7 +43,7 @@ The sound labs so far made the sound; the notes came from MIDI files people wrot
   | 22 | the models' notes (the C's own) through the firmware's `synth.h` ([`tune_wav.c`](player/render/tune_wav.c)) | the samples |
 
   Not here yet: `voice.c`'s phrase (its partials follow the CPU's timing), lab 19's MIDI songs and TetriSaraj's FM music (no renderer of their writes yet).
-- **The models' tunes, arranged:** [`arrangements`](arrangements/README.md): six tunes, six versions each (clarinet, cello, ensemble, saz, saz and clarinet, two voices), 36 on lab 22's own instrument samples, the listening test. In the player as the playlist "Soundmind arranged", MP3 (`make_sounds.py arranged`, 14.4 MB): not the board's sound, so apart from the board's lists. Every track of every list plays at the same loudness, -19 LUFS: `make_sounds.py` measures each MP3 and the page applies the gain.
+- **The models' tunes, arranged:** [`arrangements`](arrangements/README.md): six tunes, six versions each (clarinet, cello, ensemble, saz, saz and clarinet, two voices), 36 on lab 22's own instrument samples, the listening test. In the player as the playlist "Soundmind arranged", MP3 (`make_sounds.py arranged`, 15.4 MB): not the board's sound, so apart from the board's lists. Every track of every list plays at the same loudness, -19 LUFS: `make_sounds.py` measures each MP3 and the page applies the gain.
 
 Each song's mode comes from its notes above the final. These are makam families squeezed onto 12 steps, so each is only "-like"; step 0a's rules count Kürdi as minor.
 
