@@ -98,7 +98,7 @@ The 3 block RAMs: 2 for the data (2048 halfwords), 1 for the 512 tags. Without `
 - **The 3-state core only.** The 2-state core takes the fetched word in `EXECUTE`, straight from the RAM: it cannot wait on `imem_rdy`. eduSOC always builds the 3-state core.
 - **The code must fit IMEM first.** `boot.s` copies the code from the 32 KB IMEM image to SDRAM. TFLite Micro's 52 KB does not fit: it would need a loader that writes straight to SDRAM. So the sweep runs those programs on the ISS.
 - **No burst read yet.** A fill asks the SDRAM for one word at a time, 10.4 clocks each.
-- **Not with `PLUS_RVC` at 108 MHz.** Both together make 99.6 MHz on Gowin. The worst paths run from IMEM into the core's instruction and register-file flops: the fetch's mux between IMEM and the cache sits on lab 17's halfword path, which had 3 % to spare.
+- **Not with `PLUS_RVC` at 108 MHz.** Both together make 99.6 MHz on Gowin, 99.6 to 103.7 over its place options. The fetch's mux between IMEM and the cache is a LUT level of its own on lab 17's halfword path, which had 3 % to spare. The hit's tag compare also reaches the load enables of the instruction and register flops.
 
 ## Where it goes
 
@@ -135,6 +135,7 @@ bash 1.labs/06.CPU123/LAB_18---ICache/2.sim/run-sweep.sh
 
 - **A burst read** in `sdram_ctrl` ([lab 12](../../12.SDRAM/README.md)): one row open, a word a clock. Then longer lines may win.
 - **2-way:** a second tag RAM and a bit per set for the line used least lately. Does the hit still make one clock at 108 MHz?
+- **One fetch source:** IMEM itself as the cache's data array, as [`imem.sv`](../../../2.rtl/2.eduBOS5/imem.sv) plans. No mux in front of the core: does `PLUS_RVC` then make 108 MHz? What does IMEM give up?
 - [CPU cache](https://en.wikipedia.org/wiki/CPU_cache): lines, tags, sets and why they work.
 - [Locality of reference](https://en.wikipedia.org/wiki/Locality_of_reference): why a few KB of cache serve megabytes of code.
 - [The RISC-V "Zifencei" extension](https://github.com/riscv/riscv-isa-manual): the Unprivileged spec, chapter "Zifencei".
