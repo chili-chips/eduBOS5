@@ -16,8 +16,8 @@
 // rounds towards 0, so the tail ends in silence.
 //==========================================================================
 
-module fx_reverb
-  import fx_pkg::*;
+module effect_reverb
+  import effects_pkg::*;
 (
     input  logic    clk,
     input  logic    srst_n,
@@ -128,7 +128,7 @@ module fx_reverb
     end
   end : _reverb
 
-endmodule : fx_reverb
+endmodule : effect_reverb
 
 // -----------------------------------------------------------------------------
 // Project:     eduSOC

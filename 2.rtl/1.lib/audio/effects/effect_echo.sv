@@ -11,8 +11,8 @@
 // again, and the echo would never end.
 //==========================================================================
 
-module fx_echo
-  import fx_pkg::*;
+module effect_echo
+  import effects_pkg::*;
 (
     input  logic    clk,
     input  logic    srst_n,
@@ -63,7 +63,7 @@ module fx_echo
     end
   end : _echo
 
-endmodule : fx_echo
+endmodule : effect_echo
 
 // -----------------------------------------------------------------------------
 // Project:     eduSOC

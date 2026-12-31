@@ -15,7 +15,7 @@
 //==========================================================================
 
 module delay_line
-  import fx_pkg::*;
+  import effects_pkg::*;
 #(
     parameter int AW = 12
 ) (

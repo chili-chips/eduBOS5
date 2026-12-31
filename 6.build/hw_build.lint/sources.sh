@@ -182,7 +182,7 @@ LINT_TOPS=${LINT_TOPS:-"edubos5
   synth_lab17:lab_17
   synth_lab18:lab_18
   opl3_lab2:lab_19_2 opl3_lab3:lab_19_3 opl3_lab4:lab_19_4 opl3_lab5:lab_19_5
-  opl3_lab6:lab_19_6 opl3_lab7:lab_19_7 opl3_lab11:lab_19_11 sb_lab8:lab_19_8 sb_lab10:lab_19_10 mod_lab18:lab_18_3 fx_lab18:lab_18_4 tricks_lab18:lab_18_5
+  opl3_lab6:lab_19_6 opl3_lab7:lab_19_7 opl3_lab11:lab_19_11 sb_lab8:lab_19_8 sb_lab10:lab_19_10 mod_lab18:lab_18_3 effects_lab18:lab_18_4 tricks_lab18:lab_18_5
   sprite_lab20_1:top sprite_lab20_2:top sprite_lab20_3:top sprite_lab20_4:lab_20_4 sprite_lab20_6:lab_20_6
   game_lab21:lab_21
   mac_lab22_3:lab_22_3 mac_lab22_4:lab_22_4 mac_lab22_6:lab_22_6
@@ -193,7 +193,7 @@ LINT_TOPS=${LINT_TOPS:-"edubos5
 HDMI_LABS="hdmi_lab0:top hdmi_lab1:top hdmi_lab2:top hdmi_lab3:top
   hdmi_lab4:top hdmi_lab5:top hdmi_lab6:top hdmi_lab7:top"
 CHIP_TOPS="eduSOC_top edusoc_fcapz:eduSOC_fcapz_top edusoc_femtorv:eduSOC_top $HDMI_LABS ffb_lab3:top sprite_lab20_1:top sprite_lab20_2:top sprite_lab20_3:top sprite_lab20_4:lab_20_4 sprite_lab20_6:lab_20_6 game_lab21:lab_21 mac_lab22_3:lab_22_3 mac_lab22_4:lab_22_4 mac_lab22_6:lab_22_6 mac_lab22_7:lab_22_7 arranger_lab22_9:lab_22_9 mac_lab22_b3:lab_22_b3 gpio_lab0:lab_0
-  gpio_lab1:lab_1 gpio_lab2:lab_2 gpio_lab3:lab_3 clock_lab4:top uart_lab7:lab_7 spi_lab10:lab_10 i2c_lab11:lab_11 sdram_lab12:lab_12 flash_lab13_1:lab_13_1 sd_lab13_2:lab_13_2 i2s_lab14:lab_14 synth_lab15:lab_15 synth_lab16:lab_16 synth_lab16b:lab_16_bonus synth_lab17:lab_17 synth_lab18:lab_18 opl3_lab2:lab_19_2 opl3_lab3:lab_19_3 opl3_lab4:lab_19_4 opl3_lab5:lab_19_5 opl3_lab6:lab_19_6 opl3_lab7:lab_19_7 opl3_lab11:lab_19_11 sb_lab8:lab_19_8 sb_lab10:lab_19_10 mod_lab18:lab_18_3 fx_lab18:lab_18_4 tricks_lab18:lab_18_5 cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4
+  gpio_lab1:lab_1 gpio_lab2:lab_2 gpio_lab3:lab_3 clock_lab4:top uart_lab7:lab_7 spi_lab10:lab_10 i2c_lab11:lab_11 sdram_lab12:lab_12 flash_lab13_1:lab_13_1 sd_lab13_2:lab_13_2 i2s_lab14:lab_14 synth_lab15:lab_15 synth_lab16:lab_16 synth_lab16b:lab_16_bonus synth_lab17:lab_17 synth_lab18:lab_18 opl3_lab2:lab_19_2 opl3_lab3:lab_19_3 opl3_lab4:lab_19_4 opl3_lab5:lab_19_5 opl3_lab6:lab_19_6 opl3_lab7:lab_19_7 opl3_lab11:lab_19_11 sb_lab8:lab_19_8 sb_lab10:lab_19_10 mod_lab18:lab_18_3 effects_lab18:lab_18_4 tricks_lab18:lab_18_5 cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4
   cpu123_lab5 cpu123_lab6 cpu123_lab7 cpu123_lab8 cpu123_lab9 cpu123_lab13 cpu123_lab14
   cpu123_lab15"
 GOWIN_TOPS="eduSOC_top eduSOC_fcapz_top top lab_0 lab_1 lab_2 lab_3 lab_7 lab_10 lab_11 lab_12 lab_13_1 lab_13_2 lab_14 lab_15 lab_16 lab_16_bonus lab_17 lab_18 lab_18_3 lab_18_4 lab_18_5 lab_19_2 lab_19_3 lab_19_4 lab_19_5 lab_19_6 lab_19_7 lab_19_8 lab_19_10 lab_19_11 lab_20_4 lab_20_6 lab_21 lab_22_3 lab_22_4 lab_22_6 lab_22_7 lab_22_9 lab_22_b3 cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4
@@ -207,7 +207,7 @@ GOWIN_PRIMS="rPLL CLKDIV IOBUF OBUF ODDR OSER10 ELVDS_OBUF TLVDS_OBUF GW_JTAG"
 GOWIN_FAMILY=gw2a
 LINTCRUX_GOWIN_PRIMS=""
 LINTCRUX_LAB_TOPS="$HDMI_LABS ffb_lab3:top sprite_lab20_1:top sprite_lab20_2:top sprite_lab20_3:top gpio_lab0:lab_0 gpio_lab1:lab_1 gpio_lab2:lab_2
-  gpio_lab3:lab_3 clock_lab4:top uart_lab7:lab_7 spi_lab10:lab_10 i2c_lab11:lab_11 sdram_lab12:lab_12 flash_lab13_1:lab_13_1 sd_lab13_2:lab_13_2 i2s_lab14:lab_14 synth_lab15:lab_15 synth_lab16:lab_16 synth_lab16b:lab_16_bonus synth_lab17:lab_17 synth_lab18:lab_18 fx_lab18:lab_18_4 tricks_lab18:lab_18_5 cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4
+  gpio_lab3:lab_3 clock_lab4:top uart_lab7:lab_7 spi_lab10:lab_10 i2c_lab11:lab_11 sdram_lab12:lab_12 flash_lab13_1:lab_13_1 sd_lab13_2:lab_13_2 i2s_lab14:lab_14 synth_lab15:lab_15 synth_lab16:lab_16 synth_lab16b:lab_16_bonus synth_lab17:lab_17 synth_lab18:lab_18 effects_lab18:lab_18_4 tricks_lab18:lab_18_5 cpu123_lab1 cpu123_lab2 cpu123_lab3 cpu123_lab4
   cpu123_lab5 cpu123_lab6 cpu123_lab7 cpu123_lab8 cpu123_lab9 cpu123_lab13 cpu123_lab14
   cpu123_lab15"
 RAM_FAMILIES="xilinx gowin gatemate"
@@ -553,7 +553,7 @@ synth18_part_rtl() {
     tr '\n' ' '
 }
 synth18_part_own_rtl() {
-  ls "$1"/1.lib/audio/fx/*.sv "$(synth18_part "$1" 4)"/1.gowin/src/*.sv \
+  ls "$1"/1.lib/audio/effects/*.sv "$(synth18_part "$1" 4)"/1.gowin/src/*.sv \
     "$(synth18_part "$1" 5)"/1.gowin/src/*.sv
 }
 # lab 18, part 3: eduSOC with the wave table (the library's wave_synth,
@@ -868,7 +868,7 @@ top_rtl() {
     sb_lab8) sb_lab_rtl "$1" ;;
     sb_lab10) sb10_lab_rtl "$1" ;;
     mod_lab18) mod_lab_rtl "$1" ;;
-    fx_lab18) synth18_part_rtl "$1" 4 ;;
+    effects_lab18) synth18_part_rtl "$1" 4 ;;
     tricks_lab18) synth18_part_rtl "$1" 5 ;;
     sprite_lab20_[1-3]) sprite_lab_rtl "$1" "${2#sprite_lab20_}" ;;
     sprite_lab20_4) sprite_soc_lab_rtl "$1" ;;

@@ -8,9 +8,9 @@
 // circle, no steps.
 //==========================================================================
 
-package fx_model;
+package effects_model;
 
-  import fx_pkg::*;
+  import effects_pkg::*;
 
   int  m_x[$];  // the input
   int  m_e[$];  // the echo's output
@@ -29,7 +29,7 @@ package fx_model;
     return (x > 32767) ? 32767 : (x < -32767) ? -32767 : x;
   endfunction
 
-  function automatic void m_fx_reset();
+  function automatic void m_effects_reset();
     m_x = {};
     m_e = {};
     for (int k = 0; k < REV_N; k++) m_v[k] = {};
@@ -79,7 +79,7 @@ package fx_model;
     return 0;
   endfunction
 
-endpackage : fx_model
+endpackage : effects_model
 
 // -----------------------------------------------------------------------------
 // Project:     eduBOS5 labs

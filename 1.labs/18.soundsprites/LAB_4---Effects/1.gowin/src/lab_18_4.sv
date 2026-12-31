@@ -7,9 +7,9 @@
 // block RAM; each sample then goes through three effects at once: an echo,
 // a chorus, a room. S1 picks the one you hear, S2 adds the chords.
 //
-//   wave_player -> synth_wavetable -> fx_echo   \
-//                                     fx_chorus  > one of them -> i2s_master
-//                                     fx_reverb /
+//   wave_player -> synth_wavetable -> effect_echo   \
+//                                     effect_chorus  > one of them -> i2s_master
+//                                     effect_reverb /
 //
 // The effects all run all the time, so a change of effect needs no reset.
 //==========================================================================
@@ -18,7 +18,7 @@ module lab_18_4
   import synth_pkg::*;
   import wavetable_pkg::*;
   import lab_18_pkg::*;
-  import fx_pkg::*;
+  import effects_pkg::*;
   import lab_18_4_pkg::*;
 #(
     parameter int UNIT_SAMPLES = UNIT,    // a unit of the tune: 163 ms
@@ -95,17 +95,17 @@ module lab_18_4
   //--------------------------------------
   // The knobs: the effect (S1) and the chords (S2)
   //--------------------------------------
-  fx_t  fx;
-  logic chords;
+  effect_t effect;
+  logic    chords;
 
   always_ff @(negedge srst_n or posedge clk) begin : _knobs
     if (srst_n == 1'b0) begin
-      fx     <= FX_DRY;
+      effect <= EFFECT_DRY;
       chords <= 1'b0;
     end
     else begin
       if (s1_press == 1'b1) begin
-        fx <= fx_t'(fx + 2'd1);
+        effect <= effect_t'(effect + 2'd1);
       end
       if (s2_press == 1'b1) begin
         chords <= ~chords;
@@ -190,12 +190,12 @@ module lab_18_4
   sample_t       y_chorus;
   sample_t       y_reverb;
   sample_t       y;
-  logic          fx_done;
+  logic          effect_done;
   logic    [2:0] ok;
 
   assign lines_ok = &ok;
 
-  fx_echo u_echo (
+  effect_echo u_echo (
       .clk    (clk),
       .srst_n (srst_n),
       .ready  (ok[0]),
@@ -204,7 +204,7 @@ module lab_18_4
       .y      (y_echo)
   );
 
-  fx_chorus u_chorus (
+  effect_chorus u_chorus (
       .clk    (clk),
       .srst_n (srst_n),
       .ready  (ok[1]),
@@ -213,22 +213,22 @@ module lab_18_4
       .y      (y_chorus)
   );
 
-  fx_reverb u_reverb (
+  effect_reverb u_reverb (
       .clk    (clk),
       .srst_n (srst_n),
       .ready  (ok[2]),
       .vld    (done),
       .x      (sample),
-      .done   (fx_done),
+      .done   (effect_done),
       .y      (y_reverb)
   );
 
   always_comb begin : _pick
-    unique case (fx)
-      FX_ECHO:   y = y_echo;
-      FX_CHORUS: y = y_chorus;
-      FX_REVERB: y = y_reverb;
-      default:   y = sample;
+    unique case (effect)
+      EFFECT_ECHO:   y = y_echo;
+      EFFECT_CHORUS: y = y_chorus;
+      EFFECT_REVERB: y = y_reverb;
+      default:       y = sample;
     endcase
   end : _pick
 
@@ -252,7 +252,7 @@ module lab_18_4
         tick     <= 1'b1;
         inflight <= 1'b1;
       end
-      if (fx_done == 1'b1) begin
+      if (effect_done == 1'b1) begin
         inflight <= 1'b0;
       end
     end
@@ -264,7 +264,7 @@ module lab_18_4
   ) u_i2s (
       .clk      (clk),
       .srst_n   (srst_n),
-      .wr       (fx_done),
+      .wr       (effect_done),
       .wr_data  ({y, y}),
       .full     (  /*LINT:OK*/),  // the feed watches the level
       .level    (level),
@@ -288,7 +288,7 @@ module lab_18_4
     else begin
       pa_en   <= 1'b1;
       clicked <= clicked | underrun;
-      led_n   <= ~{clicked, |sounding, 1'b0, chords, fx};
+      led_n   <= ~{clicked, |sounding, 1'b0, chords, effect};
     end
   end : _leds
 

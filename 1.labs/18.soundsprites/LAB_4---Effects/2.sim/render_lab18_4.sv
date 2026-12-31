@@ -16,7 +16,7 @@ module render_lab18_4
   import synth_pkg::*;
   import wavetable_pkg::*;
   import lab_18_pkg::*;
-  import fx_pkg::*;
+  import effects_pkg::*;
   import lab_18_4_pkg::*;
 #(
     parameter int    UNIT_SAMPLES = UNIT   // the board's; fewer to compare with the bench
@@ -26,13 +26,13 @@ module render_lab18_4
   logic srst_n = 1'b0;
 
   // the knobs, from the command line: +name=value
-  int    fx = 0;  // S1: 0 dry, 1 echo, 2 chorus, 3 reverb
+  int    effect = 0;  // S1: 0 dry, 1 echo, 2 chorus, 3 reverb
   bit    chords = 0;  // S2: the tune or its chords
   int    loops = 1;  // loops of the tune
   string out = "samples.txt";  // one line a sample
 
   initial begin
-    void'($value$plusargs("fx=%d", fx));
+    void'($value$plusargs("effect=%d", effect));
     void'($value$plusargs("chords=%d", chords));
     void'($value$plusargs("loops=%d", loops));
     void'($value$plusargs("out=%s", out));
@@ -110,12 +110,12 @@ module render_lab18_4
   sample_t       y_chorus;
   sample_t       y_reverb;
   sample_t       y;
-  logic          fx_done;
+  logic          effect_done;
   logic    [2:0] ok;
 
   assign lines_ok = &ok;
 
-  fx_echo u_echo (
+  effect_echo u_echo (
       .clk    (clk),
       .srst_n (srst_n),
       .ready  (ok[0]),
@@ -124,7 +124,7 @@ module render_lab18_4
       .y      (y_echo)
   );
 
-  fx_chorus u_chorus (
+  effect_chorus u_chorus (
       .clk    (clk),
       .srst_n (srst_n),
       .ready  (ok[1]),
@@ -133,22 +133,22 @@ module render_lab18_4
       .y      (y_chorus)
   );
 
-  fx_reverb u_reverb (
+  effect_reverb u_reverb (
       .clk    (clk),
       .srst_n (srst_n),
       .ready  (ok[2]),
       .vld    (done),
       .x      (sample),
-      .done   (fx_done),
+      .done   (effect_done),
       .y      (y_reverb)
   );
 
   always_comb begin : _pick
-    unique case (fx_t'(fx))
-      FX_ECHO:   y = y_echo;
-      FX_CHORUS: y = y_chorus;
-      FX_REVERB: y = y_reverb;
-      default:   y = sample;
+    unique case (effect_t'(effect))
+      EFFECT_ECHO:   y = y_echo;
+      EFFECT_CHORUS: y = y_chorus;
+      EFFECT_REVERB: y = y_reverb;
+      default:       y = sample;
     endcase
   end : _pick
 
@@ -164,7 +164,7 @@ module render_lab18_4
         tick     <= 1'b1;
         inflight <= 1'b1;
       end
-      if (fx_done == 1'b1) begin
+      if (effect_done == 1'b1) begin
         inflight <= 1'b0;
       end
     end
@@ -184,7 +184,7 @@ module render_lab18_4
   end
 
   always @(posedge clk) begin
-    if (fx_done == 1'b1) begin
+    if (effect_done == 1'b1) begin
       $fdisplay(fd, "%0d", y);
       n++;
       if (n == loops * units * UNIT_SAMPLES) begin

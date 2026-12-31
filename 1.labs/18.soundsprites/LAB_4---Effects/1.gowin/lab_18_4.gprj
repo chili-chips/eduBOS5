@@ -17,12 +17,12 @@
         <File path="../../../../2.rtl/1.lib/audio/i2s_master.sv" type="file.verilog" enable="1"/>
         <File path="../../1.gowin/src/wave_rom.sv" type="file.verilog" enable="1"/>
         <File path="../../1.gowin/src/wave_player.sv" type="file.verilog" enable="1"/>
-        <File path="../../../../2.rtl/1.lib/audio/fx/fx_pkg.sv" type="file.verilog" enable="1"/>
+        <File path="../../../../2.rtl/1.lib/audio/effects/effects_pkg.sv" type="file.verilog" enable="1"/>
         <File path="src/lab_18_4_pkg.sv" type="file.verilog" enable="1"/>
-        <File path="../../../../2.rtl/1.lib/audio/fx/delay_line.sv" type="file.verilog" enable="1"/>
-        <File path="../../../../2.rtl/1.lib/audio/fx/fx_echo.sv" type="file.verilog" enable="1"/>
-        <File path="../../../../2.rtl/1.lib/audio/fx/fx_chorus.sv" type="file.verilog" enable="1"/>
-        <File path="../../../../2.rtl/1.lib/audio/fx/fx_reverb.sv" type="file.verilog" enable="1"/>
+        <File path="../../../../2.rtl/1.lib/audio/effects/delay_line.sv" type="file.verilog" enable="1"/>
+        <File path="../../../../2.rtl/1.lib/audio/effects/effect_echo.sv" type="file.verilog" enable="1"/>
+        <File path="../../../../2.rtl/1.lib/audio/effects/effect_chorus.sv" type="file.verilog" enable="1"/>
+        <File path="../../../../2.rtl/1.lib/audio/effects/effect_reverb.sv" type="file.verilog" enable="1"/>
         <File path="src/lab_18_4.sv" type="file.verilog" enable="1"/>
         <File path="constraints/pinout.cst" type="file.cst" enable="1"/>
         <File path="constraints/timing.sdc" type="file.sdc" enable="1"/>

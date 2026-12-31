@@ -39,15 +39,15 @@ The final versions of the sound labs' hardware (labs 14 to 19). The labs build e
 | [`wave_synth`](wave_synth.sv) | the wave table on eduSOC: its registers on the bus, its recordings from the SDRAM. `VOICES` 8 ([lab 18 part 3](../../../1.labs/18.soundsprites/LAB_3---ModPlayer/README.md)) or 32 ([lab 22 step 9](../../../1.labs/22.soundmind/LAB_9---Arranger/README.md)) | `tb_lab_18_3`, `tb_lab_22_9` |
 | [`wave.rdl`](wave.rdl) | its registers in SystemRDL. Each lab makes its own `wave_csr` from it with its `make-csr.sh`: `-D VOICES=32 -D VOICE_BITS=5` for 32 voices, the most `voices.sounding` holds | the same |
 
-### Effects (lab 18, part 4): [`fx/`](fx)
+### Effects (lab 18, part 4): [`effects/`](effects)
 
 | Block | What | Bench |
 |---|---|---|
-| [`fx_pkg`](fx/fx_pkg.sv) | the sample type, the delays, gains and the clip | all below |
-| [`delay_line`](fx/delay_line.sv) | the last 2^AW samples in block RAM, by age | [lab 18 part 4](../../../1.labs/18.soundsprites/LAB_4---Effects/README.md) `tb_effects` |
-| [`fx_echo`](fx/fx_echo.sv) | an echo with feedback, 300 ms | `tb_effects` |
-| [`fx_chorus`](fx/fx_chorus.sv) | a chorus: a copy 16 to 24 ms late, its delay moved by a slow triangle | `tb_effects` |
-| [`fx_reverb`](fx/fx_reverb.sv) | a room by Schroeder: four combs, two all-passes, one memory | `tb_effects` |
+| [`effects_pkg`](effects/effects_pkg.sv) | the sample type, the delays, gains and the clip | all below |
+| [`delay_line`](effects/delay_line.sv) | the last 2^AW samples in block RAM, by age | [lab 18 part 4](../../../1.labs/18.soundsprites/LAB_4---Effects/README.md) `tb_effects` |
+| [`effect_echo`](effects/effect_echo.sv) | an echo with feedback, 300 ms | `tb_effects` |
+| [`effect_chorus`](effects/effect_chorus.sv) | a chorus: a copy 16 to 24 ms late, its delay moved by a slow triangle | `tb_effects` |
+| [`effect_reverb`](effects/effect_reverb.sv) | a room by Schroeder: four combs, two all-passes, one memory | `tb_effects` |
 
 ### Sound Blaster (lab 19)
 

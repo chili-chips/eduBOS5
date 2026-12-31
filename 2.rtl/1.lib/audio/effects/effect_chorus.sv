@@ -11,8 +11,8 @@
 // (part 1): two samples, and a straight line between them.
 //==========================================================================
 
-module fx_chorus
-  import fx_pkg::*;
+module effect_chorus
+  import effects_pkg::*;
 (
     input  logic    clk,
     input  logic    srst_n,
@@ -85,7 +85,7 @@ module fx_chorus
     end
   end : _chorus
 
-endmodule : fx_chorus
+endmodule : effect_chorus
 
 // -----------------------------------------------------------------------------
 // Project:     eduSOC

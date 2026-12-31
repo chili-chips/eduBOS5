@@ -4,18 +4,18 @@
 
 //==========================================================================
 // Lab 18, part 4, bench: the three effects alone, a sample every 40 clocks.
-// Every output sample must be fx_model's, for:
+// Every output sample must be effects_model's, for:
 //   1. a click, then silence: each effect's own echoes
 //   2. a tone, 441 Hz: what the chorus does to a pitch
 //   3. full-scale noise: the clipping
 //   4. silence: every tail must end in exact zeros
 // Writes effects.txt, a line a sample: x, echo, chorus, reverb, for
-// fx_check.py. The delay lines start unknown, as RAM does.
+// effects_check.py. The delay lines start unknown, as RAM does.
 //==========================================================================
 
 module tb_effects
-  import fx_pkg::*;
-  import fx_model::*;
+  import effects_pkg::*;
+  import effects_model::*;
 #(
     parameter int CLICK   = 48000,   // samples of each part
     parameter int TONE    = 48300,
@@ -32,7 +32,7 @@ module tb_effects
 
   always #4.63ns clk = ~clk;
 
-  fx_echo u_echo (
+  effect_echo u_echo (
       .clk    (clk),
       .srst_n (srst_n),
       .ready  (r_e),
@@ -41,7 +41,7 @@ module tb_effects
       .y      (y_e)
   );
 
-  fx_chorus u_chorus (
+  effect_chorus u_chorus (
       .clk    (clk),
       .srst_n (srst_n),
       .ready  (r_c),
@@ -50,7 +50,7 @@ module tb_effects
       .y      (y_c)
   );
 
-  fx_reverb u_reverb (
+  effect_reverb u_reverb (
       .clk    (clk),
       .srst_n (srst_n),
       .ready  (r_r),
@@ -99,7 +99,7 @@ module tb_effects
 
   initial begin
     fd = $fopen("effects.txt", "w");
-    m_fx_reset();
+    m_effects_reset();
     #20ns srst_n = 1'b0;
     #20ns srst_n = 1'b1;
     wait (r_e && r_c && r_r);

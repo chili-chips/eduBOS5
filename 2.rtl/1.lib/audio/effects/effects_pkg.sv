@@ -6,7 +6,7 @@
 // The effects' numbers (lab 18, part 4). Delays in samples at 24 107 Hz.
 //==========================================================================
 
-package fx_pkg;
+package effects_pkg;
 
   typedef logic signed [15:0] sample_t;
 
@@ -42,7 +42,7 @@ package fx_pkg;
     return (x > 20'sd32767) ? 16'sd32767 : (x < -20'sd32767) ? -16'sd32767 : sample_t'(x);
   endfunction
 
-endpackage : fx_pkg
+endpackage : effects_pkg
 
 // -----------------------------------------------------------------------------
 // Project:     eduSOC

@@ -7,7 +7,7 @@
 #   echo    the click comes back every 300 ms, half as loud each time
 #   chorus  the copy's pitch swings: its largest shift, in cents
 #   reverb  the time to fall 60 dB (Schroeder's backward sum)
-# Python 3 with numpy.   usage: fx_check.py effects.txt
+# Python 3 with numpy.   usage: effects_check.py effects.txt
 
 import sys
 
@@ -23,7 +23,7 @@ bad = 0
 def check(ok, what):
     global bad
     bad += not ok
-    print(f"fx_check: {'ok   ' if ok else 'ERROR'} {what}")
+    print(f"effects_check: {'ok   ' if ok else 'ERROR'} {what}")
 
 
 hits = np.flatnonzero(echo[:CLICK])
@@ -51,6 +51,6 @@ check(0.9 < rt < 1.1, f"reverb: 60 dB down in {rt:.2f} s")
 dens = np.count_nonzero(np.abs(wet[int(0.1 * RATE):int(0.2 * RATE)]) > 0)
 check(dens > 500, f"reverb: {dens} echoes between 100 and 200 ms")
 t = slice(CLICK + 24000, CLICK + TONE)
-print(f"fx_check: a tone of 12000: echo {abs(echo[t]).max():.0f}, chorus {abs(chorus[t]).max():.0f}, "
+print(f"effects_check: a tone of 12000: echo {abs(echo[t]).max():.0f}, chorus {abs(chorus[t]).max():.0f}, "
       f"reverb {abs(reverb[t]).max():.0f}")
 sys.exit(bad != 0)

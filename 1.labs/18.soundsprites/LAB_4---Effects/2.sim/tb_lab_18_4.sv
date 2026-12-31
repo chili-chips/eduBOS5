@@ -6,15 +6,15 @@
 // Lab 18, part 4, bench: the chip from its pins, with a short tune unit. S1
 // goes through the four effects, S2 adds the chords. The effects' input is
 // the voices' sum (lab 18's own bench checks that); the sample at the pins
-// must be fx_model's, for the effect chosen. Writes lab18_4.wav.
+// must be effects_model's, for the effect chosen. Writes lab18_4.wav.
 //==========================================================================
 
 module tb_lab_18_4
   import wavetable_pkg::*;
   import lab_18_pkg::*;
-  import fx_pkg::*;
+  import effects_pkg::*;
   import lab_18_4_pkg::*;
-  import fx_model::*;
+  import effects_model::*;
 #(
     parameter int UNIT_SAMPLES = 800,  // samples a unit of the tune (the board: 3929)
     parameter int TICK_CLKS    = 20,   // button samples (the board: 540 000)
@@ -105,7 +105,7 @@ module tb_lab_18_4
   //--------------------------------------
   int n_samples = 0;
   int n_steps = 0;  // the tune's steps begun
-  int n_fx[4] = '{default: 0};  // samples heard through each effect
+  int n_effect[4] = '{default: 0};  // samples heard through each effect
   int made[$];  // the model's samples, for the pins
   int want[4];
   bit running = 1'b0;
@@ -119,13 +119,13 @@ module tb_lab_18_4
         want[2] = m_chorus(want[0]);
         want[3] = m_reverb(want[0]);
       end
-      if (dut.fx_done === 1'b1) begin
+      if (dut.effect_done === 1'b1) begin
         int f;
-        f = int'(dut.fx);
+        f = int'(dut.effect);
         check(int'(dut.y) == want[f], $sformatf("sample %0d, effect %0d: %0d, the model %0d", n_samples, f, dut.y,
                                                 want[f]));
         made.push_back(want[f]);
-        n_fx[f]++;
+        n_effect[f]++;
         n_samples++;
       end
     end
@@ -148,7 +148,7 @@ module tb_lab_18_4
   // The tests
   //--------------------------------------
   initial begin : tests
-    m_fx_reset();
+    m_effects_reset();
     @(posedge dut.srst_n);  // the reset ends: the PLL is locked
     running = 1'b1;
     wait_steps(4);
@@ -162,7 +162,7 @@ module tb_lab_18_4
       check(led_n[2:0] == ~3'b111, $sformatf("the chords: LEDs %b, want xxx111", ~led_n));
       wait_steps(20);
       for (int k = 0; k < 4; k++) begin
-        check(n_fx[k] > 0, $sformatf("no sample through effect %0d", k));
+        check(n_effect[k] > 0, $sformatf("no sample through effect %0d", k));
       end
     end
 
@@ -187,7 +187,7 @@ module tb_lab_18_4
     check(pa_en == 1'b1, "PA_EN is low");
 
     $display("tb_lab_18_4: %0d samples as the model's: %0d dry, %0d echo, %0d chorus, %0d reverb; %0d steps of the tune",
-             n_samples, n_fx[0], n_fx[1], n_fx[2], n_fx[3], n_steps);
+             n_samples, n_effect[0], n_effect[1], n_effect[2], n_effect[3], n_steps);
     $display("tb_lab_18_4: %0d samples at the pins, %0d frames checked; %0d errors", u_amp.left.size(), u_chk.n_frames,
              errors);
     $display("%s: tb_lab_18_4", errors == 0 ? "PASS" : "FAIL");

@@ -4,13 +4,13 @@
 # SPDX-License-Identifier: BSD-3-Clause
 #
 # Lab 18, part 4: the effects. JanusHDL (4-state) by default:
-#   1. tb_effects: each effect alone, every sample against fx_model
-#   2. fx_check.py: the echoes, the pitch, the room's decay, measured
+#   1. tb_effects: each effect alone, every sample against effects_model
+#   2. effects_check.py: the echoes, the pitch, the room's decay, measured
 #   3. tb_lab_18_4: the chip, through all four effects
 #
 # env:  SIMS       default janushdl; verilator, or both
 #       FULL       1: the full run (hours in JanusHDL); 0: the short run,
-#                  8500 samples of tb_effects, no fx_check.py, and the
+#                  8500 samples of tb_effects, no effects_check.py, and the
 #                  tune at 50 samples a unit. By default JanusHDL runs
 #                  short, Verilator full
 #       RTL        a changed copy of a file, in its place (a planted bug)
@@ -36,9 +36,9 @@ for f in ${RTL:-}; do
     [ "$(basename "${RTLS[$i]}")" = "$(basename "$f")" ] && RTLS[$i]=$(realpath "$f")
   done
 done
-FX=()
+EFFECTS=()
 for f in "${RTLS[@]}"; do
-  case $f in */delay_line.sv | */fx_*.sv) FX+=("$f") ;; esac  # the .gprj's order: fx_pkg first
+  case $f in */delay_line.sv | */effect*.sv) EFFECTS+=("$f") ;; esac  # the .gprj's order: effects_pkg first
 done
 
 OUT=${OUT:-$SIM/output}
@@ -75,19 +75,19 @@ for s in $SIMS; do
   full=${FULL:-}
   [ -n "$full" ] || { [ "$s" = janushdl ] && full=0 || full=1; }
   if [ "$full" = 1 ]; then
-    fx=()
+    knobs=()
     unit=800  # samples a unit of the tune; the board's is 3929
   else
     # the noise meets the tone's echo, so it still clips
-    fx=(-GCLICK=500 -GTONE=7500 -GNOISE=500 -GSILENCE=0)
+    knobs=(-GCLICK=500 -GTONE=7500 -GNOISE=500 -GSILENCE=0)
     unit=50
   fi
-  run "$s" tb_effects "${fx[@]}" -- "${FX[@]}" "$SIM/fx_model.sv" "$M/i2s_wav.sv" "$SIM/tb_effects.sv"
+  run "$s" tb_effects "${knobs[@]}" -- "${EFFECTS[@]}" "$SIM/effects_model.sv" "$M/i2s_wav.sv" "$SIM/tb_effects.sv"
   if [ "$full" = 1 ]; then
-    python3 -B "$SIM/fx_check.py" effects.txt || rc=1
+    python3 -B "$SIM/effects_check.py" effects.txt || rc=1
   fi
   run "$s" tb_lab_18_4 -GUNIT_SAMPLES=$unit -- "$M/gowin_prims.sv" "${RTLS[@]}" "$M/i2s_rx.sv" "$M/i2s_wav.sv" \
-    "$I2S/2.sim/i2s_check.sv" "$SIM/fx_model.sv" "$SIM/tb_lab_18_4.sv"
+    "$I2S/2.sim/i2s_check.sv" "$SIM/effects_model.sv" "$SIM/tb_lab_18_4.sv"
 done
 
 [ $rc = 0 ] && echo "ALL PASS" || echo "FAILED"

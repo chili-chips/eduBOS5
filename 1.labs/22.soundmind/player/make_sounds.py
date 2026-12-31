@@ -276,7 +276,7 @@ def lab15_to_18(lists, jobs):
                 add("lab18", f"fx{f}" + ("-chords" if ch else ""), name + (", chords" if ch else ""),
                     f"part 4 chip: {by}" + (", S2" if ch else ""),
                     "the effect from a delay line in block RAM", "render_lab18_4",
-                    {"fx": f, "chords": ch})
+                    {"effect": f, "chords": ch})
         for s, (name, by) in enumerate(SINES18):
             for err in (0, 1):
                 add("lab18", f"sine{s}" + ("-error" if err else ""),
