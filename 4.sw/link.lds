@@ -17,6 +17,9 @@
  * through the instruction cache. IMEM keeps the start-up code, the trap
  * handlers and .text.hot, the constants and the image; boot.s copies the
  * rest of the code from the image to the SDRAM's last MB (0x4070_0000)
+ *
+ * ICACHE_BYTES (6.build/Makefile: ICACHE=1 or SDRAM_CODE=1): the cache's
+ * lines live in IMEM's top ICACHE_BYTES (icache.sv); the firmware keeps out
  *==========================================================================*/
 
 OUTPUT_FORMAT("elf32-littleriscv")
@@ -83,6 +86,10 @@ SECTIONS {
   /* FreeRTOS: main's stack, the interrupts' once the scheduler runs */
   PROVIDE(__freertos_irq_stack_top = _stack_top);
   ASSERT(_bss_end + STACK_SIZE <= _stack_top, "DMEM is too small for .data, .bss and the stack")
+  /* the image's end in IMEM: the code, the constants, .data's initial values */
+  _imem_end = LOADADDR(.data) + SIZEOF(.data);
+  ASSERT(_imem_end <= ORIGIN(IMEM) + IMEM_BYTES - ICACHE_BYTES,
+         "IMEM is too small: the image runs into its top KB, the instruction cache's lines (PLUS_ICACHE)")
 
   /DISCARD/ : {
     *(.eh_frame .eh_frame.* .eh_frame_hdr .comment .riscv.attributes)

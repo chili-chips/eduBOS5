@@ -269,9 +269,9 @@ module edubos5
 
   generate
     if (PLUS_3STG == 1) begin : g_instr_reg
-      // Loaded with the register file reads, at the end of WAIT4REGS (rf_re):
-      // a 1-cycle path from the instruction port. They hold until the next
-      // instruction's WAIT4REGS. Reset: instr selects, as the decode does
+      // Loaded with the register file reads, in each clock of WAIT4REGS (rf_re);
+      // the last one counts: a 1-cycle path from the instruction port. They hold
+      // until the next instruction's WAIT4REGS. Reset: instr selects, as the decode does
       always_ff @(negedge arst_n or posedge clk) begin : _instr_reg
         if (arst_n == LO) begin
           instr     <= '0;
@@ -395,6 +395,9 @@ module edubos5
   // WAIT4REGS takes the fetched word, and holds while imem_rdy is low. Its
   // address is the one the clock before gave, pc: it stays as it waits. The
   // 2-state core takes the word in EXECUTE, straight from the RAM: no wait
+  // A wait (a cache miss) loads its flops each clock all the same: the word
+  // of its last clock is the one taken. So imem_rdy steers only the state,
+  // not the load enable of every instruction and register flop
   generate
     if (PLUS_3STG == 1) begin : g_fetch_wait
       assign fetch_rdy = imem_rdy;
@@ -830,7 +833,7 @@ module edubos5
           end
         end
 
-        // the register file reads, the instruction loads (rf_re), once the
+        // the register file reads, the instruction loads (rf_re); it ends once the
         // fetched word is there
         WAIT4REGS: begin
           if (fetch_rdy) begin
@@ -1130,7 +1133,7 @@ module edubos5
     end
   endgenerate
 
-  assign rf_re = (state == WAIT4REGS) & fetch_rdy;  // the fetched word is there
+  assign rf_re = (state == WAIT4REGS);  // each clock: the last one has the word
 
   generate
     if (USE_BRAMRF && PLUS_3STG != 1) begin : g_bramrf_needs_3stg

@@ -12,7 +12,7 @@ make apps           # ../4.sw/examples/*.c -> sw_build/<name>/: .elf, .bin, .dum
 make hw_all         # Gowin EDA, batch: top_build.GowinEDA/hw_build/impl/pnr/eduSOC.fs (HDMI; VIDEO_OUT=LCD: the LCD)
 make hw_all FCAPZ=1 # eduSOC_fcapz_top: the same, with on-chip debug (fCAPZ on JTAG)
 make hw_all CPU=femtorv  # FemtoRV in eduBOS5's place: lab 8's bonus (it misses 108 MHz)
-make hw_all ICACHE=1    # with the instruction cache (PLUS_ICACHE, CPU123 lab 18)
+make hw_all ICACHE=1    # with the instruction cache (PLUS_ICACHE, CPU123 lab 18; programs get 28 KB of IMEM)
 make app APP=tetris SDRAM_CODE=1 SW_BLD=sw_sdram  # its code in the SDRAM, through the cache
 make load           # sw_build/main.bin into a running board, over the UART
 make load APP=edid  # an example instead

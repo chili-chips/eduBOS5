@@ -39,7 +39,9 @@
 #                  APP=<name>: an example instead of main.c
 #   SDRAM_CODE=1   with sw_all, app: the code in the SDRAM, through the
 #                  instruction cache (soc_pkg's PLUS_ICACHE_BUILD; CPU123 lab
-#                  18): ../4.sw/link.lds, boot.s. Give it its own SW_BLD
+#                  18): ../4.sw/link.lds, boot.s. Give it its own SW_BLD.
+#                  With ICACHE=1 or SDRAM_CODE=1 the firmware keeps out of
+#                  IMEM's top ICACHE_KB_BUILD KB: the cache's lines live there
 #   make all       csr_all, sw_all, hw_all
 #
 # The firmware toolchain: the xPack riscv-none-elf-gcc (CROSS), RV32IM.
@@ -148,6 +150,8 @@ soc_int = $(shell $(PYTHON) -c "import re,sys; t=open('$(SOC_PKG)').read(); \
   print(eval(m.group(1).replace('_','')) if m else sys.exit('$(1) not in $(SOC_PKG)'))")
 IMEM_BYTES := $(call soc_int,IMEM_BYTES)
 DMEM_BYTES := $(call soc_int,DMEM_BYTES)
+# PLUS_ICACHE: the cache's lines take IMEM's top ICACHE_KB_BUILD KB (link.lds)
+ICACHE_BYTES := $(if $(filter 1,$(ICACHE) $(SDRAM_CODE)),$(shell echo $$(($(call soc_int,ICACHE_KB_BUILD) * 1024))),0)
 # eduBOS5's PLUS_RVC (soc_pkg's PLUS_RVC_BUILD): C in -march
 soc_bit = $(shell $(PYTHON) -c "import re,sys; t=open('$(SOC_PKG)').read(); \
   m=re.search(r'localparam\s+bit\s+$(1)\s*=\s*1.b([01]);', t); \
@@ -163,7 +167,7 @@ LDFLAGS  = -nostdlib -nostartfiles -static -Wl,--gc-sections \
            -Wl,-T,$(SW_BLD)/main.lds,-Map,$(OUT).map $(RTOS_LD) \
            $(if $(filter 1,$(SDRAM_CODE)),$(SDRAM_AS))
 
-.PHONY: all csr_all sw_all app apps music font filelist hw_all gowin_ram load clean
+.PHONY: all csr_all sw_all app apps music font filelist hw_all gowin_ram load clean FORCE
 
 all: csr_all sw_all hw_all
 
@@ -180,10 +184,15 @@ app:
 apps:
 	for a in $(filter-out $(BIG_APPS),$(APPS)); do $(MAKE) app APP=$$a || exit 1; done
 
-$(SW_BLD)/main.lds: $(SW)/link.lds $(SOC_PKG)
+# the linker script's settings: a change remakes it, though SW_BLD stays
+LDS_DEFS := -D IMEM_BYTES=$(IMEM_BYTES) -D DMEM_BYTES=$(DMEM_BYTES) \
+            -D SDRAM_CODE=$(SDRAM_CODE) -D ICACHE_BYTES=$(ICACHE_BYTES)
+$(SW_BLD)/main.lds.defs: FORCE
 	@mkdir -p $(SW_BLD)
-	$(CROSS)cpp -P -undef -D IMEM_BYTES=$(IMEM_BYTES) -D DMEM_BYTES=$(DMEM_BYTES) \
-	  -D SDRAM_CODE=$(SDRAM_CODE) $< -o $@
+	@echo '$(LDS_DEFS)' | cmp -s - $@ || echo '$(LDS_DEFS)' > $@
+
+$(SW_BLD)/main.lds: $(SW)/link.lds $(SOC_PKG) $(SW_BLD)/main.lds.defs
+	$(CROSS)cpp -P -undef $(LDS_DEFS) $< -o $@
 
 $(OUT).elf: $(SW)/boot.s $(APP_SRC) $(DRIVERS) $(HEADERS) $(SW_BLD)/main.lds $(MIDI) $(AOT_OBJ)
 	@mkdir -p $(dir $@)

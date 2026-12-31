@@ -17,7 +17,8 @@
 //
 // One memory of 8 KB holds the program and its data, as lab 9's.
 // ICACHE = 0: the core fetches from it straight, as from IMEM. ICACHE = 1:
-// through the cache, which fills its lines from the same memory over a
+// through the cache, from an IMEM (imem.sv) whose top holds the cache's
+// lines, as in eduSOC. The cache fills them from the memory over a
 // soc_if that answers each word after 0 to 7 clocks, at random. Loads
 // and stores go to the memory straight. A store is answered after
 // STORE_LAT clocks: the core holds its fetch meanwhile (store_stall). The
@@ -159,22 +160,47 @@ module tb_icache #(
         .arst_n (cache_rst_n),
         .clk    (clk)
     );
-    logic fence_i;
+    logic      fence_i;
+    imem_wr_t  line_wr;  // a fill's word into IMEM
+    cpu_pc_t   raddr;  // the fetch, in this test's 8 KB
+    soc_data_t NC_wrdat;  // no loads from IMEM here
+
+    assign raddr = imem_addr + cpu_pc_t'(n_tests * WORDS);
 
     icache #(
         .ICACHE_KB   (ICACHE_KB),
         .ICACHE_LINE (ICACHE_LINE),
         .PLUS_RVC    (PLUS_RVC)
     ) u_icache (
-        .arst_n (cache_rst_n),
+        .arst_n  (cache_rst_n),
+        .rvld    (~halted),
+        .raddr   (raddr),
+        .rhalf   (imem_half),
+        .rquad   (rvc_quadrant_t'(imem_rdat[1:0])),
+        .rrdy    (imem_rdy),
+        .need    (imem_vld),
+        .flush   (fence_i),
+        .line_wr (line_wr),
+        .mem     (fill)
+    );
+
+    // IMEM: every fetch is the cache's (rcache), from its slots at the top;
+    // they start X, as a block RAM nothing wrote
+    imem #(
+        .PLUS_RVC     (PLUS_RVC),
+        .ICACHE_WORDS (ICACHE_KB * 1024 / 4)
+    ) u_imem (
+        .clk    (clk),
         .rvld   (~halted),
-        .raddr  (imem_addr + cpu_pc_t'(n_tests * WORDS)),
+        .raddr  (raddr),
         .rhalf  (imem_half),
+        .rcache (1'b1),
         .rdat   (imem_rdat),
-        .rrdy   (imem_rdy),
-        .need   (imem_vld),
-        .flush  (fence_i),
-        .mem    (fill)
+        .we     (line_wr.we),
+        .lvld   (1'b0),
+        .waddr  (line_wr.addr),
+        .wdat   (line_wr.data),
+        .wrdat  (NC_wrdat)
     );
 
     // fence.i taken, once (as soc_cpu): the lines go
@@ -222,7 +248,7 @@ module tb_icache #(
           $display("ERROR: icache: line %h filled twice", u_icache.miss_line);
           n_bad++;
         end
-        if (u_icache.hit_a && (u_icache.dout_a[1:0] != 2'b11)) begin
+        if (u_icache.hit_a && (u_icache.rquad != NOT_RVC)) begin
           $display("ERROR: icache: the next line filled for a 16-bit instruction");
           n_bad++;
         end

@@ -108,9 +108,11 @@ elif [ "$BUG" = 2 ]; then  # fence.i ignored
   grep -q "if (1'b0) begin" icache.bug.sv || { echo "the bug: no flush in icache.sv"; exit 1; }
   CACHE=$W/icache.bug.sv
 fi
-SRC=("$R/2.rtl/3.eduSOC/soc_pkg.sv" "$R/2.rtl/3.eduSOC/soc_if.sv" "$CACHE"
-     "$C/edubos5_pkg.sv" "$C/edubos5_rf.sv" "$C/edubos5_alu.sv" "$C/edubos5.sv"
+SRC=("$R/2.rtl/3.eduSOC/soc_pkg.sv" "$R/2.rtl/3.eduSOC/soc_if.sv" "$C/edubos5_pkg.sv"
+     "$C/imem.sv" "$CACHE" "$C/edubos5_rf.sv" "$C/edubos5_alu.sv" "$C/edubos5.sv"
      "$HERE/tb_icache.sv")
+# IMEM's initial value: none, its words start X (imem.sv includes it)
+echo "// tb_icache: IMEM starts empty" > imem.INIT.vh
 
 # the first difference of two traces: "LINE<TAB>A<TAB>B", none if the same
 first_diff() {
@@ -133,11 +135,11 @@ run() {  # name, parameters (name=value ...); rvc*: in c/, the C builds
     cd "$W/$d"
     rm -rf rtl && mkdir rtl
     if [ $sim = janushdl ]; then
-      timeout 1200 jhdl --top tb_icache --timescale 1ns/10ps "${JHDL_FLAGS[@]}" --seed "$SEED" +define+RISCV_FORMAL \
+      timeout 1200 jhdl --top tb_icache --timescale 1ns/10ps "${JHDL_FLAGS[@]}" --seed "$SEED" +define+RISCV_FORMAL "+incdir+$W" \
         -gSEED="$SEED" "${g[@]}" "${SRC[@]}" > "$cfg.$sim.log" 2>&1 || true
     else
       verilator --binary --timing --timescale 1ns/10ps -Wno-fatal -Wno-lint -Wno-style \
-        -DRISCV_FORMAL --top-module tb_icache -GSEED="$SEED" "${v[@]}" -Mdir "$W/vl.$cfg" \
+        -DRISCV_FORMAL "-I$W" --top-module tb_icache -GSEED="$SEED" "${v[@]}" -Mdir "$W/vl.$cfg" \
         "${SRC[@]}" > "$W/$cfg.build.log" 2>&1 || { echo "FAIL: $cfg: the build"; fails=$((fails + 1)); continue; }
       timeout 1200 "$W/vl.$cfg/Vtb_icache" "+verilator+seed+$SEED" > "$cfg.$sim.log" 2>&1 || true
     fi

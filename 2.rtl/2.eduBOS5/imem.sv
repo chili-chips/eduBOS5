@@ -24,9 +24,12 @@
 //      wrdat alike; the fetch of that clock is lost (the 3-state core
 //      never uses it: it loads in WAIT_DATA and fetches in no clock
 //      whose word it then needs)
-//   The halfword array is the data array of a future instruction cache
-//   (PLUS_ICACHE): a miss fill writes both halves, as the UART does, and
-//   the fetch's answer would gain its ready (rrdy) beside rdat.
+//   PLUS_ICACHE (ICACHE_WORDS > 0): IMEM's top ICACHE_WORDS hold the lines
+//   of the instruction cache (icache.sv), a slot per set. A fetch from the
+//   SDRAM (rcache) reads its line's slot: raddr's low bits, the bits above
+//   them set to 1. With PLUS_RVC, h + 1 stays in the slots: after the last
+//   comes the first, as the sets wrap. A fill writes its words as the UART
+//   does (we), while the CPU waits.
 //
 //   A plain always, not always_ff: the initial block that loads the
 //   program writes mem too (IEEE 1800, 9.2.2.4); the vendor RAM templates
@@ -40,36 +43,46 @@ module imem
 
     // 1: halfwords, for compressed instructions (eduBOS5's PLUS_RVC).
     // 0: words
-    parameter bit PLUS_RVC = 1'b0
+    parameter bit PLUS_RVC = 1'b0,
+
+    // PLUS_ICACHE: the words at the top that hold the cache's lines; 0: none
+    parameter int ICACHE_WORDS = 0
 ) (
     input  logic      clk,
     // port A: the fetch
     input  logic      rvld,
     input  soc_addr_t raddr,
-    input  logic      rhalf,  // PLUS_RVC: from raddr's upper half on
+    input  logic      rhalf,          // PLUS_RVC: from raddr's upper half on
+    input  logic      rcache = 1'b0,  // PLUS_ICACHE: the cache's fetch, from its slots
     output soc_data_t rdat,
-    // port B: a UART write, else a CPU data load
+    // port B: a write (the UART's, a cache fill's), else a CPU data load
     input  logic      we,
-    input  logic      lvld,   // PLUS_RVC: a CPU data load
+    input  logic      lvld,           // PLUS_RVC: a CPU data load
     input  soc_addr_t waddr,
     input  soc_data_t wdat,
     output soc_data_t wrdat
 );
 
-  localparam int AW        = $clog2(NUM_WORDS);
+  localparam int            AW        = $clog2(NUM_WORDS);
 
   // a word each, or with PLUS_RVC a halfword each
-  localparam int MEM_BITS  = (PLUS_RVC == 1'b1) ? 16 : SOC_DATAW;
+  localparam int            MEM_BITS  = (PLUS_RVC == 1'b1) ? 16 : SOC_DATAW;
 
-  localparam int MEM_DEPTH = (PLUS_RVC == 1'b1) ? 2 * NUM_WORDS : NUM_WORDS;
+  localparam int            MEM_DEPTH = (PLUS_RVC == 1'b1) ? 2 * NUM_WORDS : NUM_WORDS;
 
+  // the cache's slots: the address bits above them set
+  localparam logic [AW-1:0] SLOTS     = (ICACHE_WORDS == 0) ? '0 : AW'(NUM_WORDS - ICACHE_WORDS);
+
+  // raddr_i: the fetch's word in IMEM; raddr_w: the word it reads, with rcache a slot
   logic [MEM_BITS-1:0] mem     [MEM_DEPTH];
+  logic [      AW-1:0] raddr_i;
   logic [      AW-1:0] raddr_w;
   logic [      AW-1:0] waddr_w;
   logic [SOC_ADDRW-1-AW-SOC_ADDRL:0] NC_raddr, NC_waddr;  // beyond IMEM
 
-  assign {NC_raddr, raddr_w} = raddr;
+  assign {NC_raddr, raddr_i} = raddr;
   assign {NC_waddr, waddr_w} = waddr;
+  assign raddr_w             = rcache ? (raddr_i | SLOTS) : raddr_i;
 
   generate
     if (PLUS_RVC == 1'b0) begin : g_words
@@ -113,6 +126,7 @@ module imem
 
       half_addr_t        addr_a;  // the halfword h
       half_addr_t        addr_b;  // h + 1
+      half_addr_t        fetch_h;  // the fetch's h, before the slots' bits
       halves_t           wr;  // the UART's word
       logic              en;  // a write, a load or the fetch
       logic       [15:0] dout_a;
@@ -125,7 +139,12 @@ module imem
       end
       `undef IMEM_HALFWORDS
 
-      // a write or a load: both halves of its word; else the fetch
+      // a write or a load: both halves of its word; else the fetch. Without
+      // the cache, one adder after the pick. With it, the fetch has its own,
+      // and its h + 1 gets the slots' bits after the add (the shorter path):
+      // the last slot wraps to the first
+      assign fetch_h = '{word: raddr_i, upper: rhalf};
+
       always_comb begin : _addr
         if ((we == 1'b1) || (lvld == 1'b1)) begin
           addr_a = '{word: waddr_w, upper: 1'b0};
@@ -133,7 +152,19 @@ module imem
         else begin
           addr_a = '{word: raddr_w, upper: rhalf};
         end
-        addr_b = half_addr_t'(addr_a + 1'b1);
+
+        if (ICACHE_WORDS == 0) begin
+          addr_b = half_addr_t'(addr_a + 1'b1);
+        end
+        else if ((we == 1'b1) || (lvld == 1'b1)) begin
+          addr_b = '{word: waddr_w, upper: 1'b1};
+        end
+        else begin
+          addr_b = half_addr_t'(fetch_h + 1'b1);
+          if (rcache == 1'b1) begin
+            addr_b.word = addr_b.word | SLOTS;
+          end
+        end
       end : _addr
 
       assign wr = wdat;

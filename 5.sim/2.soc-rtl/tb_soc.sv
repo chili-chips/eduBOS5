@@ -2079,7 +2079,7 @@ module tb_soc
           $fdisplay(ft, "%h", {dut.u_cpu.g_icache.u_icache.q_word, 2'b00});
         end
       end
-      ic_fill_clocks += int'(dut.u_cpu.g_icache.u_icache.state == dut.u_cpu.g_icache.u_icache.FILL);
+      ic_fill_clocks += int'(dut.u_cpu.g_icache.fill.vld);  // a fill waits on the SDRAM
       ic_waits += int'(dut.u_cpu.fetch_vld & ~dut.u_cpu.fetch_rdy);
       ic_fills += int'(dut.u_cpu.g_icache.u_icache.miss);
     end
