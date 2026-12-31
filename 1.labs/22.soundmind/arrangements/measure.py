@@ -97,7 +97,7 @@ TESTS = {
     'female': ('sus', 52, [52], None, 1.0,
                [('female-60-p', 'female-60-'), ('female-72-f', 'female-72-'), ('female-77-f', 'female-77-')]),
     'male': ('sus', 53, [53], None, 1.0,
-             [('male-48-f', 'male-48-'), ('male-60-f', 'male-60-'), ('male-65-f', 'male-65-')]),
+             [('male-48-f', 'male-48-'), ('male-58-p', 'male-58-'), ('male-60-f', 'male-60-')]),
     'ud': ('pluck', 32, [32], 70, 1.5, [('ud-a2', 'ud-a2'), ('ud-c3', 'ud-c3')]),
     'def': ('perc', None, [0], None, 0.5,
             [('ref-def-dum0', None), ('ref-def-dum1', None), ('ref-def-tek0', None), ('ref-def-tek1', None),

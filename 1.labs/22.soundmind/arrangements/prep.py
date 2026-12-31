@@ -54,7 +54,6 @@ def find(pat):
 
 
 OUT = []
-RESING_HEAD, RESING_S = 0.08, 1.2   # s: a male note's head as sung, then sung again (the board's 6 MB)
 UD_C2 = 18.094          # s: the pluck in hieronyme's ud tuning
 SAZ_SPLIT = 60          # velocity: a saz key's second take up to here, the first above
 SAZ_SECOND = ((55, 7.50, 8.11), (60, 9.93, 12.06), (62, 0.79, 1.36))   # key, cut (s) in ajaysm's scale
@@ -158,13 +157,12 @@ def sung_notes(path, fmin, fmax, min_s=0.25):
     return out
 
 
-def sung(cache, inst, layer, files, fmin, fmax, vel, lvl, resing=False):
+def sung(cache, inst, layer, files, fmin, fmax, vel, lvl):
     """A singer's notes on one vowel, one sample a key: every steady note of the scales and
     long tones, a 20 ms fade in, a loop in its middle; a key takes its steadiest loop (pitch
     spread under 15 cents), then the longest, of those within 40 cents of it. The key and its
     tuning: the pitch a 1.5 s note holds. files: (path, own layer); a take of the
-    other layer only fills a key this layer has none of. resing: the take's steady part
-    sung again for RESING_S (dsp.sung_sustain), the loop 0.8 to 1 s of it."""
+    other layer only fills a key this layer has none of."""
     takes = {}
     for f, own in files:
         for t0, t1, m in sung_notes(f, fmin, fmax):
@@ -190,12 +188,8 @@ def sung(cache, inst, layer, files, fmin, fmax, vel, lvl, resing=False):
                 continue
             rank = (own, lsd < 15, dur)
             if k not in takes or rank > takes[k][0]:
-                takes[k] = (rank, f, t0, dur, y, sr, ls, le, sc, f0, fsd, hf0, lf0, lsd, x)
-    for k, (_, f, t0, dur, y, sr, ls, le, sc, f0, fsd, hf0, lf0, lsd, x) in sorted(takes.items()):
-        z = sung_sustain(x, sr, hf0, RESING_HEAD, RESING_S, fmin, fmax, k) if resing else None
-        if z is not None:
-            y, ls, le, sc = find_loop(z, sr, hf0, RESING_HEAD + 0.3, len(z) / sr - 0.03, 0.8, 1.0, 25)
-            lf0, lsd = stable_f0(y, sr, ls / sr, le / sr)
+                takes[k] = (rank, f, t0, dur, y, sr, ls, le, sc, f0, fsd, hf0, lf0, lsd)
+    for k, (_, f, t0, dur, y, sr, ls, le, sc, f0, fsd, hf0, lf0, lsd) in sorted(takes.items()):
         root, corr = tune(hf0, k)
         click, jump = seam_click(y, ls, le, sr)
         y = norm(y, lvl, 'rms', sr)
@@ -347,18 +341,17 @@ def main():
                     f0_win=(0.03, 0.4), lvl=lv, floor_db=-50, fade_ms=120, at=true, art='short',
                     how='rms_peak')
 
-    # ---- voices (VocalSet): f5 (mezzo-soprano) on the vowel a, m5 (baritone) on u (darker,
-    # closer to real male singing than his a: README), from their slow scales in C and F and
-    # their long tones (3 keys): a sample on every note found; scales piano and long tones pp
-    # the soft layer, scales forte and straight long tones the loud; a key one layer has no
-    # take of borrows the other layer's. The male notes are sung again, 1.3 s long (README)
-    for who, inst, fmin, fmax, vowel in (('f5', 'female', 190, 900, 'a'), ('m5', 'male', 90, 430, 'u')):
+    # ---- voices (VocalSet): f5 (mezzo-soprano), m5 (baritone) on the vowel a, from their
+    # slow scales in C and F and their long tones (3 keys): a sample on every note found;
+    # scales piano and long tones pp the soft layer, scales forte and straight long tones the loud;
+    # a key one layer has no take of borrows the other layer's
+    for who, inst, fmin, fmax in (('f5', 'female', 190, 900), ('m5', 'male', 90, 430)):
         take = {'p': ['scales_c_slow_piano', 'scales_f_slow_piano', 'long_pp'],
                 'f': ['scales_c_slow_forte', 'scales_f_slow_forte', 'long_straight']}
         for layer, other, vr, lv in (('p', 'f', (0, 84), -16), ('f', 'p', (85, 127), -13)):
-            files = [(find(f'voice/{who}_{t}_{vowel}.wav'), own) for own, ly in ((True, layer), (False, other))
+            files = [(find(f'voice/{who}_{t}_a.wav'), own) for own, ly in ((True, layer), (False, other))
                      for t in take[ly]]
-            sung(cache, inst, layer, files, fmin, fmax, vr, lv, resing=inst == 'male')
+            sung(cache, inst, layer, files, fmin, fmax, vr, lv)
 
     # ---- def kit: ajneye's daf (dum, tek, two layers each), bendir dum low, pjcohen tambourine
     daf = find('def/17884*.wav')

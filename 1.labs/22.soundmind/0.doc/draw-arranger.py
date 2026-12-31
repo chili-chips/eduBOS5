@@ -32,7 +32,7 @@ def arranger():
             "learned on the board, composed by the network, arranged by rules, played on 32 voices")
     # the card
     f.box(60, 150, 220, 150, "microSD card\n\nSONGS.BIN: 165 songs\nBANK.BIN: 7 instruments,\n"
-          "74 recordings, 5.84 MB", GRY)
+          "72 recordings, 5.2 MB", GRY)
     # 1. learn
     f.head(340, 110, 400, "<b>1. Learn</b>: once, at start")
     f.box(340, 150, 300, 150, "the downbeat perceptron\n20 facts x 36 guesses a song,\n"

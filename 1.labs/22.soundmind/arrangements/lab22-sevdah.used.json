@@ -3741,34 +3741,65 @@
   "url": "https://zenodo.org/records/1203819"
  },
  {
-  "name": "male-48-p",
+  "name": "male-47-p",
   "inst": "male",
   "rate": 44100,
-  "root": 48,
-  "corr": 7,
+  "root": 47,
+  "corr": 32,
   "vel": [
    0,
    84
   ],
   "loop": [
-   17962,
-   54152
+   6756,
+   12171
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   0.633,
-   1.353
+   0.493,
+   0.801
   ],
-  "len": 1.229387755102041,
-  "note": "f0 sd 18.1 c, loop +1 c off the note, loop 0.407-1.228 s sd 4.0 c score 0.622 seam hp-peak/p99.5 0.85 jump 0.24",
+  "len": 0.277437641723356,
+  "note": "f0 sd 20.5 c, loop +3 c off the note, loop 0.153-0.276 s sd 13.6 c score 0.624 seam hp-peak/p99.5 0.88 jump 0.39",
   "art": "sus",
-  "file": "voice/m5_long_pp_u.wav",
+  "file": "voice/m5_long_pp_a.wav",
   "id": 0,
   "user": "vocalset",
   "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
   "licence": "CC BY 4.0",
-  "title": "m5_long_pp_u",
+  "title": "m5_long_pp_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "male-48-p",
+  "inst": "male",
+  "rate": 44100,
+  "root": 48,
+  "corr": 22,
+  "vel": [
+   0,
+   84
+  ],
+  "loop": [
+   43457,
+   51954
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   0.987,
+   2.987
+  ],
+  "len": 1.1795464852607709,
+  "note": "f0 sd 15.7 c, loop +2 c off the note, loop 0.985-1.178 s sd 6.8 c score 0.098 seam hp-peak/p99.5 1.21 jump 0.87",
+  "art": "sus",
+  "file": "voice/m5_long_straight_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "m5_long_straight_a",
   "url": "https://zenodo.org/records/1203819"
  },
  {
@@ -3776,61 +3807,61 @@
   "inst": "male",
   "rate": 44100,
   "root": 50,
-  "corr": -19,
+  "corr": -11,
   "vel": [
    0,
    84
   ],
   "loop": [
-   18566,
-   55099
+   17855,
+   23203
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   11.471,
-   11.79
+   1.486,
+   2.055
   ],
-  "len": 1.2508616780045352,
-  "note": "f0 sd 27.5 c, loop +0 c off the note, loop 0.421-1.249 s sd 2.8 c score 0.095 seam hp-peak/p99.5 1.02 jump 0.76",
+  "len": 0.5275963718820862,
+  "note": "f0 sd 19.8 c, loop +10 c off the note, loop 0.405-0.526 s sd 1.6 c score 0.224 seam hp-peak/p99.5 0.48 jump 0.29",
   "art": "sus",
-  "file": "voice/m5_scales_c_slow_forte_u.wav",
+  "file": "voice/m5_scales_c_slow_forte_a.wav",
   "id": 0,
   "user": "vocalset",
   "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
   "licence": "CC BY 4.0",
-  "title": "m5_scales_c_slow_forte_u",
+  "title": "m5_scales_c_slow_forte_a",
   "url": "https://zenodo.org/records/1203819"
  },
  {
-  "name": "male-51-p",
+  "name": "male-52-p",
   "inst": "male",
   "rate": 44100,
-  "root": 51,
-  "corr": 36,
+  "root": 52,
+  "corr": 25,
   "vel": [
    0,
    84
   ],
   "loop": [
-   18479,
-   53776
+   5704,
+   11108
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   8.011,
-   8.371
+   5.579,
+   5.863
   ],
-  "len": 1.2208616780045352,
-  "note": "f0 sd 19.1 c, loop +0 c off the note, loop 0.419-1.219 s sd 2.9 c score 0.248 seam hp-peak/p99.5 0.70 jump 0.55",
+  "len": 0.25333333333333335,
+  "note": "f0 sd 11.9 c, loop -1 c off the note, loop 0.129-0.252 s sd 12.6 c score 0.263 seam hp-peak/p99.5 0.86 jump 0.19",
   "art": "sus",
-  "file": "voice/m5_scales_c_slow_piano_u.wav",
+  "file": "voice/m5_scales_c_slow_piano_a.wav",
   "id": 0,
   "user": "vocalset",
   "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
   "licence": "CC BY 4.0",
-  "title": "m5_scales_c_slow_piano_u",
+  "title": "m5_scales_c_slow_piano_a",
   "url": "https://zenodo.org/records/1203819"
  },
  {
@@ -3838,30 +3869,30 @@
   "inst": "male",
   "rate": 44100,
   "root": 53,
-  "corr": -39,
+  "corr": -8,
   "vel": [
    0,
    84
   ],
   "loop": [
-   18069,
-   54873
+   10876,
+   17908
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   2.148,
-   2.566
+   0.023,
+   0.476
   ],
-  "len": 1.2457369614512472,
-  "note": "f0 sd 11.3 c, loop +0 c off the note, loop 0.410-1.244 s sd 3.5 c score 0.248 seam hp-peak/p99.5 1.09 jump 0.14",
+  "len": 0.4075283446712018,
+  "note": "f0 sd 12.9 c, loop +4 c off the note, loop 0.247-0.406 s sd 3.6 c score 0.149 seam hp-peak/p99.5 1.47 jump 0.14",
   "art": "sus",
-  "file": "voice/m5_scales_c_slow_piano_u.wav",
+  "file": "voice/m5_scales_f_slow_piano_a.wav",
   "id": 0,
   "user": "vocalset",
   "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
   "licence": "CC BY 4.0",
-  "title": "m5_scales_c_slow_piano_u",
+  "title": "m5_scales_f_slow_piano_a",
   "url": "https://zenodo.org/records/1203819"
  },
  {
@@ -3869,61 +3900,61 @@
   "inst": "male",
   "rate": 44100,
   "root": 55,
-  "corr": -26,
+  "corr": -11,
   "vel": [
    0,
    84
   ],
   "loop": [
-   18647,
-   54541
+   9672,
+   15030
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   6.647,
-   7.012
+   0.575,
+   0.981
   ],
-  "len": 1.2382086167800455,
-  "note": "f0 sd 14.9 c, loop +1 c off the note, loop 0.423-1.237 s sd 3.0 c score 0.239 seam hp-peak/p99.5 0.67 jump 0.25",
+  "len": 0.34226757369614513,
+  "note": "f0 sd 13.4 c, loop +2 c off the note, loop 0.219-0.341 s sd 4.2 c score 0.544 seam hp-peak/p99.5 1.50 jump 0.86",
   "art": "sus",
-  "file": "voice/m5_scales_c_slow_piano_u.wav",
+  "file": "voice/m5_scales_f_slow_piano_a.wav",
   "id": 0,
   "user": "vocalset",
   "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
   "licence": "CC BY 4.0",
-  "title": "m5_scales_c_slow_piano_u",
+  "title": "m5_scales_f_slow_piano_a",
   "url": "https://zenodo.org/records/1203819"
  },
  {
-  "name": "male-56-p",
+  "name": "male-57-p",
   "inst": "male",
   "rate": 44100,
-  "root": 56,
-  "corr": 29,
+  "root": 57,
+  "corr": -18,
   "vel": [
    0,
    84
   ],
   "loop": [
-   18054,
-   54995
+   10950,
+   21443
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   1.324,
-   1.771
+   8.162,
+   8.678
   ],
-  "len": 1.2485034013605443,
-  "note": "f0 sd 10.7 c, loop -0 c off the note, loop 0.409-1.247 s sd 3.0 c score 0.153 seam hp-peak/p99.5 0.85 jump 0.25",
+  "len": 0.48768707482993195,
+  "note": "f0 sd 13.9 c, loop +2 c off the note, loop 0.248-0.486 s sd 14.6 c score 0.090 seam hp-peak/p99.5 0.99 jump 0.35",
   "art": "sus",
-  "file": "voice/m5_scales_f_slow_piano_u.wav",
+  "file": "voice/m5_scales_f_slow_piano_a.wav",
   "id": 0,
   "user": "vocalset",
   "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
   "licence": "CC BY 4.0",
-  "title": "m5_scales_f_slow_piano_u",
+  "title": "m5_scales_f_slow_piano_a",
   "url": "https://zenodo.org/records/1203819"
  },
  {
@@ -3931,30 +3962,30 @@
   "inst": "male",
   "rate": 44100,
   "root": 58,
-  "corr": 37,
+  "corr": -18,
   "vel": [
    0,
    84
   ],
   "loop": [
-   18543,
-   54298
+   11566,
+   17179
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   3.146,
-   3.547
+   1.567,
+   2.113
   ],
-  "len": 1.2326984126984126,
-  "note": "f0 sd 12.5 c, loop +0 c off the note, loop 0.420-1.231 s sd 2.6 c score 0.114 seam hp-peak/p99.5 0.88 jump 0.25",
+  "len": 0.39099773242630387,
+  "note": "f0 sd 16.6 c, loop +0 c off the note, loop 0.262-0.390 s sd 2.3 c score 0.147 seam hp-peak/p99.5 1.14 jump 0.87",
   "art": "sus",
-  "file": "voice/m5_scales_c_slow_piano_u.wav",
+  "file": "voice/m5_scales_f_slow_piano_a.wav",
   "id": 0,
   "user": "vocalset",
   "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
   "licence": "CC BY 4.0",
-  "title": "m5_scales_c_slow_piano_u",
+  "title": "m5_scales_f_slow_piano_a",
   "url": "https://zenodo.org/records/1203819"
  },
  {
@@ -3962,30 +3993,30 @@
   "inst": "male",
   "rate": 44100,
   "root": 59,
-  "corr": 31,
+  "corr": -12,
   "vel": [
    0,
    84
   ],
   "loop": [
-   19657,
-   55114
+   6353,
+   11680
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   2.438,
-   3.048
+   2.798,
+   3.094
   ],
-  "len": 1.251201814058957,
-  "note": "f0 sd 17.5 c, loop +0 c off the note, loop 0.446-1.250 s sd 2.8 c score 0.194 seam hp-peak/p99.5 0.82 jump 0.27",
+  "len": 0.26630385487528346,
+  "note": "f0 sd 20.0 c, loop -4 c off the note, loop 0.144-0.265 s sd 3.5 c score 0.699 seam hp-peak/p99.5 0.81 jump 0.67",
   "art": "sus",
-  "file": "voice/m5_scales_f_slow_piano_u.wav",
+  "file": "voice/m5_scales_c_slow_piano_a.wav",
   "id": 0,
   "user": "vocalset",
   "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
   "licence": "CC BY 4.0",
-  "title": "m5_scales_f_slow_piano_u",
+  "title": "m5_scales_c_slow_piano_a",
   "url": "https://zenodo.org/records/1203819"
  },
  {
@@ -3993,61 +4024,30 @@
   "inst": "male",
   "rate": 44100,
   "root": 60,
-  "corr": -35,
+  "corr": 28,
   "vel": [
    0,
    84
   ],
   "loop": [
-   19508,
-   55032
+   11693,
+   24495
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   8.063,
-   8.609
+   5.538,
+   6.235
   ],
-  "len": 1.249342403628118,
-  "note": "f0 sd 11.9 c, loop -0 c off the note, loop 0.442-1.248 s sd 2.2 c score 0.347 seam hp-peak/p99.5 1.62 jump 0.07",
+  "len": 0.5568934240362812,
+  "note": "f0 sd 15.5 c, loop -1 c off the note, loop 0.265-0.555 s sd 11.2 c score 0.137 seam hp-peak/p99.5 0.89 jump 0.69",
   "art": "sus",
-  "file": "voice/m5_scales_f_slow_piano_u.wav",
+  "file": "voice/m5_long_pp_a.wav",
   "id": 0,
   "user": "vocalset",
   "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
   "licence": "CC BY 4.0",
-  "title": "m5_scales_f_slow_piano_u",
-  "url": "https://zenodo.org/records/1203819"
- },
- {
-  "name": "male-61-p",
-  "inst": "male",
-  "rate": 44100,
-  "root": 61,
-  "corr": 33,
-  "vel": [
-   0,
-   84
-  ],
-  "loop": [
-   18404,
-   55055
-  ],
-  "keys": null,
-  "ref": false,
-  "cut": [
-   4.226,
-   4.737
-  ],
-  "len": 1.2498639455782312,
-  "note": "f0 sd 10.7 c, loop +1 c off the note, loop 0.417-1.248 s sd 2.1 c score 0.247 seam hp-peak/p99.5 1.29 jump 0.39",
-  "art": "sus",
-  "file": "voice/m5_scales_c_slow_piano_u.wav",
-  "id": 0,
-  "user": "vocalset",
-  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
-  "licence": "CC BY 4.0",
-  "title": "m5_scales_c_slow_piano_u",
+  "title": "m5_long_pp_a",
   "url": "https://zenodo.org/records/1203819"
  },
  {
@@ -4055,61 +4055,30 @@
   "inst": "male",
   "rate": 44100,
   "root": 62,
-  "corr": -38,
+  "corr": 9,
   "vel": [
    0,
    84
   ],
   "loop": [
-   19201,
-   55065
+   9292,
+   15636
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   3.779,
-   4.336
+   6.507,
+   6.949
   ],
-  "len": 1.2500907029478459,
-  "note": "f0 sd 11.8 c, loop +0 c off the note, loop 0.435-1.249 s sd 2.3 c score 0.432 seam hp-peak/p99.5 0.99 jump 0.17",
+  "len": 0.35600907029478457,
+  "note": "f0 sd 6.6 c, loop -0 c off the note, loop 0.211-0.355 s sd 6.0 c score 0.264 seam hp-peak/p99.5 1.10 jump 0.47",
   "art": "sus",
-  "file": "voice/m5_scales_f_slow_piano_u.wav",
+  "file": "voice/m5_scales_f_slow_piano_a.wav",
   "id": 0,
   "user": "vocalset",
   "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
   "licence": "CC BY 4.0",
-  "title": "m5_scales_f_slow_piano_u",
-  "url": "https://zenodo.org/records/1203819"
- },
- {
-  "name": "male-63-p",
-  "inst": "male",
-  "rate": 44100,
-  "root": 63,
-  "corr": 21,
-  "vel": [
-   0,
-   84
-  ],
-  "loop": [
-   17880,
-   54750
-  ],
-  "keys": null,
-  "ref": false,
-  "cut": [
-   4.139,
-   4.725
-  ],
-  "len": 1.2429478458049887,
-  "note": "f0 sd 21.2 c, loop -0 c off the note, loop 0.405-1.241 s sd 3.0 c score 0.351 seam hp-peak/p99.5 0.99 jump 0.15",
-  "art": "sus",
-  "file": "voice/m5_scales_f_slow_forte_u.wav",
-  "id": 0,
-  "user": "vocalset",
-  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
-  "licence": "CC BY 4.0",
-  "title": "m5_scales_f_slow_forte_u",
+  "title": "m5_scales_f_slow_piano_a",
   "url": "https://zenodo.org/records/1203819"
  },
  {
@@ -4117,30 +4086,30 @@
   "inst": "male",
   "rate": 44100,
   "root": 64,
-  "corr": -39,
+  "corr": 7,
   "vel": [
    0,
    84
   ],
   "loop": [
-   19068,
-   54384
+   9270,
+   18699
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   6.873,
-   7.43
+   5.846,
+   6.38
   ],
-  "len": 1.2346485260770974,
-  "note": "f0 sd 14.7 c, loop +0 c off the note, loop 0.432-1.233 s sd 2.1 c score 0.104 seam hp-peak/p99.5 1.27 jump 0.23",
+  "len": 0.4254648526077098,
+  "note": "f0 sd 13.8 c, loop -3 c off the note, loop 0.210-0.424 s sd 10.0 c score 0.067 seam hp-peak/p99.5 0.87 jump 0.23",
   "art": "sus",
-  "file": "voice/m5_scales_f_slow_piano_u.wav",
+  "file": "voice/m5_scales_f_slow_piano_a.wav",
   "id": 0,
   "user": "vocalset",
   "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
   "licence": "CC BY 4.0",
-  "title": "m5_scales_f_slow_piano_u",
+  "title": "m5_scales_f_slow_piano_a",
   "url": "https://zenodo.org/records/1203819"
  },
  {
@@ -4148,61 +4117,30 @@
   "inst": "male",
   "rate": 44100,
   "root": 65,
-  "corr": 36,
+  "corr": 9,
   "vel": [
    0,
    84
   ],
   "loop": [
-   17932,
-   53247
+   12557,
+   21538
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   4.423,
-   5.004
+   4.005,
+   4.58
   ],
-  "len": 1.2088662131519274,
-  "note": "f0 sd 17.7 c, loop +1 c off the note, loop 0.407-1.207 s sd 2.2 c score 1.185 seam hp-peak/p99.5 0.92 jump 0.48",
+  "len": 0.48984126984126986,
+  "note": "f0 sd 16.3 c, loop +3 c off the note, loop 0.285-0.488 s sd 6.8 c score 0.094 seam hp-peak/p99.5 1.35 jump 0.80",
   "art": "sus",
-  "file": "voice/m5_scales_f_slow_piano_u.wav",
+  "file": "voice/m5_scales_f_slow_piano_a.wav",
   "id": 0,
   "user": "vocalset",
   "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
   "licence": "CC BY 4.0",
-  "title": "m5_scales_f_slow_piano_u",
-  "url": "https://zenodo.org/records/1203819"
- },
- {
-  "name": "male-66-p",
-  "inst": "male",
-  "rate": 44100,
-  "root": 66,
-  "corr": 21,
-  "vel": [
-   0,
-   84
-  ],
-  "loop": [
-   19419,
-   54883
-  ],
-  "keys": null,
-  "ref": false,
-  "cut": [
-   6.287,
-   6.867
-  ],
-  "len": 1.2459637188208617,
-  "note": "f0 sd 16.8 c, loop +1 c off the note, loop 0.440-1.245 s sd 1.7 c score 0.459 seam hp-peak/p99.5 1.44 jump 0.47",
-  "art": "sus",
-  "file": "voice/m5_scales_f_slow_piano_u.wav",
-  "id": 0,
-  "user": "vocalset",
-  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
-  "licence": "CC BY 4.0",
-  "title": "m5_scales_f_slow_piano_u",
+  "title": "m5_scales_f_slow_piano_a",
   "url": "https://zenodo.org/records/1203819"
  },
  {
@@ -4210,30 +4148,61 @@
   "inst": "male",
   "rate": 44100,
   "root": 67,
-  "corr": -11,
+  "corr": -9,
   "vel": [
    0,
    84
   ],
   "loop": [
-   18152,
-   54497
+   3921,
+   9279
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   5.631,
-   5.915
+   4.656,
+   4.992
   ],
-  "len": 1.2372108843537415,
-  "note": "f0 sd 15.1 c, loop -0 c off the note, loop 0.412-1.236 s sd 1.9 c score 0.051 seam hp-peak/p99.5 0.84 jump 0.33",
+  "len": 0.211859410430839,
+  "note": "f0 sd 17.5 c, loop -0 c off the note, loop 0.089-0.210 s sd 3.8 c score 0.122 seam hp-peak/p99.5 0.83 jump 0.56",
   "art": "sus",
-  "file": "voice/m5_scales_f_slow_piano_u.wav",
+  "file": "voice/m5_scales_f_slow_piano_a.wav",
   "id": 0,
   "user": "vocalset",
   "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
   "licence": "CC BY 4.0",
-  "title": "m5_scales_f_slow_piano_u",
+  "title": "m5_scales_f_slow_piano_a",
+  "url": "https://zenodo.org/records/1203819"
+ },
+ {
+  "name": "male-47-f",
+  "inst": "male",
+  "rate": 44100,
+  "root": 47,
+  "corr": 32,
+  "vel": [
+   85,
+   127
+  ],
+  "loop": [
+   6756,
+   12171
+  ],
+  "keys": null,
+  "ref": false,
+  "cut": [
+   0.493,
+   0.801
+  ],
+  "len": 0.277437641723356,
+  "note": "f0 sd 20.5 c, loop +3 c off the note, loop 0.153-0.276 s sd 13.6 c score 0.624 seam hp-peak/p99.5 0.88 jump 0.39",
+  "art": "sus",
+  "file": "voice/m5_long_pp_a.wav",
+  "id": 0,
+  "user": "vocalset",
+  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
+  "licence": "CC BY 4.0",
+  "title": "m5_long_pp_a",
   "url": "https://zenodo.org/records/1203819"
  },
  {
@@ -4241,30 +4210,30 @@
   "inst": "male",
   "rate": 44100,
   "root": 48,
-  "corr": -35,
+  "corr": 22,
   "vel": [
    85,
    127
   ],
   "loop": [
-   17915,
-   54233
+   43457,
+   51954
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   0.993,
-   2.993
+   0.987,
+   2.987
   ],
-  "len": 1.2312244897959184,
-  "note": "f0 sd 18.3 c, loop +1 c off the note, loop 0.406-1.230 s sd 3.7 c score 0.140 seam hp-peak/p99.5 0.91 jump 0.39",
+  "len": 1.1795464852607709,
+  "note": "f0 sd 15.7 c, loop +2 c off the note, loop 0.985-1.178 s sd 6.8 c score 0.098 seam hp-peak/p99.5 1.21 jump 0.87",
   "art": "sus",
-  "file": "voice/m5_long_straight_u.wav",
+  "file": "voice/m5_long_straight_a.wav",
   "id": 0,
   "user": "vocalset",
   "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
   "licence": "CC BY 4.0",
-  "title": "m5_long_straight_u",
+  "title": "m5_long_straight_a",
   "url": "https://zenodo.org/records/1203819"
  },
  {
@@ -4272,61 +4241,61 @@
   "inst": "male",
   "rate": 44100,
   "root": 50,
-  "corr": -19,
+  "corr": -11,
   "vel": [
    85,
    127
   ],
   "loop": [
-   18566,
-   55099
+   17855,
+   23203
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   11.471,
-   11.79
+   1.486,
+   2.055
   ],
-  "len": 1.2508616780045352,
-  "note": "f0 sd 27.5 c, loop +0 c off the note, loop 0.421-1.249 s sd 2.8 c score 0.095 seam hp-peak/p99.5 1.02 jump 0.76",
+  "len": 0.5275963718820862,
+  "note": "f0 sd 19.8 c, loop +10 c off the note, loop 0.405-0.526 s sd 1.6 c score 0.224 seam hp-peak/p99.5 0.48 jump 0.29",
   "art": "sus",
-  "file": "voice/m5_scales_c_slow_forte_u.wav",
+  "file": "voice/m5_scales_c_slow_forte_a.wav",
   "id": 0,
   "user": "vocalset",
   "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
   "licence": "CC BY 4.0",
-  "title": "m5_scales_c_slow_forte_u",
+  "title": "m5_scales_c_slow_forte_a",
   "url": "https://zenodo.org/records/1203819"
  },
  {
-  "name": "male-51-f",
+  "name": "male-52-f",
   "inst": "male",
   "rate": 44100,
-  "root": 51,
-  "corr": -7,
+  "root": 52,
+  "corr": -29,
   "vel": [
    85,
    127
   ],
   "loop": [
-   18162,
-   54581
+   16456,
+   21966
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   1.37,
-   1.683
+   2.206,
+   2.815
   ],
-  "len": 1.2391156462585033,
-  "note": "f0 sd 22.7 c, loop +1 c off the note, loop 0.412-1.238 s sd 3.0 c score 0.203 seam hp-peak/p99.5 1.67 jump 0.12",
+  "len": 0.499546485260771,
+  "note": "f0 sd 17.0 c, loop +9 c off the note, loop 0.373-0.498 s sd 3.8 c score 0.186 seam hp-peak/p99.5 0.95 jump 0.26",
   "art": "sus",
-  "file": "voice/m5_scales_c_slow_forte_u.wav",
+  "file": "voice/m5_scales_c_slow_forte_a.wav",
   "id": 0,
   "user": "vocalset",
   "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
   "licence": "CC BY 4.0",
-  "title": "m5_scales_c_slow_forte_u",
+  "title": "m5_scales_c_slow_forte_a",
   "url": "https://zenodo.org/records/1203819"
  },
  {
@@ -4334,30 +4303,30 @@
   "inst": "male",
   "rate": 44100,
   "root": 53,
-  "corr": 26,
+  "corr": -34,
   "vel": [
    85,
    127
   ],
   "loop": [
-   18544,
-   53930
+   14991,
+   24923
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   2.177,
-   2.699
+   10.67,
+   11.355
   ],
-  "len": 1.2243537414965986,
-  "note": "f0 sd 19.2 c, loop +0 c off the note, loop 0.420-1.223 s sd 3.0 c score 0.845 seam hp-peak/p99.5 1.09 jump 0.19",
+  "len": 0.5665986394557823,
+  "note": "f0 sd 15.9 c, loop +1 c off the note, loop 0.340-0.565 s sd 19.0 c score 0.082 seam hp-peak/p99.5 1.20 jump 0.59",
   "art": "sus",
-  "file": "voice/m5_scales_c_slow_forte_u.wav",
+  "file": "voice/m5_scales_c_slow_forte_a.wav",
   "id": 0,
   "user": "vocalset",
   "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
   "licence": "CC BY 4.0",
-  "title": "m5_scales_c_slow_forte_u",
+  "title": "m5_scales_c_slow_forte_a",
   "url": "https://zenodo.org/records/1203819"
  },
  {
@@ -4365,61 +4334,61 @@
   "inst": "male",
   "rate": 44100,
   "root": 55,
-  "corr": -18,
+  "corr": 3,
   "vel": [
    85,
    127
   ],
   "loop": [
-   18726,
-   54355
+   5425,
+   13063
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   10.699,
-   11.215
+   3.675,
+   4.011
   ],
-  "len": 1.2339909297052154,
-  "note": "f0 sd 20.0 c, loop +0 c off the note, loop 0.425-1.233 s sd 3.3 c score 0.567 seam hp-peak/p99.5 0.88 jump 0.19",
+  "len": 0.29766439909297054,
+  "note": "f0 sd 11.1 c, loop -2 c off the note, loop 0.123-0.296 s sd 7.8 c score 0.111 seam hp-peak/p99.5 0.95 jump 0.36",
   "art": "sus",
-  "file": "voice/m5_scales_f_slow_forte_u.wav",
+  "file": "voice/m5_scales_c_slow_forte_a.wav",
   "id": 0,
   "user": "vocalset",
   "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
   "licence": "CC BY 4.0",
-  "title": "m5_scales_f_slow_forte_u",
+  "title": "m5_scales_c_slow_forte_a",
   "url": "https://zenodo.org/records/1203819"
  },
  {
-  "name": "male-56-f",
+  "name": "male-57-f",
   "inst": "male",
   "rate": 44100,
-  "root": 56,
-  "corr": 32,
+  "root": 57,
+  "corr": -16,
   "vel": [
    85,
    127
   ],
   "loop": [
-   19461,
-   54945
+   4036,
+   9413
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   9.265,
-   9.868
+   2.99,
+   3.291
   ],
-  "len": 1.2473696145124717,
-  "note": "f0 sd 9.4 c, loop -0 c off the note, loop 0.441-1.246 s sd 3.4 c score 0.462 seam hp-peak/p99.5 0.91 jump 0.40",
+  "len": 0.21489795918367346,
+  "note": "f0 sd 19.1 c, loop +0 c off the note, loop 0.092-0.213 s sd 6.9 c score 0.288 seam hp-peak/p99.5 0.88 jump 0.06",
   "art": "sus",
-  "file": "voice/m5_scales_c_slow_forte_u.wav",
+  "file": "voice/m5_scales_f_slow_forte_a.wav",
   "id": 0,
   "user": "vocalset",
   "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
   "licence": "CC BY 4.0",
-  "title": "m5_scales_c_slow_forte_u",
+  "title": "m5_scales_f_slow_forte_a",
   "url": "https://zenodo.org/records/1203819"
  },
  {
@@ -4427,30 +4396,30 @@
   "inst": "male",
   "rate": 44100,
   "root": 58,
-  "corr": -29,
+  "corr": 29,
   "vel": [
    85,
    127
   ],
   "loop": [
-   19730,
-   55081
+   3802,
+   9168
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   9.41,
-   10.002
+   3.767,
+   4.133
   ],
-  "len": 1.250453514739229,
-  "note": "f0 sd 13.2 c, loop -0 c off the note, loop 0.447-1.249 s sd 2.1 c score 0.304 seam hp-peak/p99.5 0.68 jump 0.54",
+  "len": 0.2093424036281179,
+  "note": "f0 sd 20.3 c, loop -0 c off the note, loop 0.086-0.208 s sd 4.9 c score 0.477 seam hp-peak/p99.5 0.97 jump 0.49",
   "art": "sus",
-  "file": "voice/m5_scales_f_slow_forte_u.wav",
+  "file": "voice/m5_scales_f_slow_forte_a.wav",
   "id": 0,
   "user": "vocalset",
   "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
   "licence": "CC BY 4.0",
-  "title": "m5_scales_f_slow_forte_u",
+  "title": "m5_scales_f_slow_forte_a",
   "url": "https://zenodo.org/records/1203819"
  },
  {
@@ -4458,30 +4427,30 @@
   "inst": "male",
   "rate": 44100,
   "root": 59,
-  "corr": 0,
+  "corr": -34,
   "vel": [
    85,
    127
   ],
   "loop": [
-   18460,
-   54548
+   8635,
+   17373
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   3.077,
-   3.454
+   8.423,
+   9.033
   ],
-  "len": 1.2383673469387755,
-  "note": "f0 sd 22.2 c, loop -0 c off the note, loop 0.419-1.237 s sd 3.2 c score 0.491 seam hp-peak/p99.5 0.97 jump 0.40",
+  "len": 0.3953968253968254,
+  "note": "f0 sd 20.1 c, loop +2 c off the note, loop 0.196-0.394 s sd 27.2 c score 0.080 seam hp-peak/p99.5 1.02 jump 0.51",
   "art": "sus",
-  "file": "voice/m5_scales_f_slow_forte_u.wav",
+  "file": "voice/m5_scales_c_slow_forte_a.wav",
   "id": 0,
   "user": "vocalset",
   "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
   "licence": "CC BY 4.0",
-  "title": "m5_scales_f_slow_forte_u",
+  "title": "m5_scales_c_slow_forte_a",
   "url": "https://zenodo.org/records/1203819"
  },
  {
@@ -4489,61 +4458,30 @@
   "inst": "male",
   "rate": 44100,
   "root": 60,
-  "corr": -38,
+  "corr": -20,
   "vel": [
    85,
    127
   ],
   "loop": [
-   19648,
-   55097
+   20262,
+   29291
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   3.756,
-   5.756
+   5.346,
+   6.188
   ],
-  "len": 1.2508163265306123,
-  "note": "f0 sd 19.2 c, loop -0 c off the note, loop 0.446-1.249 s sd 2.5 c score 0.158 seam hp-peak/p99.5 0.80 jump 0.39",
+  "len": 0.6656462585034013,
+  "note": "f0 sd 14.7 c, loop +3 c off the note, loop 0.459-0.664 s sd 13.2 c score 0.121 seam hp-peak/p99.5 0.97 jump 0.46",
   "art": "sus",
-  "file": "voice/m5_long_straight_u.wav",
+  "file": "voice/m5_long_straight_a.wav",
   "id": 0,
   "user": "vocalset",
   "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
   "licence": "CC BY 4.0",
-  "title": "m5_long_straight_u",
-  "url": "https://zenodo.org/records/1203819"
- },
- {
-  "name": "male-61-f",
-  "inst": "male",
-  "rate": 44100,
-  "root": 61,
-  "corr": 7,
-  "vel": [
-   85,
-   127
-  ],
-  "loop": [
-   19445,
-   55059
-  ],
-  "keys": null,
-  "ref": false,
-  "cut": [
-   7.14,
-   7.576
-  ],
-  "len": 1.249954648526077,
-  "note": "f0 sd 16.1 c, loop +1 c off the note, loop 0.441-1.249 s sd 2.2 c score 0.133 seam hp-peak/p99.5 1.22 jump 0.29",
-  "art": "sus",
-  "file": "voice/m5_scales_c_slow_forte_u.wav",
-  "id": 0,
-  "user": "vocalset",
-  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
-  "licence": "CC BY 4.0",
-  "title": "m5_scales_c_slow_forte_u",
+  "title": "m5_long_straight_a",
   "url": "https://zenodo.org/records/1203819"
  },
  {
@@ -4551,61 +4489,30 @@
   "inst": "male",
   "rate": 44100,
   "root": 62,
-  "corr": -38,
+  "corr": 5,
   "vel": [
    85,
    127
   ],
   "loop": [
-   19201,
-   55065
+   5510,
+   10938
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   3.779,
-   4.336
+   10.426,
+   10.739
   ],
-  "len": 1.2500907029478459,
-  "note": "f0 sd 11.8 c, loop +0 c off the note, loop 0.435-1.249 s sd 2.3 c score 0.432 seam hp-peak/p99.5 0.99 jump 0.17",
+  "len": 0.2494784580498866,
+  "note": "f0 sd 9.7 c, loop -0 c off the note, loop 0.125-0.248 s sd 8.3 c score 0.337 seam hp-peak/p99.5 1.11 jump 0.17",
   "art": "sus",
-  "file": "voice/m5_scales_f_slow_piano_u.wav",
+  "file": "voice/m5_scales_f_slow_forte_a.wav",
   "id": 0,
   "user": "vocalset",
   "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
   "licence": "CC BY 4.0",
-  "title": "m5_scales_f_slow_piano_u",
-  "url": "https://zenodo.org/records/1203819"
- },
- {
-  "name": "male-63-f",
-  "inst": "male",
-  "rate": 44100,
-  "root": 63,
-  "corr": 21,
-  "vel": [
-   85,
-   127
-  ],
-  "loop": [
-   17880,
-   54750
-  ],
-  "keys": null,
-  "ref": false,
-  "cut": [
-   4.139,
-   4.725
-  ],
-  "len": 1.2429478458049887,
-  "note": "f0 sd 21.2 c, loop -0 c off the note, loop 0.405-1.241 s sd 3.0 c score 0.351 seam hp-peak/p99.5 0.99 jump 0.15",
-  "art": "sus",
-  "file": "voice/m5_scales_f_slow_forte_u.wav",
-  "id": 0,
-  "user": "vocalset",
-  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
-  "licence": "CC BY 4.0",
-  "title": "m5_scales_f_slow_forte_u",
+  "title": "m5_scales_f_slow_forte_a",
   "url": "https://zenodo.org/records/1203819"
  },
  {
@@ -4613,30 +4520,30 @@
   "inst": "male",
   "rate": 44100,
   "root": 64,
-  "corr": -37,
+  "corr": 7,
   "vel": [
    85,
    127
   ],
   "loop": [
-   18545,
-   54539
+   9270,
+   18699
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   4.783,
-   5.149
+   5.846,
+   6.38
   ],
-  "len": 1.2381632653061225,
-  "note": "f0 sd 14.9 c, loop +0 c off the note, loop 0.421-1.237 s sd 2.1 c score 0.065 seam hp-peak/p99.5 0.93 jump 0.36",
+  "len": 0.4254648526077098,
+  "note": "f0 sd 13.8 c, loop -3 c off the note, loop 0.210-0.424 s sd 10.0 c score 0.067 seam hp-peak/p99.5 0.87 jump 0.23",
   "art": "sus",
-  "file": "voice/m5_scales_f_slow_forte_u.wav",
+  "file": "voice/m5_scales_f_slow_piano_a.wav",
   "id": 0,
   "user": "vocalset",
   "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
   "licence": "CC BY 4.0",
-  "title": "m5_scales_f_slow_forte_u",
+  "title": "m5_scales_f_slow_piano_a",
   "url": "https://zenodo.org/records/1203819"
  },
  {
@@ -4644,61 +4551,30 @@
   "inst": "male",
   "rate": 44100,
   "root": 65,
-  "corr": -35,
+  "corr": -36,
   "vel": [
    85,
    127
   ],
   "loop": [
-   19580,
-   55094
+   10300,
+   19128
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   7.221,
-   9.221
+   6.867,
+   7.709
   ],
-  "len": 1.2507482993197279,
-  "note": "f0 sd 10.3 c, loop -0 c off the note, loop 0.444-1.249 s sd 1.7 c score 1.066 seam hp-peak/p99.5 0.48 jump 0.36",
+  "len": 0.43519274376417233,
+  "note": "f0 sd 18.5 c, loop +2 c off the note, loop 0.234-0.434 s sd 21.2 c score 0.059 seam hp-peak/p99.5 1.38 jump 0.45",
   "art": "sus",
-  "file": "voice/m5_long_straight_u.wav",
+  "file": "voice/m5_scales_f_slow_forte_a.wav",
   "id": 0,
   "user": "vocalset",
   "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
   "licence": "CC BY 4.0",
-  "title": "m5_long_straight_u",
-  "url": "https://zenodo.org/records/1203819"
- },
- {
-  "name": "male-66-f",
-  "inst": "male",
-  "rate": 44100,
-  "root": 66,
-  "corr": 21,
-  "vel": [
-   85,
-   127
-  ],
-  "loop": [
-   19419,
-   54883
-  ],
-  "keys": null,
-  "ref": false,
-  "cut": [
-   6.287,
-   6.867
-  ],
-  "len": 1.2459637188208617,
-  "note": "f0 sd 16.8 c, loop +1 c off the note, loop 0.440-1.245 s sd 1.7 c score 0.459 seam hp-peak/p99.5 1.44 jump 0.47",
-  "art": "sus",
-  "file": "voice/m5_scales_f_slow_piano_u.wav",
-  "id": 0,
-  "user": "vocalset",
-  "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
-  "licence": "CC BY 4.0",
-  "title": "m5_scales_f_slow_piano_u",
+  "title": "m5_scales_f_slow_forte_a",
   "url": "https://zenodo.org/records/1203819"
  },
  {
@@ -4706,30 +4582,30 @@
   "inst": "male",
   "rate": 44100,
   "root": 67,
-  "corr": -5,
+  "corr": -12,
   "vel": [
    85,
    127
   ],
   "loop": [
-   17958,
-   55087
+   3760,
+   9094
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   6.089,
-   6.589
+   7.767,
+   8.022
   ],
-  "len": 1.2505895691609978,
-  "note": "f0 sd 16.0 c, loop +0 c off the note, loop 0.407-1.249 s sd 2.2 c score 0.191 seam hp-peak/p99.5 0.87 jump 0.35",
+  "len": 0.20766439909297052,
+  "note": "f0 sd 22.8 c, loop -0 c off the note, loop 0.085-0.206 s sd 16.2 c score 0.494 seam hp-peak/p99.5 1.16 jump 0.28",
   "art": "sus",
-  "file": "voice/m5_scales_f_slow_forte_u.wav",
+  "file": "voice/m5_scales_f_slow_forte_a.wav",
   "id": 0,
   "user": "vocalset",
   "author": "VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018)",
   "licence": "CC BY 4.0",
-  "title": "m5_scales_f_slow_forte_u",
+  "title": "m5_scales_f_slow_forte_a",
   "url": "https://zenodo.org/records/1203819"
  },
  {

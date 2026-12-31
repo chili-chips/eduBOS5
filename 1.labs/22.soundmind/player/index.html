@@ -378,15 +378,14 @@ function audio() {
 // samples/index.json, measured, so every voice plays as loud. Every tune lies in B3
 // to G5, so one octave fits all 183: the saz, the cello and the male voice
 // play it an octave below the print (B2 to G4), the female voice as printed;
-// the singers' samples span C3 to G4 (the baritone, on "u") and C4 to G5
-// (the mezzo-soprano, on "a"). The clarinet plays an octave
+// the singers' samples span B2 to G4 and C4 to G5. The clarinet plays an octave
 // down too, in its dark low register, when the whole tune then stays at its
 // lowest note (low: D3) or above: 177 of the 183; the other 6 as printed.
 const SAMPLED = {
   saz:      { oct: -1, attack: 0.002, release: 0.25, strings: true, courses: true },
   cello:    { oct: -1, attack: 0.04, release: 0.3 },
   clarinet: { oct: -1, low: 50, attack: 0.012, release: 0.12 },
-  male:     { oct: -1, attack: 0.06, release: 0.15, sing: true },
+  male:     { oct: -1, attack: 0.06, release: 0.15 },
   female:   { oct: 0, attack: 0.06, release: 0.15 },
 };
 let INDEX = null;                 // samples/index.json
@@ -487,33 +486,12 @@ function playSample(n, m, t, dur, v, gain, course) {
     g.gain.setTargetAtTime(0, t + dur, v.release / 3);
     stopAt = Math.min(t + dur + v.release * 2, t + n.buf.duration / src.playbackRate.value);
   }
-  if (v.sing) singPitch(src, t, dur);
   src.connect(g);
   g.connect(master);
   if (v.strings && !course) g.connect(strings);   // the saz: its open strings ring along
   src.start(t, n.delay);
   src.stop(stopAt);
   live.push({ gain: g, stopAt });
-}
-
-// The male voice's samples hold their pitch steady (arrangements/README.md): a
-// singer's pitch on top, as arrange.py's human_pitch. A scoop up into the note
-// (20 to 45 cents, about 0.1 s); on a held note a vibrato after 0.3 s, 14 to 19
-// cents at 4.3 to 5.1 Hz.
-function singPitch(src, t, dur) {
-  const r = Math.random;
-  src.detune.setValueAtTime(-20 - 25 * r(), t);
-  src.detune.setTargetAtTime(0, t, 0.03);
-  if (dur < 0.5) return;
-  const lfo = ctx.createOscillator();
-  const width = ctx.createGain();
-  lfo.frequency.value = 4.3 + 0.8 * r();
-  width.gain.setValueAtTime(0, t + 0.3);
-  width.gain.linearRampToValueAtTime(14 + 5 * r(), t + 0.7);
-  lfo.connect(width);
-  width.connect(src.detune);
-  lfo.start(t);
-  lfo.stop(t + dur + 0.5);
 }
 
 // The song's final, its last note (MIDI)

@@ -108,12 +108,12 @@ which goes with the SF2 and any recording made with it.
           f5_long_straight_a                                         VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018); CC BY 4.0; https://zenodo.org/records/1203819; as female-72-f, female-77-f
 
 == male voice
-          m5_long_pp_u                                               VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018); CC BY 4.0; https://zenodo.org/records/1203819; as male-48-p
-          m5_scales_c_slow_forte_u                                   VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018); CC BY 4.0; https://zenodo.org/records/1203819; as male-50-p, male-50-f, male-51-f, male-53-f, male-56-f, male-61-f
-          m5_scales_c_slow_piano_u                                   VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018); CC BY 4.0; https://zenodo.org/records/1203819; as male-51-p, male-53-p, male-55-p, male-58-p, male-61-p
-          m5_scales_f_slow_piano_u                                   VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018); CC BY 4.0; https://zenodo.org/records/1203819; as male-56-p, male-59-p, male-60-p, male-62-p, male-64-p, male-65-p, male-66-p, male-67-p, male-62-f, male-66-f
-          m5_scales_f_slow_forte_u                                   VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018); CC BY 4.0; https://zenodo.org/records/1203819; as male-63-p, male-55-f, male-58-f, male-59-f, male-63-f, male-64-f, male-67-f
-          m5_long_straight_u                                         VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018); CC BY 4.0; https://zenodo.org/records/1203819; as male-48-f, male-60-f, male-65-f
+          m5_long_pp_a                                               VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018); CC BY 4.0; https://zenodo.org/records/1203819; as male-47-p, male-60-p, male-47-f
+          m5_long_straight_a                                         VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018); CC BY 4.0; https://zenodo.org/records/1203819; as male-48-p, male-48-f, male-60-f
+          m5_scales_c_slow_forte_a                                   VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018); CC BY 4.0; https://zenodo.org/records/1203819; as male-50-p, male-50-f, male-52-f, male-53-f, male-55-f, male-59-f
+          m5_scales_c_slow_piano_a                                   VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018); CC BY 4.0; https://zenodo.org/records/1203819; as male-52-p, male-59-p
+          m5_scales_f_slow_piano_a                                   VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018); CC BY 4.0; https://zenodo.org/records/1203819; as male-53-p, male-55-p, male-57-p, male-58-p, male-62-p, male-64-p, male-65-p, male-67-p, male-64-f
+          m5_scales_f_slow_forte_a                                   VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018); CC BY 4.0; https://zenodo.org/records/1203819; as male-57-f, male-58-f, male-62-f, male-65-f, male-67-f
 
 == ud
   172682  g2                                                         hammondman; CC0 1.0; https://freesound.org/s/172682/; as ud-g2
@@ -139,12 +139,12 @@ which goes with the SF2 and any recording made with it.
   "f5_scales_c_slow_forte_a" by VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018), https://zenodo.org/records/1203819, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut, tuned, looped and level-matched.
   "f5_scales_f_slow_forte_a" by VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018), https://zenodo.org/records/1203819, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut, tuned, looped and level-matched.
   "f5_long_straight_a" by VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018), https://zenodo.org/records/1203819, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut, tuned, looped and level-matched.
-  "m5_long_pp_u" by VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018), https://zenodo.org/records/1203819, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut, tuned, looped and level-matched.
-  "m5_scales_c_slow_forte_u" by VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018), https://zenodo.org/records/1203819, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut, tuned, looped and level-matched.
-  "m5_scales_c_slow_piano_u" by VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018), https://zenodo.org/records/1203819, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut, tuned, looped and level-matched.
-  "m5_scales_f_slow_piano_u" by VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018), https://zenodo.org/records/1203819, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut, tuned, looped and level-matched.
-  "m5_scales_f_slow_forte_u" by VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018), https://zenodo.org/records/1203819, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut, tuned, looped and level-matched.
-  "m5_long_straight_u" by VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018), https://zenodo.org/records/1203819, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut, tuned, looped and level-matched.
+  "m5_long_pp_a" by VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018), https://zenodo.org/records/1203819, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut, tuned, looped and level-matched.
+  "m5_long_straight_a" by VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018), https://zenodo.org/records/1203819, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut, tuned, looped and level-matched.
+  "m5_scales_c_slow_forte_a" by VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018), https://zenodo.org/records/1203819, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut, tuned, looped and level-matched.
+  "m5_scales_c_slow_piano_a" by VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018), https://zenodo.org/records/1203819, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut, tuned, looped and level-matched.
+  "m5_scales_f_slow_piano_a" by VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018), https://zenodo.org/records/1203819, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut, tuned, looped and level-matched.
+  "m5_scales_f_slow_forte_a" by VocalSet (Wilkins, Seetharaman, Wahl, Pardo, ISMIR 2018), https://zenodo.org/records/1203819, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut, tuned, looped and level-matched.
   "tambourine_hit_02" by pjcohen, https://freesound.org/s/382833/, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut and level-matched.
   "tambourine_hit_04" by pjcohen, https://freesound.org/s/382831/, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut and level-matched.
   "tambourine_hit_07" by pjcohen, https://freesound.org/s/382836/, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cut and level-matched.

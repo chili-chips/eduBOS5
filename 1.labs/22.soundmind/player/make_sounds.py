@@ -560,7 +560,7 @@ ARR_VERSIONS = {"1-clarinet": ("clarinet", "clarinet lead, saz under it, cello d
                 "4-saz": ("saz", "saz lead, ud bass, two def players, cello drone"),
                 "5-saz-clarinet": ("saz and clarinet", "saz lead, the clarinet answering; then clarinet "
                                    "lead, saz under it; ud bass, def, cello drone"),
-                "6-voices": ("two voices", "female voice on \"a\", then male voice on \"u\"; saz under the "
+                "6-voices": ("two voices", "female voice, then male voice, sung on \"a\"; saz under the "
                              "female voice, the clarinet answering the male; ud bass, def, cello drone")}
 
 

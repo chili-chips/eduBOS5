@@ -13,8 +13,7 @@ Presets, banks 8 and 9 (melodic; GM numbers so a part keeps its program, CC0 pic
   8:42 cello (VSCO 2 CE cello section): two layers on every key, spiccato (the attack) and
        vibrato sustain (looped); 9:42 the held layer alone, for the drone; 10:42 and 11:42
        the same with a long release, for a note the bow leaves (the string rings on)
-  8:52 female voice, 8:53 male voice (VocalSet f5 on the vowel a, m5 on u, his notes sung
-       again 1.3 s long, dsp.sung_sustain; looped)
+  8:52 female voice, 8:53 male voice (VocalSet f5, m5, the vowel a; looped)
   8:106 bouzouki (JustMog, 4 layers; only with --bouzouki: a candidate saz)
   128:100 def kit: 64 dum, 62 tek (ajneye daf), 35 dum low (bendir), 54 jingle (tambourine)."""
 import json, os, sys
@@ -41,7 +40,7 @@ SPEC = {
     'cello-held-ring': ('Cello held ringing', (11, 42), dict(attackVolEnv=tc(0.15), releaseVolEnv=tc(1.5)), 1,
                         ('cello', {'sus'})),
     'female':    ('Female voice (a)', (8, 52), dict(attackVolEnv=tc(0.06), releaseVolEnv=tc(0.15)), 1),
-    'male':      ('Male voice (u)', (8, 53), dict(attackVolEnv=tc(0.06), releaseVolEnv=tc(0.15)), 1),
+    'male':      ('Male voice (a)', (8, 53), dict(attackVolEnv=tc(0.06), releaseVolEnv=tc(0.15)), 1),
 }
 # the short layer of an instrument with two articulations: its own envelope, no loop
 SHORT_ENV = {'cello': dict(releaseVolEnv=tc(0.2)), 'cello-ring': dict(releaseVolEnv=tc(1.5))}
