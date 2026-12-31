@@ -19,14 +19,17 @@
 # parts 1 to 11: every sample against Nuked-OPL3), the sprites (lab 20,
 # every part: every pixel against a model), the full game (lab 21), the ML
 # lab (22: parts 2 to 7; 2 and 5 on the ISS, with TFLite Micro; NumPy,
-# soundfile and PyTorch from pip), CPU123 labs 1 to 16, TetriSaraj (lab 8:
+# soundfile and PyTorch from pip, for 2 and 5 also emlearn and the LiteRT
+# interpreter; the pip cache kept), CPU123 labs 1 to 16, TetriSaraj (lab 8:
 # a scripted game on eduSOC; lab 9: on FreeRTOS); labs 4 to 8
 # also check their program against their assembly, labs 9 and 12 to 16 build their C,
 # labs 10, 11 and 13 to 15 the riscv-tests, with xPack's RISC-V GCC; lab
 # 11 builds the ISS, lab 12 VProc, with the runner's g++ and gcc; every lab
 # joins as it gets a self-checking bench), each in two jobs: JanusHDL (the
 # primary; power-up and muldiv also in Icarus, after sv2v, for learning)
-# and Verilator (the backup). Both must pass. Labs 5 and 8 run a short
+# and Verilator (the backup). Both must pass. A job on a known tool bug
+# (matrix `known`: its issue) still runs and warns, but does not fail the
+# run; it warns again once it passes. Labs 5 and 8 run a short
 # script in JanusHDL (lab 5: the TAP, the cores, one capture; lab 8: the
 # start, up to the title; labs 15 and 16: the tune's first 2 notes; lab 17:
 # its first; lab 18: its first 4; labs 9, 19 and 21, lab 18's parts 3 to
@@ -72,6 +75,8 @@ env:
   NUMPY_VERSION: 2.3.5
   SOUNDFILE_VERSION: 0.14.0
   TORCH_VERSION: 2.16.0                # the CPU build
+  EMLEARN_VERSION: 0.23.2              # lab 22, parts 2 and 5
+  LITERT_VERSION: 2.5.0                # ai-edge-litert, the .tflite interpreter
 
 jobs:
   bench:
@@ -98,6 +103,11 @@ jobs:
             sim: verilator
           - bench: lab-tflm  # the ISS, no HDL simulator: one job
             sim: janushdl
+        include:   # known tool bugs: the issue
+          - bench: lab-i2c   # JanusHDL 0.42.0: a task with queue arguments, internal error
+            sim: janushdl
+            known: 55
+    continue-on-error: ${{ matrix.known && true || false }}
     steps:
       - uses: actions/checkout@v7
 
@@ -175,6 +185,13 @@ jobs:
           echo "$HOME/iverilog/bin" >> "$GITHUB_PATH"
           echo "$HOME/verilator/bin" >> "$GITHUB_PATH"
 
+      - name: Cache pip
+        if: contains(fromJSON('["lab-mod", "lab-soundmind", "lab-tflm"]'), matrix.bench)
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ runner.os }}-${{ matrix.bench }}-${{ env.NUMPY_VERSION }}-${{ env.SOUNDFILE_VERSION }}-${{ env.TORCH_VERSION }}-${{ env.EMLEARN_VERSION }}-${{ env.LITERT_VERSION }}
+
       - name: Python packages (labs 18 and 22)
         if: contains(fromJSON('["lab-mod", "lab-soundmind", "lab-tflm"]'), matrix.bench)
         run: |
@@ -183,6 +200,10 @@ jobs:
           if [ "${{ matrix.bench }}" != lab-mod ]; then
             python3 -m pip install -q --user --break-system-packages "torch==$TORCH_VERSION" \
               --index-url https://download.pytorch.org/whl/cpu
+          fi
+          if [ "${{ matrix.bench }}" = lab-tflm ]; then   # libs.py, aot.py
+            python3 -m pip install -q --user --break-system-packages "numpy==$NUMPY_VERSION" \
+              "emlearn==$EMLEARN_VERSION" "ai-edge-litert==$LITERT_VERSION"
           fi
 
       - name: RISC-V GCC ${{ env.RISCV_GCC_VERSION }} (CPU123 labs 4 to 18, lab 22's TFLite Micro)
@@ -288,3 +309,15 @@ jobs:
                 bash 1.labs/22.soundmind/LAB_5---TfliteOnMac/2.sim/run-tflm.sh ;;
             *)         bash 5.sim/1.core/run-${{ matrix.bench }}.sh ;;
           esac
+
+      - name: Known tool bug, still failing
+        if: failure() && matrix.known
+        run: |
+          echo "::warning title=Known tool bug::${{ matrix.bench }}, ${{ matrix.sim }} fails on" \
+            "${{ github.server_url }}/${{ github.repository }}/issues/${{ matrix.known }}"
+
+      - name: Known tool bug, passes now
+        if: success() && matrix.known
+        run: |
+          echo "::warning title=Known tool bug passes::${{ matrix.bench }}, ${{ matrix.sim }} passes:" \
+            "retest issue ${{ matrix.known }}, then drop its known line in sim.yml"
