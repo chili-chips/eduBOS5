@@ -1,8 +1,8 @@
 [< Prev: CPU123 lab 16: a context switch](../LAB_16---ContextSwitch/README.md) · [Back to **eduBOS5**](../../../README.md) · [Next: CPU123 lab 18: an instruction cache >](../LAB_18---ICache/README.md)<!-- nav -->
 
-# CPU123 lab 17: compressed instructions (planned)
+# CPU123 lab 17: compressed instructions
 
-**Status:** ⚪ planned as a lab. eduBOS5 already has it, as `PLUS_RVC` (off by default); this page is the plan for building it step by step.
+**Status:** 🔵 simulated, timing met (Gowin, 110.1 MHz); not yet on a board. eduBOS5 has it as `PLUS_RVC` (off by default).
 
 Every RISC-V instruction so far is 32 bits. Most programs use a few of them over and over: add a small constant, move a register, load from the stack, jump a short way. The C extension gives those a second, 16-bit form. The same program gets 7 to 27 % smaller, and the CPU still runs exactly the same 32-bit instructions inside.
 
@@ -71,7 +71,7 @@ A load from IMEM, or a UART write, takes both ports, on the word's two halves. T
 
 ## What eduBOS5 measured
 
-`PLUS_RVC` on eduBOS5 gives these numbers today; the lab's chip should land close to them.
+`PLUS_RVC` on eduBOS5, in eduSOC:
 
 **Code size (`.text`):**
 

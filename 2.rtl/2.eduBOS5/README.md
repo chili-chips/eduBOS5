@@ -6,7 +6,7 @@
 
 > Many results below were measured in [openPCIE](https://github.com/chili-chips/openPCIE), where eduBOS5 grew up: "the SOC", `soc_top.sv`, `soc_csr.sv`, `SOC_*` defines and commands with `make run`, `CPU=`, `CORE=` or `5.sim` are openPCIE's and run there. This repository's own commands: [5.sim](../../5.sim/README.md).
 
-eduBOS5 is Chili.CHIPS' compact RV32I RISC-V core, open source under BSD-3-Clause. The openPCIE SOC runs eduBOS5 (default) or PicoRV32:
+eduBOS5 is Chili.CHIPS' compact RISC-V core, RV32I with optional M, C and Zicntr, open source under BSD-3-Clause. The openPCIE SOC runs eduBOS5 (default) or PicoRV32:
 
 | | eduBOS5 (default) | PicoRV32 |
 |---|---|---|
@@ -29,7 +29,7 @@ eduBOS5 is Chili.CHIPS' compact RV32I RISC-V core, open source under BSD-3-Claus
 
 x0 is never written, so it must read 0 from the start: an FPGA RAM has a power-up value (its INIT), an ASIC does not, hence the mux.
 
-**In eduSOC** ([`soc_cpu.EDUBOS5.sv`](../3.eduSOC/soc_cpu.EDUBOS5.sv)): the 3-state core (`PLUS_3STG=1`, for 108 MHz on the GW2AR-18), RV32M with the 33x33 multiply (a Gowin MULT36X36), the counters on (`PLUS_COUNTERS=1`), the register file in LUT RAM (`USE_BRAMRF=0`), `TARGET_IS_ASIC=0`. `halt` comes from fCAPZ's EIO (`FCAPZ=1`; else tied low). Firmware: `-march=rv32im_zicsr_zicntr`. `PLUS_RVC` follows `soc_pkg`'s `PLUS_RVC_BUILD`, off. DMEM and IMEM port B answer a load a clock after its request, the CSR two clocks after; a store to DMEM is answered in its request clock.
+**In eduSOC** ([`soc_cpu.EDUBOS5.sv`](../3.eduSOC/soc_cpu.EDUBOS5.sv)): the 3-state core (`PLUS_3STG=1`, for 108 MHz on the GW2AR-18), RV32M with the 33x33 multiply (a Gowin MULT36X36), the counters on (`PLUS_COUNTERS=1`), the register file in LUT RAM (`USE_BRAMRF=0`), `TARGET_IS_ASIC=0`. `halt` comes from fCAPZ's EIO (`FCAPZ=1`; else tied low). Firmware: `-march=rv32im_zicsr_zicntr`. `PLUS_RVC` follows `soc_pkg`'s `PLUS_RVC_BUILD`, off; `PLUS_ICACHE_BUILD` there, off, puts the instruction cache in front of the fetch (`imem_rdy`). DMEM and IMEM port B answer a load a clock after its request, the CSR two clocks after; a store to DMEM is answered in its request clock.
 
 openPCIE's `soc_top.sv` connects eduBOS5 to the dual-port SOC RAM, no instruction/data mux: fetch on port B (read-only), loads and stores on port A, through the SOC memory bus shared with the CSR. PicoRV32 has one bus for both, on port A.
 

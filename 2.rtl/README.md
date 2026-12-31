@@ -5,8 +5,8 @@
 | Path | What |
 |---|---|
 | [`2.eduBOS5/`](2.eduBOS5) | the eduBOS5 CPU: core, ALU, register file, package, and eduSOC's IMEM (`imem.sv`). Its options, timing, proofs and lessons: [eduBOS5 README](2.eduBOS5/README.md) |
-| [`3.eduSOC/`](3.eduSOC) | eduSOC on the Sipeed Tang Nano 20K: `eduSOC` (the SoC), its tops `eduSOC_top` (the pins) and `eduSOC_fcapz_top` (with on-chip debug), clock and reset, CPU with IMEM, DMEM, bus fabric, CSR, GPIO; for the labs that add a block: `io_split` (a page of the CPU's bus to it) and `sdram_arb` (a second master on the SDRAM) |
-| [`1.lib/`](1.lib) | eduSOC's building blocks: UART, FIFOs (one clock, two clocks), SDRAM controller, RTC, debounce, the peripherals (I2C, SPI, microSD, WS2812, I2S, HSPI, video), the sound labs' blocks ([`audio`](1.lib/audio/README.md): the I2S master, the synthesizer, the wave tables, the effects, the Sound Blaster and its OPL3), lab 22's int8 neural-network blocks ([`nn`](1.lib/nn/README.md)), Gowin wrappers, a dual-port RAM; fCAPZ, the on-chip debug ([`fpgacapZero`](1.lib/fpgacapZero/README.md), vendored) |
+| [`3.eduSOC/`](3.eduSOC) | eduSOC on the Sipeed Tang Nano 20K: `eduSOC` (the SoC), its tops `eduSOC_top` (the pins) and `eduSOC_fcapz_top` (with on-chip debug), clock and reset, CPU with IMEM (`soc_cpu.EDUBOS5`; `soc_cpu.FEMTORV` for lab 8's bonus) and the instruction cache (`icache`), DMEM, bus fabric, CSR, GPIO, machine timer; for the labs that add a block: `io_split` (a page of the CPU's bus to it) and `sdram_arb` (a second master on the SDRAM) |
+| [`1.lib/`](1.lib) | eduSOC's building blocks: UART, FIFOs (one clock, two clocks), SDRAM controller, RTC, debounce, the peripherals (I2C, SPI, microSD, WS2812, I2S, HSPI, video), the sound labs' blocks ([`audio`](1.lib/audio/README.md): the I2S master, the synthesizer, the wave tables, the effects, the Sound Blaster and its OPL3), lab 22's int8 neural-network blocks ([`nn`](1.lib/nn/README.md)), Gowin wrappers, a dual-port RAM; FemtoRV, the CPU swap-in of lab 8's bonus ([`femtorv`](1.lib/femtorv/README.md), vendored); fCAPZ, the on-chip debug ([`fpgacapZero`](1.lib/fpgacapZero/README.md), vendored) |
 
 The lint, format and LEQ scripts are in [`6.build/hw_build.lint`](../6.build/hw_build.lint): eduBOS5 and both eduSOC tops with the `1.lib` blocks they use (`LINT_TOPS`, `CHIP_TOPS` and `own_rtl` in [`sources.sh`](../6.build/hw_build.lint/sources.sh)).
 
@@ -15,7 +15,7 @@ The lint, format and LEQ scripts are in [`6.build/hw_build.lint`](../6.build/hw_
 | Block | What |
 |---|---|
 | `clk_rst_gen` | 27 MHz x 4 = 108 MHz (Gowin rPLL), the reset, `strobe_54` (SDRAM), `tick_1us` |
-| `soc_cpu` | eduBOS5 (RV32IM, Zicntr, 3-state, `PLUS_RTOS`: traps and interrupts) and IMEM, 32 KB; loads and stores by address: IMEM, DMEM direct, the rest to the fabric |
+| `soc_cpu` | eduBOS5 (RV32IM, Zicntr, 3-state, `PLUS_RTOS`: traps and interrupts; RV32C by `PLUS_RVC_BUILD` in `soc_pkg`, off) and IMEM, 32 KB; loads and stores by address: IMEM, DMEM direct, the rest to the fabric |
 | `icache` | `PLUS_ICACHE` only (`soc_pkg`, off): in `soc_cpu`, the instruction cache for code in the SDRAM: direct-mapped, 4 KB, 8-byte lines (`ICACHE_KB`, `ICACHE_LINE`), tags and data in block RAM, a hit in one clock as IMEM; a miss fills its line over the CPU's fabric port; `fence.i` clears it ([CPU123 lab 18](../1.labs/06.CPU123/LAB_18---ICache/README.md)) |
 | `soc_ram` | DMEM, 4 KB, dual port: A the CPU, B the fabric |
 | `soc_fabric` | masters: the UART (first), the CPU; slaves: DMEM, CSR, the video frame buffer, SDRAM; one request at a time, registered; any other address answers `0xDEAD_BEEF` |
