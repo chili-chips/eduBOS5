@@ -32,7 +32,7 @@
   <img alt="ETFPGA logo" width="22%" src="0.doc/artwork/ETFPGA.logo.png">
 </div>
 
-**eduBOS5 is a small RISC-V CPU (RV32I, optional M, C and Zicntr) in plain SystemVerilog, made for teaching and for FPGA SoCs.** It runs on any FPGA: no vendor primitive is needed. It is the default CPU of [openPCIE](https://github.com/chili-chips/openPCIE) and [wireguard-fpga](https://github.com/chili-chips/wireguard-fpga), and runs in [openCologne-PCIE](https://github.com/chili-chips/openCologne-PCIE).
+**eduBOS5 is a small RISC-V CPU (RV32I, optional M, C, Zicntr and ICACHE) in plain SystemVerilog, made for teaching and for FPGA SoCs.** It runs on any FPGA: no vendor primitive is needed. It is the default CPU of [openPCIE](https://github.com/chili-chips/openPCIE) and [wireguard-fpga](https://github.com/chili-chips/wireguard-fpga), and runs in [openCologne-PCIE](https://github.com/chili-chips/openCologne-PCIE).
 
 - **Multicycle, one instruction at a time:** the 2-state core (2 clocks per instruction) or the 3-state core, built for Fmax: every path 1 clock, no multicycle constraint.
 - **Options by parameter:** RV32M in a fixed clock count, Zicntr counters, the traps and interrupts FreeRTOS needs (`PLUS_RTOS`), `custom-0` instructions to a unit of your own (`PLUS_CFU`), 16-bit compressed instructions (`PLUS_RVC`), a fetch that waits for a cache (`imem_rdy`, 3-state), register file in LUT RAM or block RAM, halt/halted for a debugger, x0 by RAM init (FPGA) or mux (ASIC).
