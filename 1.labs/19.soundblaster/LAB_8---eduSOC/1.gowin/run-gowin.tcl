@@ -70,40 +70,6 @@ run all
 
 source [file join $REPO 6.build top_build.GowinEDA check-timing.tcl]
 
-# the OPL3's multicycle paths (constraints/timing.sdc) took paths, all of
-# them with 4 clocks (4 x 9.259 ns): its report_timing -from u_opl3 lists them
-proc check_opl3 {rpt} {
-   set cells [report_cells $rpt]
-   set i -1
-   for {set k 0} {$k < [llength $cells]} {incr k} {
-      set c [lindex $cells $k]
-      if {[string first "Report Command:report_timing -setup -from \[get_regs {*u_fm/u_opl3/*}" $c] == 0} {
-         set i $k
-         break
-      }
-   }
-   if {$i < 0} {
-      puts "OPL3 MCP CHECK FAILED: no report_timing -from u_opl3 in $rpt"
-      exit 6
-   }
-   # its table: 9 cells a path, the relation 7th
-   set n 0
-   set bad 0
-   for {set k [expr {$i + 10}]} {[regexp {^[0-9]+$} [lindex $cells $k]]} {incr k 9} {
-      incr n
-      set rel [lindex $cells [expr {$k + 6}]]
-      if {$rel ne "37.037"} {
-         puts "OPL3 MCP CHECK FAILED: path to [lindex $cells [expr {$k + 3}]]: relation $rel"
-         incr bad
-      }
-   }
-   if {$n == 0 || $bad > 0} {
-      puts "OPL3 MCP CHECK FAILED: $n paths, $bad not 37.037 ns"
-      exit 6
-   }
-   puts "MCP check: u_sb/u_fm/u_opl3: $n paths, all 37.037 ns"
-}
 set rpt [file join $B lab_19_8 impl pnr lab_19_8_tr_content.html]
-check_opl3  $rpt
 check_slack $rpt
 puts "run-gowin.tcl: lab_19_8 built, timing met"

@@ -8,8 +8,6 @@
 // first). It comes from another crystal than clk_27, so no edge of the two
 // has a fixed distance: asynchronous. They meet only in async_fifo and in
 // 2-flop synchronizers.
-//
-// Part 8's multicycle paths are gone: the OPL3 has a slow clock now.
 //==========================================================================
 
 create_clock -name clk_opl -period 34.921 -waveform {0 17.46} [get_ports {clk_opl}]

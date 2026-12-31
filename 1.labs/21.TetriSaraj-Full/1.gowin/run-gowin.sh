@@ -12,9 +12,8 @@
 #
 # or both at once where gw_sh and python3 are on one PATH: bash run-gowin.sh.
 # Into build/: filelist.f (sources.sh's list, top_rtl game_lab21), lab_21.cst
-# (eduSOC.cst and its HDMI pins), lab_21.sdc (top_sdc lab_21:
-# eduSOC's, then lab 19 part 8's OPL3 paths), imem.INIT.vh (tetris_full.c, the firmware IMEM
-# starts with).
+# (eduSOC.cst and its HDMI pins), lab_21.sdc (top_sdc lab_21: eduSOC's),
+# imem.INIT.vh (tetris_full.c, the firmware IMEM starts with).
 
 set -eu
 cd "$(dirname "$0")"

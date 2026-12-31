@@ -141,7 +141,7 @@
 #               (SDRAM), lab_13_1 and lab_13_2 (solid storage), lab_14 (I2S),
 #               lab_15 (soundbeeps), lab_16 (soundmath-minus), lab_17
 #               (soundmath-plus), lab_18 (soundsprites) their own
-#               timing.sdc; lab_19_8 and lab_19_10 eduSOC's (HDMI) and their own, lab_21 as lab_19_8; lab_22_3 and lab_22_4 eduSOC's (HDMI); the CPU123 labs (cpu123_lab<n>) each its own
+#               timing.sdc; lab_19_8 and lab_21 eduSOC's (HDMI), lab_19_10 that and its own; lab_22_3 and lab_22_4 eduSOC's (HDMI); the CPU123 labs (cpu123_lab<n>) each its own
 #               timing.sdc
 #               eduBOS5 alone none
 #   top_sdc_cat <repo> <top>  top_sdc's files as one text, the paths as the
@@ -972,10 +972,7 @@ top_sdc() {
     lab_18) echo "$(synth18_lab "$1/2.rtl")/1.gowin/constraints/timing.sdc" ;;
     lab_18_4 | lab_18_5) echo "$(synth18_part "$1/2.rtl" "${2##*_}")/1.gowin/constraints/timing.sdc" ;;
     lab_19_[2-7] | lab_19_11) echo "$(opl3_lab "$1/2.rtl" "${m##*lab_19_}")/1.gowin/constraints/timing.sdc" ;;
-    lab_19_8 | lab_21)
-      echo "$b/eduSOC.sdc $b/eduSOC.video_hdmi.sdc"
-      echo "$(opl3_lab "$1/2.rtl" 8)/1.gowin/constraints/timing.sdc" ;;
-    lab_18_3 | lab_20_4 | lab_20_6 | lab_22_3 | lab_22_4 | lab_22_6 | lab_22_7 | lab_22_9 | lab_22_b3) echo "$b/eduSOC.sdc $b/eduSOC.video_hdmi.sdc" ;;
+    lab_18_3 | lab_19_8 | lab_21 | lab_20_4 | lab_20_6 | lab_22_3 | lab_22_4 | lab_22_6 | lab_22_7 | lab_22_9 | lab_22_b3) echo "$b/eduSOC.sdc $b/eduSOC.video_hdmi.sdc" ;;
     lab_19_10)
       echo "$b/eduSOC.sdc $b/eduSOC.video_hdmi.sdc"
       echo "$(opl3_lab "$1/2.rtl" 10)/1.gowin/constraints/timing.sdc" ;;
