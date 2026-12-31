@@ -95,17 +95,18 @@ reset ^1\.labs/20\.videosprites/LAB_[4-9]---[A-Za-z]+/1\.gowin/src/line_buffer\.
 checkrtl ^1\.labs/20\.videosprites/LAB_[4-9]---[A-Za-z]+/1\.gowin/src/line_buffer\.sv:[0-9]+: 'u_spr\.u_spr\.g_lb\[[0-2]\]\.u_lb\.rdata \[[0-9:]+\]' xctrl/unreset_control: .*\(u_spr\.u_spr\.live_ss \[0\] is the first\)
 checkrtl ^1\.labs/20\.videosprites/LAB_[4-9]---[A-Za-z]+/1\.gowin/src/sprite_engine\.sv:[0-9]+: 'u_spr\.u_spr\.draw_idx \[3:0\]' xctrl/unreset_control: .*\(u_spr\.u_spr\.live_ss \[0\] is the first\)
 
-# reset, checkrtl: lab 20 parts 3 and up, lab 3's tile pixel (the frame
-# buffer's colour register, no reset) against BGKEY: a sprite behind the
-# tiles shows only on the background colour. Pixel data picking pixel data;
-# show, which is reset and 0 until the first frame is drawn, gates it
-reset ^1\.labs/03\.fake-frame-buffer/0\.ffb-core/fake_frame_buffer\.sv:[0-9]+: 'u_ffb\.rgb' has no reset and drives a control input \(\$mux at 1\.labs/20\.videosprites/LAB_[3-9]---
+# reset, checkrtl: lab 20 parts 3 and up, lab 3's tile pixel (a charset
+# bank's read register, a block RAM's output, no reset) against BGKEY: a
+# sprite behind the tiles shows only on the background colour. Pixel data
+# picking pixel data; show, which is reset and 0 until the first frame is
+# drawn, gates it
+reset ^1\.labs/03\.fake-frame-buffer/0\.ffb-core/fake_frame_buffer\.sv:[0-9]+: 'u_ffb\.g_cs_bank\[[0-9]+\]\.v_q' has no reset and drives a control input \(\$mux at 1\.labs/20\.videosprites/LAB_[3-9]---
+checkrtl ^1\.labs/03\.fake-frame-buffer/0\.ffb-core/fake_frame_buffer\.sv:[0-9]+: 'u_ffb\.g_cs_bank\[[0-9]+\]\.v_q \[11:0\]' xctrl/unreset_control: .*\(u_hdmi\.pix_q \[[0-9]+\] is the first\)
 
 # reset: lab 22 step 3, the MAC array's scaled sum (v7, no reset) against
 # the clamp's lo and hi: data picking data. Its output goes to X or R only
 # with t7.vld, which is reset
 reset ^2\.rtl/1\.lib/nn/mac_array\.sv:[0-9]+: 'u_mac\.u_array\.v7' has no reset and drives a control input
-checkrtl ^1\.labs/03\.fake-frame-buffer/0\.ffb-core/fake_frame_buffer\.sv:[0-9]+: 'u_ffb\.rgb \[11:0\]' xctrl/unreset_control: .*\(u_hdmi\.pix_q \[[0-9]+\] is the first\)
 
 # reset: the synthesizer's working registers of the voice now (lab 15): its
 # note (c), its state (cur), its envelope half way (e). Loaded at S_LOAD and
@@ -402,6 +403,10 @@ checkrtl ^1\.labs/19\.soundblaster/0\.common/opl3/opl3_env\.sv:[0-9]+: '[^']*u_e
 # S_DECODE, a clock after S_READ reads pc; the reset leaves it in S_SAMPLE
 reset ^1\.labs/19\.soundblaster/0\.common/vgm_player\.sv:[0-9]+: 'u_player\.word' has no reset
 checkrtl ^1\.labs/19\.soundblaster/0\.common/vgm_player\.sv:[0-9]+: 'u_player\.word \[[0-9:]+\]' xctrl/unreset_control:
+# reset: lab 17's presets ROM, its read register (a block RAM's output, no
+# reset). from_rom decodes its envelope shape into the partial's data; the
+# FSM takes that word only in S_SET, a clock after S_VOICE reads partial p
+reset ^1\.labs/17\.soundmath-plus/1\.gowin/src/drawbar_player\.sv:[0-9]+: 'u_player\.rom_q' has no reset and drives a control input
 # reset: lab 19 part 11, the small OPL3's block RAMs, their read
 # registers (no reset). The sweep reads a word a step and takes it a step
 # later, only for a slot that is there (its stage's en, reset)
