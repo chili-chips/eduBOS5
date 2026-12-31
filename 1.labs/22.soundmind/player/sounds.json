@@ -1156,8 +1156,8 @@
      "note": "female voice on \"a\", then male voice on \"u\"; saz under the female voice, the clarinet answering the male; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down; the clarinet too where the tune stays at D3 or above)",
      "file": "sounds/arranged/composer-seed1-6-voices.mp3",
      "sec": 91.0,
-     "lufs": -18.6,
-     "gain": -0.4
+     "lufs": -18.7,
+     "gain": -0.3
     },
     {
      "id": "composer-seed3-1-clarinet",
@@ -1187,8 +1187,8 @@
      "file": "sounds/arranged/composer-seed3-3-ensemble.mp3",
      "sec": 51.0,
      "lufs": -19.6,
-     "gain": 0.6,
-     "limit": 1
+     "limit": 1,
+     "gain": 0.6
     },
     {
      "id": "composer-seed3-4-saz",
@@ -1217,8 +1217,8 @@
      "note": "female voice on \"a\", then male voice on \"u\"; saz under the female voice, the clarinet answering the male; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down; the clarinet too where the tune stays at D3 or above)",
      "file": "sounds/arranged/composer-seed3-6-voices.mp3",
      "sec": 51.0,
-     "lufs": -17.5,
-     "gain": -1.5
+     "lufs": -18.0,
+     "gain": -1.0
     },
     {
      "id": "composer-seed5-1-clarinet",
@@ -1378,8 +1378,8 @@
      "file": "sounds/arranged/markov-seed3-4-saz.mp3",
      "sec": 29.4,
      "lufs": -19.7,
-     "gain": 0.7,
-     "limit": 1
+     "limit": 1,
+     "gain": 0.7
     },
     {
      "id": "markov-seed3-5-saz-clarinet",
@@ -1389,8 +1389,8 @@
      "file": "sounds/arranged/markov-seed3-5-saz-clarinet.mp3",
      "sec": 47.7,
      "lufs": -19.3,
-     "gain": 0.3,
-     "limit": 1
+     "limit": 1,
+     "gain": 0.3
     },
     {
      "id": "markov-seed3-6-voices",
@@ -1399,8 +1399,8 @@
      "note": "female voice on \"a\", then male voice on \"u\"; saz under the female voice, the clarinet answering the male; ud bass, def, cello drone; the lead plays the tune note for note (the saz, the cello and the male voice an octave down; the clarinet too where the tune stays at D3 or above)",
      "file": "sounds/arranged/markov-seed3-6-voices.mp3",
      "sec": 47.7,
-     "lufs": -18.6,
-     "gain": -0.4
+     "lufs": -18.5,
+     "gain": -0.5
     },
     {
      "id": "markov-seed7-1-clarinet",

@@ -12,7 +12,8 @@
 Work files go to build/ beside this script.
 
 The lead plays the tune's notes as given; only timing (a few ms), loudness,
-legato and vibrato are added. Programs are 0-based (mido), GM 1-based in comments.
+legato and vibrato are added (the male voice: a singer's pitch, human_pitch).
+Programs are 0-based (mido), GM 1-based in comments.
 """
 import argparse, glob, math, os, random, subprocess, sys, zlib
 
@@ -252,6 +253,32 @@ def ms(x, tempo):
     return x * 1000 * TPB / tempo
 
 
+HUMAN = ('male',)      # leads that sing with a singer's pitch: human_pitch
+
+
+def human_pitch(tr, tune, start, stop, held, scoop, hr):
+    """A singer's pitch on one note, as bends: a few cents off the key, a scoop up into a
+    note after a rest or a leap, and on a held note a vibrato that wanders in rate and
+    width. Real men singing, held notes: 12 cents (9 to 17), 4.7 Hz (3.6 to 5.4).
+    hr: the note's own draws, so the other parts do not change."""
+    spt = tune.tempo / TPB / 1e6                   # seconds a tick
+    cents = hr.gauss(0, 4)                         # intonation
+    sc, st = (hr.uniform(35, 60), hr.uniform(.07, .11)) if scoop else (0, 1)
+    delay, rate, width = hr.uniform(.25, .4), hr.uniform(4.3, 5.1), hr.uniform(14, 19)
+    f1, f2, p1, p2 = hr.uniform(.5, .9), hr.uniform(.3, .6), hr.uniform(0, 6.3), hr.uniform(0, 6.3)
+    t, ph = start - 1, 0.0
+    while t < stop:
+        age = max(0, (t - start) * spt)
+        c = cents - sc * max(0, 1 - age / st) ** 2
+        if held and age > delay:
+            a = age - delay
+            ph += 2 * math.pi * rate * (1 + .08 * math.sin(2 * math.pi * f1 * a + p1)) * 10 * spt
+            c += width * min(1, a / .4) * (1 + .3 * math.sin(2 * math.pi * f2 * a + p2)) * math.sin(ph)
+        tr.bend(t, c / 200 * 8191)
+        t += 10
+    tr.bend(stop, 0)
+
+
 def lead(tr, tune, t0, rng, hold_end=None):
     """The tune as given, with phrase/beat loudness, legato, CC11 swells and vibrato."""
     notes, bar, off = tune.notes, tune.bar, tune.off
@@ -294,6 +321,13 @@ def lead(tr, tune, t0, rng, hold_end=None):
                 tr.cc(start + x * length - (1 if q == 0 else 0), 11, e)
         else:
             tr.cc(start - 1, 11, 104)
+        if tr.role in HUMAN:
+            rest = i == 0 or notes[i - 1][0] + notes[i - 1][1] < s
+            leap = i > 0 and p - notes[i - 1][2] >= 3
+            human_pitch(tr, tune, start, (end if last else on[i + 1]) - 6, d >= 4 or bool(last and hold_end),
+                        rest or leap, random.Random(int(start) * 131 + p))
+            tr.note(start, length, p + sh, v)
+            continue
         tr.bend(start - 1, 0)
         tr.note(start, length, p + sh, v)
         # vibrato: cello and voices on notes >= a quarter, clarinet light on longer ones

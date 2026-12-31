@@ -31,7 +31,7 @@ The sound labs so far made the sound; the notes came from MIDI files people wrot
 - **Online:** https://chili-chips.github.io/eduBOS5/1.labs/22.soundmind/player/
 - **Locally:** `python3 -m http.server` in the repo root, then open http://localhost:8000/1.labs/22.soundmind/player/ (opened as a file, the page can't load its song list).
 - **The song list:** `python3 player/make_list.py` rebuilds `melodies.json` from the note files, with the library's own parser.
-- **The sampled voices:** `python3 arrangements/player_samples.py` cuts `player/samples/` from the sample bank: one Ogg and one MP3 a note, 3.0 MB in all, and each voice's gain, so all five play as loud.
+- **The sampled voices:** `python3 arrangements/player_samples.py` cuts `player/samples/` from the sample bank: one Ogg and one MP3 a note, 3.2 MB in all, and each voice's gain, so all five play as loud.
 - **The board's sounds:** the Playlist menu also holds every sound the board makes in labs 15 to 19 and here: each chip at each button setting, the eduSOC programs, the OPL3 parts, TetriSaraj's effects, the composers' tunes. `python3 player/make_sounds.py` makes them from the labs' own code, then MP3 (`player/sounds/`, `sounds.json`):
 
   | Lab | From | Exact? |
