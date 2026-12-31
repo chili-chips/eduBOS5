@@ -28,8 +28,8 @@
 <div align="center">
   <img alt="eduBOS5 logo" width="20%" src="0.doc/artwork/eduBOS5.logo.png">
   <img alt="eduSOC logo" width="17%" src="0.doc/artwork/eduSOC.logo.png">
+  <img alt="eduML logo" width="17%" src="0.doc/artwork/eduML.logo.drawio.png">
   <img alt="ETFPGA logo" width="22%" src="0.doc/artwork/ETFPGA.logo.png">
-  <a href="https://www.nandtier.com"><img alt="NandTier logo" width="28%" src="0.doc/artwork/NandTier.logo.png"></a>
 </div>
 
 **eduBOS5 is a small RISC-V CPU (RV32I, optional M and Zicntr) in plain SystemVerilog, made for teaching and for FPGA SoCs.** It runs on any FPGA: no vendor primitive is needed. It is the default CPU of [openPCIE](https://github.com/chili-chips/openPCIE) and [wireguard-fpga](https://github.com/chili-chips/wireguard-fpga), and runs in [openCologne-PCIE](https://github.com/chili-chips/openCologne-PCIE).
@@ -301,13 +301,14 @@ eduBOS5 is made with, and checked by, free and open-source tools. Thanks to thei
 </div>
 
 <div align="center">
-  <a href="https://github.com/chipsalliance/verible"><img width="18%" alt="Verible logo" src="0.doc/artwork/Verible.logo.png"></a>
-  <a href="https://www.chipsalliance.org/projects"><img width="12%" alt="Chips Alliance SV Tools logo" src="0.doc/artwork/ChipsAlliance-SV-Tools.logo.png"></a>
-  <a href="https://peakrdl.readthedocs.io"><img width="12%" alt="PeakRDL logo" src="0.doc/artwork/PeakRDL.logo.png"></a>
-  <a href="https://www.drawio.com"><img width="18%" alt="draw.io logo" src="0.doc/artwork/drawio.logo.png"></a>
-  <a href="https://www.freertos.org"><img width="14%" alt="FreeRTOS logo" src="0.doc/artwork/FreeRTOS.logo.png"></a>
-  <a href="https://riscv.org"><img width="10%" alt="RISC-V logo" src="0.doc/artwork/RISC-V-logo.svg"></a>
-  <a href="https://github.com/BrunoLevy/learn-fpga/tree/master/FemtoRV"><img width="9%" alt="FemtoRV logo" src="0.doc/artwork/FemtoRV.logo.png"></a>
+  <a href="https://github.com/chipsalliance/verible"><img width="16%" alt="Verible logo" src="0.doc/artwork/Verible.logo.png"></a>
+  <a href="https://www.chipsalliance.org/projects"><img width="11%" alt="Chips Alliance SV Tools logo" src="0.doc/artwork/ChipsAlliance-SV-Tools.logo.png"></a>
+  <a href="https://peakrdl.readthedocs.io"><img width="11%" alt="PeakRDL logo" src="0.doc/artwork/PeakRDL.logo.png"></a>
+  <a href="https://www.drawio.com"><img width="15%" alt="draw.io logo" src="0.doc/artwork/drawio.logo.png"></a>
+  <a href="https://www.freertos.org"><img width="12%" alt="FreeRTOS logo" src="0.doc/artwork/FreeRTOS.logo.png"></a>
+  <a href="https://riscv.org"><img width="9%" alt="RISC-V logo" src="0.doc/artwork/RISC-V-logo.svg"></a>
+  <a href="https://www.nandtier.com"><img width="14%" alt="NandTier logo" src="0.doc/artwork/NandTier.logo.png"></a>
+  <a href="https://github.com/BrunoLevy/learn-fpga/tree/master/FemtoRV"><img width="8%" alt="FemtoRV logo" src="0.doc/artwork/FemtoRV.logo.png"></a>
 </div>
 
 <div align="center">
