@@ -786,8 +786,8 @@ package edubos5_pkg;
   endfunction
 
   function automatic logic [4:0] rvc_rs1(rvc_t c);
-    rvc_rs_src_t s;
-    logic [4:0]  r;
+    rvc_rs_src_t       s;
+    logic        [4:0] r;
     s = rvc_rs1_src(c);
     unique case (s)
       RS_PRIME: r = xreg(c.grp.cl.rs1);
