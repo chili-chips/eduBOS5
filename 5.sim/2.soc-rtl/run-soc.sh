@@ -54,6 +54,12 @@
 #   BUILDS  the builds to run (default: all, as APPS needs them), e.g. lcd
 #   TB_PARAMS  more of tb_soc's parameters, -G<name>=<value> (e.g.
 #         -GTETRIS_SHORT=1)
+#   SW    the programs' images from another build folder (default
+#         6.build/sw_build); with code in the SDRAM (CPU123 lab 18):
+#         make -C 6.build app APP=tetris SDRAM_CODE=1 SW_BLD=<dir>, then
+#         SW=<dir> TB_PARAMS=-GPLUS_ICACHE=1 APPS=tetris
+#   ICACHE_TRACE  with PLUS_ICACHE: each fetch from the SDRAM to this file
+#         (the lab's sweep, LAB_18---ICache/2.sim/run-sweep.sh)
 #   WORK  the work folder (default: a new one in TMPDIR, deleted when the run
 #         passes and made no PNG or WAV files); one given is always kept: a
 #         lab bench reads its logs ($WORK/<build>.<program>.<simulator>.log)
@@ -119,14 +125,16 @@ case $CPU in
     # Verilator takes it without USEBEFOREDECL; JanusHDL refuses it
     if [ $CPU = femtorv ]; then
       SRC=($(top_rtl 2.rtl edusoc_femtorv && ls 5.sim/0.models/*.sv) 5.sim/2.soc-rtl/tb_soc.sv)
-      COSIM=(-DBENCH -Wno-USEBEFOREDECL)
-      JCOSIM+=(+define+BENCH)
+      COSIM=(-DBENCH -DSOC_CPU_MODEL -Wno-USEBEFOREDECL)
+      JCOSIM+=(+define+BENCH +define+SOC_CPU_MODEL)
     fi
     ;;
   native | iss)
     bash 5.sim/4.soc-vproc/cosim-build.sh "$CPU" "$W/cosim" $APPS
     mapfile -t COSIM < "$W/cosim/verilator.args"
     mapfile -t JCOSIM < "$W/cosim/jhdl.args"
+    COSIM+=(-DSOC_CPU_MODEL)    # tb_soc: no eduBOS5 fetch to count
+    JCOSIM+=(+define+SOC_CPU_MODEL)
     for i in "${!SRC[@]}"; do
       [ "${SRC[$i]}" != 2.rtl/3.eduSOC/soc_cpu.EDUBOS5.sv ] || SRC[$i]=5.sim/4.soc-vproc/soc_cpu.VPROC.sv
     done
@@ -177,6 +185,8 @@ bench() {
     png=(-GPNG_FRAMES="$PNG" -GPNG_DIR="\"$W/png/$name\"" -GOVERSCAN="${OVERSCAN:-1}")
   fi
   local plus=()
+  [ -z "${SW:-}" ] || plus+=("+SW=$SW")
+  [ -z "${ICACHE_TRACE:-}" ] || plus+=("+ICACHE_TRACE=$ICACHE_TRACE")
   [ "${PLAY:-0}" = 1 ] && plus+=(+WAV_PLAY)
   [ "$LIVE" = 1 ] && plus+=(+WAV_LIVE)
   [ "${MARKERS:-0}" = 1 ] && plus+=(+PNG_MARKERS)

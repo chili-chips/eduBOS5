@@ -30,12 +30,16 @@
 #   make hw_all    the bitstream, Gowin EDA in batch mode ($(GW)/run-hwbuild.tcl);
 #                  GW_SH: its gw_sh (gw_sh.exe on Windows). VIDEO_OUT=LCD:
 #                  the RGB LCD instead of HDMI. FCAPZ=1: with fCAPZ, the logic
-#                  analyzer and virtual I/O on JTAG (eduSOC.fcapz.prob);
-#                  then gowin_ram
+#                  analyzer and virtual I/O on JTAG (eduSOC.fcapz.prob).
+#                  ICACHE=1: with the instruction cache (PLUS_ICACHE); then
+#                  gowin_ram
 #   make gowin_ram each memory of the finished build mapped as Yosys maps it
 #                  (hw_build.lint/check-gowin-ram.py)
 #   make load      the firmware into a running board over the UART (PORT);
 #                  APP=<name>: an example instead of main.c
+#   SDRAM_CODE=1   with sw_all, app: the code in the SDRAM, through the
+#                  instruction cache (soc_pkg's PLUS_ICACHE_BUILD; CPU123 lab
+#                  18): ../4.sw/link.lds, boot.s. Give it its own SW_BLD
 #   make all       csr_all, sw_all, hw_all
 #
 # The firmware toolchain: the xPack riscv-none-elf-gcc (CROSS), RV32IM.
@@ -49,8 +53,10 @@ PORT      ?= /dev/ttyUSB1
 APP       ?= main
 VIDEO_OUT ?= HDMI
 FCAPZ     ?= 0
+ICACHE    ?= 0
 CPU       ?= edubos5
 FONT      ?= /usr/share/consolefonts/Lat15-VGA16.psf.gz
+SDRAM_CODE ?= 0
 
 SW      := ../4.sw
 SW_BLD  := sw_build
@@ -152,8 +158,10 @@ CFLAGS  := -march=rv32im$(RVC)_zicsr_zicntr -mabi=ilp32 -Os -std=gnu11 -Wall -We
            -ffreestanding -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
            -ffunction-sections -fdata-sections -I$(SW) -I$(SW)/drivers -I$(CSR_GEN) $(RTOS_INC) \
            $(APP_INC)
+SDRAM_AS := -Wa,--defsym,SDRAM_CODE=1  # boot.s: copy the code to the SDRAM
 LDFLAGS  = -nostdlib -nostartfiles -static -Wl,--gc-sections \
-           -Wl,-T,$(SW_BLD)/main.lds,-Map,$(OUT).map $(RTOS_LD)
+           -Wl,-T,$(SW_BLD)/main.lds,-Map,$(OUT).map $(RTOS_LD) \
+           $(if $(filter 1,$(SDRAM_CODE)),$(SDRAM_AS))
 
 .PHONY: all csr_all sw_all app apps music font filelist hw_all gowin_ram load clean
 
@@ -174,7 +182,8 @@ apps:
 
 $(SW_BLD)/main.lds: $(SW)/link.lds $(SOC_PKG)
 	@mkdir -p $(SW_BLD)
-	$(CROSS)cpp -P -undef -D IMEM_BYTES=$(IMEM_BYTES) -D DMEM_BYTES=$(DMEM_BYTES) $< -o $@
+	$(CROSS)cpp -P -undef -D IMEM_BYTES=$(IMEM_BYTES) -D DMEM_BYTES=$(DMEM_BYTES) \
+	  -D SDRAM_CODE=$(SDRAM_CODE) $< -o $@
 
 $(OUT).elf: $(SW)/boot.s $(APP_SRC) $(DRIVERS) $(HEADERS) $(SW_BLD)/main.lds $(MIDI) $(AOT_OBJ)
 	@mkdir -p $(dir $@)
@@ -202,8 +211,9 @@ music:
 font:
 	$(PYTHON) font.INIT.py $(FONT) $(SW_BLD)/font_pkg.sv
 
-# VIDEO_OUT=LCD: soc_pkg.sv's VIDEO_OUT_BUILD becomes VIDEO_LCD, in a copy in
-# $(GW)/hw_build/ that the file list names instead. FCAPZ=1: the top
+# VIDEO_OUT=LCD: soc_pkg.sv's VIDEO_OUT_BUILD becomes VIDEO_LCD, and ICACHE=1:
+# PLUS_ICACHE_BUILD 1 (CPU123 lab 18), in a copy in $(GW)/hw_build/ that the
+# file list names instead. FCAPZ=1: the top
 # eduSOC_fcapz_top and its files (edusoc_fcapz in sources.sh); CPU=femtorv:
 # FemtoRV's for eduBOS5's (edusoc_femtorv). The .sdc: top_sdc_cat, with
 # eduSOC in u_soc
@@ -220,10 +230,16 @@ filelist:
 	echo $(TOP) > $(GW)/hw_build/top.txt
 	cd .. && . 6.build/hw_build.lint/sources.sh && \
 	  for f in $$(top_rtl 2.rtl $(LABEL)); do echo "../$$f"; done > 6.build/$(GW)/hw_build/filelist.f
-	if [ "$(VIDEO_OUT)" = LCD ]; then \
+	if [ "$(VIDEO_OUT)" = LCD ] || [ "$(ICACHE)" = 1 ]; then \
 	  cp $(SOC_PKG) $(GW)/hw_build/soc_pkg.sv; \
-	  sed -i 's/VIDEO_OUT_BUILD = VIDEO_HDMI;/VIDEO_OUT_BUILD = VIDEO_LCD;/' $(GW)/hw_build/soc_pkg.sv; \
-	  grep -q 'VIDEO_OUT_BUILD = VIDEO_LCD;' $(GW)/hw_build/soc_pkg.sv; \
+	  if [ "$(VIDEO_OUT)" = LCD ]; then \
+	    sed -i 's/VIDEO_OUT_BUILD = VIDEO_HDMI;/VIDEO_OUT_BUILD = VIDEO_LCD;/' $(GW)/hw_build/soc_pkg.sv; \
+	    grep -q 'VIDEO_OUT_BUILD = VIDEO_LCD;' $(GW)/hw_build/soc_pkg.sv; \
+	  fi; \
+	  if [ "$(ICACHE)" = 1 ]; then \
+	    sed -i "s/PLUS_ICACHE_BUILD = 1'b0;/PLUS_ICACHE_BUILD = 1'b1;/" $(GW)/hw_build/soc_pkg.sv; \
+	    grep -q "PLUS_ICACHE_BUILD = 1'b1;" $(GW)/hw_build/soc_pkg.sv; \
+	  fi; \
 	  sed -i 's|^\.\./2\.rtl/3\.eduSOC/soc_pkg\.sv$$|$(GW)/hw_build/soc_pkg.sv|' $(GW)/hw_build/filelist.f; \
 	  grep -qx '$(GW)/hw_build/soc_pkg.sv' $(GW)/hw_build/filelist.f; \
 	fi

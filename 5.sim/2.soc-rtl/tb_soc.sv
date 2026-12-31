@@ -54,7 +54,8 @@ module tb_soc
     parameter bit    WAV        = 1'b0,   // the speaker's sound to a .wav file (+WAV=<file>)
     parameter int    MELODY_MS  = 0,      // melody: this much more sound after the checks
     parameter bit    FCAPZ_SHORT  = 1'b0,  // fcapz: no wait for main.c, no capture 1
-    parameter bit    TETRIS_SHORT = 1'b0  // tetris: stop after the title
+    parameter bit    TETRIS_SHORT = 1'b0,  // tetris: stop after the title
+    parameter bit    PLUS_ICACHE  = soc_pkg::PLUS_ICACHE_BUILD  // the instruction cache
 );
   localparam realtime BIT = 1s / 115200;
   localparam string   ECHO = "eduSOC 123";
@@ -150,7 +151,8 @@ module tb_soc
       .VIDEO_OUT     (VIDEO_OUT),
       .SD_BUS        (SD_BUS),
       .I2C_KHZ       (I2C_KHZ),
-      .FCAPZ         (FCAPZ)
+      .FCAPZ         (FCAPZ),
+      .PLUS_ICACHE   (PLUS_ICACHE)
   ) dut (
       .clk_27        (clk_27),
       .jtag_tck      (jtag_tck),
@@ -330,6 +332,9 @@ module tb_soc
   // the program: main.c, or an example's image
   //--------------------------------------------------------
   string app = "main";
+  string sw  = "6.build/sw_build";  // +SW=<dir>: the images of another build (SDRAM_CODE)
+  int    ic_fetches = 0, ic_sdram = 0, ic_fills = 0, ic_waits = 0;  // PLUS_ICACHE (below)
+  int    ic_fill_clocks = 0;
 
   // The image is kept and written back once the reset is on: until the
   // reset's first clock the registers hold their random start values (SEED),
@@ -339,8 +344,9 @@ module tb_soc
 
   initial begin
     #1ns;  // after imem's initial block; the CPU is in reset (the PLL locks at 1 us)
+    void'($value$plusargs("SW=%s", sw));
     if ($value$plusargs("APP=%s", app) && app != "main" && app != "fcapz") begin
-      $readmemh({"6.build/sw_build/", app, "/imem.hex"}, dut.u_cpu.u_imem.mem);
+      $readmemh({sw, "/", app, "/imem.hex"}, dut.u_cpu.u_imem.mem);
     end
     imem_img = dut.u_cpu.u_imem.mem;
     wait (dut.srst_n === 1'b0);
@@ -2045,9 +2051,40 @@ module tb_soc
     if (rk_fights > 0) begin
       check(0, $sformatf("the gamepad port drove a pressed rocker key, %0d clocks", rk_fights));
     end
+    if (PLUS_ICACHE) begin
+      $display("icache: %0d fetches, %0d from the SDRAM, %0d line fills (%0d clocks), %0d clocks waited",
+               ic_fetches, ic_sdram, ic_fills, ic_fill_clocks, ic_waits);
+    end
     $display("%s: tb_soc APP=%s, %0d check(s) failed", fails == 0 ? "PASS" : "FAIL", app, fails);
     $finish;
   end
+
+  // PLUS_ICACHE: the fetches the core took, and what the cache cost them.
+  // +ICACHE_TRACE=<file>: the address of each fetch from the SDRAM, in hex
+  // (CPU123 lab 18's sweep). SOC_CPU_MODEL: VProc or FemtoRV, no fetch to count
+`ifndef SOC_CPU_MODEL
+  if (PLUS_ICACHE) begin : g_icache_count
+    int ft = 0;
+    initial begin
+      string f;
+      if ($value$plusargs("ICACHE_TRACE=%s", f)) begin
+        ft = $fopen(f, "w");
+      end
+    end
+    always @(posedge dut.u_cpu.bus.clk) begin
+      if (dut.u_cpu.fetch_vld & dut.u_cpu.fetch_rdy) begin
+        ic_fetches++;
+        ic_sdram += int'(dut.u_cpu.g_icache.fetch_sdram);
+        if ((ft != 0) && dut.u_cpu.g_icache.fetch_sdram) begin
+          $fdisplay(ft, "%h", {dut.u_cpu.g_icache.u_icache.q_word, 2'b00});
+        end
+      end
+      ic_fill_clocks += int'(dut.u_cpu.g_icache.u_icache.state == 2'd2);
+      ic_waits += int'(dut.u_cpu.fetch_vld & ~dut.u_cpu.fetch_rdy);
+      ic_fills += int'((dut.u_cpu.g_icache.u_icache.state == 2'd1) & dut.u_cpu.g_icache.u_icache.miss);
+    end
+  end : g_icache_count
+`endif
 
   initial begin
     #(TIMEOUT_US * 1us);
