@@ -58,7 +58,7 @@ Slots 15 to 17 are the carriers of channels 6, 7 and 8, the drums in rhythm mode
 
 ## Against Nuked-OPL3
 
-**The chip alone.** `tb_opl3_chip` writes random registers over the host bus into `opl3`, and into a second Nuked chip. Every sample it checks all four outputs and the 36 operators. 100 000 samples, 399 998 output checks, 3 600 000 operator checks: 0 errors. Rhythm mode, 4-op pairs, OPL2 mode, every C0 routing.
+**The chip alone.** `tb_opl3_chip` writes random registers over the host bus into `opl3`, and into a second Nuked chip. Every sample it checks all four outputs and the 36 operators. 100 000 samples, 399 998 output checks, 3 600 000 operator checks: 0 errors. Rhythm mode, 4-op pairs, OPL2 mode, every C0 routing. A watchdog fails the run when no sample comes in two sample times: a hang fails at once, not at the timeout.
 
 **The chip, from its pins.** Every section of the test tune is exact now, on all four outputs:
 

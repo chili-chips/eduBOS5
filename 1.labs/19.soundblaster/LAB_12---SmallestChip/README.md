@@ -86,7 +86,7 @@ A write in frame f goes in at frame f + 1, and its first sample comes out at the
 
 ## Against Nuked-OPL3
 
-Part 7's chip bench with this chip's frame, [`tb_opl3b_chip`](2.sim/tb_opl3b_chip.sv): random writes, A, B, C, D and all 36 operators every sample. The pin bench, [`tb_lab_19_12`](2.sim/tb_lab_19_12.sv): the test tune, every sample, section by section, as [`baseline.txt`](2.sim/baseline.txt).
+Part 7's chip bench with this chip's frame, [`tb_opl3b_chip`](2.sim/tb_opl3b_chip.sv): random writes, A, B, C, D and all 36 operators every sample. The pin bench, [`tb_lab_19_12`](2.sim/tb_lab_19_12.sv): the test tune, every sample, section by section, as [`baseline.txt`](2.sim/baseline.txt). Both fail at once on a hang: no sample in two sample times.
 
 ## Planted bugs
 

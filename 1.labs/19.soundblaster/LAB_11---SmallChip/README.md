@@ -57,11 +57,11 @@ At 108 MHz a sample has 2176 clocks: 60 a slot if the sweep took the whole sampl
 
 4 steps a slot is as slow as the window allows. A longer sweep needs a write log and one sample of delay: [part 12](../LAB_12---SmallestChip/README.md).
 
-**Part 10** (288 steps a sample, a window of 190) is not drop-in: its sweep would meet the window. It needs a window of about 120 steps.
+**Part 10** (288 steps a sample) takes it with a write window of 124 steps ([`sb_fm_cdc.sv`](../LAB_10---ExactClock/1.gowin/src/sb_fm_cdc.sv)): the sweep takes 153, and 11 are left to the next one, as in part 8.
 
 ## Against Nuked-OPL3
 
-Part 7's benches, unchanged: [`tb_opl3_chip`](../LAB_7---Mix/2.sim/tb_opl3_chip.sv) (random writes, A, B, C, D and all 36 operators every sample) and the pin bench with the test tune. Part 8's, unchanged: [part 8](../LAB_8---eduSOC/README.md)'s card carries this chip.
+Part 7's benches, unchanged: [`tb_opl3_chip`](../LAB_7---Mix/2.sim/tb_opl3_chip.sv) (random writes, A, B, C, D and all 36 operators every sample) and the pin bench with the test tune ([`tb_lab_19_11`](2.sim/tb_lab_19_11.sv)). Both fail at once on a hang: no sample in two sample times. Part 8's, unchanged: [part 8](../LAB_8---eduSOC/README.md)'s card carries this chip.
 
 ## Planted bugs
 

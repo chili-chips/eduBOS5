@@ -69,7 +69,7 @@ Each part's bench writes the RTL's sound and Nuked-OPL3's for the same test tune
 <tr><td><sub>7 → 11</sub></td><td><sub>the small chip: one datapath</sub></td><td><sub>0</sub></td><td><sub>❌ none, by design: the same samples</sub></td><td><sub><a href="LAB_11---SmallChip/README.md#results">bench</a></sub></td></tr>
 </table>
 
-On the board, one part after another: `openFPGALoader -b tangnano20k LAB_<n>---*/1.gowin/impl/pnr/lab_19_<n>.fs` for parts 1 to 7 and 11; parts 8 and 10 build into `1.gowin/build/lab_19_<n>/impl/pnr/`; part 9 runs on part 8's bitstream.
+On the board, one part after another: `openFPGALoader -b tangnano20k LAB_<n>---*/1.gowin/impl/pnr/lab_19_<n>.fs` for parts 1 to 7, 11 and 12; parts 8 and 10 build into `1.gowin/build/lab_19_<n>/impl/pnr/`; part 9 runs on part 8's bitstream.
 
 ## Tips: measuring fixes you can't hear
 
