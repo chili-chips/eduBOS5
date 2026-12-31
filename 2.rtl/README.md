@@ -5,8 +5,8 @@
 | Path | What |
 |---|---|
 | [`2.eduBOS5/`](2.eduBOS5) | the eduBOS5 CPU: core, ALU, register file, package, and eduSOC's IMEM (`imem.sv`). Its options, timing, proofs and lessons: [eduBOS5 README](2.eduBOS5/README.md) |
-| [`3.eduSOC/`](3.eduSOC) | eduSOC on the Sipeed Tang Nano 20K: `eduSOC` (the SoC), its tops `eduSOC_top` (the pins) and `eduSOC_fcapz_top` (with on-chip debug), clock and reset, CPU with IMEM, DMEM, bus fabric, CSR, GPIO |
-| [`1.lib/`](1.lib) | eduSOC's building blocks: UART, FIFO, SDRAM controller, RTC, debounce, the peripherals (I2C, SPI, microSD, WS2812, I2S, HSPI, video), the sound labs' blocks ([`audio`](1.lib/audio/README.md): the synthesizer, the wave tables, the effects), lab 22's int8 neural-network blocks ([`nn`](1.lib/nn/README.md)), Gowin wrappers, a dual-port RAM; fCAPZ, the on-chip debug ([`fpgacapZero`](1.lib/fpgacapZero/README.md), vendored) |
+| [`3.eduSOC/`](3.eduSOC) | eduSOC on the Sipeed Tang Nano 20K: `eduSOC` (the SoC), its tops `eduSOC_top` (the pins) and `eduSOC_fcapz_top` (with on-chip debug), clock and reset, CPU with IMEM, DMEM, bus fabric, CSR, GPIO; for the labs that add a block: `io_split` (a page of the CPU's bus to it) and `sdram_arb` (a second master on the SDRAM) |
+| [`1.lib/`](1.lib) | eduSOC's building blocks: UART, FIFOs (one clock, two clocks), SDRAM controller, RTC, debounce, the peripherals (I2C, SPI, microSD, WS2812, I2S, HSPI, video), the sound labs' blocks ([`audio`](1.lib/audio/README.md): the I2S master, the synthesizer, the wave tables, the effects, the Sound Blaster and its OPL3), lab 22's int8 neural-network blocks ([`nn`](1.lib/nn/README.md)), Gowin wrappers, a dual-port RAM; fCAPZ, the on-chip debug ([`fpgacapZero`](1.lib/fpgacapZero/README.md), vendored) |
 
 The lint, format and LEQ scripts are in [`6.build/hw_build.lint`](../6.build/hw_build.lint): eduBOS5 and both eduSOC tops with the `1.lib` blocks they use (`LINT_TOPS`, `CHIP_TOPS` and `own_rtl` in [`sources.sh`](../6.build/hw_build.lint/sources.sh)).
 

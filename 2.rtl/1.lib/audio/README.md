@@ -8,7 +8,14 @@ SPDX-License-Identifier: BSD-3-Clause
 
 # Audio blocks
 
-The final versions of the sound labs' hardware (labs 15 to 18). The labs build each block step by step and keep their benches; the library keeps the block. All are BSD-3-Clause.
+The final versions of the sound labs' hardware (labs 14 to 19). The labs build each block step by step and keep their benches; the library keeps the block. All are BSD-3-Clause, but the OPL3: LGPL-3.0-or-later ([`opl3.CHILI`](opl3.CHILI/README.md)).
+
+### I2S (lab 14)
+
+| Block | What | Bench |
+|---|---|---|
+| [`i2s_pkg`](i2s_pkg.sv) | the sample: 16 bits left, 16 right | all below |
+| [`i2s_master`](i2s_master.sv) | 16-bit stereo out on BCLK, LRCK, SDATA, from a FIFO of 2^AW samples | [lab 14](../../../1.labs/14.I2S_master/README.md) `tb_i2s_master` |
 
 ### Synthesizer (labs 15 to 17)
 
@@ -41,6 +48,18 @@ The final versions of the sound labs' hardware (labs 15 to 18). The labs build e
 | [`fx_echo`](fx/fx_echo.sv) | an echo with feedback, 300 ms | `tb_effects` |
 | [`fx_chorus`](fx/fx_chorus.sv) | a chorus: a copy 16 to 24 ms late, its delay moved by a slow triangle | `tb_effects` |
 | [`fx_reverb`](fx/fx_reverb.sv) | a room by Schroeder: four combs, two all-passes, one memory | `tb_effects` |
+
+### Sound Blaster (lab 19)
+
+| Block | What | Bench |
+|---|---|---|
+| [`opl3.CHILI/`](opl3.CHILI/README.md) | the OPL3 (YMF262), small: 36 operators on one datapath, bit-exact with Nuked-OPL3 | [lab 19 part 11](../../../1.labs/19.soundblaster/LAB_11---SmallChip/README.md) `tb_opl3_chip` |
+| [`sb/`](sb): [`sb_card`](sb/sb_card.sv) | the Sound Blaster Pro 2 on eduSOC's bus: the PC's ports at 220 | [lab 19 part 8](../../../1.labs/19.soundblaster/LAB_8---eduSOC/README.md) `tb_sb_card`, `tb_lab_19_8` |
+| [`sb_fm`](sb/sb_fm.sv) | the OPL3 behind the card's ports; a data write waits for the chip's window | the same |
+| [`sb_dsp`](sb/sb_dsp.sv), [`isa_dma`](sb/isa_dma.sv) | DSP 3.02: 8-bit samples to the DAC; the 8237's channel 1 brings them from the SDRAM | the same |
+| [`sb_mixer`](sb/sb_mixer.sv) | the CT1345: master, voice, FM; the mix, clipped | the same |
+
+Part 10 keeps its own `sb_card` and `sb_fm_cdc`: the OPL3 on its own clock, through [`async_fifo`](../fifo/async_fifo.sv).
 
 The file lists are in [`sources.sh`](../../../6.build/hw_build.lint/sources.sh) and in each lab's Gowin project.
 
