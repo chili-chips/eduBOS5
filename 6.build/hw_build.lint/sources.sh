@@ -531,11 +531,11 @@ opl3_chip_rtl() {
   echo "$c/opl3.sv"
 }
 sb_lab_own_rtl() {
-  local s b
+  local s b e=$1/3.eduSOC
   s=$(opl3_lab "$1" 8)/1.gowin/src
   b=$1/1.lib/audio/sb
-  echo "$b/sb_fm.sv $b/sb_mixer.sv $b/sb_dsp.sv $b/isa_dma.sv $b/sb_card.sv $s/io_split.sv" \
-       "$s/sdram_arb.sv $s/lab_19_8.sv"
+  echo "$b/sb_fm.sv $b/sb_mixer.sv $b/sb_dsp.sv $b/isa_dma.sv $b/sb_card.sv $e/io_split.sv" \
+       "$e/sdram_arb.sv $s/lab_19_8.sv"
 }
 sb_lab_rtl() {
   echo "$(edusoc_pkg_rtl "$1") $(csr_pkg_rtl "$1") $(edubos5_rtl "$1")" \
@@ -562,7 +562,7 @@ synth18_part_own_rtl() {
 }
 # lab 18, part 3: eduSOC with the wave table (the library's wave_synth,
 # 8 voices), for the MOD player. eduSOC's RTL without its synthesizer,
-# lab 19 part 8's split and arbiter
+# eduSOC's io_split and sdram_arb
 mod_lab_own_rtl() {
   local s
   s=$(ls -d "$1"/../1.labs/18.soundsprites/LAB_3---*)/1.gowin/src
@@ -571,7 +571,7 @@ mod_lab_own_rtl() {
 mod_lab_rtl() {
   local s l
   l=$(ls -d "$1"/../1.labs/18.soundsprites/LAB_3---*)/1.gowin/src
-  s=$(opl3_lab "$1" 8)/1.gowin/src
+  s=$1/3.eduSOC
   echo "$(edusoc_pkg_rtl "$1") $(csr_pkg_rtl "$1") $(edubos5_rtl "$1")" \
        "$(edusoc_rtl "$1" | sed -E 's@ [^ ]*/audio/(synth|cordic|sine)[^ ]*\.sv@@g')" \
        "$(csr_rtl "$1") $1/1.lib/audio/wavetable_pkg.sv $1/1.lib/audio/synth_wavetable.sv" \
@@ -586,7 +586,7 @@ sb10_lab_own_rtl() {
 }
 sb10_lab_rtl() {
   local s i b
-  s=$(opl3_lab "$1" 8)/1.gowin/src
+  s=$1/3.eduSOC
   b=$1/1.lib/audio/sb
   i=$(i2s_lab "$1")/1.gowin/src
   echo "$(edusoc_pkg_rtl "$1") $(csr_pkg_rtl "$1") $(edubos5_rtl "$1")" \
@@ -620,7 +620,7 @@ sprite_lab_rtl() {
        "$f/ffb_pkg.sv $f/fake_frame_buffer.sv $g/line_fsm.sv $(sprite_lab_own_rtl "$1" "$2")"
 }
 # lab 20, part 4: eduSOC with the sprites (the engine, its control
-# registers, the bridge to the pixel clock), lab 19 part 8's io_split
+# registers, the bridge to the pixel clock), eduSOC's io_split
 sprite_soc_lab_own_rtl() {
   local s
   s=$(ls -d "$1"/../1.labs/20.videosprites/LAB_4---*)/1.gowin/src
@@ -630,7 +630,7 @@ sprite_soc_lab_own_rtl() {
 sprite_soc_lab_rtl() {
   local g s
   g=$(ls -d "$1"/../1.labs/20.videosprites/LAB_4---*)/1.gowin/src/generated
-  s=$(opl3_lab "$1" 8)/1.gowin/src
+  s=$1/3.eduSOC
   echo "$(edusoc_pkg_rtl "$1") $(csr_pkg_rtl "$1") $(edubos5_rtl "$1")" \
        "$(edusoc_rtl "$1")" "$(csr_rtl "$1")" \
        "$g/spr_csr_pkg.sv $g/spr_csr.sv $s/io_split.sv $(sprite_soc_lab_own_rtl "$1")"
@@ -647,7 +647,7 @@ sprite_cb_lab_rtl() {
   local g p s
   g=$(ls -d "$1"/../1.labs/20.videosprites/LAB_6---*)/1.gowin/src/generated
   p=$(ls -d "$1"/../1.labs/20.videosprites/LAB_4---*)/1.gowin/src
-  s=$(opl3_lab "$1" 8)/1.gowin/src
+  s=$1/3.eduSOC
   echo "$(edusoc_pkg_rtl "$1") $(csr_pkg_rtl "$1") $(edubos5_rtl "$1")" \
        "$(edusoc_rtl "$1" | sed 's| [^ ]*/video\.sv||')" "$(csr_rtl "$1")" \
        "$g/spr6_csr_pkg.sv $g/spr6_csr.sv $s/io_split.sv $p/spr_pkg.sv $p/line_buffer.sv" \
@@ -663,7 +663,7 @@ game_lab_own_rtl() {
 game_lab_rtl() {
   local g s v b
   g=$1/../1.labs/21.TetriSaraj-Full/1.gowin/src/generated
-  s=$(opl3_lab "$1" 8)/1.gowin/src
+  s=$1/3.eduSOC
   b=$1/1.lib/audio/sb
   v=$(ls -d "$1"/../1.labs/20.videosprites/LAB_2---*)/1.gowin/src
   echo "$(edusoc_pkg_rtl "$1") $(csr_pkg_rtl "$1") $(edubos5_rtl "$1")" \
@@ -684,7 +684,7 @@ nn_rtl() {
   echo "$(nn_mac_rtl "$1") $n/gumbel_pkg.sv $n/mac_draw.sv $n/mac_queue.sv $n/mac_cfu.sv"
 }
 # lab 22, step 3: eduSOC with the MAC array (the library's lanes and array,
-# its registers), lab 19 part 8's io_split
+# its registers), eduSOC's io_split
 mac_lab_own_rtl() {
   local s
   s=$1/../1.labs/22.soundmind/LAB_3---MacArray/1.gowin/src
@@ -693,7 +693,7 @@ mac_lab_own_rtl() {
 mac_lab_rtl() {
   local g s
   g=$1/../1.labs/22.soundmind/LAB_3---MacArray/1.gowin/src/generated
-  s=$(opl3_lab "$1" 8)/1.gowin/src
+  s=$1/3.eduSOC
   echo "$(edusoc_pkg_rtl "$1") $(csr_pkg_rtl "$1") $(edubos5_rtl "$1")" \
        "$(edusoc_rtl "$1")" "$(csr_rtl "$1")" \
        "$g/mac_csr_pkg.sv $g/mac_csr.sv $s/io_split.sv $(nn_mac_rtl "$1") $(mac_lab_own_rtl "$1")"
@@ -721,7 +721,7 @@ mac_ring_lab_own_rtl() {
 mac_ring_lab_rtl() {
   local g s
   g=$1/../1.labs/22.soundmind/LAB_6---MacRing/1.gowin/src/generated
-  s=$(opl3_lab "$1" 8)/1.gowin/src
+  s=$1/3.eduSOC
   echo "$(edusoc_pkg_rtl "$1") $(csr_pkg_rtl "$1") $(edubos5_rtl "$1")" \
        "$(edusoc_rtl "$1")" "$(csr_rtl "$1")" \
        "$g/mac6_csr_pkg.sv $g/mac6_csr.sv $s/io_split.sv" \
@@ -746,7 +746,7 @@ arranger_lab_rtl() {
   local a g n=$1/1.lib/nn s
   a=$1/../1.labs/22.soundmind/LAB_9---Arranger/1.gowin/src
   g=$1/../1.labs/22.soundmind/LAB_7---GumbelDraw/1.gowin/src
-  s=$(opl3_lab "$1" 8)/1.gowin/src
+  s=$1/3.eduSOC
   echo "$(edusoc_pkg_rtl "$1") $(csr_pkg_rtl "$1") $(edubos5_rtl "$1")" \
        "$(edusoc_rtl "$1" | sed -E 's@ [^ ]*/audio/(synth|cordic|sine)[^ ]*\.sv@@g')" \
        "$(csr_rtl "$1") $1/1.lib/audio/wavetable_pkg.sv $1/1.lib/audio/synth_wavetable.sv" \
@@ -765,7 +765,7 @@ mac_queue_lab_own_rtl() {
 mac_queue_lab_rtl() {
   local g s
   g=$1/../1.labs/22.soundmind/BONUS_3---RingCounters/1.gowin/src/generated
-  s=$(opl3_lab "$1" 8)/1.gowin/src
+  s=$1/3.eduSOC
   echo "$(edusoc_pkg_rtl "$1") $(csr_pkg_rtl "$1") $(edubos5_rtl "$1")" \
        "$(edusoc_rtl "$1")" "$(csr_rtl "$1")" \
        "$g/macq_csr_pkg.sv $g/macq_csr.sv $s/io_split.sv" \
@@ -774,7 +774,7 @@ mac_queue_lab_rtl() {
 mac_draw_lab_rtl() {
   local g n=$1/1.lib/nn s
   g=$1/../1.labs/22.soundmind/LAB_7---GumbelDraw/1.gowin/src/generated
-  s=$(opl3_lab "$1" 8)/1.gowin/src
+  s=$1/3.eduSOC
   echo "$(edusoc_pkg_rtl "$1") $(csr_pkg_rtl "$1") $(edubos5_rtl "$1")" \
        "$(edusoc_rtl "$1")" "$(csr_rtl "$1")" \
        "$g/mac7_csr_pkg.sv $g/mac7_csr.sv $s/io_split.sv" \

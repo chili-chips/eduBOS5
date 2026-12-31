@@ -89,7 +89,8 @@ echo "== lint: lab_19_10"
   for f in "${MODELS[@]}" "${RTLS[@]}"; do
     case $f in
       */opl3.CHILI/opl3_pkg.sv) printf 'lint_off -file "%s"\n' "$f" ;;  # opl3_fpga's, as it is
-      "$SRC"/* | "$L8"/* | */opl3.CHILI/* | */audio/sb/*) ;;
+      "$SRC"/* | "$L8"/* | */opl3.CHILI/* | */audio/sb/* | \
+        */3.eduSOC/io_split.sv | */3.eduSOC/sdram_arb.sv) ;;
       *) printf 'lint_off -file "%s"\n' "$f" ;;
     esac
   done
