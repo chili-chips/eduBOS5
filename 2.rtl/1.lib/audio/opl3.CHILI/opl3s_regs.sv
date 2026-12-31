@@ -47,7 +47,8 @@ module opl3s_regs
     input  ram_addr_t          raddr,   //i
     output ram_word_t          rdata,   //o a step later
 
-    input  op_id_t             op,      //i the operator at R
+    input  logic               bank,    //i the R operator's bank
+    input  ch_num_t            ch,      //i its channel
     output logic               kon,     //o its channel's key
     output logic               op_nts   //o the NTS its channel took
 );
@@ -101,19 +102,10 @@ module opl3s_regs
     page    = PG_OP;
     lane    = '0;
     byte_in = reg_wr.data;
-    if (in_op(a, 8'h20) == 1'b1) begin
-      lane = 4'b0001;
+    for (int i = 0; i < LANES; i++) begin  // 20, 40, 60, 80: lane i
+      lane[i] = in_op(a, 8'(8'h20 * (i + 1)));
     end
-    else if (in_op(a, 8'h40) == 1'b1) begin
-      lane = 4'b0010;
-    end
-    else if (in_op(a, 8'h60) == 1'b1) begin
-      lane = 4'b0100;
-    end
-    else if (in_op(a, 8'h80) == 1'b1) begin
-      lane = 4'b1000;
-    end
-    else if (in_op(a, 8'he0) == 1'b1) begin
+    if (in_op(a, 8'he0) == 1'b1) begin
       page    = PG_WS;
       lane    = 4'b0001;
       byte_in = {5'd0, reg_wr.data[2] & newm, reg_wr.data[1:0]};  // OPL2: 0..3
@@ -227,11 +219,8 @@ module opl3s_regs
     end
   end : _nts
 
-  // the operator's own channel
-  ch_num_t ch;
-
-  assign ch     = op_channel(op.num);
-  assign kon    = key[op.bank][ch];
-  assign op_nts = ch_nts[op.bank][ch];
+  // the R operator's channel
+  assign kon    = key[bank][ch];
+  assign op_nts = ch_nts[bank][ch];
 
 endmodule : opl3s_regs

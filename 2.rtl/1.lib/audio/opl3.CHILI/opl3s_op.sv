@@ -21,16 +21,17 @@
 //   - one table port: the log-sine, then the exponent
 //   - the register RAM's port: 4 words a slot; the state RAM's: 3 reads,
 //     3 writes
-//   - one multiplier, a DSP block: f x (MULT x 2 << block) / 4 is part
+//   - a DSP block for the phase step: f x (MULT x 2 << block) / 4 is part
 //     6's step, (f << block >> 1) x MULT x 2 >> 1, with no barrel shifter
 //     for f. A block of 0 drops f's lowest bit first, as part 6's >> 1
+//   - a second one shifts the feedback: x >>> s is (x * 2^(k - s)) >>> k
 //
 //   The step of each, by slot (R0..R3, then C0..C3):
-//     R0  read: the operator's word (20..80), its state
+//     R0  read: the operator's word (20..80), its state. Decode it
 //     R1  read: channel X, the feedback outputs. Take the word, the state
-//     R2  read: channel Y. Env rate, KSL; f, x; the feedback sum;
-//         att = level x 8 + TL x 32
-//     R3  read: E0. Env step; the product; the modulation, the drums:
+//     R2  read: channel Y. Env rate, KSL; F-number, vibrato, MULT; the
+//         feedback; att = level x 8 + TL x 32
+//     R3  read: E0. Env step; f, the product; the modulation, the drums:
 //         the phase; att + KSL; the mix's weights
 //     C0  env level, new phase; att + tremolo; read the log-sine
 //     C1  write the state; att + the log-sine
@@ -41,6 +42,10 @@
 //
 //   FM: an operator's R3 takes the output of the one 3 slots before it,
 //   out two C3s ago (y_prev).
+//
+//   At 108 MHz with a step a clock, every path fits one step: no
+//   multicycle constraint. The decode, the vibrato and the mix's term
+//   wait in flops for that.
 //
 //   Derived from opl3_fpga's operator.sv, phase_generator.sv,
 //   envelope_generator.sv and calc_rhythm_phase.sv (Greg Taylor), by way
@@ -60,6 +65,7 @@ module opl3s_op
     input  stage_t             st_c,       //i at C
     input  stage_t             st_m,       //i at M
     input  op_off_t            r_off,      //i the R operator's register offset
+    input  ch_num_t            r_ch,       //i its channel
     input  logic               fresh,      //i the first sweep after a reset
     input  rhythm_regs_t       bd,         //i BD: depths, rhythm, the drums' keys
     input  logic         [5:0] conn,       //i 104: 4-op pairs
@@ -76,49 +82,32 @@ module opl3s_op
 );
 
   //--------------------------------------
-  // The R operator: its channel, and the channels X and Y
+  // R0: the R operator, decoded into flops from its channel: X and Y, its
+  // pair, its drum, its side in the mix. Every step after reads flops
   //--------------------------------------
-  ch_num_t r_ch;
-  logic    r_in_pair;
-  logic    r_pair4;  // in a pair's second channel
-  ch_num_t r_x;  // where its note comes from
-  ch_num_t r_y;  // whose C0 routes it
-  logic    r_drums;  // rhythm mode, and bank 0
+  op_dec_t dec;
 
-  assign r_ch      = op_channel(st_r.op.num);
-  assign r_in_pair = (r_ch < 4'd6) & conn[pair_bit(st_r.op.bank, r_ch)];
-  assign r_pair4   = r_in_pair & (r_ch >= 4'd3);
-  assign r_x       = (r_in_pair == 1'b1) ? r_ch % 4'd3        : r_ch;
-  assign r_y       = (r_in_pair == 1'b1) ? r_ch % 4'd3 + 4'd3 : r_ch;
-  assign r_drums   = bd.ryt & (st_r.op.bank == 1'b0);
-
-  //--------------------------------------
-  // The register RAM's reads: R0 the operator, R1 X, R2 Y, R3 E0
-  //--------------------------------------
-  // Every read address from flops: at 108 MHz a block RAM's address has
-  // one clock, not the chip's 4 (part 8's multicycle paths are flop to flop)
-  ch_num_t x_q;
-  ch_num_t y_q;
-
-  always_ff @(negedge srst_n or posedge clk) begin : _xy
+  always_ff @(negedge srst_n or posedge clk) begin : _dec
     if (srst_n == 1'b0) begin
-      x_q <= '0;
-      y_q <= '0;
+      dec <= '0;
     end
     else if ((ce & ph[STEP_0]) == 1'b1) begin
-      x_q <= r_x;
-      y_q <= r_y;
+      dec <= op_decode(st_r.op, r_ch, conn);
     end
-  end : _xy
+  end : _dec
 
+  //--------------------------------------
+  // The register RAM's reads: R0 the operator, R1 X, R2 Y, R3 E0. Every
+  // address from flops
+  //--------------------------------------
   always_comb begin : _reg_read
     reg_re    = st_r.en;
     reg_raddr = {PG_OP, st_r.op.bank, r_off};
     if (ph[STEP_1] == 1'b1) begin
-      reg_raddr = {PG_CH, st_r.op.bank, 1'b0, x_q};
+      reg_raddr = {PG_CH, st_r.op.bank, 1'b0, dec.x};
     end
     else if (ph[STEP_2] == 1'b1) begin
-      reg_raddr = {PG_CH, st_r.op.bank, 1'b0, y_q};
+      reg_raddr = {PG_CH, st_r.op.bank, 1'b0, dec.y};
     end
     else if (ph[STEP_3] == 1'b1) begin
       reg_raddr = {PG_WS, st_r.op.bank, r_off};
@@ -264,7 +253,7 @@ module opl3s_op
   logic      [3:0] reg_rate;
   logic      [6:0] rate;
   logic      [5:0] ksl_base;
-  f_t              f;
+  vib_t            vib_s;
   mul_t            mul;
   phase_t          fb_mod;
 
@@ -273,18 +262,18 @@ module opl3s_op
   assign out_rd = out_word_t'(st_rdata);
 
   always_comb begin : _drum_key
-    unique case (st_r.op.num)
-      OP_BD1, OP_BD2: drum_key = bd.bd;
-      OP_HH:          drum_key = bd.hh;
-      OP_TOM:         drum_key = bd.tom;
-      OP_SD:          drum_key = bd.sd;
-      OP_TC:          drum_key = bd.tc;
+    unique case (dec.role.drum)
+      DR_BD1, DR_BD2: drum_key = bd.bd;
+      DR_HH:          drum_key = bd.hh;
+      DR_TOM:         drum_key = bd.tom;
+      DR_SD:          drum_key = bd.sd;
+      DR_TC:          drum_key = bd.tc;
       default:        drum_key = 1'b0;
     endcase
   end : _drum_key
 
   // the drums key on with the channel's own key, as on the chip
-  assign kon = kon_ch | (r_drums & drum_key);
+  assign kon = kon_ch | (bd.ryt & drum_key);
 
   always_comb begin : _r2_env
     logic [3:0] ksv;  // the note: block and one F-number bit
@@ -332,39 +321,43 @@ module opl3s_op
       vib = vib >> 1;
     end
 
-    f = F_W'(note.fnum);
+    vib_s = '0;
     if (rop_q.r20.vib == 1'b1) begin
-      f = f + ((vib_pos[2] == 1'b1) ? -F_W'(vib) : F_W'(vib));
-    end
-    // block 0: part 6's (f << 0) >> 1 drops f's lowest bit
-    if (note.block == '0) begin
-      f[0] = 1'b0;
+      vib_s = (vib_pos[2] == 1'b1) ? -$signed({1'b0, vib}) : $signed({1'b0, vib});
     end
     mul = M_W'(mult_x2(rop_q.r20.mult)) << note.block;
   end : _r2_phase
 
-  // The feedback: the operator's last two outputs, >> (9 - FB). After a
-  // reset both read 0, as Nuked's
+  // The feedback: the operator's last two outputs, >>> (9 - FB), floor as
+  // Nuked's. The DSP shifts: x >>> (9 - FB) is (x * 2^(FB - 1)) >>> 8; FB 0
+  // is no feedback. After a reset both outputs read 0, as Nuked's
+  logic signed [FB_PROD_W-1:0] fb_x;
+
   always_comb begin : _r2_fb
     logic signed [FB_SUM_W-1:0] sum;
     wave_t                      a;
     wave_t                      b;
+    logic        [FB_POW_W-1:0] pw;
 
     a      = (fresh == 1'b1) ? '0 : out_rd.y1;
     b      = (fresh == 1'b1) ? '0 : out_rd.y2;
     sum    = FB_SUM_W'(a) + FB_SUM_W'(b);
-    fb_mod = (x.c0.fb == '0) ? '0 : phase_t'(sum >>> (4'd9 - 4'(x.c0.fb)));
+    pw     = (x.c0.fb == '0) ? '0 : FB_POW_W'(1) << (x.c0.fb - 1'b1);
+    fb_x   = sum * $signed({1'b0, pw});
+    fb_mod = fb_x[8+:PHASE_W];
   end : _r2_fb
 
-  logic         rate_nz_q;  // the register's rate is not 0
-  logic         restart_q;
-  logic         kon_q;
-  logic   [6:0] rate_q;
-  logic   [5:0] ksl_base_q;
-  logic         cnt_x_q;  // X's CNT
-  phase_t       fb_mod_q;
-  f_t           f_q;
-  mul_t         mul_q;
+  logic                rate_nz_q;  // the register's rate is not 0
+  logic                restart_q;
+  logic                kon_q;
+  logic   [       6:0] rate_q;
+  logic   [       5:0] ksl_base_q;
+  logic                cnt_x_q;  // X's CNT
+  phase_t              fb_mod_q;
+  logic   [FNUM_W-1:0] fnum_q;
+  vib_t                vib_q;
+  logic                blk0_q;  // block 0
+  mul_t                mul_q;
 
   always_ff @(negedge srst_n or posedge clk) begin : _r2
     if (srst_n == 1'b0) begin
@@ -375,7 +368,9 @@ module opl3s_op
       ksl_base_q <= '0;
       cnt_x_q    <= 1'b0;
       fb_mod_q   <= '0;
-      f_q        <= '0;
+      fnum_q     <= '0;
+      vib_q      <= '0;
+      blk0_q     <= 1'b0;
       mul_q      <= '0;
     end
     else if ((ce & ph[STEP_2]) == 1'b1) begin
@@ -386,7 +381,9 @@ module opl3s_op
       ksl_base_q <= ksl_base;
       cnt_x_q    <= x.c0.cnt;
       fb_mod_q   <= fb_mod;
-      f_q        <= f;
+      fnum_q     <= note.fnum;
+      vib_q      <= vib_s;
+      blk0_q     <= (note.block == '0);
       mul_q      <= mul;
     end
   end : _r2
@@ -413,16 +410,19 @@ module opl3s_op
           cnt: y.c0.cnt
       };
 
-  // f x (MULT x 2 << block): the step is its bits 20..2
+  // f = F-number + vibrato; f x (MULT x 2 << block): the step is its bits
+  // 20..2. Block 0: part 6's (f << 0) >> 1 drops f's lowest bit
+  f_t                f;
   logic [PROD_W-1:0] prod;
 
-  assign prod = f_q * mul_q;
+  always_comb begin : _r3_f
+    f = F_W'(fnum_q) + F_W'(vib_q);
+    if (blk0_q == 1'b1) begin
+      f[0] = 1'b0;
+    end
+  end : _r3_f
 
-  // the bits of the words no step takes
-  logic unused_bits;
-
-  assign unused_bits = ^{eg_rd.pad, x.unused, x.pad, out_rd.pad1, out_rd.pad0, y.unused, y.c0.fb,
-                         y.pad, y.block, y.fnum_hi, y.a0, prod[PROD_W-1:ACC_W+2], prod[1:0]};
+  assign prod = f * mul_q;
 
   always_comb begin : _r3_env
     logic [3:0] rate_hi;  // how often: 0 never .. 15 every sample
@@ -475,7 +475,6 @@ module opl3s_op
   tc_bits_t               tc_kept;
   hh_bits_t               hh;
   tc_bits_t               tc;
-  logic                   bank0;
   logic                   at_hh;
   logic                   at_tc;
   phase_t                 phase;  // the phase, from the state read
@@ -483,9 +482,8 @@ module opl3s_op
   phase_t                 mod;
 
   assign phase = acc_q[ACC_W-1-:PHASE_W];
-  assign bank0 = st_r.en & (st_r.op.bank == 1'b0);
-  assign at_hh = bank0 & (st_r.op.num == OP_HH);
-  assign at_tc = bank0 & (st_r.op.num == OP_TC);
+  assign at_hh = st_r.en & (dec.role.drum == DR_HH);
+  assign at_tc = st_r.en & (dec.role.drum == DR_TC);
   assign hh = (at_hh == 1'b1)
             ? '{b8: phase[8], b7: phase[7], b3: phase[3], b2: phase[2]}
             : hh_kept;
@@ -500,11 +498,11 @@ module opl3s_op
     metal = (hh.b2 ^ hh.b7) | (hh.b3 ^ tc.b5) | (tc.b3 ^ tc.b5);
     hiss  = noise[0];
     drum  = phase;
-    if ((bank0 == 1'b1) && (bd.ryt == 1'b1)) begin
-      unique case (st_r.op.num)
-        OP_HH:   drum = {metal, ((metal ^ hiss) == 1'b1) ? 9'h0d0 : 9'h034};
-        OP_SD:   drum = {hh.b8, hh.b8 ^ hiss, 8'h00};
-        OP_TC:   drum = {metal, 9'h080};
+    if (bd.ryt == 1'b1) begin
+      unique case (dec.role.drum)
+        DR_HH:   drum = {metal, ((metal ^ hiss) == 1'b1) ? 9'h0d0 : 9'h034};
+        DR_SD:   drum = {hh.b8, hh.b8 ^ hiss, 8'h00};
+        DR_TC:   drum = {metal, 9'h080};
         default: drum = phase;
       endcase
     end
@@ -532,7 +530,7 @@ module opl3s_op
 
   always_comb begin : _r3_mod
     unique case (mod_src(
-        st_r.op.num, cnt_x_q, y.c0.cnt, r_pair4, r_drums
+        dec.role.first, dec.role.pair4, dec.role.drum, cnt_x_q, y.c0.cnt, bd.ryt
     ))
       MOD_FB:   mod = fb_mod_q;
       MOD_PREV: mod = y_prev;
@@ -562,7 +560,7 @@ module opl3s_op
       sl_hit_q <= (cur_q.level[LEVEL_W-1-:5] == sl);
       step_q   <= prod[ACC_W+1:2];  // the DSP block
       phase_q  <= drum + mod;  // a whole turn wraps: 10 bits
-      wt_c     <= weights(st_r.op, cnt_x_q, y_route, bd.ryt, conn);
+      wt_c     <= weights(dec.role, cnt_x_q, y_route, bd.ryt);
     end
   end : _r3
 
@@ -595,31 +593,20 @@ module opl3s_op
 
     nxt_c0.gen = cur_q.gen;
     inc        = '0;
-    unique case (cur_q.gen)
-      EG_ATTACK: begin  // down by a part of the distance to 0: a curve
-        if (cur_q.level == '0) begin
-          nxt_c0.gen = EG_DECAY;
-        end
-        else if ((kon_q == 1'b1) && (shift_q != '0) && (rate15_q == 1'b0)) begin
-          inc = level_t'(neg >>> (3'd4 - 3'(shift_q)));
-        end
+    if (cur_q.gen == EG_ATTACK) begin  // down by a part of the distance to 0: a curve
+      if (cur_q.level == '0) begin
+        nxt_c0.gen = EG_DECAY;
       end
-      EG_DECAY: begin
-        if (sl_hit_q == 1'b1) begin
-          nxt_c0.gen = EG_SUSTAIN;
-        end
-        else if ((off == 1'b0) && (restart_q == 1'b0) && (shift_q != '0)) begin
-          inc = level_t'(1 << (shift_q - 1'b1));  // up: a straight line in dB
-        end
+      else if ((kon_q == 1'b1) && (shift_q != '0) && (rate15_q == 1'b0)) begin
+        inc = level_t'(neg >>> (3'd4 - 3'(shift_q)));
       end
-      EG_SUSTAIN, EG_RELEASE: begin
-        if ((off == 1'b0) && (restart_q == 1'b0) && (shift_q != '0)) begin
-          inc = level_t'(1 << (shift_q - 1'b1));
-        end
-      end
-      default: begin
-      end
-    endcase
+    end
+    else if ((cur_q.gen == EG_DECAY) && (sl_hit_q == 1'b1)) begin
+      nxt_c0.gen = EG_SUSTAIN;
+    end
+    else if ((off == 1'b0) && (restart_q == 1'b0) && (shift_q != '0)) begin
+      inc = level_t'(1 << (shift_q - 1'b1));  // up: a straight line in dB
+    end
     if (restart_q == 1'b1) begin
       nxt_c0.gen = EG_ATTACK;
     end
@@ -723,8 +710,8 @@ module opl3s_op
   // C0 and C2: what C1 writes and C3 takes
   //--------------------------------------
   shape_t               shape_q;
-  logic                 quiet_q;
   logic                 neg_q;
+  logic                 quiet_q;
   logic   [SHIFT_W-1:0] sh_q;
 
   always_ff @(negedge srst_n or posedge clk) begin : _c0
@@ -732,8 +719,8 @@ module opl3s_op
       nxt_q     <= '0;
       acc_new_q <= '0;
       shape_q   <= '0;
-      quiet_q   <= 1'b0;
       neg_q     <= 1'b0;
+      quiet_q   <= 1'b0;
       sh_q      <= '0;
     end
     else begin
@@ -745,8 +732,8 @@ module opl3s_op
       if ((ce & ph[STEP_2]) == 1'b1) begin
         // Nuked adds 0x1000 for a mute, and clamps at 0x1fff: both a shift
         // of 12 or more, 0
-        quiet_q <= shape_q.mute | (att[ATT_W-1:8] >= (ATT_W - 8)'(QUIET));
         neg_q   <= shape_q.neg;
+        quiet_q <= shape_q.mute | (att[ATT_W-1:8] >= (ATT_W - 8)'(QUIET));
         sh_q    <= att[8+:SHIFT_W];
       end
     end
@@ -775,5 +762,12 @@ module opl3s_op
       wt     <= wt_c;
     end
   end : _c3
+
+  // the bits no step takes
+  logic unused_bits;
+
+  assign unused_bits = ^{eg_rd.pad, x.unused, x.pad, out_rd.pad1, out_rd.pad0, y.unused, y.c0.fb,
+                         y.pad, y.block, y.fnum_hi, y.a0, prod[PROD_W-1:ACC_W+2], prod[1:0],
+                         fb_x[FB_PROD_W-1:8+PHASE_W], fb_x[7:0]};
 
 endmodule : opl3s_op

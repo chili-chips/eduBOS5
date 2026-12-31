@@ -20,9 +20,10 @@
 //
 //   A sample: sample_en, then 38 slots of 4 steps. Slot s reads operator
 //   s (R), sums operator s - 1 (C), mixes operator s - 2 (M). valid and
-//   the four outputs come after slot 37: 152 steps in all. Then the chip
-//   waits; host writes go in now. So SAMPLE_CLKS must leave room: 256 in
-//   the chip bench, 544 in part 8, 704 on the board.
+//   the four outputs come two steps after slot 37: 154 steps in all. Then
+//   the chip waits; host writes go in now. So SAMPLE_CLKS must leave room:
+//   256 in the chip bench, 288 in part 10, 544 in part 8, 2176 on the
+//   board.
 //
 //   The clock enable: every flop and RAM port waits for ce, as in part 7.
 //==========================================================================
@@ -64,6 +65,7 @@ module opl3
   stage_t           st_c;
   stage_t           st_m;
   op_off_t          r_off;  // st_r's register offset: the RAM reads it from a flop
+  ch_num_t          r_ch;  // st_r's channel: the decode and the key read it from a flop
 
   assign wrap = (cnt == CW'(SAMPLE_CLKS - 1));
 
@@ -91,6 +93,7 @@ module opl3
       st_c      <= '0;
       st_m      <= '0;
       r_off     <= '0;
+      r_ch      <= '0;
     end
     else if (ce == 1'b1) begin
       sample_en <= wrap;
@@ -99,6 +102,7 @@ module opl3
         ph    <= step_t'(1 << STEP_0);
         st_r  <= '{en: 1'b1, op: '0};
         r_off <= '0;
+        r_ch  <= '0;
         st_c  <= '0;
         st_m  <= '0;
       end
@@ -107,6 +111,7 @@ module opl3
         if (ph[STEP_3] == 1'b1) begin  // the next slot
           st_r  <= r_next;
           r_off <= op_offset(r_next.op.num);
+          r_ch  <= op_channel(r_next.op.num);
           st_c  <= st_r;
           st_m  <= st_c;
           if ((st_r.en | st_c.en) == 1'b0) begin  // the mix is done
@@ -195,7 +200,8 @@ module opl3
       .re     (reg_re),
       .raddr  (reg_raddr),
       .rdata  (reg_rdata),
-      .op     (st_r.op),
+      .bank   (st_r.op.bank),
+      .ch     (r_ch),
       .kon    (kon_ch),
       .op_nts (nts_ch)
   );
@@ -209,6 +215,7 @@ module opl3
       .st_c      (st_c),
       .st_m      (st_m),
       .r_off     (r_off),
+      .r_ch      (r_ch),
       .fresh     (fresh),
       .bd        (glb.bd),
       .conn      (glb.conn),

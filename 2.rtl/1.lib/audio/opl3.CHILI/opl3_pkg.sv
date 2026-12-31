@@ -152,9 +152,15 @@ package opl3_pkg;
 
   localparam int QUIET = 12;  // a shift of 12 or more: 0
 
+  localparam int FB_POW_W = 7;  // 2^(FB - 1): up to 64
+
+  localparam int FB_PROD_W = FB_SUM_W + FB_POW_W + 1;  // signed
+
   localparam eg_slot_t EG_SILENT = '{gen: EG_RELEASE, level: '1};
 
   typedef logic [F_W-1:0] f_t;
+
+  typedef logic signed [3:0] vib_t;  // the vibrato's step: -7..7
 
   typedef logic [M_W-1:0] mul_t;
 
@@ -196,9 +202,39 @@ package opl3_pkg;
   // What the mix takes of an operator
   //--------------------------------------
   typedef struct packed {
+    logic [OUTS-1:0] late;   // [8:5] D, C, B, A: its output a sample ago
     logic [OUTS-1:0] on;     // [4:1] D, C, B, A: it counts there
     logic            twice;  // [0]   a drum: twice
   } mix_wt_t;
+
+  //--------------------------------------
+  // An operator, decoded once a slot: what its number and 104 say
+  //--------------------------------------
+  // Its drum in rhythm mode: bank 0, channels 6..8
+  typedef enum logic [2:0] {
+    DR_NONE = 3'd0,  // a melodic operator
+    DR_BD1  = 3'd1,  // the bass drum's modulator
+    DR_BD2  = 3'd2,  // its carrier
+    DR_HH   = 3'd3,  // hi-hat
+    DR_TOM  = 3'd4,  // tom-tom
+    DR_SD   = 3'd5,  // snare drum
+    DR_TC   = 3'd6   // top cymbal
+  } drum_e;
+
+  // Its part in a channel, a pair, the drums, the mix
+  typedef struct packed {
+    logic            first;    // [9]   a channel's first operator
+    logic            in_pair;  // [8]   in a 4-op pair
+    logic            pair4;    // [7]   the pair's second channel: operators 3, 4
+    drum_e           drum;     // [6:4] its drum, DR_NONE in bank 1
+    logic [OUTS-1:0] late;     // [3:0] D, C, B, A: past the chip's sample point
+  } op_role_t;
+
+  typedef struct packed {
+    ch_num_t  x;     // [17:14] the channel its note comes from
+    ch_num_t  y;     // [13:10] the channel whose C0 routes it
+    op_role_t role;  // [9:0]
+  } op_dec_t;
 
   //--------------------------------------
   // Tables (part 6's)
@@ -268,50 +304,78 @@ package opl3_pkg;
     return (bank == 1'b1) ? 3'd3 + 3'(ch % 4'd3) : 3'(ch % 4'd3);
   endfunction
 
-  // Where an operator's modulation comes from (part 6's opl3_operator)
-  function automatic mod_src_e mod_src(input op_num_t num, input logic cnt,  // X's CNT
-                                       input logic cnt2,  // Y's CNT
-                                       input logic is_pair4,  // in a 4-op pair's second channel
-                                       input logic    is_drum    // rhythm mode, bank 0
+  // An operator's decode, from its channel and 104's pairs (part 6's
+  // opl3_operator, part 7's opl3_mix)
+  function automatic op_dec_t op_decode(
+      input op_id_t        op,
+      input ch_num_t       ch,
+      input logic    [5:0] pairs
   );
-    if ((is_drum == 1'b1) && ((num == OP_HH) || (num == OP_TOM) || (num == OP_SD) ||
-                            (num == OP_TC))) begin
+    op_dec_t d;
+    slot_t   slot;
+
+    slot           = op_slot(op);
+    d.role.first   = op_is_first(op.num);
+    d.role.in_pair = (ch < 4'd6) & pairs[pair_bit(op.bank, ch)];
+    d.role.pair4   = d.role.in_pair & (ch >= 4'd3);
+    d.x            = (d.role.in_pair == 1'b1) ? ch % 4'd3 : ch;
+    d.y            = (d.role.in_pair == 1'b1) ? ch % 4'd3 + 4'd3 : ch;
+    d.role.drum    = DR_NONE;
+    if (op.bank == 1'b0) begin
+      unique case (op.num)
+        OP_BD1:  d.role.drum = DR_BD1;
+        OP_BD2:  d.role.drum = DR_BD2;
+        OP_HH:   d.role.drum = DR_HH;
+        OP_TOM:  d.role.drum = DR_TOM;
+        OP_SD:   d.role.drum = DR_SD;
+        OP_TC:   d.role.drum = DR_TC;
+        default: d.role.drum = DR_NONE;
+      endcase
+    end
+    // the chip takes B and D after slot 14, A and C after slot 32
+    d.role.late = {slot > 6'd14, slot > 6'd32, slot > 6'd14, slot > 6'd32};
+    return d;
+  endfunction
+
+  // Where an operator's modulation comes from (part 6's opl3_operator)
+  function automatic mod_src_e mod_src(input logic first,  // a channel's first operator
+                                       input logic pair4,  // a 4-op pair's second channel
+                                       input drum_e drum, input logic cnt,  // X's CNT
+                                       input logic cnt2,  // Y's CNT
+                                       input logic ryt  // rhythm mode
+  );
+    if ((ryt == 1'b1) && (drum >= DR_HH)) begin  // HH, TOM, SD, TC: no modulation
       return MOD_NONE;
     end
-    if ((is_pair4 == 1'b1) && (num < 5'd9)) begin  // operator 3
+    if ((pair4 & first) == 1'b1) begin  // operator 3
       return ((~cnt & cnt2) == 1'b1) ? MOD_NONE : MOD_PREV;
     end
-    if (is_pair4 == 1'b1) begin  // operator 4
+    if (pair4 == 1'b1) begin  // operator 4
       return ((cnt & cnt2) == 1'b1) ? MOD_NONE : MOD_PREV;
     end
-    if (op_is_first(num) == 1'b1) begin
+    if (first == 1'b1) begin
       return MOD_FB;
     end
     return (cnt == 1'b1) ? MOD_NONE : MOD_PREV;
   endfunction
 
   // The mix's weights (part 7's opl3_mix): how often, and where
-  function automatic mix_wt_t weights(input op_id_t op, input logic c1,  // X's CNT
+  function automatic mix_wt_t weights(input op_role_t r, input logic c1,  // X's CNT
                                       input ch_out_t c0,  // Y's routing, CNT
-                                      input logic ryt,  // rhythm mode
-                                      input logic [5:0] pairs  // 104
+                                      input logic ryt  // rhythm mode
   );
-    ch_num_t ch;
-    logic    first;
-    logic    once;
-    logic    twice;
+    logic once;
+    logic twice;
 
-    ch    = op_channel(op.num);
-    first = op_is_first(op.num);
     once  = 1'b0;
     twice = 1'b0;
-    if ((ryt == 1'b1) && (op.bank == 1'b0) && (ch >= 4'd6)) begin
-      twice = (op.num != OP_BD1);  // the drums
+    if ((ryt == 1'b1) && (r.drum != DR_NONE)) begin
+      twice = (r.drum != DR_BD1);  // the drums
     end
-    else if ((ch < 4'd6) && (pairs[pair_bit(op.bank, ch)] == 1'b1)) begin
+    else if (r.in_pair == 1'b1) begin
       // four operators 1..4: 1, 2 in channel c; 3, 4 in c + 3
       unique case ({
-        ch >= 4'd3, ~first
+        r.pair4, ~r.first
       })
         2'b00:   once = c1;  // 1
         2'b01:   once = ~c1 & c0.cnt;  // 2
@@ -320,9 +384,11 @@ package opl3_pkg;
       endcase
     end
     else begin
-      once = ~first | c0.cnt;  // 2-op
+      once = ~r.first | c0.cnt;  // 2-op
     end
-    return '{on: {c0.chd, c0.chc, c0.chb, c0.cha} & {OUTS{once | twice}}, twice: twice};
+    return
+    '{late: r.late, on: {c0.chd, c0.chc, c0.chb, c0.cha} & {OUTS{once | twice}}, twice: twice}
+    ;
   endfunction
 
 endpackage : opl3_pkg
