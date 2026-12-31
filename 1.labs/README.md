@@ -2,11 +2,11 @@
 
 # The lab map
 
-23 labs, from a blinking LED to a CPU, a game console and music by machine learning. This page helps you pick: how hard each one is, how long it takes, what comes first, what you learn and what you plug in. The tools and the parts: [Getting started](../GETTING-STARTED.md).
+24 labs, from a blinking LED to a CPU, a game console, music by machine learning and USB. This page helps you pick: how hard each one is, how long it takes, what comes first, what you learn and what you plug in. The tools and the parts: [Getting started](../GETTING-STARTED.md).
 
 ## Every lab at a glance
 
-Difficulty: ● first steps, ●● builds on earlier labs, ●●● a whole system. Time: our estimate for one student, in hours, to read the page, run the bench and build the board. Status: 🟢 Rdy2Play (board-tested), 🔵 simulated and timing met, 🟡 work in progress ([the key](../README.md#labs)).
+Difficulty: ● first steps, ●● builds on earlier labs, ●●● a whole system. Time: our estimate for one student, in hours, to read the page, run the bench and build the board. Status: 🟢 Rdy2Play (board-tested), 🔵 simulated and timing met, 🟡 work in progress, ⚪ planned ([the key](../README.md#labs)).
 
 <table>
 <tr><th><sub>Lab</sub></th><th><sub>Level</sub></th><th><sub>Hours</sub></th><th><sub>Before it</sub></th><th><sub>You learn to</sub></th><th><sub>Plug in</sub></th></tr>
@@ -33,6 +33,7 @@ Difficulty: ● first steps, ●● builds on earlier labs, ●●● a whole sy
 <tr><td><sub>🔵 <a href="20.videosprites/README.md">20. Videosprites</a>, 6 parts</sub></td><td><sub>●●●</sub></td><td><sub>12</sub></td><td><sub>3; 8 for parts 4 to 6</sub></td><td><sub>draw sprites through a line buffer<br>detect collisions, split the raster<br>multiplex sprites; a Copper, a blitter</sub></td><td><sub>HDMI monitor</sub></td></tr>
 <tr><td><sub>🔵 <a href="21.TetriSaraj-Full/README.md">21. TetriSaraj, full</a></sub></td><td><sub>●●●</sub></td><td><sub>6</sub></td><td><sub>8, 19, 20</sub></td><td><sub>join tiles, sprites and FM in one chip<br>play music from a hardware sequencer<br>keep high scores in the flash</sub></td><td><sub>screen, speaker, rocker or gamepad, microSD</sub></td></tr>
 <tr><td><sub>🟡 <a href="22.soundmind/README.md">22. Soundmind</a>, 11 parts (8 planned), 3 bonus</sub></td><td><sub>●●●</sub></td><td><sub>20</sub></td><td><sub>8, 17; 19 helps</sub></td><td><sub>train a small network, then quantize it to int8<br>run it in C, then on a MAC array<br>find what limits the speed-up (Amdahl)<br>arrange a tune by rules, play it on 32 voices</sub></td><td><sub>speaker, the console; microSD (part 9)</sub></td></tr>
+<tr><td><sub>⚪ <a href="23.usb/README.md">23. USB</a>, 2 parts</sub></td><td><sub>●●●</sub></td><td><sub>15; 30 for part 2</sub></td><td><sub>7, 8; 2 and 5 help for part 2</sub></td><td><sub>drive a bus from two plain pins: NRZI, bit stuffing, CRCs<br>enumerate a device from C<br>build a 480 Mb/s PHY from pins and resistors</sub></td><td><sub>a USB keyboard or gamepad on a small add-on; part 2: its own add-on board and a PC</sub></td></tr>
 </table>
 
 💡 **The thread:** a function starts in C on eduBOS5, then moves into RTL, its CPU clocks measured before and after (labs 8, 17, 19, 22).

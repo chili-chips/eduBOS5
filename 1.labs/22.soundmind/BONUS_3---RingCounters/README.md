@@ -1,4 +1,4 @@
-[< Prev: Soundmind bonus 2: a spectrogram on the MAC](../BONUS_2---Spectrogram/README.md) · [Back to **Soundmind**](../README.md)<!-- nav -->
+[< Prev: Soundmind bonus 2: a spectrogram on the MAC](../BONUS_2---Spectrogram/README.md) · [Back to **Soundmind**](../README.md) · [Next: 23. USB >](../../23.usb/README.md)<!-- nav -->
 
 # Soundmind bonus 3: ring counters in hardware
 
@@ -140,6 +140,8 @@ The helpers cost nothing you can measure: the spread, about 90 LUTs, is Gowin's 
 - [Circular buffer](https://en.wikipedia.org/wiki/Circular_buffer) (Wikipedia): the full-or-empty question and its usual answers.
 - [Back pressure](https://en.wikipedia.org/wiki/Back_pressure#Backpressure_in_information_technology) in data flows.
 - [FIFO](https://en.wikipedia.org/wiki/FIFO_(computing_and_electronics)) in hardware, with its full and empty flags.
+
+[Next: 23. USB >](../../23.usb/README.md)<!-- nav -->
 
 -----------
 #### End-of-Document
