@@ -36,7 +36,8 @@ has janushdl || has verilator || { echo "SIMS: janushdl, verilator or both"; exi
 . "$REPO/5.sim/jhdl-flags.sh"
 
 SRC=$LAB/1.gowin/src
-I2S=("$SRC/lab_14_pkg.sv" "$SRC/i2s_master.sv")
+I2S=("$REPO/2.rtl/1.lib/audio/i2s_pkg.sv" "$SRC/lab_14_pkg.sv"
+     "$REPO/2.rtl/1.lib/audio/i2s_master.sv")
 RTL=("${I2S[@]}" "$REPO/2.rtl/1.lib/0.vendor/GOWIN/fpga_pll.sv"
      "$REPO/2.rtl/1.lib/debounce.sv"
      "$REPO/1.labs/00.GPIO-LED-PushButton/LAB_3---PatternsAndButtons/1.gowin/src/button_press.sv"

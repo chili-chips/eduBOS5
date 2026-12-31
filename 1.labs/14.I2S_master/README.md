@@ -17,6 +17,8 @@ S1 x6: C5, loudness 2: 12 half periods of 46 or 47 samples, 523.12 Hz (-0.6 cent
   <img alt="Block diagram of lab_14. The 27 MHz oscillator on pin 4 feeds fpga_pll, 108 MHz. S1 on pin 88 and S2 on pin 87 go through button_press to note (0 C4 to 7 C5) and vol (0 to 3). tone_source makes a square wave in tune (acc += 2f, flip at R) and refills the FIFO at 16, to full. i2s_master holds the FIFO (32 samples, 0.66 ms), the frame (32 bits, MSB first) and the BCLK divider (flip every 35 clocks, slot 0 to 31, LRCK = slot 16 or more); it drives pins 56 BCLK, 55 LRCK, 54 DIN and 51 PA_EN to the MAX98357A, a 3 W class D amplifier, and the speaker. The LEDs on pins 15 to 20 show the note, vol and a click (underrun)" width="100%" src="0.doc/lab14-blocks.png">
 </div>
 
+**Final version:** `i2s_master` and its `i2s_pkg` in [`2.rtl/1.lib/audio`](../../2.rtl/1.lib/audio/README.md).
+
 ## How it works
 
 ### Three wires
@@ -44,7 +46,7 @@ A frame is 32 BCLK periods, slots 0 to 31: one sample, left then right. Three ru
 - **MSB first:** the receiver need not know the word length. A 24-bit DAC fed 16 bits pads with zeros; a 16-bit DAC fed 24 drops the rest.
 - **Change on the fall, sample on the rise:** DIN and LRCK change when BCLK falls; the amplifier takes them when it rises, half a BCLK (324 ns) later.
 
-[`i2s_master`](1.gowin/src/i2s_master.sv) does it with a 32-bit shift register. At slot 1 it loads a sample, `{left, right}`, and sends bit 31; at every other falling edge, the next bit.
+[`i2s_master`](../../2.rtl/1.lib/audio/i2s_master.sv) does it with a 32-bit shift register. At slot 1 it loads a sample, `{left, right}`, and sends bit 31; at every other falling edge, the next bit.
 
 ### The sample rate from counting
 
@@ -103,10 +105,11 @@ f and R are in tenths of a Hz, so 261.6 Hz is a whole number (2616) too. eduSOC'
 
 | Block | Its job |
 |---|---|
-| [`i2s_master`](1.gowin/src/i2s_master.sv) | the FIFO, the BCLK counter, the frame: 32 slots, a shift register, LRCK |
+| [`i2s_master`](../../2.rtl/1.lib/audio/i2s_master.sv) | the FIFO, the BCLK counter, the frame: 32 slots, a shift register, LRCK |
 | [`tone_source`](1.gowin/src/tone_source.sv) | the square wave, in tune; fills the FIFO in bursts |
 | [`lab_14`](1.gowin/src/lab_14.sv) | the chip: PLL, S1 and S2, the note and the loudness, PA_EN, the LEDs |
-| [`lab_14_pkg`](1.gowin/src/lab_14_pkg.sv) | the rate, `sample_t` (left, right), the note table, the loudness steps |
+| [`lab_14_pkg`](1.gowin/src/lab_14_pkg.sv) | the rate, the note table, the loudness steps |
+| [`i2s_pkg`](../../2.rtl/1.lib/audio/i2s_pkg.sv) | `sample_t`: left, right |
 
 One clock runs it all: 108 MHz from [`fpga_pll`](../../2.rtl/1.lib/0.vendor/GOWIN/fpga_pll.sv). The buttons use `button_press` of [GPIO lab 3](../00.GPIO-LED-PushButton/LAB_3---PatternsAndButtons/README.md).
 

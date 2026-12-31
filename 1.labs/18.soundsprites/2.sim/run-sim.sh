@@ -49,7 +49,7 @@ I2S=$REPO/1.labs/14.I2S_master
 MEM=("$SYN/wavetable_pkg.sv" "$SRC/sounds_pkg.sv" "$LIB/sdram/sdram_pkg.sv" "$LIB/sdram/sdram_if.sv"
      "$LIB/0.vendor/GOWIN/fpga_iobuf.sv" "$LIB/sdram/sdram_ctrl.sv" "$SRC/wave_rom.sv"
      "$SRC/wave_mem.sv" "$SYN/synth_wavetable.sv")
-RTL=("$SYN/synth_pkg.sv" "${MEM[@]}" "$I2S/1.gowin/src/lab_14_pkg.sv" "$I2S/1.gowin/src/i2s_master.sv"
+RTL=("$SYN/synth_pkg.sv" "${MEM[@]}" "$REPO/2.rtl/1.lib/audio/i2s_pkg.sv" "$REPO/2.rtl/1.lib/audio/i2s_master.sv"
      "$SRC/lab_18_pkg.sv" "$LIB/0.vendor/GOWIN/fpga_pll.sv" "$LIB/debounce.sv"
      "$REPO/1.labs/00.GPIO-LED-PushButton/LAB_3---PatternsAndButtons/1.gowin/src/button_press.sv"
      "$SRC/wave_player.sv" "$SRC/lab_18.sv")
@@ -64,12 +64,12 @@ mkdir -p "$OUT"
 cd "$OUT"
 
 # 1. lint: an open output on purpose, .PIN (/*LINT:OK*/), waives its
-# PINCONNECTEMPTY; lab 14's package lends its sample type, synth_pkg its
-# note table, not all their numbers (their UNUSEDPARAM); any other finding
+# PINCONNECTEMPTY; synth_pkg lends its
+# note table, not all its numbers (its UNUSEDPARAM); any other finding
 # fails
 echo "== lint: lab_18"
-printf '`verilator_config\nlint_off -file "%s"\nlint_off -rule UNUSEDPARAM -file "%s"\nlint_off -rule UNUSEDPARAM -file "%s"\n' \
-  "$MODELS" "$I2S/1.gowin/src/lab_14_pkg.sv" "$SYN/synth_pkg.sv" > models.vlt
+printf '`verilator_config\nlint_off -file "%s"\nlint_off -rule UNUSEDPARAM -file "%s"\n' \
+  "$MODELS" "$SYN/synth_pkg.sv" > models.vlt
 "$VERILATOR" --lint-only -Wall --timing --top-module lab_18 models.vlt "$MODELS" "${RTL[@]}" \
   > lint.log 2>&1 || true
 found=0

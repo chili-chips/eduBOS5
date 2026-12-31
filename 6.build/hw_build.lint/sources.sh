@@ -397,16 +397,17 @@ sd_lab_rtl() {
 # the debouncer from 1.lib, GPIO lab 3's buttons
 i2s_lab() { echo "$1/../1.labs/14.I2S_master"; }
 i2s_lab_own_rtl() {
-  local s
+  local s a=$1/1.lib/audio
   s=$(i2s_lab "$1")/1.gowin/src
-  echo "$s/lab_14_pkg.sv $s/i2s_master.sv $s/tone_source.sv $s/lab_14.sv"
+  echo "$a/i2s_pkg.sv $s/lab_14_pkg.sv $a/i2s_master.sv $s/tone_source.sv $s/lab_14.sv"
 }
 i2s_lab_rtl() {
-  local s
+  local s a=$1/1.lib/audio
   s=$(i2s_lab "$1")/1.gowin/src
-  echo "$s/lab_14_pkg.sv $1/1.lib/0.vendor/GOWIN/fpga_pll.sv $1/1.lib/debounce.sv" \
+  echo "$a/i2s_pkg.sv $s/lab_14_pkg.sv" \
+       "$1/1.lib/0.vendor/GOWIN/fpga_pll.sv $1/1.lib/debounce.sv" \
        "$(gpio_lab "$1")/1.gowin/src/button_press.sv" \
-       "$s/i2s_master.sv $s/tone_source.sv $s/lab_14.sv"
+       "$a/i2s_master.sv $s/tone_source.sv $s/lab_14.sv"
 }
 # lab 15, soundbeeps: the synth of 1.lib (as eduSOC's), lab 14's I2S master
 # and package, its tune player; the PLL, the debouncer, GPIO lab 3's buttons
@@ -423,8 +424,8 @@ synth_lab_own_rtl() {
 synth_lab_rtl() {
   local s i
   s=$(synth_lab "$1")/1.gowin/src
-  i=$(i2s_lab "$1")/1.gowin/src
-  echo "$(synth_rtl "$1") $i/lab_14_pkg.sv $s/lab_15_pkg.sv" \
+  i=$1/1.lib/audio
+  echo "$(synth_rtl "$1") $i/i2s_pkg.sv $s/lab_15_pkg.sv" \
        "$1/1.lib/0.vendor/GOWIN/fpga_pll.sv $1/1.lib/debounce.sv" \
        "$(gpio_lab "$1")/1.gowin/src/button_press.sv" \
        "$i/i2s_master.sv $s/tune_player.sv $s/lab_15.sv"
@@ -440,8 +441,8 @@ synth16_lab_own_rtl() {
 synth16_lab_rtl() {
   local s i
   s=$(synth16_lab "$1")/1.gowin/src
-  i=$(i2s_lab "$1")/1.gowin/src
-  echo "$(synth_rtl "$1") $i/lab_14_pkg.sv $s/lab_16_pkg.sv" \
+  i=$1/1.lib/audio
+  echo "$(synth_rtl "$1") $i/i2s_pkg.sv $s/lab_16_pkg.sv" \
        "$1/1.lib/0.vendor/GOWIN/fpga_pll.sv $1/1.lib/debounce.sv" \
        "$(gpio_lab "$1")/1.gowin/src/button_press.sv" \
        "$i/i2s_master.sv $s/sid_player.sv $s/lab_16.sv"
@@ -461,8 +462,8 @@ synth17_lab_own_rtl() {
 synth17_lab_rtl() {
   local s i
   s=$(synth17_lab "$1")/1.gowin/src
-  i=$(i2s_lab "$1")/1.gowin/src
-  echo "$(synth_rtl "$1") $i/lab_14_pkg.sv $s/lab_17_pkg.sv" \
+  i=$1/1.lib/audio
+  echo "$(synth_rtl "$1") $i/i2s_pkg.sv $s/lab_17_pkg.sv" \
        "$1/1.lib/0.vendor/GOWIN/fpga_pll.sv $1/1.lib/debounce.sv" \
        "$(gpio_lab "$1")/1.gowin/src/button_press.sv" \
        "$i/i2s_master.sv $s/drawbar_player.sv $s/lab_17.sv"
@@ -480,9 +481,9 @@ synth18_lab_own_rtl() {
 synth18_lab_rtl() {
   local l=$1/1.lib s i
   s=$(synth18_lab "$1")/1.gowin/src
-  i=$(i2s_lab "$1")/1.gowin/src
+  i=$1/1.lib/audio
   echo "$l/audio/synth_pkg.sv $l/audio/wavetable_pkg.sv $s/sounds_pkg.sv" \
-       "$l/sdram/sdram_pkg.sv $l/sdram/sdram_if.sv $i/lab_14_pkg.sv $s/lab_18_pkg.sv" \
+       "$l/sdram/sdram_pkg.sv $l/sdram/sdram_if.sv $i/i2s_pkg.sv $s/lab_18_pkg.sv" \
        "$l/0.vendor/GOWIN/fpga_pll.sv $l/0.vendor/GOWIN/fpga_iobuf.sv $l/debounce.sv" \
        "$(gpio_lab "$1")/1.gowin/src/button_press.sv $l/sdram/sdram_ctrl.sv" \
        "$l/audio/synth_wavetable.sv $i/i2s_master.sv $s/wave_rom.sv $s/wave_mem.sv" \
@@ -581,18 +582,18 @@ mod_lab_rtl() {
 sb10_lab_own_rtl() {
   local s
   s=$(opl3_lab "$1" 10)/1.gowin/src
-  echo "$s/async_fifo.sv $s/opl_clk_mon.sv $s/sb_fm_cdc.sv $s/i2s_exact.sv $s/sb_card.sv" \
+  echo "$1/1.lib/fifo/async_fifo.sv $s/opl_clk_mon.sv $s/sb_fm_cdc.sv $s/i2s_exact.sv $s/sb_card.sv" \
        "$s/lab_19_10.sv"
 }
 sb10_lab_rtl() {
   local s i b
   s=$1/3.eduSOC
   b=$1/1.lib/audio/sb
-  i=$(i2s_lab "$1")/1.gowin/src
+  i=$1/1.lib/audio
   echo "$(edusoc_pkg_rtl "$1") $(csr_pkg_rtl "$1") $(edubos5_rtl "$1")" \
        "$(edusoc_rtl "$1" | sed 's| [^ ]*/i2s_audio\.sv||')" \
        "$(csr_rtl "$1") $(opl3_chip_rtl "$1" | tr '\n' ' ')" \
-       "$i/lab_14_pkg.sv $i/i2s_master.sv" \
+       "$i/i2s_pkg.sv $i/i2s_master.sv" \
        "$b/sb_fm.sv $b/sb_mixer.sv $b/sb_dsp.sv $b/isa_dma.sv $s/io_split.sv $s/sdram_arb.sv" \
        "$(sb10_lab_own_rtl "$1")"
 }

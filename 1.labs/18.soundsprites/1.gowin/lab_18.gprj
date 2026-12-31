@@ -10,7 +10,7 @@
         <File path="src/sounds_pkg.sv" type="file.verilog" enable="1"/>
         <File path="../../../2.rtl/1.lib/sdram/sdram_pkg.sv" type="file.verilog" enable="1"/>
         <File path="../../../2.rtl/1.lib/sdram/sdram_if.sv" type="file.verilog" enable="1"/>
-        <File path="../../14.I2S_master/1.gowin/src/lab_14_pkg.sv" type="file.verilog" enable="1"/>
+        <File path="../../../2.rtl/1.lib/audio/i2s_pkg.sv" type="file.verilog" enable="1"/>
         <File path="src/lab_18_pkg.sv" type="file.verilog" enable="1"/>
         <File path="../../../2.rtl/1.lib/0.vendor/GOWIN/fpga_pll.sv" type="file.verilog" enable="1"/>
         <File path="../../../2.rtl/1.lib/0.vendor/GOWIN/fpga_iobuf.sv" type="file.verilog" enable="1"/>
@@ -18,7 +18,7 @@
         <File path="../../00.GPIO-LED-PushButton/LAB_3---PatternsAndButtons/1.gowin/src/button_press.sv" type="file.verilog" enable="1"/>
         <File path="../../../2.rtl/1.lib/sdram/sdram_ctrl.sv" type="file.verilog" enable="1"/>
         <File path="../../../2.rtl/1.lib/audio/synth_wavetable.sv" type="file.verilog" enable="1"/>
-        <File path="../../14.I2S_master/1.gowin/src/i2s_master.sv" type="file.verilog" enable="1"/>
+        <File path="../../../2.rtl/1.lib/audio/i2s_master.sv" type="file.verilog" enable="1"/>
         <File path="src/wave_rom.sv" type="file.verilog" enable="1"/>
         <File path="src/wave_mem.sv" type="file.verilog" enable="1"/>
         <File path="src/wave_player.sv" type="file.verilog" enable="1"/>

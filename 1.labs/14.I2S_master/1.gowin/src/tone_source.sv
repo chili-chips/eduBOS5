@@ -17,6 +17,7 @@
 //==========================================================================
 
 module tone_source
+  import i2s_pkg::*;
   import lab_14_pkg::*;
 #(
     parameter int AW       = 5,       // the FIFO holds 2**AW samples

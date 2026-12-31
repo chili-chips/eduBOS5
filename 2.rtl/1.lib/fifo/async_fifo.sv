@@ -115,6 +115,6 @@ module async_fifo #(
 endmodule : async_fifo
 
 // -----------------------------------------------------------------------------
-// Project:     eduBOS5 labs
-// Description: lab 19: Soundblaster
+// Project:     eduBOS5
+// Description: a FIFO between two clocks (lab 19, part 10)
 // -----------------------------------------------------------------------------

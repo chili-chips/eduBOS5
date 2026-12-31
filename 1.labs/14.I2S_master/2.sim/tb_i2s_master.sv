@@ -16,6 +16,7 @@
 //==========================================================================
 
 module tb_i2s_master
+  import i2s_pkg::*;
   import lab_14_pkg::*;
 #(
     parameter int BCLK_HALF = 2,

@@ -43,8 +43,8 @@ SYN=$REPO/2.rtl/1.lib/audio
 I2S=$REPO/1.labs/14.I2S_master
 SINE=("$SYN/synth_pkg.sv" "$SYN/sine_rom.sv" "$SYN/cordic_sine.sv" "$SYN/cordic_sine_rolled.sv"
       "$SYN/cordic_sine_serial.sv" "$SYN/cordic_rotate.sv" "$SYN/sine_interp.sv")
-RTL=("${SINE[@]}" "$SYN/synth_filter.sv" "$SYN/synth_voices.sv" "$I2S/1.gowin/src/lab_14_pkg.sv"
-     "$I2S/1.gowin/src/i2s_master.sv" "$SRC/lab_15_pkg.sv"
+RTL=("${SINE[@]}" "$SYN/synth_filter.sv" "$SYN/synth_voices.sv" "$REPO/2.rtl/1.lib/audio/i2s_pkg.sv"
+     "$REPO/2.rtl/1.lib/audio/i2s_master.sv" "$SRC/lab_15_pkg.sv"
      "$REPO/2.rtl/1.lib/0.vendor/GOWIN/fpga_pll.sv" "$REPO/2.rtl/1.lib/debounce.sv"
      "$REPO/1.labs/00.GPIO-LED-PushButton/LAB_3---PatternsAndButtons/1.gowin/src/button_press.sv"
      "$SRC/tune_player.sv" "$SRC/lab_15.sv")
@@ -58,11 +58,9 @@ mkdir -p "$OUT"
 cd "$OUT"
 
 # 1. lint: an open output on purpose, .PIN (/*LINT:OK*/), waives its
-# PINCONNECTEMPTY; lab 14's package lends its sample type, not its numbers
-# (their UNUSEDPARAM); any other finding fails
+# PINCONNECTEMPTY; any other finding fails
 echo "== lint: lab_15"
-printf '`verilator_config\nlint_off -file "%s"\nlint_off -rule UNUSEDPARAM -file "%s"\n' \
-  "$MODELS" "$I2S/1.gowin/src/lab_14_pkg.sv" > models.vlt
+printf '`verilator_config\nlint_off -file "%s"\n' "$MODELS" > models.vlt
 "$VERILATOR" --lint-only -Wall --timing --top-module lab_15 models.vlt "$MODELS" "${RTL[@]}" \
   > lint.log 2>&1 || true
 found=0

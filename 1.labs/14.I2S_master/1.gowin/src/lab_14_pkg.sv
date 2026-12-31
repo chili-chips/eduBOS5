@@ -33,13 +33,6 @@ package lab_14_pkg;
 
   localparam int I2S_HALF = bclk_half(CLK_HZ, RATE_HZ);  // 35
 
-  // one sample: 16 bits, two's complement, left and right. Packed left first,
-  // so bit 31 is the left word's MSB: the first bit of a frame on the wire
-  typedef struct packed {
-    logic [15:0] left;   // [31:16]
-    logic [15:0] right;  // [15:0]
-  } sample_t;
-
   // the notes S1 steps through: C major, C4 to C5, in tenths of a Hz
   typedef logic [2:0] note_t;
 

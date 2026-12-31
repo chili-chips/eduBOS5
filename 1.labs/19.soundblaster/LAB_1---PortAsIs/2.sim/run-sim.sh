@@ -76,7 +76,7 @@ if [ -n "${RTL:-}" ]; then
     done
   done
 fi
-OURS=("$I2S/1.gowin/src/lab_14_pkg.sv" "$I2S/1.gowin/src/i2s_master.sv"
+OURS=("$REPO/2.rtl/1.lib/audio/i2s_pkg.sv" "$REPO/2.rtl/1.lib/audio/i2s_master.sv"
   "$COM/afifo.sv" "$COM/opl3_pll.sv" "$COM/vgm_player.sv" "$LAB/1.gowin/src/lab_19_1.sv")
 M=$REPO/5.sim/0.models
 MODELS=$M/gowin_prims.sv  # rPLL: 27 x 35 / 9 = 105 MHz, lock after 1 us
@@ -93,12 +93,11 @@ cp "$COM/opl3-test.sections" .
 
 # 2. lint: our files. opl3_fpga and the models are not ours to change
 # here; an open output on purpose, .PIN (/*LINT:OK*/), waives its
-# PINCONNECTEMPTY; lab 14's package lends its sample type, not its numbers
+# PINCONNECTEMPTY
 echo "== lint: lab_19_1"
 {
   printf '`verilator_config\n'
   for f in "$MODELS" "${UPSTREAM[@]}"; do printf 'lint_off -file "%s"\n' "$f"; done
-  printf 'lint_off -rule UNUSEDPARAM -file "%s"\n' "$I2S/1.gowin/src/lab_14_pkg.sv"
   # afifo: upstream's ports; one clock, so i_rclk is not used
   printf 'lint_off -rule UNUSEDSIGNAL -file "%s" -match "*i_rclk*"\n' "$COM/afifo.sv"
 } > models.vlt

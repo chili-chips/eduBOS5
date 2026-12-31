@@ -32,7 +32,7 @@
 //==========================================================================
 
 module i2s_master
-  import lab_14_pkg::*;
+  import i2s_pkg::*;
 #(
     parameter int BCLK_HALF = 35,  // clocks in half a BCLK period, 2 or more
     parameter int AW        = 5    // the FIFO holds 2**AW samples
@@ -166,6 +166,6 @@ module i2s_master
 endmodule : i2s_master
 
 // -----------------------------------------------------------------------------
-// Project:     eduBOS5 labs
-// Description: lab 14: I2S master
+// Project:     eduBOS5
+// Description: the I2S master (lab 14)
 // -----------------------------------------------------------------------------

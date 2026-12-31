@@ -57,7 +57,7 @@ The lab comes in three steps, each a page. All three use lab 16's chip, below.
 | [`synth_filter`](../../2.rtl/1.lib/audio/synth_filter.sv) | the one-pole and the state-variable filter, one multiplier |
 | [`synth_pkg`](../../2.rtl/1.lib/audio/synth_pkg.sv) | the types; the LFSR (`lfsr_next`); the filter's settings and limits (`filter_cfg_t`, `filter_limit`); the note table |
 | [`sid_player`](1.gowin/src/sid_player.sv) | the CPU's part: the tune, the bars, the cutoff's sweep |
-| [`lab_16`](1.gowin/src/lab_16.sv) | the chip: PLL, S1 and S2, the filter's settings, a sample a frame into lab 14's [`i2s_master`](../14.I2S_master/1.gowin/src/i2s_master.sv), the LEDs |
+| [`lab_16`](1.gowin/src/lab_16.sv) | the chip: PLL, S1 and S2, the filter's settings, a sample a frame into lab 14's [`i2s_master`](../../2.rtl/1.lib/audio/i2s_master.sv), the LEDs |
 | [`lab_16_pkg`](1.gowin/src/lab_16_pkg.sv) | the sounds, the sweep, the modes, the tune |
 
 | On the board | What it does |

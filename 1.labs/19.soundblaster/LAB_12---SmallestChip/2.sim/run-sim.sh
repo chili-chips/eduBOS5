@@ -69,7 +69,7 @@ CHIP=("$CHILI/opl3_regs_pkg.sv" "$SER/opl3b_pkg.sv" "$SER/opl3b_ram.sv" "$SER/op
   "$CHILI/opl3_host_if.sv" "$CHILI/opl3_regs.sv" "$CHILI/opl3_timers.sv" "$SER/opl3b_log.sv"
   "$SER/opl3b_regs.sv" "$SER/opl3b_core.sv" "$SER/opl3.sv")
 # the board around it
-BOARD=("$I2S/1.gowin/src/lab_14_pkg.sv" "$I2S/1.gowin/src/i2s_master.sv"
+BOARD=("$REPO/2.rtl/1.lib/audio/i2s_pkg.sv" "$REPO/2.rtl/1.lib/audio/i2s_master.sv"
   "$LAB/1.gowin/src/opl3_pll_108.sv" "$COM/vgm_player.sv" "$LAB/1.gowin/src/lab_19_12.sv")
 # a planted bug: its changed copy takes the place of the file
 swap() {
@@ -99,13 +99,12 @@ cd "$OUT"
 cp "$COM/opl3-test.sections" .
 
 # 2. lint: our files. An open output on purpose, .PIN (/*LINT:OK*/),
-# waives its PINCONNECTEMPTY; lab 14's package lends its sample type,
-# not its numbers; upstream's package and ours hold more than one part uses
+# waives its PINCONNECTEMPTY; upstream's package and ours hold more than
+# one part uses
 echo "== lint: lab_19_12"
 {
   printf '`verilator_config\n'
   for f in "$MODELS" "${UPSTREAM[@]}"; do printf 'lint_off -file "%s"\n' "$f"; done
-  printf 'lint_off -rule UNUSEDPARAM -file "%s"\n' "$I2S/1.gowin/src/lab_14_pkg.sv"
   printf 'lint_off -rule UNUSEDPARAM -file "%s"\n' "$CHILI/opl3_regs_pkg.sv"
 } > models.vlt
 RTLS=("${UPSTREAM[@]}" "${CHIP[@]}" "${BOARD[@]}")

@@ -71,7 +71,7 @@ CHANGED=("$LAB/1.gowin/src/phase_generator.sv" "$LAB/1.gowin/src/operator.sv"
 # part 2's blocks, the chip's top, and the board around it
 OURS=("$CHILI/opl3_regs_pkg.sv" "$OPL/opl3_phase.sv" "$OPL/opl3_strobes.sv"
   "$CHILI/opl3_host_if.sv" "$CHILI/opl3_regs.sv" "$CHILI/opl3_timers.sv" "$LAB/1.gowin/src/opl3.sv"
-  "$I2S/1.gowin/src/lab_14_pkg.sv" "$I2S/1.gowin/src/i2s_master.sv"
+  "$REPO/2.rtl/1.lib/audio/i2s_pkg.sv" "$REPO/2.rtl/1.lib/audio/i2s_master.sv"
   "$COM/opl3_pll.sv" "$COM/vgm_player.sv"
   "$LAB/1.gowin/src/lab_19_3.sv")
 # a planted bug: its changed copy takes the place of the file
@@ -102,13 +102,12 @@ cd "$OUT"
 cp "$COM/opl3-test.sections" .
 
 # 2. lint: our files. An open output on purpose, .PIN (/*LINT:OK*/),
-# waives its PINCONNECTEMPTY; lab 14's package lends its sample type,
-# not its numbers; opl3_regs_pkg holds the later parts' constants too
+# waives its PINCONNECTEMPTY; opl3_regs_pkg holds the later parts'
+# constants too
 echo "== lint: lab_19_3"
 {
   printf '`verilator_config\n'
   for f in "$MODELS" "${UPSTREAM[@]}" "${CHANGED[@]}"; do printf 'lint_off -file "%s"\n' "$f"; done
-  printf 'lint_off -rule UNUSEDPARAM -file "%s"\n' "$I2S/1.gowin/src/lab_14_pkg.sv"
   printf 'lint_off -rule UNUSEDPARAM -file "%s"\n' "$CHILI/opl3_regs_pkg.sv"
 } > models.vlt
 "$VERILATOR" --lint-only -Wall --timing --timescale 1ns/1ps --top-module lab_19_3 -I"$COM" \

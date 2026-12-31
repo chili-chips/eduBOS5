@@ -250,7 +250,7 @@ checkrtl ^1\.labs/20\.videosprites/LAB_6---CopperBlitter/1\.gowin/src/video_blit
 # skew is bounded, by set_max_delay 9.259 in the lab's timing.sdc. checkrtl
 # takes the set_false_path -hold next to it for a cut of the whole path;
 # Gowin's report has both set_max_delay active, and met
-checkrtl ^1\.labs/19\.soundblaster/LAB_10---ExactClock/1\.gowin/src/async_fifo\.sv:[0-9]+: 'u_(i2s|sb\.u_fm)\.u_(wr_|sample_)?fifo\.(wr|rd)_gray \[0\]' sdc/unbounded_skew: .* and set_false_path \(
+checkrtl ^2\.rtl/1\.lib/fifo/async_fifo\.sv:[0-9]+: 'u_(i2s|sb\.u_fm)\.u_(wr_|sample_)?fifo\.(wr|rd)_gray \[0\]' sdc/unbounded_skew: .* and set_false_path \(
 
 # checkrtl rule xctrl, kind unreset_self (false positives, as on
 # wireguard-fpga, reported to the checkrtl author): a data register with no

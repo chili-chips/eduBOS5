@@ -21,6 +21,7 @@
 //==========================================================================
 
 module lab_14
+  import i2s_pkg::*;
   import lab_14_pkg::*;
 #(
     parameter int BCLK_HALF = I2S_HALF,  // 35: BCLK 1.54 MHz, 48 214 Hz

@@ -23,7 +23,7 @@
 
 module i2s_exact
   import csr_pkg::*;
-  import lab_14_pkg::*;
+  import i2s_pkg::*;
 #(
     parameter int BCLK_HALF = 9,     // clk_opl clocks in half a BCLK period
     parameter int OUT_HZ    = 49716  // csr.i2s.rate

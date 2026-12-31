@@ -29,7 +29,7 @@ The OPL3 steps every 2nd clock, 288 steps a sample, as the real chip. The I2S se
 
 | What crosses | How | Why |
 |---|---|---|
-| the CPU's register writes | [`async_fifo`](1.gowin/src/async_fifo.sv), 16 deep | they must all arrive, in order |
+| the CPU's register writes | [`async_fifo`](../../../2.rtl/1.lib/fifo/async_fifo.sv), 16 deep | they must all arrive, in order |
 | the two timer flags | 2 flops each | one bit, slow: early or late by a clock is fine |
 | the OPL3's samples, A and B | `async_fifo`, 4 deep | 32 bits that belong together |
 | the mix, left and right | `async_fifo`, 4 deep | the same |
