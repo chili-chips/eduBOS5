@@ -38,10 +38,12 @@
 
 module soc_cpu
   import soc_pkg::*;
+  import edubos5_pkg::*;  // cfu_req_t, cfu_rsp_t
 #(
     parameter int NUM_WORDS_IMEM = IMEM_WORDS,
     parameter int NODE           = 0,  // the VProc node: VUserMain<NODE>
     parameter bit PLUS_RTOS      = PLUS_RTOS_BUILD, // as soc_cpu.EDUBOS5.sv's; VProc takes no interrupts
+    parameter bit PLUS_CFU       = 1'b0,            // VProc runs no custom-0: must be 0
     parameter bit PLUS_ICACHE    = 1'b0             // VProc fetches nothing: no cache
 ) (
     soc_if.MST       bus,        // the fabric
@@ -52,8 +54,21 @@ module soc_cpu
     input  logic     irq_ext,    // the same
     input  logic     halt,       // a debugger's request: VProc does not stop for it
     output logic     halted,     // VProc never halts
-    output soc_addr_t fetch_addr // VProc fetches no instructions: 0
+    output soc_addr_t fetch_addr,// VProc fetches no instructions: 0
+
+    // PLUS_CFU: none on VProc
+    output cfu_req_t cfu_req,
+    input  cfu_rsp_t cfu_rsp = '0
 );
+
+  if (PLUS_CFU == 1'b1) begin : g_no_cfu
+    $error("soc_cpu (VProc): no custom-0 unit; PLUS_CFU needs eduBOS5");
+  end : g_no_cfu
+
+  cfu_rsp_t NC_cfu_rsp;  // no unit: its answer is not used
+
+  assign cfu_req    = '0;
+  assign NC_cfu_rsp = cfu_rsp;
 
   import "DPI-C" function void edusoc_cosim_app(input string name);
   import "DPI-C" function void edusoc_cosim_imem(input int addr, input int data);
@@ -202,8 +217,10 @@ module soc_cpu
       .clk   (bus.clk),
       .rvld  (1'b0),
       .raddr ('0),
+      .rhalf (1'b0),          // words only: no RV32C here
       .rdat  (NC_imem_rdat),
       .we    (imem_wr.we),
+      .lvld  (1'b0),
       .waddr (imem_b_addr),
       .wdat  (imem_wr.data),
       .wrdat (imem_rdat)
