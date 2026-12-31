@@ -625,7 +625,7 @@ LISTS = {
               ["Part 8's MIDI and VGM songs from the card: sb_player_ref.py lists the writes, "
                "nothing renders them yet.",
                "Part 9's FM music: tetris_sb_ref.py lists only the key-ons.",
-               "Part 10 is part 8 at the exact clock; part 12 is planned."]),
+               "Part 10 is part 8 at the exact clock."]),
     "lab22": ("Soundmind (lab 22)", "22.soundmind",
               "The composers' tunes, from the Python twins (the C's own notes, checked by the "
               "benches) through the firmware's synth.h (tune_wav.c), at 24 107 Hz. "
