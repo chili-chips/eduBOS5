@@ -25,7 +25,7 @@
 
 module opl3s_mix
   import opl3_regs_pkg::*;
-  import opl3s_pkg::*;
+  import opl3_pkg::*;
 (
     input  logic      clk,     //i
     input  logic      srst_n,  //i

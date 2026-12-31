@@ -65,16 +65,6 @@ module opl3b_regs
     end
   end : _clear
 
-  // C0 after the reset: A and B, as opl3_regs' ch_out
-  localparam ch_out_reg_t C0_RESET = '{
-      chd: 1'b0,
-      chc: 1'b0,
-      chb: 1'b1,
-      cha: 1'b1,
-      fb: 3'd0,
-      cnt: 1'b0
-  };
-
   // An operator's state after the reset: level 511, released (Nuked's)
   function automatic logic [7:0] clear_byte(input mem_addr_t a);
     if (a[MEM_AW-1] == 1'b1) begin

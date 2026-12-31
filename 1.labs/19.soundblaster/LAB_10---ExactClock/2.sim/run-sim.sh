@@ -88,13 +88,12 @@ echo "== lint: lab_19_10"
   printf '`verilator_config\n'
   for f in "${MODELS[@]}" "${RTLS[@]}"; do
     case $f in
-      */opl3.CHILI/opl3_pkg.sv) printf 'lint_off -file "%s"\n' "$f" ;;  # opl3_fpga's, as it is
       "$SRC"/* | "$L8"/* | */opl3.CHILI/* | */audio/sb/* | */fifo/async_fifo.sv | \
         */3.eduSOC/io_split.sv | */3.eduSOC/sdram_arb.sv) ;;
       *) printf 'lint_off -file "%s"\n' "$f" ;;
     esac
   done
-  printf 'lint_off -rule UNUSEDPARAM -file "%s"\n' "$CHILI/opl3_regs_pkg.sv"
+  printf 'lint_off -rule UNUSEDPARAM -file "%s"\n' "$CHILI/opl3_regs_pkg.sv" "$CHILI/opl3_pkg.sv"
   # each block takes the whole CSR struct, and uses its own part; i2s_pkg
   # lends its sample type
   printf 'lint_off -rule UNUSEDSIGNAL -file "%s" -match "*from_csr*"\n' "$SRC/i2s_exact.sv"

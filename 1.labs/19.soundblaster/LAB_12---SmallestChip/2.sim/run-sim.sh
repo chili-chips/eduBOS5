@@ -8,8 +8,7 @@
 # No Icarus: both benches call Nuked-OPL3 through DPI-C, which it lacks:
 #   1. the test music and the tables are up to date (make_vgm.py --check,
 #      make_tables.py --check)
-#   2. lint of the chip, lab_19_12 (Verilator -Wall): every file but
-#      upstream's package, which our host bus still takes as it is
+#   2. lint of the chip, lab_19_12 (Verilator -Wall): every file
 #   3. tb_opl3b_chip: part 7's chip bench with this chip's frame: random
 #      writes on its bus, against a second Nuked-OPL3: A, B, C, D and the
 #      36 operators, every sample
@@ -61,11 +60,10 @@ CHILI=$REPO/2.rtl/1.lib/audio/opl3.CHILI
 OPL=$COM/opl3
 SER=$LAB/opl3-serial
 I2S=$REPO/1.labs/14.I2S_master
-# opl3_fpga's package (opl3.CHILI's copy), for the host bus's write type
-UPSTREAM=("$CHILI/opl3_pkg.sv")
-# the smallest chip: part 7's package, host bus, registers and timers; its
-# own blocks and top. The chip bench takes these
-CHIP=("$CHILI/opl3_regs_pkg.sv" "$SER/opl3b_pkg.sv" "$SER/opl3b_ram.sv" "$SER/opl3b_lutram.sv"
+# the smallest chip: part 7's package, host bus, registers and timers;
+# part 11's package, for the host bus's write type; its own blocks and top.
+# The chip bench takes these
+CHIP=("$CHILI/opl3_regs_pkg.sv" "$CHILI/opl3_pkg.sv" "$SER/opl3b_pkg.sv" "$SER/opl3b_ram.sv" "$SER/opl3b_lutram.sv"
   "$CHILI/opl3_host_if.sv" "$CHILI/opl3_regs.sv" "$CHILI/opl3_timers.sv" "$SER/opl3b_log.sv"
   "$SER/opl3b_regs.sv" "$SER/opl3b_core.sv" "$SER/opl3.sv")
 # the board around it
@@ -99,15 +97,14 @@ cd "$OUT"
 cp "$COM/opl3-test.sections" .
 
 # 2. lint: our files. An open output on purpose, .PIN (/*LINT:OK*/),
-# waives its PINCONNECTEMPTY; upstream's package and ours hold more than
-# one part uses
+# waives its PINCONNECTEMPTY; the packages hold more than one part uses
 echo "== lint: lab_19_12"
 {
   printf '`verilator_config\n'
-  for f in "$MODELS" "${UPSTREAM[@]}"; do printf 'lint_off -file "%s"\n' "$f"; done
-  printf 'lint_off -rule UNUSEDPARAM -file "%s"\n' "$CHILI/opl3_regs_pkg.sv"
+  printf 'lint_off -file "%s"\n' "$MODELS"
+  printf 'lint_off -rule UNUSEDPARAM -file "%s"\n' "$CHILI/opl3_regs_pkg.sv" "$CHILI/opl3_pkg.sv"
 } > models.vlt
-RTLS=("${UPSTREAM[@]}" "${CHIP[@]}" "${BOARD[@]}")
+RTLS=("${CHIP[@]}" "${BOARD[@]}")
 "$VERILATOR" --lint-only -Wall --timing --timescale 1ns/1ps --top-module lab_19_12 -I"$COM" -I"$CHILI" \
   models.vlt "$MODELS" "${RTLS[@]}" > lint.log 2>&1 || true
 found=0
@@ -136,7 +133,7 @@ fi
 # 3. the chip alone: Verilator 100 000 samples, the others 500. The
 # expected output is a second Nuked-OPL3's (opl3_ref.cpp)
 rc=0
-UNIT=("${UPSTREAM[@]}" "${CHIP[@]}" "$SIM/tb_opl3b_chip.sv")
+UNIT=("${CHIP[@]}" "$SIM/tb_opl3b_chip.sv")
 if has verilator; then
   echo "== sim: tb_opl3b_chip, Verilator"
   "$VERILATOR" --binary --timing --timescale 1ns/1ps -O2 -Wno-fatal --top-module tb_opl3b_chip \

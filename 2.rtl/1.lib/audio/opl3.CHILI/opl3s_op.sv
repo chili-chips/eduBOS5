@@ -50,7 +50,7 @@
 
 module opl3s_op
   import opl3_regs_pkg::*;
-  import opl3s_pkg::*;
+  import opl3_pkg::*;
 (
     input  logic               clk,        //i
     input  logic               srst_n,     //i
@@ -59,7 +59,7 @@ module opl3s_op
     input  stage_t             st_r,       //i the operator at R
     input  stage_t             st_c,       //i at C
     input  stage_t             st_m,       //i at M
-    input  logic         [4:0] r_off,      //i the R operator's register offset
+    input  op_off_t            r_off,      //i the R operator's register offset
     input  logic               fresh,      //i the first sweep after a reset
     input  rhythm_regs_t       bd,         //i BD: depths, rhythm, the drums' keys
     input  logic         [5:0] conn,       //i 104: 4-op pairs
@@ -75,117 +75,18 @@ module opl3s_op
     output mix_wt_t            wt          //o how it counts in the mix
 );
 
-  localparam int F_W = FNUM_W + 1;  // f: F-number plus vibrato, up to 1030
-  localparam int M_W = 12;  // MULT x 2 << block: up to 3840
-  localparam int PROD_W = F_W + M_W;
-  localparam int VIB_W = 13;  // samples: 8 vibrato steps of 1024
-  localparam int EG_TIMER_W = 13;
-  localparam int TREM_STEPS = 210;  // the tremolo's triangle
-  localparam int SUM_W = WAVE_W + 1;  // the feedback's two outputs
-  localparam int ROM_N = 1024;
-  localparam int SHIFT_W = 4;  // the exponent's shift
-  localparam int QUIET = 12;  // a shift of 12 or more: 0
-
-  localparam eg_slot_t EG_SILENT = '{gen: EG_RELEASE, level: '1};
-
-  //--------------------------------------
-  // Tables and helpers: part 6's
-  //--------------------------------------
-  // MULT, times 2: 1/2, 1, 2, 3 .. 10, 10, 12, 12, 15, 15
-  function automatic logic [4:0] mult_x2(input logic [3:0] mult);
-    unique case (mult)
-      4'h0:       return 5'd1;
-      4'hb:       return 5'd20;
-      4'hd:       return 5'd24;
-      4'he, 4'hf: return 5'd30;
-      default:    return {mult, 1'b0};
-    endcase
-  endfunction
-
-  // KSL's table: F-number's top 4 bits, read off the chip's die
-  function automatic logic [6:0] ksl_rom(input logic [3:0] f);
-    unique case (f)
-      4'd0:    return 7'd0;
-      4'd1:    return 7'd32;
-      4'd2:    return 7'd40;
-      4'd3:    return 7'd45;
-      4'd4:    return 7'd48;
-      4'd5:    return 7'd51;
-      4'd6:    return 7'd53;
-      4'd7:    return 7'd55;
-      4'd8:    return 7'd56;
-      4'd9:    return 7'd58;
-      4'd10:   return 7'd59;
-      4'd11:   return 7'd60;
-      4'd12:   return 7'd61;
-      4'd13:   return 7'd62;
-      4'd14:   return 7'd63;
-      4'd15:   return 7'd64;
-      default: return 7'd0;
-    endcase
-  endfunction
-
-  // Fast rates: an extra step on some samples. Nuked's eg_incstep
-  function automatic logic inc_step(input logic [1:0] fine, input logic [1:0] t);
-    unique case (fine)
-      2'd0:    return 1'b0;
-      2'd1:    return (t == 2'd0);
-      2'd2:    return ~t[0];
-      2'd3:    return (t != 2'd3);
-      default: return 1'b0;
-    endcase
-  endfunction
-
-  // The timer's lowest set bit, plus 1; 0 when none is set
-  function automatic logic [3:0] lowest_one(input logic [EG_TIMER_W-1:0] t);
-    logic [3:0] n;
-    n = '0;
-    for (int i = EG_TIMER_W - 1; i >= 0; i--) begin
-      if (t[i] == 1'b1) begin
-        n = 4'(i + 1);
-      end
-    end
-    return n;
-  endfunction
-
-  // Where the modulation comes from (part 6's opl3_operator)
-  function automatic mod_src_e mod_src(
-      input logic [4:0] num,
-      input logic       cnt,
-      input logic       cnt2,
-      input logic       is_pair4,
-      input logic       is_drum
-  );
-    if ((is_drum == 1'b1) && ((num == OP_HH) || (num == OP_TOM) || (num == OP_SD) ||
-                            (num == OP_TC))) begin
-      return MOD_NONE;
-    end
-    if ((is_pair4 == 1'b1) && (num < 5'd9)) begin  // operator 3
-      return ((~cnt & cnt2) == 1'b1) ? MOD_NONE : MOD_PREV;
-    end
-    if (is_pair4 == 1'b1) begin  // operator 4
-      return ((cnt & cnt2) == 1'b1) ? MOD_NONE : MOD_PREV;
-    end
-    if (op_is_first(num) == 1'b1) begin
-      return MOD_FB;
-    end
-    return (cnt == 1'b1) ? MOD_NONE : MOD_PREV;
-  endfunction
-
   //--------------------------------------
   // The R operator: its channel, and the channels X and Y
   //--------------------------------------
-  logic [3:0] r_ch;
-  logic [2:0] r_pair;  // 104's bit for channels c, c + 3
-  logic       r_in_pair;
-  logic       r_pair4;  // in a pair's second channel
-  logic [3:0] r_x;  // where its note comes from
-  logic [3:0] r_y;  // whose C0 routes it
-  logic       r_drums;  // rhythm mode, and bank 0
+  ch_num_t r_ch;
+  logic    r_in_pair;
+  logic    r_pair4;  // in a pair's second channel
+  ch_num_t r_x;  // where its note comes from
+  ch_num_t r_y;  // whose C0 routes it
+  logic    r_drums;  // rhythm mode, and bank 0
 
   assign r_ch      = op_channel(st_r.op.num);
-  assign r_pair    = (st_r.op.bank == 1'b1) ? 3'd3 + 3'(r_ch % 4'd3) : 3'(r_ch % 4'd3);
-  assign r_in_pair = (r_ch < 4'd6) & conn[r_pair];
+  assign r_in_pair = (r_ch < 4'd6) & conn[pair_bit(st_r.op.bank, r_ch)];
   assign r_pair4   = r_in_pair & (r_ch >= 4'd3);
   assign r_x       = (r_in_pair == 1'b1) ? r_ch % 4'd3        : r_ch;
   assign r_y       = (r_in_pair == 1'b1) ? r_ch % 4'd3 + 4'd3 : r_ch;
@@ -196,15 +97,15 @@ module opl3s_op
   //--------------------------------------
   // Every read address from flops: at 108 MHz a block RAM's address has
   // one clock, not the chip's 4 (part 8's multicycle paths are flop to flop)
-  logic [3:0] x_q;
-  logic [3:0] y_q;
+  ch_num_t x_q;
+  ch_num_t y_q;
 
   always_ff @(negedge srst_n or posedge clk) begin : _xy
     if (srst_n == 1'b0) begin
       x_q <= '0;
       y_q <= '0;
     end
-    else if ((ce & ph[0]) == 1'b1) begin
+    else if ((ce & ph[STEP_0]) == 1'b1) begin
       x_q <= r_x;
       y_q <= r_y;
     end
@@ -213,13 +114,13 @@ module opl3s_op
   always_comb begin : _reg_read
     reg_re    = st_r.en;
     reg_raddr = {PG_OP, st_r.op.bank, r_off};
-    if (ph[1] == 1'b1) begin
+    if (ph[STEP_1] == 1'b1) begin
       reg_raddr = {PG_CH, st_r.op.bank, 1'b0, x_q};
     end
-    else if (ph[2] == 1'b1) begin
+    else if (ph[STEP_2] == 1'b1) begin
       reg_raddr = {PG_CH, st_r.op.bank, 1'b0, y_q};
     end
-    else if (ph[3] == 1'b1) begin
+    else if (ph[STEP_3] == 1'b1) begin
       reg_raddr = {PG_WS, st_r.op.bank, r_off};
     end
   end : _reg_read
@@ -241,14 +142,14 @@ module opl3s_op
   always_comb begin : _state_port
     st_re    = 1'b0;
     st_raddr = {PG_EG, st_r.op};
-    if (ph[0] == 1'b1) begin
+    if (ph[STEP_0] == 1'b1) begin
       st_re = st_r.en;
     end
-    else if (ph[1] == 1'b1) begin
+    else if (ph[STEP_1] == 1'b1) begin
       st_re    = st_r.en;
       st_raddr = {PG_OUT, st_r.op};
     end
-    else if (ph[2] == 1'b1) begin
+    else if (ph[STEP_2] == 1'b1) begin
       st_re    = st_c.en;
       st_raddr = {PG_OUT, st_c.op};
     end
@@ -256,10 +157,10 @@ module opl3s_op
     st_we    = '0;
     st_waddr = {PG_EG, st_c.op};
     st_wdata = ram_word_t'(eg_word_t'{pad: '0, eg: nxt_q, acc: acc_new_q});
-    if (ph[1] == 1'b1) begin
+    if (ph[STEP_1] == 1'b1) begin
       st_we = {LANES{st_c.en}};
     end
-    else if (ph[2] == 1'b1) begin
+    else if (ph[STEP_2] == 1'b1) begin
       st_we    = {LANES{st_m.en}};
       st_waddr = {PG_OUT, st_m.op};
       st_wdata = ram_word_t'(out_word_t'{pad1: '0, y1: out, pad0: '0, y2: last});
@@ -292,7 +193,7 @@ module opl3s_op
   logic [           6:0] trem_tri;  // 0..105
   logic [           4:0] trem;  // the tremolo's attenuation: 0..26
 
-  assign sweep_last = ph[3] & st_c.en & (st_c.op == OP_LAST);
+  assign sweep_last = ph[STEP_3] & st_c.en & (st_c.op == OP_LAST);
   assign trem_tri = (trem_pos < 8'(TREM_STEPS / 2)) ? 7'(trem_pos) : 7'(8'(TREM_STEPS) - trem_pos);
 
   always_ff @(negedge srst_n or posedge clk) begin : _timers
@@ -343,7 +244,7 @@ module opl3s_op
       cur_q <= '0;
       acc_q <= '0;
     end
-    else if ((ce & ph[1]) == 1'b1) begin
+    else if ((ce & ph[STEP_1]) == 1'b1) begin
       rop_q <= op_word_t'(reg_rdata);
       cur_q <= (fresh == 1'b1) ? EG_SILENT : eg_rd.eg;  // as Nuked's after its reset
       acc_q <= (fresh == 1'b1) ? '0 : eg_rd.acc;
@@ -354,18 +255,18 @@ module opl3s_op
   // R2: channel X on the port. The env's rate and KSL; f and its
   // multiple; the feedback's sum
   //--------------------------------------
-  ch_word_t            x;
-  note_t               note;
-  out_word_t           out_rd;
-  logic                drum_key;
-  logic                kon;
-  logic                restart;  // a key-on while released: the attack starts again
-  logic      [    3:0] reg_rate;
-  logic      [    6:0] rate;
-  logic      [    5:0] ksl_base;
-  logic      [F_W-1:0] f;
-  logic      [M_W-1:0] mul;
-  phase_t              fb_mod;
+  ch_word_t        x;
+  note_t           note;
+  out_word_t       out_rd;
+  logic            drum_key;
+  logic            kon;
+  logic            restart;  // a key-on while released: the attack starts again
+  logic      [3:0] reg_rate;
+  logic      [6:0] rate;
+  logic      [5:0] ksl_base;
+  f_t              f;
+  mul_t            mul;
+  phase_t          fb_mod;
 
   assign x      = ch_word_t'(reg_rdata);
   assign note   = '{fnum: {x.fnum_hi, x.a0}, block: x.block};
@@ -445,25 +346,25 @@ module opl3s_op
   // The feedback: the operator's last two outputs, >> (9 - FB). After a
   // reset both read 0, as Nuked's
   always_comb begin : _r2_fb
-    logic signed [SUM_W-1:0] sum;
-    wave_t                   a;
-    wave_t                   b;
+    logic signed [FB_SUM_W-1:0] sum;
+    wave_t                      a;
+    wave_t                      b;
 
     a      = (fresh == 1'b1) ? '0 : out_rd.y1;
     b      = (fresh == 1'b1) ? '0 : out_rd.y2;
-    sum    = SUM_W'(a) + SUM_W'(b);
+    sum    = FB_SUM_W'(a) + FB_SUM_W'(b);
     fb_mod = (x.c0.fb == '0) ? '0 : phase_t'(sum >>> (4'd9 - 4'(x.c0.fb)));
   end : _r2_fb
 
-  logic             rate_nz_q;  // the register's rate is not 0
-  logic             restart_q;
-  logic             kon_q;
-  logic   [    6:0] rate_q;
-  logic   [    5:0] ksl_base_q;
-  logic             cnt_x_q;  // X's CNT
-  phase_t           fb_mod_q;
-  logic   [F_W-1:0] f_q;
-  logic   [M_W-1:0] mul_q;
+  logic         rate_nz_q;  // the register's rate is not 0
+  logic         restart_q;
+  logic         kon_q;
+  logic   [6:0] rate_q;
+  logic   [5:0] ksl_base_q;
+  logic         cnt_x_q;  // X's CNT
+  phase_t       fb_mod_q;
+  f_t           f_q;
+  mul_t         mul_q;
 
   always_ff @(negedge srst_n or posedge clk) begin : _r2
     if (srst_n == 1'b0) begin
@@ -477,7 +378,7 @@ module opl3s_op
       f_q        <= '0;
       mul_q      <= '0;
     end
-    else if ((ce & ph[2]) == 1'b1) begin
+    else if ((ce & ph[STEP_2]) == 1'b1) begin
       rate_nz_q  <= (reg_rate != '0);
       restart_q  <= restart;
       kon_q      <= kon;
@@ -569,20 +470,6 @@ module opl3s_op
   end : _r3_env
 
   // The drums' phases (part 6's opl3_rhythm). The noise moves every slot
-  localparam int NOISE_W = 23;
-
-  typedef struct packed {
-    logic b8;  // [3]   the snare's
-    logic b7;  // [2]
-    logic b3;  // [1]
-    logic b2;  // [0]
-  } hh_bits_t;
-
-  typedef struct packed {
-    logic b5;  // [1]
-    logic b3;  // [0]
-  } tc_bits_t;
-
   logic     [NOISE_W-1:0] noise;
   hh_bits_t               hh_kept;
   tc_bits_t               tc_kept;
@@ -599,8 +486,12 @@ module opl3s_op
   assign bank0 = st_r.en & (st_r.op.bank == 1'b0);
   assign at_hh = bank0 & (st_r.op.num == OP_HH);
   assign at_tc = bank0 & (st_r.op.num == OP_TC);
-  assign hh    = (at_hh == 1'b1)            ? hh_bits_t'({phase[8:7], phase[3:2]}) : hh_kept;
-  assign tc    = ((at_tc & bd.ryt) == 1'b1) ? tc_bits_t'({phase[5], phase[3]})     : tc_kept;
+  assign hh = (at_hh == 1'b1)
+            ? '{b8: phase[8], b7: phase[7], b3: phase[3], b2: phase[2]}
+            : hh_kept;
+  assign tc = ((at_tc & bd.ryt) == 1'b1)
+            ? '{b5: phase[5], b3: phase[3]}
+            : tc_kept;
 
   always_comb begin : _r3_drum
     logic metal;  // the XOR of the two phases
@@ -625,7 +516,7 @@ module opl3s_op
       hh_kept <= '0;
       tc_kept <= '0;
     end
-    else if ((ce & ph[3] & st_r.en) == 1'b1) begin
+    else if ((ce & ph[STEP_3] & st_r.en) == 1'b1) begin
       noise <= {noise[14] ^ noise[0], noise[NOISE_W-1:1]};  // taps 14 and 0
       if (at_hh == 1'b1) begin
         hh_kept <= hh;
@@ -649,41 +540,6 @@ module opl3s_op
     endcase
   end : _r3_mod
 
-  // The mix's weights (part 7's opl3_mix): how often, and where
-  function automatic mix_wt_t weights(input op_id_t op, input logic c1,  // X's CNT
-                                      input ch_out_t c0,  // Y's routing, CNT
-                                      input logic ryt, input logic [5:0] pairs);
-    logic [3:0] ch;
-    logic       first;
-    logic [2:0] pair;
-    logic       once;
-    logic       twice;
-
-    ch    = op_channel(op.num);
-    first = op_is_first(op.num);
-    pair  = (op.bank == 1'b1) ? 3'd3 + 3'(ch % 4'd3) : 3'(ch % 4'd3);
-    once  = 1'b0;
-    twice = 1'b0;
-    if ((ryt == 1'b1) && (op.bank == 1'b0) && (ch >= 4'd6)) begin
-      twice = (op.num != OP_BD1);  // the drums
-    end
-    else if ((ch < 4'd6) && (pairs[pair] == 1'b1)) begin
-      // four operators 1..4: 1, 2 in channel c; 3, 4 in c + 3
-      unique case ({
-        ch >= 4'd3, ~first
-      })
-        2'b00:   once = c1;  // 1
-        2'b01:   once = ~c1 & c0.cnt;  // 2
-        2'b10:   once = c1 & c0.cnt;  // 3
-        default: once = 1'b1;  // 4
-      endcase
-    end
-    else begin
-      once = ~first | c0.cnt;  // 2-op
-    end
-    return '{on: {c0.chd, c0.chc, c0.chb, c0.cha} & {OUTS{once | twice}}, twice: twice};
-  endfunction
-
   logic       [1:0] shift_q;
   logic             rate15_q;  // the fastest rate: an attack jumps to 0
   logic             sl_hit_q;  // the decay reached the sustain level
@@ -700,7 +556,7 @@ module opl3s_op
       phase_q  <= '0;
       wt_c     <= '0;
     end
-    else if ((ce & ph[3]) == 1'b1) begin
+    else if ((ce & ph[STEP_3]) == 1'b1) begin
       shift_q  <= shift;
       rate15_q <= rate_q[6] | (rate_q[5:2] == 4'hf);
       sl_hit_q <= (cur_q.level[LEVEL_W-1-:5] == sl);
@@ -776,17 +632,6 @@ module opl3s_op
   //--------------------------------------
   // The ROM: the log-sine, the exponent, the log-saw (part 4's)
   //--------------------------------------
-  typedef logic [$clog2(ROM_N)-1:0] rom_addr_t;
-
-  localparam rom_addr_t AT_SINE = 10'd0;
-  localparam rom_addr_t AT_EXP  = 10'd256;
-  localparam rom_addr_t AT_SAW  = 10'd512;
-
-  typedef struct packed {
-    logic mute;  // [1]   this part of the turn is silent
-    logic neg;   // [0]   this part is negative
-  } shape_t;
-
   wave_e     ws;
   rom_addr_t wave_addr;
   shape_t    shape;
@@ -849,10 +694,10 @@ module opl3s_op
   end
 
   // the exponent's address: the attenuation's fraction
-  assign rom_addr = (ph[2] == 1'b1) ? AT_EXP + rom_addr_t'(att[7:0]) : wave_addr;
+  assign rom_addr = (ph[STEP_2] == 1'b1) ? AT_EXP + rom_addr_t'(att[7:0]) : wave_addr;
 
   always_ff @(posedge clk) begin : _rom
-    if ((ce & st_c.en & (ph[0] | ph[2])) == 1'b1) begin
+    if ((ce & st_c.en & (ph[STEP_0] | ph[STEP_2])) == 1'b1) begin
       rom_q <= rom[rom_addr];
     end
   end : _rom
@@ -866,10 +711,10 @@ module opl3s_op
     end
     else if (ce == 1'b1) begin
       unique case (1'b1)
-        ph[2]:   att <= ATT_W'({cur_q.level, 3'b000}) + ATT_W'({rop_q.r40.tl, 5'b00000});
-        ph[3]:   att <= att + ATT_W'({ksl_add, 3'b000});
-        ph[0]:   att <= att + ((rop_q.r20.am == 1'b1) ? ATT_W'({trem, 3'b000}) : '0);
-        default: att <= att + ATT_W'(rom_q);  // ph[1]: the log-sine
+        ph[STEP_2]: att <= ATT_W'({cur_q.level, 3'b000}) + ATT_W'({rop_q.r40.tl, 5'b00000});
+        ph[STEP_3]: att <= att + ATT_W'({ksl_add, 3'b000});
+        ph[STEP_0]: att <= att + ((rop_q.r20.am == 1'b1) ? ATT_W'({trem, 3'b000}) : '0);
+        default:    att <= att + ATT_W'(rom_q);  // ph[STEP_1]: the log-sine
       endcase
     end
   end : _att
@@ -892,12 +737,12 @@ module opl3s_op
       sh_q      <= '0;
     end
     else begin
-      if ((ce & ph[0]) == 1'b1) begin
+      if ((ce & ph[STEP_0]) == 1'b1) begin
         nxt_q     <= nxt_c0;
         acc_new_q <= acc_c0;
         shape_q   <= shape;
       end
-      if ((ce & ph[2]) == 1'b1) begin
+      if ((ce & ph[STEP_2]) == 1'b1) begin
         // Nuked adds 0x1000 for a mute, and clamps at 0x1fff: both a shift
         // of 12 or more, 0
         quiet_q <= shape_q.mute | (att[ATT_W-1:8] >= (ATT_W - 8)'(QUIET));
@@ -921,7 +766,7 @@ module opl3s_op
       last   <= '0;
       wt     <= '0;
     end
-    else if ((ce & ph[3] & st_c.en) == 1'b1) begin
+    else if ((ce & ph[STEP_3] & st_c.en) == 1'b1) begin
       // the negative half: all bits inverted, so -1 at the quietest, as Nuked
       out    <= wave_t'({1'b0, mag}) ^ {WAVE_W{neg_q}};
       y_prev <= phase_t'(out);

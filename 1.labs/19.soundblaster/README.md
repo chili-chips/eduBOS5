@@ -162,7 +162,7 @@ The same three steps check the CPU against the ISS. They will check any block th
 <tr><th><sub>What</sub></th><th><sub>Where</sub></th><th><sub>License</sub></th></tr>
 <tr><td><sub>opl3_fpga, upstream commit <a href="https://github.com/gtaylormb/opl3_fpga/tree/93f8bcb">93f8bcb</a></sub></td><td><sub><a href="opl3_fpga"><code>opl3_fpga/</code></a></sub></td><td><sub>LGPL-3.0-or-later</sub></td></tr>
 <tr><td><sub>Nuked-OPL3 1.8, commit <a href="https://github.com/nukeykt/Nuked-OPL3/tree/267ec68">267ec68</a>, the bench only</sub></td><td><sub><a href="0.common/nuked-opl3"><code>0.common/nuked-opl3/</code></a></sub></td><td><sub>LGPL-2.1-or-later</sub></td></tr>
-<tr><td><sub>opl3.CHILI: part 11's chip and part 2's host bus, registers and timers, from opl3_fpga's design (opl3s_pkg, opl3s_sdp and the tables: BSD-3-Clause)</sub></td><td><sub><a href="../../2.rtl/1.lib/audio/opl3.CHILI"><code>2.rtl/1.lib/audio/opl3.CHILI/</code></a></sub></td><td><sub>LGPL-3.0-or-later</sub></td></tr>
+<tr><td><sub>opl3.CHILI: part 11's chip and part 2's host bus, registers and timers, from opl3_fpga's design (opl3s_sdp and the tables: BSD-3-Clause)</sub></td><td><sub><a href="../../2.rtl/1.lib/audio/opl3.CHILI"><code>2.rtl/1.lib/audio/opl3.CHILI/</code></a></sub></td><td><sub>LGPL-3.0-or-later</sub></td></tr>
 <tr><td><sub>our glue, bench, scripts and music</sub></td><td><sub>everything else</sub></td><td><sub>BSD-3-Clause</sub></td></tr>
 </table>
 

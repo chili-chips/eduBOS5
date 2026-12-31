@@ -31,9 +31,8 @@
 //==========================================================================
 
 module opl3s_regs
-  import opl3_pkg::*;
   import opl3_regs_pkg::*;
-  import opl3s_pkg::*;
+  import opl3_pkg::*;
 (
     input  logic               clk,     //i
     input  logic               srst_n,  //i
@@ -73,19 +72,20 @@ module opl3s_regs
   //--------------------------------------
   // The host's write: which page, which lane
   //--------------------------------------
-  logic [4:0] op_off;  // 0..21: an operator's offset
-  logic [3:0] ch_off;  // 0..8: a channel's
+  op_off_t op_off;  // an operator's offset
+  ch_num_t ch_off;  // a channel's
 
   assign op_off = reg_wr.address[4:0];
   assign ch_off = reg_wr.address[3:0];
 
-  // An operator's group goes from first to first + 21, a channel's to + 8
-  function automatic logic in_op(input logic [7:0] first);
-    return (reg_wr.address >= first) & (reg_wr.address <= first + 8'h15);
+  // An operator's group goes from first to first + 21
+  function automatic logic in_op(input logic [7:0] a, input logic [7:0] first);
+    return (a >= first) & (a <= first + 8'h15);
   endfunction
 
-  function automatic logic in_ch(input logic [7:0] first);
-    return (reg_wr.address >= first) & (reg_wr.address <= first + 8'h08);
+  // A channel's goes to first + 8
+  function automatic logic in_ch(input logic [7:0] a, input logic [7:0] first);
+    return (a >= first) & (a <= first + 8'h08);
   endfunction
 
   reg_page_e       page;
@@ -93,39 +93,41 @@ module opl3s_regs
   logic      [7:0] byte_in;  // the data, as kept
 
   always_comb begin : _decode
-    ch_out_reg_t c0;
+    logic        [7:0] a;
+    ch_out_reg_t       c0;
 
+    a       = reg_wr.address;
     c0      = ch_out_reg_t'(reg_wr.data);
     page    = PG_OP;
     lane    = '0;
     byte_in = reg_wr.data;
-    if (in_op(8'h20) == 1'b1) begin
+    if (in_op(a, 8'h20) == 1'b1) begin
       lane = 4'b0001;
     end
-    else if (in_op(8'h40) == 1'b1) begin
+    else if (in_op(a, 8'h40) == 1'b1) begin
       lane = 4'b0010;
     end
-    else if (in_op(8'h60) == 1'b1) begin
+    else if (in_op(a, 8'h60) == 1'b1) begin
       lane = 4'b0100;
     end
-    else if (in_op(8'h80) == 1'b1) begin
+    else if (in_op(a, 8'h80) == 1'b1) begin
       lane = 4'b1000;
     end
-    else if (in_op(8'he0) == 1'b1) begin
+    else if (in_op(a, 8'he0) == 1'b1) begin
       page    = PG_WS;
       lane    = 4'b0001;
       byte_in = {5'd0, reg_wr.data[2] & newm, reg_wr.data[1:0]};  // OPL2: 0..3
     end
-    else if (in_ch(8'ha0) == 1'b1) begin
+    else if (in_ch(a, 8'ha0) == 1'b1) begin
       page = PG_CH;
       lane = 4'b0001;
     end
-    else if (in_ch(8'hb0) == 1'b1) begin  // BD is offset 13: no channel's
+    else if (in_ch(a, 8'hb0) == 1'b1) begin  // BD is offset 13: no channel's
       page    = PG_CH;
       lane    = 4'b0010;
       byte_in = {3'd0, reg_wr.data[4:0]};
     end
-    else if (in_ch(8'hc0) == 1'b1) begin
+    else if (in_ch(a, 8'hc0) == 1'b1) begin
       page = PG_CH;
       lane = 4'b0100;
       if (newm == 1'b0) begin  // OPL2 mode: A and B only
@@ -172,14 +174,14 @@ module opl3s_regs
   // The keys: one a channel, set by a B0 write
   //--------------------------------------
   logic [BANKS-1:0][CHANNELS-1:0] key;
-  logic [      2:0]               wr_pair;  // 104's bit for the channel written
+  logic                           wr_pair;  // the channel written is in a pair (104)
   logic                           wr_first;  // a pair's first channel
   logic                           wr_second;  // its second
   logic                           wr_key;  // a B0..B8 write
 
-  assign wr_pair   = (reg_wr.bank_num == 1'b1) ? 3'd3 + 3'(ch_off % 4'd3) : 3'(ch_off % 4'd3);
-  assign wr_first  = (ch_off < 4'd3) & conn[wr_pair];
-  assign wr_second = (ch_off >= 4'd3) & (ch_off < 4'd6) & conn[wr_pair];
+  assign wr_pair   = conn[pair_bit(reg_wr.bank_num, ch_off)];
+  assign wr_first  = (ch_off < 4'd3) & wr_pair;
+  assign wr_second = (ch_off >= 4'd3) & (ch_off < 4'd6) & wr_pair;
   assign wr_key    = reg_wr.valid & (reg_wr.address >= 8'hb0) & (reg_wr.address <= 8'hb8);
 
   always_ff @(negedge srst_n or posedge clk) begin : _keys
@@ -226,7 +228,7 @@ module opl3s_regs
   end : _nts
 
   // the operator's own channel
-  logic [3:0] ch;
+  ch_num_t ch;
 
   assign ch     = op_channel(op.num);
   assign kon    = key[op.bank][ch];

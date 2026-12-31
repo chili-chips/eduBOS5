@@ -57,13 +57,13 @@ package opl3_regs_pkg;
   // Register numbers: {bank, address}
   //--------------------------------------
   typedef enum logic [8:0] {
-    REG_TIMER1 = 9'h002,
-    REG_TIMER2 = 9'h003,
-    REG_TCTRL  = 9'h004,
-    REG_NTS    = 9'h008,
-    REG_BD     = 9'h0bd,
-    REG_CONN   = 9'h104,
-    REG_NEW    = 9'h105
+    REG_TIMER1 = 9'h002,  // timer 1's preset
+    REG_TIMER2 = 9'h003,  // timer 2's
+    REG_TCTRL  = 9'h004,  // the timers' masks and starts; the IRQ reset
+    REG_NTS    = 9'h008,  // the keyboard split
+    REG_BD     = 9'h0bd,  // depths, rhythm, the drums
+    REG_CONN   = 9'h104,  // 4-op pairs
+    REG_NEW    = 9'h105   // the OPL3 mode
   } reg_e;
 
   // The first register of a channel's group, in either bank
@@ -157,6 +157,24 @@ package opl3_regs_pkg;
     logic               st1;  // [0]    04 bit 0
   } timer_regs_t;
 
+  localparam int TIMER_PRE_W = $clog2(T2_SAMPLES);  // samples into a timer's step
+
+  // One timer's state
+  typedef struct packed {
+    logic                   run;   // [13]   its start bit, a clock ago
+    logic [TIMER_PRE_W-1:0] pre;   // [12:9] samples into the step
+    logic [TIMER_W-1:0]     cnt;   // [8:1]
+    logic                   flag;  // [0]
+  } timer_t;
+
+  // One timer's settings
+  typedef struct packed {
+    logic                   start;   // [13]
+    logic                   mask;    // [12]
+    logic [TIMER_W-1:0]     preset;  // [11:4]
+    logic [TIMER_PRE_W-1:0] last;    // [3:0]  a step's last sample
+  } timer_cfg_t;
+
   // Every chip-wide register in one struct
   typedef struct packed {
     timer_regs_t  timer;  // [35:16]
@@ -178,6 +196,16 @@ package opl3_regs_pkg;
   // The outputs after a reset, and in OPL2 mode: A and B only
   localparam ch_out_t CH_OUT_OPL2 = '{chd: 1'b0, chc: 1'b0, chb: 1'b1, cha: 1'b1, cnt: 1'b0};
 
+  // C0's byte after a reset: A and B, as CH_OUT_OPL2
+  localparam ch_out_reg_t C0_RESET = '{
+      chd: 1'b0,
+      chc: 1'b0,
+      chb: 1'b1,
+      cha: 1'b1,
+      fb: 3'd0,
+      cnt: 1'b0
+  };
+
   //--------------------------------------
   // Part 3: the phase generator
   //--------------------------------------
@@ -189,10 +217,19 @@ package opl3_regs_pkg;
 
   typedef logic [ACC_W-1:0] phase_acc_t;
 
+  // An operator's number in its bank, 0..17
+  typedef logic [4:0] op_num_t;
+
+  // An operator's register offset, 0..21: 20..35 is 20 + offset
+  typedef logic [4:0] op_off_t;
+
+  // A channel's number in its bank, 0..8
+  typedef logic [3:0] ch_num_t;
+
   // An operator: its bank, and its number in the bank
   typedef struct packed {
-    logic       bank;  // [5]
-    logic [4:0] num;   // [4:0] 0..17
+    logic    bank;  // [5]
+    op_num_t num;   // [4:0] 0..17
   } op_id_t;
 
   localparam op_id_t OP_LAST = '{bank: 1'b1, num: 5'(OPERATORS - 1)};
@@ -261,10 +298,10 @@ package opl3_regs_pkg;
 
   // The four phases of an envelope, numbered as Nuked-OPL3's eg_gen
   typedef enum logic [1:0] {
-    EG_ATTACK  = 2'd0,
-    EG_DECAY   = 2'd1,
-    EG_SUSTAIN = 2'd2,
-    EG_RELEASE = 2'd3
+    EG_ATTACK  = 2'd0,  // down to 0, on a curve
+    EG_DECAY   = 2'd1,  // up to the sustain level
+    EG_SUSTAIN = 2'd2,  // held, or up at the release rate (EGT 0)
+    EG_RELEASE = 2'd3   // up to silent
   } eg_gen_e;
 
   // What the envelope keeps per operator
@@ -300,12 +337,12 @@ package opl3_regs_pkg;
   } mod_src_e;
 
   // The drums' operators, bank 0 in rhythm mode: channels 6, 7, 8
-  localparam logic [4:0] OP_BD1 = 5'd12;  // bass drum: channel 6, both operators
-  localparam logic [4:0] OP_HH  = 5'd13;  // hi-hat: channel 7's first
-  localparam logic [4:0] OP_TOM = 5'd14;  // tom-tom: channel 8's first
-  localparam logic [4:0] OP_BD2 = 5'd15;
-  localparam logic [4:0] OP_SD  = 5'd16;  // snare drum: channel 7's second
-  localparam logic [4:0] OP_TC  = 5'd17;  // top cymbal: channel 8's second
+  localparam op_num_t OP_BD1 = 5'd12;  // bass drum: channel 6, both operators
+  localparam op_num_t OP_HH  = 5'd13;  // hi-hat: channel 7's first
+  localparam op_num_t OP_TOM = 5'd14;  // tom-tom: channel 8's first
+  localparam op_num_t OP_BD2 = 5'd15;
+  localparam op_num_t OP_SD  = 5'd16;  // snare drum: channel 7's second
+  localparam op_num_t OP_TC  = 5'd17;  // top cymbal: channel 8's second
 
   //--------------------------------------
   // Part 7: the registers by slot, the sweep, the mix
@@ -336,7 +373,7 @@ package opl3_regs_pkg;
 
   // An operator's register offset, 0..21, from its number, 0..17: three
   // groups of six, with two unused offsets after each group
-  function automatic logic [4:0] op_offset(input logic [4:0] num);
+  function automatic op_off_t op_offset(input op_num_t num);
     if (num < 5'd6) begin
       return num;
     end
@@ -348,7 +385,7 @@ package opl3_regs_pkg;
 
   // An operator's channel in its bank, 0..8: a channel's first operator
   // is 0..2, 6..8 or 12..14, its second 3 slots later
-  function automatic logic [3:0] op_channel(input logic [4:0] num);
+  function automatic ch_num_t op_channel(input op_num_t num);
     if (num < 5'd3) begin
       return 4'(num);
     end
@@ -361,14 +398,16 @@ package opl3_regs_pkg;
     return 4'(num - 5'd9);
   endfunction
 
-  function automatic logic op_is_first(input logic [4:0] num);
+  function automatic logic op_is_first(input op_num_t num);
     return (num < 5'd3) | ((num >= 5'd6) & (num < 5'd9)) | ((num >= 5'd12) & (num < 5'd15));
   endfunction
 
   // A slot, 0..35, as its operator: bank 0 first
   function automatic op_id_t slot_op(input slot_t s);
-    return (s < slot_t'(OPERATORS)) ? op_id_t'({1'b0, 5'(s)})
-                                    : op_id_t'({1'b1, 5'(s - slot_t'(OPERATORS))});
+    if (s < slot_t'(OPERATORS)) begin
+      return '{bank: 1'b0, num: op_num_t'(s)};
+    end
+    return '{bank: 1'b1, num: op_num_t'(s - slot_t'(OPERATORS))};
   endfunction
 
   function automatic slot_t op_slot(input op_id_t op);

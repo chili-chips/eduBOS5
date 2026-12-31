@@ -23,7 +23,7 @@
 //==========================================================================
 
 module opl3s_sdp
-  import opl3s_pkg::*;
+  import opl3_pkg::*;
 (
     input  logic      clk,    //i
     input  logic      ce,     //i clock enable

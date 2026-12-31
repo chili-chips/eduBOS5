@@ -11,7 +11,8 @@
 //   channels.sv, control_operators.sv, leds.sv.
 //
 //   The per-operator registers (20..95, E0..F5) and the channels' tone
-//   (A0..B8, C0's FB) stay in control_operators for now.
+//   (A0..B8, C0's FB) are the chip's own: control_operators (parts 2..6),
+//   opl3_op_regs (part 7), opl3s_regs (part 11).
 //
 //   As the real chip, and Nuked-OPL3:
 //   - 04 with bit 7 set clears the timer flags. Its other bits are not
@@ -36,23 +37,37 @@ module opl3_regs
     output logic         [      3:0]               kon_led   //o B0..B3 bit 5: key-on
 );
 
-  reg_e            reg_n;  // {bank, register}
-  reg_data_t       d;  // the data, in each register's view
-  logic      [3:0] ch;  // a channel's register: its offset from A0, B0 or C0
-  logic            is_kon_led;
-  logic            is_ch_out;
-  ch_out_t         ch_new;  // what a C0..C8 write keeps
+  reg_e      reg_n;  // {bank, register}
+  reg_data_t d;  // the data, in each register's view
+  ch_num_t   ch;  // a channel's register: its offset from A0, B0 or C0
+  logic      is_kon_led;  // B0..B3 of bank 0
+  logic      is_ch_out;  // C0..C8
+  ch_out_t   ch_new;  // what a C0..C8 write keeps
 
-  assign reg_n = reg_e'({reg_wr.bank_num, reg_wr.address});
-  assign d = reg_data_t'(reg_wr.data);
-  assign ch = reg_wr.address[3:0];
+  assign reg_n      = reg_e'({reg_wr.bank_num, reg_wr.address});
+  assign d          = reg_data_t'(reg_wr.data);
+  assign ch         = reg_wr.address[3:0];
   assign is_kon_led = (reg_wr.bank_num == 1'b0) & (reg_wr.address[7:2] == REG_KON[7:2]);
-  assign is_ch_out = (reg_wr.address >= REG_CH_OUT) & (reg_wr.address < REG_CH_OUT + 8'(CHANNELS));
+  assign is_ch_out  = (reg_wr.address >= REG_CH_OUT) & (reg_wr.address < REG_CH_OUT + 8'(CHANNELS));
 
-  // OPL2 mode: A and B only, whatever bits 7..4 say
-  assign ch_new = (glb.newm == 1'b1) ?
-      ch_out_t'({d.ch_out.chd, d.ch_out.chc, d.ch_out.chb, d.ch_out.cha, d.ch_out.cnt}) :
-      ch_out_t'({CH_OUT_OPL2.chd, CH_OUT_OPL2.chc, CH_OUT_OPL2.chb, CH_OUT_OPL2.cha, d.ch_out.cnt});
+  always_comb begin : _ch_new
+    ch_new = '{
+        chd: d.ch_out.chd,
+        chc: d.ch_out.chc,
+        chb: d.ch_out.chb,
+        cha: d.ch_out.cha,
+        cnt: d.ch_out.cnt
+    };
+    if (glb.newm == 1'b0) begin  // OPL2 mode: A and B only, whatever bits 7..4 say
+      ch_new = '{
+          chd: CH_OUT_OPL2.chd,
+          chc: CH_OUT_OPL2.chc,
+          chb: CH_OUT_OPL2.chb,
+          cha: CH_OUT_OPL2.cha,
+          cnt: d.ch_out.cnt
+      };
+    end
+  end : _ch_new
 
   //--------------------------------------
   // The chip-wide registers

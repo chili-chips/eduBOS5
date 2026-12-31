@@ -368,9 +368,6 @@ init ^1\.labs/19\.soundblaster/opl3_fpga/
 ram ^1\.labs/19\.soundblaster/opl3_fpga/
 checkrtl ^1\.labs/19\.soundblaster/opl3_fpga/
 slang ^1\.labs/19\.soundblaster/opl3_fpga/
-# its package as copied into opl3.CHILI (2.rtl/1.lib/audio), as upstream wrote it
-tags ^2\.rtl/1\.lib/audio/opl3\.CHILI/opl3_pkg\.sv:
-verilator ^%Warning-UNUSEDPARAM: 2\.rtl/1\.lib/audio/opl3\.CHILI/opl3_pkg\.sv:
 # verilator: parts 2 to 6, upstream's files we changed (operator,
 # phase_generator, control_operators). Upstream's pipeline_sr gives every
 # stage of its shift register; each file reads only the stages it needs

@@ -28,9 +28,8 @@
 //==========================================================================
 
 module opl3
-  import opl3_pkg::*;
   import opl3_regs_pkg::*;
-  import opl3s_pkg::*;
+  import opl3_pkg::*;
 #(
     parameter int SAMPLE_CLKS = CLK_DIV_COUNT  // steps (ce) a sample: 704 at 35 MHz
 ) (
@@ -57,14 +56,14 @@ module opl3
   // The sweep: a sample strobe, then the slots, 4 steps each. Three
   // stages: R reads, C computes, M mixes
   //--------------------------------------
-  logic   [CW-1:0] cnt;  // steps into the sample
-  logic            wrap;  // its last step
-  logic            sample_en;
-  step_t           ph;  // the slot's step, one-hot; 0 between sweeps
-  stage_t          st_r;
-  stage_t          st_c;
-  stage_t          st_m;
-  logic   [   4:0] r_off;  // st_r's register offset: the RAM reads it from a flop
+  logic    [CW-1:0] cnt;  // steps into the sample
+  logic             wrap;  // its last step
+  logic             sample_en;
+  step_t            ph;  // the slot's step, one-hot; 0 between sweeps
+  stage_t           st_r;
+  stage_t           st_c;
+  stage_t           st_m;
+  op_off_t          r_off;  // st_r's register offset: the RAM reads it from a flop
 
   assign wrap = (cnt == CW'(SAMPLE_CLKS - 1));
 
@@ -73,7 +72,7 @@ module opl3
     if ((s.en == 1'b0) || (s.op == OP_LAST)) begin
       return '0;
     end
-    if (s.op.num == 5'(OPERATORS - 1)) begin
+    if (s.op.num == op_num_t'(OPERATORS - 1)) begin
       return '{en: 1'b1, op: '{bank: 1'b1, num: '0}};
     end
     return '{en: 1'b1, op: '{bank: s.op.bank, num: s.op.num + 1'b1}};
@@ -97,7 +96,7 @@ module opl3
       sample_en <= wrap;
       cnt       <= (wrap == 1'b1) ? '0 : cnt + 1'b1;
       if (wrap == 1'b1) begin  // slot 0 starts with sample_en
-        ph    <= step_t'(1);
+        ph    <= step_t'(1 << STEP_0);
         st_r  <= '{en: 1'b1, op: '0};
         r_off <= '0;
         st_c  <= '0;
@@ -105,7 +104,7 @@ module opl3
       end
       else if (ph != '0) begin
         ph <= {ph[STEPS-2:0], ph[STEPS-1]};
-        if (ph[STEPS-1] == 1'b1) begin  // the next slot
+        if (ph[STEP_3] == 1'b1) begin  // the next slot
           st_r  <= r_next;
           r_off <= op_offset(r_next.op.num);
           st_c  <= st_r;

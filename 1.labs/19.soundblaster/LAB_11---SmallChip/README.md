@@ -82,9 +82,9 @@ The whole chip on the Tang Nano 20K, with its VGM player and I2S:
 <tr><td><sub>Gowin: RAM16, registers</sub></td><td><sub>120, 675</sub></td><td><sub>134, 7202</sub></td><td><sub>8, 657</sub></td></tr>
 <tr><td><sub>Gowin: block RAMs, DSP</sub></td><td><sub>2, ½</sub></td><td><sub>34, 7</sub></td><td><sub>4, ½</sub></td></tr>
 <tr><td><sub>Gowin: Fmax</sub></td><td><sub>58.6 MHz at 35 ✅</sub></td><td><sub>109.6 MHz at 108 ✅</sub></td><td><sub>89.3 MHz at 35 ✅</sub></td></tr>
-<tr><td><sub>Apicula: LUT4, ALU</sub></td><td><sub>2889, 642</sub></td><td><sub>-</sub></td><td><sub>1693, 546</sub></td></tr>
+<tr><td><sub>Apicula: LUT4, ALU</sub></td><td><sub>2886, 640</sub></td><td><sub>-</sub></td><td><sub>1717, 568</sub></td></tr>
 <tr><td><sub>Apicula: DFF, RAM16SDP4</sub></td><td><sub>1354, 110</sub></td><td><sub>-</sub></td><td><sub>721, 8</sub></td></tr>
-<tr><td><sub>Apicula: block RAMs, DSP; Fmax</sub></td><td><sub>2, ½; 42.1 MHz at 35 ✅</sub></td><td><sub>-</sub></td><td><sub>4, ½; 50.1 MHz at 35 ✅</sub></td></tr>
+<tr><td><sub>Apicula: block RAMs, DSP; Fmax</sub></td><td><sub>2, ½; 42.4 MHz at 35 ✅</sub></td><td><sub>-</sub></td><td><sub>4, ½; 55.7 MHz at 35 ✅</sub></td></tr>
 </table>
 
 The 8 RAM16 and one block RAM are the board's: the I2S FIFO and the test tune. Part 7's chip had 112 RAM16 and one block RAM, its tables; part 8 with it took 14 843 logic, 246 RAM16, 32 block RAMs.
@@ -107,7 +107,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.42.0, Gowin EDA 1.9.12.04, OSS CA
 <tr><td><sub>part 8's <code>tb_sb_card</code> and <code>tb_lab_19_8</code>, this chip in the card, Verilator</sub></td><td><sub>✅ <code>tb_sb_card</code>: 150 checks, 0 errors; <code>tb_lab_19_8</code>: 48 615 samples, every section 0 differ, the writes as the reference, 0 errors</sub></td></tr>
 <tr><td><sub>Gowin, timing</sub></td><td><sub>met: 35 MHz, Fmax 89.3 MHz; no latches</sub></td></tr>
 <tr><td><sub>Gowin, part 8, timing</sub></td><td><sub>met: 108 MHz, Fmax 109.6 MHz; the chip's paths at 4 clocks</sub></td></tr>
-<tr><td><sub>Apicula, timing</sub></td><td><sub>met: 35 MHz, Fmax 50.1 MHz</sub></td></tr>
+<tr><td><sub>Apicula, timing</sub></td><td><sub>met: 35 MHz, Fmax 55.7 MHz</sub></td></tr>
 </table>
 
 **Status:** simulated; board test pending.
@@ -137,7 +137,7 @@ openFPGALoader -b tangnano20k impl/pnr/lab_19_11.fs
 bash 3.apicula/run-apicula.sh                         # -> 3.apicula/build/lab_19_11.fs
 ```
 
-**Licenses:** [`opl3s_regs.sv`](../../../2.rtl/1.lib/audio/opl3.CHILI/opl3s_regs.sv), [`opl3s_op.sv`](../../../2.rtl/1.lib/audio/opl3.CHILI/opl3s_op.sv), [`opl3s_mix.sv`](../../../2.rtl/1.lib/audio/opl3.CHILI/opl3s_mix.sv) and the chip's top derive from opl3_fpga by way of part 7: LGPL-3.0-or-later. [`opl3s_pkg.sv`](../../../2.rtl/1.lib/audio/opl3.CHILI/opl3s_pkg.sv), [`opl3s_sdp.sv`](../../../2.rtl/1.lib/audio/opl3.CHILI/opl3s_sdp.sv), the board's top, benches and scripts: BSD-3-Clause.
+**Licenses:** [`opl3s_regs.sv`](../../../2.rtl/1.lib/audio/opl3.CHILI/opl3s_regs.sv), [`opl3s_op.sv`](../../../2.rtl/1.lib/audio/opl3.CHILI/opl3s_op.sv), [`opl3s_mix.sv`](../../../2.rtl/1.lib/audio/opl3.CHILI/opl3s_mix.sv) the chip's top and its package, [`opl3_pkg.sv`](../../../2.rtl/1.lib/audio/opl3.CHILI/opl3_pkg.sv), derive from opl3_fpga by way of part 7: LGPL-3.0-or-later. [`opl3s_sdp.sv`](../../../2.rtl/1.lib/audio/opl3.CHILI/opl3s_sdp.sv), the board's top, benches and scripts: BSD-3-Clause.
 
 [Next: Soundblaster lab 12: the smallest OPL3 >](../LAB_12---SmallestChip/README.md)<!-- nav -->
 

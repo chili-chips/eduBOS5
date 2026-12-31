@@ -489,13 +489,13 @@ synth18_lab_rtl() {
        "$l/audio/synth_wavetable.sv $i/i2s_master.sv $s/wave_rom.sv $s/wave_mem.sv" \
        "$s/wave_player.sv $s/lab_18.sv"
 }
-# the small OPL3 (2.rtl/1.lib/audio/opl3.CHILI, from lab 19): ours, without
-# its copy of opl3_fpga's package
+# the small OPL3 (2.rtl/1.lib/audio/opl3.CHILI, from lab 19), in compile
+# order: part 2's package, host bus, registers and timers; the chip's own
 opl3_chili_own_rtl() {
   local c n
   c=$1/1.lib/audio/opl3.CHILI
-  for n in regs_pkg host_if regs timers; do echo "$c/opl3_$n.sv"; done
-  for n in pkg sdp regs op mix; do echo "$c/opl3s_$n.sv"; done
+  for n in regs_pkg pkg host_if regs timers; do echo "$c/opl3_$n.sv"; done
+  for n in sdp regs op mix; do echo "$c/opl3s_$n.sv"; done
   echo "$c/opl3.sv"
 }
 # lab 19, OPL3, part <n>: its folder; its files, as its Gowin project lists
@@ -522,15 +522,9 @@ opl3_lab_own_rtl() {
   opl3_chili_own_rtl "$1"
   for n in 2 3 4 5 6 7 11; do echo "$(opl3_lab "$1" $n)/1.gowin/src/lab_19_$n.sv"; done
 }
-# lab 19, part 8: the OPL3, the small chip (2.rtl/1.lib/audio/opl3.CHILI, with
-# its copy of opl3_fpga's package, in part 11's order); the card
-# (2.rtl/1.lib/audio/sb) and the lab's top; all of it, with eduSOC's blocks
-opl3_chip_rtl() {
-  local c=$1/1.lib/audio/opl3.CHILI
-  echo "$c/opl3_pkg.sv $c/opl3_regs_pkg.sv $c/opl3s_pkg.sv $c/opl3s_sdp.sv $c/opl3_host_if.sv"
-  echo "$c/opl3_regs.sv $c/opl3_timers.sv $c/opl3s_regs.sv $c/opl3s_op.sv $c/opl3s_mix.sv"
-  echo "$c/opl3.sv"
-}
+# lab 19, part 8: the OPL3, the small chip (2.rtl/1.lib/audio/opl3.CHILI); the
+# card (2.rtl/1.lib/audio/sb) and the lab's top; all of it, with eduSOC's blocks
+opl3_chip_rtl() { opl3_chili_own_rtl "$1"; }
 sb_lab_own_rtl() {
   local s b e=$1/3.eduSOC
   s=$(opl3_lab "$1" 8)/1.gowin/src

@@ -6,8 +6,8 @@
     <Device name="GW2AR-18C" pn="GW2AR-LV18QN88C8/I7">gw2ar18c-000</Device>
     <FileList>
         <File path="src/opl3_pll_108.sv" type="file.verilog" enable="1"/>
-        <File path="../../../../2.rtl/1.lib/audio/opl3.CHILI/opl3_pkg.sv" type="file.verilog" enable="1"/>
         <File path="../../../../2.rtl/1.lib/audio/opl3.CHILI/opl3_regs_pkg.sv" type="file.verilog" enable="1"/>
+        <File path="../../../../2.rtl/1.lib/audio/opl3.CHILI/opl3_pkg.sv" type="file.verilog" enable="1"/>
         <File path="../opl3-serial/opl3b_pkg.sv" type="file.verilog" enable="1"/>
         <File path="../opl3-serial/opl3b_ram.sv" type="file.verilog" enable="1"/>
         <File path="../opl3-serial/opl3b_lutram.sv" type="file.verilog" enable="1"/>
