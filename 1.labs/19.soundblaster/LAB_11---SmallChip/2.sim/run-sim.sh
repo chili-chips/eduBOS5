@@ -62,7 +62,7 @@ CHIP=("$CHILI/opl3_regs_pkg.sv" "$CHILI/opl3_pkg.sv" "$CHILI/opl3s_sdp.sv"
   "$CHILI/opl3s_op.sv" "$CHILI/opl3s_mix.sv" "$CHILI/opl3.sv")
 # the board around it
 BOARD=("$REPO/2.rtl/1.lib/audio/i2s_pkg.sv" "$REPO/2.rtl/1.lib/audio/i2s_master.sv"
-  "$COM/opl3_pll.sv" "$COM/vgm_player.sv" "$LAB/1.gowin/src/lab_19_11.sv")
+  "$REPO/2.rtl/1.lib/0.vendor/GOWIN/fpga_pll.sv" "$COM/vgm_player.sv" "$LAB/1.gowin/src/lab_19_11.sv")
 # a planted bug: its changed copy takes the place of the file
 swap() {
   local -n list=$1
@@ -77,7 +77,7 @@ swap() {
 swap CHIP
 swap BOARD
 M=$REPO/5.sim/0.models
-MODELS=$M/gowin_prims.sv  # rPLL: 27 x 35 / 9 = 105 MHz, lock after 1 us
+MODELS=$M/gowin_prims.sv  # rPLL: 27 x 4 = 108 MHz, lock after 1 us
 SPEAKER=("$M/i2s_rx.sv" "$M/i2s_wav.sv")
 
 # 1. the music and the tables

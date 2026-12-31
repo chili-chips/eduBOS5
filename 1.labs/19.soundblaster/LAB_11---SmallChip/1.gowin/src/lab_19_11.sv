@@ -10,12 +10,12 @@
 //   Blaster, are summed to mono and go over lab 14's I2S master to the
 //   MAX98357A amplifier. C and D are not wired, as on the card.
 //
-//     27 MHz -> opl3_pll -> clk (35 MHz), srst_n
+//     27 MHz -> fpga_pll -> clk (108 MHz), srst_n
 //     vgm_player -> host bus -> opl3 -> A + B, clipped -> FIFO -> i2s_master
 //
-//   One clock for all. The OPL3 makes a sample every 704 clocks:
-//   49 715.909 Hz, the YMF262's rate. The I2S frame is 64 x 11 clocks,
-//   the same 704, so the FIFO never runs dry.
+//   One clock for all, the eduSOC's. The OPL3 makes a sample every 2176
+//   clocks: 49 632 Hz, part 8's rate. The I2S frame is 64 x 34 clocks,
+//   the same 2176, so the FIFO never runs dry.
 //
 //   - LED0..LED3: key on, channels 0 to 3
 //   - LED4: the mono sum was clipped once
@@ -38,8 +38,9 @@ module lab_19_11
     output logic [5:0] led_n      // LED0..LED5: 0 lights
 );
 
-  localparam int I2S_HALF = CLK_DIV_COUNT / 64;  // 11: a frame a sample
-  localparam int FIFO_AW  = 3;
+  localparam int SAMPLE_CLKS = 2176;              // 108 MHz / 49 632 Hz
+  localparam int I2S_HALF    = SAMPLE_CLKS / 64;  // 34: a frame a sample
+  localparam int FIFO_AW     = 3;
 
   //--------------------------------------
   // Clock and reset
@@ -47,11 +48,12 @@ module lab_19_11
   logic clk;
   logic srst_n;
 
-  // 27 / 9 x 35 = 105 MHz (VCO 840 MHz); CLKOUTD3: 105 / 3 = 35 MHz
-  opl3_pll u_pll (
-      .clk_27 (clk_27),
-      .srst_n (srst_n),
-      .clk_35 (clk)
+  // 27 x 4 = 108 MHz, fpga_pll's default
+  fpga_pll u_pll (
+      .clk_27    (clk_27),
+      .force_rst (1'b0),
+      .srst_n    (srst_n),
+      .clk       (clk)
   );
 
   //--------------------------------------
@@ -81,7 +83,9 @@ module lab_19_11
   );
 
   // the player writes only; the CPU reads the status in part 8
-  opl3 u_opl3 (
+  opl3 #(
+      .SAMPLE_CLKS (SAMPLE_CLKS)
+  ) u_opl3 (
       .clk          (clk),
       .ic_n         (srst_n),
       .ce           (1'b1),

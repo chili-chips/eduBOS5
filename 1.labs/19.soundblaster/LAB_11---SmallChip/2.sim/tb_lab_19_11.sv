@@ -42,6 +42,8 @@ module tb_lab_19_11
   import "DPI-C" function void ref_sample4(input int a, input int b, input int c, input int d);
   import "DPI-C" function int ref_close(input int complete);
 
+  localparam int SAMPLE_CLKS = 2176;  // lab_19_11's frame
+
   //--------------------------------------
   // The chip and the listeners
   //--------------------------------------
@@ -88,7 +90,7 @@ module tb_lab_19_11
   );
 
   i2s_check #(
-      .BCLK_HALF (CLK_DIV_COUNT / 64)
+      .BCLK_HALF (SAMPLE_CLKS / 64)
   ) u_chk (
       .clk   (dut.clk),
       .rst_n (dut.srst_n),
@@ -220,7 +222,7 @@ module tb_lab_19_11
     end
     else begin
       idle++;
-      if (idle > 2 * CLK_DIV_COUNT) begin
+      if (idle > 2 * SAMPLE_CLKS) begin
         $display("ERROR: timeout, no sample %0d in %0d clocks", n_valid, idle);
         $display("FAIL: tb_lab_19_11");
         $finish;

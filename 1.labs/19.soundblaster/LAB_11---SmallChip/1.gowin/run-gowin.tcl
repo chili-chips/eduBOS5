@@ -38,7 +38,7 @@ run all
 
 #--- timing: the Total Negative Slack Summary has a row per clock and
 # Setup or Hold: clock, type, TNS, failing endpoints. Every row must have
-# 0, and the system clock (clk_35: opl3_pll's u_pll*/CLKOUTD3, timing.sdc)
+# 0, and the system clock (clk_108: fpga_pll's u_pll*/CLKOUT, timing.sdc)
 # must be among them
 set rpt [file join impl pnr lab_19_11_tr_content.html]
 if {![file exists $rpt]} {
@@ -61,7 +61,7 @@ if {$i < 0} {
    exit 3
 }
 set bad 0
-foreach c {clk_35} { set seen($c) 0 }
+foreach c {clk_108} { set seen($c) 0 }
 for {set k [expr {$i + 5}]} {$k + 3 < [llength $cells]} {incr k 4} {
    set clk [lindex $cells $k]
    set typ [lindex $cells [expr {$k + 1}]]
@@ -73,7 +73,7 @@ for {set k [expr {$i + 5}]} {$k + 3 < [llength $cells]} {incr k 4} {
    }
    if {[info exists seen($clk)]} { set seen($clk) 1 }
 }
-foreach c {clk_35} {
+foreach c {clk_108} {
    if {!$seen($c)} {
       puts "TIMING CHECK FAILED: the clock $c is not in the report"
       exit 4
@@ -87,7 +87,7 @@ if {$bad > 0} {
 # Max Frequency Summary rows: number, clock, constraint, Fmax, logic levels
 set f [lsearch -exact $cells "Max Frequency Summary:"]
 if {$f >= 0} {
-   foreach c {clk_35} {
+   foreach c {clk_108} {
       set j [lsearch -start $f -exact $cells $c]
       if {$j >= 0} {
          puts "Timing: $c, clock [lindex $cells [expr {$j + 1}]], Fmax [lindex $cells [expr {$j + 2}]]"
