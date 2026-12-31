@@ -95,7 +95,7 @@ GW_SH=<Gowin>/IDE/bin/gw_sh.exe make hw_all VIDEO_OUT=LCD   # the RGB LCD
 
 | Build | clk_108 Fmax (108 needed) | Pixel clock Fmax | LUT | FF | BSRAM (of 46) | DSP |
 |---|---|---|---|---|---|---|
-| HDMI 1280x720 | 110.9 MHz | 144.7 MHz (74.25 needed) | 8877 (43%) | 6053 | 31 | 4 MULT18X18, 1 MULT36X36, 2 MULTALU36X18 |
+| HDMI 1280x720 | 111.4 MHz | 156.3 MHz (74.25 needed) | 8851 (43%) | 6040 | 31 | 4 MULT18X18, 1 MULT36X36, 2 MULTALU36X18 |
 | LCD 800x480 | 120.8 MHz | 155.0 MHz (33.75 needed) | 8639 (42%) | 5915 | 31 | 4 MULT18X18, 1 MULT36X36, 2 MULTALU36X18 |
 | HDMI, `FCAPZ=1` | ❌ 107.0 MHz | 157.3 MHz | 10148 (49%) | 7131 | 38 | 4 MULT18X18, 1 MULT36X36, 2 MULTALU36X18 |
 | LCD, `FCAPZ=1` | 113.8 MHz | 181.4 MHz | 9917 (48%) | 7099 | 38 | 4 MULT18X18, 1 MULT36X36, 2 MULTALU36X18 |

@@ -440,8 +440,8 @@ Vivado may put a 32-word RAM with registered reads in block RAM, 2 RAMB18 with a
 
 | 3-state core | Vivado, xc7a200t-2, 4 ns, OOC | Gowin GW2AR-18 |
 |---|---|---|
-| WNS / Fmax | +0.078 ns (255 MHz); +0.102 ns with `ExtraTimingOpt`, `AggressiveExplore` | eduSOC 110.9 MHz (108 needed) |
-| worst path | `instr` -> the shifter register, 5 LUTs | `instr` -> `mtvec` (a CSR write), +0.24 ns |
+| WNS / Fmax | +0.078 ns (255 MHz); +0.102 ns with `ExtraTimingOpt`, `AggressiveExplore` | eduSOC 111.4 MHz (108 needed) |
+| worst path | `instr` -> the shifter register, 5 LUTs | `instr_decode.JALR` -> the ALU -> the register file's write data, 7 levels, +0.28 ns |
 | CPU LUT (incl. LUT RAM) / FF | 1250 (44) / 928 | 1655 LUT, 322 ALU, 32 RAM16 / 860 Reg |
 
 Vivado: `USE_MUL17=1`, `PLUS_COUNTERS=1`, with the SOC RAM of openPCIE's `soc_top` around it. Gowin: the core alone with eduSOC's options (synthesis), and eduSOC's place and route. The read and instruction registers cost about 106 flip-flops; the 2-state core has none of them.
