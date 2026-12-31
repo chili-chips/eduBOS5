@@ -5,7 +5,7 @@
 #
 # CPU123 lab 18: the cache sweep. Which size, line and ways pay?
 #   1. TetriSaraj from the SDRAM on the eduSOC bench (Verilator, PLUS_ICACHE,
-#      4 KB, 16-byte lines): its checks, its fetch addresses
+#      soc_pkg's size and line): its checks, its fetch addresses
 #      (+ICACHE_TRACE), and what a miss costs, measured: the clocks a fill
 #      waits for each word, and the clocks around it
 #   2. lab 22's composer (our int8 C) and the TFLite Micro programs
@@ -40,6 +40,8 @@ g++ -O2 -std=c++17 -w -I"$OUT/iss-src" -I"$REPO/5.sim/4.soc-vproc/iss" \
   "$OUT"/iss-src/*.cpp
 
 # 1. TetriSaraj from the SDRAM: the bench, its trace, the cost of a miss
+# the build's line, in words: a fill reads that many
+line_words=$(($(sed -nE 's/.*ICACHE_LINE_BUILD *= *([0-9]+);.*/\1/p' "$REPO/2.rtl/3.eduSOC/soc_pkg.sv") / 4))
 fill_word=0 fill_more=0
 for p in $PROGS; do
   [ "$p" = tetris ] || continue
@@ -51,7 +53,7 @@ for p in $PROGS; do
   # "icache: F fetches, S from the SDRAM, M line fills (C clocks), W clocks waited"
   read -r m c w < <(grep -ah "^icache: " "$OUT"/soc/lcd.tetris.verilator.log |
     sed -E 's/.* ([0-9]+) line fills \(([0-9]+) clocks\), ([0-9]+) clocks waited.*/\1 \2 \3/')
-  fill_word=$(awk -v m="$m" -v c="$c" 'BEGIN { printf "%.2f", c / m / 4 }')
+  fill_word=$(awk -v m="$m" -v c="$c" -v n="$line_words" 'BEGIN { printf "%.2f", c / m / n }')
   fill_more=$(awk -v m="$m" -v c="$c" -v w="$w" 'BEGIN { printf "%.2f", (w - c) / m }')
   echo "tetris: $(grep -ah '^icache: ' "$OUT"/soc/lcd.tetris.verilator.log)"
   echo "a miss: $fill_more clocks + $fill_word a word of the line"

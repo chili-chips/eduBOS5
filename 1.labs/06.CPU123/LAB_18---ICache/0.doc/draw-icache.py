@@ -67,7 +67,7 @@ def icache():
     f.box(560, 680, 460, 120, "<b>a hit</b>: the tag matches: the word a clock later,\n"
           "as from IMEM".replace("\n", "<br>"), GRN, raw=True)
     f.box(1060, 680, 480, 120, "<b>a miss</b>: the core waits; the cache reads the line\n"
-          "(2 words: 22 clocks), writes its tag, reads again".replace("\n", "<br>"), RED,
+          "(2 words: 23 clocks), writes its tag, reads again".replace("\n", "<br>"), RED,
           raw=True)
     f.save()
 
@@ -76,10 +76,10 @@ def icache():
 # The sweep: what a miss adds to each instruction
 #--------------------------------------
 # added clocks per instruction at 1, 2, 4, 8 KB (run-sweep.sh)
-TFLM = [("direct-mapped, 8-byte lines", [2.745, 1.575, 0.845, 0.404], RED[1]),
-        ("direct-mapped, 16-byte lines", [3.132, 1.812, 0.974, 0.467], ORA[1]),
-        ("direct-mapped, 32-byte lines", [3.946, 2.305, 1.204, 0.582], GRY[1]),
-        ("2-way, 8-byte lines", [2.043, 1.426, 0.595, 0.279], BLU[1])]
+TFLM = [("direct-mapped, 8-byte lines", [2.793, 1.603, 0.860, 0.411], RED[1]),
+        ("direct-mapped, 16-byte lines", [3.173, 1.836, 0.987, 0.473], ORA[1]),
+        ("direct-mapped, 32-byte lines", [3.987, 2.329, 1.217, 0.588], GRY[1]),
+        ("2-way, 8-byte lines", [2.079, 1.451, 0.605, 0.284], BLU[1])]
 
 
 def sweep():
@@ -90,9 +90,9 @@ def sweep():
              [0, 1, 2, 3, 4, 5], ["1 KB", "2 KB", "4 KB", "8 KB"], "")
     f.box(1020, 140, 520, 250, "TetriSaraj: its 8 KB of code fits\n4 KB of cache: 99.97 % hits,\n"
           "0.007 clocks more an instruction\n\ncomposer (our int8 C): 99.99 %\n\n"
-          "voice_tflm at 4 KB: 96.3 % hits,\n0.85 clocks more an instruction\n\n"
+          "voice_tflm at 4 KB: 96.3 % hits,\n0.86 clocks more an instruction\n\n"
           "(direct-mapped, 8-byte lines)", GRN)
-    f.box(1020, 420, 520, 240, "A miss costs 2 clocks + 10.3 a word:\n"
+    f.box(1020, 420, 520, 240, "A miss costs 2.2 clocks + 10.4 a word:\n"
           "the SDRAM reads one word an access.\nSo short lines win: 8 bytes beat 16.\n\n"
           "2-way saves a quarter of the misses;\nit costs a second tag and a mux\n"
           "in the hit's one clock", YEL)
