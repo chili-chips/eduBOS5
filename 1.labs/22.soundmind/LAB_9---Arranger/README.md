@@ -66,6 +66,8 @@ The meter itself is right in 67 % of the songs by every way: 2/4 and 4/4 differ 
 | the saz's tremolo, `round()` of a float | the stroke count in integers, a tie to the even count | 12 strokes a second, each ringing until the next |
 | the saz's open courses, rendered alone and mixed in 6, 18 and 27 dB down | three more notes a stroke, their level a swell kind | the low final (G2 to F#3), its octave, the fifth above; each rings until struck again |
 
+On the PC the two voices [sing](../arrangements/README.md#the-singing): breaths between phrases, a phrase-long swell, slides, grace notes and turns. The board's voices keep the other leads' rules: velocity, swell and vibrato a note. `arranger.py check` pairs them by onset and pitch, so it still passes; their lengths differ by up to the breaths (0.44 s).
+
 The saz's tremolo count is the same as arrange.py's for every length at 72 a minute: no length there falls on a tie (an exact half). At some other tempos one does, and arrange.py's float then rounds by its own rounding error (22 of 1,487 ties up to 20,000 ticks, at the songs' 20 tempos); the twin and the board always go to the even count.
 
 The arranger makes **one bar ahead** of the music: the notes go into a queue in the SDRAM, in time order. A tune of 40 bars never sits in memory as a whole. At most 380 notes wait at once (the 165 songs and the six tunes, each in all six versions, the busiest the saz lead's tremolo with its open courses); the queue holds 1,024.

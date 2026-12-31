@@ -12,7 +12,8 @@
 Work files go to build/ beside this script.
 
 The lead plays the tune's notes as given; only timing (a few ms), loudness,
-legato and vibrato are added. Programs are 0-based (mido), GM 1-based in comments.
+legato and vibrato are added; the voices also breathe, slide and turn (sing).
+Programs are 0-based (mido), GM 1-based in comments.
 """
 import argparse, glob, math, os, random, subprocess, sys, zlib
 
@@ -212,6 +213,10 @@ class Tune:
 
 
 # ---------------------------------------------------------------- events
+# a voice's second channel: its notes take turns on two, so each note bends on its own
+ALT = {'female': 12, 'male': 13}
+
+
 class Track:
     def __init__(self, role, prog=None):
         self.role = role
@@ -222,24 +227,28 @@ class Track:
         if role in SB_ROLES:
             bank, self.prog = SB[role]
         self.ev = []
-        self.setup = [mido.Message('control_change', channel=ch, control=c, value=v)
-                      for c, v in ((0, bank), (7, vol), (10, pan), (91, rev), (93, cho), (11, 100),
-                                   (101, 0), (100, 0), (6, 2), (38, 0))]
-        self.setup.append(mido.Message('program_change', channel=ch, program=self.prog))
+        self.chs = (ch, ALT[role]) if role in ALT else (ch,)
+        self.setup = []
+        for c in self.chs:
+            self.setup += [mido.Message('control_change', channel=c, control=cc, value=v)
+                           for cc, v in ((0, bank), (7, vol), (10, pan), (91, rev), (93, cho), (11, 100),
+                                         (101, 0), (100, 0), (6, 2), (38, 0))]
+            self.setup.append(mido.Message('program_change', channel=c, program=self.prog))
 
-    def note(self, t, dur, pitch, vel):
+    def note(self, t, dur, pitch, vel, ch=None):
+        ch = self.ch if ch is None else ch
         t = max(0, int(t))
         dur = max(20, int(dur))
         vel = max(1, min(127, int(vel)))
-        self.ev.append((t, 1, mido.Message('note_on', channel=self.ch, note=pitch, velocity=vel)))
-        self.ev.append((t + dur, 0, mido.Message('note_off', channel=self.ch, note=pitch, velocity=0)))
+        self.ev.append((t, 1, mido.Message('note_on', channel=ch, note=pitch, velocity=vel)))
+        self.ev.append((t + dur, 0, mido.Message('note_off', channel=ch, note=pitch, velocity=0)))
 
-    def cc(self, t, c, v):
-        self.ev.append((max(0, int(t)), 0, mido.Message('control_change', channel=self.ch,
+    def cc(self, t, c, v, ch=None):
+        self.ev.append((max(0, int(t)), 0, mido.Message('control_change', channel=self.ch if ch is None else ch,
                                                         control=c, value=max(0, min(127, int(v))))))
 
-    def bend(self, t, v):
-        self.ev.append((max(0, int(t)), 0, mido.Message('pitchwheel', channel=self.ch,
+    def bend(self, t, v, ch=None):
+        self.ev.append((max(0, int(t)), 0, mido.Message('pitchwheel', channel=self.ch if ch is None else ch,
                                                         pitch=max(-8192, min(8191, int(v))))))
 
 
@@ -252,8 +261,11 @@ def ms(x, tempo):
     return x * 1000 * TPB / tempo
 
 
-def lead(tr, tune, t0, rng, hold_end=None):
-    """The tune as given, with phrase/beat loudness, legato, CC11 swells and vibrato."""
+def lead(tr, tune, t0, rng, hold_end=None, xrng=None):
+    """The tune as given, with phrase/beat loudness, legato, CC11 swells and vibrato.
+    The voices sing it (sing): xrng draws their breaths, slides and turns."""
+    if tr.role in VOICES:
+        return sing(tr, tune, t0, rng, hold_end, xrng)
     notes, bar, off = tune.notes, tune.bar, tune.off
     w = METERS[tune.meter['name']][1]
     ph = phrases(notes)
@@ -312,6 +324,188 @@ def lead(tr, tune, t0, rng, hold_end=None):
                 tr.bend(t, amp / 200 * 8191 * math.sin(2 * math.pi * rate * age + ph0))
                 t += 10
             tr.bend(stop, 0)
+
+
+# ---------------------------------------------------------------- the singers
+# A sung phrase: about 2.5 to 5 s, at most 6.5 s on one breath.
+PHRASE_S = (2.5, 5.0, 6.5)
+BREATH_S = (0.15, 0.40)     # the rest a breath takes from a phrase's last note
+CENTS = 8191 / 200          # pitch bend steps a cent (bend range: 2 semitones)
+
+
+def breaths(tune):
+    """Where a singer breathes: the index of each phrase's last note (the tune's last too).
+    Each phrase lasts about PHRASE_S; it ends best on a long note that ends on the bar
+    line, worst on a sixteenth. Dynamic programming over the notes."""
+    notes, bar, off = tune.notes, tune.bar, tune.off
+    six = tune.tempo / TPB / 1e6 * SIX                      # seconds a sixteenth
+    lo, hi, most = PHRASE_S
+
+    def point(i):               # the cost of a breath after note i
+        s, d, p = notes[i]
+        e = (s + d + off) % bar
+        c = {1: 8, 2: 4, 3: 3, 4: 1.5, 5: 1.5, 6: .5}.get(d, 0)
+        return c + (-1 if e == 0 else 0 if e == bar // 2 else 2 if e % 2 == 0 else 4)
+
+    def length(i, j):           # notes i..j as one phrase, s
+        L = (notes[j][0] + notes[j][1] - notes[i][0]) * six
+        return 100 + L if L > most else max(0, lo - L) * 3 + max(0, L - hi) * 6
+
+    n = len(notes)
+    best, back = [0] + [math.inf] * n, [0] * (n + 1)     # best[j]: notes[:j], a breath after j-1
+    for j in range(1, n + 1):
+        for i in range(j):
+            c = best[i] + length(i, j - 1) + (point(j - 1) if j < n else 0)
+            if c < best[j]:
+                best[j], back[j] = c, i
+    ends, j = [], n
+    while j:
+        ends.append(j - 1)
+        j = back[j]
+    return sorted(ends)
+
+
+def neighbour(scale, p, up):
+    """The mode's next tone above (up) or below p, in semitones; None if over a tone away."""
+    for k in (1, 2):
+        if (p + (k if up else -k)) % 12 in scale:
+            return k
+    return None
+
+
+def knots(curve, x):
+    """A bend curve of (seconds, cents) knots, straight between them, at x seconds."""
+    if x <= curve[0][0]:
+        return curve[0][1]
+    for (a, u), (b, v) in zip(curve, curve[1:]):
+        if x <= b:
+            return u + (v - u) * (x - a) / (b - a)
+    return curve[-1][1]
+
+
+def sing(tr, tune, t0, rng, hold_end, xr):
+    """A singer's line: the tune note for note, in phrases of one breath each.
+    Breaths: each phrase's last note gives up 0.15 to 0.4 s to a rest.
+    Dynamics: CC11 and velocity rise to the phrase's highest note and fall to its end;
+    higher phrases sing louder, the soft layer at a phrase's edges, the loud at its peak.
+    Ornaments, drawn from xr: a slide into some notes, a grace note or a turn from the
+    mode's own tones on long ones, a small fall into a breath. All pitch bend: the notes
+    stay the tune's. Vibrato on long notes grows after 0.3 s, deepest at a phrase's peak.
+    rng: the same draws as lead()'s, so the other parts stay as they were."""
+    notes, bar, off = tune.notes, tune.bar, tune.off
+    w = METERS[tune.meter['name']][1]
+    spt = tune.tempo / TPB / 1e6                          # seconds a tick
+    sh = lead_shift(tr.role, notes)
+    med = sorted(p for s, d, p in notes)[len(notes) // 2]
+    scale = {(tune.mode['final'] + x) % 12 for x in tune.mode['scale']}
+    on = [t0 + (s + off) * SIX + (hum(rng) if i else 0) for i, (s, d, p) in enumerate(notes)]
+    nominal = [t0 + (s + off + d) * SIX for s, d, p in notes]
+    held = bool(hold_end)
+    ends = breaths(tune)
+    # each note's end: a breath, a held last note, or legato into the next
+    end = []
+    for i, (s, d, p) in enumerate(notes):
+        last = i == len(notes) - 1
+        if last and held:
+            end.append(hold_end)
+        elif i in ends:
+            gap = min(max(.32 * d * SIX * spt * xr.uniform(.85, 1.15), BREATH_S[0]), BREATH_S[1])
+            # at least half the note sings; note() floors the length: the rest grows by < 1 tick
+            end.append(max(on[i] + d * SIX // 2, nominal[i] - gap / spt))
+        else:
+            end.append(on[i + 1] + (16 if notes[i + 1][2] != p else -24))   # legato / re-sing
+    # the phrases: first and last note, peak time, strength (higher phrases louder,
+    # the song's middle a little more)
+    lo_p, hi_p = min(p for _, _, p in notes), max(p for _, _, p in notes)
+    spans, a = [], 0
+    for k, b in enumerate(ends):
+        top = max(range(a, b + 1), key=lambda i: (notes[i][2], notes[i][1]))
+        ta, tb = on[a], end[b] if not (b == len(notes) - 1 and held) else nominal[b]
+        xp = min(.75, max(.3, (on[top] - ta) / max(1, tb - ta)))
+        g = .6 + .25 * (notes[top][2] - lo_p) / max(1, hi_p - lo_p) \
+            + .15 * math.sin(math.pi * (k + .5) / len(ends)) + xr.uniform(-.04, .04)
+        spans.append((a, b, ta, tb, xp, min(1, g), top))
+        a = b + 1
+    span_of = {i: k for k, (a, b, *_) in enumerate(spans) for i in range(a, b + 1)}
+
+    def arc(k, t):
+        """0 to 1 over phrase k: from 0.25 up to its peak, down to 0 at its end."""
+        a, b, ta, tb, xp, g, top = spans[k]
+        x = min(1, max(0, (t - ta) / max(1, tb - ta)))
+        if x < xp:
+            return .25 + .75 * (.5 - .5 * math.cos(math.pi * x / xp))
+        return .5 + .5 * math.cos(math.pi * (x - xp) / (1 - xp))
+
+    def level(k, t):
+        return 78 + 40 * spans[k][5] * arc(k, t)
+
+    # expression: the phrase curve on both channels, a swell on long notes
+    tick = on[0] - 1
+    stop = hold_end if held else end[-1]
+    while tick < stop:
+        i = max(j for j in range(len(notes)) if on[j] - 1 <= tick)
+        k = span_of[i]
+        e = level(k, min(tick, spans[k][3]))
+        d = notes[i][1]
+        if d >= 4 and tick < end[i]:
+            e += 6 * math.sin(math.pi * min(1, (tick - on[i]) / max(1, end[i] - on[i])))
+        if i == len(notes) - 1 and held:                 # the last note dies away
+            e *= 1 - .33 * min(1, (tick - on[i]) / max(1, hold_end - on[i]))
+        for c in tr.chs:
+            tr.cc(tick, 11, e, c)
+        nxt = [on[j] - 1 for j in range(len(notes)) if on[j] - 1 > tick]   # and at each onset
+        tick = min([tick + 40] + nxt[:1])
+    for i, (s, d, p) in enumerate(notes):
+        k = span_of[i]
+        a, b, ta, tb, xp, g, top = spans[k]
+        ch = tr.chs[i % len(tr.chs)]
+        last = i == len(notes) - 1
+        pos = (s + off) % bar
+        v = 70 + 26 * g * arc(k, on[i])
+        v += 8 if pos == 0 else 4 if accent(w, pos) >= .5 else -5 if pos % 2 else 0
+        v += .4 * (p - med) + (3 if d >= 4 else 0) + rng.uniform(-3, 3) - (3 if last else 0)
+        # the bend curve: (seconds from the onset, cents)
+        curve = [(0, 0)]
+        iv = p - notes[i - 1][2] if i else 0
+        prev_breath = i == 0 or i - 1 in ends
+        slide = not prev_breath and d >= 2 and 1 <= abs(iv) <= 5 and \
+            xr.random() < (.25 if abs(iv) <= 2 else .4)
+        orn = not slide and i and d >= 4 and xr.random() < (.5 if i == top else .3)
+        if slide:                                        # most of the way from the last note
+            depth = -math.copysign(min(75 * abs(iv), 150), iv)
+            T = .06 + .015 * min(abs(iv), 2)
+            curve = [(x * T, depth * (1 - x) ** 2) for x in (0, .25, .5, .75, 1)]
+        elif orn:
+            up, dn = neighbour(scale, p, True), neighbour(scale, p, False)
+            if d >= 6 and up and dn and xr.random() < .5:            # a turn: above, on, below, on
+                curve = [(0, 100 * up), (.06, 100 * up), (.085, 0), (.13, 0), (.155, -100 * dn),
+                         (.2, -100 * dn), (.225, 0)]
+            else:                                        # a grace note: from above, unless just sung
+                side = up if up and iv != -up else -dn if dn else None
+                if side:
+                    curve = [(0, 100 * side), (.075, 100 * side), (.11, 0)]
+        start = on[i]
+        length = end[i] - start
+        dur_s = length * spt
+        fall = i in ends and not (last and held) and dur_s > .3 and xr.random() < .5
+        vib = d >= 4 or (last and held)
+        vdepth = min(40, 16 + 16 * arc(k, start) + (8 if i in ends else 0))
+        rate = 5.2 + xr.uniform(-.3, .3)
+        stop = end[i] if i in ends or last else on[i + 1]
+        t = start - 1
+        while True:
+            x = max(0, (t - start) * spt)
+            c = knots(curve, x)
+            if vib and x > .3:
+                age = x - .3
+                c += vdepth * min(1, age / .45) * math.sin(2 * math.pi * rate * (1 + .06 * min(1, age)) * age)
+            if fall and x > dur_s - .12:
+                c -= 35 * (x - (dur_s - .12)) / .12
+            tr.bend(t, c * CENTS, ch)
+            if t >= stop:
+                break
+            t = min(stop, t + (4 if x < .25 or (fall and x > dur_s - .15) else 10))
+        tr.note(start, length, p + sh, v, ch)
 
 
 TREM = 12           # saz tremolo strokes a second: real players measure 10 to 14
@@ -540,6 +734,7 @@ def arrange(tune, version, saz_prog, seed):
     rng = random.Random(seed)
     bar, bt = tune.bar, tune.bar * SIX
     rng2 = random.Random(seed + 7)       # the second voices: their own draws, the other parts unchanged
+    rng3 = random.Random(seed + 13)      # the singers' breaths, slides and turns
     passes = PASSES[version]
     tracks = {r: Track(r, saz_prog if r == 'sazlead' else None) for r in passes}
     tracks['drone'] = Track('drone')
@@ -563,7 +758,7 @@ def arrange(tune, version, saz_prog, seed):
         if inst == 'sazlead':
             saz_lead(tracks[inst], tune, t0, rng, hold)
         else:
-            lead(tracks[inst], tune, t0, rng, hold)
+            lead(tracks[inst], tune, t0, rng, hold, rng3)
         if version == 3:
             saz(tracks['saz'], tune, t0, rng, soft=6 if inst == 'cello' else 0, hold_end=hold)
         elif (inst == 'clarinet' and version in (1, 5)) or inst == 'female':
@@ -638,7 +833,8 @@ def cmd_midi(a):
                          f'{NAMES[m["final"]]} ({" ".join(NAMES[(m["final"] + x) % 12] for x in m["scale"])}); '
                          f'meter {me["name"]}, pickup {me["off"]}/16; {mf.length:.1f} s')
     hdr = ['Lab 22 listening test: each tune arranged for a small sevdah ensemble (arrange.py).',
-           'Lead plays the tune note for note (only timing of a few ms, loudness, legato, vibrato and a held last note added).',
+           'Lead plays the tune note for note (only timing of a few ms, loudness, legato, vibrato and a held last note added; '
+           'the voices also breathe between phrases, slide and turn).',
            'Intro: 2 bars of def + cello drone. Versions 3, 5 and 6 play the tune twice: 3 clarinet, then cello; '
            '5 saz, then clarinet; 6 female, then male voice. The saz, the cello and the male voice play the tune '
            'an octave below the print; the clarinet lead too, when the tune then stays at D3 or above.',
