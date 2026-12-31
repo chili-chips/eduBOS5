@@ -22,7 +22,8 @@ module eduSOC_fcapz_top
     parameter int I2C_KHZ = 100,  // i2c_master: 100 or 400 kHz
     parameter bit SD_BUS = 1'b0,  // sd_card: 0 SPI mode, 1 the SD bus
     parameter int VIDEO_OUT = VIDEO_OUT_BUILD,  // VIDEO_HDMI or VIDEO_LCD
-    parameter bit PLUS_RTOS = PLUS_RTOS_BUILD  // 1: traps, interrupts, mtimer (FreeRTOS)
+    parameter bit PLUS_RTOS = PLUS_RTOS_BUILD,  // 1: traps, interrupts, mtimer (FreeRTOS)
+    parameter bit PLUS_ICACHE = PLUS_ICACHE_BUILD  // 1: the instruction cache (eduSOC)
 ) (
     input  logic        clk_27,         // 27 MHz oscillator
 
@@ -97,7 +98,8 @@ module eduSOC_fcapz_top
       .SD_BUS            (SD_BUS),
       .VIDEO_OUT         (VIDEO_OUT),
       .FCAPZ             (1'b1),
-      .PLUS_RTOS         (PLUS_RTOS)
+      .PLUS_RTOS         (PLUS_RTOS),
+      .PLUS_ICACHE       (PLUS_ICACHE)
   ) u_soc (
       .clk_27        (clk_27),
       .jtag_tck      (jtag_tck),

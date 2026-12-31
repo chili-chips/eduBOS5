@@ -9,7 +9,8 @@
 //   the on-chip debugger on the JTAG pins (FCAPZ = 1).
 //
 //     clk_rst_gen  27 MHz -> 108 MHz, the reset, strobe_54, tick_1us
-//     soc_cpu      eduBOS5 (RV32IM, Zicntr, 3-state) and IMEM (32 KB)
+//     soc_cpu      eduBOS5 (RV32IM, Zicntr, 3-state) and IMEM (32 KB); with
+//                  PLUS_ICACHE an instruction cache for code in the SDRAM
 //     soc_ram      DMEM (4 KB): port A the CPU, port B the fabric
 //     soc_fabric   masters: the UART (first), the CPU;
 //                  slaves: DMEM, the CSR, the video frame buffer, the SDRAM
@@ -54,7 +55,8 @@ module eduSOC
     parameter bit SD_BUS = 1'b0,  // sd_card: 0 SPI mode, 1 the SD bus
     parameter int VIDEO_OUT = VIDEO_OUT_BUILD,  // VIDEO_HDMI or VIDEO_LCD
     parameter bit FCAPZ = 1'b0,  // 1: soc_fcapz, the on-chip debug (eduSOC_fcapz_top)
-    parameter bit PLUS_RTOS = PLUS_RTOS_BUILD  // 1: traps, interrupts, mtimer (FreeRTOS)
+    parameter bit PLUS_RTOS = PLUS_RTOS_BUILD,  // 1: traps, interrupts, mtimer (FreeRTOS)
+    parameter bit PLUS_ICACHE = PLUS_ICACHE_BUILD  // 1: the instruction cache (soc_cpu)
 ) (
     input  logic        clk_27,         // 27 MHz oscillator
 
@@ -186,7 +188,8 @@ module eduSOC
   logic irq_timer, irq_ext;  // PLUS_RTOS: the interrupts (below)
 
   soc_cpu #(
-      .PLUS_RTOS (PLUS_RTOS)
+      .PLUS_RTOS   (PLUS_RTOS),
+      .PLUS_ICACHE (PLUS_ICACHE)
   ) u_cpu (
       .bus        (bus_cpu),
       .dmem       (bus_dmem_cpu),

@@ -140,6 +140,16 @@ package soc_pkg;
 
   typedef logic [IMEM_ROW_BITS-1:0] imem_img_t[IMEM_WORDS*SOC_DATAW/IMEM_ROW_BITS];
 
+  //--------------------------------------
+  // The instruction cache (soc_cpu's PLUS_ICACHE, lab 18 of CPU123): code
+  // in the SDRAM page runs through it. Off: no cache, eduSOC as without it.
+  // Its size, 1 to 8 KB, and its line, 8 to 32 bytes (icache.sv): 8, as
+  // the SDRAM reads a word an access, and a short line fills the fastest
+  //--------------------------------------
+  localparam bit PLUS_ICACHE_BUILD = 1'b0;
+  localparam int ICACHE_KB_BUILD   = 4;
+  localparam int ICACHE_LINE_BUILD = 8;
+
   // verilator lint_off UNUSEDSIGNAL
   function automatic logic is_page(soc_addr_t addr, logic [3:0] page);
     return addr[31:28] == page;

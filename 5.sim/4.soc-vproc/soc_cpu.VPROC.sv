@@ -41,7 +41,8 @@ module soc_cpu
 #(
     parameter int NUM_WORDS_IMEM = IMEM_WORDS,
     parameter int NODE           = 0,  // the VProc node: VUserMain<NODE>
-    parameter bit PLUS_RTOS      = PLUS_RTOS_BUILD  // as soc_cpu.EDUBOS5.sv's; VProc takes no interrupts
+    parameter bit PLUS_RTOS      = PLUS_RTOS_BUILD, // as soc_cpu.EDUBOS5.sv's; VProc takes no interrupts
+    parameter bit PLUS_ICACHE    = 1'b0             // VProc fetches nothing: no cache
 ) (
     soc_if.MST       bus,        // the fabric
     soc_if.MST       dmem,       // DMEM port A
@@ -214,6 +215,10 @@ module soc_cpu
       edusoc_cosim_imem(i * 4, u_imem.mem[i]);
     end
   end : _imem_to_iss
+
+  if (PLUS_ICACHE == 1'b1) begin : g_no_icache
+    $error("soc_cpu (VProc): no instruction cache; PLUS_ICACHE needs eduBOS5");
+  end : g_no_icache
 
 endmodule : soc_cpu
 

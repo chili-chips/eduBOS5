@@ -39,7 +39,8 @@ module soc_cpu
 #(
     parameter int NUM_WORDS_IMEM = IMEM_WORDS,
     parameter bit PLUS_RTOS      = PLUS_RTOS_BUILD,  // eduBOS5 only: unused here
-    parameter bit PLUS_CFU       = 1'b0              // eduBOS5 only: must be 0
+    parameter bit PLUS_CFU       = 1'b0,             // eduBOS5 only: must be 0
+    parameter bit PLUS_ICACHE    = 1'b0              // eduBOS5 only: must be 0
 ) (
            soc_if.MST bus,        // the fabric
            soc_if.MST dmem,       // DMEM port A
@@ -59,6 +60,9 @@ module soc_cpu
   if (PLUS_CFU == 1'b1) begin : g_no_cfu
     $error("soc_cpu (FemtoRV): no custom-0 unit; PLUS_CFU needs eduBOS5");
   end : g_no_cfu
+  if (PLUS_ICACHE == 1'b1) begin : g_no_icache
+    $error("soc_cpu (FemtoRV): no instruction cache; PLUS_ICACHE needs eduBOS5");
+  end : g_no_icache
 
   //--------------------------------------------------------
   // the core's port

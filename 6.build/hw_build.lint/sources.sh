@@ -161,6 +161,7 @@ LINT_TOPS=${LINT_TOPS:-"edubos5
   edubos5@PLUS_3STG=1,PLUS_RVC=1,PLUS_IRQ=1,PLUS_HW_MUL=1,PLUS_COUNTERS=1
   eduSOC_top
   eduSOC_top@VIDEO_OUT=0,SD_BUS=1,I2C_KHZ=400,PLUS_RTOS=0
+  eduSOC_top@PLUS_ICACHE=1
   edusoc_fcapz:eduSOC_fcapz_top
   edusoc_femtorv:eduSOC_top
   hdmi_lab0:top hdmi_lab1:top hdmi_lab2:top hdmi_lab3:top
@@ -786,8 +787,8 @@ edusoc_rtl() {
        "$l/sd/sd_pkg.sv $l/sd/sd_spi.sv $l/sd/sd_bus.sv $l/sd/sd_card.sv" \
        "$l/ws2812.sv $l/audio/i2s_audio.sv $(synth_rtl "$1") $l/audio/synth_audio.sv" \
        "$l/hspi.sv $l/video/lcd/lcd_800x480_rgb565.sv $l/video/video.sv" \
-       "$s/clk_rst_gen.sv $1/2.eduBOS5/imem.sv $s/soc_cpu.EDUBOS5.sv $s/soc_ram.sv $s/soc_fabric.sv" \
-       "$s/soc_csr.sv $s/gpio.sv $s/gamepad_port.sv $s/mtimer.sv"
+       "$s/clk_rst_gen.sv $1/2.eduBOS5/imem.sv $s/icache.sv $s/soc_cpu.EDUBOS5.sv $s/soc_ram.sv" \
+       "$s/soc_fabric.sv $s/soc_csr.sv $s/gpio.sv $s/gamepad_port.sv $s/mtimer.sv"
 }
 
 # fCAPZ (fpgacapZero), the ELA with its EIO on one Gowin JTAG chain
@@ -844,7 +845,7 @@ top_rtl() {
            "$(fcapz_rtl "$1") $1/3.eduSOC/soc_fcapz.sv $1/3.eduSOC/eduSOC.sv" \
            "$1/3.eduSOC/eduSOC_fcapz_top.sv" ;;
     edusoc_femtorv)  # eduBOS5's package stays: soc_cpu's ports use its CFU types
-      top_rtl "$1" eduSOC_top | sed "s| [^ ]*/edubos5_rf\.sv||; s| [^ ]*/edubos5_alu\.sv||; s| [^ ]*/edubos5\.sv||" |
+      top_rtl "$1" eduSOC_top | sed "s| [^ ]*/icache\.sv||; s| [^ ]*/edubos5_rf\.sv||; s| [^ ]*/edubos5_alu\.sv||; s| [^ ]*/edubos5\.sv||" |
         sed "s| [^ ]*/soc_cpu\.EDUBOS5\.sv | $1/1.lib/femtorv/femtorv32_electron.v $1/3.eduSOC/soc_cpu.FEMTORV.sv |" ;;
     hdmi_lab[0-7]) hdmi_lab_rtl "$1" "${2#hdmi_lab}" ;;
     ffb_lab3) ffb_lab_rtl "$1" ;;

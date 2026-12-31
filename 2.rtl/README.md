@@ -16,6 +16,7 @@ The lint, format and LEQ scripts are in [`6.build/hw_build.lint`](../6.build/hw_
 |---|---|
 | `clk_rst_gen` | 27 MHz x 4 = 108 MHz (Gowin rPLL), the reset, `strobe_54` (SDRAM), `tick_1us` |
 | `soc_cpu` | eduBOS5 (RV32IM, Zicntr, 3-state, `PLUS_RTOS`: traps and interrupts) and IMEM, 32 KB; loads and stores by address: IMEM, DMEM direct, the rest to the fabric |
+| `icache` | `PLUS_ICACHE` only (`soc_pkg`, off): in `soc_cpu`, the instruction cache for code in the SDRAM: direct-mapped, 4 KB, 8-byte lines (`ICACHE_KB`, `ICACHE_LINE`), tags and data in block RAM, a hit in one clock as IMEM; a miss fills its line over the CPU's fabric port; `fence.i` clears it ([CPU123 lab 18](../1.labs/06.CPU123/LAB_18---ICache/README.md)) |
 | `soc_ram` | DMEM, 4 KB, dual port: A the CPU, B the fabric |
 | `soc_fabric` | masters: the UART (first), the CPU; slaves: DMEM, CSR, the video frame buffer, SDRAM; one request at a time, registered; any other address answers `0xDEAD_BEEF` |
 | `soc_csr` | the PeakRDL register file ([`csr.rdl`](../6.build/csr_build/csr.rdl)) |

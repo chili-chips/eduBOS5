@@ -28,6 +28,13 @@
 //   go to a unit outside, on cfu_req and cfu_rsp (lab 22, step 4); without
 //   it they halt the core too.
 //
+//   PLUS_ICACHE (soc_pkg's PLUS_ICACHE_BUILD): code in the SDRAM page runs
+//   through an instruction cache (icache, lab 18 of CPU123). The fetch
+//   reads IMEM and the cache side by side; the address of the clock before
+//   picks the word. A miss holds the core (imem_rdy low) while the cache
+//   fills its line over the core's own bus port, when the core has no
+//   request on it. 0: no cache, the fetch from IMEM alone.
+//
 //   A debugger (fCAPZ: soc_fcapz) stops the core with halt and
 //   sees halted, and watches fetch_addr, the address of the instruction
 //   being fetched (a byte address). halt tied low: the core runs.
@@ -39,7 +46,12 @@ module soc_cpu
 #(
     parameter int NUM_WORDS_IMEM = IMEM_WORDS,
     parameter bit PLUS_RTOS      = PLUS_RTOS_BUILD,  // 1: traps and interrupts (FreeRTOS)
-    parameter bit PLUS_CFU       = 1'b0              // 1: custom-0 to a unit on cfu_req, cfu_rsp
+    parameter bit PLUS_CFU       = 1'b0,             // 1: custom-0 to a unit on cfu_req, cfu_rsp
+
+    // 1: an instruction cache for the code in the SDRAM page; its size and line
+    parameter bit PLUS_ICACHE = PLUS_ICACHE_BUILD,
+    parameter int ICACHE_KB   = ICACHE_KB_BUILD,    // 1, 2, 4 or 8
+    parameter int ICACHE_LINE = ICACHE_LINE_BUILD   // bytes: 8, 16 or 32
 ) (
            soc_if.MST bus,        // the fabric
            soc_if.MST dmem,       // DMEM port A
@@ -61,7 +73,10 @@ module soc_cpu
   //--------------------------------------------------------
   soc_addr_t        imem_addr;
   logic             imem_half;  // PLUS_RVC: the fetch from imem_addr's upper half
-  soc_data_t        imem_rdat;
+  soc_data_t        imem_rdat;  // IMEM port A's word
+  soc_data_t        fetch_rdat;  // the word the core gets: IMEM's or the cache's
+  logic             fetch_rdy;  // it is there
+  logic             fetch_vld;  // the core takes it this clock
   logic      [31:0] dmem_addr;
   soc_we_t          dmem_we;
   soc_data_t        dmem_wdat;
@@ -77,6 +92,7 @@ module soc_cpu
   // data accesses, by address
   //--------------------------------------------------------
   logic is_imem, is_dmem;
+  logic core_vld;  // the core's request on the fabric
   logic imem_load, imem_store;
   logic      imem_load_rdy;  // IMEM port B answers a clock after the load
   soc_data_t imem_load_rdat;
@@ -91,14 +107,11 @@ module soc_cpu
   assign dmem.we    = dmem_we;
   assign dmem.wdat  = dmem_wdat;
 
-  assign bus.vld    = dmem_vld & ~is_imem & ~is_dmem;
-  assign bus.addr   = dmem_addr[31:2];
-  assign bus.we     = dmem_we;
-  assign bus.wdat   = dmem_wdat;
+  assign core_vld   = dmem_vld & ~is_imem & ~is_dmem;  // the fabric: bus below
 
   // the core holds a request until its rdy: a rdy counts only with it. The
   // address flops (the core's) hold through a load and pick its data
-  assign dmem_rdy   = imem_load_rdy | imem_store | (dmem.rdy & dmem.vld) | (bus.rdy & bus.vld);
+  assign dmem_rdy   = imem_load_rdy | imem_store | (dmem.rdy & dmem.vld) | (bus.rdy & core_vld);
   assign dmem_rdat  = is_imem ? imem_load_rdat : is_dmem ? dmem.rdat : bus.rdat;
 
   always_ff @(negedge bus.arst_n or posedge bus.clk) begin : _imem_load
@@ -179,9 +192,9 @@ module soc_cpu
 
       .imem_addr (imem_addr),
       .imem_half (imem_half),
-      .imem_rdat (imem_rdat),
-      .imem_rdy  (1'b1),          // IMEM answers in one clock
-      .imem_vld  (  /*LINT:OK*/), // IMEM reads every clock but while halted
+      .imem_rdat (fetch_rdat),
+      .imem_rdy  (fetch_rdy),
+      .imem_vld  (fetch_vld),
 
       .dmem_addr   (dmem_addr),
       .dmem_we     (dmem_we),
@@ -224,6 +237,84 @@ module soc_cpu
       .wdat  (imem_wr.data),
       .wrdat (imem_load_rdat)
   );
+
+  //--------------------------------------------------------
+  // The fetch: IMEM, and with PLUS_ICACHE the cache beside it. And the
+  // fabric: the core's loads and stores, and the cache's fills
+  //--------------------------------------------------------
+  generate
+    if (PLUS_ICACHE == 1'b1) begin : g_icache
+      soc_if fill (  // the cache's line fills
+          .arst_n (bus.arst_n),
+          .clk    (bus.clk)
+      );
+
+      soc_data_t cache_rdat;
+      logic      cache_rdy;
+      logic      fetch_sdram;  // the last read was in the SDRAM page: the cache's
+      logic      fence_i;  // the core takes a fence.i (Zifencei): the lines go
+      soc_we_t   NC_fill_we;  // a fill only reads
+      soc_data_t NC_fill_wdat;
+
+      always_ff @(negedge cpu_arst_n or posedge bus.clk) begin : _fetch_sdram
+        if (cpu_arst_n == 1'b0) begin
+          fetch_sdram <= 1'b0;
+        end
+        else if (imem_re == 1'b1) begin
+          fetch_sdram <= is_page(imem_addr, SDRAM_PAGE);
+        end
+      end : _fetch_sdram
+
+      icache #(
+          .ICACHE_KB   (ICACHE_KB),
+          .ICACHE_LINE (ICACHE_LINE),
+          .PLUS_RVC    (PLUS_RVC_BUILD)
+      ) u_icache (
+          .arst_n (cpu_arst_n),
+          .rvld   (imem_re),
+          .raddr  (imem_addr),
+          .rhalf  (imem_half),
+          .rdat   (cache_rdat),
+          .rrdy   (cache_rdy),
+          .need   (fetch_vld & fetch_sdram),
+          .flush  (fence_i),
+          .mem    (fill)
+      );
+
+      // fence.i: MISC-MEM, funct3 1; the core runs it as a NOP, its next fetch
+      // comes after it, so the cache sweeps first
+      assign fence_i      = fetch_vld
+                          & fetch_rdy
+                          & (fetch_rdat[6:0] == 7'b0001111)
+                          & (fetch_rdat[14:12] == 3'b001);
+      assign fetch_rdat = fetch_sdram ? cache_rdat : imem_rdat;
+      assign fetch_rdy = ~fetch_sdram | cache_rdy;
+
+      // The core's request first. A fill starts only while the core waits
+      // for its fetch, when it makes no new request: a store still on the
+      // fabric then goes first, and the fill follows it
+      assign bus.vld = core_vld | fill.vld;
+      assign bus.addr = core_vld ? dmem_addr[31:2] : fill.addr;
+      assign bus.we = core_vld ? dmem_we : '0;
+      assign bus.wdat = dmem_wdat;
+      assign fill.rdy = bus.rdy & ~core_vld;
+      assign fill.rdat = bus.rdat;
+      assign NC_fill_we = fill.we;
+      assign NC_fill_wdat = fill.wdat;
+    end : g_icache
+
+    else begin : g_no_icache
+      logic  NC_fetch_vld;  // the word is always there
+      assign NC_fetch_vld = fetch_vld;
+      assign fetch_rdat   = imem_rdat;
+      assign fetch_rdy    = 1'b1;
+
+      assign bus.vld      = core_vld;
+      assign bus.addr     = dmem_addr[31:2];
+      assign bus.we       = dmem_we;
+      assign bus.wdat     = dmem_wdat;
+    end : g_no_icache
+  endgenerate
 
 endmodule : soc_cpu
 

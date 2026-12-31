@@ -45,6 +45,7 @@ run rtc       bash 3.blocks/run-rtc.sh
 run mtimer    bash 3.blocks/run-mtimer.sh
 run soc-ram   bash 3.blocks/run-soc-ram.sh
 run imem      bash 3.blocks/run-imem.sh
+run icache    bash 3.blocks/run-icache.sh
 run csr-reads bash 3.blocks/run-csr-reads.sh
 run models    bash 0.models/example/run-example.sh
 run lint      bash $R/6.build/hw_build.lint/run-lint.sh
