@@ -61,7 +61,7 @@ At 108 MHz a sample has 2176 clocks: 60 a slot if the sweep took the whole sampl
 
 ## Against Nuked-OPL3
 
-Part 7's benches, unchanged: [`tb_opl3_chip`](../LAB_7---Mix/2.sim/tb_opl3_chip.sv) (random writes, A, B, C, D and all 36 operators every sample) and the pin bench with the test tune. Part 8's, unchanged, with the small chip in the card ([`run-sb.sh`](2.sim/run-sb.sh)).
+Part 7's benches, unchanged: [`tb_opl3_chip`](../LAB_7---Mix/2.sim/tb_opl3_chip.sv) (random writes, A, B, C, D and all 36 operators every sample) and the pin bench with the test tune. Part 8's, unchanged: [part 8](../LAB_8---eduSOC/README.md)'s card carries this chip.
 
 ## Planted bugs
 
@@ -77,17 +77,17 @@ Part 7's benches, unchanged: [`tb_opl3_chip`](../LAB_7---Mix/2.sim/tb_opl3_chip.
 The whole chip on the Tang Nano 20K, with its VGM player and I2S:
 
 <table>
-<tr><th><sub>Tool</sub></th><th><sub>Part 7</sub></th><th><sub>Part 8 (eduSOC)</sub></th><th><sub>Part 8, small chip</sub></th><th><sub>Part 11</sub></th></tr>
-<tr><td><sub>Gowin: logic (LUT, ALU)</sub></td><td><sub>2305 (1348, 237)</sub></td><td><sub>14 843 (11 647, 1720)</sub></td><td><sub>13 376 (10 864, 1708)</sub></td><td><sub>1308 (1034, 226)</sub></td></tr>
-<tr><td><sub>Gowin: RAM16, registers</sub></td><td><sub>120, 675</sub></td><td><sub>246, 7112</sub></td><td><sub>134, 7202</sub></td><td><sub>8, 657</sub></td></tr>
-<tr><td><sub>Gowin: block RAMs, DSP</sub></td><td><sub>2, ½</sub></td><td><sub>32, 7</sub></td><td><sub>34, 7</sub></td><td><sub>4, ½</sub></td></tr>
-<tr><td><sub>Gowin: Fmax</sub></td><td><sub>58.6 MHz at 35 ✅</sub></td><td><sub>112.3 MHz at 108 ✅</sub></td><td><sub>109.6 MHz at 108 ✅</sub></td><td><sub>89.3 MHz at 35 ✅</sub></td></tr>
-<tr><td><sub>Apicula: LUT4, ALU</sub></td><td><sub>2889, 642</sub></td><td><sub>-</sub></td><td><sub>-</sub></td><td><sub>1693, 546</sub></td></tr>
-<tr><td><sub>Apicula: DFF, RAM16SDP4</sub></td><td><sub>1354, 110</sub></td><td><sub>-</sub></td><td><sub>-</sub></td><td><sub>721, 8</sub></td></tr>
-<tr><td><sub>Apicula: block RAMs, DSP; Fmax</sub></td><td><sub>2, ½; 42.1 MHz at 35 ✅</sub></td><td><sub>-</sub></td><td><sub>-</sub></td><td><sub>4, ½; 50.1 MHz at 35 ✅</sub></td></tr>
+<tr><th><sub>Tool</sub></th><th><sub>Part 7</sub></th><th><sub>Part 8 (eduSOC)</sub></th><th><sub>Part 11</sub></th></tr>
+<tr><td><sub>Gowin: logic (LUT, ALU)</sub></td><td><sub>2305 (1348, 237)</sub></td><td><sub>13 376 (10 864, 1708)</sub></td><td><sub>1308 (1034, 226)</sub></td></tr>
+<tr><td><sub>Gowin: RAM16, registers</sub></td><td><sub>120, 675</sub></td><td><sub>134, 7202</sub></td><td><sub>8, 657</sub></td></tr>
+<tr><td><sub>Gowin: block RAMs, DSP</sub></td><td><sub>2, ½</sub></td><td><sub>34, 7</sub></td><td><sub>4, ½</sub></td></tr>
+<tr><td><sub>Gowin: Fmax</sub></td><td><sub>58.6 MHz at 35 ✅</sub></td><td><sub>109.6 MHz at 108 ✅</sub></td><td><sub>89.3 MHz at 35 ✅</sub></td></tr>
+<tr><td><sub>Apicula: LUT4, ALU</sub></td><td><sub>2889, 642</sub></td><td><sub>-</sub></td><td><sub>1693, 546</sub></td></tr>
+<tr><td><sub>Apicula: DFF, RAM16SDP4</sub></td><td><sub>1354, 110</sub></td><td><sub>-</sub></td><td><sub>721, 8</sub></td></tr>
+<tr><td><sub>Apicula: block RAMs, DSP; Fmax</sub></td><td><sub>2, ½; 42.1 MHz at 35 ✅</sub></td><td><sub>-</sub></td><td><sub>4, ½; 50.1 MHz at 35 ✅</sub></td></tr>
 </table>
 
-The 8 RAM16 and one block RAM are the board's: the I2S FIFO and the test tune. Part 7's chip had 112 RAM16 and one block RAM, its tables.
+The 8 RAM16 and one block RAM are the board's: the I2S FIFO and the test tune. Part 7's chip had 112 RAM16 and one block RAM, its tables; part 8 with it took 14 843 logic, 246 RAM16, 32 block RAMs.
 
 **Block RAMs.** The chip needs three: registers, state, tables; both tools map three. The register RAM writes a byte at a time, and its write port clocks only when a byte goes in ([`opl3s_sdp.sv`](../../../2.rtl/1.lib/audio/opl3.CHILI/opl3s_sdp.sv)). Without that clock enable, and with `ce` tied to 1 as on this board, Gowin EDA makes one block per byte: 6 for the chip. Yosys does not.
 
@@ -104,9 +104,9 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.42.0, Gowin EDA 1.9.12.04, OSS CA
 <tr><td><sub><code>tb_opl3_chip</code>, Verilator</sub></td><td><sub>✅ 100 000 samples, 399 998 output checks, 3 600 000 operator checks, 0 errors; rhythm mode in half, a 4-op pair in nearly all, OPL2 mode in half</sub></td></tr>
 <tr><td><sub><code>tb_lab_19_11</code>, Verilator, all 9.5 s</sub></td><td><sub>✅ 472 530 samples, 603 register writes; every section 0 differ, as <code>baseline.txt</code>; 472 528 frames at the pins, 0 errors</sub></td></tr>
 <tr><td><sub><code>tb_opl3_chip</code> and <code>tb_lab_19_11</code>, JanusHDL <code>--strict --xprop merge</code>: 500 samples; the first 1100</sub></td><td><sub>✅ <code>tb_opl3_chip</code>: 1998 checks, 0 errors; <code>tb_lab_19_11</code>: 1098 frames, 0 errors</sub></td></tr>
-<tr><td><sub>part 8's <code>tb_sb_card</code> and <code>tb_lab_19_8</code>, the small chip in the card, Verilator</sub></td><td><sub>✅ <code>tb_sb_card</code>: 150 checks, 0 errors; <code>tb_lab_19_8</code>: 48 615 samples, every section 0 differ, the writes as the reference, 0 errors</sub></td></tr>
+<tr><td><sub>part 8's <code>tb_sb_card</code> and <code>tb_lab_19_8</code>, this chip in the card, Verilator</sub></td><td><sub>✅ <code>tb_sb_card</code>: 150 checks, 0 errors; <code>tb_lab_19_8</code>: 48 615 samples, every section 0 differ, the writes as the reference, 0 errors</sub></td></tr>
 <tr><td><sub>Gowin, timing</sub></td><td><sub>met: 35 MHz, Fmax 89.3 MHz; no latches</sub></td></tr>
-<tr><td><sub>Gowin, part 8 with the small chip, timing</sub></td><td><sub>met: 108 MHz, Fmax 109.6 MHz; the chip's paths at 4 clocks</sub></td></tr>
+<tr><td><sub>Gowin, part 8, timing</sub></td><td><sub>met: 108 MHz, Fmax 109.6 MHz; the chip's paths at 4 clocks</sub></td></tr>
 <tr><td><sub>Apicula, timing</sub></td><td><sub>met: 35 MHz, Fmax 50.1 MHz</sub></td></tr>
 </table>
 
@@ -125,7 +125,6 @@ Simulation (WSL or Linux; [Verilator](https://verilator.org) 5, `g++`, Python 3)
 ```sh
 bash 2.sim/run-sim.sh                 # lint, tb_opl3_chip, then all 9.5 s in Verilator (7 min)
 SIMS=janushdl bash 2.sim/run-sim.sh   # JanusHDL: 500 random samples, the first 1100 samples
-bash 2.sim/run-sb.sh                  # part 8's benches, the small chip in the card
 ```
 
 Board (Gowin EDA 1.9.12, on a Windows path), or open tools only (Apicula):
@@ -136,8 +135,6 @@ gw_sh run-gowin.tcl                                   # -> impl/pnr/lab_19_11.fs
 openFPGALoader -b tangnano20k impl/pnr/lab_19_11.fs
 
 bash 3.apicula/run-apicula.sh                         # -> 3.apicula/build/lab_19_11.fs
-
-bash 1.gowin-sb/run-gowin.sh prep; cd 1.gowin-sb; gw_sh run-gowin.tcl   # part 8 with the small chip; fails if timing or the multicycle check fails
 ```
 
 **Licenses:** [`opl3s_regs.sv`](../../../2.rtl/1.lib/audio/opl3.CHILI/opl3s_regs.sv), [`opl3s_op.sv`](../../../2.rtl/1.lib/audio/opl3.CHILI/opl3s_op.sv), [`opl3s_mix.sv`](../../../2.rtl/1.lib/audio/opl3.CHILI/opl3s_mix.sv) and the chip's top derive from opl3_fpga by way of part 7: LGPL-3.0-or-later. [`opl3s_pkg.sv`](../../../2.rtl/1.lib/audio/opl3.CHILI/opl3s_pkg.sv), [`opl3s_sdp.sv`](../../../2.rtl/1.lib/audio/opl3.CHILI/opl3s_sdp.sv), the board's top, benches and scripts: BSD-3-Clause.

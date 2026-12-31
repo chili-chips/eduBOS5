@@ -84,7 +84,7 @@ Lab 8's synth computed every sample: 359 clocks, 24 107 times a second, 8 % of t
 |---|---|
 | video frames | 311 |
 | frames missed | 0 |
-| a frame's work: mean, max | 297 µs, 9.8 ms (the first: the whole screen) |
+| a frame's work: mean, max | 304 µs, 11.1 ms (the first: the whole screen) |
 
 ## Size
 
@@ -92,10 +92,10 @@ The bitstream is part 8's: the firmware changes only IMEM's contents. Gowin EDA 
 
 | Gowin | Part 9 (`tetris_sb` in IMEM) |
 |---|---|
-| logic (LUT, ALU) | 14 843 (11 647, 1720): 72 % |
-| RAM16, registers | 246, 7112 |
-| block RAMs, DSP blocks | 32, 7 |
-| Fmax | 112.3 MHz at 108 ✅; the OPL3's 200 multicycle paths all at 4 clocks |
+| logic (LUT, ALU) | 13 376 (10 864, 1708): 65 % |
+| RAM16, registers | 134, 7202 |
+| block RAMs, DSP blocks | 34, 7 |
+| Fmax | 109.6 MHz at 108 ✅; the OPL3's 200 multicycle paths all at 4 clocks |
 
 | Firmware | IMEM (of 32 768 bytes) | DMEM (of 4096) |
 |---|---|---|

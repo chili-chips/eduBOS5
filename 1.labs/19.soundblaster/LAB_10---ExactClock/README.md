@@ -64,7 +64,7 @@ The program can ask, on three new ports:
 <tr><td><sub>every OPL3 sample, all four outputs</sub></td><td><sub>Nuked-OPL3, fed the writes the chip got</sub></td><td><sub>✅ 48 829 samples, 0 differ</sub></td></tr>
 <tr><td><sub>the crossing</sub></td><td><sub>the writes the CPU made, in order</sub></td><td><sub>✅ 1686 bus writes</sub></td></tr>
 <tr><td><sub>the rate at the pins</sub></td><td><sub>576 clocks, each frame</sub></td><td><sub>✅ 48 828 frames: 49 716.0 Hz; the I2S FIFO never dry</sub></td></tr>
-<tr><td><sub>the song and the VGM</sub></td><td><sub><a href="../LAB_8---eduSOC/2.sim/sb_player_ref.py"><code>sb_player_ref.py</code></a>: each write on time</sub></td><td><sub>✅ 812 writes, at most 446 µs late; 31, at most 137 µs</sub></td></tr>
+<tr><td><sub>the song and the VGM</sub></td><td><sub><a href="../LAB_8---eduSOC/2.sim/sb_player_ref.py"><code>sb_player_ref.py</code></a>: each write on time</sub></td><td><sub>✅ 812 writes, at most 536 µs late; 31, at most 137 µs</sub></td></tr>
 <tr><td><sub>the mix, and the pins</sub></td><td><sub>the bench's own CT1345 mix</sub></td><td><sub>✅ 48 829 frames, 48 410 at the pins</sub></td></tr>
 </table>
 
@@ -100,9 +100,9 @@ The program can ask, on three new ports:
 
 <table>
 <tr><th><sub>Gowin</sub></th><th><sub>Part 10</sub></th></tr>
-<tr><td><sub>logic (LUT, ALU)</sub></td><td><sub>15 077 (11 710, 1729): 73 % of the chip</sub></td></tr>
-<tr><td><sub>RAM16, registers</sub></td><td><sub>273, 7280</sub></td></tr>
-<tr><td><sub>block RAMs, DSP blocks</sub></td><td><sub>26, 7</sub></td></tr>
+<tr><td><sub>logic (LUT, ALU)</sub></td><td><sub>14 063 (11 365, 1732): 68 % of the chip</sub></td></tr>
+<tr><td><sub>RAM16, registers</sub></td><td><sub>161, 7369</sub></td></tr>
+<tr><td><sub>block RAMs, DSP blocks</sub></td><td><sub>34, 7</sub></td></tr>
 </table>
 
 Part 8 needed a special rule for timing: 4 clocks for each of the OPL3's paths. Here the OPL3 has a slow clock of its own, and the rule is gone.

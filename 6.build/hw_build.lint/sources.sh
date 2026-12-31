@@ -48,7 +48,7 @@
 #               top module lab_19_<n>; each its .gprj file list; part 1,
 #               upstream as-is, is not linted: LAB_1 teaches its issues); part 8
 #               (LAB_8---eduSOC, sb_lab8, top module lab_19_8: eduSOC with a
-#               Sound Blaster Pro 2, part 7's OPL3 in it); part 10
+#               Sound Blaster Pro 2, part 11's OPL3 in it); part 10
 #               (LAB_10---ExactClock, sb_lab10, top module lab_19_10: part 8
 #               with the OPL3 and I2S on a clock of their own); the videosprites
 #               lab, parts 1 to 3 (1.labs/20.videosprites/LAB_<n>---*, sprite_lab20_<n>:
@@ -521,24 +521,20 @@ opl3_lab_own_rtl() {
   opl3_chili_own_rtl "$1"
   for n in 2 3 4 5 6 7 11; do echo "$(opl3_lab "$1" $n)/1.gowin/src/lab_19_$n.sv"; done
 }
-# lab 19, part 8: the OPL3 chip of part 7 (upstream's package for its bus
-# type, our blocks, its top); the card and the lab's top; all of it, with
-# eduSOC's blocks
+# lab 19, part 8: the OPL3, the small chip (2.rtl/1.lib/audio/opl3.CHILI, with
+# its copy of opl3_fpga's package, in part 11's order); the card
+# (2.rtl/1.lib/audio/sb) and the lab's top; all of it, with eduSOC's blocks
 opl3_chip_rtl() {
-  local r c n
-  r=$(opl3_lab_root "$1")
-  c=$1/1.lib/audio/opl3.CHILI
-  echo "$r/opl3_fpga/top_level/pkg/opl3_pkg.sv $c/opl3_regs_pkg.sv"
-  for n in phase wave env rhythm operator op_regs mix strobes; do
-    echo "$r/0.common/opl3/opl3_$n.sv"
-  done
-  echo "$c/opl3_host_if.sv $c/opl3_regs.sv $c/opl3_timers.sv"
-  echo "$r/0.common/opl3/opl3.sv"
+  local c=$1/1.lib/audio/opl3.CHILI
+  echo "$c/opl3_pkg.sv $c/opl3_regs_pkg.sv $c/opl3s_pkg.sv $c/opl3s_sdp.sv $c/opl3_host_if.sv"
+  echo "$c/opl3_regs.sv $c/opl3_timers.sv $c/opl3s_regs.sv $c/opl3s_op.sv $c/opl3s_mix.sv"
+  echo "$c/opl3.sv"
 }
 sb_lab_own_rtl() {
-  local s
+  local s b
   s=$(opl3_lab "$1" 8)/1.gowin/src
-  echo "$s/sb_fm.sv $s/sb_mixer.sv $s/sb_dsp.sv $s/isa_dma.sv $s/sb_card.sv $s/io_split.sv" \
+  b=$1/1.lib/audio/sb
+  echo "$b/sb_fm.sv $b/sb_mixer.sv $b/sb_dsp.sv $b/isa_dma.sv $b/sb_card.sv $s/io_split.sv" \
        "$s/sdram_arb.sv $s/lab_19_8.sv"
 }
 sb_lab_rtl() {
@@ -589,14 +585,15 @@ sb10_lab_own_rtl() {
        "$s/lab_19_10.sv"
 }
 sb10_lab_rtl() {
-  local s i
+  local s i b
   s=$(opl3_lab "$1" 8)/1.gowin/src
+  b=$1/1.lib/audio/sb
   i=$(i2s_lab "$1")/1.gowin/src
   echo "$(edusoc_pkg_rtl "$1") $(csr_pkg_rtl "$1") $(edubos5_rtl "$1")" \
        "$(edusoc_rtl "$1" | sed 's| [^ ]*/i2s_audio\.sv||')" \
        "$(csr_rtl "$1") $(opl3_chip_rtl "$1" | tr '\n' ' ')" \
        "$i/lab_14_pkg.sv $i/i2s_master.sv" \
-       "$s/sb_fm.sv $s/sb_mixer.sv $s/sb_dsp.sv $s/isa_dma.sv $s/io_split.sv $s/sdram_arb.sv" \
+       "$b/sb_fm.sv $b/sb_mixer.sv $b/sb_dsp.sv $b/isa_dma.sv $s/io_split.sv $s/sdram_arb.sv" \
        "$(sb10_lab_own_rtl "$1")"
 }
 # lab 20, part <n> (1 one sprite, 2 a line buffer and 32 sprites, 3 stretch,
@@ -664,14 +661,15 @@ game_lab_own_rtl() {
   echo "$s/page_split.sv $s/song_seq.sv $s/opl_share.sv $s/spr_bridge.sv $s/lab_21.sv"
 }
 game_lab_rtl() {
-  local g s v
+  local g s v b
   g=$1/../1.labs/21.TetriSaraj-Full/1.gowin/src/generated
   s=$(opl3_lab "$1" 8)/1.gowin/src
+  b=$1/1.lib/audio/sb
   v=$(ls -d "$1"/../1.labs/20.videosprites/LAB_2---*)/1.gowin/src
   echo "$(edusoc_pkg_rtl "$1") $(csr_pkg_rtl "$1") $(edubos5_rtl "$1")" \
        "$(edusoc_rtl "$1")" "$(csr_rtl "$1")" \
        "$(opl3_chip_rtl "$1" | tr '\n' ' ')" \
-       "$s/sb_fm.sv $s/sb_mixer.sv $s/sb_dsp.sv $s/isa_dma.sv $s/sb_card.sv $s/sdram_arb.sv" \
+       "$b/sb_fm.sv $b/sb_mixer.sv $b/sb_dsp.sv $b/isa_dma.sv $b/sb_card.sv $s/sdram_arb.sv" \
        "$v/spr_pkg.sv $v/line_buffer.sv $v/sprite_engine.sv" \
        "$g/song_csr_pkg.sv $g/song_csr.sv $(game_lab_own_rtl "$1")"
 }

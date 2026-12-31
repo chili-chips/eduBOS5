@@ -30,7 +30,7 @@ Any other port reads ff, as an empty ISA bus. The guide leaves some read-backs o
 
 ## The OPL3 on a bus
 
-The chip of part 7 runs on eduSOC's 108 MHz with a clock enable: a step every 4th clock, 27 MHz. A sample is 544 steps, 2176 clocks: one I2S frame at `BCLK_HALF` 34. **The rate is 49 632 Hz**, 0.17 % under the YMF262's 49 716. The firmware reads it (`csr.i2s.rate`) and works its F-numbers out from it, so the MIDI notes are in tune. A VGM file's F-numbers are for 49 716 Hz: 3 cents flat here. [Part 10](../LAB_10---ExactClock/README.md) fixes that with the board's own clock chip.
+The chip of [part 11](../LAB_11---SmallChip/README.md) ([`opl3.CHILI`](../../../2.rtl/1.lib/audio/opl3.CHILI)) runs on eduSOC's 108 MHz with a clock enable: a step every 4th clock, 27 MHz. A sample is 544 steps, 2176 clocks: one I2S frame at `BCLK_HALF` 34. **The rate is 49 632 Hz**, 0.17 % under the YMF262's 49 716. The firmware reads it (`csr.i2s.rate`) and works its F-numbers out from it, so the MIDI notes are in tune. A VGM file's F-numbers are for 49 716 Hz: 3 cents flat here. [Part 10](../LAB_10---ExactClock/README.md) fixes that with the board's own clock chip.
 
 **A write waits for its window.** Nuked-OPL3 takes a register write between two samples. So `sb_fm` passes a register number at once, but holds a data write until the chip is done with its sweep. Meanwhile the card keeps the bus waiting, as an ISA card pulls IOCHRDY: the CPU's store takes up to 7 µs. A busy bit in the status would not do: the AdLib detection test wants status bits 4..0 at 0.
 
@@ -91,7 +91,7 @@ Three sources meet in `sb_mixer`: the OPL3's A and B, the DSP's DAC, and eduSOC'
 <table>
 <tr><th><sub>Check</sub></th><th><sub>Against</sub></th><th><sub>Result</sub></th></tr>
 <tr><td><sub>every OPL3 sample, all four outputs</sub></td><td><sub>Nuked-OPL3, fed every write on the chip's bus</sub></td><td><sub>✅ 48 615 samples, every section 0 differ</sub></td></tr>
-<tr><td><sub>the CPU's OPL3 writes, the song</sub></td><td><sub><code>sb_player_ref.py</code>: the same writes, in order, each on time</sub></td><td><sub>✅ 812 writes, at most 618 µs late</sub></td></tr>
+<tr><td><sub>the CPU's OPL3 writes, the song</sub></td><td><sub><code>sb_player_ref.py</code>: the same writes, in order, each on time</sub></td><td><sub>✅ 812 writes, at most 620 µs late</sub></td></tr>
 <tr><td><sub>the CPU's OPL3 writes, the VGM</sub></td><td><sub>the same</sub></td><td><sub>✅ 31 writes, at most 149 µs late</sub></td></tr>
 <tr><td><sub>the PCM</sub></td><td><sub><code>FX.RAW</code>: each DMA byte; the DAC a byte every 45 µs exactly; two IRQs</sub></td><td><sub>✅ 2000 bytes, 2000 to the DAC</sub></td></tr>
 <tr><td><sub>every I2S frame; the pins</sub></td><td><sub>the bench's own CT1345 mix; the words, at the amplifier</sub></td><td><sub>✅ 48 617 frames, 48 326 at the pins</sub></td></tr>
@@ -119,21 +119,21 @@ A write is late when the CPU is busy: a store waits for the chip's window, and t
 
 ## Size
 
-Gowin EDA, the whole chip on the Tang Nano 20K, against part 7 (the OPL3 alone, with its I2S and VGM player) and eduSOC alone:
+Gowin EDA, the whole chip on the Tang Nano 20K, against part 11 (the OPL3 alone, with its I2S and VGM player) and eduSOC alone:
 
 <table>
-<tr><th><sub>Gowin</sub></th><th><sub>Part 7</sub></th><th><sub>eduSOC</sub></th><th><sub>Part 8</sub></th><th><sub>Part 8 − eduSOC</sub></th></tr>
-<tr><td><sub>logic (LUT, ALU)</sub></td><td><sub>2305 (1348, 237)</sub></td><td><sub>11 084 (8835, 1445)</sub></td><td><sub>14 843 (11 647, 1720)</sub></td><td><sub>+3759 (+2812, +275)</sub></td></tr>
-<tr><td><sub>RAM16, registers</sub></td><td><sub>120, 675</sub></td><td><sub>134, 5947</sub></td><td><sub>246, 7112</sub></td><td><sub>+112, +1165</sub></td></tr>
-<tr><td><sub>block RAMs, DSP blocks</sub></td><td><sub>2, ½</sub></td><td><sub>31, 6</sub></td><td><sub>32, 7</sub></td><td><sub>+1, +1</sub></td></tr>
-<tr><td><sub>Fmax</sub></td><td><sub>58.6 MHz at 35</sub></td><td><sub>109.7 MHz at 108</sub></td><td><sub>112.3 MHz at 108 ✅</sub></td><td><sub></sub></td></tr>
+<tr><th><sub>Gowin</sub></th><th><sub>Part 11</sub></th><th><sub>eduSOC</sub></th><th><sub>Part 8</sub></th><th><sub>Part 8 − eduSOC</sub></th></tr>
+<tr><td><sub>logic (LUT, ALU)</sub></td><td><sub>1308 (1034, 226)</sub></td><td><sub>11 084 (8835, 1445)</sub></td><td><sub>13 376 (10 864, 1708)</sub></td><td><sub>+2292 (+2029, +263)</sub></td></tr>
+<tr><td><sub>RAM16, registers</sub></td><td><sub>8, 657</sub></td><td><sub>134, 5947</sub></td><td><sub>134, 7202</sub></td><td><sub>+0, +1255</sub></td></tr>
+<tr><td><sub>block RAMs, DSP blocks</sub></td><td><sub>4, ½</sub></td><td><sub>31, 6</sub></td><td><sub>34, 7</sub></td><td><sub>+3, +1</sub></td></tr>
+<tr><td><sub>Fmax</sub></td><td><sub>89.3 MHz at 35</sub></td><td><sub>109.7 MHz at 108</sub></td><td><sub>109.6 MHz at 108 ✅</sub></td><td><sub></sub></td></tr>
 </table>
 
-The OPL3 is about 2300 of the 3759; the card (DSP, mixer, 8237, the port decode and the SDRAM arbiter) about 1450, and the mixer's multiplier the new DSP block. Part 8 uses 72 % of the chip's logic.
+The card (DSP, mixer, 8237, the port decode and the SDRAM arbiter) is about 1450 of the 2292, the OPL3 about 850; the mixer's multiplier is the new DSP block, the chip's registers, state and tables the three new block RAMs. Part 8 uses 65 % of the chip's logic. Part 7's chip made it 14 843 logic, 246 RAM16, 32 block RAMs.
 
-**108 MHz for a 58 MHz chip.** The OPL3 steps every 4th clock, so its paths get 4 clocks (37 ns) in [`timing.sdc`](1.gowin/constraints/timing.sdc). `run-gowin.tcl` checks that Gowin took them all with 4 clocks. Gowin's `get_regs` takes a `*` across hierarchy levels only at the start of a pattern: `*u_fm/u_opl3/*` matches the chip's flops, `u_sb/u_fm/u_opl3/*/*/*` none (an error, TA2003).
+**108 MHz for an 89 MHz chip.** The OPL3 steps every 4th clock, so its paths get 4 clocks (37 ns) in [`timing.sdc`](1.gowin/constraints/timing.sdc). `run-gowin.tcl` checks that Gowin took them all with 4 clocks. Gowin's `get_regs` takes a `*` across hierarchy levels only at the start of a pattern: `*u_fm/u_opl3/*` matches the chip's flops, `u_sb/u_fm/u_opl3/*/*/*` none (an error, TA2003).
 
-**Apicula:** eduSOC's 4 KB DMEM maps to block RAM there only with `(* no_rw_check *)` ([soc_ram.sv](../../../2.rtl/3.eduSOC/soc_ram.sv), [yosys#6687](https://github.com/YosysHQ/yosys/issues/6687)). eduSOC builds there, but misses 108 MHz: nextpnr has no multicycle paths ([nextpnr#1910](https://github.com/YosysHQ/nextpnr/issues/1910), [top_build.Apicula](../../../6.build/top_build.Apicula/README.md#edusoc)). Part 7's OPL3 reaches 42.1 MHz there.
+**Apicula:** eduSOC's 4 KB DMEM maps to block RAM there only with `(* no_rw_check *)` ([soc_ram.sv](../../../2.rtl/3.eduSOC/soc_ram.sv), [yosys#6687](https://github.com/YosysHQ/yosys/issues/6687)). eduSOC builds there, but misses 108 MHz: nextpnr has no multicycle paths ([nextpnr#1910](https://github.com/YosysHQ/nextpnr/issues/1910), [top_build.Apicula](../../../6.build/top_build.Apicula/README.md#edusoc)). Part 11's OPL3 reaches 50.1 MHz there.
 
 ## Results
 

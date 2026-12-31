@@ -21,7 +21,7 @@ A YMF262 (OPL3) FM synthesizer, the same samples as Nuked-OPL3, bit for bit. It 
 | [`opl3_pkg.sv`](opl3_pkg.sv) | a copy of opl3_fpga's package (the host bus's write type), with lab 19's clock |
 | [`opl3-tables.INIT.vh`](opl3-tables.INIT.vh) | the log-sine and exponent ROM, written by lab 19's [`make_tables.py`](../../../../1.labs/19.soundblaster/0.common/make_tables.py): do not edit |
 
-**Bench:** part 11's [`run-sim.sh`](../../../../1.labs/19.soundblaster/LAB_11---SmallChip/2.sim/run-sim.sh) (the chip against Nuked-OPL3, 0 samples differ) and [`run-sb.sh`](../../../../1.labs/19.soundblaster/LAB_11---SmallChip/2.sim/run-sb.sh) (in the Sound Blaster card). File list: `opl3_chili_own_rtl` in [`sources.sh`](../../../../6.build/hw_build.lint/sources.sh); include this folder for the tables.
+**Bench:** part 11's [`run-sim.sh`](../../../../1.labs/19.soundblaster/LAB_11---SmallChip/2.sim/run-sim.sh) (the chip against Nuked-OPL3, 0 samples differ); in the Sound Blaster card, [part 8](../../../../1.labs/19.soundblaster/LAB_8---eduSOC/README.md)'s. File list: `opl3_chili_own_rtl` in [`sources.sh`](../../../../6.build/hw_build.lint/sources.sh); include this folder for the tables.
 
 **Why "CHILI":** the chip as lab 19 left it. The next step restructures it into our house style: our packages, types and structs, in fewer files. The byte-serial chip of [part 12](../../../../1.labs/19.soundblaster/LAB_12---SmallestChip/README.md) is to follow as `opl3.CHILIs8`.
 

@@ -93,6 +93,15 @@ module tb_sb_card_10;
       .underrun (underrun)
   );
 
+  // the assertions: from the audio side's first reset on. Until then the
+  // chip holds Verilator's random start, opl_arst_n too
+  initial begin
+    $assertcontrol(4, 255, 255);  // off: unique case too
+    wait (opl_arst_n === 1'b0);
+    wait (opl_arst_n === 1'b1);
+    $assertcontrol(3, 255, 255);  // on
+  end
+
   int errors = 0, checks = 0;
 
   task automatic check(input bit ok, input string what);

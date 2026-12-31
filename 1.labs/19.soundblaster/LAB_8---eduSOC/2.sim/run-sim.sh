@@ -84,7 +84,11 @@ echo "== lint: lab_19_8"
 {
   printf '`verilator_config\n'
   for f in "${MODELS[@]}" "${RTLS[@]}"; do
-    case $f in "$SRC"/* | */0.common/opl3/opl3*.sv | */opl3.CHILI/opl3*.sv) ;; *) printf 'lint_off -file "%s"\n' "$f" ;; esac
+    case $f in
+      */opl3.CHILI/opl3_pkg.sv) printf 'lint_off -file "%s"\n' "$f" ;;  # opl3_fpga's, as it is
+      "$SRC"/* | */opl3.CHILI/* | */audio/sb/*) ;;
+      *) printf 'lint_off -file "%s"\n' "$f" ;;
+    esac
   done
   printf 'lint_off -rule UNUSEDPARAM -file "%s"\n' "$CHILI/opl3_regs_pkg.sv"
 } > models.vlt
@@ -118,7 +122,7 @@ rc=0
 CARD=()
 for f in "${RTLS[@]}"; do
   case $f in
-    */opl3_fpga/* | */0.common/opl3/* | */opl3.CHILI/* | */sb_*.sv | */isa_dma.sv | */soc_pkg.sv | */soc_if.sv)
+    */opl3.CHILI/* | */sb_*.sv | */isa_dma.sv | */soc_pkg.sv | */soc_if.sv)
       CARD+=("$f") ;;
   esac
 done

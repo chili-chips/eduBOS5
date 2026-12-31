@@ -28,7 +28,10 @@
 
 module sb_fm_cdc #(
     parameter int SAMPLE_CLKS = 288,  // steps a sample
-    parameter int WINDOW      = 190   // steps after a sample: a data write may start
+
+    // steps after a sample: a data write may start. Part 11's chip sweeps
+    // 153 steps: 288 - 153 - 124 leaves 11 to the next sweep, as part 8
+    parameter int WINDOW = 124
 ) (
     // the card's side
     input  logic               arst_n,      //i opl_clk_mon's fm_arst_n
