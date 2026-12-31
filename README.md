@@ -207,7 +207,7 @@ The tools setup and the first blinkers are in [0. GPIO-LED-PushButton](1.labs/00
 <td width="25%">🔵 <b>16</b> <a href="1.labs/06.CPU123/LAB_16---ContextSwitch/README.md">Context switch</a><br><sub>three tasks, round robin, yield by <code>ecall</code></sub></td>
 </tr>
 <tr>
-<td width="25%">⚪ <b>17</b> <a href="1.labs/06.CPU123/LAB_17---Compressed/README.md">Compressed</a><br><sub>16-bit instructions: an expander, a halfword fetch; 11-27 % smaller code</sub></td>
+<td width="25%">⚪ <b>17</b> <a href="1.labs/06.CPU123/LAB_17---Compressed/README.md">Compressed</a><br><sub>16-bit instructions: an expander, a halfword fetch; 7-27 % smaller code</sub></td>
 <td width="25%">⚪ <b>18</b> <a href="1.labs/06.CPU123/LAB_18---ICache/README.md">Instruction cache</a><br><sub>code from SDRAM: a cache, its hit rate, <code>fence.i</code></sub></td>
 </tr>
 </table>
