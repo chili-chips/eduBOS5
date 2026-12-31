@@ -5,7 +5,8 @@
 #
 # eduBOS5 with PLUS_RVC (tb_rvc.sv): 16-bit and 32-bit instructions at any
 # halfword, jumps, a trap and mret at 2-mod-4 addresses, and the clocks
-# they take, in JanusHDL (the primary, --xprop merge), Icarus Verilog (after
+# they take (a late IMEM word at random, IMEM_WAIT: one clock more per
+# clock it waits), in JanusHDL (the primary, --xprop merge), Icarus Verilog (after
 # sv2v) and Verilator (the backup). The 3-state core: PLUS_RVC needs it.
 #
 # usage: [SIMS="<sims>"] bash run-rvc.sh

@@ -32,7 +32,8 @@
 #   DEPTH=<n>       bound of the standard checks (default 16 clocks, checks.cfg)
 #   MODE=cover      check that each check's cover statement is reachable, instead
 #                   of proving its asserts; FAIL = never exercised within the bound
-#   PLUS_3STG  0 (default): the 2-state core; 1: the 3-state core
+#   PLUS_3STG  0 (default): the 2-state core; 1: the 3-state core, whose IMEM
+#              answers late at random (imem_rdy free: a cache miss)
 #   jobs          parallel checks (default: all CPUs)
 #   checks        make targets, e.g. "insn_add_ch0 reg_ch0" (default: all)
 # Results: the work folder, one folder per check, kept and printed at the end
@@ -71,6 +72,10 @@ fi
 if [ "$RV" = 1 ]; then
   sed -i -e "s/^isa rv32i\(m\{0,1\}\)$/isa rv32i\1c/" -e "/^\[defines\]$/a \`define RISCV_FORMAL_COMPRESSED\n\`define EDUBOS5_RVC" \
     "$W/cores/edubos5/checks.cfg"
+fi
+# the 3-state core waits for the fetched word: imem_rdy free
+if [ "$EN" = 1 ]; then
+  sed -i "/^\[defines\]$/a \`define EDUBOS5_IMEM_WAIT" "$W/cores/edubos5/checks.cfg"
 fi
 for opt in LEGAL:EDUBOS5_LEGAL_CODE ALIGNED:EDUBOS5_ALIGNED \
            LEGAL_STORES:EDUBOS5_LEGAL_STORES NO_SYSTEM:EDUBOS5_NO_SYSTEM \

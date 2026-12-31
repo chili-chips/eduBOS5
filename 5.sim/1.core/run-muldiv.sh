@@ -5,7 +5,9 @@
 #
 # RV32M test of eduBOS5 (PLUS_HW_MUL=1, tb_muldiv.sv): all 8 M instructions on
 # corner and random operands against a reference, and a fixed count of clocks
-# per instruction. Both cores, and the 3-state core with USE_BRAMRF, each
+# per instruction (a clock that waits for a fetched word not counted: the
+# 3-state core's IMEM answers late at random, IMEM_WAIT). Both cores, and
+# the 3-state core with USE_BRAMRF, each
 # with stores answered at once or held at random (STORE_WAIT 0 and 1) and
 # with both multipliers (USE_MUL17 0 and 1): in JanusHDL (the primary;
 # 4-state, --strict, --xprop merge) and in Verilator (the backup), which runs

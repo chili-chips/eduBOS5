@@ -23,6 +23,9 @@ module tb_muldiv;
   parameter int N_RAND = 2000;
   parameter bit USE_MUL17 = 1'b0;  // 1: four 17-bit partial products, 3 clocks more
   parameter bit USE_BRAMRF = 1'b0;  // 1: needs PLUS_3STG = 1
+  // 1: the fetched word comes late at random, as a cache miss: the 3-state
+  // core waits for it. The 2-state core takes it in one clock
+  parameter bit IMEM_WAIT = (PLUS_3STG == 1);
 
   localparam int N_CORNER = 16;
   localparam int N_VEC = N_CORNER * N_CORNER + N_RAND;
@@ -62,6 +65,7 @@ module tb_muldiv;
 
   cpu_pc_t imem_addr;
   cpu_data_t imem_rdat;
+  logic imem_rdy;
   cpu_addr_t dmem_addr;
   we_bs_t dmem_we;
   cpu_data_t dmem_wdat, dmem_rdat;
@@ -75,8 +79,12 @@ module tb_muldiv;
   // not always_ff: the initial block below loads mem too (IEEE 1800-2023
   // 9.2.2.4: what an always_ff writes, no other process does)
   logic ram_ready, load_wait, store_ok;
+  // IMEM_WAIT: one fetch in 4 is late, garbage meanwhile
   always @(posedge clk) begin
-    imem_rdat <= mem[imem_addr];
+    logic ok;
+    ok = !IMEM_WAIT || ($urandom % 4 != 0);
+    imem_rdy  <= ok;
+    imem_rdat <= ok ? mem[imem_addr] : $urandom;
     dmem_rdat <= mem[dmem_addr[31:2]];
     ram_ready <= dmem_vld;
     load_wait <= dmem_vld & (dmem_we == NOWR) & ~ram_ready;
@@ -124,7 +132,7 @@ module tb_muldiv;
       .imem_addr,
       .imem_half (),
       .imem_rdat,
-      .imem_rdy    (1'b1),
+      .imem_rdy,
       .imem_vld,
       .dmem_addr,
       .dmem_we,
@@ -208,7 +216,8 @@ module tb_muldiv;
   int lat_n[8] = '{default: 0}, lat_min[8] = '{default: 1 << 30}, lat_max[8] = '{default: 0};
 
   // the clocks between retirements: by funct3 in the first block (main_lo to
-  // main_hi), by instruction (pc) in the reuse block
+  // main_hi), by instruction (pc) in the reuse block. A clock that waits for
+  // a fetched word (IMEM_WAIT) does not count
   int clocks = 0, since = 0;
   int main_lo, main_hi;  // word addresses of the first block's M instructions
   int pc_n[PROG_WORDS] = '{default: 0}, pc_min[PROG_WORDS] = '{default: 1 << 30};
@@ -220,7 +229,7 @@ module tb_muldiv;
   assign pc_ret = int'(rvfi_pc_rdata[31:2]);
   always_ff @(posedge clk) begin
     clocks <= clocks + 1;
-    since  <= rvfi_valid ? 1 : since + 1;
+    since  <= rvfi_valid ? 1 : (imem_vld & ~imem_rdy) ? since : since + 1;
     if (arst_n & rvfi_valid & (rvfi_insn[6:0] == 7'b011_0011) & (rvfi_insn[31:25] == 7'd1)) begin
       if (pc_ret >= main_lo && pc_ret <= main_hi) begin
         lat_n[f3_ret]   <= lat_n[f3_ret] + 1;

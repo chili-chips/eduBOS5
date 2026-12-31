@@ -23,6 +23,9 @@ module tb_rtos;
   parameter bit STORE_WAIT = 1'b0;    // 1: a bus that holds stores at random
   parameter bit USE_BRAMRF = 1'b0;  // 1: needs PLUS_3STG = 1
   parameter int N_LOOP = 300;         // loop rounds
+  // 1: the fetched word comes late at random, as a cache miss: the 3-state
+  // core waits for it. The 2-state core takes it in one clock
+  parameter bit IMEM_WAIT = (PLUS_3STG == 1);
 
   localparam int CODE = 256;  // program words
   localparam int DATA = 64;  // data words
@@ -180,15 +183,19 @@ module tb_rtos;
   cpu_data_t imem_rdat, dmem_wdat, dmem_rdat;
   cpu_addr_t dmem_addr;
   we_bs_t dmem_we;
-  logic dmem_vld, dmem_rdy, ram_ready, load_wait, store_ok, halted;
+  logic dmem_vld, dmem_rdy, ram_ready, load_wait, store_ok, halted, imem_rdy;
   logic irq_timer = 1'b0, irq_ext = 1'b0;
   logic [31:0] data[DATA];
   int n_ack = 0;
 
-  // IMEM: synchronous read. DMEM: as tb_halt.sv; a store of mcause to ACK
-  // clears that request
+  // IMEM: synchronous read; IMEM_WAIT: one read in 4 is late, garbage
+  // meanwhile. DMEM: as tb_halt.sv; a store of mcause to ACK clears that
+  // request
   always @(posedge clk) begin
-    imem_rdat <= code[imem_addr[9:2] % CODE];
+    logic ok;
+    ok = !IMEM_WAIT || ($urandom % 4 != 0);
+    imem_rdy  <= ok;
+    imem_rdat <= ok ? code[imem_addr[9:2] % CODE] : $urandom;
     dmem_rdat <= data[dmem_addr[7:2]];
     ram_ready <= dmem_vld;
     load_wait <= dmem_vld & (dmem_we == NOWR) & ~ram_ready;
@@ -218,7 +225,7 @@ module tb_rtos;
       .imem_addr,
       .imem_half (),
       .imem_rdat,
-      .imem_rdy    (1'b1),
+      .imem_rdy,
       .imem_vld    (),
       .dmem_addr,
       .dmem_we,

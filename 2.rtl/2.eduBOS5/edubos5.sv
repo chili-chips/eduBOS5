@@ -86,12 +86,15 @@ module edubos5
     output logic [31:0] rvfi_mem_wdata,
 `endif
 
-    //Instruction Memory access
+    // Instruction memory: the word of an address comes a clock later.
+    // 3-state: imem_rdy low says it is not there yet (a cache miss), and
+    // WAIT4REGS holds, with the same address, until it is. 2-state: the
+    // word always comes in one clock, imem_rdy is not used
     output cpu_pc_t   imem_addr,
     output logic      imem_half,  // PLUS_RVC: the fetch starts at imem_addr's upper half
     input  cpu_data_t imem_rdat,  // PLUS_RVC: the 32 bits from there on
-    input  logic      imem_rdy,   // IMEM answers in one cycle: not used
-    output logic      imem_vld,
+    input  logic      imem_rdy,   // 3-state: imem_rdat holds the word
+    output logic      imem_vld,   // this clock takes imem_rdat (WAIT4REGS; 2-state EXECUTE)
 
 
     //Data Memory access
@@ -180,9 +183,11 @@ module edubos5
   cpu_data_t           dmem_rdat_reg;
   logic                dmem_rdy_reg;
 
-  // no-connects: IMEM ready, the low bits of the word-aligned immediates and
-  // the decode bits nothing reads after the decode cycle
-  logic                NC_imem_rdy;
+  // 3-state: the fetched word is there (imem_rdy); 2-state: always 1
+  logic                fetch_rdy;
+
+  // no-connects: the low bits of the word-aligned immediates and the decode
+  // bits nothing reads after the decode cycle
   logic          [3:0] NC_imm_low;
   logic                NC_decode_reg;
 
@@ -369,13 +374,41 @@ module edubos5
       assign pc_imm_h_reg = 1'b0;
       assign NC_rvc       = jump_h;
 `ifdef RISCV_FORMAL
-      assign insn_raw = imem_rdat;
+      // 3-state: loaded with the instruction, as imem_rdat may change after
+      if (PLUS_3STG == 1) begin : g_insn_raw_reg
+        always_ff @(posedge clk) begin : _insn_raw
+          if (rf_re) begin
+            insn_raw <= imem_rdat;
+          end
+        end : _insn_raw
+      end : g_insn_raw_reg
+      else begin : g_insn_raw_comb
+        assign insn_raw = imem_rdat;
+      end : g_insn_raw_comb
 `endif
     end : g_no_rvc
   endgenerate
 
+  //-------------------------------------------------
+  // The fetch waits (3-state)
+  //-------------------------------------------------
+  // WAIT4REGS takes the fetched word, and holds while imem_rdy is low. Its
+  // address is the one the clock before gave, pc: it stays as it waits. The
+  // 2-state core takes the word in EXECUTE, straight from the RAM: no wait
+  generate
+    if (PLUS_3STG == 1) begin : g_fetch_wait
+      assign fetch_rdy = imem_rdy;
+      assign imem_vld  = (state == WAIT4REGS);
+    end : g_fetch_wait
+    else begin : g_fetch_now
+      logic  NC_imem_rdy;
+      assign NC_imem_rdy = imem_rdy;
+      assign fetch_rdy   = 1'b1;
+      assign imem_vld    = (state == EXECUTE);
+    end : g_fetch_now
+  endgenerate
+
   instr_decode_t instr_decode_reg;
-  assign NC_imem_rdy   = imem_rdy;
   assign NC_decode_reg = instr_decode_reg.FENCE;
 
   //-------------------------------------------------
@@ -775,24 +808,19 @@ module edubos5
 
   always_ff @(negedge arst_n or posedge clk) begin : _fsm
     if (arst_n == LO) begin
-      pc       <= '0;
-      state    <= (PLUS_3STG == 1) ? FETCH_TARGET : EXECUTE;  // 3-state: fetch from 0 first
-      imem_vld <= '1;
+      pc    <= '0;
+      state <= (PLUS_3STG == 1) ? FETCH_TARGET : EXECUTE;  // 3-state: fetch from 0 first
     end
     else if (!store_stall) begin
       unique case (state)
 
         FETCH_INSTR: begin
-          // IMEM expected to always output in one cycle
-          // imem_rdy used just for reading to dmem_rdat from imem_rdat
           pc <= next_pc;
           if (PLUS_3STG == 1) begin
-            state    <= (halt | pc_jump) ? FETCH_TARGET : WAIT4REGS;
-            imem_vld <= 1'b0;
+            state <= (halt | pc_jump) ? FETCH_TARGET : WAIT4REGS;
           end
           else begin
-            state    <= halt ? FETCH_TARGET : EXECUTE;
-            imem_vld <= 1'b1;
+            state <= halt ? FETCH_TARGET : EXECUTE;
           end
         end
 
@@ -802,14 +830,15 @@ module edubos5
           end
         end
 
-        WAIT4REGS: begin  // the register file reads, the instruction loads (rf_re)
-          imem_vld <= 1'b1;
-          state    <= EXECUTE;
+        // the register file reads, the instruction loads (rf_re), once the
+        // fetched word is there
+        WAIT4REGS: begin
+          if (fetch_rdy) begin
+            state <= EXECUTE;
+          end
         end
 
         LOAD_DATA: begin  // data is loaded in the execute cycle
-
-          imem_vld <= 1'b1;
           // eduSOC compatibility, data is valid for one cycle only in some cases (UART)
           if (dmem_rdy) begin
             state <= FETCH_INSTR;
@@ -836,8 +865,7 @@ module edubos5
           end
           else begin
             if (!instr_decode.SYSTEM & !md_hold & !cfu_hold) begin
-              state    <= FETCH_INSTR;
-              imem_vld <= 1'b0;
+              state <= FETCH_INSTR;
             end
           end
         end
@@ -1093,7 +1121,7 @@ module edubos5
           go2exec <= 1'b0;  // reset enters FETCH_TARGET
         end
         else begin
-          go2exec <= (state == WAIT4REGS) & ~store_stall;
+          go2exec <= (state == WAIT4REGS) & fetch_rdy & ~store_stall;
         end
       end
     end
@@ -1102,7 +1130,7 @@ module edubos5
     end
   endgenerate
 
-  assign rf_re = (state == WAIT4REGS);
+  assign rf_re = (state == WAIT4REGS) & fetch_rdy;  // the fetched word is there
 
   generate
     if (USE_BRAMRF && PLUS_3STG != 1) begin : g_bramrf_needs_3stg

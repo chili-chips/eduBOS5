@@ -7,6 +7,8 @@
 // memories, as a SoC connects it (eduSOC: 2.rtl/3.eduSOC/soc_cpu.EDUBOS5.sv).
 //  - IMEM: synchronous read; the word changes only if the address changed
 //    (with RVC=1 the address is a halfword: imem_addr and imem_half).
+//    The 3-state core (EDUBOS5_IMEM_WAIT): imem_rdy free, as a cache that
+//    answers late; while it is low the word is any value.
 //  - halt: 0, or free with EDUBOS5_HALT; the word may change while halted.
 //  - DMEM: free read data; dmem_rdy answers a read request, in its request
 //    clock (a memory that is always ready) or any clock after it (load_wait:
@@ -22,6 +24,11 @@ module rvfi_wrapper (
   (* keep *) `rvformal_rand_reg [31:0] imem_word;  // the RAM contents at the address
   (* keep *) `rvformal_rand_reg [31:0] dmem_rdat;
   (* keep *) `rvformal_rand_reg dmem_ready;
+`ifdef EDUBOS5_IMEM_WAIT
+  (* keep *) `rvformal_rand_reg imem_ready;  // free: the word is there
+`else
+  wire imem_ready = 1'b1;
+`endif
 
   (* keep *) wire [29:0] imem_addr;
   (* keep *) wire        imem_half;
@@ -56,7 +63,8 @@ module rvfi_wrapper (
     end
   end
   always @* begin
-    if (!reset && !imem_free && imem_addr == imem_addr_q && imem_half == imem_half_q)
+    if (!reset && !imem_free && imem_ready && imem_addr == imem_addr_q &&
+        imem_half == imem_half_q)
       assume (imem_word == imem_rdat);
   end
 
@@ -133,6 +141,7 @@ module rvfi_wrapper (
 `ifdef EDUBOS5_HALT
   always @* assume (!halt);  // a halt has no end of its own
 `endif
+  always @* if (!reset) assume (imem_ready);  // the word comes at once
 `endif
 
 // CFU=1 (PLUS_CFU): custom-0 instructions go to a unit, which answers any
@@ -189,7 +198,7 @@ module rvfi_wrapper (
       .imem_addr  (imem_addr),
       .imem_half  (imem_half),
       .imem_rdat  (imem_rdat),
-      .imem_rdy   (1'b1),
+      .imem_rdy   (imem_ready),
       .imem_vld   (),
       .dmem_addr  (dmem_addr),
       .dmem_we    (dmem_we),

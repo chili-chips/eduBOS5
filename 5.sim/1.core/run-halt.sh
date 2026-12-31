@@ -6,7 +6,8 @@
 # halt / halted test of eduBOS5 (tb_halt.sv): random programs, the core halted
 # at random, against a core that never is. Both cores, and the 3-state core
 # with USE_BRAMRF, each with a bus that answers stores at once or holds
-# them at random (STORE_WAIT 0 and 1), and USE_MUL17 0 and 1:
+# them at random (STORE_WAIT 0 and 1), and USE_MUL17 0 and 1; the 3-state
+# core's IMEM answers late at random (IMEM_WAIT), as a cache miss:
 # in JanusHDL (the primary; 4-state, --strict, --xprop merge) and in
 # Verilator (the backup), with more programs (it is about 50 times faster
 # here); on the 3-state core, both with the SVA checks (EDUBOS5_CHECK). Not in

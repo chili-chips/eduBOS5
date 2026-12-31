@@ -26,6 +26,9 @@ module tb_halt;
   parameter int N_PROG = 400;         // programs
   parameter int N_RET = 1500;         // instructions per program, at most
   parameter bit WAVES = 1'b0;          // 1: the reference core's RVFI to tb_halt.fst (WaveCrux)
+  // 1: the fetched word comes late at random, as a cache miss: the 3-state
+  // core waits for it. The 2-state core takes it in one clock
+  parameter bit IMEM_WAIT = (PLUS_3STG == 1);
 
   localparam int CODE = 400;  // program words, below the 2 KB a jalr from x0 reaches
   localparam int DATA = 64;  // data words
@@ -72,18 +75,22 @@ module tb_halt;
   assign cclk = {clk, clk & ref_en};
 
   for (genvar g = 0; g < 2; g++) begin : g_cpu
-    cpu_pc_t imem_addr, rd_addr;  // rd_addr: the word in imem_rdat
-    cpu_data_t imem_rdat, dmem_wdat, dmem_rdat;
+    cpu_pc_t imem_addr, rd_addr;  // rd_addr: the word in imem_word
+    cpu_data_t imem_rdat, imem_word, imem_junk, dmem_wdat, dmem_rdat;
+    logic imem_rdy;
     cpu_addr_t dmem_addr;
     we_bs_t dmem_we;
     logic dmem_rdy, ram_ready, load_wait, store_ok;
     logic rvfi_valid;
     ret_t r;
 
-    // IMEM: synchronous read, none while halted. DMEM: as tb_muldiv.sv
+    // IMEM: synchronous read, none while halted; IMEM_WAIT: one read in 4
+    // is late, garbage meanwhile. DMEM: as tb_muldiv.sv
     always @(posedge cclk[g]) begin
       if (!halted[g]) begin
-        imem_rdat <= (imem_addr < CODE) ? code[g][imem_addr] : 32'h0000_0073;
+        imem_word <= (imem_addr < CODE) ? code[g][imem_addr] : 32'h0000_0073;
+        imem_rdy  <= !IMEM_WAIT || ($urandom % 4 != 0);
+        imem_junk <= $urandom;
         rd_addr   <= imem_addr;
       end
       dmem_rdat <= data[g][dmem_addr[7:2]];
@@ -100,6 +107,7 @@ module tb_halt;
     end
     assign dmem_rdy = (ram_ready & load_wait)
                     | (dmem_vld[g] & (dmem_we != NOWR) & (store_ok | ~STORE_WAIT));
+    assign imem_rdat = imem_rdy ? imem_word : imem_junk;
 
     edubos5 #(
         .PLUS_3STG     (PLUS_3STG),
@@ -134,7 +142,7 @@ module tb_halt;
         .imem_addr,
         .imem_half (),
         .imem_rdat,
-        .imem_rdy       (1'b1),
+        .imem_rdy,
         .imem_vld       (),
         .dmem_addr,
         .dmem_we,
@@ -271,7 +279,7 @@ module tb_halt;
     if (at < CODE) begin
       code[0][at] = w;
       code[1][at] = w;
-      if (g_cpu[0].rd_addr == cpu_pc_t'(at)) g_cpu[0].imem_rdat = w;
+      if (g_cpu[0].rd_addr == cpu_pc_t'(at)) g_cpu[0].imem_word = w;
       n_patch++;
     end
   endtask

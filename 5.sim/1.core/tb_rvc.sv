@@ -22,10 +22,13 @@
 //  - c.jal and c.jalr: their link address is pc + 2, not pc + 4
 //  - c.ebreak at the end: the core halts
 // It checks the results the program stores, and the clocks between
-// retirements (RVFI) at the instructions that matter.
+// retirements (RVFI) at the instructions that matter. IMEM_WAIT: the IMEM
+// answers late at random, as a cache miss; each clock the core waits for it
+// adds one clock to the gap, no more.
 //==========================================================================
 module tb_rvc;
   import edubos5_pkg::*;
+  parameter bit IMEM_WAIT = 1'b1;  // 1: the fetched word comes late at random
 
   localparam int CODE = 256;  // program halfwords: 512 bytes
   localparam int DATA = 64;  // data words
@@ -204,16 +207,21 @@ module tb_rvc;
   logic [29:0] imem_addr;
   logic        imem_half;
   logic [31:0] imem_rdat;
+  logic        imem_rdy, imem_vld;
   logic [31:0] dmem_addr, dmem_wdat, dmem_rdat;
   we_bs_t      dmem_we;
   logic        dmem_vld, dmem_rdy, halted;
   logic [31:0] data[DATA];
   logic        ram_ready = 1'b0, load_wait = 1'b0;
 
+  // IMEM_WAIT: one read in 4 is late; its word is garbage meanwhile
   always @(posedge clk) begin
     int h;
-    h = 2 * int'(imem_addr) + int'(imem_half);
-    imem_rdat <= {code[(h+1)%CODE], code[h%CODE]};
+    logic ok;
+    h         = 2 * int'(imem_addr) + int'(imem_half);
+    ok        = !IMEM_WAIT || ($urandom % 4 != 0);
+    imem_rdy  <= ok;
+    imem_rdat <= ok ? {code[(h+1)%CODE], code[h%CODE]} : $urandom;
     dmem_rdat <= data[dmem_addr[7:2]];
     ram_ready <= dmem_vld;
     load_wait <= dmem_vld & (dmem_we == NOWR) & ~ram_ready;
@@ -239,8 +247,8 @@ module tb_rvc;
       .imem_addr,
       .imem_half,
       .imem_rdat,
-      .imem_rdy      (1'b1),
-      .imem_vld      (),
+      .imem_rdy,
+      .imem_vld,
       .dmem_addr,
       .dmem_we,
       .dmem_strobe   (),
@@ -304,23 +312,30 @@ module tb_rvc;
     endcase
   endfunction
 
-  int clocks = 0, last = 0, n_ret = 0, n_gap = 0;
+  // waits: the clocks the core waited for a fetched word since the last
+  // retirement, each one clock more
+  int clocks = 0, last = 0, n_ret = 0, n_gap = 0, waits = 0, n_wait = 0;
   always @(posedge clk) begin
     clocks <= clocks + 1;
+    if (arst_n && imem_vld && !imem_rdy) begin
+      waits++;
+      n_wait++;
+    end
     if (arst_n && rvfi_valid) begin
       int g;
       g = gap_of(int'(rvfi_pc_rdata));
       if (g != 0) begin
         n_gap++;
-        if (clocks - last != g) begin
-          $display("FAIL: pc %h retired %0d clocks after the one before, expected %0d",
-                   rvfi_pc_rdata, clocks - last, g);
+        if (clocks - last != g + waits) begin
+          $display("FAIL: pc %h retired %0d clocks after the one before, expected %0d + %0d waits",
+                   rvfi_pc_rdata, clocks - last, g, waits);
           errors++;
         end
       end
       if (int'(rvfi_pc_rdata) == T16) check("rvfi_insn at T16", rvfi_insn, {16'd0, c_li(11, 9)});
       if (int'(rvfi_pc_rdata) == T32) check("rvfi_insn at T32", rvfi_insn, addi(13, 0, 12'h123));
       last <= clocks;
+      waits = 0;
       n_ret++;
     end
   end
@@ -350,8 +365,8 @@ module tb_rvc;
       $display("FAIL: %0d of the 14 timed instructions retired", n_gap);
       errors++;
     end
-    $display("%s: PLUS_RVC, %0d instructions retired, %0d timed", errors ? "FAIL" : "PASS", n_ret,
-             n_gap);
+    $display("%s: PLUS_RVC, %0d instructions retired, %0d timed, %0d fetch waits",
+             errors ? "FAIL" : "PASS", n_ret, n_gap, n_wait);
     $finish;
   end : _run
 endmodule : tb_rvc

@@ -6,7 +6,8 @@
 # eduBOS5 with PLUS_RTOS (tb_rtos.sv): Zicsr, ecall, mret, wfi and the two
 # interrupts, raised at random, in JanusHDL (the primary, --xprop merge),
 # Icarus Verilog (after sv2v) and Verilator (the backup). Both cores, the
-# 3-state also with USE_BRAMRF, and each with a bus that holds stores.
+# 3-state also with USE_BRAMRF, and each with a bus that holds stores. The
+# 3-state core's IMEM answers late at random (IMEM_WAIT), as a cache miss.
 #
 # usage: [SEED=<n>|off] [SIMS="<sims>"] bash run-rtos.sh
 #   SEED  the random interrupt times (default: a random seed, printed);
