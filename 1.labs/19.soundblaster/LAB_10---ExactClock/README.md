@@ -100,12 +100,13 @@ The program can ask, on three new ports:
 
 <table>
 <tr><th><sub>Gowin</sub></th><th><sub>Part 10</sub></th></tr>
-<tr><td><sub>logic (LUT, ALU)</sub></td><td><sub>14 063 (11 365, 1732): 68 % of the chip</sub></td></tr>
-<tr><td><sub>RAM16, registers</sub></td><td><sub>161, 7369</sub></td></tr>
-<tr><td><sub>block RAMs, DSP blocks</sub></td><td><sub>34, 7</sub></td></tr>
+<tr><td><sub>logic (LUT, ALU)</sub></td><td><sub>14 031 (11 348, 1717): 68 % of the chip</sub></td></tr>
+<tr><td><sub>RAM16, registers</sub></td><td><sub>161, 7419</sub></td></tr>
+<tr><td><sub>block RAMs, DSP blocks</sub></td><td><sub>34, 7½</sub></td></tr>
+<tr><td><sub>Fmax</sub></td><td><sub>113.8 MHz at 108 ✅; the OPL3's clock 133.3 MHz at 28.636 ✅</sub></td></tr>
 </table>
 
-Part 8 needed a special rule for timing: 4 clocks for each of the OPL3's paths. Here the OPL3 has a slow clock of its own, and the rule is gone.
+Here the OPL3 has a slow clock of its own; its paths fit one clock at 108 MHz too, as in part 8.
 
 ## Set the clock chip
 

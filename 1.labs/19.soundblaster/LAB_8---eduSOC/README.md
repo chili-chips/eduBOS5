@@ -123,17 +123,17 @@ Gowin EDA, the whole chip on the Tang Nano 20K, against part 11 (the OPL3 alone,
 
 <table>
 <tr><th><sub>Gowin</sub></th><th><sub>Part 11</sub></th><th><sub>eduSOC</sub></th><th><sub>Part 8</sub></th><th><sub>Part 8 − eduSOC</sub></th></tr>
-<tr><td><sub>logic (LUT, ALU)</sub></td><td><sub>1308 (1034, 226)</sub></td><td><sub>11 084 (8835, 1445)</sub></td><td><sub>13 376 (10 864, 1708)</sub></td><td><sub>+2292 (+2029, +263)</sub></td></tr>
-<tr><td><sub>RAM16, registers</sub></td><td><sub>8, 657</sub></td><td><sub>134, 5947</sub></td><td><sub>134, 7202</sub></td><td><sub>+0, +1255</sub></td></tr>
-<tr><td><sub>block RAMs, DSP blocks</sub></td><td><sub>4, ½</sub></td><td><sub>31, 6</sub></td><td><sub>34, 7</sub></td><td><sub>+3, +1</sub></td></tr>
-<tr><td><sub>Fmax</sub></td><td><sub>89.3 MHz at 35</sub></td><td><sub>109.7 MHz at 108</sub></td><td><sub>109.6 MHz at 108 ✅</sub></td><td><sub></sub></td></tr>
+<tr><td><sub>logic (LUT, ALU)</sub></td><td><sub>1274 (1015, 211)</sub></td><td><sub>11 084 (8835, 1445)</sub></td><td><sub>13 322 (10 822, 1696)</sub></td><td><sub>+2238 (+1987, +251)</sub></td></tr>
+<tr><td><sub>RAM16, registers</sub></td><td><sub>8, 713</sub></td><td><sub>134, 5947</sub></td><td><sub>134, 7239</sub></td><td><sub>+0, +1292</sub></td></tr>
+<tr><td><sub>block RAMs, DSP blocks</sub></td><td><sub>4, 1</sub></td><td><sub>31, 6</sub></td><td><sub>34, 7½</sub></td><td><sub>+3, +1½</sub></td></tr>
+<tr><td><sub>Fmax</sub></td><td><sub>118.8 MHz at 108</sub></td><td><sub>109.7 MHz at 108</sub></td><td><sub>109.5 MHz at 108 ✅</sub></td><td><sub></sub></td></tr>
 </table>
 
-The card (DSP, mixer, 8237, the port decode and the SDRAM arbiter) is about 1450 of the 2292, the OPL3 about 850; the mixer's multiplier is the new DSP block, the chip's registers, state and tables the three new block RAMs. Part 8 uses 65 % of the chip's logic. Part 7's chip made it 14 843 logic, 246 RAM16, 32 block RAMs.
+The card (DSP, mixer, 8237, the port decode and the SDRAM arbiter) is about 1450 of the 2238, the OPL3 about 800; the mixer's multiplier and the OPL3's two are the new DSPs, the chip's registers, state and tables the three new block RAMs. Part 8 uses 64 % of the chip's logic. Part 7's chip made it 14 843 logic, 246 RAM16, 32 block RAMs.
 
-**108 MHz for an 89 MHz chip.** The OPL3 steps every 4th clock, so its paths get 4 clocks (37 ns) in [`timing.sdc`](1.gowin/constraints/timing.sdc). `run-gowin.tcl` checks that Gowin took them all with 4 clocks. Gowin's `get_regs` takes a `*` across hierarchy levels only at the start of a pattern: `*u_fm/u_opl3/*` matches the chip's flops, `u_sb/u_fm/u_opl3/*/*/*` none (an error, TA2003).
+**108 MHz, one clock a path.** The OPL3 steps every 4th clock, but each of its paths fits one clock ([part 11](../LAB_11---SmallChip/README.md#size)). So part 8 needs no constraint of its own: eduSOC's are all.
 
-**Apicula:** eduSOC's 4 KB DMEM maps to block RAM there only with `(* no_rw_check *)` ([soc_ram.sv](../../../2.rtl/3.eduSOC/soc_ram.sv), [yosys#6687](https://github.com/YosysHQ/yosys/issues/6687)). eduSOC builds there, but misses 108 MHz: nextpnr has no multicycle paths ([nextpnr#1910](https://github.com/YosysHQ/nextpnr/issues/1910), [top_build.Apicula](../../../6.build/top_build.Apicula/README.md#edusoc)). Part 11's OPL3 reaches 50.1 MHz there.
+**Apicula:** eduSOC's 4 KB DMEM maps to block RAM there only with `(* no_rw_check *)` ([soc_ram.sv](../../../2.rtl/3.eduSOC/soc_ram.sv), [yosys#6687](https://github.com/YosysHQ/yosys/issues/6687)). eduSOC builds there, but misses 108 MHz: nextpnr has no multicycle paths ([nextpnr#1910](https://github.com/YosysHQ/nextpnr/issues/1910), [top_build.Apicula](../../../6.build/top_build.Apicula/README.md#edusoc)). Part 11's OPL3 reaches 73.0 MHz there.
 
 ## Results
 
@@ -142,7 +142,7 @@ The card (DSP, mixer, 8237, the port decode and the SDRAM arbiter) is about 1450
 <tr><td><sub><code>tb_sb_card</code>: 150 checks</sub></td><td><sub>✅</sub></td><td><sub>✅</sub></td></tr>
 <tr><td><sub><code>tb_lab_19_8</code>: the SoC, 0.98 s (Verilator), to 15 ms into the song (JanusHDL)</sub></td><td><sub>✅ 0.98 s in 295 s</sub></td><td><sub>✅ 51 ms in 59 min</sub></td></tr>
 <tr><td><sub>Nuked-OPL3, all sections</sub></td><td><sub>✅ 0 samples differ</sub></td><td><sub>✅ 0 of 2525 differ</sub></td></tr>
-<tr><td><sub>lint (<code>run-lint.sh</code>, the lab's top); Gowin: timing at 108 MHz</sub></td><td colspan="2"><sub>✅ 0 findings; ✅ met, 109.6 MHz</sub></td></tr>
+<tr><td><sub>lint (<code>run-lint.sh</code>, the lab's top); Gowin: timing at 108 MHz</sub></td><td colspan="2"><sub>✅ 0 findings; ✅ met, 109.5 MHz</sub></td></tr>
 </table>
 
 **Status:** simulated; board test pending.

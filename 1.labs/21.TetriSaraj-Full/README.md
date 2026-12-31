@@ -131,11 +131,11 @@ Gowin EDA 1.9.12, Tang Nano 20K:
 
 <table>
 <tr><th><sub>Gowin</sub></th><th><sub>Lab 21</sub></th><th><sub>Of the chip</sub></th></tr>
-<tr><td><sub>logic (LUT, ALU)</sub></td><td><sub>14 915 (12 144, 1775)</sub></td><td><sub>72 % of 20 736</sub></td></tr>
-<tr><td><sub>RAM16, registers</sub></td><td><sub>166, 7697</sub></td><td><sub>registers 48 % of 15 915</sub></td></tr>
-<tr><td><sub>block RAMs, DSP blocks</sub></td><td><sub>42, 7</sub></td><td><sub>91 % of 46, 30 % of 24</sub></td></tr>
-<tr><td><sub>Fmax, CPU</sub></td><td><sub>117.0 MHz at 108 ✅</sub></td><td><sub></sub></td></tr>
-<tr><td><sub>Fmax, pixel clock</sub></td><td><sub>91.1 MHz at 74.25 ✅</sub></td><td><sub></sub></td></tr>
+<tr><td><sub>logic (LUT, ALU)</sub></td><td><sub>15 048 (12 288, 1764)</sub></td><td><sub>73 % of 20 736</sub></td></tr>
+<tr><td><sub>RAM16, registers</sub></td><td><sub>166, 7734</sub></td><td><sub>registers 48 % of 15 915</sub></td></tr>
+<tr><td><sub>block RAMs, DSP blocks</sub></td><td><sub>42, 7½</sub></td><td><sub>91 % of 46, 31 % of 24</sub></td></tr>
+<tr><td><sub>Fmax, CPU</sub></td><td><sub>113.9 MHz at 108 ✅</sub></td><td><sub></sub></td></tr>
+<tr><td><sub>Fmax, pixel clock</sub></td><td><sub>81.3 MHz at 74.25 ✅</sub></td><td><sub></sub></td></tr>
 </table>
 
 The game takes 16 280 of IMEM's 32 768 bytes.

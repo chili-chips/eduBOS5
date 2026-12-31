@@ -92,10 +92,10 @@ The bitstream is part 8's: the firmware changes only IMEM's contents. Gowin EDA 
 
 | Gowin | Part 9 (`tetris_sb` in IMEM) |
 |---|---|
-| logic (LUT, ALU) | 13 376 (10 864, 1708): 65 % |
-| RAM16, registers | 134, 7202 |
-| block RAMs, DSP blocks | 34, 7 |
-| Fmax | 109.6 MHz at 108 ✅; the OPL3's 200 multicycle paths all at 4 clocks |
+| logic (LUT, ALU) | 13 322 (10 822, 1696): 64 % |
+| RAM16, registers | 134, 7239 |
+| block RAMs, DSP blocks | 34, 7½ |
+| Fmax | 109.5 MHz at 108 ✅; every path one clock |
 
 | Firmware | IMEM (of 32 768 bytes) | DMEM (of 4096) |
 |---|---|---|
