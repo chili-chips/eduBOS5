@@ -8,7 +8,8 @@
 #   2. copy the initial values of .data from IMEM (after the code and the
 #      constants: link.lds) to DMEM
 #   3. clear .bss
-#   4. SDRAM_CODE (link.lds): copy the code from IMEM to the SDRAM
+#   4. SDRAM_CODE (link.lds): copy the code from IMEM to the SDRAM; fence.i,
+#      then a check that fence.i works from the SDRAM (below)
 #   5. call main; if it returns, wait
 # eduBOS5 starts at address 0, so this file must be first in IMEM (link.lds
 # puts .text.boot first). Its registers are 0 only at power-up: after the
@@ -62,10 +63,40 @@ _start:
   addi  a1, a1, 4
   blt   a1, a2, 6b
 7:
+  .option push
+  .option arch, +zifencei
+  fence.i               # Zifencei: the code just written, not the old lines
+  .option pop
+  call  sdram_fence_check
+  beqz  a0, .           # a0 = 0: the cache kept an old line; stop here
 .endif
   call  main
 5:
   j     5b
+
+.ifdef SDRAM_CODE
+# In the SDRAM (link.lds puts .text there), through the cache (CPU123 lab
+# 18): a store over the word after a fence.i, then the fence.i, at once.
+# Both words share one 8-byte line. The store waits on the fabric while
+# the core holds the fence.i. a0 = 1: the new word ran.
+.section .text.sdram_fence_check, "ax"
+  .option push
+  .option norvc
+  .option norelax
+  .option arch, +zifencei
+  .balign 8
+sdram_fence_check:
+  nop                   # 24 bytes to the fence.i: it starts a line
+  la    t0, 1f
+  li    t1, 0x00100513  # addi a0, x0, 1
+  sw    t1, 0(t0)
+  .balign 8             # a guard: adds nothing
+  fence.i
+1:
+  li    a0, 0
+  ret
+  .option pop
+.endif
 
 # -----------------------------------------------------------------------------
 # Project:     eduSOC

@@ -19,15 +19,21 @@
 // ICACHE = 0: the core fetches from it straight, as from IMEM. ICACHE = 1:
 // through the cache, which fills its lines from the same memory over a
 // soc_if that answers each word after 0 to 7 clocks, at random. Loads
-// and stores go to the memory straight. The cache keeps its lines from
-// test to test: it sees test n at n x 8 KB, a new tag in each set, so the
-// lines of the test before must go (the memory repeats every 8 KB).
+// and stores go to the memory straight. A store is answered after
+// STORE_LAT clocks: the core holds its fetch meanwhile (store_stall). The
+// cache keeps its lines from test to test: it sees test n at n x 8 KB, a
+// new tag in each set, so the lines of the test before must go (the
+// memory repeats every 8 KB).
 //
 // fence_i (5.sim/3.blocks/fence_i.S): the program rewrites a function,
 // runs fence.i, calls it again; the cache must fetch the new code.
 //
-// This bench checks nothing itself: run-icache.sh compares the traces. It
-// fails only when a test does not end.
+// run-icache.sh compares the traces. The bench fails when a test does not
+// end, or when one of its own checks fails:
+//  - a line filled twice in a row: a fill too many
+//  - the next line filled for a 16-bit instruction: not needed
+//  - a tag still valid after a sweep
+//  - a fence.i that sweeps more than once
 // tests.txt: one test a line, its name and its words (as lab 10).
 //==========================================================================
 
@@ -37,6 +43,7 @@ module tb_icache #(
     parameter int ICACHE_LINE = 16,
     parameter bit PLUS_RVC    = 1'b0,  // eduBOS5's, and the cache's
     parameter int SEED        = 1,
+    parameter int STORE_LAT   = 0,  // a store is answered after this many clocks
     parameter int MAX_INSTR   = 20_000  // a test that runs longer has hung
 );
   import soc_pkg::*;
@@ -70,6 +77,7 @@ module tb_icache #(
   we_bs_t      dmem_we;
   logic        dmem_vld, dmem_rdy, halted;
   logic        ram_ready = 1'b0, load_wait = 1'b0;
+  logic        store_stall;  // a store waits: as edubos5's
 
   logic        rvfi_valid;
   logic [31:0] rvfi_insn, rvfi_pc_rdata, rvfi_rd_wdata, rvfi_rs1_rdata, rvfi_rs2_rdata;
@@ -121,10 +129,13 @@ module tb_icache #(
   );
 
   //--- loads and stores: straight to the memory, a load a clock later ---
+  // a store is answered after STORE_LAT clocks; the core holds its fetch meanwhile
+  int st_wait = 0;  // the clocks the store has waited
   always @(posedge clk) begin
     dmem_rdat <= mem[dmem_addr[12:2]];
     ram_ready <= dmem_vld;
     load_wait <= dmem_vld & (dmem_we == NOWR) & ~ram_ready;
+    st_wait   <= store_stall ? st_wait + 1 : 0;
     if (arst_n & dmem_vld & (dmem_we != NOWR) & (dmem_addr < 32'(4 * WORDS))) begin
       for (int i = 0; i < 4; i++) begin
         if (dmem_we[i]) begin
@@ -133,11 +144,15 @@ module tb_icache #(
       end
     end
   end
-  assign dmem_rdy = (ram_ready & load_wait) | (dmem_vld & (dmem_we != NOWR));
+  assign dmem_rdy = (ram_ready & load_wait)
+                  | (dmem_vld & (dmem_we != NOWR) & (st_wait >= STORE_LAT));
+  assign store_stall = dmem_vld & (dmem_we != NOWR) & ~dmem_rdy;
 
   //--- the fetch ---
   int n_fill = 0, n_wait = 0;  // lines filled, clocks the core waited
   int n_span = 0;  // 32-bit instructions taken across two lines
+  int n_bad = 0;  // the bench's own checks that failed (g_cache)
+  int n_sweep = 0, n_fence = 0;  // sweeps fence.i started, fence.i retired
 
   if (ICACHE) begin : g_cache
     soc_if fill (
@@ -162,8 +177,8 @@ module tb_icache #(
         .mem    (fill)
     );
 
-    // fence.i taken: the lines go (as soc_cpu)
-    assign fence_i = imem_vld & imem_rdy & (imem_rdat[6:0] == 7'b0001111)
+    // fence.i taken, once (as soc_cpu): the lines go
+    assign fence_i = imem_vld & imem_rdy & ~store_stall & (imem_rdat[6:0] == 7'b0001111)
                    & (imem_rdat[14:12] == 3'b001);
 
     // the memory behind it: each request answered after 0 to 7 clocks
@@ -184,11 +199,49 @@ module tb_icache #(
     assign fill.rdy  = pend & (lat == 0);
     assign fill.rdat = mem[fill.addr[12:2]];
 
-    always @(posedge clk) begin
-      if (cache_rst_n & (u_icache.state == 2'd1) & u_icache.miss) begin
-        n_fill++;
+    // the tags start at random, as a block RAM after power-up: the reset
+    // sweep must clear them all
+    initial begin
+      foreach (u_icache.tags[i]) begin
+        u_icache.tags[i] = $urandom;
       end
-      if (imem_vld & imem_rdy & u_icache.spans & (imem_rdat[1:0] == 2'b11)) begin
+    end
+
+    // the counts, and the bench's own checks (above); a sweep between two
+    // fills of a line is fine
+    logic [31:0] last_fill;  // the line filled last
+    bit          last_vld = 1'b0;
+    bit          was_sweep = 1'b0;  // SWEEP in the clock before
+    always @(posedge clk) begin
+      if (cache_rst_n & fence_i) begin
+        n_sweep++;
+      end
+      if (cache_rst_n & u_icache.miss) begin
+        n_fill++;
+        if (last_vld && (32'(u_icache.miss_line) == last_fill)) begin
+          $display("ERROR: icache: line %h filled twice", u_icache.miss_line);
+          n_bad++;
+        end
+        if (u_icache.hit_a && (u_icache.dout_a[1:0] != 2'b11)) begin
+          $display("ERROR: icache: the next line filled for a 16-bit instruction");
+          n_bad++;
+        end
+        last_fill <= 32'(u_icache.miss_line);
+        last_vld  <= 1'b1;
+      end
+      if (u_icache.state == u_icache.SWEEP) begin
+        last_vld <= 1'b0;
+      end
+      was_sweep <= (u_icache.state == u_icache.SWEEP);
+      if (cache_rst_n && was_sweep && (u_icache.state != u_icache.SWEEP)) begin  // it just ended
+        foreach (u_icache.tags[i]) begin
+          if (u_icache.tags[i][$high(u_icache.tags[i])] !== 1'b0) begin
+            $display("ERROR: icache: set %0d valid after a sweep", i);
+            n_bad++;
+          end
+        end
+      end
+      if (imem_vld & imem_rdy & ~store_stall & u_icache.spans & (imem_rdat[1:0] == 2'b11)) begin
         n_span++;
       end
     end
@@ -205,6 +258,12 @@ module tb_icache #(
   always @(posedge clk) begin
     if (arst_n & imem_vld & ~imem_rdy) begin
       n_wait++;
+    end
+  end
+
+  always @(posedge clk) begin
+    if (arst_n & rvfi_valid & (rvfi_insn[6:0] == 7'b0001111) & (rvfi_insn[14:12] == 3'b001)) begin
+      n_fence++;
     end
   end
 
@@ -293,9 +352,13 @@ module tb_icache #(
     $fclose(fl);
     $display("icache: ICACHE=%0d %0d KB, %0d-byte lines, PLUS_RVC=%0d: %0d tests, %0d ended",
              ICACHE, ICACHE_KB, ICACHE_LINE, PLUS_RVC, n_tests, n_ended);
+    if (ICACHE && (n_sweep != n_fence)) begin
+      $display("ERROR: icache: %0d sweeps for %0d fence.i", n_sweep, n_fence);
+      n_bad++;
+    end
     $display("icache: %0d instructions, %0d line fills, %0d clocks waited, %0d across lines",
              total, n_fill, n_wait, n_span);
-    if ((n_ended == n_tests) && (n_tests > 0)) begin
+    if ((n_ended == n_tests) && (n_tests > 0) && (n_bad == 0)) begin
       $display("PASS");
     end
     else begin

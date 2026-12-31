@@ -2072,16 +2072,16 @@ module tb_soc
       end
     end
     always @(posedge dut.u_cpu.bus.clk) begin
-      if (dut.u_cpu.fetch_vld & dut.u_cpu.fetch_rdy) begin
+      if (dut.u_cpu.g_icache.fetch_take) begin  // once, not in each clock a store holds it
         ic_fetches++;
         ic_sdram += int'(dut.u_cpu.g_icache.fetch_sdram);
         if ((ft != 0) && dut.u_cpu.g_icache.fetch_sdram) begin
           $fdisplay(ft, "%h", {dut.u_cpu.g_icache.u_icache.q_word, 2'b00});
         end
       end
-      ic_fill_clocks += int'(dut.u_cpu.g_icache.u_icache.state == 2'd2);
+      ic_fill_clocks += int'(dut.u_cpu.g_icache.u_icache.state == dut.u_cpu.g_icache.u_icache.FILL);
       ic_waits += int'(dut.u_cpu.fetch_vld & ~dut.u_cpu.fetch_rdy);
-      ic_fills += int'((dut.u_cpu.g_icache.u_icache.state == 2'd1) & dut.u_cpu.g_icache.u_icache.miss);
+      ic_fills += int'(dut.u_cpu.g_icache.u_icache.miss);
     end
   end : g_icache_count
 `endif

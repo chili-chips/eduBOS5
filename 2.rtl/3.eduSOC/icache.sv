@@ -60,14 +60,15 @@ module icache
   //--------------------------------------
   // Sizes
   //--------------------------------------
-  localparam int WORDS    = ICACHE_LINE / SOC_BYTES;         // words a line
+  localparam int WORDS    = ICACHE_LINE / SOC_BYTES;          // words a line
   localparam int SETS     = ICACHE_KB * 1024 / ICACHE_LINE;
-  localparam int OFS_W    = $clog2(WORDS);                   // the word in its line
+  localparam int OFS_W    = $clog2(WORDS);                    // the word in its line
   localparam int SET_W    = $clog2(SETS);
-  localparam int SD_W     = 21;                              // a word of the 8 MB SDRAM
+  localparam int SD_W     = $clog2(SDRAM_BYTES / SOC_BYTES);  // a word of the SDRAM
   localparam int TAG_W    = SD_W - SET_W - OFS_W;
-  localparam int TAG_BITS = TAG_W + 1;                       // a tag and its valid bit
-  localparam int HALF_W   = SET_W + OFS_W + 1;               // a halfword of the data
+  localparam int TAG_BITS = TAG_W + 1;                        // a tag and its valid bit
+  localparam int HALF_W   = SET_W + OFS_W + 1;                // a halfword of the data
+  localparam int PAGE_W   = SOC_ADDRW - SOC_ADDRL - 4;        // a word in a page (soc_pkg)
 
   // a word of the SDRAM, as the cache splits it
   typedef struct packed {
@@ -78,8 +79,8 @@ module icache
 
   // a line of the SDRAM
   typedef struct packed {
-    logic [TAG_W-1:0] tag;
-    logic [SET_W-1:0] set;
+    logic [TAG_W-1:0] tag;  // which line, of those of its set
+    logic [SET_W-1:0] set;  // its place in the cache
   } sd_line_t;
 
   // a set's tag
@@ -95,7 +96,7 @@ module icache
   } halves_t;
 
   typedef enum logic [1:0] {
-    SWEEP = 2'd0,  // reset: clears a tag a clock
+    SWEEP = 2'd0,  // reset, fence.i: clears a tag a clock
     IDLE  = 2'd1,  // hits; a miss the core waits for starts a fill
     FILL  = 2'd2   // reads the line's words, then writes its tag
   } state_t;
@@ -184,7 +185,7 @@ module icache
     end
   end : _fill_addr
 
-  assign mem.addr = soc_addr_t'({SDRAM_PAGE, 5'd0, fill_line, fill_ofs});
+  assign mem.addr = {SDRAM_PAGE, PAGE_W'({fill_line, fill_ofs})};
   assign mem.we   = '0;
   assign mem.wdat = '0;
 
@@ -301,9 +302,9 @@ module icache
   assign rrdy      = (state == IDLE) & q_rd & hit_a & (~spans | (dout_a[1:0] != 2'b11) | hit_b);
   assign rdat      = halves_t'{hi: dout_b, lo: dout_a};  // the 32 bits from q_word, q_half on
 
-  // the line to fill: q_word's, else the next one
+  // the line to fill: q_word's; with PLUS_RVC the next one, if q_word's hit
   assign miss      = need & (state == IDLE) & q_rd & ~rrdy;
-  assign miss_line = hit_a ? q_next : sd_line_t'({q_word.tag, q_word.set});
+  assign miss_line = (PLUS_RVC & hit_a) ? q_next : sd_line_t'({q_word.tag, q_word.set});
 
 endmodule : icache
 

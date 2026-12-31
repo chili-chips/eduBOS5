@@ -68,6 +68,7 @@ package soc_pkg;
   localparam int              DMEM_BYTES      = 4 * 1024;
   localparam int              IMEM_WORDS      = IMEM_BYTES / SOC_BYTES;
   localparam int              DMEM_WORDS      = DMEM_BYTES / SOC_BYTES;
+  localparam int              SDRAM_BYTES     = 8 * 1024 * 1024;         // off the chip (lab 12)
 
   //--------------------------------------
   // Address map

@@ -252,6 +252,9 @@ module soc_cpu
       soc_data_t cache_rdat;
       logic      cache_rdy;
       logic      fetch_sdram;  // the last read was in the SDRAM page: the cache's
+      logic      cache_need;  // the core waits on a fetch from the SDRAM
+      logic      store_stall;  // a store waits on the fabric
+      logic      fetch_take;  // the core takes the fetched word this clock
       logic      fence_i;  // the core takes a fence.i (Zifencei): the lines go
       soc_we_t   NC_fill_we;  // a fill only reads
       soc_data_t NC_fill_wdat;
@@ -276,17 +279,20 @@ module soc_cpu
           .rhalf  (imem_half),
           .rdat   (cache_rdat),
           .rrdy   (cache_rdy),
-          .need   (fetch_vld & fetch_sdram),
+          .need   (cache_need),
           .flush  (fence_i),
           .mem    (fill)
       );
 
+      // The core takes its fetch once: a store still on the fabric holds
+      // WAIT4REGS with fetch_rdy high (edubos5's store_stall)
+      assign store_stall = dmem_vld & (|dmem_we) & ~dmem_rdy;
+      assign fetch_take = fetch_vld & fetch_rdy & ~store_stall;
+
       // fence.i: MISC-MEM, funct3 1; the core runs it as a NOP, its next fetch
-      // comes after it, so the cache sweeps first
-      assign fence_i      = fetch_vld
-                          & fetch_rdy
-                          & (fetch_rdat[6:0] == 7'b0001111)
-                          & (fetch_rdat[14:12] == 3'b001);
+      // comes after it, so the cache sweeps first, once
+      assign fence_i = fetch_take & (fetch_rdat[6:0] == 7'b0001111) & (fetch_rdat[14:12] == 3'b001);
+      assign cache_need = fetch_vld & fetch_sdram;
       assign fetch_rdat = fetch_sdram ? cache_rdat : imem_rdat;
       assign fetch_rdy = ~fetch_sdram | cache_rdy;
 

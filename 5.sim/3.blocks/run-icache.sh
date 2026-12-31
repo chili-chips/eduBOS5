@@ -15,13 +15,17 @@
 #   4. each test on eduBOS5, in each configuration below: <cfg>/NAME.trace
 #        out          the fetch straight from the memory, as from IMEM
 #        k1l8 k1l16   1 KB, 8-, 16- and 32-byte lines, and 4 KB, 8 bytes (the
-#        k1l32 k4l8   build), through the cache; the fills answered at random
+#        k1l32 k4l8   build), through the cache; the fills answered at random,
+#                     the stores after 0 to 4 clocks (STORE_LAT)
 #        rvc-out      PLUS_RVC (the halfword fetch), straight, and rvc
 #        rvc          through 1 KB, 8 bytes: the tests built with C (in
 #                     c/), so 32-bit instructions cross lines
 #   5. what must come out: each cache run's traces the same as "out" (rvc:
 #      as "rvc-out"); and "out" the same as the ISS, but ma_data, where the
-#      ISS traps on its first misaligned load (eduBOS5 has no trap: it loads)
+#      ISS traps on its first misaligned load (eduBOS5 has no trap: it loads).
+#      And the bench's own checks of the cost: no line filled twice in a row,
+#      the next line only for a 32-bit instruction, no valid tag after a
+#      sweep (the bench starts the tags at random, so the reset sweep counts)
 # The planted bugs: copies of the cache. BUG=1: its fill writes back the
 # set's old tag, not its line's: a stale tag. BUG=2: it ignores fence.i.
 # Each cache run must then differ from "out" or hang.
@@ -143,7 +147,7 @@ run() {  # name, parameters (name=value ...); rvc*: in c/, the C builds
     echo "== $cfg, $sim: $(grep -E '^icache: [0-9]' "$cfg.$sim.log" || true)"
     grep -E '^(ERROR|FAIL)' "$cfg.$sim.log" | head -5 || true
     if ! grep -q '^PASS' "$cfg.$sim.log"; then
-      echo "   the bench did not end: see $W/$cfg.$sim.log"
+      echo "   the bench failed or did not end: see $W/$cfg.$sim.log"
       [ "$BUG" != 0 ] && [[ $cfg != *out ]] || fails=$((fails + 1))
       continue
     fi
@@ -193,11 +197,11 @@ compare() {  # cfg, sim
 
 run out ICACHE=0
 run k1l8 ICACHE=1 ICACHE_KB=1 ICACHE_LINE=8
-run k1l16 ICACHE=1 ICACHE_KB=1 ICACHE_LINE=16
-run k1l32 ICACHE=1 ICACHE_KB=1 ICACHE_LINE=32
-run k4l8 ICACHE=1 ICACHE_KB=4 ICACHE_LINE=8
+run k1l16 ICACHE=1 ICACHE_KB=1 ICACHE_LINE=16 STORE_LAT=1
+run k1l32 ICACHE=1 ICACHE_KB=1 ICACHE_LINE=32 STORE_LAT=4
+run k4l8 ICACHE=1 ICACHE_KB=4 ICACHE_LINE=8 STORE_LAT=2
 run rvc-out ICACHE=0 PLUS_RVC=1
-run rvc ICACHE=1 ICACHE_KB=1 ICACHE_LINE=8 PLUS_RVC=1
+run rvc ICACHE=1 ICACHE_KB=1 ICACHE_LINE=8 PLUS_RVC=1 STORE_LAT=3
 echo "run-icache: $fails runs failed"
 [ $fails = 0 ]
 PASSED=1
