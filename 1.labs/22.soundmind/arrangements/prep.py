@@ -341,15 +341,16 @@ def main():
                     f0_win=(0.03, 0.4), lvl=lv, floor_db=-50, fade_ms=120, at=true, art='short',
                     how='rms_peak')
 
-    # ---- voices (VocalSet): f5 (mezzo-soprano), m5 (baritone) on the vowel a, from their
-    # slow scales in C and F and their long tones (3 keys): a sample on every note found;
-    # scales piano and long tones pp the soft layer, scales forte and straight long tones the loud;
-    # a key one layer has no take of borrows the other layer's
-    for who, inst, fmin, fmax in (('f5', 'female', 190, 900), ('m5', 'male', 90, 430)):
+    # ---- voices (VocalSet): f5 (mezzo-soprano) on the vowel a, m5 (baritone) on u (darker,
+    # closer to real male singing than his a: README), from their slow scales in C and F and
+    # their long tones (3 keys): a sample on every note found; scales piano and long tones pp
+    # the soft layer, scales forte and straight long tones the loud; a key one layer has no
+    # take of borrows the other layer's
+    for who, inst, fmin, fmax, vowel in (('f5', 'female', 190, 900, 'a'), ('m5', 'male', 90, 430, 'u')):
         take = {'p': ['scales_c_slow_piano', 'scales_f_slow_piano', 'long_pp'],
                 'f': ['scales_c_slow_forte', 'scales_f_slow_forte', 'long_straight']}
         for layer, other, vr, lv in (('p', 'f', (0, 84), -16), ('f', 'p', (85, 127), -13)):
-            files = [(find(f'voice/{who}_{t}_a.wav'), own) for own, ly in ((True, layer), (False, other))
+            files = [(find(f'voice/{who}_{t}_{vowel}.wav'), own) for own, ly in ((True, layer), (False, other))
                      for t in take[ly]]
             sung(cache, inst, layer, files, fmin, fmax, vr, lv)
 

@@ -11,8 +11,9 @@ Presets, banks 8 and 9 (melodic; GM numbers so a part keeps its program, CC0 pic
   8:105 saz (fcerim's baglama, ajaysm's G3, C4 and D4; fcerim's other takes a soft layer on 7 keys), 8:71 clarinet (D3 to A5),
   8:32 ud (hammondman, hieronyme's C2)
   8:42 cello (VSCO 2 CE cello section): two layers on every key, spiccato (the attack) and
-       vibrato sustain (looped); 9:42 the held layer alone, for the drone
-  8:52 female voice, 8:53 male voice (VocalSet f5, m5, the vowel a; looped)
+       vibrato sustain (looped); 9:42 the held layer alone, for the drone; 10:42 and 11:42
+       the same with a long release, for a note the bow leaves (the string rings on)
+  8:52 female voice, 8:53 male voice (VocalSet f5 on the vowel a, m5 on u; looped)
   8:106 bouzouki (JustMog, 4 layers; only with --bouzouki: a candidate saz)
   128:100 def kit: 64 dum, 62 tek (ajneye daf), 35 dum low (bendir), 54 jingle (tambourine)."""
 import json, os, sys
@@ -32,11 +33,17 @@ SPEC = {
     'cello':     ('Cello', (8, 42), dict(attackVolEnv=tc(0.04), releaseVolEnv=tc(0.3)), 1),
     'cello-held': ('Cello held', (9, 42), dict(attackVolEnv=tc(0.15), releaseVolEnv=tc(0.4)), 1,
                    ('cello', {'sus'})),
+    # the same, for a note the bow leaves: the string rings on, -20 dB in about 0.2 s, as
+    # real cello notes do (0.08 to 0.26 s stopped, 0.7 to 2.4 s open); arrange.py render
+    'cello-ring': ('Cello ringing', (10, 42), dict(attackVolEnv=tc(0.04), releaseVolEnv=tc(1.5)), 1,
+                   ('cello', None)),
+    'cello-held-ring': ('Cello held ringing', (11, 42), dict(attackVolEnv=tc(0.15), releaseVolEnv=tc(1.5)), 1,
+                        ('cello', {'sus'})),
     'female':    ('Female voice (a)', (8, 52), dict(attackVolEnv=tc(0.06), releaseVolEnv=tc(0.15)), 1),
-    'male':      ('Male voice (a)', (8, 53), dict(attackVolEnv=tc(0.06), releaseVolEnv=tc(0.15)), 1),
+    'male':      ('Male voice (u)', (8, 53), dict(attackVolEnv=tc(0.06), releaseVolEnv=tc(0.15)), 1),
 }
 # the short layer of an instrument with two articulations: its own envelope, no loop
-SHORT_ENV = {'cello': dict(releaseVolEnv=tc(0.2))}
+SHORT_ENV = {'cello': dict(releaseVolEnv=tc(0.2)), 'cello-ring': dict(releaseVolEnv=tc(1.5))}
 DEF_EXTRA = {36: 'dumlow', 63: 'tek'}
 
 
@@ -80,7 +87,7 @@ def build(cache, exclude=(), bouzouki=False, only=None):
                 load(s)
                 keys = whole[s['root']] if s.get('keys') else kr[s['root']]
                 if art == 'short':
-                    g = dict(keyRange=keys, velRange=vel, **SHORT_ENV[inst])
+                    g = dict(keyRange=keys, velRange=vel, **SHORT_ENV.get(preset, SHORT_ENV[inst]))
                 else:
                     g = dict(keyRange=keys, velRange=vel, **env)
                     if mode:

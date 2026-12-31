@@ -528,7 +528,7 @@ VERSIONS = {1: ('clarinet', 'clarinet lead, saz under it, cello drone, def'),
             4: ('saz', 'saz lead, ud bass, two def players, cello drone'),
             5: ('saz-clarinet', 'saz lead, the clarinet answering; then clarinet lead, saz under it; '
                                 'ud bass, def, cello drone'),
-            6: ('voices', 'female voice, then male voice (an octave down), sung on "a"; saz under the '
+            6: ('voices', 'female voice on "a", then male voice on "u" (an octave down); saz under the '
                           'female voice, the clarinet answering the male; ud bass, def, cello drone')}
 # each version: its leads in turn, and the parts it adds (3: the ensemble's own)
 PASSES = {1: ['clarinet'], 2: ['cello'], 3: ['clarinet', 'cello'], 4: ['sazlead'], 5: ['sazlead', 'clarinet'],
@@ -698,11 +698,44 @@ def courses(trk, off):
     return out
 
 
+# bowed parts: their bank, and the bank of the same cello ringing on (build.py)
+RING = {'cello': (8, 10), 'drone': (9, 11)}
+
+
+def ringing(trk, banks, legato=40):
+    """A bowed part as a cellist plays it: a note the bow leaves (no note starts in its last
+    `legato` ticks: a rest, a new bow, the end) rings on as a real string does, on the
+    bank's ringing preset; a note the next one takes over legato stops at once."""
+    now, ev, on = 0, [], {}
+    for m in trk:
+        now += m.time
+        ev.append([now, m])
+    starts = sorted(t for t, m in ev if m.type == 'note_on' and m.velocity)
+    ends = {}
+    for i, (t, m) in enumerate(ev):
+        if m.type == 'note_on' and m.velocity:
+            on[m.note] = i
+        elif m.type in ('note_on', 'note_off') and m.note in on:
+            ends[on.pop(m.note)] = t
+    out, now = mido.MidiTrack(), 0
+    for i, (t, m) in enumerate(ev):
+        if i in ends:
+            lifted = not any(ends[i] - legato < s <= ends[i] for s in starts)
+            for c in (mido.Message('control_change', channel=m.channel, control=0,
+                                   value=banks[1] if lifted else banks[0]),
+                      mido.Message('program_change', channel=m.channel, program=42)):
+                out.append(c.copy(time=t - now))
+                now = t
+        out.append(m.copy(time=t - now))
+        now = t
+    return out
+
+
 def cmd_render(a):
     """Each part rendered alone (its own reverb and chorus: both linear, so the sum is the
     mix; the saz parts get their open courses struck along, dsp.SAZ_COURSES, and their open
-    strings ringing along, dsp.sympathetic), set to MIX dB against the lead, summed,
-    normalised to -1 dBFS peak."""
+    strings ringing along, dsp.sympathetic; a cello note the bow leaves rings on, RING),
+    set to MIX dB against the lead, summed, normalised to -1 dBFS peak."""
     import numpy as np, soundfile as sf
     from concurrent.futures import ThreadPoolExecutor
     from dsp import sympathetic, SAZ_COURSES
@@ -716,7 +749,9 @@ def cmd_render(a):
         for i, trk in enumerate(mf.tracks[1:], 1):
             role = trk[0].name if trk and trk[0].type == 'track_name' else str(i)
             sm = mido.MidiFile(type=1, ticks_per_beat=mf.ticks_per_beat)
-            sm.tracks += [mf.tracks[0], trk]
+            on_bank = role in RING and any(m.type == 'control_change' and m.control == 0
+                                           and m.value == RING[role][0] for m in trk)
+            sm.tracks += [mf.tracks[0], ringing(trk, RING[role]) if on_bank else trk]
             sp = os.path.join(tmp, f'{base}-{role}.mid')
             sm.save(sp)
             jobs.append((role, sp, sp[:-4] + '.wav'))
