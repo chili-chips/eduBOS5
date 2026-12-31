@@ -3745,14 +3745,14 @@
   "inst": "male",
   "rate": 44100,
   "root": 47,
-  "corr": 32,
+  "corr": 27,
   "vel": [
    0,
    84
   ],
   "loop": [
-   6756,
-   12171
+   5732,
+   12232
   ],
   "keys": null,
   "ref": false,
@@ -3760,8 +3760,8 @@
    0.493,
    0.801
   ],
-  "len": 0.277437641723356,
-  "note": "f0 sd 20.5 c, loop +3 c off the note, loop 0.153-0.276 s sd 13.6 c score 0.624 seam hp-peak/p99.5 0.88 jump 0.39",
+  "len": 0.2788208616780045,
+  "note": "f0 sd 20.3 c, loop +3 c off the note, loop 0.130-0.277 s sd 11.6 c score 0.569 seam hp-peak/p99.5 0.78 jump 0.23",
   "art": "sus",
   "file": "voice/m5_long_pp_a.wav",
   "id": 0,
@@ -3776,14 +3776,14 @@
   "inst": "male",
   "rate": 44100,
   "root": 48,
-  "corr": 22,
+  "corr": 18,
   "vel": [
    0,
    84
   ],
   "loop": [
-   43457,
-   51954
+   37721,
+   57722
   ],
   "keys": null,
   "ref": false,
@@ -3791,8 +3791,8 @@
    0.987,
    2.987
   ],
-  "len": 1.1795464852607709,
-  "note": "f0 sd 15.7 c, loop +2 c off the note, loop 0.985-1.178 s sd 6.8 c score 0.098 seam hp-peak/p99.5 1.21 jump 0.87",
+  "len": 1.3103401360544218,
+  "note": "f0 sd 15.6 c, loop +11 c off the note, loop 0.855-1.309 s sd 9.5 c score 0.103 seam hp-peak/p99.5 1.08 jump 0.80",
   "art": "sus",
   "file": "voice/m5_long_straight_a.wav",
   "id": 0,
@@ -3813,8 +3813,8 @@
    84
   ],
   "loop": [
-   17855,
-   23203
+   17780,
+   23129
   ],
   "keys": null,
   "ref": false,
@@ -3822,8 +3822,8 @@
    1.486,
    2.055
   ],
-  "len": 0.5275963718820862,
-  "note": "f0 sd 19.8 c, loop +10 c off the note, loop 0.405-0.526 s sd 1.6 c score 0.224 seam hp-peak/p99.5 0.48 jump 0.29",
+  "len": 0.5259183673469388,
+  "note": "f0 sd 19.8 c, loop +10 c off the note, loop 0.403-0.524 s sd 1.9 c score 0.142 seam hp-peak/p99.5 0.37 jump 0.17",
   "art": "sus",
   "file": "voice/m5_scales_c_slow_forte_a.wav",
   "id": 0,
@@ -3838,14 +3838,14 @@
   "inst": "male",
   "rate": 44100,
   "root": 52,
-  "corr": 25,
+  "corr": 27,
   "vel": [
    0,
    84
   ],
   "loop": [
-   5704,
-   11108
+   5590,
+   10995
   ],
   "keys": null,
   "ref": false,
@@ -3853,8 +3853,8 @@
    5.579,
    5.863
   ],
-  "len": 0.25333333333333335,
-  "note": "f0 sd 11.9 c, loop -1 c off the note, loop 0.129-0.252 s sd 12.6 c score 0.263 seam hp-peak/p99.5 0.86 jump 0.19",
+  "len": 0.2507709750566893,
+  "note": "f0 sd 11.8 c, loop -1 c off the note, loop 0.127-0.249 s sd 11.9 c score 0.254 seam hp-peak/p99.5 0.90 jump 0.40",
   "art": "sus",
   "file": "voice/m5_scales_c_slow_piano_a.wav",
   "id": 0,
@@ -3869,14 +3869,14 @@
   "inst": "male",
   "rate": 44100,
   "root": 53,
-  "corr": -8,
+  "corr": -9,
   "vel": [
    0,
    84
   ],
   "loop": [
-   10876,
-   17908
+   10445,
+   17476
   ],
   "keys": null,
   "ref": false,
@@ -3884,8 +3884,8 @@
    0.023,
    0.476
   ],
-  "len": 0.4075283446712018,
-  "note": "f0 sd 12.9 c, loop +4 c off the note, loop 0.247-0.406 s sd 3.6 c score 0.149 seam hp-peak/p99.5 1.47 jump 0.14",
+  "len": 0.39773242630385486,
+  "note": "f0 sd 12.8 c, loop +4 c off the note, loop 0.237-0.396 s sd 2.6 c score 0.141 seam hp-peak/p99.5 1.19 jump 0.67",
   "art": "sus",
   "file": "voice/m5_scales_f_slow_piano_a.wav",
   "id": 0,
@@ -3900,23 +3900,23 @@
   "inst": "male",
   "rate": 44100,
   "root": 55,
-  "corr": -11,
+  "corr": 13,
   "vel": [
    0,
    84
   ],
   "loop": [
-   9672,
-   15030
+   7069,
+   14121
   ],
   "keys": null,
   "ref": false,
   "cut": [
-   0.575,
-   0.981
+   8.812,
+   9.276
   ],
-  "len": 0.34226757369614513,
-  "note": "f0 sd 13.4 c, loop +2 c off the note, loop 0.219-0.341 s sd 4.2 c score 0.544 seam hp-peak/p99.5 1.50 jump 0.86",
+  "len": 0.3216553287981859,
+  "note": "f0 sd 16.5 c, loop +1 c off the note, loop 0.160-0.320 s sd 12.0 c score 0.170 seam hp-peak/p99.5 0.90 jump 0.56",
   "art": "sus",
   "file": "voice/m5_scales_f_slow_piano_a.wav",
   "id": 0,
@@ -3931,14 +3931,14 @@
   "inst": "male",
   "rate": 44100,
   "root": 57,
-  "corr": -18,
+  "corr": -5,
   "vel": [
    0,
    84
   ],
   "loop": [
-   10950,
-   21443
+   10158,
+   15545
   ],
   "keys": null,
   "ref": false,
@@ -3946,8 +3946,8 @@
    8.162,
    8.678
   ],
-  "len": 0.48768707482993195,
-  "note": "f0 sd 13.9 c, loop +2 c off the note, loop 0.248-0.486 s sd 14.6 c score 0.090 seam hp-peak/p99.5 0.99 jump 0.35",
+  "len": 0.3539455782312925,
+  "note": "f0 sd 13.9 c, loop -1 c off the note, loop 0.230-0.352 s sd 4.4 c score 0.108 seam hp-peak/p99.5 0.90 jump 0.32",
   "art": "sus",
   "file": "voice/m5_scales_f_slow_piano_a.wav",
   "id": 0,
@@ -3968,8 +3968,8 @@
    84
   ],
   "loop": [
-   11566,
-   17179
+   11504,
+   16931
   ],
   "keys": null,
   "ref": false,
@@ -3977,8 +3977,8 @@
    1.567,
    2.113
   ],
-  "len": 0.39099773242630387,
-  "note": "f0 sd 16.6 c, loop +0 c off the note, loop 0.262-0.390 s sd 2.3 c score 0.147 seam hp-peak/p99.5 1.14 jump 0.87",
+  "len": 0.38537414965986394,
+  "note": "f0 sd 16.6 c, loop +0 c off the note, loop 0.261-0.384 s sd 2.4 c score 0.132 seam hp-peak/p99.5 1.14 jump 0.16",
   "art": "sus",
   "file": "voice/m5_scales_f_slow_piano_a.wav",
   "id": 0,
@@ -3999,8 +3999,8 @@
    84
   ],
   "loop": [
-   6353,
-   11680
+   6354,
+   11681
   ],
   "keys": null,
   "ref": false,
@@ -4008,8 +4008,8 @@
    2.798,
    3.094
   ],
-  "len": 0.26630385487528346,
-  "note": "f0 sd 20.0 c, loop -4 c off the note, loop 0.144-0.265 s sd 3.5 c score 0.699 seam hp-peak/p99.5 0.81 jump 0.67",
+  "len": 0.26632653061224487,
+  "note": "f0 sd 20.1 c, loop -4 c off the note, loop 0.144-0.265 s sd 3.4 c score 0.611 seam hp-peak/p99.5 0.83 jump 0.78",
   "art": "sus",
   "file": "voice/m5_scales_c_slow_piano_a.wav",
   "id": 0,
@@ -4030,8 +4030,8 @@
    84
   ],
   "loop": [
-   11693,
-   24495
+   4003,
+   23479
   ],
   "keys": null,
   "ref": false,
@@ -4039,8 +4039,8 @@
    5.538,
    6.235
   ],
-  "len": 0.5568934240362812,
-  "note": "f0 sd 15.5 c, loop -1 c off the note, loop 0.265-0.555 s sd 11.2 c score 0.137 seam hp-peak/p99.5 0.89 jump 0.69",
+  "len": 0.5338548752834467,
+  "note": "f0 sd 15.4 c, loop -0 c off the note, loop 0.091-0.532 s sd 11.9 c score 0.106 seam hp-peak/p99.5 1.40 jump 0.88",
   "art": "sus",
   "file": "voice/m5_long_pp_a.wav",
   "id": 0,
@@ -4055,14 +4055,14 @@
   "inst": "male",
   "rate": 44100,
   "root": 62,
-  "corr": 9,
+  "corr": 11,
   "vel": [
    0,
    84
   ],
   "loop": [
-   9292,
-   15636
+   8689,
+   15789
   ],
   "keys": null,
   "ref": false,
@@ -4070,8 +4070,8 @@
    6.507,
    6.949
   ],
-  "len": 0.35600907029478457,
-  "note": "f0 sd 6.6 c, loop -0 c off the note, loop 0.211-0.355 s sd 6.0 c score 0.264 seam hp-peak/p99.5 1.10 jump 0.47",
+  "len": 0.3594784580498866,
+  "note": "f0 sd 6.4 c, loop -0 c off the note, loop 0.197-0.358 s sd 5.9 c score 0.164 seam hp-peak/p99.5 1.10 jump 0.56",
   "art": "sus",
   "file": "voice/m5_scales_f_slow_piano_a.wav",
   "id": 0,
@@ -4086,14 +4086,14 @@
   "inst": "male",
   "rate": 44100,
   "root": 64,
-  "corr": 7,
+  "corr": 14,
   "vel": [
    0,
    84
   ],
   "loop": [
-   9270,
-   18699
+   10078,
+   21665
   ],
   "keys": null,
   "ref": false,
@@ -4101,8 +4101,8 @@
    5.846,
    6.38
   ],
-  "len": 0.4254648526077098,
-  "note": "f0 sd 13.8 c, loop -3 c off the note, loop 0.210-0.424 s sd 10.0 c score 0.067 seam hp-peak/p99.5 0.87 jump 0.23",
+  "len": 0.49272108843537415,
+  "note": "f0 sd 13.8 c, loop -4 c off the note, loop 0.229-0.491 s sd 11.2 c score 0.062 seam hp-peak/p99.5 1.17 jump 0.38",
   "art": "sus",
   "file": "voice/m5_scales_f_slow_piano_a.wav",
   "id": 0,
@@ -4117,14 +4117,14 @@
   "inst": "male",
   "rate": 44100,
   "root": 65,
-  "corr": 9,
+  "corr": 10,
   "vel": [
    0,
    84
   ],
   "loop": [
-   12557,
-   21538
+   12556,
+   21412
   ],
   "keys": null,
   "ref": false,
@@ -4132,8 +4132,8 @@
    4.005,
    4.58
   ],
-  "len": 0.48984126984126986,
-  "note": "f0 sd 16.3 c, loop +3 c off the note, loop 0.285-0.488 s sd 6.8 c score 0.094 seam hp-peak/p99.5 1.35 jump 0.80",
+  "len": 0.48698412698412696,
+  "note": "f0 sd 16.3 c, loop +3 c off the note, loop 0.285-0.486 s sd 6.8 c score 0.094 seam hp-peak/p99.5 1.35 jump 0.64",
   "art": "sus",
   "file": "voice/m5_scales_f_slow_piano_a.wav",
   "id": 0,
@@ -4154,8 +4154,8 @@
    84
   ],
   "loop": [
-   3921,
-   9279
+   4143,
+   9721
   ],
   "keys": null,
   "ref": false,
@@ -4163,8 +4163,8 @@
    4.656,
    4.992
   ],
-  "len": 0.211859410430839,
-  "note": "f0 sd 17.5 c, loop -0 c off the note, loop 0.089-0.210 s sd 3.8 c score 0.122 seam hp-peak/p99.5 0.83 jump 0.56",
+  "len": 0.22188208616780045,
+  "note": "f0 sd 17.5 c, loop -0 c off the note, loop 0.094-0.220 s sd 3.0 c score 0.110 seam hp-peak/p99.5 0.88 jump 0.52",
   "art": "sus",
   "file": "voice/m5_scales_f_slow_piano_a.wav",
   "id": 0,
@@ -4179,14 +4179,14 @@
   "inst": "male",
   "rate": 44100,
   "root": 47,
-  "corr": 32,
+  "corr": 27,
   "vel": [
    85,
    127
   ],
   "loop": [
-   6756,
-   12171
+   5732,
+   12232
   ],
   "keys": null,
   "ref": false,
@@ -4194,8 +4194,8 @@
    0.493,
    0.801
   ],
-  "len": 0.277437641723356,
-  "note": "f0 sd 20.5 c, loop +3 c off the note, loop 0.153-0.276 s sd 13.6 c score 0.624 seam hp-peak/p99.5 0.88 jump 0.39",
+  "len": 0.2788208616780045,
+  "note": "f0 sd 20.3 c, loop +3 c off the note, loop 0.130-0.277 s sd 11.6 c score 0.569 seam hp-peak/p99.5 0.78 jump 0.23",
   "art": "sus",
   "file": "voice/m5_long_pp_a.wav",
   "id": 0,
@@ -4210,14 +4210,14 @@
   "inst": "male",
   "rate": 44100,
   "root": 48,
-  "corr": 22,
+  "corr": 18,
   "vel": [
    85,
    127
   ],
   "loop": [
-   43457,
-   51954
+   37721,
+   57722
   ],
   "keys": null,
   "ref": false,
@@ -4225,8 +4225,8 @@
    0.987,
    2.987
   ],
-  "len": 1.1795464852607709,
-  "note": "f0 sd 15.7 c, loop +2 c off the note, loop 0.985-1.178 s sd 6.8 c score 0.098 seam hp-peak/p99.5 1.21 jump 0.87",
+  "len": 1.3103401360544218,
+  "note": "f0 sd 15.6 c, loop +11 c off the note, loop 0.855-1.309 s sd 9.5 c score 0.103 seam hp-peak/p99.5 1.08 jump 0.80",
   "art": "sus",
   "file": "voice/m5_long_straight_a.wav",
   "id": 0,
@@ -4247,8 +4247,8 @@
    127
   ],
   "loop": [
-   17855,
-   23203
+   17780,
+   23129
   ],
   "keys": null,
   "ref": false,
@@ -4256,8 +4256,8 @@
    1.486,
    2.055
   ],
-  "len": 0.5275963718820862,
-  "note": "f0 sd 19.8 c, loop +10 c off the note, loop 0.405-0.526 s sd 1.6 c score 0.224 seam hp-peak/p99.5 0.48 jump 0.29",
+  "len": 0.5259183673469388,
+  "note": "f0 sd 19.8 c, loop +10 c off the note, loop 0.403-0.524 s sd 1.9 c score 0.142 seam hp-peak/p99.5 0.37 jump 0.17",
   "art": "sus",
   "file": "voice/m5_scales_c_slow_forte_a.wav",
   "id": 0,
@@ -4272,14 +4272,14 @@
   "inst": "male",
   "rate": 44100,
   "root": 52,
-  "corr": -29,
+  "corr": -28,
   "vel": [
    85,
    127
   ],
   "loop": [
-   16456,
-   21966
+   16121,
+   21894
   ],
   "keys": null,
   "ref": false,
@@ -4287,8 +4287,8 @@
    2.206,
    2.815
   ],
-  "len": 0.499546485260771,
-  "note": "f0 sd 17.0 c, loop +9 c off the note, loop 0.373-0.498 s sd 3.8 c score 0.186 seam hp-peak/p99.5 0.95 jump 0.26",
+  "len": 0.4979138321995465,
+  "note": "f0 sd 17.1 c, loop +9 c off the note, loop 0.366-0.496 s sd 4.0 c score 0.095 seam hp-peak/p99.5 0.64 jump 0.32",
   "art": "sus",
   "file": "voice/m5_scales_c_slow_forte_a.wav",
   "id": 0,
@@ -4309,8 +4309,8 @@
    127
   ],
   "loop": [
-   14991,
-   24923
+   15370,
+   25051
   ],
   "keys": null,
   "ref": false,
@@ -4318,8 +4318,8 @@
    10.67,
    11.355
   ],
-  "len": 0.5665986394557823,
-  "note": "f0 sd 15.9 c, loop +1 c off the note, loop 0.340-0.565 s sd 19.0 c score 0.082 seam hp-peak/p99.5 1.20 jump 0.59",
+  "len": 0.5695011337868481,
+  "note": "f0 sd 15.9 c, loop +1 c off the note, loop 0.349-0.568 s sd 18.1 c score 0.070 seam hp-peak/p99.5 0.49 jump 0.34",
   "art": "sus",
   "file": "voice/m5_scales_c_slow_forte_a.wav",
   "id": 0,
@@ -4340,8 +4340,8 @@
    127
   ],
   "loop": [
-   5425,
-   13063
+   4844,
+   12705
   ],
   "keys": null,
   "ref": false,
@@ -4349,8 +4349,8 @@
    3.675,
    4.011
   ],
-  "len": 0.29766439909297054,
-  "note": "f0 sd 11.1 c, loop -2 c off the note, loop 0.123-0.296 s sd 7.8 c score 0.111 seam hp-peak/p99.5 0.95 jump 0.36",
+  "len": 0.289546485260771,
+  "note": "f0 sd 11.0 c, loop -1 c off the note, loop 0.110-0.288 s sd 10.0 c score 0.093 seam hp-peak/p99.5 0.94 jump 0.68",
   "art": "sus",
   "file": "voice/m5_scales_c_slow_forte_a.wav",
   "id": 0,
@@ -4371,8 +4371,8 @@
    127
   ],
   "loop": [
-   4036,
-   9413
+   4049,
+   9426
   ],
   "keys": null,
   "ref": false,
@@ -4380,8 +4380,8 @@
    2.99,
    3.291
   ],
-  "len": 0.21489795918367346,
-  "note": "f0 sd 19.1 c, loop +0 c off the note, loop 0.092-0.213 s sd 6.9 c score 0.288 seam hp-peak/p99.5 0.88 jump 0.06",
+  "len": 0.21519274376417233,
+  "note": "f0 sd 19.1 c, loop +0 c off the note, loop 0.092-0.214 s sd 7.0 c score 0.228 seam hp-peak/p99.5 0.88 jump 0.47",
   "art": "sus",
   "file": "voice/m5_scales_f_slow_forte_a.wav",
   "id": 0,
@@ -4402,8 +4402,8 @@
    127
   ],
   "loop": [
-   3802,
-   9168
+   3801,
+   9167
   ],
   "keys": null,
   "ref": false,
@@ -4411,8 +4411,8 @@
    3.767,
    4.133
   ],
-  "len": 0.2093424036281179,
-  "note": "f0 sd 20.3 c, loop -0 c off the note, loop 0.086-0.208 s sd 4.9 c score 0.477 seam hp-peak/p99.5 0.97 jump 0.49",
+  "len": 0.20931972789115647,
+  "note": "f0 sd 20.3 c, loop -0 c off the note, loop 0.086-0.208 s sd 4.9 c score 0.418 seam hp-peak/p99.5 0.95 jump 0.45",
   "art": "sus",
   "file": "voice/m5_scales_f_slow_forte_a.wav",
   "id": 0,
@@ -4427,14 +4427,14 @@
   "inst": "male",
   "rate": 44100,
   "root": 59,
-  "corr": -34,
+  "corr": -31,
   "vel": [
    85,
    127
   ],
   "loop": [
-   8635,
-   17373
+   9213,
+   18125
   ],
   "keys": null,
   "ref": false,
@@ -4442,8 +4442,8 @@
    8.423,
    9.033
   ],
-  "len": 0.3953968253968254,
-  "note": "f0 sd 20.1 c, loop +2 c off the note, loop 0.196-0.394 s sd 27.2 c score 0.080 seam hp-peak/p99.5 1.02 jump 0.51",
+  "len": 0.41244897959183674,
+  "note": "f0 sd 20.2 c, loop +1 c off the note, loop 0.209-0.411 s sd 26.1 c score 0.083 seam hp-peak/p99.5 1.24 jump 0.53",
   "art": "sus",
   "file": "voice/m5_scales_c_slow_forte_a.wav",
   "id": 0,
@@ -4458,14 +4458,14 @@
   "inst": "male",
   "rate": 44100,
   "root": 60,
-  "corr": -20,
+  "corr": -19,
   "vel": [
    85,
    127
   ],
   "loop": [
-   20262,
-   29291
+   20428,
+   29289
   ],
   "keys": null,
   "ref": false,
@@ -4473,8 +4473,8 @@
    5.346,
    6.188
   ],
-  "len": 0.6656462585034013,
-  "note": "f0 sd 14.7 c, loop +3 c off the note, loop 0.459-0.664 s sd 13.2 c score 0.121 seam hp-peak/p99.5 0.97 jump 0.46",
+  "len": 0.6656009070294785,
+  "note": "f0 sd 14.6 c, loop +3 c off the note, loop 0.463-0.664 s sd 13.5 c score 0.099 seam hp-peak/p99.5 0.99 jump 0.22",
   "art": "sus",
   "file": "voice/m5_long_straight_a.wav",
   "id": 0,
@@ -4489,14 +4489,14 @@
   "inst": "male",
   "rate": 44100,
   "root": 62,
-  "corr": 5,
+  "corr": 4,
   "vel": [
    85,
    127
   ],
   "loop": [
-   5510,
-   10938
+   5660,
+   11088
   ],
   "keys": null,
   "ref": false,
@@ -4504,8 +4504,8 @@
    10.426,
    10.739
   ],
-  "len": 0.2494784580498866,
-  "note": "f0 sd 9.7 c, loop -0 c off the note, loop 0.125-0.248 s sd 8.3 c score 0.337 seam hp-peak/p99.5 1.11 jump 0.17",
+  "len": 0.2528798185941043,
+  "note": "f0 sd 11.0 c, loop -0 c off the note, loop 0.128-0.251 s sd 8.6 c score 0.266 seam hp-peak/p99.5 1.34 jump 0.24",
   "art": "sus",
   "file": "voice/m5_scales_f_slow_forte_a.wav",
   "id": 0,
@@ -4520,14 +4520,14 @@
   "inst": "male",
   "rate": 44100,
   "root": 64,
-  "corr": 7,
+  "corr": 14,
   "vel": [
    85,
    127
   ],
   "loop": [
-   9270,
-   18699
+   10078,
+   21665
   ],
   "keys": null,
   "ref": false,
@@ -4535,8 +4535,8 @@
    5.846,
    6.38
   ],
-  "len": 0.4254648526077098,
-  "note": "f0 sd 13.8 c, loop -3 c off the note, loop 0.210-0.424 s sd 10.0 c score 0.067 seam hp-peak/p99.5 0.87 jump 0.23",
+  "len": 0.49272108843537415,
+  "note": "f0 sd 13.8 c, loop -4 c off the note, loop 0.229-0.491 s sd 11.2 c score 0.062 seam hp-peak/p99.5 1.17 jump 0.38",
   "art": "sus",
   "file": "voice/m5_scales_f_slow_piano_a.wav",
   "id": 0,
@@ -4551,14 +4551,14 @@
   "inst": "male",
   "rate": 44100,
   "root": 65,
-  "corr": -36,
+  "corr": -20,
   "vel": [
    85,
    127
   ],
   "loop": [
-   10300,
-   19128
+   10057,
+   18884
   ],
   "keys": null,
   "ref": false,
@@ -4566,8 +4566,8 @@
    6.867,
    7.709
   ],
-  "len": 0.43519274376417233,
-  "note": "f0 sd 18.5 c, loop +2 c off the note, loop 0.234-0.434 s sd 21.2 c score 0.059 seam hp-peak/p99.5 1.38 jump 0.45",
+  "len": 0.42965986394557826,
+  "note": "f0 sd 22.5 c, loop +1 c off the note, loop 0.228-0.428 s sd 28.2 c score 0.056 seam hp-peak/p99.5 1.34 jump 0.49",
   "art": "sus",
   "file": "voice/m5_scales_f_slow_forte_a.wav",
   "id": 0,
@@ -4582,14 +4582,14 @@
   "inst": "male",
   "rate": 44100,
   "root": 67,
-  "corr": -12,
+  "corr": -10,
   "vel": [
    85,
    127
   ],
   "loop": [
-   3760,
-   9094
+   3798,
+   9132
   ],
   "keys": null,
   "ref": false,
@@ -4597,8 +4597,8 @@
    7.767,
    8.022
   ],
-  "len": 0.20766439909297052,
-  "note": "f0 sd 22.8 c, loop -0 c off the note, loop 0.085-0.206 s sd 16.2 c score 0.494 seam hp-peak/p99.5 1.16 jump 0.28",
+  "len": 0.20852607709750567,
+  "note": "f0 sd 22.7 c, loop +0 c off the note, loop 0.086-0.207 s sd 15.8 c score 0.485 seam hp-peak/p99.5 1.17 jump 0.47",
   "art": "sus",
   "file": "voice/m5_scales_f_slow_forte_a.wav",
   "id": 0,

@@ -84,12 +84,13 @@ Freesound ids: 48028, 256480, 368377, 492981 CC0; 77944, 156664, 195152, 195689,
 
 ## The singing
 
-A singer breathes, and a line rises and falls. `arrange.py`'s `sing` gives both voices that, at the MIDI level only: the notes stay the tune's, the samples stay as recorded.
+A singer breathes, and a line rises and falls. `arrange.py`'s `sing` gives both voices that, at the MIDI level: the notes stay the tune's, the samples stay as recorded (the male's with an EQ).
 
 - **Breaths:** the tune is cut into phrases of one breath, 2.5 to 5 s, never over 6.5 s (`breaths`: dynamic programming; a phrase ends best on a long note that ends on the bar line). Each phrase's last note gives 0.15 to 0.4 s of its end to a rest. No breath sound: `0.data` has no free recording of one.
-- **Ups and downs:** expression (CC11, 78 to 118) and velocity rise to the phrase's highest note and fall to its end. Higher phrases, and the song's middle, sing louder. Velocity crosses the layer split (85): soft takes at a phrase's edges, forte at its peak. Downbeats get an accent.
+- **Ups and downs:** expression (CC11, 78 to 118; the male voice's below) and velocity rise to the phrase's highest note and fall to its end. Higher phrases, and the song's middle, sing louder. Velocity crosses the layer split (85): soft takes at a phrase's edges, forte at its peak. Downbeats get an accent.
 - **Ornaments**, seeded per tune: a quick slide into some notes (three quarters of the step, at most 1.5 semitones, 75 to 90 ms); on long notes a grace note from the mode's next tone above (below, when the line just came down from it), or a turn (above, on, below, on: 0.23 s); a small fall (35 cents) into about half the breaths.
 - **Vibrato** on notes of a quarter or longer: it starts after 0.3 s and grows for 0.45 s, 16 to 40 cents, deepest at a phrase's peak, about 5.2 Hz, a little faster as it goes.
+- **The male voice**, bare, sounds bowed, like a violin, so he gets more (`STYLE` in `arrange.py`): a vibrato that wanders (rate ±12 %, width ±45 %, at most 45 cents), a scoop of 25 to 45 cents from below into most phrase starts and about half his other notes, long notes that swell for a third and then fade, a level that shimmers (±3 of CC11), and more contrast: CC11 56 to 122, velocity 62 to 102, weak phrases weaker. His samples get more chest: +8 dB under 300 Hz, -5 dB at 3 kHz (`dsp.body`), and a 0.1 s attack. Alone in `composer-seed1`, 14 % of his energy lies under 300 Hz (5 % bare), and his spectral centroid is 675 Hz (819 Hz bare).
 
 All of it is pitch bend (2 semitones' range). A voice's notes take turns on two MIDI channels, so a slide bends only its own note. The male part, six tunes:
 
@@ -97,11 +98,11 @@ All of it is pitch bend (2 semitones' range). A voice's notes take turns on two 
 |---|---|---|
 | rests a minute | 0 | 9.2 to 12.8 (0.15 to 0.4 s each) |
 | longest line without a breath | 19.5 to 41 s | 5.0 s; the last, with its held note, 6.6 s |
-| notes on the soft layer | 42 of 252 | 100 of 252 |
-| notes that start with a slide, grace note or turn | 0 | 39 slides, 22 grace notes and turns |
-| loudness range alone (LRA) | 5.5 to 12.9 LU, median 9.2 | 9.2 to 15.0 LU, median 13.7 |
-| 400 ms level, 10th to 95th percentile, alone | 6.2 to 12.2 dB | 13.0 to 16.8 dB |
-| loudness range of the whole mix | 3.7 to 8.7 LU | 6.0 to 10.0 LU |
+| notes on the soft layer | 42 of 252 | 129 of 252 |
+| notes that start with a slide, grace note or turn | 0 | 39 slides, 22 grace notes and turns; 82 scoops |
+| loudness range alone (LRA) | 5.5 to 12.9 LU, median 9.2 | 9.6 to 17.5 LU, median 13.2 |
+| 400 ms level, 10th to 95th percentile, alone | 6.2 to 12.2 dB | 18.6 to 23.2 dB |
+| loudness range of the whole mix | 3.7 to 8.7 LU | 7.0 to 10.6 LU |
 
 The board's arranger ([step 9](../LAB_9---Arranger/README.md)) keeps the other leads' rules for the voices: no breaths, slides or turns.
 
@@ -120,7 +121,7 @@ FluidSynth renders each part alone (gain 0.6, 48 kHz, its reverb and chorus); a 
 
 ## Weakest instruments
 
-- **Voices:** each sings one vowel, with no consonants: real songs change both. The scale notes last 0.2 to 0.5 s, so most loops are short (0.12 to 0.3 s); a long note holds one vowel colour, with the vibrato `arrange.py` adds (16 to 40 cents, about 5.2 Hz). The singers' own pitch wanders: 7 cents (female) and 11 cents (male) around the key inside a held note. The worst loop seams click a little (1.83 at most, male-47; the clarinet 1.4; `measure.txt`). The female voice measures further from its own notes than General MIDI's choir does (2.46 against 1.66); the male voice closer (1.69 against 3.07).
+- **Voices:** each sings one vowel, with no consonants: real songs change both. The scale notes last 0.2 to 0.5 s, so most loops are short (0.12 to 0.3 s); a long note holds one vowel colour, with the vibrato `arrange.py` adds (16 to 40 cents, about 5.2 Hz; the male's wanders). The singers' own pitch wanders: 7 cents (female) and 11 cents (male) around the key inside a held note. The worst loop seams click a little (2.17 at most, male-47; the clarinet 1.4; `measure.txt`). The female voice measures further from its own notes than General MIDI's choir does (2.46 against 1.66); the male voice closer (1.66 against 2.80). Longer loops would need longer steady notes: VocalSet's long tones last about 3 s but come on three keys only.
 - **Cello:** a section, not a solo cello: the only CC0 cello notes with held and short bows on every key found. Its held notes carry their own vibrato, so `arrange.py` bends half as deep on them.
 - **Saz:** fcerim uploaded the notes as MP3, so most samples are lossy. Only six keys have a second take. There are none from Bb2 to D3 and none above E4: those keys stretch a neighbour up to 3 semitones (the saz lead plays C3 to G4). Eb3 is fcerim's koma note, tuned down 55 cents. Other free saz notes are few: ajaysm's scale (three keys used); spidervis's CC BY "Etnikbozuntu" keys are one 3 s tremolo transposed to each key (the same envelope on all seven), not notes; Wikimedia Commons' saz recording is CC BY-SA. It still measures closest of the three saz sounds.
 - **Ud:** four notes, C2, G2, A2, C3; D2, F2 and D3 stretch a neighbour 2 semitones. The C2 comes from a tuning recording, Freesound's lossy preview.

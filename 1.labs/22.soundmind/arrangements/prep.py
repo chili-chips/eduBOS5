@@ -157,16 +157,18 @@ def sung_notes(path, fmin, fmax, min_s=0.25):
     return out
 
 
-def sung(cache, inst, layer, files, fmin, fmax, vel, lvl):
+def sung(cache, inst, layer, files, fmin, fmax, vel, lvl, chest=False):
     """A singer's notes on one vowel, one sample a key: every steady note of the scales and
     long tones, a 20 ms fade in, a loop in its middle; a key takes its steadiest loop (pitch
     spread under 15 cents), then the longest, of those within 40 cents of it. The key and its
     tuning: the pitch a 1.5 s note holds. files: (path, own layer); a take of the
-    other layer only fills a key this layer has none of."""
+    other layer only fills a key this layer has none of. chest: dsp.body's EQ first."""
     takes = {}
     for f, own in files:
         for t0, t1, m in sung_notes(f, fmin, fmax):
             x, sr = load(f, t0, min(t1, t0 + 2.0))
+            if chest:
+                x = body(x, sr)
             nf = int(0.02 * sr)
             x[:nf] *= np.sin(np.linspace(0, np.pi / 2, nf)) ** 2
             dur = len(x) / sr
@@ -344,14 +346,15 @@ def main():
     # ---- voices (VocalSet): f5 (mezzo-soprano), m5 (baritone) on the vowel a, from their
     # slow scales in C and F and their long tones (3 keys): a sample on every note found;
     # scales piano and long tones pp the soft layer, scales forte and straight long tones the loud;
-    # a key one layer has no take of borrows the other layer's
+    # a key one layer has no take of borrows the other layer's. The baritone gets more
+    # chest and less edge (dsp.body: +8 dB under 300 Hz, -5 dB at 3 kHz): bare, he sounds bowed
     for who, inst, fmin, fmax in (('f5', 'female', 190, 900), ('m5', 'male', 90, 430)):
         take = {'p': ['scales_c_slow_piano', 'scales_f_slow_piano', 'long_pp'],
                 'f': ['scales_c_slow_forte', 'scales_f_slow_forte', 'long_straight']}
         for layer, other, vr, lv in (('p', 'f', (0, 84), -16), ('f', 'p', (85, 127), -13)):
             files = [(find(f'voice/{who}_{t}_a.wav'), own) for own, ly in ((True, layer), (False, other))
                      for t in take[ly]]
-            sung(cache, inst, layer, files, fmin, fmax, vr, lv)
+            sung(cache, inst, layer, files, fmin, fmax, vr, lv, chest=who == 'm5')
 
     # ---- def kit: ajneye's daf (dum, tek, two layers each), bendir dum low, pjcohen tambourine
     daf = find('def/17884*.wav')

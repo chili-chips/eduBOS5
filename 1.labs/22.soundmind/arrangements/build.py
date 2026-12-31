@@ -40,7 +40,8 @@ SPEC = {
     'cello-held-ring': ('Cello held ringing', (11, 42), dict(attackVolEnv=tc(0.15), releaseVolEnv=tc(1.5)), 1,
                         ('cello', {'sus'})),
     'female':    ('Female voice (a)', (8, 52), dict(attackVolEnv=tc(0.06), releaseVolEnv=tc(0.15)), 1),
-    'male':      ('Male voice (a)', (8, 53), dict(attackVolEnv=tc(0.06), releaseVolEnv=tc(0.15)), 1),
+    # the male voice comes in softer, as a sung note does, not a bow's bite
+    'male':      ('Male voice (a)', (8, 53), dict(attackVolEnv=tc(0.1), releaseVolEnv=tc(0.15)), 1),
 }
 # the short layer of an instrument with two articulations: its own envelope, no loop
 SHORT_ENV = {'cello': dict(releaseVolEnv=tc(0.2)), 'cello-ring': dict(releaseVolEnv=tc(1.5))}

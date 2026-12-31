@@ -331,6 +331,27 @@ def lead(tr, tune, t0, rng, hold_end=None, xrng=None):
 PHRASE_S = (2.5, 5.0, 6.5)
 BREATH_S = (0.15, 0.40)     # the rest a breath takes from a phrase's last note
 CENTS = 8191 / 200          # pitch bend steps a cent (bend range: 2 semitones)
+# Each voice: CC11 and velocity, floor and span over a phrase; a phrase's strength, floor
+# and how much its height adds. alive: the male's extras, for a line that sounded bowed:
+# a vibrato that wanders, a scoop into notes, long notes that swell and fade, a level
+# that shimmers. He also sings with more contrast, phrase to phrase and within one.
+STYLE = {'female': dict(cc=(78, 40), vel=(70, 26), phrase=(.6, .25), alive=False),
+         'male': dict(cc=(56, 66), vel=(62, 40), phrase=(.35, .5), alive=True)}
+
+
+class Wander:
+    """Smooth noise, -1 to 1: a random knot every step seconds, a cosine between them."""
+
+    def __init__(self, r, step):
+        self.r, self.step, self.k = r, step, []
+
+    def __call__(self, x):
+        i, f = divmod(max(0, x) / self.step, 1)
+        i = int(i)
+        while len(self.k) < i + 2:
+            self.k.append(self.r.uniform(-1, 1))
+        w = .5 - .5 * math.cos(math.pi * f)
+        return self.k[i] * (1 - w) + self.k[i + 1] * w
 
 
 def breaths(tune):
@@ -391,7 +412,10 @@ def sing(tr, tune, t0, rng, hold_end, xr):
     Ornaments, drawn from xr: a slide into some notes, a grace note or a turn from the
     mode's own tones on long ones, a small fall into a breath. All pitch bend: the notes
     stay the tune's. Vibrato on long notes grows after 0.3 s, deepest at a phrase's peak.
-    rng: the same draws as lead()'s, so the other parts stay as they were."""
+    rng: the same draws as lead()'s, so the other parts stay as they were.
+    STYLE gives each voice its dynamics; the male's extras draw from their own jr."""
+    st = STYLE[tr.role]
+    jr = random.Random(f'{tune.name} {tr.role}')
     notes, bar, off = tune.notes, tune.bar, tune.off
     w = METERS[tune.meter['name']][1]
     spt = tune.tempo / TPB / 1e6                          # seconds a tick
@@ -422,7 +446,8 @@ def sing(tr, tune, t0, rng, hold_end, xr):
         top = max(range(a, b + 1), key=lambda i: (notes[i][2], notes[i][1]))
         ta, tb = on[a], end[b] if not (b == len(notes) - 1 and held) else nominal[b]
         xp = min(.75, max(.3, (on[top] - ta) / max(1, tb - ta)))
-        g = .6 + .25 * (notes[top][2] - lo_p) / max(1, hi_p - lo_p) \
+        g0, gh = st['phrase']
+        g = g0 + gh * (notes[top][2] - lo_p) / max(1, hi_p - lo_p) \
             + .15 * math.sin(math.pi * (k + .5) / len(ends)) + xr.uniform(-.04, .04)
         spans.append((a, b, ta, tb, xp, min(1, g), top))
         a = b + 1
@@ -437,9 +462,10 @@ def sing(tr, tune, t0, rng, hold_end, xr):
         return .5 + .5 * math.cos(math.pi * (x - xp) / (1 - xp))
 
     def level(k, t):
-        return 78 + 40 * spans[k][5] * arc(k, t)
+        return st['cc'][0] + st['cc'][1] * spans[k][5] * arc(k, t)
 
     # expression: the phrase curve on both channels, a swell on long notes
+    shimmer = Wander(jr, .18)
     tick = on[0] - 1
     stop = hold_end if held else end[-1]
     while tick < stop:
@@ -448,7 +474,13 @@ def sing(tr, tune, t0, rng, hold_end, xr):
         e = level(k, min(tick, spans[k][3]))
         d = notes[i][1]
         if d >= 4 and tick < end[i]:
-            e += 6 * math.sin(math.pi * min(1, (tick - on[i]) / max(1, end[i] - on[i])))
+            u = min(1, (tick - on[i]) / max(1, end[i] - on[i]))
+            if st['alive']:                              # up for a third of the note, then a fade
+                e += 7 * math.sin(math.pi / 2 * min(1, u / .35)) - 14 * max(0, u - .35) / .65
+            else:
+                e += 6 * math.sin(math.pi * u)
+        if st['alive']:
+            e += 3 * shimmer((tick - on[0]) * spt)
         if i == len(notes) - 1 and held:                 # the last note dies away
             e *= 1 - .33 * min(1, (tick - on[i]) / max(1, hold_end - on[i]))
         for c in tr.chs:
@@ -461,7 +493,7 @@ def sing(tr, tune, t0, rng, hold_end, xr):
         ch = tr.chs[i % len(tr.chs)]
         last = i == len(notes) - 1
         pos = (s + off) % bar
-        v = 70 + 26 * g * arc(k, on[i])
+        v = st['vel'][0] + st['vel'][1] * g * arc(k, on[i])
         v += 8 if pos == 0 else 4 if accent(w, pos) >= .5 else -5 if pos % 2 else 0
         v += .4 * (p - med) + (3 if d >= 4 else 0) + rng.uniform(-3, 3) - (3 if last else 0)
         # the bend curve: (seconds from the onset, cents)
@@ -484,6 +516,9 @@ def sing(tr, tune, t0, rng, hold_end, xr):
                 side = up if up and iv != -up else -dn if dn else None
                 if side:
                     curve = [(0, 100 * side), (.075, 100 * side), (.11, 0)]
+        elif st['alive'] and d >= 2 and jr.random() < (.8 if prev_breath else .45):   # a scoop from below
+            dip, T = jr.uniform(25, 45), jr.uniform(.07, .11)
+            curve = [(x * T, -dip * (1 - x) ** 2) for x in (0, .25, .5, .75, 1)]
         start = on[i]
         length = end[i] - start
         dur_s = length * spt
@@ -492,13 +527,20 @@ def sing(tr, tune, t0, rng, hold_end, xr):
         vdepth = min(40, 16 + 16 * arc(k, start) + (8 if i in ends else 0))
         rate = 5.2 + xr.uniform(-.3, .3)
         stop = end[i] if i in ends or last else on[i + 1]
+        wrate, wdepth = Wander(jr, .4), Wander(jr, .5)     # the male's: rate and depth wander
+        ph, last_x = 0, .3
         t = start - 1
         while True:
             x = max(0, (t - start) * spt)
             c = knots(curve, x)
             if vib and x > .3:
                 age = x - .3
-                c += vdepth * min(1, age / .45) * math.sin(2 * math.pi * rate * (1 + .06 * min(1, age)) * age)
+                if st['alive']:                          # +-12 % rate, +-45 % width, at most 45 cents
+                    ph += 2 * math.pi * rate * (1 + .06 * min(1, age)) * (1 + .12 * wrate(age)) * (x - last_x)
+                    last_x = x
+                    c += min(45, vdepth * (1 + .45 * wdepth(age))) * min(1, age / .45) * math.sin(ph)
+                else:
+                    c += vdepth * min(1, age / .45) * math.sin(2 * math.pi * rate * (1 + .06 * min(1, age)) * age)
             if fall and x > dur_s - .12:
                 c -= 35 * (x - (dur_s - .12)) / .12
             tr.bend(t, c * CENTS, ch)

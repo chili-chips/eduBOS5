@@ -229,6 +229,18 @@ def bands3(x, sr, edges=(500, 2000)):
     return out
 
 
+def body(x, sr, lo_db=8, lo_hz=300, cut_db=-5, cut_hz=3000):
+    """More chest, less edge: a low shelf (lo_db well under lo_hz, half of it at lo_hz)
+    and a bell about 1.4 octaves wide at cut_hz. Zero phase, by FFT; the RMS stays."""
+    pad = 16384
+    y = np.concatenate([np.zeros(pad), x, np.zeros(pad)])
+    f = np.maximum(np.fft.rfftfreq(len(y), 1 / sr), 1)
+    g = lo_db / (1 + np.exp(np.log2(f / lo_hz) / .35)) \
+        + cut_db * np.exp(-.5 * (np.log2(f / cut_hz) / .6) ** 2)
+    y = np.fft.irfft(np.fft.rfft(y) * 10 ** (g / 20), len(y))[pad:pad + len(x)]
+    return y * math.sqrt(np.mean(x ** 2) / np.mean(y ** 2))
+
+
 def db_slope(x, sr, t0, t1):
     """The level's fall over t0..t1 s, dB/s (a line through the 50 ms envelope)."""
     e = 20 * np.log10(env(x, sr, 50) + 1e-12)
