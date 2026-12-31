@@ -44,7 +44,8 @@
 # A line per build: block RAMs and RAM16 cells in all, Gowin and Yosys.
 # Waivers: "gowin-ram <regex>" lines in run-lint-waivers.txt, a reason above.
 #
-# usage (WSL; Yosys with read_slang on PATH, as for run-lint.sh):
+# usage (WSL; Yosys with read_slang on PATH, as for run-lint.sh; yosys-config
+# on PATH, next to yosys, or in YOSYS_CONFIG):
 #   python3 check-gowin-ram.py                 every finished Gowin build in the repo
 #   python3 check-gowin-ram.py <dir> ...       the builds in these folders (the .gprj's)
 #   python3 check-gowin-ram.py -v ...          also a line per memory
@@ -57,6 +58,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -68,6 +70,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 LUT_MAX_DEPTH = int(os.environ.get("RAM_LUT_MAX_DEPTH_GOWIN", "64"))  # as run-lint-ram.py
 YOSYS = os.environ.get("YOSYS", "yosys")
+YOSYS_CONFIG = os.environ.get("YOSYS_CONFIG")  # as run-lint.sh; default: found below
 FAMILY = "gw2a"  # GW2AR-18, as GOWIN_FAMILY in sources.sh
 
 BSRAM = {"SP", "SPX9", "SDP", "SDPB", "SDPX9B", "DP", "DPB", "DPX9B", "pROM", "pROMX9"}
@@ -383,8 +386,23 @@ def win2wsl(p, base):
     return Path(f"/mnt/{p[0].lower()}/{p[3:]}")
 
 
+def yosys_config():
+    """yosys-config: $YOSYS_CONFIG, on PATH, or next to the Yosys this check runs."""
+    if YOSYS_CONFIG:
+        return YOSYS_CONFIG
+    found = shutil.which("yosys-config")
+    if found:
+        return found
+    yosys = shutil.which(YOSYS)
+    if yosys and (Path(yosys).parent / "yosys-config").exists():
+        return str(Path(yosys).parent / "yosys-config")
+    raise RuntimeError("no yosys-config (it comes with Yosys, e.g. the OSS CAD Suite's bin):"
+                       " put it on PATH or set YOSYS_CONFIG")
+
+
 def gowin_lib_names():
-    d = subprocess.run(["yosys-config", "--datdir"], capture_output=True, text=True,
+    # Yosys's data folder: its Gowin cell models
+    d = subprocess.run([yosys_config(), "--datdir"], capture_output=True, text=True,
                        check=True).stdout.strip()
     names = set()
     for f in ("cells_sim.v", f"cells_xtra_{FAMILY}.v"):
