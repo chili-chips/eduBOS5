@@ -29,7 +29,7 @@ It brings the sound labs before it together:
 
 ## The steps
 
-Twelve steps, each a page. Step 1 ports opl3_fpga as it is and measures it against Nuked-OPL3, a C model of the real chip. Steps 2 to 7 rebuild it block by block, in the house style, each checked against the same model. Step 8 puts it on eduSOC. Step 9 plays TetriSaraj on it. Step 10 gives it its own clock. Steps 11 and 12 make it small: one datapath for all 36 operators, then serial arithmetic.
+Eleven steps, each a page. Step 1 ports opl3_fpga as it is and measures it against Nuked-OPL3, a C model of the real chip. Steps 2 to 7 rebuild it block by block, in the house style, each checked against the same model. Step 8 puts it on eduSOC. Step 9 plays TetriSaraj on it. Step 10 gives it its own clock. Step 11 makes it small: one datapath for all 36 operators, at eduSOC's 108 MHz.
 
 **Two rules for our RTL, from step 2 on.** A flop gets its start value from its reset, never from an initial value. One reset everywhere: `srst_n`, active low, asynchronous in every flop. It works with no clock, and `opl3_pll` releases it in step with the clock. A memory up to 64 words deep goes to LUT RAM, however wide; a deeper one to block RAM, in both Gowin and Yosys. Part 4 shows [the memories](LAB_4---LogSineExp/README.md).
 
@@ -47,8 +47,7 @@ Twelve steps, each a page. Step 1 ports opl3_fpga as it is and measures it again
 <tr><td><sub><a href="LAB_8---eduSOC/README.md">8</a></sub></td><td><sub>eduSOC: a Sound Blaster Pro 2</sub></td><td><sub>the PC's ports on a RISC-V; the DSP, its DMA and rate; a mixer: scaling, clipping; a MIDI player from the microSD card, a VGM player</sub></td><td><sub>none (+ 1 as is)</sub></td></tr>
 <tr><td><sub><a href="LAB_9---TetriSaraj/README.md">9</a></sub></td><td><sub>TetriSaraj with a Sound Blaster</sub></td><td><sub>a game's sound as DOS games did it: FM music a note at a time, recorded effects by DMA, a mixer that ducks the music; no samples for the CPU</sub></td><td><sub>none (+ 1 as is)</sub></td></tr>
 <tr><td><sub><a href="LAB_10---ExactClock/README.md">10</a></sub></td><td><sub>the exact clock</sub></td><td><sub>the board's MS5351M at the chip's own clock: exactly 49 716 Hz; a fractional PLL; a clock-domain crossing</sub></td><td><sub>none (+ 1 as is)</sub></td></tr>
-<tr><td><sub><a href="LAB_11---SmallChip/README.md">11</a></sub></td><td><sub>the small OPL3</sub></td><td><sub>one datapath, 4 steps a slot; registers and state in block RAM; one adder, one table port, one multiplier; still bit-exact</sub></td><td><sub>none (+ 1 as is)</sub></td></tr>
-<tr><td><sub><a href="LAB_12---SmallestChip/README.md">12</a></sub></td><td><sub>the smallest OPL3</sub></td><td><sub>byte-serial: one 8-bit adder, 51 clocks a slot; operands in LUT RAM, a step table; a write log, a sample later; still bit-exact, at 108 MHz</sub></td><td><sub>none (+ 1 as is)</sub></td></tr>
+<tr><td><sub><a href="LAB_11---SmallChip/README.md">11</a></sub></td><td><sub>the small OPL3</sub></td><td><sub>one datapath, 4 steps a slot; registers and state in block RAM; one adder, one table port, two DSPs; 108 MHz, every path one clock; still bit-exact</sub></td><td><sub>none (+ 1 as is)</sub></td></tr>
 </table>
 
 ## Listen: part by part
@@ -69,7 +68,7 @@ Each part's bench writes the RTL's sound and Nuked-OPL3's for the same test tune
 <tr><td><sub>7 → 11</sub></td><td><sub>the small chip: one datapath</sub></td><td><sub>0</sub></td><td><sub>❌ none, by design: the same samples</sub></td><td><sub><a href="LAB_11---SmallChip/README.md#results">bench</a></sub></td></tr>
 </table>
 
-On the board, one part after another: `openFPGALoader -b tangnano20k LAB_<n>---*/1.gowin/impl/pnr/lab_19_<n>.fs` for parts 1 to 7, 11 and 12; parts 8 and 10 build into `1.gowin/build/lab_19_<n>/impl/pnr/`; part 9 runs on part 8's bitstream.
+On the board, one part after another: `openFPGALoader -b tangnano20k LAB_<n>---*/1.gowin/impl/pnr/lab_19_<n>.fs` for parts 1 to 7 and 11; parts 8 and 10 build into `1.gowin/build/lab_19_<n>/impl/pnr/`; part 9 runs on part 8's bitstream.
 
 ## Tips: measuring fixes you can't hear
 
@@ -117,7 +116,7 @@ What this lab adds:
 - the card on its own, on a small board, with our own RISC-V SoC instead of a PC around it;
 - bit-exact against Nuked-OPL3 at every step: part 7 differs in 0 samples, in every section;
 - 13 upstream bugs found (opl3_fpga #56 to #67), each with a test that catches it;
-- built in 12 steps, each explained, measured and drawn; open tools end to end (Apicula next to Gowin for parts 1 to 7, 11 and 12);
+- built in 11 steps, each explained, measured and drawn; open tools end to end (Apicula next to Gowin for parts 1 to 7 and 11);
 - a small build: part 11 runs the 36 operators on one datapath, bit-exact still.
 
 **References:** [VGM specification](https://vgmrips.net/wiki/VGM_Specification), [vgmrips.net](https://vgmrips.net) (VGM files); [Nuked-OPL3](https://github.com/nukeykt/Nuked-OPL3); [ao486](https://github.com/alfikpl/ao486), [ao486_MiSTer](https://github.com/RobertPeip/ao486_MiSTer), [MiSTer forum: OPL3 in ao486](https://misterfpga.org/viewtopic.php?p=85835); [opl3_fpga](https://github.com/gtaylormb/opl3_fpga); [opl3-tang20k](https://github.com/carlosbravoa/opl3-tang20k); [JTOPL](https://github.com/jotego/jtopl); [OPL3_20](https://opencores.org/projects/opl3_20); [es688_isa8](https://github.com/hkzlab/es688_isa8); [Sound Blaster on Wikipedia](https://en.wikipedia.org/wiki/Sound_Blaster).

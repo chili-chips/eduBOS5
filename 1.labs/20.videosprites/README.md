@@ -1,4 +1,4 @@
-[< Prev: Soundblaster lab 12: the smallest OPL3](../19.soundblaster/LAB_12---SmallestChip/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: Videosprites lab 1: one sprite >](LAB_1---OneSprite/README.md)<!-- nav -->
+[< Prev: Soundblaster lab 11: the small OPL3](../19.soundblaster/LAB_11---SmallChip/README.md) · [Back to **eduBOS5**](../../README.md) · [Next: Videosprites lab 1: one sprite >](LAB_1---OneSprite/README.md)<!-- nav -->
 
 # Videosprites
 
