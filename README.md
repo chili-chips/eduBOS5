@@ -60,7 +60,7 @@
 eduBOS5 is the CPU of these open-source projects:
 
 <table align="center"><tr>
-<td align="center" width="33%"><a href="https://github.com/chili-chips/openPCIE"><img height="96" alt="openPCIE Root Complex project logo" src="0.doc/artwork/pcie2rootc.hex.png"></a><br><b><a href="https://github.com/chili-chips/openPCIE">openPCIE</a></b><br><sub>AMD Artix-7</sub><br>the PCIE Root Complex SoC: 2-state, 3-state at x4 Gen2</td>
+<td align="center" width="33%"><a href="https://github.com/chili-chips/openPCIE"><img height="96" alt="openPCIE Root Complex project logo" src="0.doc/artwork/pcie2rootc.hex.png"></a><br><b><a href="https://github.com/chili-chips/openPCIE">openPCIE</a></b><br><sub>AMD Artix-7</sub><br>the PCIE Root Complex SoC: 2-state, 3-state at x4 Gen2; eduBOS5 runs at 250 MHz</td>
 <td align="center" width="33%"><a href="https://github.com/chili-chips/wireguard-fpga"><img height="96" alt="wireguard-fpga project logo" src="0.doc/artwork/wireguard-fpga.logo.png"></a><br><b><a href="https://github.com/chili-chips/wireguard-fpga">wireguard-fpga</a></b><br><sub>AMD Artix-7</sub><br>the WireGuard control plane, RV32IM</td>
 <td align="center" width="33%"><a href="https://github.com/chili-chips/openCologne-PCIE"><img height="96" alt="openCologne-PCIE project logo" src="0.doc/artwork/openCologne-PCIE.hex.png"></a><br><b><a href="https://github.com/chili-chips/openCologne-PCIE">openCologne-PCIE</a></b><br><sub>Cologne Chip GateMate</sub><br>the SoC: 3-state, register file in block RAM (<code>USE_BRAMRF</code>)</td>
 </tr></table>
