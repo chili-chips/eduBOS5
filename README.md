@@ -520,7 +520,7 @@ Posts' sampler, looking back:
 ## Acknowledgments
 
 <div align="center">
-  <img width="95%" alt="Thank you! Hvala! To everyone who helped eduBOS5 and its labs come to life: those who teach with them, learn with them and try them out, the communities that gave them a stage, the makers of the chips and boards they run on, and the developers of every open-source tool they are made with." src="0.doc/images/acknowledgments.banner.png">
+  <img width="95%" alt="Thank you! Hvala! To everyone who helped eduBOS5~eduSOC~eduML and its labs come to life: those who teach with them, learn with them and try them out, the communities that gave them a stage, the makers of the chips and boards they run on, and the developers of every open-source tool they are made with." src="0.doc/images/acknowledgments.banner.png">
 </div>
 
 <div align="center">
