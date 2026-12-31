@@ -442,9 +442,9 @@ Vivado may put a 32-word RAM with registered reads in block RAM, 2 RAMB18 with a
 |---|---|---|
 | WNS / Fmax | +0.078 ns (255 MHz); +0.102 ns with `ExtraTimingOpt`, `AggressiveExplore` | eduSOC 111.4 MHz (108 needed) |
 | worst path | `instr` -> the shifter register, 5 LUTs | `instr_decode.JALR` -> the ALU -> the register file's write data, 7 levels, +0.28 ns |
-| CPU LUT (incl. LUT RAM) / FF | 1250 (44) / 928 | 1655 LUT, 322 ALU, 32 RAM16 / 860 Reg |
+| CPU LUT (incl. LUT RAM) / FF | 1250 (44) / 928 | 2132 LUT, 323 ALU, 32 RAM16 / 922 Reg |
 
-Vivado: `USE_MUL17=1`, `PLUS_COUNTERS=1`, with the SOC RAM of openPCIE's `soc_top` around it. Gowin: the core alone with eduSOC's options (synthesis), and eduSOC's place and route. The read and instruction registers cost about 106 flip-flops; the 2-state core has none of them.
+Vivado: `USE_MUL17=1`, `PLUS_COUNTERS=1`, with the SOC RAM of openPCIE's `soc_top` around it. Gowin: the core with its register file and ALU, from the per-module report of eduSOC's build (`eduSOC_syn_resource.html`), and eduSOC's place and route. The read and instruction registers cost about 106 flip-flops; the 2-state core has none of them.
 
 ### Register file in block RAM (`USE_BRAMRF`)
 
