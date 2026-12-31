@@ -35,9 +35,9 @@ The final versions of the sound labs' hardware (labs 14 to 19). The labs build e
 | Block | What | Bench |
 |---|---|---|
 | [`wavetable_pkg`](wavetable_pkg.sv) | where a recording sits, what a note tells a voice | all below |
-| [`synth_wavetable`](synth_wavetable.sv) | VOICES voices that play recordings from memory | [lab 18](../../../1.labs/18.soundsprites/README.md) `tb_wavetable` |
-| [`wave_synth`](wave_synth.sv) | the wave table on eduSOC: its registers on the bus, its recordings from the SDRAM. `VOICES` 8 ([lab 18 part 3](../../../1.labs/18.soundsprites/LAB_3---ModPlayer/README.md)) or 16 ([lab 22 step 9](../../../1.labs/22.soundmind/LAB_9---Arranger/README.md)) | `tb_lab_18_3`, `tb_lab_22_9` |
-| [`wave.rdl`](wave.rdl) | its registers in SystemRDL. Each lab makes its own `wave_csr` from it with its `make-csr.sh`: `-D VOICES=16 -D VOICE_BITS=4` for 16 voices | the same |
+| [`synth_wavetable`](synth_wavetable.sv) | VOICES voices that play recordings from memory, one at a time: each voice's numbers a word of LUT RAM, its FIFO a slice of one block RAM | [lab 18](../../../1.labs/18.soundsprites/README.md) `tb_wavetable` |
+| [`wave_synth`](wave_synth.sv) | the wave table on eduSOC: its registers on the bus, its recordings from the SDRAM. `VOICES` 8 ([lab 18 part 3](../../../1.labs/18.soundsprites/LAB_3---ModPlayer/README.md)) or 32 ([lab 22 step 9](../../../1.labs/22.soundmind/LAB_9---Arranger/README.md)) | `tb_lab_18_3`, `tb_lab_22_9` |
+| [`wave.rdl`](wave.rdl) | its registers in SystemRDL. Each lab makes its own `wave_csr` from it with its `make-csr.sh`: `-D VOICES=32 -D VOICE_BITS=5` for 32 voices, the most `voices.sounding` holds | the same |
 
 ### Effects (lab 18, part 4): [`fx/`](fx)
 

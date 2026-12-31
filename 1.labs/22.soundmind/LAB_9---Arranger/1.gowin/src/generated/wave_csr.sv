@@ -76,6 +76,7 @@ module wave_csr (
         logic order_trigger;
         logic status;
         logic ticks;
+        logic voices;
     } decoded_reg_strb_t;
     decoded_reg_strb_t decoded_reg_strb;
     logic decoded_err;
@@ -100,6 +101,7 @@ module wave_csr (
         decoded_reg_strb.order_trigger = cpuif_req_masked & (cpuif_addr == 6'h1c);
         decoded_reg_strb.status = cpuif_req_masked & (cpuif_addr == 6'h20) & !cpuif_req_is_wr;
         decoded_reg_strb.ticks = cpuif_req_masked & (cpuif_addr == 6'h24) & !cpuif_req_is_wr;
+        decoded_reg_strb.voices = cpuif_req_masked & (cpuif_addr == 6'h28) & !cpuif_req_is_wr;
         decoded_err = '0;
     end
 
@@ -164,7 +166,7 @@ module wave_csr (
         } fade;
         struct packed {
             struct packed {
-                logic [3:0] next;
+                logic [4:0] next;
                 logic load_next;
             } voice;
             struct packed {
@@ -223,7 +225,7 @@ module wave_csr (
         } fade;
         struct packed {
             struct packed {
-                logic [3:0] value;
+                logic [4:0] value;
             } voice;
             struct packed {
                 logic [1:0] value;
@@ -446,12 +448,12 @@ module wave_csr (
     assign hwif_out.fade.fall.value = field_storage.fade.fall.value;
     // Field: wave_csr.order.voice
     always_comb begin
-        automatic logic [3:0] next_c;
+        automatic logic [4:0] next_c;
         automatic logic load_next_c;
         next_c = field_storage.order.voice.value;
         load_next_c = '0;
         if(decoded_reg_strb.order && decoded_req_is_wr) begin // SW write
-            next_c = (field_storage.order.voice.value & ~decoded_wr_biten[3:0]) | (decoded_wr_data[3:0] & decoded_wr_biten[3:0]);
+            next_c = (field_storage.order.voice.value & ~decoded_wr_biten[4:0]) | (decoded_wr_data[4:0] & decoded_wr_biten[4:0]);
             load_next_c = '1;
         end
         field_combo.order.voice.next = next_c;
@@ -459,7 +461,7 @@ module wave_csr (
     end
     always_ff @(posedge clk or negedge arst_n) begin
         if(~arst_n) begin
-            field_storage.order.voice.value <= 4'h0;
+            field_storage.order.voice.value <= 5'h0;
         end else begin
             if(field_combo.order.voice.load_next) begin
                 field_storage.order.voice.value <= field_combo.order.voice.next;
@@ -467,7 +469,7 @@ module wave_csr (
         end
     end
     assign hwif_out.order.voice.value = field_storage.order.voice.value;
-    assign hwif_out.order.voice.swmod = decoded_reg_strb.order && decoded_req_is_wr && |(decoded_wr_biten[3:0]);
+    assign hwif_out.order.voice.swmod = decoded_reg_strb.order && decoded_req_is_wr && |(decoded_wr_biten[4:0]);
     // Field: wave_csr.order.what
     always_comb begin
         automatic logic [1:0] next_c;
@@ -501,7 +503,7 @@ module wave_csr (
             next_c = (field_storage.order_trigger.write.value & ~decoded_wr_biten[0:0]) | (decoded_wr_data[0:0] & decoded_wr_biten[0:0]);
             load_next_c = '1;
         end else begin // HW Write
-            next_c = decoded_reg_strb.order && decoded_req_is_wr && |(decoded_wr_biten[3:0]);
+            next_c = decoded_reg_strb.order && decoded_req_is_wr && |(decoded_wr_biten[4:0]);
             load_next_c = '1;
         end
         field_combo.order_trigger.write.next = next_c;
@@ -560,18 +562,20 @@ module wave_csr (
             readback_data_var[15:0] = field_storage.fade.fall.value;
         end
         if(rd_mux_addr == 6'h18) begin
-            readback_data_var[3:0] = field_storage.order.voice.value;
+            readback_data_var[4:0] = field_storage.order.voice.value;
             readback_data_var[9:8] = field_storage.order.what.value;
         end
         if(rd_mux_addr == 6'h1c) begin
             readback_data_var[0] = field_storage.order_trigger.write.value;
         end
         if(rd_mux_addr == 6'h20) begin
-            readback_data_var[15:0] = hwif_in.status.sounding.next;
-            readback_data_var[16] = hwif_in.status.busy.next;
+            readback_data_var[0] = hwif_in.status.busy.next;
         end
         if(rd_mux_addr == 6'h24) begin
             readback_data_var[31:0] = hwif_in.ticks.samples.next;
+        end
+        if(rd_mux_addr == 6'h28) begin
+            readback_data_var[31:0] = hwif_in.voices.sounding.next;
         end
         readback_data = readback_data_var;
         readback_done = decoded_req & ~decoded_req_is_wr;

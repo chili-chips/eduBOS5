@@ -946,7 +946,7 @@ static inline void arr_make(arr_t *a, int32_t upto) {
 //--------------------------------------
 // The player's voice choice (arranger.c), here so the PC checks it too
 //--------------------------------------
-#define ARR_VOICES 16u
+#define ARR_VOICES 32u
 #define ARR_FIFTH  (SW_COURSE + 2)  // the open fifth: the faintest course, 27 dB down
 
 // a voice, as the player keeps it

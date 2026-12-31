@@ -76,6 +76,7 @@ module wave_csr (
         logic order_trigger;
         logic status;
         logic ticks;
+        logic voices;
     } decoded_reg_strb_t;
     decoded_reg_strb_t decoded_reg_strb;
     logic decoded_err;
@@ -100,6 +101,7 @@ module wave_csr (
         decoded_reg_strb.order_trigger = cpuif_req_masked & (cpuif_addr == 6'h1c);
         decoded_reg_strb.status = cpuif_req_masked & (cpuif_addr == 6'h20) & !cpuif_req_is_wr;
         decoded_reg_strb.ticks = cpuif_req_masked & (cpuif_addr == 6'h24) & !cpuif_req_is_wr;
+        decoded_reg_strb.voices = cpuif_req_masked & (cpuif_addr == 6'h28) & !cpuif_req_is_wr;
         decoded_err = '0;
     end
 
@@ -567,11 +569,13 @@ module wave_csr (
             readback_data_var[0] = field_storage.order_trigger.write.value;
         end
         if(rd_mux_addr == 6'h20) begin
-            readback_data_var[7:0] = hwif_in.status.sounding.next;
-            readback_data_var[8] = hwif_in.status.busy.next;
+            readback_data_var[0] = hwif_in.status.busy.next;
         end
         if(rd_mux_addr == 6'h24) begin
             readback_data_var[31:0] = hwif_in.ticks.samples.next;
+        end
+        if(rd_mux_addr == 6'h28) begin
+            readback_data_var[7:0] = hwif_in.voices.sounding.next;
         end
         readback_data = readback_data_var;
         readback_done = decoded_req & ~decoded_req_is_wr;

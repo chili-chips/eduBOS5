@@ -28,6 +28,12 @@
 //   whose FIFO is short of samples makes the datapath wait (stall); the
 //   sound stays exact, the sample only comes later.
 //
+//   Both parts look at one voice at a time. So a voice's numbers sit in
+//   small RAMs, a word a voice, not in flip-flops: a RAM read picks the
+//   voice, no wide mux. LUT RAM, its read at once (asynchronous). Each RAM
+//   has one writer a clock: the player between samples, else the fetcher
+//   or the datapath. Flip-flops keep only a bit a voice: on, key, more.
+//
 //   A note: play sets the voice's recording, step, level, and starts it
 //   at the recording's first sample. stop lifts the key: the gain falls
 //   by release a sample, to 0, and the voice goes quiet. A recording
@@ -42,7 +48,7 @@
 module synth_wavetable
   import wavetable_pkg::*;
 #(
-    parameter int VOICES  = 8,  // a power of 2
+    parameter int VOICES  = 8,  // 2 or more
     parameter int FIFO_AW = 4   // each voice's FIFO: 16 samples
 ) (
     input  logic                             clk,
@@ -78,22 +84,50 @@ module synth_wavetable
 
   typedef logic [VW-1:0] voice_t;
 
-  //--------------------------------------
-  // Each voice's note, and the FIFOs
-  //--------------------------------------
-  wt_note_t cfg[VOICES];  // the note: set by play
+  localparam voice_t LAST_V = voice_t'(VOICES - 1);
 
-  // the fetcher's side: the next address, more to fetch, the write pointer
-  saddr_t f_addr[VOICES];
-  logic more[VOICES];
-  ptr_t wr[VOICES];
+  // the fetcher's part of a note: its recording, but the start
+  typedef struct packed {
+    saddr_t loop_start;  // [66:45]
+    saddr_t loop_end;    // [44:23]
+    saddr_t stop;        // [22:1]
+    logic   loop;        // [0]
+  } wt_loop_t;
 
-  // the datapath's side: the read pointer, the fraction, the gain, the key
-  ptr_t rd[VOICES];
-  logic [FRAC_W-1:0] frac[VOICES];
-  logic [GAIN_W-1:0] gain[VOICES];
-  logic key[VOICES];
-  logic on[VOICES];
+  // the datapath's: the release and the stairs
+  typedef struct packed {
+    logic [GAIN_W-1:0] rel_step;  // [16:1]
+    logic              nearest;   // [0]
+  } wt_fade_t;
+
+  // the datapath's place: the FIFO's read pointer, the fraction
+  typedef struct packed {
+    ptr_t              rd;
+    logic [FRAC_W-1:0] frac;
+  } wt_pos_t;
+
+  //--------------------------------------
+  // A bit a voice, in flip-flops: all voices at once (sounding)
+  //--------------------------------------
+  logic [VOICES-1:0] on;  // plays
+  logic [VOICES-1:0] key;  // its key is down
+  logic [VOICES-1:0] more;  // more to fetch
+
+  //--------------------------------------
+  // A word a voice, in LUT RAM, no reset: play writes each before use.
+  // Two copies of a pointer both sides read. A struct's RAM holds its
+  // bits, the struct comes with the read: Gowin makes no RAM of an array
+  // of structs. The comments: who writes, what
+  //--------------------------------------
+  logic [$bits(wt_loop_t)-1:0] loops[VOICES];  // play
+  saddr_t f_addr[VOICES];  // play, fetcher: the next address
+  ptr_t wr_f[VOICES];  // play, fetcher: the write pointer
+  ptr_t wr_d[VOICES];  //   its copy, the datapath's
+  ptr_t rd_f[VOICES];  // play, datapath: the read pointer, the fetcher's
+  logic [$bits(wt_pos_t)-1:0] pos[VOICES];  // play, datapath: the read pointer, the fraction
+  wstep_t steps[VOICES];  // play, change
+  logic [$bits(wt_fade_t)-1:0] fades[VOICES];  // play
+  logic [GAIN_W-1:0] gains[VOICES];  // play, change, datapath
 
   // the FIFOs, one RAM: voice v's are entries v x DEPTH and up
   logic [15:0] fifo[VOICES*DEPTH];
@@ -114,26 +148,18 @@ module synth_wavetable
     end
   end : _fifo
 
-  always_ff @(posedge clk) begin : _cfg
-    if (play == 1'b1) begin
-      cfg[voice] <= note;
-    end
-    else if (change == 1'b1) begin
-      cfg[voice].step <= note.step;
-    end
-  end : _cfg
-
   //--------------------------------------
   // The fetcher: round robin, a voice with room for a word gets one
-  //   F_PICK  voice fp: playing, more to fetch, room for two samples? Ask
+  //   F_PICK  voice fp: playing, more to fetch, room for two samples? Ask.
+  //           Its address and pointer into registers, wanted or not
   //   F_WAIT  the memory's answer
   //   F_PUSH  a sample of the word into the FIFO, when the datapath is not
-  //           reading it; the next address: the loop's start after its
-  //           end, or the end
+  //           reading it and the player not writing; the next address:
+  //           the loop's start after its end, or the end
   //   F_NEXT  a clock for the next address's checks; then the word's
   //           other sample, if it plays next, or the next voice
-  // Each clock, a step ahead: which voices want a word (want), and where
-  // fa goes next (nx, lb, ae). F_NEXT gives both time to catch up
+  // Each clock, a step ahead: where fa goes next (nx, lb, ae). F_NEXT
+  // gives them time to catch up
   //--------------------------------------
   typedef enum logic [1:0] {
     F_PICK = 2'd0,
@@ -142,78 +168,67 @@ module synth_wavetable
     F_NEXT = 2'd3
   } fetch_t;
 
-  fetch_t              fstate;
-  voice_t              fp;  // the voice looked at
-  voice_t              fv;  // the voice fetched for
-  saddr_t              fa;  // its address
-  saddr_t              fs_loop_start;  // its recording: the loop, the end
-  saddr_t              fs_loop_end;
-  saddr_t              fs_stop;
-  logic                fs_loop;
-  logic                stale;  // a new note came: the word is the old note's
-  logic   [      31:0] word;
-  logic   [VOICES-1:0] want;  // playing, more to fetch, room for a word
-  saddr_t              nx;  // the address after fa
-  logic                lb;  // fa is the loop's last sample
-  logic                ae;  // fa is the recording's last sample
-  logic                second;  // the word's other sample plays next
+  fetch_t          fstate;
+  voice_t          fp;  // the voice looked at
+  voice_t          fv;  // the voice fetched for
+  saddr_t          fa;  // its address
+  ptr_t            fw;  // its write pointer
+  wt_loop_t        fs;  // its recording: the loop, the end (a read of loops)
+  logic            want;  // fp: playing, more to fetch, room for a word
+  logic            push;  // a sample into fv's FIFO
+  logic            stale;  // a new note came: the word is the old note's
+  logic     [31:0] word;
+  saddr_t          nx;  // the address after fa
+  logic            lb;  // fa is the loop's last sample
+  logic            ae;  // fa is the recording's last sample
+  logic            second;  // the word's other sample plays next
 
   assign mem_vld  = (fstate == F_WAIT);
   assign mem_addr = fa[SAW-1:1];
 
-  assign f_we     = (fstate == F_PUSH) & ~stale & ~dp_rd;
-  assign f_wa     = {fv, wr[fv][FIFO_AW-1:0]};
+  assign want     = on[fp] & more[fp] & ((wr_f[fp] - rd_f[fp]) <= ptr_t'(DEPTH - 2));
+  assign push     = (fstate == F_PUSH) & ~dp_rd & ~play & ~stale;
+
+  assign f_we     = push;
+  assign f_wa     = {fv, fw[FIFO_AW-1:0]};
   assign f_wd     = fa[0] ? word[31:16] : word[15:0];
+  assign fs       = loops[fv];
 
   always_ff @(negedge srst_n or posedge clk) begin : _ahead
     if (srst_n == 1'b0) begin
-      want <= '0;
-      nx   <= '0;
-      lb   <= 1'b0;
-      ae   <= 1'b0;
+      nx <= '0;
+      lb <= 1'b0;
+      ae <= 1'b0;
     end
     else begin
-      for (int i = 0; i < VOICES; i++) begin
-        want[i] <= on[i] & more[i] & ((wr[i] - rd[i]) <= ptr_t'(DEPTH - 2));
-      end
-      lb <= fs_loop & (fa + 1'b1 == fs_loop_end);
-      ae <= ~fs_loop & (fa + 1'b1 == fs_stop);
-      nx <= (fs_loop & (fa + 1'b1 == fs_loop_end)) ? fs_loop_start : fa + 1'b1;
+      lb <= fs.loop & (fa + 1'b1 == fs.loop_end);
+      ae <= ~fs.loop & (fa + 1'b1 == fs.stop);
+      nx <= (fs.loop & (fa + 1'b1 == fs.loop_end)) ? fs.loop_start : fa + 1'b1;
     end
   end : _ahead
 
   always_ff @(negedge srst_n or posedge clk) begin : _fetch
     if (srst_n == 1'b0) begin
-      fstate        <= F_PICK;
-      fp            <= '0;
-      fv            <= '0;
-      fa            <= '0;
-      fs_loop_start <= '0;
-      fs_loop_end   <= '0;
-      fs_stop       <= '0;
-      fs_loop       <= 1'b0;
-      stale         <= 1'b0;
-      second        <= 1'b0;
-      word          <= '0;
-      for (int i = 0; i < VOICES; i++) begin
-        f_addr[i] <= '0;
-        more[i]   <= 1'b0;
-        wr[i]     <= '0;
-      end
+      fstate <= F_PICK;
+      fp     <= '0;
+      fv     <= '0;
+      fa     <= '0;
+      fw     <= '0;
+      stale  <= 1'b0;
+      second <= 1'b0;
+      word   <= '0;
+      more   <= '0;
     end
     else begin
       unique case (fstate)
         F_PICK: begin
-          fp <= fp + 1'b1;
-          if ((want[fp] == 1'b1) && !((play == 1'b1) && (voice == fp))) begin
-            fv            <= fp;
-            fa            <= f_addr[fp];
-            fs_loop_start <= cfg[fp].sound.loop_start;
-            fs_loop_end   <= cfg[fp].sound.loop_end;
-            fs_stop       <= cfg[fp].sound.stop;
-            fs_loop       <= cfg[fp].sound.loop;
-            stale         <= 1'b0;
-            fstate        <= F_WAIT;
+          fp    <= (fp == LAST_V) ? '0 : fp + 1'b1;
+          fv    <= fp;
+          fa    <= f_addr[fp];
+          fw    <= wr_f[fp];
+          stale <= 1'b0;
+          if ((want == 1'b1) && !((play == 1'b1) && (voice == fp))) begin
+            fstate <= F_WAIT;
           end
         end
         F_WAIT: begin
@@ -222,13 +237,12 @@ module synth_wavetable
             fstate <= F_PUSH;
           end
         end
-        F_PUSH: begin  // the sample at fa, unless the datapath reads
-          if (dp_rd == 1'b0) begin
+        F_PUSH: begin  // the sample at fa, unless the datapath reads or the player writes
+          if ((dp_rd == 1'b0) && (play == 1'b0)) begin
             fa <= nx;
-            if ((stale == 1'b0) && !((play == 1'b1) && (voice == fv))) begin
-              wr[fv]     <= wr[fv] + 1'b1;
-              f_addr[fv] <= nx;
-              more[fv]   <= ~ae;
+            if (stale == 1'b0) begin
+              fw       <= fw + 1'b1;
+              more[fv] <= ~ae;
             end
             second <= ~fa[0] & ~lb & ~ae & ~stale;
             fstate <= F_NEXT;
@@ -245,12 +259,27 @@ module synth_wavetable
         stale <= 1'b1;
       end
       if (play == 1'b1) begin
-        f_addr[voice] <= note.sound.start;
-        more[voice]   <= 1'b1;
-        wr[voice]     <= '0;
+        more[voice] <= 1'b1;
       end
     end
   end : _fetch
+
+  // the fetcher's RAMs: the player first, else a push
+  always_ff @(posedge clk) begin : _fetch_ram
+    if (play == 1'b1) begin
+      loops[voice] <= {
+        note.sound.loop_start, note.sound.loop_end, note.sound.stop, note.sound.loop
+      };
+      f_addr[voice] <= note.sound.start;
+      wr_f[voice] <= '0;
+      wr_d[voice] <= '0;
+    end
+    else if (push == 1'b1) begin
+      f_addr[fv] <= nx;
+      wr_f[fv]   <= fw + 1'b1;
+      wr_d[fv]   <= fw + 1'b1;
+    end
+  end : _fetch_ram
 
   //--------------------------------------
   // The datapath: voice after voice, each tick
@@ -283,6 +312,7 @@ module synth_wavetable
   state_t                           state;
   voice_t                           v;
   ptr_t                             cnt;  // samples in v's FIFO
+  ptr_t                             c_rd;  // its read pointer
   logic                             c_more;  // and more coming
   logic                             c_on;  // v plays
   logic                             c_key;  // its key is down
@@ -299,14 +329,20 @@ module synth_wavetable
   logic signed [              15:0] interp;
   logic signed [              32:0] pg;  // the line x the gain
   logic signed [           VW+16:0] sum;
+  logic                             moved;  // S_SUM: v's place and gain move on
+  wt_pos_t                          vp;  // v's place (a read of pos)
+  wt_fade_t                         vf;  // its fade (a read of fades)
 
-  assign n = adv[FRAC_W+3:FRAC_W];
-  assign d = 17'(q) - 17'(s0);
+  assign n     = adv[FRAC_W+3:FRAC_W];
+  assign d     = 17'(q) - 17'(s0);
+  assign moved = (state == S_SUM);
+  assign vp    = pos[v];
+  assign vf    = fades[v];
 
   always_comb begin : _ra
-    ra = {v, rd[v][FIFO_AW-1:0]};
+    ra = {v, c_rd[FIFO_AW-1:0]};
     if (state == S_RD1) begin
-      ra = {v, rd[v][FIFO_AW-1:0] + 1'b1};
+      ra = {v, c_rd[FIFO_AW-1:0] + 1'b1};
     end
   end : _ra
 
@@ -328,9 +364,9 @@ module synth_wavetable
     end
     else begin
       if (state == S_PREP) begin
-        c_gain <= gain[v];
-        c_rel  <= cfg[v].rel_step;
-        f      <= (cfg[v].nearest == 1'b1) ? 11'sd0 : 11'(frac[v]);
+        c_gain <= gains[v];
+        c_rel  <= vf.rel_step;
+        f      <= (vf.nearest == 1'b1) ? 11'sd0 : 11'(vp.frac);
       end
       if (state == S_RD1) begin
         s0 <= q;  // s[i]
@@ -353,6 +389,7 @@ module synth_wavetable
       state  <= S_IDLE;
       v      <= '0;
       cnt    <= '0;
+      c_rd   <= '0;
       c_more <= 1'b0;
       c_on   <= 1'b0;
       c_key  <= 1'b0;
@@ -361,13 +398,8 @@ module synth_wavetable
       sum    <= '0;
       done   <= 1'b0;
       sample <= '0;
-      for (int i = 0; i < VOICES; i++) begin
-        rd[i]   <= '0;
-        frac[i] <= '0;
-        gain[i] <= '0;
-        key[i]  <= 1'b0;
-        on[i]   <= 1'b0;
-      end
+      key    <= '0;
+      on     <= '0;
     end
     else begin
       done <= 1'b0;
@@ -380,17 +412,18 @@ module synth_wavetable
           end
         end
         S_PREP: begin
-          cnt    <= wr[v] - rd[v];
+          cnt    <= wr_d[v] - vp.rd;
+          c_rd   <= vp.rd;
           c_more <= more[v];
           c_on   <= on[v];
           c_key  <= key[v];
-          adv    <= (FRAC_W + STEP_W - 9)'(frac[v]) + (FRAC_W + STEP_W - 9)'(cfg[v].step);
+          adv    <= (FRAC_W + STEP_W - 9)'(vp.frac) + (FRAC_W + STEP_W - 9)'(steps[v]);
           state  <= S_LOOK;
         end
         S_LOOK: begin
           last <= 1'b0;
           if (c_on == 1'b0) begin
-            state <= (v == voice_t'(VOICES - 1)) ? S_OUT : S_PREP;
+            state <= (v == LAST_V) ? S_OUT : S_PREP;
             v     <= v + 1'b1;
           end
           else if (cnt >= ptr_t'(n) + ptr_t'(2)) begin
@@ -405,7 +438,7 @@ module synth_wavetable
           end
           else begin
             on[v] <= 1'b0;
-            state <= (v == voice_t'(VOICES - 1)) ? S_OUT : S_PREP;
+            state <= (v == LAST_V) ? S_OUT : S_PREP;
             v     <= v + 1'b1;
           end
         end
@@ -415,14 +448,11 @@ module synth_wavetable
         S_ADD:  state <= S_GAIN;
         S_GAIN: state <= S_SUM;
         S_SUM: begin
-          sum     <= sum + (VW + 17)'(pg >>> 16);
-          rd[v]   <= rd[v] + ptr_t'(n);
-          frac[v] <= adv[FRAC_W-1:0];
-          gain[v] <= g_next;
+          sum <= sum + (VW + 17)'(pg >>> 16);
           if ((last == 1'b1) || ((c_key == 1'b0) && (g_next == '0))) begin
             on[v] <= 1'b0;
           end
-          state <= (v == voice_t'(VOICES - 1)) ? S_OUT : S_PREP;
+          state <= (v == LAST_V) ? S_OUT : S_PREP;
           v     <= v + 1'b1;
         end
         default: begin  // S_OUT: saturated, not wrapped
@@ -442,14 +472,8 @@ module synth_wavetable
 
       // the player, between samples
       if (play == 1'b1) begin
-        rd[voice]   <= '0;
-        frac[voice] <= '0;
-        gain[voice] <= {note.level, note.level};
-        key[voice]  <= 1'b1;
-        on[voice]   <= 1'b1;
-      end
-      if (change == 1'b1) begin
-        gain[voice] <= {note.level, note.level};
+        key[voice] <= 1'b1;
+        on[voice]  <= 1'b1;
       end
       if (stop == 1'b1) begin
         key[voice] <= 1'b0;
@@ -457,11 +481,27 @@ module synth_wavetable
     end
   end : _datapath
 
-  always_comb begin : _sounding
-    for (int i = 0; i < VOICES; i++) begin
-      sounding[i] = on[i];
+  // the datapath's RAMs: the player, between samples; else S_SUM
+  always_ff @(posedge clk) begin : _dp_ram
+    if (play == 1'b1) begin
+      pos[voice]   <= '0;
+      rd_f[voice]  <= '0;
+      steps[voice] <= note.step;
+      fades[voice] <= {note.rel_step, note.nearest};
+      gains[voice] <= {note.level, note.level};
     end
-  end : _sounding
+    else if (change == 1'b1) begin
+      steps[voice] <= note.step;
+      gains[voice] <= {note.level, note.level};
+    end
+    else if (moved == 1'b1) begin
+      pos[v]   <= {c_rd + ptr_t'(n), adv[FRAC_W-1:0]};
+      rd_f[v]  <= c_rd + ptr_t'(n);
+      gains[v] <= g_next;
+    end
+  end : _dp_ram
+
+  assign sounding = on;
 
 endmodule : synth_wavetable
 

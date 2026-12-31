@@ -8,14 +8,14 @@
 
 //==========================================================================
 // Lab 22, step 9: the arranger. Lab 22's step 9 bitstream (lab_22_9: the
-// MAC array with the draw, 16 wave-table voices; wave.h, mac_draw.h).
+// MAC array with the draw, 32 wave-table voices; wave.h, mac_draw.h).
 //
 //   1. learn: the downbeat model (downbeat.h), a perceptron trained here
 //      on the songs of SONGS.BIN
 //   2. compose: a tune by step 7's network and the MAC's draw
 //   3. arrange: its meter by the model, then the parts by rules
 //      (arrange.h), a bar ahead of the music
-//   4. play: 16 voices from the samples of BANK.BIN (bank2board.py) in
+//   4. play: 32 voices from the samples of BANK.BIN (bank2board.py) in
 //      the SDRAM; when all sound, a voice taken from an open fifth, else
 //      from the oldest note; an open course struck again on its own voice;
 //      swells and vibrato a millisecond at a time
@@ -33,7 +33,7 @@
 #include "mac_draw.h"
 #include "sd.h"
 
-#define WAVE_VOICES 16  // step 9's chip: 16 voices (wave.h)
+#define WAVE_VOICES 32  // step 9's chip: 32 voices (wave.h)
 #include "wave.h"
 
 // the SDRAM, in bytes
@@ -44,7 +44,7 @@
 #define QUEUE_AT 0x780000u  // the notes still to play
 #define QUEUE_N  1024u      // a power of 2
 
-#define VOICES    16u
+#define VOICES    32u
 #define MAX_NOTES 96u
 #define NOTE_REST 1u       // a pitch code: a rest
 #define MOD_EVERY 24u      // samples between two swell and vibrato steps: 1 ms
@@ -349,7 +349,7 @@ static uint32_t n_played, n_stolen, n_fifths, late_max;
 // key up; else the oldest note
 static uint32_t take(const arr_note_t *n) {
   arr_take_t how;
-  uint32_t   v = arr_take(voice, WAVE(status) & WAVE_CSR__STATUS__SOUNDING_bm, n, &how);
+  uint32_t   v = arr_take(voice, WAVE(voices) & WAVE_CSR__VOICES__SOUNDING_bm, n, &how);
   n_fifths += how == ARR_TAKE_FIFTH;
   n_stolen += how >= ARR_TAKE_FIFTH;
   return v;
@@ -471,12 +471,12 @@ static void play(void) {
       break;
     }
   }
-  while (WAVE(status) & WAVE_CSR__STATUS__SOUNDING_bm) {  // the last notes fade
+  while (WAVE(voices) & WAVE_CSR__VOICES__SOUNDING_bm) {  // the last notes fade
   }
 }
 
 int main(void) {
-  uart_puts("\narranger: 16 voices; the downbeat model, the composer, the arranger\n");
+  uart_puts("\narranger: 32 voices; the downbeat model, the composer, the arranger\n");
   audio_enable(1);
   if (sd_init() || fat_mount() < 0) {
     uart_puts("arranger: no card or no FAT volume\n");

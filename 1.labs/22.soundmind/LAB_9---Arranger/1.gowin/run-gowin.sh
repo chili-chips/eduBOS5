@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
-# Build lab 22, step 9 (lab_22_9: step 7 with 16 wave-table voices)
+# Build lab 22, step 9 (lab_22_9: step 7 with 32 wave-table voices)
 # with Gowin EDA, in two steps:
 #
 #   bash run-gowin.sh prep    in Linux (WSL): the file list, the constraints,

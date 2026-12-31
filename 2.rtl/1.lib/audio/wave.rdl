@@ -8,14 +8,14 @@
 // makes them with its make-csr.sh, VOICES and VOICE_BITS its own:
 // wave_csr.sv, wave_csr_pkg.sv and the firmware's wave_csr.h.
 //   lab 18 part 3   8 voices (the defaults)
-//   lab 22 step 9   16 voices: -D VOICES=16 -D VOICE_BITS=4
+//   lab 22 step 9   32 voices: -D VOICES=32 -D VOICE_BITS=5
 //
 // A note: write the recording's four addresses, tone and fade, then
 // order. Wait until status.busy is 0 before the next order.
 //==========================================================================
 
 `ifndef VOICES
-`define VOICES 8      // voices: status.sounding's bits
+`define VOICES 8      // voices: voices.sounding's bits
 `endif
 `ifndef VOICE_BITS
 `define VOICE_BITS 3  // order.voice's bits: log2(VOICES)
@@ -76,15 +76,19 @@ addrmap wave_csr {
    } order_trigger;
 
    reg {
-      desc = "The voices";
-      field { desc = "A bit a voice: 1 while it sounds"; sw = r; hw = w; } sounding[`VOICES-1:0] = 0;
-      field { desc = "1: the order waits for the sample being made"; sw = r; hw = w; } busy[`VOICES:`VOICES] = 0;
+      desc = "The order";
+      field { desc = "1: the order waits for the sample being made"; sw = r; hw = w; } busy[0:0] = 0;
    } status;
 
    reg {
       desc = "Samples since reset: the song's clock";
       field { sw = r; hw = w; } samples[31:0] = 0;
    } ticks;
+
+   reg {
+      desc = "The voices, up to 32";
+      field { desc = "A bit a voice: 1 while it sounds"; sw = r; hw = w; } sounding[`VOICES-1:0] = 0;
+   } voices;
 
    order_trigger.write->next = order.voice->swmod;
 };

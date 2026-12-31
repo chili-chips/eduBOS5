@@ -105,9 +105,9 @@ typedef union {
 } wave_csr__fade_t;
 
 // reg - wave_csr::order
-#define WAVE_CSR__ORDER__VOICE_bm 0xf
+#define WAVE_CSR__ORDER__VOICE_bm 0x1f
 #define WAVE_CSR__ORDER__VOICE_bp 0
-#define WAVE_CSR__ORDER__VOICE_bw 4
+#define WAVE_CSR__ORDER__VOICE_bw 5
 #define WAVE_CSR__ORDER__VOICE_reset 0x0
 #define WAVE_CSR__ORDER__WHAT_bm 0x300
 #define WAVE_CSR__ORDER__WHAT_bp 8
@@ -115,8 +115,8 @@ typedef union {
 #define WAVE_CSR__ORDER__WHAT_reset 0x0
 typedef union {
     struct __attribute__ ((__packed__)) {
-        uint32_t voice :4;
-        uint32_t :4;
+        uint32_t voice :5;
+        uint32_t :3;
         uint32_t what :2;
         uint32_t :22;
     } f;
@@ -137,19 +137,14 @@ typedef union {
 } wave_csr__order_trigger_write_f76c8ab1_t;
 
 // reg - wave_csr::status
-#define WAVE_CSR__STATUS__SOUNDING_bm 0xffff
-#define WAVE_CSR__STATUS__SOUNDING_bp 0
-#define WAVE_CSR__STATUS__SOUNDING_bw 16
-#define WAVE_CSR__STATUS__SOUNDING_reset 0x0
-#define WAVE_CSR__STATUS__BUSY_bm 0x10000
-#define WAVE_CSR__STATUS__BUSY_bp 16
+#define WAVE_CSR__STATUS__BUSY_bm 0x1
+#define WAVE_CSR__STATUS__BUSY_bp 0
 #define WAVE_CSR__STATUS__BUSY_bw 1
 #define WAVE_CSR__STATUS__BUSY_reset 0x0
 typedef union {
     struct __attribute__ ((__packed__)) {
-        uint32_t sounding :16;
         uint32_t busy :1;
-        uint32_t :15;
+        uint32_t :31;
     } f;
     uint32_t w;
 } wave_csr__status_t;
@@ -166,6 +161,18 @@ typedef union {
     uint32_t w;
 } wave_csr__ticks_t;
 
+// reg - wave_csr::voices
+#define WAVE_CSR__VOICES__SOUNDING_bm 0xffffffff
+#define WAVE_CSR__VOICES__SOUNDING_bp 0
+#define WAVE_CSR__VOICES__SOUNDING_bw 32
+#define WAVE_CSR__VOICES__SOUNDING_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t sounding :32;
+    } f;
+    uint32_t w;
+} wave_csr__voices_t;
+
 // addrmap - wave_csr
 typedef struct __attribute__ ((__packed__)) {
     wave_csr__first_t first;
@@ -178,10 +185,11 @@ typedef struct __attribute__ ((__packed__)) {
     wave_csr__order_trigger_write_f76c8ab1_t order_trigger;
     wave_csr__status_t status;
     wave_csr__ticks_t ticks;
+    wave_csr__voices_t voices;
 } wave_csr_t;
 
 
-static_assert(sizeof(wave_csr_t) == 0x28, "Packing error");
+static_assert(sizeof(wave_csr_t) == 0x2c, "Packing error");
 
 #ifdef __cplusplus
 }

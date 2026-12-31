@@ -72,7 +72,7 @@ Each song's mode comes from its notes above the final. These are makam families 
 
 **The real-life concept:** inference on a small chip (TinyML): quantized weights, multiply-accumulate as the one operation that matters, and an accelerator sized to its budget of multipliers, memory and clocks.
 
-**Final versions:** the MAC blocks in [`2.rtl/1.lib/nn`](../../2.rtl/1.lib/nn/README.md), the 16 voices' `wave_synth` in [`2.rtl/1.lib/audio`](../../2.rtl/1.lib/audio/README.md).
+**Final versions:** the MAC blocks in [`2.rtl/1.lib/nn`](../../2.rtl/1.lib/nn/README.md), the 32 voices' `wave_synth` in [`2.rtl/1.lib/audio`](../../2.rtl/1.lib/audio/README.md).
 
 ## Plan
 
@@ -90,7 +90,7 @@ Our own C first, then hardware, with libraries only to compare against. The mode
 | 6 | the MAC's inputs X as a ring: one sample in, one dot product over a sliding window out; demo: an FIR on a clarinet recording | a sliding dot product is a convolution: one block for a filter, a 1D convolution layer or a correlator | ✅ an FIR 32x faster than the CPU, bit for bit |
 | 7 | the draw, 59 % of a note after step 3: profile it, the Gumbel-max trick in C, then its argmax in the MAC's output stage | the part we did not speed up sets the floor (Amdahl's law), and how to move it | ✅ the draw in the MAC: a note 3.6x faster, the same odds |
 | 8 | the MAC's outputs Y as a ring with a read pointer: the MAC writes, the CPU reads at the read pointer plus an offset, pops, or frees N; the add, the wrap and the level interrupt in RTL; demo: step 6's FIR drained by interrupt | four ways for a CPU to take a stream (read each output, ping-pong, FIFO, ring with a read pointer): capacity, random access, handshake, clocks a sample | ⬜ planned |
-| 9 | [the arranger](LAB_9---Arranger/README.md): the board composes (step 7), arranges for a sevdah group by rules, plays on 16 wave-table voices; a perceptron (one neuron), learned on the board, finds the downbeat | rules, a network and a one-neuron learner side by side, each for the job it fits; what voice stealing and a bar-ahead queue cost | ✅ downbeat 87.3 % held out (rules 70.3 % and 78.2 %); the chip plays the PC's notes within 1 ms |
+| 9 | [the arranger](LAB_9---Arranger/README.md): the board composes (step 7), arranges for a sevdah group by rules, plays on 32 wave-table voices; a perceptron (one neuron), learned on the board, finds the downbeat | rules, a network and a one-neuron learner side by side, each for the job it fits; what voice stealing and a bar-ahead queue cost | ✅ downbeat 87.3 % held out (rules 70.3 % and 78.2 %); the chip plays the PC's notes within 1 ms |
 
 **Tools** (December 2026): Python 3.14, PyTorch 2.16 (CPU), NumPy, mido 1.3.3 (MIDI), soundfile 0.14 (FLAC), ffmpeg (for [`prep.sh`](0.data/prep.sh)), emlearn 0.23.2, TFLite Micro `main` at `0afb6241`, LiteRT Torch 0.12.0 (with the ai-edge-litert 2.5.0 interpreter). [suni](https://senolgulgonul.github.io/suni) (Şenol Gülgönül) is the model for step 0a: rules and dice, not ML; a Turkish makam taksim on a guitar. [CFU Playground](https://github.com/google/CFU-Playground) (Google) is the reference for steps 4 and 5.
 
@@ -743,7 +743,7 @@ Step 6 streams samples in; each output still comes back by the CPU reading R and
 
 ### 9. The arranger
 
-The board does it all: composes a tune (step 7), arranges it for saz, cello, clarinet, ud, two voices and def by rules, and plays it on recordings of the real instruments, 16 voices at once. A perceptron, one neuron with 20 weights, learns on the board where the bar lines go: 87.3 % of the songs right, held out, against 78.2 % for the best simple rule. See [step 9](LAB_9---Arranger/README.md).
+The board does it all: composes a tune (step 7), arranges it for saz, cello, clarinet, ud, two voices and def by rules, and plays it on recordings of the real instruments, 32 voices at once. A perceptron, one neuron with 20 weights, learns on the board where the bar lines go: 87.3 % of the songs right, held out, against 78.2 % for the best simple rule. See [step 9](LAB_9---Arranger/README.md).
 
 ### Verification, at every step
 

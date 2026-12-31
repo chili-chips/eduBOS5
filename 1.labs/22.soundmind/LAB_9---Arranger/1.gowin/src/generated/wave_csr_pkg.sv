@@ -5,18 +5,13 @@ package wave_csr_pkg;
 
     localparam WAVE_CSR_DATA_WIDTH = 32;
     localparam WAVE_CSR_MIN_ADDR_WIDTH = 6;
-    localparam WAVE_CSR_SIZE = 'h28;
-
-    typedef struct packed {
-        logic [15:0] next;
-    } wave_csr__status__sounding__in_t;
+    localparam WAVE_CSR_SIZE = 'h2c;
 
     typedef struct packed {
         logic next;
     } wave_csr__status__busy__in_t;
 
     typedef struct packed {
-        wave_csr__status__sounding__in_t sounding;
         wave_csr__status__busy__in_t busy;
     } wave_csr__status__in_t;
 
@@ -29,8 +24,17 @@ package wave_csr_pkg;
     } wave_csr__ticks__in_t;
 
     typedef struct packed {
+        logic [31:0] next;
+    } wave_csr__voices__sounding__in_t;
+
+    typedef struct packed {
+        wave_csr__voices__sounding__in_t sounding;
+    } wave_csr__voices__in_t;
+
+    typedef struct packed {
         wave_csr__status__in_t status;
         wave_csr__ticks__in_t ticks;
+        wave_csr__voices__in_t voices;
     } wave_csr__in_t;
 
     typedef struct packed {
@@ -97,7 +101,7 @@ package wave_csr_pkg;
     } wave_csr__fade__out_t;
 
     typedef struct packed {
-        logic [3:0] value;
+        logic [4:0] value;
         logic swmod;
     } wave_csr__order__voice__out_t;
 

@@ -29,7 +29,7 @@ Fig, YEL, BLU, GRN, ORA, LAV, RED, GRY, WHT = (db.Fig, db.YEL, db.BLU, db.GRN, d
 #--------------------------------------
 def arranger():
     f = Fig("lab22-arranger", 1600, 900, "The arranger: one chip, from songs to sound",
-            "learned on the board, composed by the network, arranged by rules, played on 16 voices")
+            "learned on the board, composed by the network, arranged by rules, played on 32 voices")
     # the card
     f.box(60, 150, 220, 150, "microSD card\n\nSONGS.BIN: 165 songs\nBANK.BIN: 7 instruments,\n"
           "72 recordings, 5.2 MB", GRY)
@@ -59,8 +59,8 @@ def arranger():
           "else the oldest key up or note;\nan open course: its own\n\nswell and vibrato:\nloudness and pitch, each ms", YEL)
     f.line([(1430, 300), (1430, 400), (300, 400), (300, 545), (340, 545)], db.INK, 2, arrow=True)
     f.head(700, 420, 600, "<b>The chip</b>: lab_22_9")
-    f.box(700, 460, 300, 170, "16 voices (wave table, lab 18)\neach: a recording, its loop,\n"
-          "a step for the pitch,\na gain for the loudness\nat most 1,248 clocks a sample", ORA)
+    f.box(700, 460, 300, 170, "32 voices (wave table, lab 18)\neach: a recording, its loop,\n"
+          "a step for the pitch,\na gain for the loudness\nat most 2,502 clocks a sample", ORA)
     f.arrow(640, 545, 700, 545)
     f.box(1320, 460, 220, 75, "SDRAM: the\nrecordings", GRY)
     f.box(1060, 555, 200, 75, "I2S: 24,107\nsamples a second", GRN)
@@ -70,7 +70,7 @@ def arranger():
     f.arrow(1260, 592, 1320, 592)
     f.line([(170, 300), (170, 700), (1570, 700), (1570, 497), (1540, 497)], db.INK, 2, arrow=True, dashed=True)
     f.text(500, 705, 700, 24, "BANK.BIN into the SDRAM, once", fs=14, align="center")
-    f.text(60, 760, 1480, 90, "Chip: 13,135 of 20,736 logic cells, 35 of 46 block RAMs, 8 of 24 "
+    f.text(60, 760, 1480, 90, "Chip: 11,952 of 20,736 logic cells, 35 of 46 block RAMs, 8 of 24 "
            "DSPs, 108 MHz met. Firmware: 28.2 of 32 KB IMEM, 2 of 4 KB DMEM (the rest: stack).",
            fs=16, align="left")
     f.save()

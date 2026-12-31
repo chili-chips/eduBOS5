@@ -119,10 +119,10 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04, OSS CA
 | `tb_lab_18`, Verilator, the whole script | ✅ 24 000 samples against the model, 19 200 of them from the SDRAM; 15 steps of the tune, all four scenes; 23 968 frames at the pins, 0 errors; no click; the first note at 329.59 Hz |
 | `tb_wavetable`, `tb_lab_18` (`NOTES=4`), JanusHDL `--strict --xprop merge` | ✅ the same counts and checks: 3 × 105 337 samples, 0 errors; `tb_lab_18`: 7200 samples against the model, 2400 of them from the SDRAM; 7168 frames, 0 errors. X-propagation merges only at time 0, before the reset |
 | eduBOS5 `run-lint.sh`, all phases; `run-format.sh`; LintCrux; `reuse lint` | 0 findings; clean; clean; compliant |
-| Gowin, timing | met: 108 MHz, Fmax 112.4 MHz |
-| Gowin, resources | 2171 LUT (257 of them ALU), 16 RAM16 (the I2S FIFO), 1389 registers (128 in the I/O blocks), 5 block RAMs (4 for the recordings, 1 for the voices' FIFOs), 5 multipliers (4 MULT18X18, 1 MULTALU36X18) and 1 PADD18: 3 DSP blocks, 1 PLL |
-| Apicula, timing | ❌ missed: seed 1 84.1 MHz; seeds 1 to 10 give 81.5 to 95.0 MHz, each worst path starting at the PLL lock reset, timed as data through a register's CLEAR: [nextpnr#1864](https://github.com/YosysHQ/nextpnr/issues/1864). From that register's output on, the seed 1 path takes 8.2 ns with a clock-to-output (121 MHz) |
-| Apicula, resources | 2583 LUT (461 of them ALU), 43 RAM16, 1426 registers (95 more in the I/O blocks), 5 block RAMs, 6 multipliers 18×18, 1 PLL |
+| Gowin, timing | met: 108 MHz, Fmax 119.4 MHz |
+| Gowin, resources | 1371 LUT (199 of them ALU), 43 RAM16 (the I2S FIFO, the voices' numbers), 790 registers (128 in the I/O blocks), 5 block RAMs (4 for the recordings, 1 for the voices' FIFOs), 5 multipliers (4 MULT18X18, 1 MULTALU36X18) and 1 PADD18: 3 DSP blocks, 1 PLL |
+| Apicula, timing | ❌ missed: seed 1 86.1 MHz; the worst path starts at the PLL lock reset, timed as data through a register's CLEAR: [nextpnr#1864](https://github.com/YosysHQ/nextpnr/issues/1864) |
+| Apicula, resources | 2229 LUT and 466 ALU, 62 RAM16, 1143 registers (95 more in the I/O blocks), 5 block RAMs, 6 multipliers 18×18, 1 PLL |
 
 **Status:** all five steps simulated; board test pending.
 

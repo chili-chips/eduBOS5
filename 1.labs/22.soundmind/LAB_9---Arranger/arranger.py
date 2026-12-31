@@ -17,7 +17,7 @@ same set of rules in integers, as arrange.c runs them:
                    numbers); the board runs it on the note's voice
   open courses     each saz stroke strikes three more notes, the courses (their
                    level a swell kind); a course struck again takes its voice back
-  voices           when all 16 sound, a sounding open fifth gives up its voice first
+  voices           when all 32 sound, a sounding open fifth gives up its voice first
 
   arranger.py events TUNE.mid VERSION [--seed N] [--meter model|rule|M:OFF]
                                          the notes, one a line (arrange.c prints the same)
@@ -27,7 +27,7 @@ same set of rules in integers, as arrange.c runs them:
                                          tremolo strokes and open courses in time order,
                                          near arrange.py's
   arranger.py native [TUNE_DIR]          arrange.h on the PC (arrange_native.c): note for note;
-                                         the voice choice when all 16 voices are busy
+                                         the voice choice when all 32 voices are busy
   arranger.py table [OUT.h]              the sine table for arrange.h
   arranger.py bench [OUT_DIR]            tb_lab_22_9's notes against arrange.h on the PC
   arranger.py render SEED VERSION OUT.wav [--bank BANK.BIN]   a tune as the board plays it
@@ -869,7 +869,7 @@ def cmd_tune(a):
 def cmd_native(a):
     """arrange.h on the PC (arrange_native.c) against the twin: each tune,
     each version, a few seeds; the notes must be the same, line for line;
-    then the voice choice, when all 16 voices are busy (check_take)."""
+    then the voice choice, when all the voices are busy (check_take)."""
     import subprocess
     tmp = tempfile.mkdtemp(prefix='arranger-')
     exe = os.path.join(tmp, 'arrange_native')
@@ -912,6 +912,7 @@ RATE_NUM, RATE_DEN = 168750, 7          # the board's sample rate: 108 MHz / 448
 SEMI = (65536, 69433, 73562, 77936, 82570, 87480, 92682, 98193, 104032, 110218, 116772, 123715)
 VIB = ((0, 0, 0), (14, 56, 220), (24, 54, 250), (10, 50, 350))  # cents, 1/10 Hz, ms delay
 MOD_EVERY = 24                          # samples between two swell and vibrato steps: 1 ms
+VOICES_N = 32                           # the chip's voices (arranger.c, arrange.h's ARR_VOICES)
 # an open course's swell: its dB under the stroke (whose swell is 100), loudness
 # going with the swell squared
 COURSE_SWELL = tuple(round(100 * 10 ** (db / 40)) for _, db in COURSES)    # 71, 35, 21
@@ -1033,17 +1034,17 @@ class BoardVoice:
 
 
 def take_cases():
-    """All 16 voices busy and a 17th note: (what, the voices, the note, the
+    """All the voices busy and one more note: (what, the voices, the note, the
     voice it must get, how)."""
-    def busy(**change):                         # 16 held notes, the oldest first
-        vs = [BoardVoice(10 * i) for i in range(16)]
+    def busy(**change):                         # all held, the oldest first
+        vs = [BoardVoice(10 * i) for i in range(VOICES_N)]
         for i, kw in change.items():
             vs[int(i[1:])] = BoardVoice(**kw)
         return vs
     fifth = dict(part='saz', swell=FIFTH, level=20)
     note = dict(part=PART['clarinet'], swell=SW_FLAT)
     return [
-        ('a 17th note, a fifth sounds: the fifth', busy(v9=dict(t_on=30, **fifth)), note, 9, TAKE_FIFTH),
+        ('one note more, a fifth sounds: the fifth', busy(v9=dict(t_on=30, **fifth)), note, 9, TAKE_FIFTH),
         ('two fifths: the quieter', busy(v3=dict(t_on=5, part='sazlead', swell=FIFTH, level=30),
                                          v12=dict(t_on=100, part='saz', swell=FIFTH, level=18)),
          note, 12, TAKE_FIFTH),
@@ -1064,7 +1065,7 @@ def take_cases():
 
 
 def check_take(exe, tmp):
-    """The voice choice, the twin's and arrange.h's on the PC, when all 16
+    """The voice choice, the twin's and arrange.h's on the PC, when all the
     voices are busy: a sounding fifth goes first."""
     import subprocess
     cases = take_cases()
@@ -1086,7 +1087,7 @@ def check_take(exe, tmp):
 
 
 def board_run(notes, bank, tempo, taken=None):
-    """arranger.c's play() and the 16 voices (wavetable_model.sv), sample
+    """arranger.c's play() and the chip's voices (wavetable_model.sv), sample
     by sample: the orders it gives and the samples the chip makes. The
     firmware starts each note on its sample, not up to 8 samples late.
     taken: a dict, counts how the notes got their voices (TAKE_*)."""
@@ -1100,7 +1101,7 @@ def board_run(notes, bank, tempo, taken=None):
         t_on = t_off = vib_to = level = swell = vib = pitch = part = 0
         held_step = 0
 
-    vs = [V() for _ in range(16)]
+    vs = [V() for _ in range(VOICES_N)]
 
     def addr(v, k):
         intro = v.le - v.first

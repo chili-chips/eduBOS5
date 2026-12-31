@@ -7,8 +7,8 @@
 // recordings from the SDRAM. Its registers are on the lab's own bus page,
 // 0x5000_0000 (wave.rdl); only those labs' bitstreams have them:
 //   lab 18 part 3   8 voices (WAVE_VOICES 8, the default)
-//   lab 22 step 9   16 voices: #define WAVE_VOICES 16 before this header
-// Each lab makes its own wave_csr.h: status.busy sits above the voices.
+//   lab 22 step 9   32 voices: #define WAVE_VOICES 32 before this header
+// Each lab makes its own wave_csr.h: voices.sounding has a bit a voice.
 //
 // An address is in samples of 16 bits: SDRAM byte address / 2.
 //==========================================================================
@@ -20,7 +20,7 @@
 #define WAVE_VOICES 8
 #endif
 
-#if WAVE_VOICES == 16
+#if WAVE_VOICES == 32
 #include "../../1.labs/22.soundmind/LAB_9---Arranger/1.gowin/src/generated/wave_csr.h"
 #else
 #include "../../1.labs/18.soundsprites/LAB_3---ModPlayer/1.gowin/src/generated/wave_csr.h"

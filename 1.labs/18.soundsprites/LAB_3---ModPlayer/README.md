@@ -93,8 +93,8 @@ The program and the bench's reference are two separate players of the same forma
 <tr><td><sub><code>tb_lab_18_3</code>: the chip and its program</sub></td><td><sub>✅ 59 orders, each on its sample; 14 388 samples as the model's</sub></td><td><sub>✅ the first 15 ms: 4 orders, 850 samples</sub></td></tr>
 <tr><td><sub>our tunes against <a href="https://lib.openmpt.org/libopenmpt/">libopenmpt</a>, a player of others</sub></td><td colspan="2"><sub>✅ same notes, same times</sub></td></tr>
 <tr><td><sub>a sample ready, at most, of 4480 clocks</sub></td><td colspan="2"><sub>41 clocks; the FIFOs never ran short</sub></td></tr>
-<tr><td><sub>lint; Gowin: timing at 108 MHz</sub></td><td colspan="2"><sub>✅ 0 findings; ✅ met, 108.1 MHz</sub></td></tr>
-<tr><td><sub>Gowin: size</sub></td><td colspan="2"><sub>9425 logic (46 %), 5107 registers, 24 block RAMs, 3 DSP blocks; the program 6.8 KB of 16</sub></td></tr>
+<tr><td><sub>lint; Gowin: timing at 108 MHz</sub></td><td colspan="2"><sub>✅ 0 findings; ✅ met, 114.5 MHz</sub></td></tr>
+<tr><td><sub>Gowin: size</sub></td><td colspan="2"><sub>8662 logic (42 %), 3910 registers, 30 block RAMs, 3 DSP blocks; the program 6.8 KB of 32</sub></td></tr>
 </table>
 
 **Status:** simulated and built; board test pending.

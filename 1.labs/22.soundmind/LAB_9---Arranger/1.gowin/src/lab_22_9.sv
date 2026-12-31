@@ -6,12 +6,12 @@
 // Description:
 //   Lab 22, step 9: the arranger's chip, on the Tang Nano 20K
 //   (4.sw/examples/arranger.c). Step 7's chip (lab_22_7), with lab 18
-//   part 3's wave table for 16 voices in place of the synthesizer:
+//   part 3's wave table for 32 voices in place of the synthesizer:
 //
 //     io_split     the CPU's page 6 (0x6000_0000) to the MAC array
 //     mac7_soc     the MAC array, the draw, and their registers (mac7.rdl)
 //     io_split     page 5 (0x5000_0000) to the voices' registers (wave.rdl)
-//     wave_synth   16 voices, their recordings in the SDRAM
+//     wave_synth   32 voices, their recordings in the SDRAM
 //     sdram_arb    the SDRAM: the fabric's, and the voices' reads
 //
 //   No fCAPZ: the JTAG pins stay free.
@@ -378,9 +378,9 @@ module lab_22_9
       .synth_r  (wave_sample)
   );
 
-  // the 16 voices: their sum into each I2S frame
+  // the 32 voices: their sum into each I2S frame
   wave_synth #(
-      .VOICES (16)
+      .VOICES (32)
   ) u_wave (
       .bus    (bus_io),
       .mem    (bus_wave),

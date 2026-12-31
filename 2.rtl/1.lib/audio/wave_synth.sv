@@ -4,7 +4,7 @@
 
 //==========================================================================
 // Description:
-//   The wave table on eduSOC (lab 18 part 3: 8 voices; lab 22 step 9: 16).
+//   The wave table on eduSOC (lab 18 part 3: 8 voices; lab 22 step 9: 32).
 //   Two buses:
 //     bus  the CPU writes a note into registers (wave.rdl), then an order:
 //          play, stop or change, for one of VOICES voices
@@ -17,7 +17,7 @@
 //   plays in the next frame.
 //
 //   The lab makes wave_csr from wave.rdl with its own VOICES (make-csr.sh):
-//   its status.sounding has a bit a voice.
+//   its voices.sounding has a bit a voice.
 //==========================================================================
 
 module wave_synth
@@ -25,7 +25,7 @@ module wave_synth
   import wavetable_pkg::*;
   import wave_csr_pkg::*;
 #(
-    parameter int VOICES = 8  // 8 or 16: as wave_csr's status.sounding
+    parameter int VOICES = 8  // up to 32: as wave_csr's voices.sounding
 ) (
     soc_if.SLV                 bus,     //  the CPU: page 5
     soc_if.MST                 mem,     //  the recordings, in the SDRAM
@@ -44,8 +44,8 @@ module wave_synth
   wave_csr__out_t from_csr;
   wave_csr__in_t  to_csr;
 
-  if ($bits(to_csr.status.sounding.next) != VOICES) begin : g_bad_voices
-    $error("wave_synth: VOICES must match wave_csr's status.sounding");
+  if ($bits(to_csr.voices.sounding.next) != VOICES) begin : g_bad_voices
+    $error("wave_synth: VOICES must match wave_csr's voices.sounding");
   end : g_bad_voices
 
   //--------------------------------------
@@ -134,7 +134,7 @@ module wave_synth
 
   always_comb begin : _status
     to_csr                      = '0;
-    to_csr.status.sounding.next = sounding;
+    to_csr.voices.sounding.next = sounding;
     to_csr.status.busy.next     = waiting | from_csr.order_trigger.write.value;
     to_csr.ticks.samples.next   = ticks;
   end : _status

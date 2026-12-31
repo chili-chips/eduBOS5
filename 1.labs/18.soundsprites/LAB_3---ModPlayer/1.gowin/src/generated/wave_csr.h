@@ -137,19 +137,14 @@ typedef union {
 } wave_csr__order_trigger_write_f76c8ab1_t;
 
 // reg - wave_csr::status
-#define WAVE_CSR__STATUS__SOUNDING_bm 0xff
-#define WAVE_CSR__STATUS__SOUNDING_bp 0
-#define WAVE_CSR__STATUS__SOUNDING_bw 8
-#define WAVE_CSR__STATUS__SOUNDING_reset 0x0
-#define WAVE_CSR__STATUS__BUSY_bm 0x100
-#define WAVE_CSR__STATUS__BUSY_bp 8
+#define WAVE_CSR__STATUS__BUSY_bm 0x1
+#define WAVE_CSR__STATUS__BUSY_bp 0
 #define WAVE_CSR__STATUS__BUSY_bw 1
 #define WAVE_CSR__STATUS__BUSY_reset 0x0
 typedef union {
     struct __attribute__ ((__packed__)) {
-        uint32_t sounding :8;
         uint32_t busy :1;
-        uint32_t :23;
+        uint32_t :31;
     } f;
     uint32_t w;
 } wave_csr__status_t;
@@ -166,6 +161,19 @@ typedef union {
     uint32_t w;
 } wave_csr__ticks_t;
 
+// reg - wave_csr::voices
+#define WAVE_CSR__VOICES__SOUNDING_bm 0xff
+#define WAVE_CSR__VOICES__SOUNDING_bp 0
+#define WAVE_CSR__VOICES__SOUNDING_bw 8
+#define WAVE_CSR__VOICES__SOUNDING_reset 0x0
+typedef union {
+    struct __attribute__ ((__packed__)) {
+        uint32_t sounding :8;
+        uint32_t :24;
+    } f;
+    uint32_t w;
+} wave_csr__voices_t;
+
 // addrmap - wave_csr
 typedef struct __attribute__ ((__packed__)) {
     wave_csr__first_t first;
@@ -178,10 +186,11 @@ typedef struct __attribute__ ((__packed__)) {
     wave_csr__order_trigger_write_f76c8ab1_t order_trigger;
     wave_csr__status_t status;
     wave_csr__ticks_t ticks;
+    wave_csr__voices_t voices;
 } wave_csr_t;
 
 
-static_assert(sizeof(wave_csr_t) == 0x28, "Packing error");
+static_assert(sizeof(wave_csr_t) == 0x2c, "Packing error");
 
 #ifdef __cplusplus
 }
