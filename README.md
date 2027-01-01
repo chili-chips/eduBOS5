@@ -582,12 +582,12 @@ In the end, it is us, the human devs, who are fully responsible for any shortfal
 
 If this project helps your work, give it a ⭐ and cite it 📚:
 
-> Chili.CHIPS (2026). *eduBOS5: a tiny RISC-V MCU, SOC and AI platform for learning*. https://github.com/chili-chips/eduBOS5
+> Chili.CHIPS (2026). *eduBOS5~eduSOC~eduML: a tiny RISC-V MCU, SOC and AI platform for learning*. https://github.com/chili-chips/eduBOS5
 
 ```bibtex
 @software{edubos5,
   author = {{Chili.CHIPS}},
-  title  = {eduBOS5: a tiny RISC-V MCU, SOC and AI platform for learning},
+  title  = {eduBOS5~eduSOC~eduML: a tiny RISC-V MCU, SOC and AI platform for learning},
   year   = {2026},
   url    = {https://github.com/chili-chips/eduBOS5}
 }
