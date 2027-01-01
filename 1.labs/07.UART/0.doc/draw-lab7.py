@@ -123,9 +123,9 @@ def fast_path():
     # the path: FPGA -> BL616 -> PC
     d.box(40, 130, 330, 190, "<b>FPGA, lab_7</b><br>uart_stream: packets<br>uart_tx: 54 clocks a bit"
           "<br><i>Ctrl-B burst gap</i>: start<br><i>Ctrl-C</i>: stop", box_style(BLU))
-    d.box(530, 130, 330, 190, "<b>BL616</b> (Sipeed firmware)<br>UART in, a buffer,<br>USB out, as an FT2232"
-          "<br><br>its buffer size: not published", box_style(DARK, extra="fontColor=#FFFFFF;"))
-    d.box(1020, 130, 340, 190, "<b>PC</b><br>FTDI driver, COM port<br>uart-speed.py:<br>"
+    d.box(530, 130, 330, 190, "<b>BL616</b> (Sipeed firmware)<br>UART in, a buffer,<br>USB out"
+          "<br><br>its firmware loses bytes<br>past about 8 KB back to back", box_style(DARK, extra="fontColor=#FFFFFF;"))
+    d.box(1020, 130, 340, 190, "<b>PC</b><br>COM port<br>uart-speed.py:<br>"
           "every byte checked, kB/s", box_style(GRN))
     d.pin(390, 185, "69")
     d.line([(430, 205), (530, 205)], wire_style(arrow=True))
@@ -151,7 +151,7 @@ def fast_path():
         x += 310
     d.text(720, 525, 640, 30, "on average: line rate x B / (B + G). G = 0: back to back", 14)
     d.text(40, 560, 1320, 60, "The sweep of uart-speed.py finds the fastest pacing that still "
-           "comes back whole. A prediction (board test pending): about 80 kB/s, at 1 Mbaud and up",
+           "comes back whole. Measured: whole up to about 8 KB back to back, or paced (30 kB/s at 3 Mbaud)",
            15, "center", "#666666")
     d.save(OUT)
 

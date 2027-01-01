@@ -194,7 +194,8 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04, OSS CA
 | Gowin, resources | 523 logic (454 LUT, 57 ALU, 2 RAM16 for the FIFO), 274 registers (10 in the I/O blocks), 1 PLL; 2 Mbaud: 490 logic, 262 registers |
 | Apicula (seed 4, in `run-apicula.sh`), timing | met: Fmax 112.8 MHz (2 Mbaud: 122.1, 3 Mbaud: 115.9) |
 | Apicula, resources | 867 LUT4, 220 ALU, 281 DFF, 2 RAM16SDP4 for the FIFO (LUT RAM, as in Gowin); 2 Mbaud: 715 LUT4, 208 ALU, 269 DFF |
-| board: echo at 115200 and 2 Mbaud; `uart-speed.py` sweep at 1, 2, 3 Mbaud | 🟠 pending |
+| board: echo at 115200 and 2 Mbaud | 🟠 pending |
+| board, bonus: the BL616's speed to the PC ([below](#how-fast-to-the-pc-the-stream-test)) | measured |
 
 Planted bug, to show the stream test catches it:
 
@@ -208,10 +209,10 @@ Planted bug, to show the stream test catches it:
 
 ## Bonus: 2 Mbaud, and the fastest way to the PC
 
-115200 is the polite speed. The BL616 takes far more: [opl3-tang20k](https://github.com/carlosbravoa/opl3-tang20k), by Carlos B ([@carlosbravoa](https://github.com/carlosbravoa)), drives an FM synth on this very board from the PC at **2,000,000 baud**, 8N1. The other way, he found the bridge the bottleneck: about 82 kB/s to the PC. How fast can *your* FPGA talk to the PC?
+*Optional.* The lab is done at 115200; this part is for the curious. 115200 is the polite speed. The BL616 takes far more: [opl3-tang20k](https://github.com/carlosbravoa/opl3-tang20k), by Carlos B ([@carlosbravoa](https://github.com/carlosbravoa)), drives an FM synth on this very board from the PC at **2,000,000 baud**, 8N1. The other way, he found the bridge the bottleneck: about 82 kB/s to the PC. How fast can *your* FPGA talk to the PC?
 
 <div align="center">
-  <img alt="The path from the FPGA to the PC. The FPGA, lab_7: uart_stream makes packets, uart_tx sends them at 54 clocks a bit; Ctrl-B burst gap starts it, Ctrl-C stops it. Pin 69 carries 2 Mbaud, 200 kB/s, to the BL616, Sipeed's firmware: UART in, a buffer of unpublished size, USB out as an FT2232. USB to the PC, reported about 80 kB/s: the FTDI driver, a COM port, uart-speed.py checks every byte. A call-out: no RTS/CTS between them, so the FPGA cannot see the buffer fill; faster than the USB side drains it, and bytes are lost. Below: a packet of 8 bytes, seq bytes 0 to 3, then 55, AA, FF and a sum; and bursts of B packets with gaps of G packets of idle line, on average the line rate times B over B plus G" width="100%" src="0.doc/lab7-fast-path.png">
+  <img alt="The path from the FPGA to the PC. The FPGA, lab_7: uart_stream makes packets, uart_tx sends them at 54 clocks a bit; Ctrl-B burst gap starts it, Ctrl-C stops it. Pin 69 carries 2 Mbaud, 200 kB/s, to the BL616, Sipeed's firmware: UART in, a buffer, USB out; its firmware loses bytes past about 8 KB back to back. USB to the PC, reported about 80 kB/s: a COM port, uart-speed.py checks every byte. A call-out: no RTS/CTS between them, so the FPGA cannot see the buffer fill; faster than the USB side drains it, and bytes are lost. Below: a packet of 8 bytes, seq bytes 0 to 3, then 55, AA, FF and a sum; and bursts of B packets with gaps of G packets of idle line, on average the line rate times B over B plus G" width="100%" src="0.doc/lab7-fast-path.png">
 </div>
 
 ### 2 Mbaud: one parameter
@@ -228,12 +229,12 @@ Planted bug, to show the stream test catches it:
 <tr><td><sub>3 M</sub></td><td><sub>36</sub></td><td><sub>36</sub></td><td><sub>0</sub></td><td><sub>2.8 %</sub></td><td><sub>300</sub></td><td><sub>✅ the PC's top</sub></td></tr>
 </table>
 
-4, 6 and 12 Mbaud divide 108 MHz too, but the PC can't ask for them: an emulated FT2232 of the older kind (below) tops out at 3 Mbaud. What changes at 2 Mbaud:
+4, 6 and 12 Mbaud divide 108 MHz too, but the BL616 tops out at 3 Mbaud. What changes at 2 Mbaud:
 
 - **The divider is exact:** no drift from our side at all. Only the BL616's own clock error is left.
 - **Less room in the middle:** the receiver catches the start edge within one clock. At 938 clocks a bit that is 0.1 % of a bit; at 54 it is 1.9 %, gone from the margin of every sample. The bench's ±4 % still passes.
 - **The FIFO drains in 80 µs:** a byte every 5 µs. Paused with S2, one paste fills it. A CPU on `uart_getc` must look every 5 µs or keep a deeper FIFO.
-- **The PC:** in Tera Term, Setup > Serial port, type 2000000 into Speed; in Python, `serial.Serial("COM4", 2000000)`. In Windows' Device Manager, the port's Advanced settings have a Latency Timer (16 ms): 1 ms makes the echo snappier, if the BL616 follows it.
+- **The PC:** in Tera Term, Setup > Serial port, type 2000000 into Speed; in Python, `serial.Serial("COM4", 2000000)`.
 - **A long paste:** the echo comes back at 200 kB/s, more than the bridge passes to the PC (next part). Typing is fine; a pasted file loses bytes on the way back.
 
 ```sh
@@ -255,21 +256,19 @@ python 4.host/uart-speed.py --port COM4 --baud 2000000                     # the
 python 4.host/uart-speed.py --port COM4 --baud 2000000 --burst 8 --gap 12  # one pacing
 ```
 
-**What to expect** (a prediction from published reports; 🟠 until the board test):
-
-- **USB is not the limit.** Full-speed USB bulk carries about 1 MB/s; the slowest real FT2232 runs 3 Mbaud. Two projects on this board found about **80 kB/s** to the PC: 82 kB/s at 2 Mbaud ([opl3-tang20k](https://github.com/carlosbravoa/opl3-tang20k)), 78 kB/s at 921600 ([m20-core](https://github.com/the-parts-bin/m20-core)). So the cap is the BL616 firmware's path from its UART to USB.
-- **3 Mbaud is the PC's top.** The BL616 looks like an FT2232 (`0403:6010`). The older FT2232C/D makes its rate from 3 MHz: 3 MHz / n, with 3 M and 2 M as special cases ([FTDI AN_120](https://www.ftdichip.com/old2020/support/Documents/AppNotes/AN_120_Aliasing_VCP_Baud_Rates.pdf)); Sipeed's BL702 debugger, its cousin, emulates exactly that one ([RV-Debugger-BL702](https://github.com/sipeed/RV-Debugger-BL702)). m20-core reads 3 Mbaud *to* the board fine, but "3000000 baud doesn't work in that direction at all".
-- **No flow control.** Pins 69 and 70 are all the UART has; no RTS/CTS. The FPGA can't tell when the BL616's buffer is full, so a long back-to-back stream above the cap loses bytes ("the BL616 bridge drops bytes from long streams to the PC", m20-core).
-- **So pace it:** bursts with gaps, at most about 80 kB/s on average, each burst short enough for the BL616's buffer. At 2 Mbaud, B = 8, G = 12 gives 80 kB/s. The sweep's B = 1, 32, 128 runs at the same average show how long a burst may be.
-- **Always read:** a BL616 that sends to a PC nobody reads can hang, UART and JTAG, until you unplug the board (m20-core). The script stops the stream and reads to the end, every time.
+**Measured on the board** by Delaida ([@delaidam](https://github.com/delaidam)): FPGA to PC through the BL616, every byte checked.
 
 <table>
-<tr><th><sub>Rate</sub></th><th><sub>Line</sub></th><th><sub>Predicted to the PC, error-free</sub></th><th><sub>Board</sub></th></tr>
-<tr><td><sub>115200</sub></td><td><sub>11.5 kB/s</sub></td><td><sub>11.5 kB/s, back to back</sub></td><td><sub>🟠</sub></td></tr>
-<tr><td><sub>1 M</sub></td><td><sub>100 kB/s</sub></td><td><sub>about 80 kB/s, paced</sub></td><td><sub>🟠</sub></td></tr>
-<tr><td><sub>2 M</sub></td><td><sub>200 kB/s</sub></td><td><sub>about 80 kB/s, paced (B 8, G 12)</sub></td><td><sub>🟠</sub></td></tr>
-<tr><td><sub>3 M</sub></td><td><sub>300 kB/s</sub></td><td><sub>may not work at all (m20-core)</sub></td><td><sub>🟠</sub></td></tr>
+<tr><th><sub>What the FPGA sends</sub></th><th><sub>1 to 3 Mbaud</sub></th></tr>
+<tr><td><sub>a burst of up to 8,193 bytes, back to back</sub></td><td><sub>✅ clean, 48 of 48</sub></td></tr>
+<tr><td><sub>a burst of 16,380 bytes, back to back</sub></td><td><sub>❌ bytes lost, 24 of 24, at every rate</sub></td></tr>
+<tr><td><sub>a lab 7 stream at 3 Mbaud, paced to a tenth (B 10, G 90): 30 kB/s</sub></td><td><sub>✅ clean</sub></td></tr>
 </table>
+
+The FPGA sends at the full line rate; the bytes are lost inside the **BL616 firmware**, between its UART and USB. With no RTS/CTS it cannot ask the FPGA to wait. So pace long transfers, or send them in blocks of at most 8 KB. The other way, PC to FPGA, is clean at 3 Mbaud.
+
+- **Update the BL616 firmware first:** in the Gowin Programmer, Sipeed's 2025030317 or later ([FPGA-Companion#79](https://github.com/MiSTle-Dev/FPGA-Companion/issues/79)).
+- **Read:** how one BL616 firmware capped its own speed, by sleeping 1 ms after every byte it received ([firmware-bl616#2](https://github.com/rtissera/firmware-bl616/pull/2)).
 
 ## Try it yourself
 
@@ -278,7 +277,7 @@ python 4.host/uart-speed.py --port COM4 --baud 2000000 --burst 8 --gap 12  # one
 3. Set `FIFO_DEPTH` to 4, rebuild, and paste a long line into the terminal while paused. What comes back?
 4. Add a parity bit (8E1): the transmitter sends it, the receiver checks it. Set your terminal to "even", and light an LED on a bad byte.
 5. **Bold:** a tiny command line on the board: `led 3 on`, `time`, `help`. In hardware, or in C on eduSOC's CPU.
-6. **Bonus:** run the sweep on your board at 1, 2 and 3 Mbaud. Which pacing wins, and how long may a burst be? Then make a pasted file come back whole at 2 Mbaud: what must the echo do?
+6. **Bonus:** run the sweep on your board at 1, 2 and 3 Mbaud. How long may a stream run back to back (G = 0) before the BL616 loses bytes, and which pacing keeps it clean? Then make a pasted file come back whole at 2 Mbaud: what must the echo do?
 
 ## Go further
 
