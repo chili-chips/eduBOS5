@@ -19,8 +19,6 @@
 # declaration: "output" before the name on its source line.
 #
 # Output: one line per signal, "<file>:<line>: '<signal>' ...".
-# The same file in eduBOS5, openPCIE, wireguard-fpga, openCologne-PCIE
-# and openCologne (7.SerDes/3.iclink-sv); only the footer differs.
 
 import json, re, sys
 
@@ -60,6 +58,7 @@ for k in sorted(out):
     print(out[k])
 
 # -----------------------------------------------------------------------------
-# Project:     eduBOS5
-# Description: RISC-V CPU for teaching and FPGA SoCs
+# qa-kit: shared QA scripts of the Chili.CHIPS repos (see qa-kit/VERSION).
+# Edit it in github.com/chili-chips/chili-qa-kit, never in a vendored copy;
+# its sync/qa-kit-sync.sh deploys it.
 # -----------------------------------------------------------------------------

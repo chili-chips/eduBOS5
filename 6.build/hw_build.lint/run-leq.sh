@@ -148,11 +148,11 @@ trap 'echo; echo "run-leq: stopped"; exit 130' INT TERM
 D=$("$YOSYS_CONFIG" --datdir)
 : > bb.sv
 if [ -n "${XILINX_PRIMS// /}" ]; then
-  "$PYTHON" "$HERE/gen_xilinx_bb.py" "$D/xilinx" bb.x.sv $XILINX_PRIMS >/dev/null
+  "$PYTHON" "$HERE/../../qa-kit/lint/gen_xilinx_bb.py" "$D/xilinx" bb.x.sv $XILINX_PRIMS >/dev/null
   cat bb.x.sv >> bb.sv
 fi
 if [ -n "${GOWIN_PRIMS// /}" ]; then
-  "$PYTHON" "$HERE/gen_gowin_bb.py" "$D/gowin" "$GOWIN_FAMILY" bb.g.sv $GOWIN_PRIMS >/dev/null
+  "$PYTHON" "$HERE/../../qa-kit/lint/gen_gowin_bb.py" "$D/gowin" "$GOWIN_FAMILY" bb.g.sv $GOWIN_PRIMS >/dev/null
   cat bb.g.sv >> bb.sv
 fi
 PRIMS="$XILINX_PRIMS $GOWIN_PRIMS"

@@ -264,7 +264,11 @@ bash $S/run-lintcrux.sh --fail-on-new-violations   # LintCrux
 bash $S/run-lint.sh checkrtl         # CDC, RDC, reset and clock checks: the checkrtl Yosys plugin
 bash $S/run-leq.sh <gold 2.rtl> 2.rtl    # prove a cleanup keeps the logic
 python3 $S/check-gowin-ram.py [<1.gowin dir>]  # after a Gowin build: each memory where Yosys puts it, as many block RAMs
+bash 6.build/sw_build/run-fw-qa.sh   # firmware QA: clang-format, cppcheck, clang-tidy, the firmware at -Os, -O1, -O2, size
+bash qa-kit/hygiene/run-hygiene.sh   # reuse, line endings, local paths, AI credits
 ```
+
+The lint, format and firmware QA engines are [qa-kit](qa-kit) ([chili-qa-kit](https://github.com/chili-chips/chili-qa-kit)), the same in every Chili.CHIPS repo; the scripts here are eduBOS5's config of it. The firmware QA reports only in CI until its findings are cleared (`FW_QA_GATE` in `fw-lite.yml`).
 
 Lint runs every top in `LINT_TOPS` ([`sources.sh`](6.build/hw_build.lint/sources.sh)): eduBOS5 in each configuration (2-state, 3-state, block-RAM register file, RV32M with each multiplier, counters, interrupts, CFU, compressed, ASIC x0) and eduSOC: `eduSOC_top` (as built; with the RGB LCD, the SD bus and I2C at 400 kHz; with the instruction cache) and `eduSOC_fcapz_top` (with on-chip debug), whose pins the `iob` phase checks, as for every lab top (`1.labs`). The `ram` phase checks the memory mapping of AMD 7-series, Gowin GW2A and GateMate (eduSOC: Gowin): LUT RAM up to 64 words deep on Gowin, 256 on AMD, block RAM deeper, whatever the width; `check-gowin-ram.py` then holds Gowin EDA to the same mapping (block RAM, LUT RAM or flops) and to no more block RAMs than Yosys or the memory's size needs, on every finished Gowin build or the one named. The `checkrtl` phase checks clock and reset domain crossings, reset synchronizers and registers that can stay X, and each top against its Gowin timing constraints, with plain-RTL [models](6.build/hw_build.lint/checkrtl_models/README.md) of the Gowin primitives that pass a clock on. LEQ runs the eduBOS5 configurations. LintCrux lints eduBOS5 and each lab top, a project each, the labs also against their pin constraints (`.cst`). Waivers, each with its reason: [`run-lint-waivers.txt`](6.build/hw_build.lint/run-lint-waivers.txt). Format only through `run-format.sh`.
 
@@ -333,7 +337,8 @@ eduBOS5 is made with, and checked by, free and open-source tools. Thanks to thei
 <tr><td><sub><a href="https://github.com/YosysHQ/sby">SymbiYosys</a>, ABC, Z3, <a href="https://github.com/YosysHQ/riscv-formal">riscv-formal</a></sub></td><td><sub>OSS CAD Suite 2026-12-17, riscv-formal <code>c992aa6</code></sub></td><td><sub>formal</sub></td></tr>
 <tr><td><sub><a href="https://github.com/chipsalliance/verible">Verible</a></sub></td><td><sub>v0.0-4302-gc6b29d62</sub></td><td><sub>style lint, format</sub></td></tr>
 <tr><td><sub><a href="https://clang.llvm.org/docs/ClangFormat.html">clang-format</a></sub></td><td><sub>21.1.8</sub></td><td><sub>C and C++ format</sub></td></tr>
-<tr><td><sub><a href="https://lintcrux.app">LintCrux</a> (Ferrite Engineering) + svlint</sub></td><td><sub>2.0.0, v0.9.5</sub></td><td><sub>four linters, one baseline; its Verilator: the OSS CAD Suite's, in CI too</sub></td></tr>
+<tr><td><sub><a href="https://lintcrux.app">LintCrux</a> (Ferrite Engineering) + svlint</sub></td><td><sub>2.0.0, v0.9.5</sub></td><td><sub>four linters, one baseline; its Verilator: the pinned one above</sub></td></tr>
+<tr><td><sub><a href="https://cppcheck.sourceforge.io">cppcheck</a>, <a href="https://clang.llvm.org/extra/clang-tidy/">clang-tidy</a></sub></td><td><sub>2.19.0, 21.1.6</sub></td><td><sub>firmware QA (report only until clean)</sub></td></tr>
 <tr><td><sub><a href="https://wavecrux.app">WaveCrux</a> (Ferrite Engineering)</sub></td><td><sub>Pro 2.0.0</sub></td><td><sub>the primary waveform viewer: RISC-V decoder, RVFI inspector</sub></td></tr>
 <tr><td><sub><a href="https://peakrdl.readthedocs.io">PeakRDL</a></sub></td><td><sub>1.5.0</sub></td><td><sub>eduSOC's CSR from SystemRDL</sub></td></tr>
 <tr><td><sub><a href="https://xpack-dev-tools.github.io/riscv-none-elf-gcc-xpack/">xPack RISC-V GCC</a></sub></td><td><sub>15.2.0-1</sub></td><td><sub>eduSOC firmware</sub></td></tr>

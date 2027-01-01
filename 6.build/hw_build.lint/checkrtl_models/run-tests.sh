@@ -29,8 +29,8 @@ result() { echo "$1  $2"; [ "$1" = PASS ] || FAIL=1; }
 
 # the stubs of the Yosys library, as run-lint.sh makes them (sources.sh)
 D=$("$YOSYS_CONFIG" --datdir) &&
-  "$PYTHON" "$HERE/../gen_gowin_bb.py" "$D/gowin" gw2a bb.sv CLKDIV OSER10 ODDR >/dev/null &&
-  "$PYTHON" "$HERE/../gen_xilinx_bb.py" "$D/xilinx" bb.x.sv DSP48E1 >/dev/null &&
+  "$PYTHON" "$HERE/../../../qa-kit/lint/gen_gowin_bb.py" "$D/gowin" gw2a bb.sv CLKDIV OSER10 ODDR >/dev/null &&
+  "$PYTHON" "$HERE/../../../qa-kit/lint/gen_xilinx_bb.py" "$D/xilinx" bb.x.sv DSP48E1 >/dev/null &&
   cat bb.x.sv >> bb.sv || { echo "no stubs"; exit 1; }
 if ! "$YOSYS" -m "$CHECKRTL" -p 'help checkrtl_models' 2>/dev/null | grep -q '^ *checkrtl_models \['; then
   echo "checkrtl plugin too old, need 8ce297e2 or newer (no checkrtl_models pass)"; exit 1

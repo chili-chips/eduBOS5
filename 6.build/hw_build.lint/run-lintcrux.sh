@@ -143,12 +143,12 @@ printf '%s\n' -explicit-parameter-storage-type -line-length -module-filename \
 bb() {
   : > "$1"
   if [ -n "${2// /}" ]; then
-    "$PYTHON" "$REPO/6.build/hw_build.lint/gen_xilinx_bb.py" \
+    "$PYTHON" "$REPO/qa-kit/lint/gen_xilinx_bb.py" \
       "$("$YOSYS_CONFIG" --datdir)/xilinx" "$1.x" $2 >/dev/null
     cat "$1.x" >> "$1"
   fi
   if [ -n "${3// /}" ]; then
-    "$PYTHON" "$REPO/6.build/hw_build.lint/gen_gowin_bb.py" \
+    "$PYTHON" "$REPO/qa-kit/lint/gen_gowin_bb.py" \
       "$("$YOSYS_CONFIG" --datdir)/gowin" "$GOWIN_FAMILY" "$1.g" $3 >/dev/null
     cat "$1.g" >> "$1"
   fi

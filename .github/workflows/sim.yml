@@ -68,7 +68,7 @@ env:
   VERILATOR_REV: v5.054-659-g929d7281   # git describe; built from its hash
   VERILATOR_SHA: 929d7281
   OSS_CAD_SUITE_VERSION: '2026-12-17'
-  IVERILOG_REV: c8785cc6f              # master, 2026-12-18; built from its hash
+  IVERILOG_REV: 02654c759              # master, 2026-12-26; built from its hash
   SV2V_VERSION: v0.0.13
   RISCV_GCC_VERSION: 15.2.0-1          # xPack riscv-none-elf-gcc
   RISCV_GCC_SHA256: aaaa8060c914851a3e5ee1ba82cc3d6f80972f90638a05c6e823a37557a33758

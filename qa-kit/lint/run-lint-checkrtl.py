@@ -16,7 +16,7 @@
 # unreset_control skips a register whose X is not taken by control, and a data
 # register it still reports carries (* checkrtl_data *) in our RTL.
 #
-# usage:  python3 run-lint-checkrtl.py <report.json> <netlist.json> [<report.json> ...]
+# usage:  python3 run-lint-checkrtl.py [--min-clocks N] <report.json> <netlist.json> [<report.json> ...]
 #   the report: checkrtl -json; the netlist: write_json just before it; more
 #   reports: further checkrtl runs on the same netlist (rstglitch -all)
 #
@@ -24,9 +24,10 @@
 #   "<file>:<line>: '<signal> [<bits>]' <rule>/<kind>: <text>"
 #   ("constraints:0" and the constraint's object for a finding of rule sdc
 #   that names no design source)
-# Exit status 1 when the report cannot stand for a check: no clock domain
-# found. One is enough: eduBOS5 alone has one clock, and xctrl, rstsync,
-# rstglitch and rdc need no second
+# Exit status 1 when the report cannot stand for a check: fewer clock domains
+# than --min-clocks (default 1; a top with a board clock and a PHY clock asks
+# for 2). eduBOS5 alone has one clock: xctrl, rstsync, rstglitch and rdc need
+# no second
 
 import json
 import sys
@@ -69,12 +70,12 @@ def file_line(src):
   return path + sep + pos.split('.')[0].split('-')[0] if sep else first
 
 
-def main(report, netlist, *more):
+def main(report, netlist, *more, min_clocks=1):
   rep = json.load(open(report))
   for m in more:
     rep['findings'] += json.load(open(m))['findings']
-  if not rep['clocks']:
-    print('error: no clock domain found', file=sys.stderr)
+  if len(rep['clocks']) < min_clocks:
+    print('error: %d clock domain(s) found, need %d' % (len(rep['clocks']), min_clocks), file=sys.stderr)
     return 1
   for c in rep['clocks']:
     print('clock %s: %d flip-flop bits' % (c['name'], c['bits']), file=sys.stderr)
@@ -103,10 +104,14 @@ def main(report, netlist, *more):
 
 
 if __name__ == '__main__':
-  sys.exit(main(*sys.argv[1:]))
+  args = sys.argv[1:]
+  n = 1
+  if args[:1] == ['--min-clocks']:
+    n, args = int(args[1]), args[2:]
+  sys.exit(main(*args, min_clocks=n))
 
 # -----------------------------------------------------------------------------
-# Project:     eduBOS5
-# Description: RISC-V CPU for teaching and FPGA SoCs
-# Ported from: wireguard-fpga (3.build/hw_build.openXC7)
+# qa-kit: shared QA scripts of the Chili.CHIPS repos (see qa-kit/VERSION).
+# Edit it in github.com/chili-chips/chili-qa-kit, never in a vendored copy;
+# its sync/qa-kit-sync.sh deploys it.
 # -----------------------------------------------------------------------------

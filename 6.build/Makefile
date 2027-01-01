@@ -42,7 +42,9 @@
 #                  18): ../4.sw/link.lds, boot.s. Give it its own SW_BLD.
 #                  With ICACHE=1 or SDRAM_CODE=1 the firmware keeps out of
 #                  IMEM's top ICACHE_KB_BUILD KB: the cache's lines live there
-#   make all       csr_all, sw_all, hw_all
+#   OPT=-O2        with sw_all, app, apps: the firmware's -O level (default
+#                  -Os; the firmware QA builds -O1 and -O2 too)
+#   make all      csr_all, sw_all, hw_all
 #
 # The firmware toolchain: the xPack riscv-none-elf-gcc (CROSS), RV32IM.
 
@@ -59,6 +61,7 @@ ICACHE    ?= 0
 CPU       ?= edubos5
 FONT      ?= /usr/share/consolefonts/Lat15-VGA16.psf.gz
 SDRAM_CODE ?= 0
+OPT       ?= -Os# the firmware's -O level
 
 SW      := ../4.sw
 SW_BLD  := sw_build
@@ -158,7 +161,7 @@ soc_bit = $(shell $(PYTHON) -c "import re,sys; t=open('$(SOC_PKG)').read(); \
   print(m.group(1) if m else sys.exit('$(1) not in $(SOC_PKG)'))")
 RVC := $(if $(and $(filter edubos5,$(CPU)),$(filter 1,$(call soc_bit,PLUS_RVC_BUILD))),c)
 
-CFLAGS  := -march=rv32im$(RVC)_zicsr_zicntr -mabi=ilp32 -Os -std=gnu11 -Wall -Wextra -Werror \
+CFLAGS  := -march=rv32im$(RVC)_zicsr_zicntr -mabi=ilp32 $(OPT) -std=gnu11 -Wall -Wextra -Werror \
            -ffreestanding -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
            -ffunction-sections -fdata-sections -I$(SW) -I$(SW)/drivers -I$(CSR_GEN) $(RTOS_INC) \
            $(APP_INC)

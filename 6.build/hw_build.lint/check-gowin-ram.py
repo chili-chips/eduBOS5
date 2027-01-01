@@ -453,7 +453,7 @@ def check_build(gprj, work):
     w = Path(work)
     bb = w / "bb.sv"
     if used:
-        subprocess.run([sys.executable, str(HERE / "gen_gowin_bb.py"), f"{datdir}/gowin", FAMILY,
+        subprocess.run([sys.executable, str(REPO / "qa-kit" / "lint" / "gen_gowin_bb.py"), f"{datdir}/gowin", FAMILY,
                         str(bb), *used], check=True, capture_output=True)
     else:
         bb.write_text("")

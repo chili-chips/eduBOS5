@@ -33,10 +33,13 @@
 #   "<file>:<line>: '<signal>' <what>: driven by <cell type>, not a flop"
 
 import json
+import os
 import re
 import sys
 
-TOKENS = {'tick', 'strobe', 'strobes', 'stb', 'pulse', 'pulses', 'ce', 'cen', 'clken'}
+# the union of every repo's set; STROBE_TOKENS (space-separated) replaces it
+TOKENS = set(os.environ.get('STROBE_TOKENS', '').split()) or \
+    {'tick', 'strobe', 'strobes', 'stb', 'pulse', 'pulses', 'ce', 'cen', 'clken'}
 COUNTS = {'cnt', 'count', 'counter', 'ticks'}
 WIRE = {'$pos', '$buf'}                    # no logic: looked through
 
@@ -110,6 +113,7 @@ if __name__ == '__main__':
   sys.exit(main(sys.argv[1]))
 
 # -----------------------------------------------------------------------------
-# Project:     eduBOS5
-# Description: RISC-V CPU for teaching and FPGA SoCs
+# qa-kit: shared QA scripts of the Chili.CHIPS repos (see qa-kit/VERSION).
+# Edit it in github.com/chili-chips/chili-qa-kit, never in a vendored copy;
+# its sync/qa-kit-sync.sh deploys it.
 # -----------------------------------------------------------------------------

@@ -137,7 +137,7 @@ for k in sorted(out):
     print(out[k])
 
 # -----------------------------------------------------------------------------
-# Project:     eduBOS5
-# Description: RISC-V CPU for teaching and FPGA SoCs
-# Ported from: wireguard-fpga (3.build/hw_build.openXC7), openPCIE (4.build)
+# qa-kit: shared QA scripts of the Chili.CHIPS repos (see qa-kit/VERSION).
+# Edit it in github.com/chili-chips/chili-qa-kit, never in a vendored copy;
+# its sync/qa-kit-sync.sh deploys it.
 # -----------------------------------------------------------------------------

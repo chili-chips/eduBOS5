@@ -64,7 +64,7 @@ json.dump(sarif, open(sarif_out, 'w'), indent=2)
 print('sarif-new-only.py: %d of %d findings are new' % (kept, total))
 
 # -----------------------------------------------------------------------------
-# Project:     eduBOS5
-# Description: RISC-V CPU for teaching and FPGA SoCs
-# Ported from: wireguard-fpga (3.build/lintcrux_build)
+# qa-kit: shared QA scripts of the Chili.CHIPS repos (see qa-kit/VERSION).
+# Edit it in github.com/chili-chips/chili-qa-kit, never in a vendored copy;
+# its sync/qa-kit-sync.sh deploys it.
 # -----------------------------------------------------------------------------

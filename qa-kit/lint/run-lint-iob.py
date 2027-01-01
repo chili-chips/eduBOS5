@@ -21,10 +21,11 @@
 # is skipped, as are pins on those primitives themselves (STARTUPE2,
 # IBUFDS_GTE2, GTPE2_CHANNEL, CC_SERDES, CC_PLL, ...). A slow pin that needs
 # no IOB flop (an LED, a reset) is waived by name in run-lint-waivers.txt.
-# The same file in openPCIE, openCologne-PCIE and wireguard-fpga, plus the
-# Gowin primitives.
+# Efinix: a pin whose register Interface Designer puts in the GPIO cell
+# (--peri fpga.peri.xml: is_register, register_option) has it there already;
+# the RTL sees a plain wire, so it is skipped.
 #
-# usage:  python3 run-lint-iob.py <netlist.json>
+# usage:  python3 run-lint-iob.py [--peri <fpga.peri.xml>] <netlist.json>
 #   the netlist: Yosys write_json after proc; flatten; opt_expr; opt_clean;
 #   opt_dff (the reset phase's), with the vendor primitives as black boxes
 #
@@ -34,6 +35,7 @@
 
 import json
 import sys
+import xml.etree.ElementTree as ET
 
 FF = {'$dff', '$dffe', '$adff', '$adffe', '$sdff', '$sdffe', '$sdffce',
       '$aldff', '$aldffe', '$dffsr', '$dffsre'}
@@ -74,7 +76,24 @@ def src(attrs):
   return s
 
 
-def main(path):
+def peri_registered(path):
+  """The pin bits whose input, output or OE register is in the GPIO cell"""
+  regs = set()
+  for e in ET.parse(path).iter():
+    tag, a = e.tag.rsplit('}', 1)[-1], e.attrib
+    if tag in ('input_config', 'output_enable_config'):
+      on = a.get('is_register') == 'true'
+    elif tag == 'output_config':
+      on = a.get('register_option', 'none') != 'none'
+    else:
+      continue
+    if on:
+      regs.update(n for n in (a.get('name'), a.get('name_ddio_lo')) if n)
+  return regs
+
+
+def main(path, peri=None):
+  regs = peri_registered(peri) if peri else set()
   nl = json.load(open(path))
   tops = [m for m, d in nl['modules'].items() if d.get('attributes', {}).get('top')]
   if len(tops) != 1:
@@ -101,6 +120,8 @@ def main(path):
       if isinstance(b, str):
         continue  # a constant
       name = "'%s[%d]'" % (pname, i) if len(port['bits']) > 1 else "'%s'" % pname
+      if pname in regs or '%s[%d]' % (pname, i) in regs:
+        continue  # registered in the GPIO cell
       if port['direction'] == 'input':
         ss = sinks.get(b, [])
         if not ss:
@@ -192,4 +213,17 @@ def main(path):
 
 
 if __name__ == '__main__':
-  sys.exit(main(sys.argv[1]))
+  args = sys.argv[1:]
+  peri = None
+  if args[:1] == ['--peri']:
+    peri, args = args[1], args[2:]
+  if len(args) != 1:
+    print('usage: run-lint-iob.py [--peri <fpga.peri.xml>] <netlist.json>', file=sys.stderr)
+    sys.exit(2)
+  sys.exit(main(args[0], peri))
+
+# -----------------------------------------------------------------------------
+# qa-kit: shared QA scripts of the Chili.CHIPS repos (see qa-kit/VERSION).
+# Edit it in github.com/chili-chips/chili-qa-kit, never in a vendored copy;
+# its sync/qa-kit-sync.sh deploys it.
+# -----------------------------------------------------------------------------

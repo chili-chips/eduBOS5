@@ -219,7 +219,7 @@ cat > "$BASE/iob-iobuf.json" <<'EOF'
             "connections": {"A": [21], "Y": [22]}}
  }}}}
 EOF
-python3 "$HERE/../run-lint-iob.py" "$BASE/iob-iobuf.json" > "$BASE/iob-iobuf.out" 2>&1
+python3 "$HERE/../../../qa-kit/lint/run-lint-iob.py" "$BASE/iob-iobuf.json" > "$BASE/iob-iobuf.out" 2>&1
 want="top.sv:10: 'a' inout, enable (buf_a.OEN): its flop en_a also drives 1 cell(s) inside; an IOB flop drives the pin only
 top.sv:21: 'b' inout, data in (buf_b.O): no flop takes it directly; first cell \$not (use_b.A)"
 if [ "$(cat "$BASE/iob-iobuf.out")" = "$want" ]; then
@@ -291,7 +291,7 @@ mem_cell() {  # src memid depth width
   mem_cell top.sv:59.15 '\\x128' 128 32; mem_cell top.sv:69.15 '\\x257' 257 8
   mem_cell 'top.sv:40.5-60.12' '$auto$proc_rom.cc:155:do_switch$6' 1024 8
 } > "$BASE/ram-size.mem"
-python3 "$HERE/../run-lint-ram.py" "$BASE/ram-size.log" "$BASE/ram-size.json" "$BASE/ram-size.mem" > "$BASE/ram-size.out" 2>&1
+python3 "$HERE/../../../qa-kit/lint/run-lint-ram.py" "$BASE/ram-size.log" "$BASE/ram-size.json" "$BASE/ram-size.mem" > "$BASE/ram-size.out" 2>&1
 want="top.sv:20: memory top.g65 (65x8) mapped to \$__GOWIN_LUTRAM_: deep memory in LUT RAM: use block RAM
 top.sv:30: memory top.wide (64x200) mapped to \$__GOWIN_SDP_: shallow memory in block RAM: use LUT RAM
 top.sv:70: memory top.x257 (257x8) mapped to \$__XILINX_LUTRAM_SDP_: deep memory in LUT RAM: use block RAM"
@@ -482,7 +482,7 @@ EOF
   printf '00\n01\n' > "$I/rom.hex"
   SLANG_M=""; yosys -p 'help read_slang' 2>/dev/null | grep -q 'read_slang \[' || SLANG_M="-m slang"
   ( cd "$I" && yosys $SLANG_M -q -p 'read_slang --top plant plant.sv; hierarchy -top plant; proc; write_json plant.json' &&
-    python3 "$HERE/../run-lint-init.py" plant.json ) > "$I/init.out" 2>&1
+    python3 "$HERE/../../../qa-kit/lint/run-lint-init.py" plant.json ) > "$I/init.out" 2>&1
   want="plant.sv:2: 'q' output port has an initial value (initializer or initial block): give it a reset
 plant.sv:3: 'cnt' signal has an initial value (initializer or initial block): give it a reset
 plant.sv:4: 'flag' signal has an initial value (initializer or initial block): give it a reset"
@@ -533,7 +533,7 @@ EOF
   for p in plant_ok plant_bad; do
     ( cd "$S" && yosys $SLANG_M -q -p "read_slang --top $p plant.sv; hierarchy -top $p; proc; flatten; \
         opt_expr; opt_clean; opt_dff; opt_clean; write_json $p.json" &&
-      python3 "$HERE/../run-lint-strobe.py" $p.json ) > "$S/$p.out" 2>&1
+      python3 "$HERE/../../../qa-kit/lint/run-lint-strobe.py" $p.json ) > "$S/$p.out" 2>&1
   done
   if [ -f "$S/plant_ok.json" ] && [ ! -s "$S/plant_ok.out" ]; then
     pass "strobe-ok"

@@ -25,8 +25,8 @@ import re
 import sys
 
 # Primitives the Yosys library lacks: their ports, as Gowin EDA's prim_syn.v
-# declares them. GW_JTAG: the user side of the chip's JTAG TAP (fCAPZ,
-# eduSOC_fcapz_top); no parameter the RTL sets.
+# declares them. GW_JTAG: the user side of the chip's JTAG TAP (a JTAG debug
+# core such as fCAPZ); no parameter the RTL sets.
 NOT_IN_YOSYS = {
     "GW_JTAG": """module GW_JTAG (tck_pad_i, tms_pad_i, tdi_pad_i, tdo_pad_o, tck_o, tdi_o,
     test_logic_reset_o, run_test_idle_er1_o, run_test_idle_er2_o, shift_dr_capture_dr_o,
@@ -94,7 +94,7 @@ if __name__ == "__main__":
     main()
 
 # -----------------------------------------------------------------------------
-# Project:     eduBOS5
-# Description: RISC-V CPU for teaching and FPGA SoCs
-# Ported from: wireguard-fpga gen_xilinx_bb.py (3.build/hw_build.openXC7)
+# qa-kit: shared QA scripts of the Chili.CHIPS repos (see qa-kit/VERSION).
+# Edit it in github.com/chili-chips/chili-qa-kit, never in a vendored copy;
+# its sync/qa-kit-sync.sh deploys it.
 # -----------------------------------------------------------------------------
