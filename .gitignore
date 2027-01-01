@@ -92,3 +92,6 @@ __pycache__/
 1.labs/22.soundmind/arrangements/build/
 # Gowin run logs (gw_sh output)
 1.labs/**/gw-run.log
+
+# qa-kit outputs (run-fw-qa.sh, its default OUT)
+/build/qa/
