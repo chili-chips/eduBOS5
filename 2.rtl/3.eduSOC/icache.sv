@@ -37,8 +37,7 @@
 
 module icache
   import soc_pkg::*;
-  import edubos5_pkg::rvc_quadrant_t;
-  import edubos5_pkg::NOT_RVC;
+  import edubos5_pkg::*;  // rvc_quadrant_t, NOT_RVC
 #(
     parameter int ICACHE_KB   = 4,  // the data: 1, 2, 4 or 8 KB
     parameter int ICACHE_LINE = 8,  // bytes a line: 8, 16 or 32

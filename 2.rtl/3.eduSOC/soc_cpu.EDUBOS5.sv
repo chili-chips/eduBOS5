@@ -258,17 +258,19 @@ module soc_cpu
           .clk    (bus.clk)
       );
 
-      logic      cache_rdy;
-      imem_wr_t  cache_wr;  // a fill's word into IMEM
-      logic      fetch_sdram;  // the last read was in the SDRAM page: the cache's
-      logic      cache_need;  // the core waits on a fetch from the SDRAM
-      logic      store_stall;  // a store waits on the fabric
-      logic      fetch_take;  // the core takes the fetched word this clock
-      logic      fence_i;  // the core takes a fence.i (Zifencei): the lines go
-      soc_we_t   NC_fill_we;  // a fill only reads
-      soc_data_t NC_fill_wdat;
+      logic          cache_rdy;
+      imem_wr_t      cache_wr;  // a fill's word into IMEM
+      logic          fetch_sdram;  // the last read was in the SDRAM page: the cache's
+      logic          cache_need;  // the core waits on a fetch from the SDRAM
+      rvc_quadrant_t fetch_quad;  // the fetched word's low bits: 16 or 32 bits
+      logic          store_stall;  // a store waits on the fabric
+      logic          fetch_take;  // the core takes the fetched word this clock
+      logic          fence_i;  // the core takes a fence.i (Zifencei): the lines go
+      soc_we_t       NC_fill_we;  // a fill only reads
+      soc_data_t     NC_fill_wdat;
 
       assign fetch_cache = is_page(imem_addr, SDRAM_PAGE);
+      assign fetch_quad  = rvc_quadrant_t'(imem_rdat[1:0]);
 
       always_ff @(negedge cpu_arst_n or posedge bus.clk) begin : _fetch_sdram
         if (cpu_arst_n == 1'b0) begin
@@ -289,7 +291,7 @@ module soc_cpu
           .rvld    (imem_re),
           .raddr   (imem_addr),
           .rhalf   (imem_half),
-          .rquad   (rvc_quadrant_t'(imem_rdat[1:0])),
+          .rquad   (fetch_quad),
           .rrdy    (cache_rdy),
           .need    (cache_need),
           .flush   (fence_i),
