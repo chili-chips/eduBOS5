@@ -21,7 +21,9 @@
 //
 //   The lines are sampled on the system clock (two flops each), so SCLK
 //   may run to about 10 MHz: for a read the BL616 must allow the FPGA
-//   about 50 ns from SCLK falling to its next bit.
+//   about 50 ns from SCLK falling to its next bit. After a read the FPGA
+//   lets DAT go about 30 ns after CSN rises: the BL616 drives DAT again
+//   only after that.
 //
 //   The BL616 side needs its own firmware for this link (README.md): the
 //   stock BL616 firmware of the board is the USB debugger and UART, and
