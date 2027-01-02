@@ -39,6 +39,14 @@ precedence = "override"
 SPDX-FileCopyrightText = "2014-2022 Gowin Semiconductor Corporation"
 SPDX-License-Identifier = "LicenseRef-Gowin-Generated"
 
+# Gowin's data sheet and user guides (0.doc/Gowin), unmodified, for reference
+# (NOT open-licensed: all rights reserved by Gowin)
+[[annotations]]
+path = "0.doc/Gowin/*.pdf"
+precedence = "override"
+SPDX-FileCopyrightText = "2025-2026 Guangdong Gowin Semiconductor Corporation"
+SPDX-License-Identifier = "LicenseRef-Third-Party-Document"
+
 # riscv-tests (RISC-V International, from UC Berkeley), in CPU123 lab 10
 [[annotations]]
 path = ["1.labs/06.CPU123/LAB_10---Verification/2.sw/riscv-tests/**", "1.labs/06.CPU123/LAB_10---Verification/2.sw/rv64ui/**"]
