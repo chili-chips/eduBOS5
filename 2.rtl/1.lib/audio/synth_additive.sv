@@ -185,6 +185,7 @@ module synth_additive
         simple <= wave_simple(c.wave, cur.phase[31:16], 8'd128, 8'd0);
       end
       S_STEP: begin
+        // floor: at most 1 off a 32-bit phase step, far below a cent
         pstep <= prod[RATIO_F+:32] + {{8{c.detune[15]}}, c.detune, 8'd0};
         mute  <= (prod[47:RATIO_F+31] != '0);
       end
@@ -195,6 +196,7 @@ module synth_additive
         vca <= w * $signed({1'b0, env});
       end
       S_GAIN: begin
+        // floor: under 1 LSB low, once a sample, nothing fed back
         amp <= 25'(vca >>> 16) * $signed({1'b0, (mute ? 8'd0 : c.gain)});
       end
       default: begin
@@ -285,6 +287,7 @@ module synth_additive
         S_VCA:   st <= S_GAIN;
         S_GAIN:  st <= S_MIX;
         S_MIX: begin
+          // amp / 256, floor: under 1 LSB low a partial, nothing fed back
           sum <= sum + 22'(amp >>> 8);
           if (p == part_t'(PARTIALS - 1)) begin
             st <= S_OUT;

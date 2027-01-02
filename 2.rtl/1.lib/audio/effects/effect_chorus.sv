@@ -50,7 +50,7 @@ module effect_chorus
       .rdat   (q)
   );
 
-  // swing x 3 / 4: 0 to 192 samples, in 256ths
+  // swing x 3 / 4: 0 to 192 samples, in 256ths; floor: under 1/256 of a sample
   assign swing = lfo[31] ? ~lfo[30:15] : lfo[30:15];
   assign d     = {AW'(CHORUS_D), 8'd0} + ((18'(swing) + {1'b0, swing, 1'b0}) >> 2);
   assign tap   = d[17:8] + AW'(step[1]);
@@ -76,7 +76,8 @@ module effect_chorus
       if (step[3] == 1'b1) begin
         late <= s0 + sample_t'((prod + 26'sd128) >>> 8);
       end
-      if (step[4] == 1'b1) begin  // half and half: it cannot clip
+      // half and half: it cannot clip; floor, under 1 LSB low, not fed back
+      if (step[4] == 1'b1) begin
         y <= sample_t'((17'(x) + 17'(late)) >>> 1);
       end
       if (step[5] == 1'b1) begin

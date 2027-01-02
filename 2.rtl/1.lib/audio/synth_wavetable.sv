@@ -448,6 +448,7 @@ module synth_wavetable
         S_ADD:  state <= S_GAIN;
         S_GAIN: state <= S_SUM;
         S_SUM: begin
+          // floor: under 1 LSB low a voice, nothing fed back
           sum <= sum + (VW + 17)'(pg >>> 16);
           if ((last == 1'b1) || ((c_key == 1'b0) && (g_next == '0))) begin
             on[v] <= 1'b0;

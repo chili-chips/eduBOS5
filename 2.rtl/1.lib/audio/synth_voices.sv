@@ -338,6 +338,7 @@ module synth_voices
         end
       end
       S_LEVEL: begin
+        // floor: under 1 LSB low, once a sample, nothing fed back
         amp <= 25'(vca >>> 16) * $signed({1'b0, lvl});
       end
       default: begin
@@ -453,6 +454,7 @@ module synth_voices
         S_MIX: begin
           // filt: to the filter (wet); else straight to the mix (dry).
           // ROTATE: the pan's left and right
+          // amp / 256, floor: under 1 LSB low a voice, nothing fed back
           sum   <= sum + ((SUBTRACTIVE & c.filt) ? '0 : (ROTATE ? 20'(rot_x) : 20'(amp >>> 8)));
           sum_r <= sum_r + (ROTATE ? 20'(sine_cordic) : '0);
           wet   <= wet + ((SUBTRACTIVE & c.filt) ? 20'(amp >>> 8) : '0);

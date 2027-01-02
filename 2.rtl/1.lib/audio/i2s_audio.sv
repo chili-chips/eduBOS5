@@ -51,7 +51,8 @@ module i2s_audio
     input  logic signed   [15:0] synth_r    // and right
 );
 
-  localparam int RATE_HZ = CLK_MHZ * 1_000_000 / (2 * BCLK_HALF * 32);
+  // rounded to the nearest Hz (the rate the CSR reports)
+  localparam int RATE_HZ = (CLK_MHZ * 1_000_000 + BCLK_HALF * 32) / (2 * BCLK_HALF * 32);
   localparam int HW      = $clog2(BCLK_HALF);
 
   //--------------------------------------------------------

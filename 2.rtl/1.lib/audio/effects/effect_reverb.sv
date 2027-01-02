@@ -106,6 +106,7 @@ module effect_reverb
         R_READ: state <= R_MUL;
         R_MUL:  state <= R_ADD;
         R_ADD: begin
+          // x / 4, floor: under 1 LSB low, once, outside the loop
           v     <= clip((ap ? 20'(in) : 20'(x >>> 2)) + 20'(gv));
           state <= R_STORE;
         end
@@ -115,10 +116,12 @@ module effect_reverb
           state <= R_OUT;
         end
         default: begin  // R_OUT
+          // the combs' sum / 2, floor: into the all-passes, not fed back
           in    <= ap ? clip(20'(o) - 20'(gv)) : clip(sum >>> 1);
           k     <= k + 1'b1;
           state <= R_READ;
           if (k == 3'(REV_N - 1)) begin  // the room and half of the sound itself
+            // x / 2, floor: under 1 LSB low, once
             y     <= clip(20'(x >>> 1) + 20'(o) - 20'(gv));
             k     <= '0;  // k stays a delay: 0 to REV_N - 1
             done  <= 1'b1;

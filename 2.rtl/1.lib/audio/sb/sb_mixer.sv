@@ -218,6 +218,7 @@ module sb_mixer (
           step <= 3'd4;
         end
         3'd4: begin
+          // acc / 256, floor here and below: under 1 LSB low, nothing fed back
           m_a  <= 18'((acc >>> 8) + 28'(src.spk));
           m_b  <= gain(r.master[7:5], r.master[3:1], right);
           step <= 3'd5;
