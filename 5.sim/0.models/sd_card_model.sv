@@ -426,8 +426,9 @@ module sd_card_model #(
     logic [135:0] r2;
     repeat (NCR_BUS) @(negedge clk);  // NCR
     if (len == 136) begin
-      // the CID: maker, OEM "ED", name "eduSO", revision, serial, date
-      logic [119:0] cid = {8'h45, "ED", "eduSO", 8'h10, 32'h0000_0001, 4'h0, 12'h010};
+      // the CID: maker, OEM "ED", name "eduSO", revision, serial, date.
+      // Serial bit 22 is the R2's bit 46: a data bit, not a transmission bit
+      logic [119:0] cid = {8'h45, "ED", "eduSO", 8'h10, 32'h0040_0001, 4'h0, 12'h010};
       r2 = {2'b00, 6'h3f, cid, 7'd0, 1'b1};
       r2[7:1] = crc7(r2[127:88]);  // only its shape matters: the host does not check it
     end

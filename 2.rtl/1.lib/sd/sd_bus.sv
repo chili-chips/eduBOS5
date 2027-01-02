@@ -238,8 +238,10 @@ module sd_bus
             if (ccnt > 8'd8) begin  // a 48-bit response: CRC7 over its first 40 bits
               rcrc <= crc7_bit(rcrc, cmd_q);
             end
-            if (((ccnt == 8'd47) || (ccnt == 8'd135)) && (cmd_q == 1'b1)) begin
-              cmd_crc_err <= 1'b1;  // the transmission bit: 0 from a card
+            // the transmission bit, 0 from a card: the first bit after the
+            // start bit, so its place depends on the response's length
+            if ((ccnt == ((rtype == 2'd2) ? 8'd135 : 8'd47)) && (cmd_q == 1'b1)) begin
+              cmd_crc_err <= 1'b1;
             end
             if (ccnt == 8'd1) begin  // the end bit
               if ((cmd_q == 1'b0) ||
