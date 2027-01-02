@@ -151,7 +151,7 @@ module uart
   typedef enum logic [3:0] {
     IDLE = 4'd14,
 
-    START = 4'd15,  // skipped altogether in RxFSM
+    START = 4'd15,  // Rx: its middle, still low (else a glitch)
 
     D0 = 4'd0,  // LSB first
     D1 = 4'd1,  //  |
@@ -184,13 +184,25 @@ module uart
   end
   assign uart_rx_sync = uart_rx_ff[1];
 
+  // the line a clock before: a START begins where it falls
+  logic uart_rx_was;
+  always_ff @(negedge arst_n or posedge clk) begin
+    if (arst_n == 1'b0) begin
+      uart_rx_was <= 1'b1;
+    end
+    else begin
+      uart_rx_was <= uart_rx_sync;
+    end
+  end
+
   //--------------------------------------
   // Rx
   //--------------------------------------
   // To save resources, SOC-level 1us tick is used as time base for
-  // Rx sampling. Since one bit period is 8.68us, upon detecting START,
-  // the FSM first waits 9+4=13us to skip the START bit and get close to
-  // the middle of D0, where it samples it. It then waits 8us or 9us for
+  // Rx sampling. Since one bit period is 8.68us, upon a falling edge the
+  // FSM checks the START bit in its middle (3..4us): a line high again
+  // was a glitch, no START. It then waits to the middle of D0, 13..14us
+  // from the edge, where it samples it. It then waits 8us or 9us for
   // subsequent data bits. This keep the sampling sufficiently centered,
   // despite 'tick_1us' being completely asynchronous to incoming data:
   //
@@ -225,17 +237,21 @@ module uart
   // In other words, sampling error is within +/-1us from the center
   // of +/-4.34us window, thus leaving more than sufficient margin
   // for reliable data reception.
+  //
+  // The STOP bit must be high. A low one (a framing error, as in a break)
+  // drops the byte, and the next START waits for the line to rise first.
   //--------------------------------------
 
-  localparam bit [3:0] RX_WAIT_D0   = 4'd13;  //=14 ticks: 13 to 0
-  localparam bit [3:0] RX_WAIT_D1   = 4'd7;
-  localparam bit [3:0] RX_WAIT_D2   = 4'd8;
-  localparam bit [3:0] RX_WAIT_D3   = 4'd8;
-  localparam bit [3:0] RX_WAIT_D4   = 4'd7;
-  localparam bit [3:0] RX_WAIT_D5   = 4'd8;
-  localparam bit [3:0] RX_WAIT_D6   = 4'd8;
-  localparam bit [3:0] RX_WAIT_D7   = 4'd7;
-  localparam bit [3:0] RX_WAIT_STOP = 4'd8;
+  localparam bit [3:0] RX_WAIT_START = 4'd3;  //=4 ticks: 3 to 0
+  localparam bit [3:0] RX_WAIT_D0    = 4'd9;  //=10 more: 14 ticks to D0
+  localparam bit [3:0] RX_WAIT_D1    = 4'd7;
+  localparam bit [3:0] RX_WAIT_D2    = 4'd8;
+  localparam bit [3:0] RX_WAIT_D3    = 4'd8;
+  localparam bit [3:0] RX_WAIT_D4    = 4'd7;
+  localparam bit [3:0] RX_WAIT_D5    = 4'd8;
+  localparam bit [3:0] RX_WAIT_D6    = 4'd8;
+  localparam bit [3:0] RX_WAIT_D7    = 4'd7;
+  localparam bit [3:0] RX_WAIT_STOP  = 4'd8;
 
   uart_state_t       rx_state;
 
@@ -254,7 +270,8 @@ module uart
     rx_cnt1us_is0 = (rx_cnt1us == '0);
     rx_nextbit    = tick_1us & rx_cnt1us_is0;
 
-    rx_fifo_we    = rx_nextbit & (rx_state == STOP);
+    // a byte with its STOP bit high; a low one drops it (a framing error)
+    rx_fifo_we    = rx_nextbit & (rx_state == STOP) & uart_rx_sync;
     // console bytes only: none of a session, and not the SOP that starts one
     rx_fifo_wr    = ~r.session & rx_fifo_we & (rx_shift != C_SOP);
   end
@@ -317,10 +334,22 @@ module uart
 
         //---Wait for 'uart_rx_sync' negedge to start reception
         IDLE: begin
-          rx_cnt1us <= RX_WAIT_D0;
+          rx_cnt1us <= RX_WAIT_START;
 
-          if (uart_rx_sync == 1'b0) begin
-            rx_state <= D0;
+          if ((uart_rx_was == 1'b1) && (uart_rx_sync == 1'b0)) begin
+            rx_state <= START;
+          end
+        end
+
+        //---The middle of the START bit: still low, or it was a glitch
+        START:
+        if (rx_nextbit == 1'b1) begin
+          if (uart_rx_sync == 1'b1) begin
+            rx_state <= IDLE;
+          end
+          else begin
+            rx_cnt1us <= RX_WAIT_D0;
+            rx_state  <= D0;
           end
         end
 

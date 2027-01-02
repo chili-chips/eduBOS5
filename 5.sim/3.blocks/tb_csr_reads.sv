@@ -577,6 +577,26 @@ module tb_csr_reads #(
     read_status();
     check(rd[3] == 1'b0, "hspi: tx_uflow not cleared by a read of status");
 
+    // 5. UART noise: a 1-clock glitch and a 1 ms break give no byte; the
+    // next byte comes in whole
+    @(negedge clk);
+    uart_rx = 1'b0;
+    @(negedge clk);
+    uart_rx = 1'b1;
+    #(BIT * 11);
+    read_uart();
+    check(rd[31] == 1'b0, "uart: a 1-clock glitch gave a byte");
+    uart_rx = 1'b0;
+    #(1ms);
+    uart_rx = 1'b1;
+    #(BIT * 2);
+    read_uart();
+    check(rd[31:30] == 2'b00, $sformatf("uart: a break gave a byte or a loss (%h)", rd));
+    uart_send();
+    read_uart();
+    check(rd[31] == 1'b1, "uart: no byte after the glitch and the break");
+    drain(UART);
+
     for (int i = 0; i < 6; i++) begin
       check(cov[i] > 0, $sformatf("corner %0d never happened", i));
     end
