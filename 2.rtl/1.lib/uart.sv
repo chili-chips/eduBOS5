@@ -995,24 +995,16 @@ module uart
         end
       end
 
-      // the write held until its rdy. No rdy in the timeout: C_TOUT,
-      // nothing written, the bus freed. No strobes: nothing to write.
-      // A byte in this wait (or BUSR_WAIT_DATA's) is dropped: the host waits for the answer
+      // the write held until its rdy, with no timeout: a master keeps vld
+      // until rdy (soc_if), and the fabric answers every address. No
+      // strobes: nothing to write. A byte in this wait (or
+      // BUSR_WAIT_DATA's) is dropped: the host waits for the answer
       T_STATES_BUSW_WAIT_RDY: begin
         if ((bus.rdy == 1'b1) || (r.bus_we == '0)) begin
           r_next.bus_we        = '0;
           r_next.uart_tx_data  = r.checksum;
           r_next.uart_tx_valid = 1'b1;
           r_next.state         = T_STATES_BUSW_DONE;
-        end
-        else if (r.timeout[TIMEOUT_LOG2] == 1'b1) begin
-          r_next.bus_we        = '0;
-          r_next.uart_tx_data  = C_TOUT;
-          r_next.uart_tx_valid = 1'b1;
-          r_next.state         = T_STATES_TIMEOUT;
-        end
-        else if (tick_1us == 1'b1) begin
-          r_next.timeout = r.timeout + 22'd1;
         end
       end
 
@@ -1090,19 +1082,12 @@ module uart
         end
       end
 
+      // the read held until its rdy, as the write above
       T_STATES_BUSR_WAIT_DATA: begin
         if (bus.rdy == 1'b1) begin
           r_next.bus_rdat = bus.rdat;
           r_next.timeout  = '0;
           r_next.state    = T_STATES_BUSR_DATA0;
-        end
-        else if (r.timeout[TIMEOUT_LOG2] == 1'b1) begin
-          r_next.uart_tx_data  = C_TOUT;
-          r_next.uart_tx_valid = 1'b1;
-          r_next.state         = T_STATES_TIMEOUT;
-        end
-        else if (tick_1us == 1'b1) begin
-          r_next.timeout = r.timeout + 22'd1;
         end
       end
 
