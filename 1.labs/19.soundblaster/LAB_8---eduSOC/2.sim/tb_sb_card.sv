@@ -21,6 +21,9 @@
 //      one (the DMA masked mid-block) must set the flag
 //  10. E0 (the inverse), E4 then E8 (also across a reset), 80: silence on
 //      the DAC, the IRQ after (len + 1) x (256 - TC) us, no DRQ
+//  11. a command, the DSP's reset or a +E read in the clock of the DMA's byte
+//      or 80's byte of silence;
+//      TC 45 at power-up and after a reset
 // No underrun in any of the PCM checks (5-7).
 //==========================================================================
 
@@ -77,10 +80,12 @@ module tb_sb_card;
   endtask
 
   //--------------------------------------
-  // The memory: a byte array, answered in mem_wait + 1 clocks
+  // The memory: a byte array, answered in mem_wait + 1 clocks. mem_hold:
+  // a read waits for mem_go (io_at sets it, to time the DMA's byte)
   //--------------------------------------
   logic [7:0] ram[int];
   int         mem_wait = 3;
+  bit         mem_hold = 1'b0, mem_go = 1'b0;
 
   function automatic logic [7:0] ram_byte(input int a);
     return ram.exists(a) ? ram[a] : 8'h00;
@@ -94,7 +99,12 @@ module tb_sb_card;
       if (mem.vld === 1'b1) begin
         int a;
         a = int'({mem.addr, 2'b00}) & 32'h007f_fffc;
-        repeat (mem_wait) @(posedge clk);
+        if (mem_hold) begin
+          wait (mem_go || !mem_hold);
+        end
+        else begin
+          repeat (mem_wait) @(posedge clk);
+        end
         mem.rdat <= {ram_byte(a + 3), ram_byte(a + 2), ram_byte(a + 1), ram_byte(a)};
         mem.rdy  <= 1'b1;
         @(posedge clk);
@@ -136,6 +146,61 @@ module tb_sb_card;
     inb(p, q);
     check(q == want, $sformatf("%s: port %03x reads %02x, wants %02x", what, p, q, want));
   endtask
+
+  // an access timed to land in the clock of another event:
+  //   AT_DACK  the DMA's byte (dack) in the clock of the write or read
+  //   AT_RDY   the 8237's read answered (rdy) in that clock
+  //   AT_SIL   80's byte of silence due in that clock
+  // For the first two the memory is held (mem_hold) and the 8237 waits on it.
+  typedef enum int {
+    AT_DACK,
+    AT_RDY,
+    AT_SIL
+  } at_t;
+
+  task automatic io_at(input logic [15:0] p, input bit w, input logic [7:0] d, input at_t at);
+    if (at == AT_SIL) begin
+      // the next clock has tick_1us, and the byte is due at that tick
+      do begin
+        @(negedge clk);
+      end while (!((dut.u_dsp.us == ~dut.u_dsp.tc) && (n_clk % 108 == 107)));
+    end
+    else begin
+      wait (mem.vld === 1'b1);
+      @(negedge clk);
+    end
+    mem_go   = (at == AT_DACK);
+    bus.vld  = 1'b1;
+    bus.addr = {4'h5, 10'h000, p};
+    bus.we   = w ? 4'hF : 4'h0;
+    bus.wdat = {24'h0, d};
+    fork
+      begin
+        @(negedge clk);
+        mem_go = mem_go || (at == AT_RDY);
+      end
+    join_none
+    @(posedge clk);
+    while (bus.rdy !== 1'b1) begin
+      @(posedge clk);
+    end
+    @(negedge clk);
+    bus.vld = 1'b0;
+    mem_go  = 1'b0;
+  endtask
+
+  // the events io_at lines up: seen in the same clock
+  int n_cmd_dack = 0, n_cmd_sil = 0, n_rst_dack = 0, n_stat_dack = 0, n_wr_rdy = 0;
+
+  always @(posedge clk) begin
+    if (dut.u_dsp.dack === 1'b1) begin
+      n_cmd_dack  += int'(dut.u_dsp.cmd_wr === 1'b1);
+      n_rst_dack  += int'(dut.u_dsp.reset_wr === 1'b1);
+      n_stat_dack += int'(dut.u_dsp.status_rd === 1'b1);
+    end
+    n_cmd_sil += int'((dut.u_dsp.sil === 1'b1) && (dut.u_dsp.cmd_wr === 1'b1));
+    n_wr_rdy  += int'((dut.u_dma.wr === 1'b1) && (mem.vld === 1'b1) && (mem.rdy === 1'b1));
+  end
 
   task automatic us(input int n);
     repeat (n * 108) @(posedge clk);
@@ -280,6 +345,7 @@ module tb_sb_card;
     repeat (5) @(posedge clk);
 
     //--- 1. the DSP
+    check(dut.u_dsp.tc == 8'd45, $sformatf("power-up: TC %0d, wants 45", dut.u_dsp.tc));
     dsp_reset();
     dsp_w(8'hE1);
     dsp_r(q);
@@ -623,6 +689,114 @@ module tb_sb_card;
     check(n_irq_up == 1, $sformatf("80: %0d IRQs, wants 1", n_irq_up));
     inb(16'h022E, q);
     dsp_w(8'hD3);
+
+    //--- 11. a command, a reset or a read in the clock of the DMA's byte
+    // a command's last byte with a byte of the transfer it ends
+    dsp_w(8'h40);
+    dsp_w(8'hF0);
+    for (int k = 0; k < 2; k++) begin
+      logic [7:0] op;
+      op       = (k == 0) ? 8'h14 : 8'h80;
+      mem_hold = 1'b1;
+      dma1(32'h12_0800, 200, 1'b0);
+      dsp_w(8'h14);
+      dsp_w(8'd99);
+      dsp_w(8'h00);
+      dsp_w(op);
+      dsp_w((k == 0) ? 8'h09 : 8'h04);
+      io_at(16'h022C, 1'b1, 8'h00, AT_DACK);
+      check(n_cmd_dack == k + 1, $sformatf("%02x: its last byte missed the dack", op));
+      check(dut.u_dsp.dsp.dma.on && (dut.u_dsp.dsp.dma.silent == (k == 1)) &&
+            (dut.u_dsp.dsp.dma.left == ((k == 0) ? 16'd9 : 16'd4)), $sformatf(
+            "%02x with a dack: on %0d, silent %0d, left %0d, wants %0d", op, dut.u_dsp.dsp.dma.on,
+            dut.u_dsp.dsp.dma.silent, dut.u_dsp.dsp.dma.left, (k == 0) ? 9 : 4));
+      mem_hold = 1'b0;
+      dsp_reset();
+      outb(16'h000A, 8'h05);
+    end
+    check(dut.u_dsp.tc == 8'd45, $sformatf("the DSP's reset: TC %0d, wants 45", dut.u_dsp.tc));
+    // 14 with a block's last byte: the old block's IRQ, then the new block's
+    dsp_w(8'h40);
+    dsp_w(8'hF0);
+    mem_hold = 1'b1;
+    dma1(32'h12_0900, 5, 1'b0);
+    n0 = popped.size();
+    dsp_w(8'h14);
+    dsp_w(8'h00);
+    dsp_w(8'h00);
+    dsp_w(8'h14);
+    dsp_w(8'h03);
+    io_at(16'h022C, 1'b1, 8'h00, AT_DACK);
+    check(n_cmd_dack == 3, "14 on the last byte: it missed the dack");
+    check(dut.u_dsp.dsp.dma.on && (dut.u_dsp.dsp.dma.left == 16'd3) && dut.u_dsp.irq, $sformatf(
+          "14 on the last byte: on %0d, left %0d, IRQ %0d; wants 1, 3, 1", dut.u_dsp.dsp.dma.on,
+          dut.u_dsp.dsp.dma.left, dut.u_dsp.irq));
+    mem_hold = 1'b0;
+    inb(16'h022E, q);
+    us(5 * 16 + 40);
+    irq_check(1'b1, "14 on the last byte: its own block's IRQ");
+    check(popped.size() - n0 == 5, $sformatf("14 on the last byte: %0d bytes, wants 1 + 4",
+                                             popped.size() - n0));
+    inb(16'h022E, q);
+    // 80 with 80's last byte of silence: the same
+    dsp_w(8'h80);
+    dsp_w(8'h00);
+    dsp_w(8'h00);
+    dsp_w(8'h80);
+    dsp_w(8'h03);
+    io_at(16'h022C, 1'b1, 8'h00, AT_SIL);
+    check(n_cmd_sil == 1, "80 on 80's last byte: it missed the byte");
+    check(dut.u_dsp.dsp.dma.on && dut.u_dsp.dsp.dma.silent && (dut.u_dsp.dsp.dma.left == 16'd3) &&
+          dut.u_dsp.irq, $sformatf(
+          "80 on 80's last byte: on %0d, left %0d, IRQ %0d; wants 1, 3, 1", dut.u_dsp.dsp.dma.on,
+          dut.u_dsp.dsp.dma.left, dut.u_dsp.irq));
+    inb(16'h022E, q);
+    us(4 * 16 + 20);
+    irq_check(1'b1, "80 on 80's last byte: its own IRQ");
+    inb(16'h022E, q);
+    // +E read with a block's last byte: the new IRQ stays
+    mem_hold = 1'b1;
+    dma1(32'h12_0a00, 1, 1'b0);
+    dsp_w(8'h14);
+    dsp_w(8'h00);
+    dsp_w(8'h00);
+    io_at(16'h022E, 1'b0, 8'h00, AT_DACK);
+    check(n_stat_dack == 1, "+E read: it missed the dack");
+    check(dut.u_dsp.irq == 1'b1, "+E read with a block's last byte: its IRQ lost");
+    inb(16'h022E, q);
+    // the DSP's reset with a block's last byte: no IRQ, nothing starts
+    for (int k = 0; k < 2; k++) begin
+      mem_hold = 1'b1;
+      dsp_w(8'h40);
+      dsp_w(8'hF0);
+      dsp_w(8'h48);
+      dsp_w(8'h00);
+      dsp_w(8'h00);
+      dma1(32'h12_0a00, 2, k == 1);
+      dsp_w((k == 0) ? 8'h14 : 8'h1C);
+      if (k == 0) begin
+        dsp_w(8'h00);
+        dsp_w(8'h00);
+      end
+      else begin  // a 14 waits for the auto-init block's end
+        dsp_w(8'h14);
+        dsp_w(8'h00);
+        dsp_w(8'h00);
+      end
+      io_at(16'h0226, 1'b1, 8'h01, AT_DACK);
+      check(n_rst_dack == k + 1, "reset: it missed the dack");
+      check(!dut.u_dsp.irq && !dut.u_dsp.dsp.dma.on, $sformatf(
+            "%s: a reset with its last byte: IRQ %0d, on %0d; wants 0, 0",
+            (k == 0) ? "14" : "1C then 14", dut.u_dsp.irq, dut.u_dsp.dsp.dma.on));
+      check(dut.u_dsp.tc == 8'd45, "a reset with a byte: TC not 45");
+      mem_hold = 1'b0;
+      us(3);
+      outb(16'h0226, 8'h00);
+      dsp_r(q);
+      check(q == 8'hAA, $sformatf("a reset with a byte: %02x, wants aa", q));
+      outb(16'h000A, 8'h05);
+    end
+    dsp_reset();
 
     $display("tb_sb_card: %0d checks, %0d bytes through the DAC, %0d OPL3 data writes, %0d errors",
              checks, popped.size(), fm_writes, errors);

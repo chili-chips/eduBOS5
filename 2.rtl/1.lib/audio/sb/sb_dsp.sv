@@ -42,7 +42,7 @@
 //     80 during a DMA transfer ends it, as a 14 would; DOSBox-X runs both.
 //     The test register is cleared at power-up only.
 //
-//   - Reset: 1 to +6, then 0: everything stops, the speaker off, and
+//   - Reset: 1 to +6, then 0: everything stops, the speaker off, TC 45, and
 //     RESET_US later the read buffer holds aa
 //   - The block: the DSP counts the bytes the DMA brings. At its end the
 //     IRQ; auto-init starts the next block, single-cycle stops
@@ -109,8 +109,6 @@ module sb_dsp #(
     logic [15:0] left;    // [15:0] bytes of the block still to come, less 1
   } dma_t;
 
-  dma_t dma;
-
   // a transfer starts: its first block
   function automatic dma_t start(input logic [15:0] n, input logic auto_i, input logic hs);
     dma_t d;
@@ -121,17 +119,40 @@ module sb_dsp #(
     d.left   = n;
     return d;
   endfunction
-  logic [   7:0] cmd;  // the command whose bytes come
-  logic [   1:0] need;  // its bytes still to come
-  logic [   7:0] arg;  // its first byte
+  // the DSP's registers
+  typedef struct packed {
+    dma_t          dma;
+    logic [7:0]    cmd;       // the command whose bytes come
+    logic [1:0]    need;      // its bytes still to come
+    logic [7:0]    arg;       // its first byte
+    logic [7:0]    tc;
+    logic [15:0]   blk;
+    logic          speaker;
+    logic          in_reset;  // 1 written to +6
+    logic [RW-1:0] ready;     // us to aa; 0: none due
+    logic          irq;
+    logic          fresh;     // a transfer starts: the rate's count starts over
+    logic [7:0]    test_reg;  // E4 writes it, E8 reads it
+  } dsp_t;
+
+  // the time constant after a reset, as DOSBox-X has it: 211 us a byte
+  localparam logic [7:0] TC_RESET = 8'd45;
+
+  dsp_t dsp, dsp_n;
+
   logic [   7:0] tc;
-  logic [  15:0] blk;
   logic          speaker;
-  logic          in_reset;  // 1 written to +6
-  logic [RW-1:0] ready;  // us to aa; 0: none due
-  logic          fresh;  // a transfer starts: the rate's count starts over
-  logic [   7:0] test_reg;  // E4 writes it, E8 reads it
+  logic          in_reset;
+  logic          fresh;
+  logic [RW-1:0] ready;
   logic          sil;  // 80: a byte of silence is due
+
+  assign tc       = dsp.tc;
+  assign speaker  = dsp.speaker;
+  assign in_reset = dsp.in_reset;
+  assign fresh    = dsp.fresh;
+  assign ready    = dsp.ready;
+  assign irq      = dsp.irq;
 
   // the read buffer: two bytes (E1 answers two)
   logic [7:0] q0, q1;
@@ -143,147 +164,146 @@ module sb_dsp #(
   // a byte the DMA brings, and the block's end
   logic       last;
 
-  assign last = dack & (dma.left == '0);
+  assign last = dack & (dsp.dma.left == '0);
 
   // the next command byte: a command, or one of its bytes
   logic       take;
   logic [7:0] b;
 
-  assign take = cmd_wr & ~dma.hs & ~in_reset;
+  assign take = cmd_wr & ~dsp.dma.hs & ~in_reset;
   assign b    = wr_data;
 
-  always_ff @(negedge arst_n or posedge clk) begin : _dsp
-    if (arst_n == 1'b0) begin
-      dma      <= '0;
-      cmd      <= '0;
-      need     <= '0;
-      arg      <= '0;
-      tc       <= '0;
-      blk      <= '0;
-      speaker  <= 1'b0;
-      in_reset <= 1'b0;
-      ready    <= '0;
-      irq      <= 1'b0;
-      fresh    <= 1'b0;
-      test_reg <= '0;
-    end
-    else begin
-      fresh <= 1'b0;
-      // the reset: 1, then 0
-      if (reset_wr == 1'b1) begin
-        if (wr_data[0] == 1'b1) begin
-          in_reset <= 1'b1;
-          dma      <= '0;
-          need     <= '0;
-          speaker  <= 1'b0;
-          irq      <= 1'b0;
-          ready    <= '0;
-        end
-        else if (in_reset == 1'b1) begin
-          in_reset <= 1'b0;
-          ready    <= RW'(RESET_US);
-        end
-      end
-      else if ((tick_1us == 1'b1) && (ready > RW'(1))) begin
-        ready <= ready - RW'(1);
-      end
-      else if ((tick_1us == 1'b1) && (ready == RW'(1))) begin
-        ready <= '0;  // aa now (push, below)
-      end
+  // The next state, in one place. Later steps win over earlier ones:
+  //   the DSP's reset > a command byte > the DMA's byte or 80's silence.
+  // So a command in the clock of a byte acts on the state after that byte,
+  // and the IRQ a block's end sets survives a +E read in the same clock.
+  always_comb begin : _next
+    dsp_n       = dsp;
+    dsp_n.fresh = 1'b0;
 
-      // a byte of a command
-      if (take == 1'b1) begin
-        if (need != '0) begin
-          need <= need - 2'd1;
-          arg  <= b;
-          if (need == 2'd1) begin
-            unique case (cmd)
-              8'h40: tc <= b;
-              8'h48: blk <= {b, arg};
-              8'h14: begin
-                if ((dma.on == 1'b1) && (dma.auto_i == 1'b1)) begin
-                  dma.next   <= 1'b1;
-                  dma.next_n <= {b, arg};
-                end
-                else begin
-                  dma   <= start({b, arg}, 1'b0, 1'b0);
-                  fresh <= 1'b1;
-                end
-              end
-              8'h80: begin
-                dma        <= start({b, arg}, 1'b0, 1'b0);
-                dma.silent <= 1'b1;
-                fresh      <= 1'b1;
-              end
-              8'hE4: test_reg <= b;
-              default: begin  // 10: the DAC takes it; E0: an answer (below)
-              end
-            endcase
-          end
+    // +E read: the IRQ answered (a new one below still sets it)
+    if (status_rd == 1'b1) begin
+      dsp_n.irq = 1'b0;
+    end
+
+    // the DMA: a byte in; at the block's end the IRQ and what comes next
+    if ((dack == 1'b1) && (dsp.in_reset == 1'b0) && (dsp.dma.silent == 1'b0)) begin
+      dsp_n.dma.left = dsp.dma.left - 16'd1;
+      if (last == 1'b1) begin
+        dsp_n.irq = 1'b1;
+        if (dsp.dma.next == 1'b1) begin
+          dsp_n.dma = start(dsp.dma.next_n, 1'b0, 1'b0);
+        end
+        else if ((dsp.dma.auto_i == 1'b1) && (dsp.dma.leave == 1'b0)) begin
+          dsp_n.dma.left = dsp.blk;
         end
         else begin
-          cmd <= b;
-          unique case (b)
-            8'h10, 8'h40, 8'hE0, 8'hE4: need <= 2'd1;
-            8'h14, 8'h48, 8'h80:        need <= 2'd2;
-            8'h1C: begin
-              dma   <= start(blk, 1'b1, 1'b0);
-              fresh <= 1'b1;
+          dsp_n.dma = '0;
+        end
+      end
+    end
+
+    // 80: a byte of silence; after the last, the IRQ
+    if (sil == 1'b1) begin
+      dsp_n.dma.left = dsp.dma.left - 16'd1;
+      if (dsp.dma.left == '0) begin
+        dsp_n.irq = 1'b1;
+        dsp_n.dma = '0;
+      end
+    end
+
+    // a byte of a command: on the DMA's state after this clock's byte
+    if (take == 1'b1) begin
+      if (dsp.need != '0) begin
+        dsp_n.need = dsp.need - 2'd1;
+        dsp_n.arg  = b;
+        if (dsp.need == 2'd1) begin
+          unique case (dsp.cmd)
+            8'h40: dsp_n.tc = b;
+            8'h48: dsp_n.blk = {b, dsp.arg};
+            8'h14: begin
+              if ((dsp_n.dma.on == 1'b1) && (dsp_n.dma.auto_i == 1'b1)) begin
+                dsp_n.dma.next   = 1'b1;
+                dsp_n.dma.next_n = {b, dsp.arg};
+              end
+              else begin
+                dsp_n.dma   = start({b, dsp.arg}, 1'b0, 1'b0);
+                dsp_n.fresh = 1'b1;
+              end
             end
-            8'h90: begin
-              dma   <= start(blk, 1'b1, 1'b1);
-              fresh <= 1'b1;
+            8'h80: begin
+              dsp_n.dma        = start({b, dsp.arg}, 1'b0, 1'b0);
+              dsp_n.dma.silent = 1'b1;
+              dsp_n.fresh      = 1'b1;
             end
-            8'h91: begin
-              dma   <= start(blk, 1'b0, 1'b1);
-              fresh <= 1'b1;
-            end
-            8'hD0:                      dma.paused <= 1'b1;
-            8'hD4:                      dma.paused <= 1'b0;
-            8'hD1:                      speaker <= 1'b1;
-            8'hD3:                      speaker <= 1'b0;
-            8'hDA:                      dma.leave <= 1'b1;
-            8'hF2:                      irq <= 1'b1;
-            default: begin  // D8, E1, E8, 20: an answer (below); the rest dropped
+            8'hE4: dsp_n.test_reg = b;
+            default: begin  // 10: the DAC takes it; E0: an answer (below)
             end
           endcase
         end
       end
-
-      // the DMA: a byte in; at the block's end the IRQ and what comes next
-      if ((dack == 1'b1) && (in_reset == 1'b0) && (dma.silent == 1'b0)) begin
-        dma.left <= dma.left - 16'd1;
-        if (last == 1'b1) begin
-          irq <= 1'b1;
-          if (dma.next == 1'b1) begin
-            dma <= start(dma.next_n, 1'b0, 1'b0);
+      else begin
+        dsp_n.cmd = b;
+        unique case (b)
+          8'h10, 8'h40, 8'hE0, 8'hE4: dsp_n.need = 2'd1;
+          8'h14, 8'h48, 8'h80:        dsp_n.need = 2'd2;
+          8'h1C: begin
+            dsp_n.dma   = start(dsp.blk, 1'b1, 1'b0);
+            dsp_n.fresh = 1'b1;
           end
-          else if ((dma.auto_i == 1'b1) && (dma.leave == 1'b0)) begin
-            dma.left <= blk;
+          8'h90: begin
+            dsp_n.dma   = start(dsp.blk, 1'b1, 1'b1);
+            dsp_n.fresh = 1'b1;
           end
-          else begin
-            dma <= '0;
+          8'h91: begin
+            dsp_n.dma   = start(dsp.blk, 1'b0, 1'b1);
+            dsp_n.fresh = 1'b1;
           end
-        end
+          8'hD0:                      dsp_n.dma.paused = 1'b1;
+          8'hD4:                      dsp_n.dma.paused = 1'b0;
+          8'hD1:                      dsp_n.speaker = 1'b1;
+          8'hD3:                      dsp_n.speaker = 1'b0;
+          8'hDA:                      dsp_n.dma.leave = 1'b1;
+          8'hF2:                      dsp_n.irq = 1'b1;
+          default: begin  // D8, E1, E8, 20: an answer (below); the rest dropped
+          end
+        endcase
       end
+    end
 
-      // 80: a byte of silence; after the last, the IRQ
-      if (sil == 1'b1) begin
-        dma.left <= dma.left - 16'd1;
-        if (dma.left == '0) begin
-          irq <= 1'b1;
-          dma <= '0;
-        end
+    // the reset: 1, then 0; RESET_US later aa (push, below)
+    if (reset_wr == 1'b1) begin
+      if (wr_data[0] == 1'b1) begin
+        dsp_n.in_reset = 1'b1;
+        dsp_n.dma      = '0;
+        dsp_n.need     = '0;
+        dsp_n.tc       = TC_RESET;
+        dsp_n.speaker  = 1'b0;
+        dsp_n.irq      = 1'b0;
+        dsp_n.fresh    = 1'b0;
+        dsp_n.ready    = '0;
       end
+      else if (dsp.in_reset == 1'b1) begin
+        dsp_n.in_reset = 1'b0;
+        dsp_n.ready    = RW'(RESET_US);
+      end
+    end
+    else if ((tick_1us == 1'b1) && (dsp.ready != '0)) begin
+      dsp_n.ready = dsp.ready - RW'(1);
+    end
+  end : _next
 
-      // +E read: the IRQ answered
-      if (status_rd == 1'b1) begin
-        irq <= 1'b0;
-      end
+  always_ff @(negedge arst_n or posedge clk) begin : _dsp
+    if (arst_n == 1'b0) begin
+      dsp    <= '0;
+      dsp.tc <= TC_RESET;
+    end
+    else begin
+      dsp <= dsp_n;
     end
   end : _dsp
 
-  assign wr_busy = dma.hs | in_reset;
+  assign wr_busy = dsp.dma.hs | in_reset;
 
   //--------------------------------------
   // The read buffer
@@ -295,7 +315,7 @@ module sb_dsp #(
     if ((tick_1us == 1'b1) && (ready == RW'(1)) && (reset_wr == 1'b0)) begin
       push = 1'b1;  // the reset is over: aa
     end
-    else if ((take == 1'b1) && (need == '0)) begin
+    else if ((take == 1'b1) && (dsp.need == '0)) begin
       unique case (b)
         8'hD8: begin
           push   = 1'b1;
@@ -312,13 +332,13 @@ module sb_dsp #(
         end
         8'hE8: begin
           push   = 1'b1;
-          push_d = test_reg;
+          push_d = dsp.test_reg;
         end
         default: begin
         end
       endcase
     end
-    else if ((take == 1'b1) && (need == 2'd1) && (cmd == 8'hE0)) begin
+    else if ((take == 1'b1) && (dsp.need == 2'd1) && (dsp.cmd == 8'hE0)) begin
       push   = 1'b1;
       push_d = ~b;  // E0 b: its inverse
     end
@@ -356,7 +376,7 @@ module sb_dsp #(
   logic [2:0] level;
   logic       pop;
 
-  assign drq = dma.on & ~dma.silent & ~dma.paused & ~in_reset & (level != 3'd4);
+  assign drq = dsp.dma.on & ~dsp.dma.silent & ~dsp.dma.paused & ~in_reset & (level != 3'd4);
 
   always_ff @(negedge arst_n or posedge clk) begin : _fifo
     if (arst_n == 1'b0) begin
@@ -393,8 +413,8 @@ module sb_dsp #(
   logic lr;  // stereo: the next byte goes right
 
   assign due = tick_1us & (us == ~tc);  // 255 - tc: 256 - tc us a byte
-  assign pop = due & (level != '0) & ~dma.silent & ~dma.paused & ~in_reset;
-  assign sil = due & dma.on & dma.silent & ~in_reset;
+  assign pop = due & (level != '0) & ~dsp.dma.silent & ~dsp.dma.paused & ~in_reset;
+  assign sil = due & dsp.dma.on & dsp.dma.silent & ~in_reset;
 
   always_ff @(negedge arst_n or posedge clk) begin : _dac
     if (arst_n == 1'b0) begin
@@ -420,7 +440,7 @@ module sb_dsp #(
         us <= us + 8'd1;
       end
       // 10 d: the DAC at once
-      if ((take == 1'b1) && (need == 2'd1) && (cmd == 8'h10)) begin
+      if ((take == 1'b1) && (dsp.need == 2'd1) && (dsp.cmd == 8'h10)) begin
         dac_l <= b;
         dac_r <= b;
       end
@@ -457,8 +477,8 @@ module sb_dsp #(
     else if (in_reset == 1'b1) begin
       underrun <= 1'b0;
     end
-    else if ((due == 1'b1) && (level == '0) && (dma.on == 1'b1) && (dma.silent == 1'b0) &&
-             (dma.paused == 1'b0)) begin
+    else if ((due == 1'b1) && (level == '0) && (dsp.dma.on == 1'b1) &&
+             (dsp.dma.silent == 1'b0) && (dsp.dma.paused == 1'b0)) begin
       underrun <= 1'b1;
     end
   end : _underrun
