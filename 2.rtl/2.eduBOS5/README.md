@@ -470,7 +470,7 @@ The GateMate figures predate the read registers of the LUT RAM column. GateMate 
 A multicycle proof of the earlier 3-state core (it is in the git history) found two things in eduBOS5 itself:
 
 1. **An illegal store made a bus read.** A store with `funct3` 3 to 7 issued a bus cycle without write strobes, which the SOC took for a read: a CSR or FIFO with read side effects lost data, and the returned `dmem_rdy` answered the next load or store. GCC never emits such a store, but a jump into data or corrupted code does. Fixed: it now retires as a no-op with no bus cycle (`store_legal`); [`tb_illegal_store.sv`](../../5.sim/3.blocks/tb_illegal_store.sv) checks it on eduSOC's fabric, and riscv-formal passes with `ALIGNED=1` alone. **Proposal:** an illegal-instruction trap that rejects unknown opcodes and `funct3` values.
-2. **A hidden bus assumption.** In `EXECUTE`, the 3-state core takes any `dmem_rdy` as the answer to the current load and skips `LOAD_DATA` (the FSM's `EXECUTE` branch in `edubos5.sv`). Right only if `dmem_rdy` is a one-cycle pulse answering a pending read: never high before it, never held after. The openPCIE SOC guarantees this (`load_wait` in `soc_top.sv`); an always-ready memory does not, and then loads return stale data. **Proposal:** document this rule at the `dmem_rdy` port and in this README.
+2. **A hidden bus assumption.** In `EXECUTE`, the 3-state core took any `dmem_rdy` as the answer to the current load and skipped `LOAD_DATA`: right only if `dmem_rdy` answers a pending read, never high before it. Fixed: `EXECUTE` and `LOAD_DATA` no longer look at `dmem_rdy`; only `WAIT_DATA`, where the read is pending, takes it. The rule, at the `dmem_rdy` port: it answers a pending request, for one clock.
 
 **Kept simple: unknown variants of known opcodes.** eduBOS5 halts on an unknown major opcode, but its ALU looks only at `funct3` and bit 5 of `funct7`, so an instruction from a missing extension can run as an RV32I one: with `PLUS_HW_MUL=0`, a `mul` (`funct7` = 1, `funct3` = 0) runs as an `add`. We keep the decoder small. openPCIE's firmware is built with `-march=rv32i` (eduSOC's: `-march=rv32im_zicsr_zicntr`, with `PLUS_HW_MUL=1`), and in openPCIE's co-simulation the ISS halts on every word outside RV32I ([RV32I only](https://github.com/chili-chips/openPCIE/blob/main/5.sim/README.md#our-local-vip-improvements)), so code built for the wrong ISA shows up there first.
 
@@ -500,7 +500,7 @@ EBMC's sister tools are CBMC (C/C++) and JBMC (Java), for software.
 ## Future improvement ideas
 
 - **A 3-state core that wins on MIPS, not only breaks even** ([CPU options compared](#cpu-options-compared-the-soc-only)): its critical path is load data -> `rf_wdat` -> register-file write.
-- **An illegal-instruction trap**, and a documented `dmem_rdy` rule: see [Found by formal](#found-by-formal), items 1 and 2.
+- **An illegal-instruction trap**: see [Found by formal](#found-by-formal), item 1.
 - **A misaligned trap**, so that riscv-formal passes without `LEGAL=1`.
 
 ## References

@@ -105,7 +105,7 @@ module edubos5
     output cpu_data_t dmem_wdat,
     input  cpu_data_t dmem_rdat,
 
-    input  logic dmem_rdy,
+    input  logic dmem_rdy,  // answers a pending request (dmem_vld): one clock, never before
     output logic dmem_vld,
 
     // halt: a level request from an agent that needs the CPU's memories for
@@ -841,14 +841,8 @@ module edubos5
           end
         end
 
-        LOAD_DATA: begin  // data is loaded in the execute cycle
-          // eduSOC compatibility, data is valid for one cycle only in some cases (UART)
-          if (dmem_rdy) begin
-            state <= FETCH_INSTR;
-          end
-          else begin
-            state <= WAIT_DATA;
-          end
+        LOAD_DATA: begin  // the load's request goes out: its answer comes in WAIT_DATA
+          state <= WAIT_DATA;
         end
 
         WAIT_DATA: begin
@@ -863,7 +857,7 @@ module edubos5
 
         EXECUTE: begin
 
-          if (instr_decode.LOAD & ((!dmem_rdy & PLUS_3STG == 1) | PLUS_3STG == 0)) begin
+          if (instr_decode.LOAD) begin  // no read is pending here: dmem_rdy is not looked at
             state <= LOAD_DATA;
           end
           else begin
