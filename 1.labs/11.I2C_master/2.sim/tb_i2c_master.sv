@@ -675,8 +675,9 @@ module i2c_master_check
     // 7. a device holds SDA low (stuck mid-byte): after 25 ms ours clears
     // the bus (9 clocks, a STOP; the device lets go after 2), then writes
     begin
-      realtime t0 = $realtime;
+      realtime t0;
       #(T_BUF);
+      t0 = $realtime;
       other_sda = 1'b0;
       fork
         i2c_write(7'h50, '{8'h70}, 1'b1, nacked);
