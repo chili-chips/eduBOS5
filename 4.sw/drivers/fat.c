@@ -74,6 +74,12 @@ int fat_mount(void) {
   uint32_t vol = 0;
   // no boot sector here (no jump, not 512-byte sectors): a partition table
   if (!((sec[0] == 0xeb || sec[0] == 0xe9) && le16(&sec[11]) == 512)) {
+    // the first partition: in use, and FAT. FAT16: 04, 06, 0e; FAT32: 0b, 0c.
+    // Not 07: exFAT (a card over 32 GB) or NTFS
+    uint8_t type = sec[446 + 4];
+    if (!(type == 0x04 || type == 0x06 || type == 0x0e || type == 0x0b || type == 0x0c)) {
+      return -1;
+    }
     vol = le32(&sec[446 + 8]);  // the first partition's first block
     if (read_sec(vol)) {
       return -1;
