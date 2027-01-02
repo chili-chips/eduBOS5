@@ -69,7 +69,7 @@ module tb_muldiv;
   cpu_addr_t dmem_addr;
   we_bs_t dmem_we;
   cpu_data_t dmem_wdat, dmem_rdat;
-  logic imem_vld, dmem_strobe, dmem_vld, dmem_rdy;
+  logic imem_vld, dmem_vld, dmem_rdy;
 
   logic [31:0] mem[MEM_WORDS];
 
@@ -136,7 +136,6 @@ module tb_muldiv;
       .imem_vld,
       .dmem_addr,
       .dmem_we,
-      .dmem_strobe,
       .dmem_wdat,
       .dmem_rdat,
       .dmem_rdy,

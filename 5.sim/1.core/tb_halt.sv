@@ -146,7 +146,6 @@ module tb_halt;
         .imem_vld       (),
         .dmem_addr,
         .dmem_we,
-        .dmem_strobe    (),
         .dmem_wdat,
         .dmem_rdat,
         .dmem_rdy,

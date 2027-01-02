@@ -202,7 +202,6 @@ module rvfi_wrapper (
       .imem_vld   (),
       .dmem_addr  (dmem_addr),
       .dmem_we    (dmem_we),
-      .dmem_strobe(),
       .dmem_wdat  (dmem_wdat),
       .dmem_rdat  (dmem_rdat),
       .dmem_rdy   (dmem_rdy),

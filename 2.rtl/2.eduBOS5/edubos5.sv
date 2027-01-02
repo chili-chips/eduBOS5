@@ -101,7 +101,6 @@ module edubos5
     (* checkrtl_data *)
     output cpu_addr_t dmem_addr,
     output we_bs_t    dmem_we,
-    output logic      dmem_strobe,
     output cpu_data_t dmem_wdat,
     input  cpu_data_t dmem_rdat,
 
@@ -617,10 +616,6 @@ module edubos5
 
     //setting up the address to read/write
     ls_offset      = instr_decode.LOAD ? cpu_addr_t'(imm_iload) : cpu_addr_t'(imm_store);
-
-    // strobe the memory. A decode, not a flop: timing is met, and the
-    // strobe lint waives it (run-lint-waivers.txt)
-    dmem_strobe    = instr_decode_reg.LOAD | instr_decode_reg.STORE;
 
     //drive the write-enable signal
     dmem_we_next   = NOWR;
@@ -1294,7 +1289,7 @@ module edubos5
       logic mul_ce;
       logic a_sx, b_sx;  // 33rd operand bit: the sign, or 0
 
-      // decoded in EXECUTE, not flopped: waived, as dmem_strobe
+      // decoded in EXECUTE, not flopped: waived (run-lint-waivers.txt)
       assign mul_ce = md_step & ~md_f3[2] & (md_cnt != '0) & ~md_hit;
       assign a_sx   = rs1_reg[31] & (md_f3[1:0] != 2'b11);  // MUL, MULH, MULHSU
       assign b_sx   = rs2_reg[31] & ~md_f3[1];  // MUL, MULH: the same product
@@ -1422,7 +1417,7 @@ module edubos5
       logic [32:0] r_sh;  // the remainder shifted, with the next dividend bit
       logic [33:0] r_dif;  // r_sh - dvs: negative when dvs does not fit
 
-      // decoded in EXECUTE, not flopped: waived, as dmem_strobe
+      // decoded in EXECUTE, not flopped: waived (run-lint-waivers.txt)
       assign div_ce  = md_step & md_f3[2];
       assign n_sx    = rs1_reg[31] & ~md_f3[0];
       assign d_sx    = rs2_reg[31] & ~md_f3[0];

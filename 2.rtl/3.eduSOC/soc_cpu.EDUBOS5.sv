@@ -198,13 +198,12 @@ module soc_cpu
       .imem_rdy  (fetch_rdy),
       .imem_vld  (fetch_vld),
 
-      .dmem_addr   (dmem_addr),
-      .dmem_we     (dmem_we),
-      .dmem_strobe (  /*LINT:OK*/),  // dmem_vld is the request
-      .dmem_wdat   (dmem_wdat),
-      .dmem_rdat   (dmem_rdat),
-      .dmem_rdy    (dmem_rdy),
-      .dmem_vld    (dmem_vld),
+      .dmem_addr (dmem_addr),
+      .dmem_we   (dmem_we),
+      .dmem_wdat (dmem_wdat),
+      .dmem_rdat (dmem_rdat),
+      .dmem_rdy  (dmem_rdy),
+      .dmem_vld  (dmem_vld),
 
       .halt   (halt),
       .halted (halted),

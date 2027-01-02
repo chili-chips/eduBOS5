@@ -418,10 +418,10 @@ reset ^1\.labs/17\.soundmath-plus/1\.gowin/src/drawbar_player\.sv:[0-9]+: 'u_pla
 # later, only for a slot that is there (its stage's en, reset)
 reset ^2\.rtl/1\.lib/audio/opl3\.CHILI/opl3s_sdp\.sv:[0-9]+: '[^']*\.rdata' has no reset
 
-# strobe: the core's mul_ce, div_ce and dmem_strobe are decoded from the
+# strobe: the core's mul_ce and div_ce are decoded from the
 # instruction in EXECUTE, not flopped. Timing is met; accepted by the
 # maintainer 2026-12-22
-strobe ^2\.rtl/2\.eduBOS5/edubos5\.sv:[0-9]+: '(mul_ce|div_ce|dmem_strobe)' (clock enable|tick or strobe): driven by
+strobe ^2\.rtl/2\.eduBOS5/edubos5\.sv:[0-9]+: '(mul_ce|div_ce)' (clock enable|tick or strobe): driven by
 # strobe: fpgacapZero (third-party), the toggle synchronizer's pulse: the XOR
 # of its last two flops, and the OR with the start-up arm flop. One gate
 # after flops, in code we do not change

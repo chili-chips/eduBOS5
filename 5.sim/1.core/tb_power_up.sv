@@ -35,7 +35,7 @@ module tb_power_up;
   cpu_addr_t dmem_addr;
   we_bs_t dmem_we;
   cpu_data_t dmem_wdat;
-  logic imem_vld, dmem_strobe, dmem_vld;
+  logic imem_vld, dmem_vld;
 
   edubos5 #(
       .PLUS_3STG    (PLUS_3STG),
@@ -72,7 +72,6 @@ module tb_power_up;
       .imem_vld,
       .dmem_addr,
       .dmem_we,
-      .dmem_strobe,
       .dmem_wdat,
       .dmem_rdat  ('0),
       .dmem_rdy   (1'b0),

@@ -89,7 +89,6 @@ module edubos5_litex
   // no-connects: what LiteX does not use
   logic            NC_imem_vld;
   logic            NC_imem_half;  // 0: no PLUS_RVC here
-  logic            NC_dmem_strobe;
   logic            NC_halted;
   cfu_req_t        NC_cfu_req;
   logic      [1:0] NC_dmem_addr;  // the byte offset: dmem_we has it
@@ -119,7 +118,6 @@ module edubos5_litex
 
       .dmem_addr   (dmem_addr),
       .dmem_we     (dmem_we),
-      .dmem_strobe (NC_dmem_strobe),
       .dmem_wdat   (dmem_wdat),
       .dmem_rdat   (dbus.rdat),
       .dmem_rdy    (dbus.rdy),
