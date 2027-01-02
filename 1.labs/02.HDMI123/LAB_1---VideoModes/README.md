@@ -55,7 +55,7 @@ Then each symbol goes out one bit at a time, bit 0 first, on its own differentia
 ## Build and simulate
 
 ```sh
-cd 1.gowin && gw_sh ../../run-gowin.tcl
+(cd 1.gowin && gw_sh ../../run-gowin.tcl)
 bash 2.sim/run-sim.sh            # lint, then the bench in all five modes (MODES="0 1 2 3 4")
 ```
 

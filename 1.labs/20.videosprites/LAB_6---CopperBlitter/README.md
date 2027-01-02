@@ -120,8 +120,8 @@ Board (Gowin EDA 1.9.12):
 
 ```sh
 bash 1.gowin/run-gowin.sh prep                 # WSL: the program, the constraints
-cd 1.gowin && gw_sh run-gowin.tcl              # Windows: -> build/lab_20_6/impl/pnr/lab_20_6.fs
-openFPGALoader -b tangnano20k build/lab_20_6/impl/pnr/lab_20_6.fs
+(cd 1.gowin && gw_sh run-gowin.tcl)  # Windows: -> 1.gowin/build/lab_20_6/impl/pnr/lab_20_6.fs
+openFPGALoader -b tangnano20k 1.gowin/build/lab_20_6/impl/pnr/lab_20_6.fs
 
 bash 3.apicula/run-apicula.sh                 # open tools only: misses timing (Results)
 ```

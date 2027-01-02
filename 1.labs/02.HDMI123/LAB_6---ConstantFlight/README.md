@@ -36,7 +36,7 @@ The run, frame by frame: the LEDs beat every 128 frames and go dark at game over
 ## Build and simulate
 
 ```sh
-cd 1.gowin && gw_sh ../../run-gowin.tcl
+(cd 1.gowin && gw_sh ../../run-gowin.tcl)
 bash 2.sim/run-sim.sh
 PICS=1 SIMS=verilator bash 2.sim/run-sim.sh   # also the GIF and the trace, from the frame bench
 ```

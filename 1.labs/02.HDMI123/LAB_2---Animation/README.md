@@ -43,7 +43,7 @@ Frame by frame, measured on the screen the simulation sends:
 ## Build and simulate
 
 ```sh
-cd 1.gowin && gw_sh ../../run-gowin.tcl
+(cd 1.gowin && gw_sh ../../run-gowin.tcl)
 bash 2.sim/run-sim.sh            # lint, then the bench: the HDMI timing at the pins
 PICS=1 SIMS=verilator bash 2.sim/run-sim.sh   # also the GIF and the trace (0.doc), from the frame bench
 ```

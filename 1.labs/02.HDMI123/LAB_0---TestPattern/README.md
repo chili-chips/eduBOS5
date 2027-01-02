@@ -39,7 +39,7 @@ Your first picture on a monitor, and not one byte of it is stored anywhere.
 ## Build and simulate
 
 ```sh
-cd 1.gowin && gw_sh ../../run-gowin.tcl   # or open lab_0.gprj in the Gowin IDE, Run All
+(cd 1.gowin && gw_sh ../../run-gowin.tcl) # or open lab_0.gprj in the Gowin IDE, Run All
 bash 2.sim/run-sim.sh                     # Verilator lint, then the bench in JanusHDL
 ```
 

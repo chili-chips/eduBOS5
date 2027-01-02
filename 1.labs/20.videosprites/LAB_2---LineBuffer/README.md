@@ -127,6 +127,7 @@ cd 1.gowin
 gw_sh ../../../02.HDMI123/run-gowin.tcl          # -> impl/pnr/lab_20_2.fs; fails if timing is missed
 openFPGALoader -b tangnano20k impl/pnr/lab_20_2.fs
 
+cd ..
 bash 3.apicula/run-apicula.sh                    # -> 3.apicula/build/top.fs
 ```
 

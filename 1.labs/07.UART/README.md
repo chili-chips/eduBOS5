@@ -238,7 +238,7 @@ Planted bug, to show the stream test catches it:
 - **A long paste:** the echo comes back at 200 kB/s, more than the bridge passes to the PC (next part). Typing is fine; a pasted file loses bytes on the way back.
 
 ```sh
-cd 1.gowin && gw_sh run-gowin.tcl 2000000    # -> impl/lab_7_2000000/impl/pnr/lab_7_2000000.fs
+(cd 1.gowin && gw_sh run-gowin.tcl 2000000)  # -> 1.gowin/impl/lab_7_2000000/impl/pnr/lab_7_2000000.fs
 PARAMS="UART_BAUD=2000000" bash 3.apicula/run-apicula.sh   # open tools: 3.apicula/build/lab_7.fs
 UART_BAUD=2000000 bash 2.sim/run-sim.sh      # the bench at 2 Mbaud
 ```

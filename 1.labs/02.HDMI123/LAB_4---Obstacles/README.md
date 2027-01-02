@@ -37,7 +37,7 @@ Nothing happens yet when the ball hits the pipe: that is lab 5. The run, frame b
 ## Build and simulate
 
 ```sh
-cd 1.gowin && gw_sh ../../run-gowin.tcl
+(cd 1.gowin && gw_sh ../../run-gowin.tcl)
 bash 2.sim/run-sim.sh
 PICS=1 SIMS=verilator bash 2.sim/run-sim.sh   # also the GIF and the trace, from the frame bench
 ```

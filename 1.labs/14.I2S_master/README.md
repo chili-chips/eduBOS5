@@ -200,6 +200,7 @@ cd 1.gowin
 gw_sh run-gowin.tcl                                 # -> impl/pnr/lab_14.fs; fails if timing is missed
 openFPGALoader -b tangnano20k impl/pnr/lab_14.fs    # or the Gowin Programmer
 
+cd ..
 bash 3.apicula/run-apicula.sh                       # -> 3.apicula/build/lab_14.fs (Yosys, nextpnr, Apicula)
 ```
 

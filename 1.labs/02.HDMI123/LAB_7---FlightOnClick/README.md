@@ -37,7 +37,7 @@ The run, frame by frame: one beat per press, none for the press during a beat.
 ## Build and simulate
 
 ```sh
-cd 1.gowin && gw_sh ../../run-gowin.tcl
+(cd 1.gowin && gw_sh ../../run-gowin.tcl)
 bash 2.sim/run-sim.sh
 PICS=1 SIMS=verilator bash 2.sim/run-sim.sh   # also the GIF and the trace, from the frame bench
 ```

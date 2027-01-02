@@ -37,7 +37,7 @@ The same run, frame by frame: the tap lifts the ball 100 pixels; the long press 
 ## Build and simulate
 
 ```sh
-cd 1.gowin && gw_sh ../../run-gowin.tcl
+(cd 1.gowin && gw_sh ../../run-gowin.tcl)
 bash 2.sim/run-sim.sh            # lint, then the bench, S2 held
 PICS=1 SIMS=verilator bash 2.sim/run-sim.sh   # also the GIF and the trace, from the frame bench
 ```
