@@ -18,9 +18,10 @@
 # MOD player, the effects, the table tricks), the Sound Blaster (lab 19,
 # parts 1 to 11: every sample against Nuked-OPL3), the sprites (lab 20,
 # every part: every pixel against a model), the full game (lab 21), the ML
-# lab (22: parts 2 to 7; 2 and 5 on the ISS, with TFLite Micro; NumPy,
-# soundfile and PyTorch from pip, for 2 and 5 also emlearn and the LiteRT
-# interpreter; the pip cache kept), CPU123 labs 1 to 16, TetriSaraj (lab 8:
+# lab (22: parts 2 to 7 and 9, bonus 1 to 3; 2 and 5 on the ISS, with
+# TFLite Micro; NumPy, soundfile and PyTorch from pip, for 2 and 5 also
+# emlearn and the LiteRT interpreter, for 9 SciPy and mido; the pip cache
+# kept), CPU123 labs 1 to 16, TetriSaraj (lab 8:
 # a scripted game on eduSOC; lab 9: on FreeRTOS); labs 4 to 8
 # also check their program against their assembly, labs 9 and 12 to 16 build their C,
 # labs 10, 11 and 13 to 15 the riscv-tests, with xPack's RISC-V GCC; lab
@@ -34,17 +35,18 @@
 # start, up to the title; labs 15 and 16: the tune's first 2 notes; lab 17:
 # its first; lab 18: its first 4; labs 9, 19 and 21, lab 18's parts 3 to
 # 5: their start) and
-# the full one in Verilator: the full ones
-# would take JanusHDL hours (eduBOS5 #10). The eduSOC bench
+# the full one in Verilator: the full ones are long in the 4-state
+# simulator. The eduSOC bench
 # (5.sim/2.soc-rtl: the SoC runs its base firmware and every peripheral
-# example against device models) runs in Verilator only: it takes hours in
-# JanusHDL. The 5.sim benches with a random SEED,
-# printed in the log (rerun one locally with SEED=<n>), the lab benches with
-# a fixed one. Tools: JanusHDL JANUSHDL_VERSION from que.no, its SHA-256
-# checked; Verilator built from master at VERILATOR_REV (cached), as in
-# lint.yml (the lab scripts' lint needs it in both jobs); Icarus built from
-# master at IVERILOG_REV (cached); sv2v at SV2V_VERSION; xPack RISC-V GCC at
-# RISCV_GCC_VERSION, its SHA-256 checked.
+# example against device models) runs in Verilator only, as do lab 22's
+# part 9 and bonus 1 and 2 (their scripts are Verilator's). The 5.sim
+# benches with a random SEED, printed in the log (rerun one locally with
+# SEED=<n>), the lab benches with a fixed one. Tools: JanusHDL
+# JANUSHDL_VERSION from que.no, its SHA-256 checked; Verilator built from
+# master at VERILATOR_REV (cached), as in lint.yml (the lab scripts' lint
+# needs it in both jobs); Icarus built from master at IVERILOG_REV (cached);
+# sv2v at SV2V_VERSION; xPack RISC-V GCC at RISCV_GCC_VERSION, its SHA-256
+# checked.
 
 name: sim
 
@@ -77,6 +79,8 @@ env:
   TORCH_VERSION: 2.16.0                # the CPU build
   EMLEARN_VERSION: 0.23.2              # lab 22, parts 2 and 5
   LITERT_VERSION: 2.5.0                # ai-edge-litert, the .tflite interpreter
+  SCIPY_VERSION: 1.18.1                # lab 22, part 9: the sample bank
+  MIDO_VERSION: 1.3.3                  # lab 22, part 9: the songs
 
 jobs:
   bench:
@@ -90,10 +94,10 @@ jobs:
                 lab-clock, lab-fcapz, lab-uart, lab-spi, lab-i2c, lab-sdram, lab-storage, lab-i2s,
                 lab-synth, lab-filter, lab-additive, lab-soundsprites, lab-sprites, lab-cpu123,
                 lab-tetris, lab-rtos, lab-mod, lab-opl3-a, lab-opl3-b, lab-sb, lab-tetris-full,
-                lab-soundmind, lab-tflm]
+                lab-soundmind, lab-soundmind-b, lab-tflm]
         sim: [janushdl, verilator]
         exclude:
-          - bench: soc       # hours in JanusHDL: Verilator only (run-soc.sh)
+          - bench: soc       # long in JanusHDL: Verilator only (run-soc.sh)
             sim: janushdl
           - bench: ${{ github.event_name != 'schedule' && 'lab-tetris' || 'none' }}   # 71 min: nightly
             sim: verilator
@@ -102,6 +106,8 @@ jobs:
           - bench: ${{ github.event_name != 'schedule' && 'lab-tetris-full' || 'none' }}   # 97 min: nightly
             sim: verilator
           - bench: lab-tflm  # the ISS, no HDL simulator: one job
+            sim: janushdl
+          - bench: lab-soundmind-b   # Verilator scripts: one job
             sim: janushdl
         include:   # known tool bugs: the issue
           - bench: lab-i2c   # JanusHDL 0.42.0: a task with queue arguments, internal error
@@ -186,14 +192,14 @@ jobs:
           echo "$HOME/verilator/bin" >> "$GITHUB_PATH"
 
       - name: Cache pip
-        if: contains(fromJSON('["lab-mod", "lab-soundmind", "lab-tflm"]'), matrix.bench)
+        if: contains(fromJSON('["lab-mod", "lab-soundmind", "lab-soundmind-b", "lab-tflm"]'), matrix.bench)
         uses: actions/cache@v6
         with:
           path: ~/.cache/pip
-          key: pip-${{ runner.os }}-${{ matrix.bench }}-${{ env.NUMPY_VERSION }}-${{ env.SOUNDFILE_VERSION }}-${{ env.TORCH_VERSION }}-${{ env.EMLEARN_VERSION }}-${{ env.LITERT_VERSION }}
+          key: pip-${{ runner.os }}-${{ matrix.bench }}-${{ env.NUMPY_VERSION }}-${{ env.SOUNDFILE_VERSION }}-${{ env.TORCH_VERSION }}-${{ env.EMLEARN_VERSION }}-${{ env.LITERT_VERSION }}-${{ env.SCIPY_VERSION }}-${{ env.MIDO_VERSION }}
 
       - name: Python packages (labs 18 and 22)
-        if: contains(fromJSON('["lab-mod", "lab-soundmind", "lab-tflm"]'), matrix.bench)
+        if: contains(fromJSON('["lab-mod", "lab-soundmind", "lab-soundmind-b", "lab-tflm"]'), matrix.bench)
         run: |
           python3 -m pip install -q --user --break-system-packages \
             "numpy==$NUMPY_VERSION" "soundfile==$SOUNDFILE_VERSION"
@@ -204,6 +210,10 @@ jobs:
           if [ "${{ matrix.bench }}" = lab-tflm ]; then   # libs.py, aot.py
             python3 -m pip install -q --user --break-system-packages "numpy==$NUMPY_VERSION" \
               "emlearn==$EMLEARN_VERSION" "ai-edge-litert==$LITERT_VERSION"
+          fi
+          if [ "${{ matrix.bench }}" = lab-soundmind-b ]; then   # part 9: bank2board.py, downbeat.py
+            python3 -m pip install -q --user --break-system-packages "numpy==$NUMPY_VERSION" \
+              "scipy==$SCIPY_VERSION" "mido==$MIDO_VERSION"
           fi
 
       - name: RISC-V GCC ${{ env.RISCV_GCC_VERSION }} (CPU123 labs 4 to 18, lab 22's TFLite Micro)
@@ -301,8 +311,13 @@ jobs:
                 bash "$s" || exit 1
               done ;;
             lab-tetris-full) bash 1.labs/21.TetriSaraj-Full/2.sim/run-sim.sh ;;   # 34 min / 97 min
-            lab-soundmind) # lab 22, parts 3, 4, 6, 7 (the chips in Verilator): 1 min / 9 min
-              for s in 1.labs/22.soundmind/LAB_[3467]---*/2.sim/run-sim.sh; do
+            lab-soundmind) # lab 22, parts 3, 4, 6, 7 and bonus 3 (the chips in Verilator)
+              for s in 1.labs/22.soundmind/LAB_[3467]---*/2.sim/run-sim.sh \
+                       1.labs/22.soundmind/BONUS_3---*/2.sim/run-sim.sh; do
+                bash "$s" || exit 1
+              done ;;
+            lab-soundmind-b) # lab 22, part 9 and bonus 1, 2, Verilator: 6, 1.5 and 2 min, and the notes
+              for s in 1.labs/22.soundmind/{LAB_9,BONUS_1,BONUS_2}---*/2.sim/run-sim.sh; do
                 bash "$s" || exit 1
               done ;;
             lab-tflm)  # lab 22, parts 2 and 5 on the ISS, no HDL: one job, 3 min and the fetch
