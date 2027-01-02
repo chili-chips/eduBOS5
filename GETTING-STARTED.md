@@ -24,7 +24,7 @@ From a fresh PC to a blinking board and a talking console, in one afternoon. Thi
 <tr><td><sub><b>Speaker</b>, 4 to 8 Ω</sub></td><td><sub>8, 9, 14 to 19, 21, 22</sub></td><td><sub>two bare pads, P and N ("SPK" on the back): solder its wires or a 2-pin header; no amplifier to add. Ours: 8 Ω, 5 W (<a href="1.labs/14.I2S_master/README.md">lab 14</a>)</sub></td></tr>
 <tr><td><sub><b>5-way rocker module</b> and 8 female-to-female jumper wires</sub></td><td><sub>8, 9, 19 (part 9), 21</sub></td><td><sub>four directions, MID, SET, RST; nothing to solder (<a href="1.labs/08.TetriSaraj-Bare/README.md#connect-it">lab 8, Connect it</a>)</sub></td></tr>
 <tr><td><sub><b>DS2 gamepad</b> on Sipeed's joystick adapter (option)</sub></td><td><sub>the same, instead of the rocker</sub></td><td><sub>from Sipeed's retro game kit; the left header, HDMI end; <code>g</code> on the console hands it the pins</sub></td></tr>
-<tr><td><sub><b>microSD card</b>, FAT32, and a card reader for the PC</sub></td><td><sub>13 (part 2), 18 (part 3), 19 (parts 8 to 10), 21</sub></td><td><sub>the labs copy their files to it (<code>BANJALUK.MOD</code>, the songs, the effects)</sub></td></tr>
+<tr><td><sub><b>microSD card</b>, FAT32 (32 GB or less is simplest: bigger ones come as exFAT), and a card reader for the PC</sub></td><td><sub>13 (part 2), 18 (part 3), 19 (parts 8 to 10), 21</sub></td><td><sub>the labs copy their files to it (<code>BANJALUK.MOD</code>, the songs, the effects)</sub></td></tr>
 <tr><td><sub><b>Logic analyzer</b> (option)</sub></td><td><sub>19</sub></td><td><sub>on the I2S pins 54 to 56; or fCAPZ inside the FPGA (<a href="1.labs/05.debug-bringup/README.md">lab 5</a>)</sub></td></tr>
 </table>
 
@@ -50,7 +50,7 @@ The open-source tools live in WSL2 (Ubuntu), the vendor tools and the viewers on
 <tr><td><sub><a href="https://github.com/trabucayre/openFPGALoader">openFPGALoader</a> + <a href="https://github.com/dorssel/usbipd-win">usbipd-win</a></sub></td><td><sub>1.2.0</sub></td><td><sub>WSL + Windows</sub></td><td><sub>load the board from WSL</sub></td><td><sub><code>sudo apt install openfpgaloader</code>; usbipd-win's installer on Windows</sub></td></tr>
 <tr><td><sub>pyserial</sub></td><td><sub>3.5</sub></td><td><sub>WSL</sub></td><td><sub><code>make load</code>, the <code>7.test</code> scripts</sub></td><td><sub>pip, below</sub></td></tr>
 <tr><td><sub><a href="https://peakrdl.readthedocs.io">PeakRDL</a></sub></td><td><sub>1.5.0</sub></td><td><sub>WSL</sub></td><td><sub>eduSOC's CSR, only if you change <code>csr.rdl</code></sub></td><td><sub>pip, below</sub></td></tr>
-<tr><td><sub>NumPy, PyTorch (CPU), soundfile, mido, emlearn</sub></td><td><sub>2.3.5, 2.16.0, 0.14.0, 1.3.3, 0.23.2</sub></td><td><sub>WSL</sub></td><td><sub>the ML lab (22); NumPy also for lab 18's checks (parts 4, 5)</sub></td><td><sub>pip, below</sub></td></tr>
+<tr><td><sub>NumPy, PyTorch (CPU), soundfile, mido, emlearn, SciPy, matplotlib</sub></td><td><sub>2.3.5, 2.16.0, 0.14.0, 1.3.3, 0.23.2, 1.18.1, 3.11.2</sub></td><td><sub>WSL</sub></td><td><sub>the ML lab (22; SciPy for part 9's sample bank); NumPy also for lab 18's checks (parts 4, 5); matplotlib for the drawings (<code>PICS=1</code>)</sub></td><td><sub>pip, below</sub></td></tr>
 <tr><td><sub>Icarus Verilog + sv2v; Verible, clang-format, LintCrux</sub></td><td><sub><a href="README.md#free-and-opensource-tooling">the tools table</a></sub></td><td><sub>WSL</sub></td><td><sub>Icarus for learning; the others to contribute (<a href="CONTRIBUTING.md">CONTRIBUTING</a>)</sub></td><td><sub>as their sites say</sub></td></tr>
 </table>
 
@@ -58,7 +58,7 @@ The Python packages, in a virtual environment (Ubuntu refuses a plain `pip insta
 
 ```sh
 python3 -m venv ~/venv-edubos5 && . ~/venv-edubos5/bin/activate
-pip install pyserial peakrdl==1.5.0 numpy==2.3.5 soundfile==0.14.0 mido==1.3.3 emlearn==0.23.2
+pip install pyserial peakrdl==1.5.0 numpy==2.3.5 soundfile==0.14.0 mido==1.3.3 emlearn==0.23.2 scipy==1.18.1 matplotlib==3.11.2
 pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu   # lab 22 only
 ```
 
@@ -83,7 +83,7 @@ cd eduBOS5/1.labs/00.GPIO-LED-PushButton/LAB_0---IntroToolsSetup
 |---|---|---|---|
 | 1. Simulate | WSL | `bash 2.sim/run-sim.sh`; `SIMS=verilator bash 2.sim/run-sim.sh` | lint, then `PASS` from JanusHDL, then from Verilator |
 | 2. Waves | WSL, Windows | `WAVES=1 bash 2.sim/run-sim.sh`, then WaveCrux *File > Open* `2.sim/tb_lab_0.wavecrux` via `\\wsl.localhost\Ubuntu\home\<you>\eduBOS5` | the clock, the counter, the LEDs |
-| 3. Gowin build | Windows | copy `1.gowin` to a Windows folder (`C:\labs\lab_0`), then `gw_sh run-gowin.tcl` there, or open `lab_0.gprj` and *Run All* | `impl/pnr/lab_0.fs`; it fails if timing fails |
+| 3. Gowin build | Windows | a copy of the whole repo on a Windows drive (clone it there too, say `C:\eduBOS5`: most projects use files from `2.rtl` and other labs); then in the lab's `1.gowin`, `gw_sh run-gowin.tcl`, or open `lab_0.gprj` and *Run All* | `impl/pnr/lab_0.fs`; it fails if timing fails |
 | 4. Apicula build | WSL | `bash 3.apicula/run-apicula.sh` (OSS CAD Suite on `PATH`) | `3.apicula/build/lab_0.fs`, from open-source tools only |
 | 5. Load the board | Windows or WSL | Gowin Programmer, *SRAM Program*; or `openFPGALoader -b tangnano20k <file>.fs` after `usbipd attach` (add `-f` for the flash) | LEDs toggle; S2 held: a thermometer; S1: reset |
 | 6. The console | Windows | [lab 7](1.labs/07.UART/README.md)'s `lab_7.fs`, then Tera Term on the BL616's port, 115200 8N1 | every key comes back |
@@ -98,7 +98,7 @@ The pitfalls the labs already met:
 | Symptom | Cause, and the fix |
 |---|---|
 | `$'\r': command not found`, a script stops at its first line | Windows line endings: the clone was made on Windows with `core.autocrlf`. Clone in WSL; the repo keeps LF (`run-format.sh --check` reports a CR) |
-| `gw_sh.exe` fails on a WSL folder | Gowin EDA on Windows needs a Windows path: copy `1.gowin` there, or run `make hw_all` from a Windows clone ([6.build](6.build/README.md#bitstream)) |
+| `gw_sh.exe` fails on a WSL folder, or a Gowin project misses files | Gowin EDA on Windows needs a Windows path. Clone the whole repo on a Windows drive too and build there: the projects reach into `2.rtl` and other labs, so a lone `1.gowin` is not enough ([6.build](6.build/README.md#bitstream)) |
 | a tool stops at a path | a space in a folder name: keep names free of spaces (lab 0) |
 | a new Gowin project does not parse `logic` or `always_ff` | *Project > Configuration > Synthesize*: Verilog language **SystemVerilog 2017** (lab 0) |
 | two new serial ports on Windows: which one? | the BL616's UART is usually the second ([Console](6.build/README.md#console)) |
@@ -106,12 +106,12 @@ The pitfalls the labs already met:
 | openFPGALoader sees no board in WSL | the board is still in Windows: `usbipd list`, `bind` once, then `attach` (lab 0, step 4) |
 | openFPGALoader fails on a board that Windows loads | old BL616 debugger firmware: update it ([Sipeed](https://wiki.sipeed.com/hardware/en/tang/common-doc/update_debugger.html)); version 2024122312 cannot be flashed from Linux ([lab 5](1.labs/05.debug-bringup/README.md#to-check-first-on-the-board)) |
 | the console stops while JTAG works | Gowin's udev rule for JTAG takes the UART too; openFPGALoader's rules keep both ([lab 5](1.labs/05.debug-bringup/README.md#to-check-first-on-the-board)) |
-| the bench of an eduSOC lab is slow in JanusHDL | the eduSOC bench runs Verilator by default; the lab scripts run a short script in JanusHDL and the full one in Verilator ([#10](https://github.com/chili-chips/eduBOS5/issues/10)) |
+| the bench of an eduSOC lab runs long in JanusHDL | the eduSOC bench runs Verilator by default; the lab scripts run a short script in JanusHDL and the full one in Verilator |
 | `riscv-none-elf-gcc: command not found` | the xPack GCC is not on `PATH`. The benches then use the tracked program image; `make app`, `make load` and lab 22 parts 2 and 5 need the compiler |
 | no sound, or the amplifier gets hot | the speaker goes on the two SPEAKER pads, neither to GND; never headphones: up to 3.6 V there, far too loud ([lab 14](1.labs/14.I2S_master/README.md)) |
 | the gamepad does nothing | the rocker has the pins at power-up: type `g` on the console. Not the kit's second place, on the right header: its pins 52, 53 carry the monitor's EDID ([lab 8](1.labs/08.TetriSaraj-Bare/README.md#connect-it)) |
 | no picture on the LCD | one video output per bitstream: build with `VIDEO_OUT=LCD`; the HDMI and the LCD share FPGA pins ([lab 8](1.labs/08.TetriSaraj-Bare/README.md)) |
-| a lab does not find its file on the card | the card must be FAT32, the file in its root folder ([lab 13](1.labs/13.solid-storage/README.md)) |
+| a lab does not find its file on the card | the card must be FAT32, the file in its root folder ([lab 13](1.labs/13.solid-storage/README.md)). A card over 32 GB comes as exFAT: format it FAT32 (Windows' own dialog offers only exFAT there: use a FAT32 tool, or `mkfs.fat -F 32` in Linux) |
 
 Still stuck? Open an [Issue](https://github.com/chili-chips/eduBOS5/issues): the lab, the command, and the log.
 

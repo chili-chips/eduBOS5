@@ -116,7 +116,7 @@ Thousands of times more space, removable, and readable on a PC. But first, a han
   <img alt="Block 0, the MBR: boot code from byte 0 (a card does not use it), the 4 partition entries from byte 446, the signature 55 aa at bytes 510 and 511. Partition 1's 16 bytes: status, 3 CHS bytes, the type, 3 CHS bytes, the start LBA, 4 bytes least significant first, and the size, 4 bytes. Types: 0b, 0c FAT32, 0e FAT16, 07 exFAT. The layers: blocks of 512 bytes, block 0 the MBR, the partition with FAT, the files" width="100%" src="0.doc/lab13-sd-mbr.png">
 </div>
 
-A card is a row of 512-byte blocks. Block 0 holds the MBR (master boot record): where the partitions are. `sd_reader` keeps 7 bytes of it: the type and the start of partition 1, and the signature `55 aa` that says "this is an MBR". A card formatted on a PC: type `0c` (FAT32), start at block 8192 (`00002000`).
+A card is a row of 512-byte blocks. Block 0 holds the MBR (master boot record): where the partitions are. `sd_reader` keeps 7 bytes of it: the type and the start of partition 1, and the signature `55 aa` that says "this is an MBR". A card formatted on a PC: type `0c` (FAT32), start at block 8192 (`00002000`). A card over 32 GB comes as exFAT (type `07`): format it FAT32 first. Windows' own dialog offers no FAT32 there; `mkfs.fat -F 32` in Linux does it.
 
 **The CRC16:** the card sends the block's CRC16 after it. SPI mode does not ask the host to check it; `sd_reader` computes its own as the bytes come in (the same `sd_pkg` functions as eduSOC's SD-bus engine) and prints both. They must match.
 

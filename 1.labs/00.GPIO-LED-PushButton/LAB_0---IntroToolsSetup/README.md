@@ -77,7 +77,7 @@ Open WaveCrux, then *File > Open* `2.sim/tb_lab_0.wavecrux` (through the `\\wsl.
 
 ## Step 3: build (Windows)
 
-Gowin EDA runs on a Windows path: copy the lab's `1.gowin` folder to one (say `C:\labs\lab_0`), or keep a clone on Windows too. Then either:
+Gowin EDA runs on a Windows path: clone the whole repo on a Windows drive too (say `C:\eduBOS5`), and work in this lab's `1.gowin` there. Later labs' projects use files from `2.rtl` and other labs, so copy the whole repo, not one `1.gowin`. Then either:
 
 - the IDE: *File > Open* `lab_0.gprj`, then *Run All*; or
 - the command line: `gw_sh run-gowin.tcl` (in Gowin's `IDE\bin`). It fails if timing fails.
