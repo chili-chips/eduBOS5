@@ -338,12 +338,12 @@ The whole SoC with each core, HDMI build, Gowin EDA 1.9.12.04 (`make hw_all`), a
 | BSRAM, DSP | 31, 6 | 33, 6 |
 | Fmax of `clk` (108 MHz needed) | 109.7 MHz | 72.5 MHz |
 | Board | ✅ 108 MHz | ❌ simulation only: misses 108 MHz |
-| Apicula (nextpnr), seed 1 | ❌ 67.6 MHz: nextpnr has no multicycle paths, so it times the two-clock paths in one ([nextpnr#1910](https://github.com/YosysHQ/nextpnr/issues/1910), [top_build.Apicula](../../6.build/top_build.Apicula/README.md#edusoc)) | ❌ 72.1 MHz |
+| Apicula (nextpnr), seed 1 | not yet rebuilt on the current core ([top_build.Apicula](../../6.build/top_build.Apicula/README.md#edusoc)) | ❌ 72.1 MHz |
 | `tetris.bin` | 10252 bytes | the same |
 | clocks a sound sample (`synth_clocks`) | 352.9 | 304.6 |
 | a sample at its Fmax | 3.2 µs | 4.2 µs |
 
-**Why.** FemtoRV is a state machine: fetch, wait, execute, and a wait for a load or store. It reads the register file, multiplies in one 33x33 DSP and writes back, all in one clock: few clocks, but a long path, 13.8 ns (RF, DSP, write-back mux, RF). eduBOS5 is built for the clock: a multicycle core, 3 states an instruction, whose fetch and register file get two clocks, a multiply over 3 clocks, a refetch after a jump. It spends more clocks for a faster clock. FemtoRV is smaller by about 550 LUT and 700 FF; its register file sits in 2 BSRAM instead of LUT RAM. The board build of FemtoRV misses timing (the SoC's clock is 108 MHz, for the video and the UART), so it is for the simulator and the comparison only. Our ideas upstream, an Fmax option and FreeRTOS support: [learn-fpga#186](https://github.com/BrunoLevy/learn-fpga/issues/186) (tracker [#59](https://github.com/chili-chips/eduBOS5/issues/59)).
+**Why.** FemtoRV is a state machine: fetch, wait, execute, and a wait for a load or store. It reads the register file, multiplies in one 33x33 DSP and writes back, all in one clock: few clocks, but a long path, 13.8 ns (RF, DSP, write-back mux, RF). eduBOS5 is built for the clock: a multicycle core, 3 states an instruction, every path one clock: the register file and the instruction go into registers first, a multiply takes 3 clocks, a jump refetches. It spends more clocks for a faster clock. FemtoRV is smaller by about 550 LUT and 700 FF; its register file sits in 2 BSRAM instead of LUT RAM. The board build of FemtoRV misses timing (the SoC's clock is 108 MHz, for the video and the UART), so it is for the simulator and the comparison only. Our ideas upstream, an Fmax option and FreeRTOS support: [learn-fpga#186](https://github.com/BrunoLevy/learn-fpga/issues/186) (tracker [#59](https://github.com/chili-chips/eduBOS5/issues/59)).
 
 FemtoRV uses some signals before it declares them, which the SystemVerilog standard forbids (IEEE 1800-2023 6.5). Verilator, slang, Yosys and Gowin EDA take it with an option or as is; JanusHDL refuses it, so the FemtoRV bench runs on Verilator only.
 

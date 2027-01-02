@@ -133,7 +133,7 @@ The card (DSP, mixer, 8237, the port decode and the SDRAM arbiter) is about 1450
 
 **108 MHz, one clock a path.** The OPL3 steps every 4th clock, but each of its paths fits one clock ([part 11](../LAB_11---SmallChip/README.md#size)). So part 8 needs no constraint of its own: eduSOC's are all.
 
-**Apicula:** eduSOC's 4 KB DMEM maps to block RAM there only with `(* no_rw_check *)` ([soc_ram.sv](../../../2.rtl/3.eduSOC/soc_ram.sv), [yosys#6687](https://github.com/YosysHQ/yosys/issues/6687)). eduSOC builds there, but misses 108 MHz: nextpnr has no multicycle paths ([nextpnr#1910](https://github.com/YosysHQ/nextpnr/issues/1910), [top_build.Apicula](../../../6.build/top_build.Apicula/README.md#edusoc)). Part 11's OPL3 reaches 73.0 MHz there.
+**Apicula:** eduSOC's 4 KB DMEM maps to block RAM there only with `(* no_rw_check *)` ([soc_ram.sv](../../../2.rtl/3.eduSOC/soc_ram.sv), [yosys#6687](https://github.com/YosysHQ/yosys/issues/6687)). eduSOC builds there; its timing on the current core is still to measure ([top_build.Apicula](../../../6.build/top_build.Apicula/README.md#edusoc)). Part 11's OPL3 reaches 73.0 MHz there.
 
 ## Results
 
