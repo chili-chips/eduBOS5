@@ -159,7 +159,7 @@ int main(void) {
 - **Sound without waiting.** `audio_put()` would wait for room in the FIFO; `sound_feed()` puts samples only while there is room and goes on. A click when a piece lands, a rising arpeggio for a column, a falling one for a lost life, a melody under them ([The sound](#the-sound)).
 - **The console** prints each piece (`piece 3: S L y18`: its shape, its side, its row) and each clear (`lines 1: score 55`).
 
-Sizes: 10.0 KB of the 32 KB IMEM (10252 bytes); 1.2 KB of the 4 KB DMEM (the field and what is shown: 960 bytes), and 1 KB of stack. The game is [`tetris_game.h`](../../4.sw/examples/tetris_game.h); [`tetris.c`](../../4.sw/examples/tetris.c) is the superloop around it.
+Sizes: 10.0 KB of the 32 KB IMEM (10272 bytes); 1.2 KB of the 4 KB DMEM (the field and what is shown: 960 bytes), and 1 KB of stack. The game is [`tetris_game.h`](../../4.sw/examples/tetris_game.h); [`tetris.c`](../../4.sw/examples/tetris.c) is the superloop around it.
 
 The game's steps have names. A piece enters (`spawn()`: `piece_enter()`, `piece_log()`), an action moves it (`act()`: `start_or_pause()`, `move()`), it locks (`lock()`: `columns_mark()`, `columns_flash()`), and the full columns go (`collapse()`).
 
@@ -339,7 +339,7 @@ The whole SoC with each core, HDMI build, Gowin EDA 1.9.12.04 (`make hw_all`), a
 | Fmax of `clk` (108 MHz needed) | 109.7 MHz | 72.5 MHz |
 | Board | ✅ 108 MHz | ❌ simulation only: misses 108 MHz |
 | Apicula (nextpnr), seed 1 | not yet rebuilt on the current core ([top_build.Apicula](../../6.build/top_build.Apicula/README.md#edusoc)) | ❌ 72.1 MHz |
-| `tetris.bin` | 10252 bytes | the same |
+| `tetris.bin` | 10272 bytes | the same |
 | clocks a sound sample (`synth_clocks`) | 352.9 | 304.6 |
 | a sample at its Fmax | 3.2 µs | 4.2 µs |
 

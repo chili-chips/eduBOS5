@@ -138,7 +138,7 @@ Gowin EDA 1.9.12, Tang Nano 20K:
 <tr><td><sub>Fmax, pixel clock</sub></td><td><sub>81.3 MHz at 74.25 ✅</sub></td><td><sub></sub></td></tr>
 </table>
 
-The game takes 16 280 of IMEM's 32 768 bytes.
+The game takes 16 380 of IMEM's 32 768 bytes.
 
 **Status:** simulated and built; board test pending.
 

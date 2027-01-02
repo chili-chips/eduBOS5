@@ -99,8 +99,8 @@ The bitstream is part 8's: the firmware changes only IMEM's contents. Gowin EDA 
 
 | Firmware | IMEM (of 32 768 bytes) | DMEM (of 4096) |
 |---|---|---|
-| `tetris` (lab 8) | 10 252 | 1.2 KB + 1 KB stack |
-| `tetris_sb` | 15 100 | 1.8 KB + 1 KB stack |
+| `tetris` (lab 8) | 10 272 | 1.2 KB + 1 KB stack |
+| `tetris_sb` | 15 200 | 1.8 KB + 1 KB stack |
 
 The card's driver is [`drivers/sb.h`](../../../4.sw/drivers/sb.h), shared with part 8's player. The sound is a header the game picks: [`tetris_sound.h`](../../../4.sw/examples/tetris_sound.h) (lab 8's synth, the default) or `tetris_sb.h`. Labs 8 and 9 build to the same bytes as before.
 

@@ -28,8 +28,8 @@ A global variable takes two instructions to reach: `lui` (or `auipc`) builds the
 | | Without | With (eduBOS5) |
 |---|---|---|
 | A global | `lui` + `lw`: 8 bytes, 2 clocks | `lw a0, -1200(gp)`: 4 bytes, 1 clock |
-| IMEM, bytes: `tetris` / `tetris_rtos` | 10 496 / 16 100 | 10 252 / 15 308 |
-| `freertos` / `freertos_full` | 7108 / 14 332 | 6828 / 13 600 |
+| IMEM, bytes: `tetris` / `tetris_rtos` | 10 516 / 16 384 | 10 272 / 15 592 |
+| `freertos` / `freertos_full` | 7356 / 14 332 | 6820 / 13 600 |
 
 - **[`boot.s`](boot.s) sets `gp` first**, with `.option norelax`. Else the linker turns the `.bss` loop's own `la` into a `gp` access before `gp` holds anything.
 - **Nothing may change `gp`:** not a trap handler, not the RTOS. The FreeRTOS port leaves it alone.
