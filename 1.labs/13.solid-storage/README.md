@@ -173,7 +173,7 @@ python3 ../0.doc/draw-lab13.py        # the drawings of 0.doc
 |---|---|
 | [`tb_lab_13_1`](LAB_1---SPI-flash/2.sim/tb_lab_13_1.sv) | the chip against eduSOC's flash model ([`spi_flash_model.sv`](../../5.sim/0.models/spi_flash_model.sv)): counts 1 and 2; `00000999` to `00001000`; S1 twice while printing; the text, the times, the LEDs, the flash's bytes. The model fails a program without `06`, a 0 that must become 1, a command while busy, CS_n high too short (20 ns) or mid-byte. Again with the counter at `0x0ff000`: refused, no command |
 | [`tb_lab_13_2`](LAB_2---microSD/2.sim/tb_lab_13_2.sv) | the chip against eduSOC's card model ([`sd_card_model.sv`](../../5.sim/0.models/sd_card_model.sv)), SPI mode: the text and the LEDs at power-up and after S1. Three cards: SDHC; a slow SDSC (R1 after 8 bytes, the block after 200); none |
-| [`tb_sd_card`](LAB_2---microSD/2.sim/tb_sd_card.sv) | eduSOC's `sd_card` alone, as `sd.c` drives it, in both modes: start-up, blocks 0 and 64 against the model, in SPI mode and on the SD bus (1 and 4 lines, 18 MHz and 400 kHz); an SDHC card, and a slow SDSC one (SD bus: the response 64 clocks late) |
+| [`tb_sd_card`](LAB_2---microSD/2.sim/tb_sd_card.sv) | eduSOC's `sd_card` alone, as `sd.c` drives it, in both modes: start-up, blocks 0 and 64 against the model, in SPI mode and on the SD bus (1 and 4 lines, 18 MHz and 400 kHz); an SDHC card, and a slow SDSC one (SD bus: the response 64 clocks late); on the SD bus also two CMD17s that get no block (out of range, no card): the wait ends at once |
 
 The card model checks the SD specification as a card sees it: 74 clocks with CS high (CMD high) first; 400 kHz at most until the card is ready; the CRC7 of CMD0 and CMD8; CMD8 before an ACMD41 with HCS for SDHC; block-aligned SDSC addresses; 25 MHz at most; 5 ns setup and hold at each rising CLK; nobody driving CMD or D0 while the card does.
 
@@ -189,13 +189,13 @@ bash 3.apicula/run-apicula.sh                         # -> 3.apicula/build/lab_1
 
 ## Results
 
-WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-09:
+WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.42.0, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-09:
 
 | Check | Part 1, flash | Part 2, microSD |
 |---|---|---|
 | Verilator lint of the chip | clean | clean |
 | `tb_lab_13_1`, `tb_lab_13_2`: Verilator, JanusHDL `--strict --xprop merge` | ✅ 2 runs, 6 counts, 40 commands | ✅ 3 cards, 484 characters |
-| `tb_sd_card`: Verilator, JanusHDL | | ✅ 4 runs, both modes, 6144 bytes |
+| `tb_sd_card`: Verilator, JanusHDL | | ✅ 4 runs, both modes, 7168 bytes |
 | eduBOS5 `run-lint.sh`, all phases incl. IOB and CDC; `run-format.sh --check`; LintCrux; `reuse lint` | 0 findings; clean; clean; compliant | the same |
 | Gowin, timing | met: 108 MHz, Fmax 156.3 MHz | met: 108 MHz, Fmax 117.1 MHz |
 | Gowin, resources | 724 LUT (34 of them ALU), 380 registers (12 in the I/O blocks), 1 PLL | 720 LUT, 387 registers (12 in the I/O blocks), 1 PLL |

@@ -113,7 +113,7 @@ Open tools, in WSL: `bash 3.apicula/run-apicula.sh` builds the same project with
 
 ## Results
 
-WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, xPack riscv-none-elf-gcc 15.2.0, Gowin EDA 1.9.12.04:
+WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.42.0, xPack riscv-none-elf-gcc 15.2.0, Gowin EDA 1.9.12.04:
 
 | Check | Result |
 |---|---|
