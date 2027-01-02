@@ -30,7 +30,7 @@ module sb_fm
   import opl3_regs_pkg::*;
 #(
     parameter int SAMPLE_CLKS = 544,  // steps a sample
-    parameter int WINDOW      = 380,  // steps after valid: a data write may start
+    parameter int WINDOW      = 380,  // steps after valid: a data write may start (checked)
     parameter int CE_DIV      = 4     // clocks a step: 4 at 108 MHz (part 10: 2)
 ) (
     input  logic               arst_n,   //i
@@ -45,8 +45,18 @@ module sb_fm
     output logic               fresh     //o one clock: a, b are new (part 10)
 );
 
-  localparam int SW = $clog2(SAMPLE_CLKS);
-  localparam int DW = $clog2(CE_DIV);
+  localparam int SW    = $clog2(SAMPLE_CLKS);
+  localparam int DW    = $clog2(CE_DIV);
+
+  // The window must close in time: a data write that starts in it ends
+  // before the next sweep. The sweep: 38 slots of 4 steps, valid 2 steps on
+  // (opl3.sv). A bus cycle: wr_n low 2 steps, high 2
+  localparam int SWEEP = (SLOTS + 2) * STEPS + 2;
+  localparam int CYCLE = 4;
+
+  if (WINDOW + CYCLE > SAMPLE_CLKS - SWEEP) begin : g_bad_window
+    $error("sb_fm: WINDOW = %0d; at most %0d", WINDOW, SAMPLE_CLKS - SWEEP - CYCLE);
+  end
 
   //--------------------------------------
   // The clock enable: every CE_DIV-th clock
