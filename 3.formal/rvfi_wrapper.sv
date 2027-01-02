@@ -117,8 +117,8 @@ module rvfi_wrapper (
   end
 `endif
 `ifdef EDUBOS5_LEGAL_STORES
-  // Stores have a legal funct3 (an illegal one makes a bus read, whose
-  // dmem_rdy reaches the next load).
+  // Stores have a legal funct3 (an illegal one retires as a no-op, with no
+  // bus cycle).
   always @* begin
     if (!reset && rvfi_valid && rvfi_opcode == 7'b0100011)
       assume (!rvfi_insn[14] && rvfi_size != 2'd3);  // SB, SH, SW

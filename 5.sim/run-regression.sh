@@ -56,6 +56,7 @@ for s in $seeds; do
   run imem.$s     env SEED=$s SIMS="janushdl icarus verilator" bash 3.blocks/run-imem.sh
   run icache.$s   env SEED=$s SIMS="janushdl verilator" bash 3.blocks/run-icache.sh
   run csr-reads.$s env SEED=$s SIMS="janushdl icarus verilator" bash 3.blocks/run-csr-reads.sh
+  run illegal-store.$s env SEED=$s SIMS="janushdl icarus verilator" bash 3.blocks/run-illegal-store.sh
   run models.$s   env SEED=$s bash 0.models/example/run-example.sh
 done
 

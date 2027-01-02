@@ -35,6 +35,7 @@
 #   make mtimer                     the machine timer bench (3.blocks/run-mtimer.sh)
 #   make soc-ram                    the DMEM bench (3.blocks/run-soc-ram.sh)
 #   make csr-reads                  the CSR read bench (3.blocks/run-csr-reads.sh)
+#   make illegal-store              the illegal store bench (3.blocks/run-illegal-store.sh)
 #   make rtc-waves                  the RTC bench with its view (JanusHDL), and
 #                                   a WaveCrux session for it, in lab 1's 2.sim/
 #   make clean                      removes work/ and the waveform
@@ -55,7 +56,7 @@ SHELL := /bin/bash
 export SEED SIMS RISCV_FORMAL APPS
 
 .PHONY: power-up muldiv halt rtos rvc sims soc soc-native soc-iss soc-video soc-tetris soc-clocks soc-sound soc-beeps soc-sid soc-organ soc-fcapz songs \
-	mtimer soc-ram csr-reads sanity regression waves rtc-waves clean
+	mtimer soc-ram csr-reads illegal-store sanity regression waves rtc-waves clean
 
 power-up:
 	bash 1.core/run-power-up.sh
@@ -101,6 +102,9 @@ soc-ram:
 
 csr-reads:
 	bash 3.blocks/run-csr-reads.sh
+
+illegal-store:
+	bash 3.blocks/run-illegal-store.sh
 
 soc-fcapz:
 	APPS=fcapz bash 2.soc-rtl/run-soc.sh

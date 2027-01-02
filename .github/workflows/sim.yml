@@ -84,7 +84,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        bench: [power-up, muldiv, halt, rtos, rvc, soc, rtc, mtimer, soc-ram, imem, icache, csr-reads, lab-gpio, lab-rtc,
+        bench: [power-up, muldiv, halt, rtos, rvc, soc, rtc, mtimer, soc-ram, imem, icache, csr-reads, illegal-store, lab-gpio, lab-rtc,
                 lab-hdmi,
                 lab-ffb,
                 lab-clock, lab-fcapz, lab-uart, lab-spi, lab-i2c, lab-sdram, lab-storage, lab-i2s,
@@ -247,6 +247,7 @@ jobs:
                   SW=6.build/sw_sdram TB_PARAMS=-GPLUS_ICACHE=1 APPS=irq BUILDS=lcd bash 5.sim/2.soc-rtl/run-soc.sh
               fi ;;
             csr-reads) bash 5.sim/3.blocks/run-csr-reads.sh ;;   # under 1 min each
+            illegal-store) bash 5.sim/3.blocks/run-illegal-store.sh ;;
             lab-gpio)
               for s in 1.labs/00.GPIO-LED-PushButton/LAB_[0-3]---*/2.sim/run-sim.sh; do
                 bash "$s" || exit 1

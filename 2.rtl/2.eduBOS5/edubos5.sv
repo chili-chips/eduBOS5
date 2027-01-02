@@ -1562,11 +1562,18 @@ module edubos5
   //---------------------------------------------------------------------
   // Flopping the interface to dmem: avoid circular logic, increase Fmax
   //---------------------------------------------------------------------
+  // A store with an illegal funct3 writes nothing and makes no bus cycle:
+  // a read the core drops would still run on the bus
+  logic store_legal;
+  assign store_legal = (funct3_store_t'(funct3_imm) == SB)
+                     | (funct3_store_t'(funct3_imm) == SH)
+                     | (funct3_store_t'(funct3_imm) == SW);
+
   logic dmem_vld_next;
   assign dmem_vld_next = (|PLUS_3STG & state != WAIT4REGS | ~|PLUS_3STG)
                        & (instr_decode_reg.LOAD & (state == LOAD_DATA | state == WAIT_DATA)
                             & ~dmem_rdy
-                            | instr_decode_reg.STORE & state == FETCH_INSTR
+                            | instr_decode_reg.STORE & store_legal & state == FETCH_INSTR
                           );
 
   assign store_stall = dmem_vld & (dmem_we != NOWR) & ~dmem_rdy;

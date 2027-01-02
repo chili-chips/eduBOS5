@@ -404,16 +404,14 @@ Results, 44 checks. Each run takes 9 to 14 s, with 12 checks in parallel:
 
 | Code | 2-state | 3-state |
 |---|---|---|
-| any | 31 pass, 13 fail | 29 pass, 15 fail |
+| any | 31 pass, 13 fail | 31 pass, 13 fail |
 | legal and aligned (`LEGAL=1`) | 44 pass | 44 pass |
-| aligned only (`ALIGNED=1`) | 44 pass | 39 pass, 5 fail |
+| aligned only (`ALIGNED=1`) | 44 pass | 44 pass |
 | legal stores only (`LEGAL_STORES=1`) | 31 pass, 13 fail | 31 pass, 13 fail |
 | `EXTRA=1 NO_SYSTEM=1 LEGAL=1` | 48 pass | 48 pass |
 | `LEGAL=1 COUNTERS=1` (`PLUS_COUNTERS=1`: counter reads retire among the rest, and an assertion in `edubos5.sv` checks each value) | 44 pass | 44 pass |
 
-The failures are expected:
-- **Misaligned load, store or jump target.** The ISA requires a trap, and eduBOS5 has none. It uses the aligned word, or drops the low PC bits. This fails all 6 branches, `JAL`, `JALR`, `LH`, `LHU`, `LW`, `SH` and `SW`.
-- **3-state only: all five loads.** A store with an illegal `funct3` retires as a no-op, but makes a bus read. Its `dmem_rdy` reaches the next load's `EXECUTE`, which skips `LOAD_DATA` and loads a stale word. That is [Found by formal](#found-by-formal) item 1, found again by another method. With any code it shows on `LB` and `LBU` only: `LH`, `LHU` and `LW` already fail for misalignment. `ALIGNED=1` separates the two causes and shows it on all five. The 2-state core shows no such load failure, up to a 32-clock bound.
+The failures are expected: a **misaligned load, store or jump target.** The ISA requires a trap, and eduBOS5 has none. It uses the aligned word, or drops the low PC bits. This fails all 6 branches, `JAL`, `JALR`, `LH`, `LHU`, `LW`, `SH` and `SW`. A store with an illegal `funct3` retires as a no-op and makes no bus cycle ([Found by formal](#found-by-formal), item 1).
 
 `LEGAL=1` assumes the code GCC emits: legal store encodings, natural alignment. With it, every check passes on both cores, within the 16-clock bound.
 
@@ -471,7 +469,7 @@ The GateMate figures predate the read registers of the LUT RAM column. GateMate 
 
 A multicycle proof of the earlier 3-state core (it is in the git history) found two things in eduBOS5 itself:
 
-1. **An illegal store goes unnoticed.** A store with `funct3` 3 to 7 issues a bus cycle without write strobes, which the SOC takes for a read. A CSR or FIFO with read side effects loses data, and the returned `dmem_rdy` makes the next load write a stale value. GCC never emits such a store, but a jump into data or corrupted code does. [riscv-formal](#riscv-formal-every-instruction-against-the-isa) finds it too. **Proposal:** an illegal-instruction trap that rejects unknown opcodes and `funct3` values.
+1. **An illegal store made a bus read.** A store with `funct3` 3 to 7 issued a bus cycle without write strobes, which the SOC took for a read: a CSR or FIFO with read side effects lost data, and the returned `dmem_rdy` answered the next load or store. GCC never emits such a store, but a jump into data or corrupted code does. Fixed: it now retires as a no-op with no bus cycle (`store_legal`); [`tb_illegal_store.sv`](../../5.sim/3.blocks/tb_illegal_store.sv) checks it on eduSOC's fabric, and riscv-formal passes with `ALIGNED=1` alone. **Proposal:** an illegal-instruction trap that rejects unknown opcodes and `funct3` values.
 2. **A hidden bus assumption.** In `EXECUTE`, the 3-state core takes any `dmem_rdy` as the answer to the current load and skips `LOAD_DATA` (the FSM's `EXECUTE` branch in `edubos5.sv`). Right only if `dmem_rdy` is a one-cycle pulse answering a pending read: never high before it, never held after. The openPCIE SOC guarantees this (`load_wait` in `soc_top.sv`); an always-ready memory does not, and then loads return stale data. **Proposal:** document this rule at the `dmem_rdy` port and in this README.
 
 **Kept simple: unknown variants of known opcodes.** eduBOS5 halts on an unknown major opcode, but its ALU looks only at `funct3` and bit 5 of `funct7`, so an instruction from a missing extension can run as an RV32I one: with `PLUS_HW_MUL=0`, a `mul` (`funct7` = 1, `funct3` = 0) runs as an `add`. We keep the decoder small. openPCIE's firmware is built with `-march=rv32i` (eduSOC's: `-march=rv32im_zicsr_zicntr`, with `PLUS_HW_MUL=1`), and in openPCIE's co-simulation the ISS halts on every word outside RV32I ([RV32I only](https://github.com/chili-chips/openPCIE/blob/main/5.sim/README.md#our-local-vip-improvements)), so code built for the wrong ISA shows up there first.
