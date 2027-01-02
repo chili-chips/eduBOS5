@@ -25,6 +25,11 @@ permissions:
 
 env:
   REUSE_VERSION: 6.2.0
+  # generic patterns only (this file is public): a NAS share path, a drive
+  # path into a numbered folder; keys and tokens. Names that must not
+  # reach the repo come from the secret HYGIENE_DENY_RE, if set
+  HYGIENE_PATH_RE_EXTRA: '/mnt/n[f]s/|[A-Za-z]:[/\\]+[0-9]\.[A-Za-z]'
+  HYGIENE_DENY_RE: 'BEGIN [A-Z ]*PRIVATE KEY|gh[pousr]_[A-Za-z0-9]{36}|glpat-[A-Za-z0-9_-]{20}'
 
 jobs:
   hygiene:
@@ -47,4 +52,7 @@ jobs:
         run: bash qa-kit/ci/check-pins.sh
 
       - name: Repo hygiene
-        run: bash qa-kit/hygiene/run-hygiene.sh
+        env:
+          DENY_EXTRA: ${{ secrets.HYGIENE_DENY_RE }}
+        run: |
+          HYGIENE_DENY_RE="$HYGIENE_DENY_RE${DENY_EXTRA:+|$DENY_EXTRA}" bash qa-kit/hygiene/run-hygiene.sh
