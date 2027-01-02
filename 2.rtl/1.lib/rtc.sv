@@ -9,6 +9,7 @@
 //   adds 1000 / CLK_MHZ ns, and the 1000 % CLK_MHZ ns left over in a
 //   microsecond are spread over it (at 108 MHz: 9 ns a clock, 10 ns in 28
 //   clocks of 108). 0 at reset; csr.rtc.ctrl.load sets it from csr.rtc.set_*.
+//   A set_nsec of 1 s or more carries into the seconds a clock later.
 //   Its accuracy is the board oscillator's.
 //
 //   An atomic read: reading csr.rtc.nsec latches the seconds of the same

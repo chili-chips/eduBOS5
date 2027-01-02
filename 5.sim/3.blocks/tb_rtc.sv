@@ -18,6 +18,8 @@
 //   5. a load in the middle of a count (the leftover restarts)
 //   6. random times, with reads at random clocks: sec_lo, sec_hi hold the
 //      seconds of the last read of nsec, never newer ones
+//   7. set_nsec at 1 s or more (csr.rdl: below 1 s): from the next clock
+//      on, the time is normalized, the excess carried into the seconds
 // PASS or FAIL at the end.
 // WAVES: the RTC's view (5.sim/5.wavecrux/rtc_view.sv) to tb_rtc.fst, for
 // WaveCrux and the pictures of lab 1 (1.labs/01.poor-student-RTC/2.sim,
@@ -172,6 +174,17 @@ module tb_rtc #(
       load(s, NS_PER_S - 64'(rand_range(1, 3000)));
       run(rand_range(50, 400), rand_range(0, 100), "6. random");
     end
+
+    // 7. set_nsec at 1 s or more: a clock later the excess carries into the
+    // seconds (the firmware reads 5 clocks after a write at the soonest)
+    load(64'd9, NS_PER_S + 500);
+    @(negedge clk);
+    n++;
+    run(300, 100, "7. set_nsec past 1 s");
+    load(64'd9, 64'h3FFF_FFFF);
+    @(negedge clk);
+    n++;
+    run(300, 100, "7. set_nsec at its top");
 
     $display("%s: tb_rtc, %0d checks, %0d failed", fails == 0 ? "PASS" : "FAIL", checks, fails);
     $finish;
