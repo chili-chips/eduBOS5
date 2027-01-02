@@ -123,7 +123,7 @@ aplay 2.sim/output/lab16.wav          # listen
 | Bench | What it checks |
 |---|---|
 | [`tb_noise`](2.sim/tb_noise.sv) | the LFSR: 100 000 steps against x<sup>23</sup> + x<sup>18</sup> + 1, with a model of its own; then the period: the seed back after exactly 2<sup>23</sup> − 1 steps, never all zeros |
-| [`tb_filter`](2.sim/tb_filter.sv) | the filter: every sample against an integer model of its own (both filters, the limits, saturation, the modes, the clip); the gain at 3 frequencies a mode against the analytic one (within 2%); the peak of Q 8; damping 0 and cutoff 65 535 asked: stable; a full square at Q 16: saturated, never wrapped |
+| [`tb_filter`](2.sim/tb_filter.sv) | the filter: every sample against an integer model of its own (both filters, the limits, saturation, the modes, the clip); the gain at 3 frequencies a mode against the analytic one (within 2%); the peak of Q 8; damping 0 and cutoff 65 535 asked: stable; a full square at Q 16: saturated, never wrapped; DC through the one-pole: as close from below as from above |
 | [`tb_lab_16`](2.sim/tb_lab_16.sv) | the chip, from its pins, 1.5 s of sound with a short tune unit: power-up, S2, S1 four times. A scoreboard of its own computes every sample from each `play` and the sweep: lab 15's voice, the noise, ring, sync, the filter, the mix; each voice's phase and LFSR too. Hard sync measured on the chip. The pins must carry the same samples ([`i2s_check`](../14.I2S_master/2.sim/i2s_check.sv) for the I2S rules). Every sound played, no click, PA_EN, the LEDs. Writes `lab16.wav` |
 | [`wav_notes.py`](../../5.sim/0.models/wav_notes.py) | the `.wav`: each of the tune's 11 notes, its pitch from the zero crossings (a long note: its harmonics), within 30 cents: the sweep bends the pitch heard (above); a wrong note is 100 cents off |
 
@@ -147,7 +147,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.42.0, Gowin EDA 1.9.12.04, OSS CA
 |---|---|
 | Verilator lint of the chip | clean |
 | `tb_noise`: Verilator (the whole period), JanusHDL `--strict --xprop merge` (100 000 steps) | ✅ 100 000 steps as x<sup>23</sup> + x<sup>18</sup> + 1 says; the seed back after 8 388 607 steps |
-| `tb_filter`: Verilator, JanusHDL | ✅ every sample against the model, 0 errors (175 744; with TRACE=1 2 141 824); every gain equal to the analytic one within 0.01 dB; Q 8: 8.00 ×; damping 0 asked: Q 16, the click's ringing down to 1 after 11 000 samples; a full square at Q 16: saturated 293 times |
+| `tb_filter`: Verilator, JanusHDL | ✅ every sample against the model, 0 errors (187 744; with TRACE=1 2 153 824); every gain equal to the analytic one within 0.01 dB; Q 8: 8.00 ×; damping 0 asked: Q 16, the click's ringing down to 1 after 11 000 samples; a full square at Q 16: saturated 293 times; DC ±1000 through the one-pole at 20 Hz: ±994, the same either side |
 | `tb_lab_16`, Verilator, the whole script (85 s) | ✅ 36 300 samples against the scoreboard, 191 clipped; notes of each sound 34, 12, 12, 12, 48; 12 671 samples ring-modulated, 136 hard syncs, 18 000 noise steps; 36 268 frames at the pins, 0 errors; `wav_notes.py`: 11 notes within 30 cents (the first +23.16, the last +0.84) |
 | `tb_lab_16`, JanusHDL, the first 2 notes | ✅ 1800 samples against the scoreboard; 1768 frames at the pins, 0 errors; the first note +23.16 cents |
 | eduSOC bench (Verilator): `sid`, `synth_clocks`, `beeps` | ✅ `sid`: the first note 329.21 Hz, `wav_notes.py` 7 notes within 1.97 cents; the clocks in the table above; `beeps` as in lab 15 (5 notes within 0.17 cents) |

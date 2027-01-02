@@ -271,7 +271,7 @@ module tb_lab_16
     f      = (c.cutoff > 16'd57344) ? 57344 : longint'(c.cutoff);
     d      = (c.damping < 8'd8) ? 8 : (c.damping > 8'd192) ? 192 : longint'(c.damping);
     xs     = longint'(xin) * 16;
-    m_lp1  = msat(m_lp1 + (((xs - m_lp1) * f) >>> 16));
+    m_lp1  = msat(m_lp1 + (((xs - m_lp1) * f + 32768) >>> 16));  // round half up
     m_low  = msat(m_low + ((m_band * f) >>> 16));
     m_high = msat(xs - m_low - ((m_band * d * 512) >>> 16));
     m_band = msat(m_band + ((m_high * f) >>> 16));

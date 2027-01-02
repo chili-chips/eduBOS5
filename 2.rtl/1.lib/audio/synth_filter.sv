@@ -114,10 +114,16 @@ module synth_filter
   logic signed [   AW-1:0] mul_a;  // a state
   logic        [     16:0] mul_b;  // a coefficient, 2**16 is 1.0: f, a, or q (up to 1.5)
   logic signed [AW+17-1:0] mul_p;
-  logic signed [   SW-1:0] p;  // the product, back on the states' scale
+  logic signed [   SW-1:0] p;  // the product, back on the states' scale: floor
+  logic                    half;  // the bit below p: 1 rounds p half up
   logic signed [     25:0] out;  // the outputs of the modes, added
 
-  assign p = SW'(mul_p >>> 16);
+  // The cuts. The one-pole rounds half up: a floor stalled a rising input
+  // up to 65536 / a below x, a DC error. The SVF keeps the floor, as its
+  // C twin in synth.h: an integrator stalled by it grows the other one,
+  // so the loop still settles on x
+  assign p    = SW'(mul_p >>> 16);
+  assign half = mul_p[15];
 
   always_ff @(negedge srst_n or posedge clk) begin : _filter
     if (srst_n == 1'b0) begin
@@ -162,7 +168,7 @@ module synth_filter
           step <= S_OUT;
         end
         S_OUT: begin
-          y    <= clip16(out >>> FRAC);
+          y    <= clip16(out >>> FRAC);  // floor: at most 1 LSB low, no feedback
           done <= 1'b1;
           step <= S_IDLE;
         end
@@ -196,7 +202,7 @@ module synth_filter
             default: begin  // P_ACC
               unique case (step)
                 S_LP1: begin
-                  lp1  <= sat(SW'(lp1) + p);
+                  lp1  <= sat(SW'(lp1) + p + SW'($signed({1'b0, half})));
                   step <= S_LOW;
                 end
                 S_LOW: begin

@@ -16,6 +16,7 @@
 //     the ringing after a click dies away); a cutoff past F_MAX as F_MAX
 //   - saturation: a full square at the peak of Q 16: the band state
 //     reaches its limit and stays there, never wraps
+//   - DC: the one-pole settles as close to a step up as to a step down
 // TRACE=1: response.csv, the gain of each output measured at 40
 // frequencies, for Q 0.7 and Q 8 (the drawings), and ring.csv: the
 // ringing after a click, damping 0 asked (Q 16 by the limit).
@@ -70,7 +71,8 @@ module tb_filter
   endtask
 
   //--------------------------------------
-  // The model: the lab's equations, in integers (>>> is a floor)
+  // The model: the lab's equations, in integers (>>> is a floor; the
+  // one-pole rounds half up)
   //--------------------------------------
   longint m_lp1, m_low, m_band, m_high;
 
@@ -91,7 +93,7 @@ module tb_filter
     f      = f_of(c);
     d      = d_of(c);
     xs     = longint'(xin) * 16;
-    m_lp1  = msat(m_lp1 + (((xs - m_lp1) * f) >>> 16));
+    m_lp1  = msat(m_lp1 + (((xs - m_lp1) * f + 32768) >>> 16));  // round half up
     m_low  = msat(m_low + ((m_band * f) >>> 16));
     m_high = msat(xs - m_low - ((m_band * d * 512) >>> 16));
     m_band = msat(m_band + ((m_high * f) >>> 16));
@@ -317,6 +319,22 @@ module tb_filter
     end
     check(n_sat > 0, "the band state never reached its limit: saturation not tested");
     $display("tb_filter: a full square at Q 16: the band state at its limit %0d times", n_sat);
+
+    // 5. DC: the one-pole at 20 Hz settles on a step up as close as on a step
+    // down: within half its dead zone, 32768 / a on the states' scale, either side
+    for (int k = 0; k < 2; k++) begin
+      int want_dc, err;
+      cfg     = '{a_hz(20.0), 8'd181, LP1};
+      want_dc = (k == 0) ? 1000 : -1000;
+      fresh();
+      for (int n = 0; n < 6000; n++) begin
+        one(want_dc, yo);
+      end
+      err = (yo > want_dc) ? yo - want_dc : want_dc - yo;
+      check(err <= 32768 / int'(a_hz(20.0)) / 16 + 1, $sformatf(
+            "DC %0d through the one-pole at 20 Hz: %0d, %0d off", want_dc, yo, err));
+      $display("tb_filter: DC %0d through the one-pole at 20 Hz: it settles on %0d", want_dc, yo);
+    end
 
     // TRACE: the response of each output, Q 0.7 and Q 8, fc 1000 Hz
     if (TRACE) begin
