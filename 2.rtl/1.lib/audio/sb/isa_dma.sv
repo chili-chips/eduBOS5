@@ -132,56 +132,9 @@ module isa_dma
     end
     else begin
       dack <= 1'b0;
-      //--- the CPU's writes and reads
-      if ((wr == 1'b1) && (sel_addr == 1'b1)) begin
-        if (ch.ff == 1'b0) begin
-          ch.addr[7:0]      <= wr_data;
-          ch.base_addr[7:0] <= wr_data;
-        end
-        else begin
-          ch.addr[15:8]      <= wr_data;
-          ch.base_addr[15:8] <= wr_data;
-        end
-        ch.ff <= ~ch.ff;
-      end
-      if ((wr == 1'b1) && (sel_count == 1'b1)) begin
-        if (ch.ff == 1'b0) begin
-          ch.count[7:0]      <= wr_data;
-          ch.base_count[7:0] <= wr_data;
-        end
-        else begin
-          ch.count[15:8]      <= wr_data;
-          ch.base_count[15:8] <= wr_data;
-        end
-        ch.ff <= ~ch.ff;
-      end
-      if ((rd == 1'b1) && ((sel_addr == 1'b1) || (sel_count == 1'b1))) begin
-        ch.ff <= ~ch.ff;
-      end
+      // the status read clears TC; a TC in the same clock stays set
       if ((rd == 1'b1) && (sel_status == 1'b1)) begin
         ch.tc <= 1'b0;
-      end
-      if ((wr == 1'b1) && (sel_mask == 1'b1) && (wr_data[1:0] == 2'd1)) begin
-        ch.mask <= wr_data[2];
-      end
-      if ((wr == 1'b1) && (sel_masks == 1'b1)) begin
-        ch.mask <= wr_data[1];
-      end
-      if ((wr == 1'b1) && (sel_mode == 1'b1) && (wr_data[1:0] == 2'd1)) begin
-        ch.xfer   <= wr_data[3:2];
-        ch.auto_i <= wr_data[4];
-        ch.down   <= wr_data[5];
-      end
-      if ((wr == 1'b1) && (sel_ff == 1'b1)) begin
-        ch.ff <= 1'b0;
-      end
-      if ((wr == 1'b1) && (sel_clear == 1'b1)) begin
-        ch.ff   <= 1'b0;
-        ch.tc   <= 1'b0;
-        ch.mask <= 1'b1;
-      end
-      if ((wr == 1'b1) && (sel_page == 1'b1)) begin
-        ch.page <= wr_data;
       end
 
       //--- the transfer
@@ -218,6 +171,56 @@ module isa_dma
           state <= IDLE;
         end
       endcase
+
+      //--- the CPU's writes and reads: after the transfer, so they win over
+      // it. A byte and a write in the same clock: the byte, then the write
+      if ((wr == 1'b1) && (sel_addr == 1'b1)) begin
+        if (ch.ff == 1'b0) begin
+          ch.addr[7:0]      <= wr_data;
+          ch.base_addr[7:0] <= wr_data;
+        end
+        else begin
+          ch.addr[15:8]      <= wr_data;
+          ch.base_addr[15:8] <= wr_data;
+        end
+        ch.ff <= ~ch.ff;
+      end
+      if ((wr == 1'b1) && (sel_count == 1'b1)) begin
+        if (ch.ff == 1'b0) begin
+          ch.count[7:0]      <= wr_data;
+          ch.base_count[7:0] <= wr_data;
+        end
+        else begin
+          ch.count[15:8]      <= wr_data;
+          ch.base_count[15:8] <= wr_data;
+        end
+        ch.ff <= ~ch.ff;
+      end
+      if ((rd == 1'b1) && ((sel_addr == 1'b1) || (sel_count == 1'b1))) begin
+        ch.ff <= ~ch.ff;
+      end
+      if ((wr == 1'b1) && (sel_mask == 1'b1) && (wr_data[1:0] == 2'd1)) begin
+        ch.mask <= wr_data[2];
+      end
+      if ((wr == 1'b1) && (sel_masks == 1'b1)) begin
+        ch.mask <= wr_data[1];
+      end
+      if ((wr == 1'b1) && (sel_mode == 1'b1) && (wr_data[1:0] == 2'd1)) begin
+        ch.xfer   <= wr_data[3:2];
+        ch.auto_i <= wr_data[4];
+        ch.down   <= wr_data[5];
+      end
+      if ((wr == 1'b1) && (sel_ff == 1'b1)) begin
+        ch.ff <= 1'b0;
+      end
+      if ((wr == 1'b1) && (sel_clear == 1'b1)) begin
+        ch.ff   <= 1'b0;
+        ch.tc   <= 1'b0;
+        ch.mask <= 1'b1;
+      end
+      if ((wr == 1'b1) && (sel_page == 1'b1)) begin
+        ch.page <= wr_data;
+      end
     end
   end : _dma
 

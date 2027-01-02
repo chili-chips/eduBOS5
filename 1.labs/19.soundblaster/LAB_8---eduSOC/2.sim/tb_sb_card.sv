@@ -22,7 +22,7 @@
 //  10. E0 (the inverse), E4 then E8 (also across a reset), 80: silence on
 //      the DAC, the IRQ after (len + 1) x (256 - TC) us, no DRQ
 //  11. a command, the DSP's reset or a +E read in the clock of the DMA's byte
-//      or 80's byte of silence;
+//      or 80's byte of silence, an 8237 address write in its read's clock;
 //      TC 45 at power-up and after a reset
 // No underrun in any of the PCM checks (5-7).
 //==========================================================================
@@ -796,6 +796,23 @@ module tb_sb_card;
       check(q == 8'hAA, $sformatf("a reset with a byte: %02x, wants aa", q));
       outb(16'h000A, 8'h05);
     end
+    // the 8237: the address written in the clock of a byte's read
+    mem_hold = 1'b1;
+    dma1(32'h12_0b00, 4, 1'b0);
+    dsp_w(8'h14);
+    dsp_w(8'h03);
+    dsp_w(8'h00);
+    outb(16'h000C, 8'h00);
+    io_at(16'h0002, 1'b1, 8'h40, AT_RDY);
+    check(n_wr_rdy == 1, "8237: the write missed the read's rdy");
+    outb(16'h000A, 8'h05);
+    outb(16'h000C, 8'h00);
+    inb(16'h0002, q);
+    inb(16'h0002, q2);
+    mem_hold = 1'b0;
+    check({q2, q} == 16'h0B40, $sformatf(
+          "8237: the address written with a byte: %02x%02x, wants 0b40 (the byte, then the write)",
+          q2, q));
     dsp_reset();
 
     $display("tb_sb_card: %0d checks, %0d bytes through the DAC, %0d OPL3 data writes, %0d errors",
