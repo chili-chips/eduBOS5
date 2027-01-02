@@ -34,6 +34,10 @@
 //   the first byte reads the next row), and a rotation puts the lanes
 //   back in order. ring.log2 = 0: X as step 3 has it.
 //
+//   The caller's rule: start, a push and the CPU's writes only while not
+//   busy. Each SoC wrapper holds its bus while busy (mac_soc's
+//   wait_busy). A push while busy would restart the layer.
+//
 //   ROUND_BUG plants a bug, for the bench only (0: none):
 //     1: the output stage floors: no half step before the shift
 //==========================================================================
