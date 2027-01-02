@@ -46,6 +46,9 @@ Two fixes, both as the real chip and Nuked-OPL3 do:
 - **C0..C8 in OPL2 mode** (NEW = 0): a channel goes to A and B, whatever bits 7..4 say. Upstream sent each channel to all four outputs and added C into the left: **6 dB too loud**. Now the mode at the write decides what the register keeps; the mix just reads it.
 - **04 with bit 7 set** clears the timer flags and changes nothing else. Upstream also took the start and mask bits from that write.
 
+One more, as the real chip, ymfm and DOSBox do (Nuked-OPL3 does not):
+- **Bank 1 in OPL2 mode** (NEW = 0): `opl3_host_if` drops A1, so the write lands in bank 0. Only 105 itself still reaches bank 1.
+
 ## Timers and the IRQ
 
 Two 8-bit timers count up from their presets. Past ff each loads its preset again and raises its flag, unless masked. The flags show in the status register and pull `irq_n` low.
@@ -104,7 +107,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-0
 <table>
 <tr><th><sub>Check</sub></th><th><sub>Result</sub></th></tr>
 <tr><td><sub>Verilator lint (<code>-Wall</code>): our blocks and the chip's top; upstream's, and its two changed files, not linted</sub></td><td><sub>clean</sub></td></tr>
-<tr><td><sub><code>tb_opl3_host</code>, Verilator</sub></td><td><sub>✅ 164 checks: the time base at 704 and 2112 clocks, both timers, IRQ reset, mask, C0 in both modes, reads</sub></td></tr>
+<tr><td><sub><code>tb_opl3_host</code>, Verilator</sub></td><td><sub>✅ 165 checks: the time base at 704 and 2112 clocks, both timers, IRQ reset, mask, C0 in both modes, bank 1 in OPL2 mode, reads</sub></td></tr>
 <tr><td><sub><code>tb_lab_19_2</code>, Verilator, all 9.5 s</sub></td><td><sub>✅ 472 530 samples, 603 register writes; every section as <code>baseline.txt</code>; 472 528 frames at the pins, 0 errors; <code>lab19_2.wav</code></sub></td></tr>
 <tr><td><sub><code>reuse lint</code></sub></td><td><sub>compliant. eduBOS5's <code>run-lint.sh</code> and <code>run-format.sh</code> cover parts 2 to 7, 8 and 10 (part 7's Results)</sub></td></tr>
 <tr><td><sub>Gowin, timing</sub></td><td><sub>met: 35 MHz, Fmax 56.7 MHz (part 1: 61.1)</sub></td></tr>

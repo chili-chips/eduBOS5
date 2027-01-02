@@ -10,7 +10,8 @@
 //   2. timer 1: a flag after (256 - preset) x 4 samples; the IRQ
 //   3. 04 with bit 7 clears the flags and keeps the timers running
 //   4. timer 2: 16 samples a step; a masked timer sets no flag
-//   5. C0 in OPL2 and OPL3 mode; a second data cycle, the same register
+//   5. C0 in OPL2 and OPL3 mode; a second data cycle, the same register;
+//      in OPL2 mode a bank 1 write goes to bank 0
 //   6. reads: the status at address 0, ff elsewhere
 //==========================================================================
 
@@ -84,6 +85,7 @@ module tb_opl3_host
       .address (address),
       .din     (din),
       .dout    (dout),
+      .newm    (glb.newm),
       .status  (status),
       .reg_wr  (reg_wr)
   );
@@ -258,6 +260,10 @@ module tb_opl3_host
     // 5. C0: OPL2 mode keeps A and B; OPL3 mode takes bits 7..4
     write(9'h0c5, 8'hf1);
     check(ch_out[0][5] == 5'b00111, $sformatf("OPL2, C5 = f1: %b, want 00111", ch_out[0][5]));
+    // OPL2 mode: A1 is dropped, bank 1 is bank 0 (but for 105)
+    write(9'h1c2, 8'hc1);
+    check((ch_out[0][2] == 5'b00111) && (ch_out[1][2] == CH_OUT_OPL2), $sformatf(
+          "OPL2, 1C2 = c1: bank 0 %b, bank 1 %b; want 00111, 00110", ch_out[0][2], ch_out[1][2]));
     write(9'h105, 8'h01);
     check(glb.newm == 1'b1, "105: no OPL3 mode");
     write(9'h1c2, 8'hc0);

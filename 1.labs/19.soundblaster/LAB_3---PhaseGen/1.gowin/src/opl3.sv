@@ -75,6 +75,7 @@ module opl3
       .address (address),
       .din     (din),
       .dout    (dout),
+      .newm    (glb.newm),
       .status  (status),
       .reg_wr  (reg_wr)
   );

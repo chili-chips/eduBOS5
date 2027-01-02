@@ -10,6 +10,8 @@
 //
 //   A register write takes two bus cycles, as on the real chip:
 //     1. A0 = 0: din is the register's number; A1 picks the bank
+//        In OPL2 mode (NEW = 0) bank 1 is bank 0, except for 105: the
+//        real chip does so (ymfm's tests, DOSBox's DBOPL the same)
 //     2. A0 = 1: din is the data. reg_wr.valid is high for one clock
 //   The number stays: more data cycles write the same register again.
 //
@@ -35,6 +37,7 @@ module opl3_host_if
     input  logic         [7:0] din,      //i
     output logic         [7:0] dout,     //o
 
+    input  logic               newm,     //i 105 bit 0: OPL3 mode
     input  status_t            status,   //i from the timers
     output opl3_reg_wr_t       reg_wr    //o to the register file
 );
@@ -46,6 +49,11 @@ module opl3_host_if
   assign wr    = ~cs_n & ~wr_n;
   assign wr_go = wr & ~wr_q;
 
+  // A1 reaches bank 1: in OPL3 mode, or for 105 itself
+  logic bank1;
+
+  assign bank1 = address.bank & (newm | (din == 8'h05));
+
   always_ff @(negedge srst_n or posedge clk) begin : _write
     if (srst_n == 1'b0) begin
       wr_q   <= 1'b0;
@@ -56,7 +64,7 @@ module opl3_host_if
       reg_wr.valid <= 1'b0;
       if (wr_go == 1'b1) begin
         if (address.is_data == 1'b0) begin  // 1. the number
-          reg_wr.bank_num <= address.bank;
+          reg_wr.bank_num <= bank1;
           reg_wr.address  <= din;
         end
         else begin  // 2. the data
