@@ -456,7 +456,9 @@ module edubos5
           if (cycle_max) begin
             cycle_hi <= cycle_hi + 32'd1;
           end
-          if (state == FETCH_INSTR) begin  // an instruction retires
+          // an instruction retires; a trap entry (an ecall, or an interrupt
+          // in an instruction's place) does not
+          if ((state == FETCH_INSTR) & ~(PLUS_IRQ & instr_decode_reg.TRAP)) begin
             instret_lo  <= instret_lo + 32'd1;
             instret_max <= (instret_lo == 32'hFFFF_FFFE);
             if (instret_max) begin
@@ -1735,17 +1737,22 @@ module edubos5
 
   // PLUS_COUNTERS: a counter read returns the counter of its EXECUTE clock, the
   // one before it retires: cycle is the clocks since reset less 1, instret the
-  // instructions retired before it (rvfi_order). Insn bit 21: instret; 27: the
-  // high half. riscv-formal has no Zicntr check of its own
-  logic [63:0] fv_cycle, fv_cnt;
-  assign       fv_cnt = rvfi_insn[21] ? rvfi_order : fv_cycle - 64'd1;
+  // instructions retired before it (rvfi_order, less the trap entries of
+  // PLUS_IRQ). Insn bit 21: instret; 27: the high half. riscv-formal has no
+  // Zicntr check of its own
+  logic [63:0] fv_cycle, fv_instret, fv_cnt;
+  assign       fv_cnt = rvfi_insn[21] ? fv_instret : fv_cycle - 64'd1;
 
   always_ff @(negedge arst_n or posedge clk) begin : _fv_cnt
     if (arst_n == LO) begin
-      fv_cycle <= '0;
+      fv_cycle   <= '0;
+      fv_instret <= '0;
     end
     else begin
       fv_cycle <= fv_cycle + 64'd1;
+      if (rvfi_valid && !(PLUS_IRQ && instr_decode_reg.TRAP)) begin
+        fv_instret <= fv_instret + 64'd1;
+      end
       // a counter, at 0xCxx: PLUS_RTOS's machine CSRs are CNT too
       if (PLUS_COUNTERS && rvfi_valid && instr_decode_reg.CNT && rvfi_insn[31:28] == 4'hC &&
           rvfi_rd_addr != 5'd0) begin

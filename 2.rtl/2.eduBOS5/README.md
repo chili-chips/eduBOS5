@@ -198,11 +198,11 @@ riscv-formal runs with `RISCV_FORMAL_ALTOPS`: for M, the core returns riscv-form
 | `mepc`, `mcause` | where from and why: `ecall` (11), or an interrupt (`0x8000_0007` timer, `0x8000_000B` external). `mcause` is read only |
 | `ecall`, `mret` | into the handler, and back. `wfi` is a NOP; `ebreak` still halts |
 
-**Traps.** An interrupt is taken in place of the instruction in `EXECUTE`, in its 1st clock: never in the middle of a multiply, a divide or a halt, nor while the store before it still waits. That instruction does nothing, and runs after `mret` (`mepc` = its address). An `ecall` traps the same way. The CSRs, the trap entry and `mret` all act at the edge that ends `EXECUTE`: one place, so a trap is precise. The external interrupt wins over the timer, as the privileged spec orders them. `irq_timer` and `irq_ext` are levels, high until the handler clears their source.
+**Traps.** An interrupt is taken in place of the instruction in `EXECUTE`, in its 1st clock: never in the middle of a multiply, a divide or a halt, nor while the store before it still waits. That instruction does nothing, and runs after `mret` (`mepc` = its address). An `ecall` traps the same way. The CSRs, the trap entry and `mret` all act at the edge that ends `EXECUTE`: one place, so a trap is precise. The external interrupt wins over the timer, as the privileged spec orders them. `irq_timer` and `irq_ext` are levels, high until the handler clears their source. `instret` (`PLUS_COUNTERS`) counts retired instructions only: not an `ecall`, nor an interrupt's trap entry.
 
 **Off the critical path.** A trap or `mret` jumps as `jal` does: `pc_imm_reg` holds `mtvec` or `mepc`, so the `next_pc` mux, on the instruction address path, gets no new input. A CSR read is written back through the counters' path, as a `LW`: no new input on the register file's write mux either. Taking an interrupt is a few gates from flops (`mip`, `mie`, `mstatus`, the state), never from an input such as `dmem_rdy`: it feeds the decode.
 
-**Not added:** `mtval`, `mscratch`, vectored `mtvec`, traps on an illegal or misaligned instruction, `minstret` that skips trapped instructions. FreeRTOS does not use them. riscv-formal runs without it (its RVFI shows no traps).
+**Not added:** `mtval`, `mscratch`, vectored `mtvec`, traps on an illegal or misaligned instruction. FreeRTOS does not use them. riscv-formal runs without it (its RVFI shows no traps).
 
 Cost in eduSOC (3-state, RV32M, counters), Gowin EDA 1.9.12, GW2AR-18, `irq_*` driven:
 

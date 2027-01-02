@@ -16,6 +16,8 @@
 //  - requests raised while interrupts are off wait until they go on
 //  - both requests raised at once while interrupts are off: the external
 //    one (mcause 0x8000_000B) must be taken first, then the timer
+//  - instret (PLUS_COUNTERS): an ecall and an interrupt's trap entry do not
+//    retire, so they do not count
 //  - ebreak at the end: the core halts
 // The handler uses x26 to x31 only, so it saves nothing.
 //==========================================================================
@@ -34,7 +36,7 @@ module tb_rtos;
   localparam int HANDLER = 128;  // the handler's word address: mtvec 0x200
   localparam int ACK = 60;  // a store of mcause here clears that request
   localparam int PRIO = 61;  // a store here raises both requests at once
-  localparam int RES = 0;  // results, words 0 to 18
+  localparam int RES = 0;  // results, words 0 to 20
   localparam int BUF = 32;  // the loop's buffer, words 32 to 39
 
   logic clk = 1'b0;
@@ -65,6 +67,9 @@ module tb_rtos;
   function automatic logic [31:0] add(logic [4:0] rd, rs1, rs2);
     return {7'd0, rs2, rs1, 3'd0, rd, 7'b011_0011};
   endfunction
+  function automatic logic [31:0] sub(logic [4:0] rd, rs1, rs2);
+    return {7'b010_0000, rs2, rs1, 3'd0, rd, 7'b011_0011};
+  endfunction
   function automatic logic [31:0] mul(logic [4:0] rd, rs1, rs2);
     return {7'd1, rs2, rs1, 3'd0, rd, 7'b011_0011};
   endfunction
@@ -93,6 +98,7 @@ module tb_rtos;
     return {f, 5'd0, 3'd0, 5'd0, 7'b111_0011};
   endfunction
   localparam logic [11:0] MHARTID = 12'hF14;
+  localparam logic [11:0] INSTRET = 12'hC02;
   localparam logic [2:0] BLT = 3'd4, BGE = 3'd5;
 
   // what the CSR part must leave in the results, word by word
@@ -129,9 +135,14 @@ module tb_rtos;
     put(csr(CSR_RW, 0, 0, CSR_MEPC, 14));
     put(csr(CSR_RW, 0, 14, CSR_MEPC, 1));
     for (int r = 0; r < 13; r++) put(sw(5'(r + 2), 0, 12'(4 * (RES + r))));
+    // instret across the ecalls: 16 (this read, 2 handlers of 7, wfi)
+    put(csr(CSR_RS, 0, 2, INSTRET, 0));
     put(priv(ECALL));
     put(priv(WFI));
     put(priv(ECALL));
+    put(csr(CSR_RS, 0, 3, INSTRET, 0));
+    put(sub(3, 3, 2));
+    put(sw(3, 0, 12'(4 * (RES + 19))));
     // interrupts on: mie = MEIE | MTIE (0x880), then mstatus.MIE
     put(lui(15, 20'h1));
     put(addi(15, 15, 12'(-12'h780)));
@@ -160,10 +171,15 @@ module tb_rtos;
     put(csr(CSR_RC, 1, 0, CSR_MSTATUS, 5'h08));
     put(sw(0, 0, 12'(4 * PRIO)));
     for (int n = 0; n < 4; n++) put(addi(0, 0, 0));
+    // instret across: 17 (this read, csrrsi, 2 handlers of 5, 4 NOPs, csrrci)
+    put(csr(CSR_RS, 0, 5, INSTRET, 0));
     put(csr(CSR_RS, 1, 0, CSR_MSTATUS, 5'h08));
     for (int n = 0; n < 4; n++) put(addi(0, 0, 0));
     // interrupts off, the results
     put(csr(CSR_RC, 1, 0, CSR_MSTATUS, 5'h08));
+    put(csr(CSR_RS, 0, 6, INSTRET, 0));
+    put(sub(6, 6, 5));
+    put(sw(6, 0, 12'(4 * (RES + 20))));
     put(sw(16, 0, 12'(4 * (RES + 13))));
     put(sw(19, 0, 12'(4 * (RES + 14))));
     put(sw(22, 0, 12'(4 * (RES + 15))));
@@ -236,8 +252,9 @@ module tb_rtos;
   edubos5 #(
       .PLUS_3STG    (PLUS_3STG),
       .USE_BRAMRF (USE_BRAMRF),
-      .PLUS_HW_MUL  (1'b1),
-      .PLUS_IRQ     (1'b1)
+      .PLUS_HW_MUL   (1'b1),
+      .PLUS_COUNTERS (1'b1),
+      .PLUS_IRQ      (1'b1)
   ) uut (
       .clk,
       .arst_n,
@@ -312,6 +329,8 @@ module tb_rtos;
     check("loop products", data[RES+16], prod);
     check("ecalls", data[RES+17], 2);
     check("interrupts", data[RES+18], n_ack);
+    check("instret across the ecalls", data[RES+19], 16);
+    check("instret across 2 interrupts", data[RES+20], 17);
     check("priority: acks", 32'(n_prio), 2);
     check("priority: first, external", prio_cause[0], 32'h8000_000B);
     check("priority: then the timer", prio_cause[1], 32'h8000_0007);
