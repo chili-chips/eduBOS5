@@ -14,6 +14,8 @@
 //    clears each through a store. The loop's sums must come out as the
 //    bench's own: an interrupt that lost or repeated an instruction shows
 //  - requests raised while interrupts are off wait until they go on
+//  - both requests raised at once while interrupts are off: the external
+//    one (mcause 0x8000_000B) must be taken first, then the timer
 //  - ebreak at the end: the core halts
 // The handler uses x26 to x31 only, so it saves nothing.
 //==========================================================================
@@ -31,6 +33,7 @@ module tb_rtos;
   localparam int DATA = 64;  // data words
   localparam int HANDLER = 128;  // the handler's word address: mtvec 0x200
   localparam int ACK = 60;  // a store of mcause here clears that request
+  localparam int PRIO = 61;  // a store here raises both requests at once
   localparam int RES = 0;  // results, words 0 to 18
   localparam int BUF = 32;  // the loop's buffer, words 32 to 39
 
@@ -153,6 +156,12 @@ module tb_rtos;
     put(add(25, 25, 24));
     put(addi(17, 17, 1));
     put(branch(BLT, 17, 18, loop - at));
+    // priority: both requests raised while interrupts are off, then on
+    put(csr(CSR_RC, 1, 0, CSR_MSTATUS, 5'h08));
+    put(sw(0, 0, 12'(4 * PRIO)));
+    for (int n = 0; n < 4; n++) put(addi(0, 0, 0));
+    put(csr(CSR_RS, 1, 0, CSR_MSTATUS, 5'h08));
+    for (int n = 0; n < 4; n++) put(addi(0, 0, 0));
     // interrupts off, the results
     put(csr(CSR_RC, 1, 0, CSR_MSTATUS, 5'h08));
     put(sw(16, 0, 12'(4 * (RES + 13))));
@@ -187,6 +196,9 @@ module tb_rtos;
   logic irq_timer = 1'b0, irq_ext = 1'b0;
   logic [31:0] data[DATA];
   int n_ack = 0;
+  logic prio = 1'b0;  // the priority case has begun: no random requests
+  int n_prio = 0;  // the acks since
+  logic [31:0] prio_cause[2] = '{default: '0};  // their mcause, in order
 
   // IMEM: synchronous read; IMEM_WAIT: one read in 4 is late, garbage
   // meanwhile. DMEM: as tb_halt.sv; a store of mcause to ACK clears that
@@ -206,6 +218,15 @@ module tb_rtos;
         if (dmem_wdat == 32'h8000_0007) irq_timer <= 1'b0;
         if (dmem_wdat == 32'h8000_000B) irq_ext <= 1'b0;
         n_ack++;
+        if (prio) begin
+          if (n_prio < 2) prio_cause[n_prio] <= dmem_wdat;
+          n_prio++;
+        end
+      end
+      if (dmem_addr[7:2] == PRIO) begin
+        prio <= 1'b1;
+        irq_timer <= 1'b1;
+        irq_ext <= 1'b1;
       end
     end
   end
@@ -245,7 +266,7 @@ module tb_rtos;
     irq_timer <= 1'b1;  // early: interrupts are still off, it must wait
     while (!halted) begin
       repeat (5 + $urandom % 40) @(posedge clk);
-      if (!irq_timer && !irq_ext && !halted) begin
+      if (!irq_timer && !irq_ext && !halted && !prio) begin
         if ($urandom % 4 == 0) irq_ext <= 1'b1;
         else irq_timer <= 1'b1;
       end
@@ -291,6 +312,9 @@ module tb_rtos;
     check("loop products", data[RES+16], prod);
     check("ecalls", data[RES+17], 2);
     check("interrupts", data[RES+18], n_ack);
+    check("priority: acks", 32'(n_prio), 2);
+    check("priority: first, external", prio_cause[0], 32'h8000_000B);
+    check("priority: then the timer", prio_cause[1], 32'h8000_0007);
     if (n_ack < 5) begin
       $display("FAIL: only %0d interrupts taken", n_ack);
       errors++;
