@@ -37,6 +37,11 @@
 //   6. another master: it holds the bus (a START, SCL low, a STOP) while
 //      ours is told to write; ours must not touch a line until tBUF after
 //      the other's STOP
+//   7. a stuck bus: a device holds SDA low; ours clears the bus after 25
+//      ms (9 clocks, a STOP), then writes
+//   8. a device holds SCL low: ours gives up after 25 ms (missed_ack)
+//   9. the slave holds SCL low 30 ms in a byte: ours gives it up; the
+//      next write clears the bus first
 //
 // TRACE=1 (the 100 kHz copy): edid_read.csv, the bus while the master
 // reads 2 bytes from offset 0 (test 0); stretch.csv, test 5's first byte.
@@ -91,6 +96,7 @@ module i2c_slave_check #(
   assign sda = sda_o ? 1'bz : 1'b0;
 
   int    stretch_ns = 0;  // the bench: hold SCL low this long after each ACK bit
+  bit    clearing = 1'b0;  // the bench: a bus clear comes; until its STOP, one may end a byte
   int    n_stretch = 0;
   string log = "";
   int    errors = 0;
@@ -127,7 +133,7 @@ module i2c_slave_check #(
   // a START or a STOP may come on a free bus, after a NACK, or in place of
   // the first bit of a byte written to us: while SCL is high in that bit
   function automatic bit may_frame();
-    return (st == IDLE) || (st == NACKED) || (st == IGNORE) ||
+    return clearing || (st == IDLE) || (st == NACKED) || (st == IGNORE) ||
         (((st == BYTE_IN) || (st == ADDR_IN)) && (nbit <= 1));
   endfunction
 
@@ -186,6 +192,7 @@ module i2c_slave_check #(
       say("P");
       t_stop = $realtime;
       st     = IDLE;
+      clearing = 1'b0;  // the bus clear ends with its STOP
       set_sda(1'b1);
     end
   end
@@ -665,6 +672,52 @@ module i2c_master_check
                                   n_clash));
     bus_was("test 6", "S P S a0 A 60 A P");
 
+    // 7. a device holds SDA low (stuck mid-byte): after 25 ms ours clears
+    // the bus (9 clocks, a STOP; the device lets go after 2), then writes
+    begin
+      realtime t0 = $realtime;
+      #(T_BUF);
+      other_sda = 1'b0;
+      fork
+        i2c_write(7'h50, '{8'h70}, 1'b1, nacked);
+        begin
+          repeat (3) @(negedge scl);
+          #100ns other_sda = 1'b1;
+        end
+      join
+      check(!nacked, "test 7: missed_ack");
+      check($realtime - t0 >= 25ms, "test 7: the bus clear came before 25 ms");
+      bus_was("test 7", "S 3f N P S a0 A 70 A P");
+    end
+
+    // 8. a device holds SCL low: ours gives up after 25 ms, touches nothing
+    other_on  = 1'b1;
+    other_scl = 1'b0;
+    i2c_write(7'h50, '{8'h71}, 1'b1, nacked);
+    check(nacked, "test 8: no missed_ack with SCL held low");
+    check(n_clash == 0, $sformatf("test 8: ours pulled a line low %0d times", n_clash));
+    other_scl = 1'b1;
+    #(T_BUF);
+    other_on = 1'b0;
+    bus_was("test 8", "");
+
+    // 9. the slave holds SCL low for 30 ms after the address: ours gives
+    // up the byte; the next write clears the bus first (the slave takes
+    // the clear's clocks as a byte ff, and ACKs it)
+    u_slave.stretch_ns = 30_000_000;
+    fork
+      i2c_write(7'h50, '{8'hf2}, 1'b1, nacked);
+      begin
+        wait (u_slave.n_stretch == 6);
+        #1us u_slave.stretch_ns = 0;
+      end
+    join
+    check(nacked, "test 9: no missed_ack with SCL held low in a byte");
+    u_slave.clearing = 1'b1;
+    i2c_write(7'h50, '{8'h73}, 1'b1, nacked);
+    check(!nacked, "test 9: missed_ack after the bus clear");
+    bus_was("test 9", "S a0 A ff A P S a0 A 73 A P");
+
     // the end: the bus free, both lines high, no timing error
     repeat (100) @(negedge clk);
     check((scl === 1'b1) && (sda === 1'b1) && (u_slave.st.name() == "IDLE"),
@@ -722,7 +775,7 @@ module tb_i2c_master #(
     fork
       wait (done_100 && done_400);
       begin
-        #20ms;
+        #200ms;
         $display("ERROR: timeout");
       end
     join_any

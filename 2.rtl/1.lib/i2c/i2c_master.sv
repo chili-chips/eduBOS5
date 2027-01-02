@@ -30,6 +30,8 @@
 //
 //   status.missed_ack: a device did not ACK its address or a byte written
 //   (it stays until the next command). The transfer goes on all the same.
+//   A bus that stays stuck ends the same way: the engine's START gives
+//   up (i2c_engine.sv), and the address gets no ACK.
 //   status.busy: a command is under way, or waits for its tx byte.
 //==========================================================================
 

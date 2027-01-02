@@ -100,7 +100,7 @@ At 100 kHz that is 131 bytes, about 12 ms. Printing the line takes 4 ms more.
 
 | Block | Its job |
 |---|---|
-| [`i2c_engine`](../../2.rtl/1.lib/i2c/i2c_engine.sv) | one step at a time: START, write a byte, read a byte, ACK or NACK, STOP. SCL from counting; waits while a device stretches |
+| [`i2c_engine`](../../2.rtl/1.lib/i2c/i2c_engine.sv) | one step at a time: START, write a byte, read a byte, ACK or NACK, STOP. SCL from counting; waits while a device stretches; a bus stuck 25 ms gets a bus clear (9 clocks, a STOP), or the START gives up |
 | [`i2c_pkg`](../../2.rtl/1.lib/i2c/i2c_pkg.sv) | the steps, and the spec's timing in clocks: SCL low 5.0 / 1.5 µs, high 5.0 / 1.0 µs, at 100 / 400 kHz (the spec's minimum: 4.7 / 1.3, 4.0 / 0.6) |
 | [`edid_reader`](1.gowin/src/edid_reader.sv) | the state machine: one engine step a state; adds up the bytes, keeps the maker and the name |
 | [`edid_printer`](1.gowin/src/edid_printer.sv) | the line of text: `@` becomes a maker letter, `#` a name character |
@@ -162,7 +162,7 @@ python3 0.doc/draw-lab11.py           # the drawings of 0.doc, from the TRACE=1 
 
 | Bench | What it checks |
 |---|---|
-| [`tb_i2c_master`](2.sim/tb_i2c_master.sv) | eduSOC's `i2c_master` against a device that checks the I2C spec at 100 and 400 kHz: SCL low and high, setup and hold of START, STOP and data, the bus free time, START and STOP only between bytes. Write, read, repeated START, NACK at a wrong address, clock stretching; another master holding the bus: ours waits for its STOP plus tBUF |
+| [`tb_i2c_master`](2.sim/tb_i2c_master.sv) | eduSOC's `i2c_master` against a device that checks the I2C spec at 100 and 400 kHz: SCL low and high, setup and hold of START, STOP and data, the bus free time, START and STOP only between bytes. Write, read, repeated START, NACK at a wrong address, clock stretching; another master holding the bus: ours waits for its STOP plus tBUF; a stuck bus: SDA held low (a bus clear, then the write), SCL held low (ours gives up after 25 ms), SCL held 30 ms in a byte |
 | [`tb_lab_11`](2.sim/tb_lab_11.sv) | the chip against eduSOC's EDID model ([`edid_model.sv`](../../5.sim/0.models/edid_model.sv)): the OK line at power-up; a byte changed, S1: BAD; no monitor, S1: "no ACK"; the LEDs; 128 bytes a read; no timing error in the model |
 
 Board (Gowin EDA 1.9.12, on a Windows path), or open tools only (Apicula):
@@ -185,7 +185,7 @@ WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.42.0, Gowin EDA 1.9.12.04; the Ap
 | Check | Result |
 |---|---|
 | Verilator lint of `lab_11` | clean |
-| `tb_i2c_master`, Verilator: write, read, repeated START, NACK, stretching, another master, at 100 and 400 kHz | ✅ |
+| `tb_i2c_master`, Verilator: write, read, repeated START, NACK, stretching, another master, a stuck bus, at 100 and 400 kHz | ✅ |
 | `tb_i2c_master`, JanusHDL `--strict --xprop merge` | ❌ an error of the simulator's own ([#55](https://github.com/chili-chips/eduBOS5/issues/55)) |
 | `tb_i2c_master` with a planted bug (the engine does not wait for SCL high) | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> both speeds fail: SCL high too short, data late, a STOP inside a byte, wrong data |
 | `tb_i2c_master` with a planted bug (a START does not wait for a free bus) | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> both speeds fail: ours pulls a line low on a busy bus; tBUF 0.03 µs |
