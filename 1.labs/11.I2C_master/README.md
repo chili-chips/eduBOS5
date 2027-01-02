@@ -158,6 +158,8 @@ WAVES=1 bash 2.sim/run-sim.sh         # also tb_lab_11.fst, for WaveCrux
 python3 0.doc/draw-lab11.py           # the drawings of 0.doc, from the TRACE=1 files
 ```
 
+⚠️ **JanusHDL 0.42.0 stops in `tb_i2c_master`** with an error of its own, and the script prints FAILED ([#55](https://github.com/chili-chips/eduBOS5/issues/55)). It is a simulator bug, not a lab bug. Until it is fixed, run `SIMS=verilator bash 2.sim/run-sim.sh`: it passes. The error message suggests `JHDL_SV_IR=0`, but #55 finds wrong results that way: don't trust it.
+
 | Bench | What it checks |
 |---|---|
 | [`tb_i2c_master`](2.sim/tb_i2c_master.sv) | eduSOC's `i2c_master` against a device that checks the I2C spec at 100 and 400 kHz: SCL low and high, setup and hold of START, STOP and data, the bus free time, START and STOP only between bytes. Write, read, repeated START, NACK at a wrong address, clock stretching; another master holding the bus: ours waits for its STOP plus tBUF |
@@ -175,14 +177,15 @@ bash 3.apicula/run-apicula.sh                       # -> 3.apicula/build/lab_11.
 
 ## Results
 
-WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.41.0, Gowin EDA 1.9.12.04, OSS CAD Suite 2026-12-09:
+WSL2 Ubuntu 26.04, Verilator 5.055, JanusHDL 0.42.0, Gowin EDA 1.9.12.04; the Apicula row: OSS CAD Suite 2026-12-09:
 
 <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> caught: a known bug (planted, or an older version) made the bench fail, as it must.
 
 | Check | Result |
 |---|---|
 | Verilator lint of `lab_11` | clean |
-| `tb_i2c_master`, Verilator and JanusHDL `--strict --xprop merge`: write, read, repeated START, NACK, stretching, another master, at 100 and 400 kHz | ✅ |
+| `tb_i2c_master`, Verilator: write, read, repeated START, NACK, stretching, another master, at 100 and 400 kHz | ✅ |
+| `tb_i2c_master`, JanusHDL `--strict --xprop merge` | ❌ an error of the simulator's own ([#55](https://github.com/chili-chips/eduBOS5/issues/55)) |
 | `tb_i2c_master` with a planted bug (the engine does not wait for SCL high) | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> both speeds fail: SCL high too short, data late, a STOP inside a byte, wrong data |
 | `tb_i2c_master` with a planted bug (a START does not wait for a free bus) | <img src="../../0.doc/images/caught.svg" height="16" alt="caught"> both speeds fail: ours pulls a line low on a busy bus; tBUF 0.03 µs |
 | `tb_lab_11`, Verilator (3.5 s) and JanusHDL: 35 ms of the chip, 3 lines | ✅ |
