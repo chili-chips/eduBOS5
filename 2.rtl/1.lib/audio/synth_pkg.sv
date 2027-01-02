@@ -99,9 +99,13 @@ package synth_pkg;
     return s;
   endfunction
 
-  // a note's step: the top octave's, one shift right an octave down
+  // a note's step: the top octave's, one shift right an octave down.
+  // Floor: at most 1 off a step of 2**21 or more, below 1 ppm flat.
+  // Octaves 10 to 15 play as 9: the shift would wrap
   function automatic logic [31:0] note_step(input pitch_t p);
-    return top_step(p.semi) >> (4'd9 - p.octave);
+    logic [3:0] oct;
+    oct = (p.octave > 4'd9) ? 4'd9 : p.octave;
+    return top_step(p.semi) >> (4'd9 - oct);
   endfunction
 
   //--------------------------------------

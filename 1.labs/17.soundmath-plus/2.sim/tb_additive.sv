@@ -175,6 +175,12 @@ module tb_additive
 
     m_reset();
     a4   = note_step(A4);
+    // octaves 10 to 15 play as 9: the shift must not wrap
+    for (int o = 10; o < 16; o++) begin
+      check(note_step(pitch_t'({4'(o), 4'd9})) == note_step(pitch_t'({4'd9, 4'd9})),
+            $sformatf("note_step, octave %0d: %0d, want octave 9's", o,
+                      note_step(pitch_t'({4'(o), 4'd9}))));
+    end
     f0   = real'(a4) * RATE / 4294967296.0;
     fd_s = $fopen("additive.txt", "w");
     fd_c = $fopen("additive-partials.txt", "w");
