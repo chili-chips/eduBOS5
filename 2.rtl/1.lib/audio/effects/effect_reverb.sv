@@ -120,6 +120,7 @@ module effect_reverb
           state <= R_READ;
           if (k == 3'(REV_N - 1)) begin  // the room and half of the sound itself
             y     <= clip(20'(x >>> 1) + 20'(o) - 20'(gv));
+            k     <= '0;  // k stays a delay: 0 to REV_N - 1
             done  <= 1'b1;
             state <= R_IDLE;
           end
