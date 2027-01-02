@@ -70,7 +70,7 @@ Gowin needs the project on a Windows path (not a WSL `~` path).
 ```sh
 bash LAB_0---TestPattern/2.sim/run-sim.sh   # one lab: lint, then the bench
 WAVES=1 bash LAB_0---TestPattern/2.sim/run-sim.sh   # also an FST (about 110 MB) and its WaveCrux session
-bash run-all.sh                             # every lab, side by side (JOBS); JanusHDL: about 20 min a mode
+bash run-all.sh                             # every lab, side by side (JOBS); JanusHDL: lab 0 alone about 1.5 min
 SIMS=verilator bash run-all.sh              # the backup, Verilator: about a minute a lab
 PICS=1 SIMS=verilator bash run-all.sh       # also every lab's pictures (0.doc), from the frame bench
 ```

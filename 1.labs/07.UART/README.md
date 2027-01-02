@@ -234,7 +234,7 @@ Planted bug, to show the stream test catches it:
 - **The divider is exact:** no drift from our side at all. Only the BL616's own clock error is left.
 - **Less room in the middle:** the receiver catches the start edge within one clock. At 938 clocks a bit that is 0.1 % of a bit; at 54 it is 1.9 %, gone from the margin of every sample. The bench's ±4 % still passes.
 - **The FIFO drains in 80 µs:** a byte every 5 µs. Paused with S2, one paste fills it. A CPU on `uart_getc` must look every 5 µs or keep a deeper FIFO.
-- **The PC:** in Tera Term, Setup > Serial port, type 2000000 into Speed; in Python, `serial.Serial("COM4", 2000000)`.
+- **The PC:** in Tera Term, Setup > Serial port, type 2000000 into Speed; in Python, `serial.Serial("/dev/ttyUSB1", 2000000)` in WSL (a COM port on Windows).
 - **A long paste:** the echo comes back at 200 kB/s, more than the bridge passes to the PC (next part). Typing is fine; a pasted file loses bytes on the way back.
 
 ```sh
@@ -249,12 +249,14 @@ Or set `UART_BAUD_DEFAULT` in `lab_7_pkg.sv`: one line, and every flow builds at
 
 Send **Ctrl-B**, then two bytes, **B** and **G**: [`uart_stream`](1.gowin/src/uart_stream.sv) sends packets (8 bytes: a counter, 55 AA FF, a checksum) in bursts of B packets, with G packets of idle line between bursts. **Ctrl-C** stops it at the end of a packet. While it runs, the echo rests (so 0x02 and 0x03 are commands now, not echoed).
 
-[`4.host/uart-speed.py`](4.host/uart-speed.py) runs it from the PC (Python 3, `pip install pyserial`): it starts a stream, reads it for 3 s, checks every byte, and prints kB/s. With no `--burst`, it sweeps the pacing, from back to back down to a fifth of the line:
+[`4.host/uart-speed.py`](4.host/uart-speed.py) runs it from the PC, in WSL with the venv of [Getting started](../../GETTING-STARTED.md#2-the-tools) (pyserial): it starts a stream, reads it for 3 s, checks every byte, and prints kB/s. With no `--burst`, it sweeps the pacing, from back to back down to a fifth of the line:
 
 ```sh
-python 4.host/uart-speed.py --port COM4 --baud 2000000                     # the sweep, about 40 s
-python 4.host/uart-speed.py --port COM4 --baud 2000000 --burst 8 --gap 12  # one pacing
+python3 4.host/uart-speed.py --port /dev/ttyUSB1 --baud 2000000                     # the sweep, about 40 s
+python3 4.host/uart-speed.py --port /dev/ttyUSB1 --baud 2000000 --burst 8 --gap 12  # one pacing
 ```
+
+The port reaches WSL after `usbipd attach` ([Getting started, Troubleshooting](../../GETTING-STARTED.md#4-troubleshooting)); it is `/dev/ttyUSB1` there. With Python on Windows instead, it is the second of the board's two COM ports (COM4 on ours).
 
 **Measured on the board** by Delaida ([@delaidam](https://github.com/delaidam)): FPGA to PC through the BL616, every byte checked.
 

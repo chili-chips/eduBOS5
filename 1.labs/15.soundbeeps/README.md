@@ -138,7 +138,7 @@ aplay 2.sim/output/lab15.wav          # listen: a second of the tune
 | [`tb_lab_15`](2.sim/tb_lab_15.sv) | the chip, from its pins, a second of sound with a short tune unit: power-up, S2, S1 five times. A scoreboard of its own (integers, not the RTL's functions) computes every sample, left and right, from each `play`: phase, waveform, envelope (AM in the CORDIC for its sine), level, pan, mix, clip; the true sine and cosine, within a few a voice. The pins must carry the same samples, both words of every frame ([`i2s_check`](../14.I2S_master/2.sim/i2s_check.sv) of lab 14 for the I2S rules). Every waveform played, the mix clipped at least once, no click, PA_EN, the LEDs. Writes `lab15.wav` and the tune's notes |
 | [`wav_notes.py`](../../5.sim/0.models/wav_notes.py) | the `.wav`: each of the 11 notes of the tune, its pitch from the zero crossings (a long note: its harmonics), within 2 cents |
 
-JanusHDL plays only the tune's first 2 notes (`NOTES=2`), with every sample and the pins checked: a second of sound is 108 million clocks, hours in JanusHDL. Verilator runs the whole script.
+JanusHDL plays only the tune's first 2 notes (`NOTES=2`), with every sample and the pins checked: a second of sound is 108 million clocks, far longer in the 4-state JanusHDL. Verilator runs the whole script.
 
 The scoreboard takes the steps from the chip, so a wrong note table passes it; the note check, which knows only the tune, catches it.
 
