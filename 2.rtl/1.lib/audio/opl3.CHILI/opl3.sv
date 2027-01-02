@@ -35,7 +35,7 @@ module opl3
     parameter int SAMPLE_CLKS = CLK_DIV_COUNT  // steps (ce) a sample: 704 at 35 MHz
 ) (
     input  logic             clk,           //i
-    input  logic             ic_n,          //i reset, synchronous to clk
+    input  logic             ic_n,          //i reset, asynchronous, low
     input  logic             ce,            //i clock enable
 
     // the YMF262's host bus

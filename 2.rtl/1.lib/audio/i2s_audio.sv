@@ -20,8 +20,9 @@
 //    - PA_EN (the amplifier's SD_MODE) = csr.i2s.ctrl.enable. Driven high,
 //      SD_MODE selects the left channel: the speaker plays the left samples
 //   While enabled and the FIFO is empty, a frame of silence goes out and
-//   status.underrun is set (until a read of status). Disabled: silence,
-//   the FIFO keeps its samples.
+//   status.underrun is set (until a read of status). Disabled: PA_EN low
+//   mutes the amplifier; the FIFO keeps its samples, and DIN carries only
+//   the synth's sample.
 //   The synthesizer (synth_audio, csr.synth): tick asks it for a sample at
 //   each frame's start; the one it made for this frame is added, synth_l to
 //   the left channel and synth_r to the right (eduSOC: the same sample to
