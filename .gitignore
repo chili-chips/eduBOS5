@@ -42,6 +42,9 @@ work/
 *.vvp
 *.wdb
 
+# make qa (qa-kit's tier runner): result folders
+/qa-output/
+
 # Compiler output
 *.o
 *.d

@@ -29,6 +29,7 @@ eduBOS5, a RISC-V CPU (RV32I, optional M, C and Zicntr), and eduSOC around it. L
 - **Agents commit locally and never push:** the maintainer pushes. Commit only your own files (`git status` first: other agents may work in the same tree). No footer: no Co-Authored-By line and no AI wording in commits, PRs or posts.
 - **The gate** is in the Rules below. A change to data only (a song table, a text) gets a host check, not an RTL simulation of the whole game.
 - **Long jobs** run in the background with a time limit; no loops that poll a log for a marker.
+- **`make qa`** (WSL, repo root): the checks of [`qa-checks.py`](qa-checks.py) in one run, one verdict, by qa-kit's tier runner. The fast tier, a few minutes: the check list, hygiene, CI pins, RTL format, the firmware QA (report only, as in CI). `make qa QA=full` adds the RTL lint, chip and simulation view. Each run writes `qa-output/<tier>-<UTC>/`: a log per check and `provenance.txt`. `python3 qa-kit/tier/qa.py report <folder>` judges a saved run again: STALE once the code changed. `make doctor` checks the tools against `qa-kit/ci/pins.env`.
 - **Helpers you write** for a check (a renderer, a converter) are committed as tools, built from the real source, with a usage line in a README.
 - **Lab navigation:** every lab page starts with `< Prev`, `Back to` and `Next >` links and ends with a `Next >` link, in lab order (folders by number, each README, then its `LAB_*` parts). After adding, renaming or retitling a lab page, run `python3 1.labs/lab-nav.py` (WSL; `--check` reports pages out of date); never edit the `<!-- nav -->` lines by hand.
 
@@ -63,7 +64,7 @@ A red job is fixed at the root before more work goes on top. Tool versions are p
 - **Cleanups:** prove them with `run-leq.sh` (gold: a copy of `2.rtl` from before).
 - **Rounding: check every cut.** For each `/`, `>>`, narrowing or float-to-int, decide floor, ceiling or round, and say why in a comment. Round to nearest unless a bound needs floor or ceiling (a buffer that must fit, a count that must not fall short). Wrong cuts found so far: WS2812 bit times (floored, now rounded), WaveCrux ticks per pixel (floored, now ceiling).
 - **Simulation:** no `` `timescale `` in sources (the command line gives it), delays with units, no `#0`. A new bench option is a parameter.
-- **Before a commit:** `make sanity` in `5.sim`; before a push, `make regression`. A small change (comment, rename, one line): lint and format only.
+- **Before a commit:** `make sanity` in `5.sim`; before a push, `make qa` and `make regression`. A small change (comment, rename, one line): lint and format only.
 - **New files:** SPDX header, `2026 Chili.CHIPS`, BSD-3-Clause, in the style of the files around them; `reuse lint` must pass.
 - **Paths:** never a home path or a user name in a file; use `~` or repo-relative paths.
 - **eduSOC generated files:** never edit `6.build/csr_build/generated-files/` or `6.build/sw_build/imem.INIT.vh` by hand. After a change to `csr.rdl`: `make -C 6.build csr_all`; to the firmware or the memory sizes: `make -C 6.build sw_all`. Then the bench (`make soc` in `5.sim`) and the lint.
