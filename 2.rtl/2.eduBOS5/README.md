@@ -18,7 +18,7 @@ eduBOS5 is Chili.CHIPS' compact RISC-V core, RV32I with optional M, C and Zicntr
 | x0 = 0, FPGA (default) | `TARGET_IS_ASIC=0`: register file RAM starts at 0 | `TARGET_IS_ASIC=0`: register file RAM starts at 0 |
 | x0 = 0, ASIC | `TARGET_IS_ASIC=1`: read mux | `TARGET_IS_ASIC=1`: read mux |
 | store on a bus that can make it wait | always: the store holds its request until `dmem_rdy`, stalling the core; 0 cycles more when `dmem_rdy` comes in the request cycle | waits on `mem_ready` always |
-| counters (Zicntr) | `PLUS_COUNTERS=1`: `rdcycle`, `rdtime` (= cycle), `rdinstret` and the `h` halves, 64-bit (`csrrs`/`csrrc` with `x0`, or `csrrsi`/`csrrci` with 0); any other CSR access halts; no extra cycle. 0 (default): none, no logic. openPCIE's SOC sets 1 (`make COUNTERS=0` for none) | `ENABLE_COUNTERS`: the same, set by the SOC alike |
+| counters (Zicntr) | `PLUS_COUNTERS=1`: `rdcycle`, `rdtime` (= cycle: eduSOC's microsecond `mtime` is on the CSR page, not here), `rdinstret` and the `h` halves, 64-bit (`csrrs`/`csrrc` with `x0`, or `csrrsi`/`csrrci` with 0); any other CSR access halts; no extra cycle. 0 (default): none, no logic. openPCIE's SOC sets 1 (`make COUNTERS=0` for none) | `ENABLE_COUNTERS`: the same, set by the SOC alike |
 | multiply, divide (RV32M) | `PLUS_HW_MUL=1`: all 8 M instructions, each in a fixed count of clocks, whatever its operands; the product in one 33x33 multiply (a Gowin MULT36X36), or with `USE_MUL17=1` in four 17-bit parts, 3 clocks more (one Xilinx DSP48E1, for 250 MHz). 0 (default): RV32I, no logic. openPCIE's SOC sets `PLUS_HW_MUL=1` (`make MUL=0`: 0; [RV32M](#rv32m-multiply-and-divide-plus_hw_mul)) | `ENABLE_MUL`, `ENABLE_DIV`: openPCIE's SOC sets both to 1 (`make MUL=0`: 0) |
 | stopped from outside | `halt` (request) and `halted` (grant), between two instructions ([below](#stopping-the-cpu-halt-halted)). openPCIE's SOC ties `halt` low | none |
 | traps, interrupts (FreeRTOS) | `PLUS_IRQ=1`: Zicsr on the machine CSRs FreeRTOS uses, `ecall`, `mret`, the timer and external interrupts ([below](#plus_rtos-what-freertos-needs)). 0 (default: `PLUS_RTOS` in `edubos5_pkg`): none, no logic | `ENABLE_IRQ`: its own interrupt scheme, not RISC-V's |
@@ -191,12 +191,12 @@ riscv-formal runs with `RISCV_FORMAL_ALTOPS`: for M, the core returns riscv-form
 
 | Added | What it does |
 |---|---|
-| Zicsr | `csrrw`, `csrrs`, `csrrc` and the `i` forms, on the CSRs below; a counter read (`PLUS_COUNTERS`) as before; any other CSR reads 0 and ignores writes (`mhartid`: hart 0) |
+| Zicsr | `csrrw`, `csrrs`, `csrrc` and the `i` forms, on the CSRs below; a counter read (`PLUS_COUNTERS`) as before; any other CSR reads 0 and ignores writes (`mhartid`: hart 0), and so does a write to a counter (`csrrw`, or `csrrs`/`csrrc` with `rs1` not `x0`): no trap |
 | `mstatus` | `MIE`, `MPIE`; `MPP` reads 3: machine mode only |
 | `mie`, `mip` | `MTIE`/`MTIP` (bit 7) and `MEIE`/`MEIP` (bit 11); `mip` shows the inputs `irq_timer`, `irq_ext`, registered |
 | `mtvec` | the handler's address, direct mode: every trap goes there |
 | `mepc`, `mcause` | where from and why: `ecall` (11), or an interrupt (`0x8000_0007` timer, `0x8000_000B` external). `mcause` is read only |
-| `ecall`, `mret` | into the handler, and back. `wfi` is a NOP; `ebreak` still halts |
+| `ecall`, `mret` | into the handler, and back. `wfi` is a NOP; `ebreak` still halts. The reserved `funct3` 100 decodes as 000: `ecall`, `mret` or `wfi` by the 12-bit field |
 
 **Traps.** An interrupt is taken in place of the instruction in `EXECUTE`, in its 1st clock: never in the middle of a multiply, a divide or a halt, nor while the store before it still waits. That instruction does nothing, and runs after `mret` (`mepc` = its address). An `ecall` traps the same way. The CSRs, the trap entry and `mret` all act at the edge that ends `EXECUTE`: one place, so a trap is precise. The external interrupt wins over the timer, as the privileged spec orders them. `irq_timer` and `irq_ext` are levels, high until the handler clears their source. `instret` (`PLUS_COUNTERS`) counts retired instructions only: not an `ecall`, nor an interrupt's trap entry.
 

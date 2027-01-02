@@ -924,7 +924,7 @@ module edubos5
 
       // The SYSTEM instructions, from funct3 and the 12-bit field only: the
       // decode needs no more to tell them apart (rs1, rd of ecall, mret not
-      // looked at)
+      // looked at). The reserved funct3 100 reads as 000
       always_comb begin : _sys_decode
         is_csr   = (instr.grp.csr.func3.op != CSR_PRIV) & ~cnt_rd;
         is_ecall = (instr.grp.csr.func3.op == CSR_PRIV) & (instr.grp.csr.csr == ECALL);
@@ -954,7 +954,8 @@ module edubos5
       assign csr_write = exec_step & instr_decode.CNT & ~cnt_rd;  // an interrupt clears CNT
 
       // CSR read: the old value, written back to rd. A counter (PLUS_COUNTERS)
-      // or a machine CSR; any other reads 0 (mhartid: hart 0)
+      // or a machine CSR; any other reads 0 (mhartid: hart 0). No trap: a write
+      // to a counter, or to a CSR not listed, reads 0 and writes nothing
       always_comb begin : _csr_read
         csr_addr = csr_addr_t'(instr.grp.csr.csr);
         unique case (csr_addr)
