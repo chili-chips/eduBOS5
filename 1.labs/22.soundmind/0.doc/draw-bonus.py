@@ -198,11 +198,11 @@ def correlator():
 
 # from correlator.py curve and the bench (BONUS_1---Correlator/2.sim/run-sim.sh)
 CURVE_EXAMPLES = ["1", "2", "4", "8", "16", "32", "all"]
-CURVE_CORR = [26.7, 32.2, 36.4, 39.2, 39.5, 43.5, 45.5]
-CURVE_NET = [27.9, 32.7, 36.9, 38.9, 39.8, 46.8, 57.8]
-RESULT_TEXT = ("<b>On the 769 test notes</b> (chance: 20 %):<br>correlator <b>45.5 %</b>, 160 bytes, "
-               "no training<br>network <b>59.0 %</b>, 760 bytes, 400 passes of training<br>"
-               "<b>Clocks a note</b>, CPU / MAC: correlator 5,763 / 562;<br>network 23,285 / 683")
+CURVE_CORR = [27.6, 32.2, 36.5, 38.4, 39.0, 42.9, 46.1]
+CURVE_NET = [29.0, 31.1, 36.0, 38.4, 40.7, 45.5, 58.7]
+RESULT_TEXT = ("<b>On the 775 test notes</b> (chance: 20 %):<br>correlator <b>46.1 %</b>, 160 bytes, "
+               "no training<br>network <b>59.1 %</b>, 760 bytes, 400 passes of training<br>"
+               "<b>Clocks a note</b>, CPU / MAC: correlator 5,763 / 562;<br>network 23,283 / 683")
 
 
 #--------------------------------------
@@ -295,11 +295,11 @@ def spectrogram():
 
 
 # from spectrogram.py eval and the bench (BONUS_2---Spectrogram/2.sim/run-sim.sh)
-SPEC_CLOCKS = [9218, 54128, 106949]
-GAIN = [("raw samples, 64", 38.8, 26.3, RED),
-        ("spectrum, no window", 52.4, 45.2, ORA),
-        ("spectrum, Hann", 77.0, 61.5, GRN),
-        ("harmonics (bonus 1, PC)", 57.8, 45.5, BLU)]
+SPEC_CLOCKS = [9218, 54127, 106949]
+GAIN = [("raw samples, 64", 38.3, 25.5, RED),
+        ("spectrum, no window", 53.0, 46.3, ORA),
+        ("spectrum, Hann", 76.6, 61.5, GRN),
+        ("harmonics (bonus 1, PC)", 59.7, 46.1, BLU)]
 
 
 #--------------------------------------

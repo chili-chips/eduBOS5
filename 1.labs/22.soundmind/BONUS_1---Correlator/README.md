@@ -5,7 +5,7 @@
 Before you train a network, ask what a simpler tool can do. Here the job is to name the instrument that plays a note: accordion, clarinet, saz, violin or voice. The simple tool is a **correlator**: one template a instrument, and the note goes to the template it matches best. The network is lab 22's kind: int8 dense layers, trained in PyTorch. Both run on the same notes, in C on eduBOS5 and on step 3's MAC array.
 
 <div align="center">
-  <img alt="Which instrument? A correlator first. 1. Five fingerprints: the mean levels of the first 32 harmonics of each instrument, accordion, clarinet, saz, violin, voice. 2. The correlator is one layer: a violin note never seen, times each template, added up: 5 dot products on the MAC, one layer; violin wins with 35,951, the others 33,663 to 35,088. It needs no division: each template has its mean taken off, so the note's mean drops out; all have the same length, so none wins by size; so q times t ranks as the normalised cross-correlation. 3. How many examples: test notes right against training notes a instrument, 1 to all: the correlator and the network climb together from 27 % to 40 % up to 16 examples; with all of them the correlator reaches 45.5 %, the network 58 %. On the 769 test notes: the correlator 45.5 %, 160 bytes, no training; the network 59.0 %, 760 bytes, 400 passes of training; clocks a note, CPU and MAC: the correlator 5,763 and 562, the network 23,285 and 683" width="100%" src="../0.doc/lab22-bonus-correlator.png">
+  <img alt="Which instrument? A correlator first. 1. Five fingerprints: the mean levels of the first 32 harmonics of each instrument, accordion, clarinet, saz, violin, voice. 2. The correlator is one layer: a violin note never seen, times each template, added up: 5 dot products on the MAC, one layer; violin wins with 35,951, the others 33,663 to 35,088. It needs no division: each template has its mean taken off, so the note's mean drops out; all have the same length, so none wins by size; so q times t ranks as the normalised cross-correlation. 3. How many examples: test notes right against training notes a instrument, 1 to all: the correlator and the network climb together from 28 % to 40 % up to 16 examples; with all of them the correlator reaches 46.1 %, the network 59 %. On the 775 test notes: the correlator 46.1 %, 160 bytes, no training; the network 59.1 %, 760 bytes, 400 passes of training; clocks a note, CPU and MAC: the correlator 5,763 and 562, the network 23,283 and 683" width="100%" src="../0.doc/lab22-bonus-correlator.png">
 </div>
 
 ## A note's fingerprint
@@ -16,8 +16,8 @@ A note here is 100 ms of a recording at one pitch. Its fingerprint is the level 
 
 | | Accordion | Clarinet | Saz | Violin | Voice |
 |---|---|---|---|---|---|
-| to learn from | 284 | 144 | 396 | 378 | 371 |
-| to test | 132 | 66 | 192 | 190 | 189 |
+| to learn from | 284 | 144 | 408 | 378 | 371 |
+| to test | 132 | 66 | 198 | 190 | 189 |
 
 The instruments have different counts, so the scores weigh each one the same (*balanced accuracy*). A blind guess gets 20 %.
 
@@ -50,15 +50,15 @@ The firmware, [`instrument.c`](../../../4.sw/examples/instrument.c), names 160 t
 
 ## Results
 
-Bit for bit: all 160 picks of each model, C, MAC and Python alike. Accuracy from `correlator.py eval` on all 769 test notes; clocks from the chip bench, N = 8.
+Bit for bit: all 160 picks of each model, C, MAC and Python alike. Accuracy from `correlator.py eval` on all 775 test notes; clocks from the chip bench, N = 8.
 
 <table>
   <tr><th></th><th>📐 Correlator</th><th>🧠 Network</th></tr>
-  <tr><td>🎯 <b>Test notes right</b>, balanced</td><td>45.5 %; from one example each, 29 %</td><td><b>59.0 %</b> (float 58.9 %)</td></tr>
-  <tr><td>🎯 <b>The 160 on the chip</b></td><td>69 right</td><td>86 right</td></tr>
-  <tr><td>📚 <b>What it learns from</b></td><td>a mean: one pass, no training</td><td>400 passes of training, all 1,573 notes</td></tr>
+  <tr><td>🎯 <b>Test notes right</b>, balanced</td><td>46.1 %; from one example each, 29 %</td><td><b>59.1 %</b> (float 59.4 %)</td></tr>
+  <tr><td>🎯 <b>The 160 on the chip</b></td><td>63 right</td><td>91 right</td></tr>
+  <tr><td>📚 <b>What it learns from</b></td><td>a mean: one pass, no training</td><td>400 passes of training, all 1,585 notes</td></tr>
   <tr><td>💾 <b>Bytes</b></td><td>160: 5 templates of 32</td><td>760: 592 weights, 21 scales and biases</td></tr>
-  <tr><td>⏱️ <b>Clocks a note</b>, CPU</td><td>5,763</td><td>23,285</td></tr>
+  <tr><td>⏱️ <b>Clocks a note</b>, CPU</td><td>5,763</td><td>23,283</td></tr>
   <tr><td>⚡ <b>Clocks a note</b>, MAC</td><td>562: 10x</td><td>683: 34x</td></tr>
   <tr><td>🔍 <b>You can read it</b></td><td>yes: each template is a spectrum</td><td>hardly: 592 numbers</td></tr>
 </table>
@@ -67,10 +67,10 @@ Bit for bit: all 160 picks of each model, C, MAC and Python alike. Accuracy from
 
 | Examples a instrument | 1 | 2 | 4 | 8 | 16 | 32 | all |
 |---|---|---|---|---|---|---|---|
-| 📐 correlator | 26.7 % | 32.2 % | 36.4 % | 39.2 % | 39.5 % | 43.5 % | 45.5 % |
-| 🧠 network | 27.9 % | 32.7 % | 36.9 % | 38.9 % | 39.8 % | 46.8 % | **57.8 %** |
+| 📐 correlator | 27.6 % | 32.2 % | 36.5 % | 38.4 % | 39.0 % | 42.9 % | 46.1 % |
+| 🧠 network | 29.0 % | 31.1 % | 36.0 % | 38.4 % | 40.7 % | 45.5 % | **58.7 %** |
 
-Up to 16 examples, they tie: with so few, a network can only learn the mean, and the mean is the template. Past 32, the network pulls away: it learns that a violin's high notes look different from its low ones, which one template can't hold. Per instrument the correlator is worst on the voice (17 %): a sung "a" and "o" have different fingerprints, and their mean is neither.
+Up to 16 examples, they tie: with so few, a network can only learn the mean, and the mean is the template. Past 32, the network pulls away: it learns that a violin's high notes look different from its low ones, which one template can't hold. Per instrument the correlator is worst on the voice (18 %): a sung "a" and "o" have different fingerprints, and their mean is neither.
 
 💡 **How to choose:** start with the correlator. It needs one example, no training, 160 bytes, and you can read its templates. Take the network when you have hundreds of examples and the classes vary inside (vowels, registers). The correlator stays as the baseline it must beat.
 
