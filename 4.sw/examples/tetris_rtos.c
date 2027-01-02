@@ -78,9 +78,13 @@ void freertos_risc_v_application_interrupt_handler(void) {
   portYIELD_FROM_ISR(woken);
 }
 
-// an input's action: to the game task (tetris.c acts on it at once)
+// an input's action: to the game task (tetris.c acts on it at once). A full
+// ring drops it, as the UART's does a byte
 static void input(int a) {
   if (a != A_NONE) {
+    if (act_wr - act_rd >= ACT_N) {
+      return;
+    }
     act_ring[act_wr % ACT_N] = (uint8_t)a;
     act_wr++;
     xTaskNotifyGive(game_task);

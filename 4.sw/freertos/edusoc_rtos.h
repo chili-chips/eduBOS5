@@ -27,9 +27,10 @@ extern char     STACK_SIZE[];  // link.lds: its value is the address
 // handler's address is 256-byte aligned, its low bits 0
 static inline void rtos_start(void) {
   extern void freertos_risc_v_trap_handler(void);
-  uint32_t   *p = _bss_end, *sp;
+  uint32_t   *p = _bss_end;
+  uintptr_t   sp;  // an address, not a pointer: it is in no C object
   __asm__ volatile("mv %0, sp" : "=r"(sp));
-  while (p < sp - 16) {
+  while ((uintptr_t)p < sp - 64) {  // 16 words below main's frame
     *p++ = IRQ_STACK_FILL;
   }
   __asm__ volatile("csrw mtvec, %0" : : "r"(freertos_risc_v_trap_handler));
@@ -41,7 +42,9 @@ static inline uint32_t irq_stack_used(void) {
   while (*p == IRQ_STACK_FILL) {
     p++;
   }
-  return (uint32_t)(_stack_top - p);
+  // by address: _stack_top and p are in different C objects; both are word
+  // aligned, so the / 4 is exact
+  return (uint32_t)(((uintptr_t)_stack_top - (uintptr_t)p) / 4);
 }
 
 // the words link.lds keeps for that stack at the least (STACK_SIZE)
