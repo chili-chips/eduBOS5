@@ -160,6 +160,7 @@ Board (Gowin EDA 1.9.12, on a Windows path), or open tools only (Apicula):
 cd 1.gowin
 gw_sh run-gowin.tcl                                   # -> impl/pnr/lab_19_2.fs; fails if timing is missed
 openFPGALoader -b tangnano20k impl/pnr/lab_19_2.fs
+cd ..
 
 bash 3.apicula/run-apicula.sh                         # -> 3.apicula/build/lab_19_2.fs
 ```
