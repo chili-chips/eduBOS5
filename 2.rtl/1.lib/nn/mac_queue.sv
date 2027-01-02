@@ -125,7 +125,7 @@ module mac_queue
       if (get == 1'b1) begin
         rp <= next(rp);
       end
-      case ({
+      unique case ({
         put, get
       })
         2'b10: begin
