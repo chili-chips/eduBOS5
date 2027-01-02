@@ -366,7 +366,8 @@ module tb_filter
     end
 
     $display("tb_filter: %0d samples against the model, %0d errors", n_checked, errors);
-    $display("%s: tb_filter", errors == 0 ? "PASS" : "FAIL");
+    // a run that checks nothing fails too
+    $display("%s: tb_filter", (errors == 0 && n_checked >= 187000) ? "PASS" : "FAIL");
     $finish;
   end
 

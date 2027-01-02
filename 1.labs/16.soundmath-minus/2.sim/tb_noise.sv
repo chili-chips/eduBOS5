@@ -100,7 +100,8 @@ module tb_noise
       end
       $display("tb_noise: the seed back after %0d steps: 2**23 - 1, every state but 0", back);
     end
-    $display("%s: tb_noise", errors == 0 ? "PASS" : "FAIL");
+    // a run that checks nothing fails too
+    $display("%s: tb_noise", (errors == 0 && SEQ_STEPS > 0 && ones > 0) ? "PASS" : "FAIL");
     $finish;
   end
 

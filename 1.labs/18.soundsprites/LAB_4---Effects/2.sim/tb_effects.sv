@@ -116,6 +116,7 @@ module tb_effects
     $fclose(fd);
     check(NOISE == 0 || n_clip > 0, "nothing clipped");
     check(k_out == 0, $sformatf("the reverb's k past its %0d delays for %0d clocks", REV_N, k_out));
+    check(n == CLICK + TONE + NOISE + SILENCE && n > 0, $sformatf("%0d samples checked", n));
     check(SILENCE == 0 || (zero_e > 7232 && zero_c > 1024 && zero_r > 1100),
           $sformatf("the tails do not end: zeros for %0d %0d %0d samples", zero_e, zero_c, zero_r));
     $display("tb_effects: %0d samples of each effect as the model's; %0d clipped; %0d clocks a sample", n, n_clip,

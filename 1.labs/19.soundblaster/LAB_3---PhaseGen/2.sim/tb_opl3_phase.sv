@@ -148,7 +148,8 @@ module tb_opl3_phase
     end
 
     $display("tb_opl3_phase: %0d samples, %0d checks, %0d errors", SAMPLES, checks, errors);
-    $display("%s: tb_opl3_phase", errors == 0 ? "PASS" : "FAIL");
+    // a run that checks nothing fails too
+    $display("%s: tb_opl3_phase", (errors == 0 && checks > 0) ? "PASS" : "FAIL");
     $finish;
   end
 

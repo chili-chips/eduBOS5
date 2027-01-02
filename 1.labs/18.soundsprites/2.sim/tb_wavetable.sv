@@ -383,7 +383,8 @@ module tb_wavetable
     $fclose(fd_s);
     $fclose(fd_c);
     $display("tb_wavetable: %0d samples checked against the model; %0d errors", n, errors);
-    $display("%s: tb_wavetable", errors == 0 ? "PASS" : "FAIL");
+    // a run that checks nothing fails too
+    $display("%s: tb_wavetable", (errors == 0 && n > 0) ? "PASS" : "FAIL");
     $finish;
   end
 

@@ -278,7 +278,8 @@ module tb_lab_18
              n_samples, n_sdram, n_steps);
     $display("tb_lab_18: %0d samples at the pins, %0d frames checked; %0d spectrum checks written; %0d errors",
              u_amp.left.size(), u_chk.n_frames, n_checks, errors);
-    $display("%s: tb_lab_18", errors == 0 ? "PASS" : "FAIL");
+    // a run that checks nothing fails too
+    $display("%s: tb_lab_18", (errors == 0 && n_samples > 0 && u_chk.n_frames > 0) ? "PASS" : "FAIL");
     $finish;
   end
 

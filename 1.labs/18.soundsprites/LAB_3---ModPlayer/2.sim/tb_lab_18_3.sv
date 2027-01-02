@@ -388,7 +388,8 @@ module tb_lab_18_3
     $display("tb_lab_18_3: a sample ready after %0d clocks at most, of 4480; %0d clocks waiting for the SDRAM",
              m_clks, n_stall);
     $display("tb_lab_18_3: %0d errors", errors);
-    $display("%s: tb_lab_18_3", errors == 0 ? "PASS" : "FAIL");
+    // a run that checks nothing fails too
+    $display("%s: tb_lab_18_3", (errors == 0 && n_sample > 0 && u_amp.left.size() > 0) ? "PASS" : "FAIL");
     $finish;
   end
 

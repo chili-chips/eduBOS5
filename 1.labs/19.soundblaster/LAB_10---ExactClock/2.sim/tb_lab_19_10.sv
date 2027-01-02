@@ -664,7 +664,8 @@ module tb_lab_19_10 #(
     $display("tb_lab_19_10: the DMA's longest read %0d clocks, underrun %0d", dma_wait_max,
              dut.u_sb.underrun);
     $display("tb_lab_19_10: %0d errors", errors);
-    $display("%s: tb_lab_19_10", errors == 0 ? "PASS" : "FAIL");
+    // a run that checks nothing fails too
+    $display("%s: tb_lab_19_10", (errors == 0 && n_samples > 0 && n_frames > 0) ? "PASS" : "FAIL");
     $finish;
   end
 

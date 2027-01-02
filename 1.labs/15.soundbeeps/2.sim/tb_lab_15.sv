@@ -405,7 +405,8 @@ module tb_lab_15
              n_wave[5]);
     $display("tb_lab_15: %0d samples at the pins, %0d frames checked, %0d errors",
              u_amp.left.size(), u_chk.n_frames, errors);
-    $display("%s: tb_lab_15", errors == 0 ? "PASS" : "FAIL");
+    // a run that checks nothing fails too
+    $display("%s: tb_lab_15", (errors == 0 && n_samples > 0 && u_chk.n_frames > 0) ? "PASS" : "FAIL");
     $finish;
   end
 

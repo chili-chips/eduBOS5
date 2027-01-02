@@ -303,7 +303,8 @@ module tb_additive
     $fclose(fd_s);
     $fclose(fd_c);
     $display("tb_additive: %0d samples against the model, %0d errors", n, errors);
-    $display("%s: tb_additive", errors == 0 ? "PASS" : "FAIL");
+    // a run that checks nothing fails too
+    $display("%s: tb_additive", (errors == 0 && n > 0) ? "PASS" : "FAIL");
     $finish;
   end
 

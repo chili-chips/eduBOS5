@@ -199,7 +199,8 @@ module tb_lab_19_11
              n_writes, made.size(), n_clipped);
     $display("tb_lab_19_11: %0d samples at the pins, %0d frames checked, %0d errors",
              u_amp.left.size(), u_chk.n_frames, errors);
-    $display("%s: tb_lab_19_11", errors == 0 ? "PASS" : "FAIL");
+    // a run that checks nothing fails too
+    $display("%s: tb_lab_19_11", (errors == 0 && made.size() > 0 && u_chk.n_frames > 0) ? "PASS" : "FAIL");
     $finish;
   end
 

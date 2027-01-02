@@ -283,7 +283,8 @@ module tb_opl3_host
     check(d == 8'hff, $sformatf("read 2: %h, want ff", d));
 
     $display("tb_opl3_host: %0d checks, %0d errors", checks, errors);
-    $display("%s: tb_opl3_host", errors == 0 ? "PASS" : "FAIL");
+    // a run that checks nothing fails too
+    $display("%s: tb_opl3_host", (errors == 0 && checks > 100) ? "PASS" : "FAIL");
     $finish;
   end
 

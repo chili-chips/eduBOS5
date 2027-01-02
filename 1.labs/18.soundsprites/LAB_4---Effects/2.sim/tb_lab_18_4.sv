@@ -190,7 +190,8 @@ module tb_lab_18_4
              n_samples, n_effect[0], n_effect[1], n_effect[2], n_effect[3], n_steps);
     $display("tb_lab_18_4: %0d samples at the pins, %0d frames checked; %0d errors", u_amp.left.size(), u_chk.n_frames,
              errors);
-    $display("%s: tb_lab_18_4", errors == 0 ? "PASS" : "FAIL");
+    // a run that checks nothing fails too
+    $display("%s: tb_lab_18_4", (errors == 0 && n_samples > 0 && u_chk.n_frames > 0) ? "PASS" : "FAIL");
     $finish;
   end
 

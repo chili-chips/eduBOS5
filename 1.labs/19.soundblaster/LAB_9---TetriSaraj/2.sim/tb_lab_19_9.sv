@@ -810,7 +810,8 @@ module tb_lab_19_9 #(
              n_frames, u_amp.left.size());
     check(io_wait_max <= 7 * 108 + 108, $sformatf("the card held the CPU %0d clocks", io_wait_max));
     $display("tb_lab_19_9: %0d errors", errors);
-    $display("%s: tb_lab_19_9", errors == 0 ? "PASS" : "FAIL");
+    // a run that checks nothing fails too
+    $display("%s: tb_lab_19_9", (errors == 0 && n_samples > 0 && n_frames > 0) ? "PASS" : "FAIL");
     $finish;
   end
 

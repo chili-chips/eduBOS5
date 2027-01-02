@@ -299,7 +299,8 @@ module tb_lab_14
 
     $display("tb_lab_14: %0d samples, %0d frames checked at the pins, %0d errors",
              u_amp.left.size(), u_chk.n_frames, errors);
-    $display("%s: tb_lab_14", errors == 0 ? "PASS" : "FAIL");
+    // a run that checks nothing fails too
+    $display("%s: tb_lab_14", (errors == 0 && u_amp.left.size() > 0 && u_chk.n_frames > 0) ? "PASS" : "FAIL");
     $finish;
   end
 

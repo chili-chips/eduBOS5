@@ -190,7 +190,8 @@ module tb_i2s_master
     check(u_chk.errors == 0, $sformatf("i2s_check: %0d errors", u_chk.errors));
     $display("tb_i2s_master: BCLK_HALF %0d, FIFO %0d: %0d samples in, %0d out, %0d silent frames",
              BCLK_HALF, DEPTH, n_in, n_out, n_silent);
-    $display("%s: tb_i2s_master", errors == 0 ? "PASS" : "FAIL");
+    // a run that checks nothing fails too
+    $display("%s: tb_i2s_master", (errors == 0 && n_out > 0) ? "PASS" : "FAIL");
     $finish;
   end
 
