@@ -8,7 +8,7 @@
 #
 # usage: RISCV_FORMAL=<riscv-formal clone> [LEGAL=1] [ALIGNED=1] [LEGAL_STORES=1]
 #        [NO_SYSTEM=1] [STORE_WAIT=1] [COUNTERS=1] [MUL=1] [MUL17=1] [BRAMRF=1]
-#        [HALT=1] [CFU=1] [RVC=1] [EXTRA=1] [DEPTH=<n>] [MODE=cover]
+#        [HALT=1] [CFU=1] [RVC=1] [FPGA=1] [EXTRA=1] [DEPTH=<n>] [MODE=cover]
 #        bash run-riscv-formal.sh [PLUS_3STG] [jobs] [checks]
 #   LEGAL=1         assume legal, aligned code (rvfi_wrapper.sv): eduBOS5 has no traps
 #   ALIGNED=1       only the alignment half of LEGAL (natural alignment, word-aligned targets)
@@ -28,6 +28,9 @@
 #                   rvfi_wrapper.sv (any answer, after any number of clocks)
 #   RVC=1           PLUS_RVC=1 (3-state only): RV32C, riscv-formal's compressed
 #                   checks (RISCV_FORMAL_COMPRESSED); targets 2-byte aligned
+#   FPGA=1          TARGET_IS_ASIC=0, the FPGA view eduSOC builds: x0 reads 0 from
+#                   the register file RAM's initial value, not from a read mux
+#                   (default: the ASIC view)
 #   EXTRA=1         also run liveness, hang, causal_mem and causal_io
 #   DEPTH=<n>       bound of the standard checks (default 16 clocks, checks.cfg)
 #   MODE=cover      check that each check's cover statement is reachable, instead
@@ -63,8 +66,9 @@ M7=0; [ "${MUL17:-0}" = 1 ] && M7=1
 RS=0; [ "${BRAMRF:-0}" = 1 ] && RS=1
 CF=0; [ "${CFU:-0}" = 1 ] && CF=1
 RV=0; [ "${RVC:-0}" = 1 ] && RV=1
+AS=1; [ "${FPGA:-0}" = 1 ] && AS=0
 [ "$RV" = 1 ] && [ "$EN" != 1 ] && { echo "run-riscv-formal: RVC=1 needs PLUS_3STG=1"; exit 1; }
-sed "s/@slang_defs@/-G PLUS_3STG=$EN -G PLUS_COUNTERS=$CN -G PLUS_HW_MUL=$MU -G USE_MUL17=$M7 -G USE_BRAMRF=$RS -G PLUS_CFU=$CF -G PLUS_RVC=$RV $MUD/" \
+sed "s/@slang_defs@/-G PLUS_3STG=$EN -G PLUS_COUNTERS=$CN -G PLUS_HW_MUL=$MU -G USE_MUL17=$M7 -G USE_BRAMRF=$RS -G PLUS_CFU=$CF -G PLUS_RVC=$RV -G TARGET_IS_ASIC=$AS $MUD/" \
   "$HERE/checks.cfg" > "$W/cores/edubos5/checks.cfg"
 if [ "$MU" = 1 ]; then
   sed -i -e "s/^isa rv32i$/isa rv32im/" -e "/^\[defines\]$/a \`define RISCV_FORMAL_ALTOPS" "$W/cores/edubos5/checks.cfg"

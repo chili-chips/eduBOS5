@@ -385,6 +385,7 @@ RISCV_FORMAL=<riscv-formal clone> MUL=1 MUL17=1 LEGAL=1 bash 3.formal/run-riscv-
 RISCV_FORMAL=<riscv-formal clone> HALT=1 LEGAL=1 bash 3.formal/run-riscv-formal.sh 0  # halt free: stopped between any two instructions
 RISCV_FORMAL=<riscv-formal clone> CFU=1 LEGAL=1 bash 3.formal/run-riscv-formal.sh 0  # PLUS_CFU=1: custom-0 to a free unit
 RISCV_FORMAL=<riscv-formal clone> RVC=1 LEGAL=1 bash 3.formal/run-riscv-formal.sh 1  # PLUS_RVC=1: RV32C
+RISCV_FORMAL=<riscv-formal clone> FPGA=1 LEGAL=1 bash 3.formal/run-riscv-formal.sh 1  # TARGET_IS_ASIC=0: the FPGA view
 ```
 
 - `LEGAL=1` is two halves, each settable alone: `ALIGNED=1` (natural alignment, word-aligned targets) and `LEGAL_STORES=1` (stores have a legal `funct3`).
@@ -393,6 +394,7 @@ RISCV_FORMAL=<riscv-formal clone> RVC=1 LEGAL=1 bash 3.formal/run-riscv-formal.s
 - `MUL=1` checks RV32IM with `PLUS_HW_MUL=1` ([RV32M](#rv32m-multiply-and-divide-plus_hw_mul)).
 - `CFU=1` checks `PLUS_CFU=1`: the unit is free in the wrapper ([`PLUS_CFU`](#plus_cfu-custom-instructions)).
 - `RVC=1` checks `PLUS_RVC=1` (3-state only): isa `rv32ic` and riscv-formal's compressed checks; `LEGAL=1` then allows 2-byte aligned jump targets ([`PLUS_RVC`](#plus_rvc-compressed-instructions)).
+- `FPGA=1` checks the FPGA view eduSOC builds (`TARGET_IS_ASIC=0`): x0 reads 0 from the register file RAM's initial value. The default is the ASIC view, a read mux.
 - `MODE=cover` asks whether each check's cover statement can be reached at all. A FAIL there means the check is never exercised, so its PASS in the normal run proves nothing.
 
 Two files set it up:

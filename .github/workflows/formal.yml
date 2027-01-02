@@ -8,6 +8,11 @@
 #     PLUS_RVC (RVC=1, the compressed checks); about a
 #     minute each on 16 cores. At bound 16 a divide does not retire, so its
 #     checks pass unexercised; the 8 M insn checks run again at DEPTH=44
+#   - any store encoding (ALIGNED=1: an illegal funct3 makes no bus cycle)
+#   - the FPGA view (FPGA=1: x0 from the register file RAM's initial value)
+#   - halt, stores that wait, the CFU and the counters together, on both
+#     cores, and with RV32C
+#   - liveness, hang and the memory model (EXTRA=1, NO_SYSTEM=1)
 # Tools: OSS CAD Suite (Yosys with read_slang, ABC, SymbiYosys, Z3) and
 # riscv-formal at RISCV_FORMAL_SHA.
 
@@ -45,6 +50,13 @@ jobs:
           - { name: RV32IC 3-state,         opts: "RVC=1 LEGAL=1",     en: 1 }
           - { name: M insn bound 44 2-state, opts: "MUL=1 LEGAL=1 DEPTH=44", en: 0, checks: "insn_mul_ch0 insn_mulh_ch0 insn_mulhsu_ch0 insn_mulhu_ch0 insn_div_ch0 insn_divu_ch0 insn_rem_ch0 insn_remu_ch0" }
           - { name: M insn bound 44 3-state, opts: "MUL=1 LEGAL=1 DEPTH=44", en: 1, checks: "insn_mul_ch0 insn_mulh_ch0 insn_mulhsu_ch0 insn_mulhu_ch0 insn_div_ch0 insn_divu_ch0 insn_rem_ch0 insn_remu_ch0" }
+          - { name: RV32I 3-state any store,  opts: "ALIGNED=1",         en: 1 }
+          - { name: RV32I 3-state FPGA x0,   opts: "FPGA=1 LEGAL=1",    en: 1 }
+          - { name: RV32IM 2-state HALT STORE_WAIT CFU COUNTERS, opts: "HALT=1 STORE_WAIT=1 CFU=1 COUNTERS=1 MUL=1 LEGAL=1", en: 0 }
+          - { name: RV32IM 3-state HALT STORE_WAIT CFU COUNTERS, opts: "HALT=1 STORE_WAIT=1 CFU=1 COUNTERS=1 MUL=1 LEGAL=1", en: 1 }
+          - { name: RV32IMC 3-state HALT STORE_WAIT COUNTERS, opts: "RVC=1 HALT=1 STORE_WAIT=1 COUNTERS=1 MUL=1 LEGAL=1", en: 1 }
+          - { name: liveness hang causal 2-state, opts: "EXTRA=1 NO_SYSTEM=1 LEGAL=1", en: 0, checks: "liveness_ch0 hang causal_mem_ch0 causal_io_ch0" }
+          - { name: liveness hang causal 3-state, opts: "EXTRA=1 NO_SYSTEM=1 LEGAL=1", en: 1, checks: "liveness_ch0 hang causal_mem_ch0 causal_io_ch0" }
     name: riscv-formal (${{ matrix.name }})
     steps:
       - uses: actions/checkout@v7

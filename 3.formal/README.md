@@ -11,7 +11,7 @@ riscv-formal checks every instruction against the ISA. A simulation tries the ca
 
 RV32C (`RVC=1 LEGAL=1`, 3-state only): ✅ 69 of 69, the 25 compressed `insn` checks among them; with `MUL=1 COUNTERS=1` 77 of 77 ([`PLUS_RVC`](../2.rtl/2.eduBOS5/README.md#plus_rvc-compressed-instructions)).
 
-WSL2 Ubuntu 26.04, OSS CAD Suite 2026-12-17. CI runs riscv-formal per configuration: [`formal.yml`](../.github/workflows/formal.yml).
+WSL2 Ubuntu 26.04, OSS CAD Suite 2026-12-17. CI runs riscv-formal per configuration: [`formal.yml`](../.github/workflows/formal.yml), and also: any store encoding (`ALIGNED=1`), the FPGA view (`FPGA=1`), `HALT STORE_WAIT CFU COUNTERS` on both cores and with RV32C, and `EXTRA=1` (liveness, hang, the memory model).
 
 ## Files
 
