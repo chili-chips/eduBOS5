@@ -35,8 +35,8 @@
 module sd_card
   import csr_pkg::*;
 #(
-    parameter bit SD_BUS    = 1'b0,  // 0: SPI mode; 1: the native SD bus
-    parameter int TIMEOUT_W = 22     // SD bus: a block may start 2**TIMEOUT_W card clocks late
+    parameter bit SD_BUS       = 1'b0,       // 0: SPI mode; 1: the native SD bus
+    parameter int TIMEOUT_CLKS = 10_800_000  // SD bus: the longest wait for a block, 100 ms
 ) (
     input  logic               arst_n,
     input  logic               clk,
@@ -140,7 +140,7 @@ module sd_card
     logic              dat0;
 
     sd_bus #(
-        .TIMEOUT_W (TIMEOUT_W)
+        .TIMEOUT_CLKS (TIMEOUT_CLKS)
     ) u_bus (
         .arst_n       (arst_n),
         .clk          (clk),

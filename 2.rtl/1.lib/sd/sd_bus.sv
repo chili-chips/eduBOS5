@@ -16,7 +16,10 @@
 //     of a 48-bit response. R3 (ACMD41) has no CRC7: ask for none
 //   - with with_data (CMD17) a 512-byte block follows on D0 (width4 0) or
 //     D0-D3 (width4 1, after ACMD6), its CRC16 checked on each line used,
-//     into a buffer of 128 words; rd_next steps through it
+//     into a buffer of 128 words; rd_next steps through it. The block may
+//     start before the response ends. No block comes when the response
+//     does not, is bad, or has an error bit (card status 31:19): the wait
+//     ends there. Else it ends after 100 ms, the read timeout (4.6.2.1)
 //   - 8 card clocks after each response (NRC) before the next command
 //
 //   The card clock CLK runs all the time: clk / (2 x (div + 1)), at most
@@ -39,7 +42,7 @@
 module sd_bus
   import sd_pkg::*;
 #(
-    parameter int TIMEOUT_W = 22  // a block may start 2**TIMEOUT_W card clocks late
+    parameter int TIMEOUT_CLKS = 10_800_000  // the longest wait for a block: 100 ms at 108 MHz
 ) (
     input  logic              arst_n,
     input  logic              clk,
@@ -163,8 +166,14 @@ module sd_bus
   logic               rcheck;  // check its CRC7
   logic       [ 39:0] cmd40;
   logic               dgo;  // a block follows: the data side waits for it
+  logic               rsp_end;  // the response ended, or none came, a clock ago
+  logic               no_block;  // so no block comes
 
   assign cmd40 = {2'b01, index, arg};
+
+  // a card sends no block after a bad response or an error in its status
+  assign no_block = rsp_end
+                  & (cmd_timeout | cmd_crc_err | ((rtype == 2'd1) & (resp[0][31:19] != '0)));
 
   always_ff @(negedge arst_n or posedge clk) begin : _cmd
     if (arst_n == 1'b0) begin
@@ -180,9 +189,11 @@ module sd_bus
       cmd_int     <= 1'b1;
       cmd_hiz_int <= 1'b1;
       dgo         <= 1'b0;
+      rsp_end     <= 1'b0;
     end
     else begin
-      dgo <= 1'b0;
+      dgo     <= 1'b0;
+      rsp_end <= 1'b0;
       unique case (cstate)
         C_IDLE: begin
           if (go == 1'b1) begin
@@ -225,6 +236,7 @@ module sd_bus
             end
             else if (ccnt == 8'd255) begin
               cmd_timeout <= 1'b1;
+              rsp_end     <= 1'b1;
               ccnt        <= '0;
               cstate      <= C_GAP;
             end
@@ -248,8 +260,9 @@ module sd_bus
                   ((rcheck == 1'b1) && (rtype == 2'd1) && (rsp[6:0] != rcrc))) begin
                 cmd_crc_err <= 1'b1;
               end
-              ccnt   <= '0;
-              cstate <= C_GAP;
+              rsp_end <= 1'b1;
+              ccnt    <= '0;
+              cstate  <= C_GAP;
             end
           end
         end
@@ -286,8 +299,10 @@ module sd_bus
     D_CRC   = 2'd3   // the CRC16s, then the end bit
   } dat_state_t;
 
+  localparam int DWAIT_W = $clog2(TIMEOUT_CLKS);
+
   dat_state_t dstate;
-  logic [TIMEOUT_W-1:0] dwait;  // card clocks waited
+  logic [DWAIT_W-1:0] dwait;  // clocks waited for the block
   logic [12:0] dcnt;  // samples so far: data, or CRC bits
   logic [15:0] crc_calc[4];  // per line
   logic [15:0] crc_rx[4];
@@ -338,20 +353,22 @@ module sd_bus
           end
         end
 
-        D_WAIT: begin
-          if (smp == 1'b1) begin
-            dwait <= dwait + TIMEOUT_W'(1);
-            if (dat_q[0] == 1'b0) begin
-              dcnt     <= '0;
-              waddr    <= '0;
-              word     <= '0;
-              crc_calc <= '{default: '0};
-              dstate   <= D_BLOCK;
-            end
-            else if (dwait == '1) begin
-              data_timeout <= 1'b1;
-              dstate       <= D_IDLE;
-            end
+        D_WAIT: begin  // the start bit on D0, or an end to the wait
+          dwait <= dwait + DWAIT_W'(1);
+          if (no_block == 1'b1) begin
+            data_timeout <= 1'b1;
+            dstate       <= D_IDLE;
+          end
+          else if ((smp == 1'b1) && (dat_q[0] == 1'b0)) begin
+            dcnt     <= '0;
+            waddr    <= '0;
+            word     <= '0;
+            crc_calc <= '{default: '0};
+            dstate   <= D_BLOCK;
+          end
+          else if (dwait == DWAIT_W'(TIMEOUT_CLKS - 1)) begin
+            data_timeout <= 1'b1;
+            dstate       <= D_IDLE;
           end
         end
 

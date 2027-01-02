@@ -16,7 +16,8 @@
 //     CRC7 checked by sd_bus), ACMD41 (R3: no CRC7) until bit 31, CMD2
 //     (R2, 136 bits), CMD3 (the RCA), CMD7 (R1b: D0 busy), CMD17 on D0;
 //     ACMD6, then 18 MHz and CMD17 on D0-D3; blocks 0 and 64 against the
-//     model's; and a CMD17 at 360 kHz in 4-bit mode
+//     model's; two CMD17s with no block (out of range, no card), each
+//     ended at once; and a CMD17 at 360 kHz in 4-bit mode
 // Both: an SDHC card (block addresses) or, with SDHC 0, an SDSC card
 // (byte addresses). The model's knobs: NCR_SPI, NAC_SPI, NCR_BUS (a
 // response 2 to 64 clocks late), NAC_BUS (a block late). The model must
@@ -95,6 +96,7 @@ module tb_sd_card
   //--------------------------------------
   int errors = 0;
   int n_bytes = 0;  // bytes of blocks checked
+  int n_checks = 0;  // CMD17s with no block checked
 
   task automatic check(input bit ok, input string what);
     if (!ok) begin
@@ -308,6 +310,21 @@ module tb_sd_card
     end
   endtask
 
+  // a CMD17 that gets no block: the wait must end at once, not after the
+  // read timeout (100 ms)
+  task automatic bus_no_block(input logic [31:0] arg, input logic want_fail, input string how);
+    logic    fail;
+    realtime t0;
+    t0 = $realtime;
+    bus_cmd(6'd17, arg, R_48, 1'b1, 1'b1, fail);
+    check((fail == want_fail) && to_csr.status.data_timeout.next &&
+          !to_csr.status.data_ready.next && ($realtime - t0 < 100us),
+          $sformatf("bus CMD17 (%s): fail %0d, timeout %0d, ready %0d, busy %0t", how, fail,
+                    to_csr.status.data_timeout.next, to_csr.status.data_ready.next,
+                    $realtime - t0));
+    n_checks++;
+  endtask
+
   //--------------------------------------
   // The tests
   //--------------------------------------
@@ -334,6 +351,13 @@ module tb_sd_card
       set_div(DIV_FAST);
       bus_read(0, sdhc, "D0-D3, 18 MHz");
       bus_read(64, sdhc, "D0-D3, 18 MHz");
+      // no block: a block past the card's end (R1: OUT_OF_RANGE), then no card
+      bus_no_block(sdhc ? 32'd100_000 : 32'd51_200_000, 1'b0, "out of range");
+      check(to_csr.resp0.bits.next[31], "bus CMD17 (out of range): no OUT_OF_RANGE in R1");
+      u_card.mute = 1'b1;
+      bus_no_block(32'd0, 1'b1, "no response");
+      u_card.mute = 1'b0;
+      bus_read(64, sdhc, "D0-D3, 18 MHz, after the errors");
       set_div(DIV_SLOW);
       bus_read(1, sdhc, "D0-D3, 360 kHz");
     end
@@ -345,7 +369,8 @@ module tb_sd_card
     $display("tb_sd_card: SD_BUS %0d, %s, NCR %0d, NAC %0d: %0d bytes checked, %0d errors", SD_BUS,
              SDHC ? "SDHC" : "SDSC", SD_BUS ? NCR_BUS : NCR_SPI, SD_BUS ? NAC_BUS : NAC_SPI,
              n_bytes, errors);
-    $display("%s: tb_sd_card", (errors == 0) && (n_bytes > 0) ? "PASS" : "FAIL");
+    $display("%s: tb_sd_card",
+             (errors == 0) && (n_bytes > 0) && (n_checks == (SD_BUS ? 2 : 0)) ? "PASS" : "FAIL");
     $finish;
   end
 

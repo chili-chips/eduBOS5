@@ -17,6 +17,8 @@
 //    data lines), 16, 17. A response NCR_BUS clocks after the command (2 to
 //    64), with its CRC7; a block NAC_BUS clocks after CMD17's response,
 //    with a CRC16 on each line. CMD, D0-D3 change on the falling clock edge
+//  - a CMD17 past BLOCKS: R1 with OUT_OF_RANGE and no block. mute (set by
+//    the bench): no response at all, as a card pulled out
 //  - CMD8 answers only for 2.7-3.6 V (VHS 0001), echoing the check
 //    pattern. An SDHC card becomes ready (ACMD41) only for a host that sent
 //    a good CMD8 first and sets HCS (ACMD41 bit 30); it stays busy for any
@@ -57,6 +59,7 @@ module sd_card_model #(
 );
   localparam string HELLO = "Hello from the SD card!\n";
   localparam logic [15:0] RCA = 16'h1234;
+  localparam int BLOCKS = 65536;  // 32 MB: a CMD17 past the end gets OUT_OF_RANGE, no block
 
   logic [7:0] disk[int];  // byte address -> byte; absent: 0
   int         bad_cmds = 0, errors = 0, blocks_read = 0;
@@ -67,6 +70,7 @@ module sd_card_model #(
   logic       has_rca = 1'b0;  // SD bus: CMD3 done, the fast clock is allowed
   int         acmd41s = 0;
   logic       width4 = 1'b0;
+  logic       mute = 1'b0;  // set by the bench: no response to any command
 
   function automatic void fail(input string what);
     errors++;
@@ -346,8 +350,13 @@ module sd_card_model #(
         7: r1b = 1'b1;
         16: ;
         17: begin
-          send_block = 1'b1;
           block_addr = block_byte(arg);
+          if ((SDHC ? arg : arg >> 9) >= BLOCKS) begin
+            r = {2'b00, idx, 32'h8000_0900};  // OUT_OF_RANGE (card status bit 31): no block
+          end
+          else begin
+            send_block = 1'b1;
+          end
         end
         default: begin
           bad_cmd($sformatf("CMD%0d not expected", idx));
@@ -355,6 +364,11 @@ module sd_card_model #(
       endcase
     end
     rsp = {r, (r[37:32] == 6'h3f) ? 7'h7f : crc7(r), 1'b1};  // R3: 1s, no CRC7
+    if (mute) begin  // a card gone: no answer at all
+      rsp_len    = 0;
+      send_block = 1'b0;
+      r1b        = 1'b0;
+    end
   endtask
 
   // SPI mode: the byte in, the byte out, the command so far
